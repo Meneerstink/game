@@ -139,7 +139,7 @@ object DeadmanPohAdapter {
     private fun piece(): PohBuild.Piece? {
         val rug = NigelRewardStore.active?.contract?.rewards?.get(NigelRewardStore.Reward.RUG) ?: return null
         val side = side() ?: return null
-        return PohBuild.Piece(side, "Deadman rug", LEVEL, XP, listOf(Items.BOLT_OF_CLOTH to 4, rug to 1))
+        return PohBuild.Piece(side, "Deadman rug", LEVEL, XP, listOf(Items.BOLT_OF_CLOTH to 4, rug to 1), icon = rug)
     }
 
     /** Build on a rug space (building mode): the Deadman rug, 5 ticks with the build animation, then the house reloads. */

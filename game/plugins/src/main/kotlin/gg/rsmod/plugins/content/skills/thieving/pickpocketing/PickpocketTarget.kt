@@ -809,4 +809,22 @@ enum class PickpocketTarget(
         return DropTableFactory.hasInventorySpaceForAnyDrop(player, objectIds.first(), DropTableType.PICKPOCKET)
             ?: false
     }
+
+    companion object {
+        /** The highest npc of the rev-667 cache is below this; everything from here on came in with an OSRS import. */
+        const val FIRST_IMPORTED = 15000
+
+        /**
+         * OSRS-GEBIED-WERKING-2412: an imported OSRS townsman has a new id, so he is recognised by his name. The OSRS Wiki (25-12-2026)
+         * gives the people of Great Kourend the level, experience and loot of the ordinary ones, the Head Guard those of a guard.
+         */
+        fun imported(name: String): PickpocketTarget? =
+            when (name.lowercase()) {
+                "man", "woman" -> ManWoman
+                "farmer" -> Farmer
+                "master farmer" -> MasterFarmer
+                "guard", "head guard" -> Guard
+                else -> null
+            }
+    }
 }

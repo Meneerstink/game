@@ -10,7 +10,7 @@ object Smelting {
     /**
      * The [Bar] enum values
      */
-    val bars = SmeltingData.values
+    val bars = SmeltingData.values.filter { it != SmeltingData.LOVAKITE }
 
     /** The standard furnaces (furnaces.plugin.kts), also for a quest's own ore. */
     val FURNACES: Set<Int> =

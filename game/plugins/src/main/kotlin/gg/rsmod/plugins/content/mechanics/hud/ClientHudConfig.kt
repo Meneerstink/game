@@ -127,6 +127,7 @@ object ClientHudConfig {
             bool("opponent.enabled", true),
             bool("grounditems.enabled", true),
             bool("timers.enabled", true),
+            bool("poison.enabled", true),
             // Owner 2026-09-30: RuneLite Camera (config group "zoom"), Minimap (its zoom) and Loot Tracker.
             bool("zoom.enabled", false), // RuneLite CameraPlugin enabledByDefault = false
             bool("minimap.enabled", true),
@@ -252,7 +253,7 @@ object ClientHudConfig {
             // RuneLite: false. On here: the owner asked for the next burn hit with its countdown (2026-10-09).
             bool("timers.showBurnDamageNextHit", true),
             // The separate RuneLite Poison plugin's infobox (next poison / venom hit), from the tmr payload's damage-over-time block.
-            bool("timers.showPoison", true),
+            bool("poison.showInfoboxes", true),
             bool("timers.showTooltips", true), // OSRS setting 128 Tooltips for buffs
             bool("timers.preciseTiming", false), // OSRS setting 82 Enable precise timing
             // Camera (RuneLite CameraConfig, group "zoom"): the zoom items. OSRS zoom units (bigger = closer, 512 = default,
@@ -716,9 +717,9 @@ object ClientHudConfig {
     private val BY_KEY = SETTINGS.associateBy { it.key }
 
     /** RUNELITE-GELIJK-1212/13: settings that got RuneLite's own key; a value saved under the old one is read as the new one. */
-    private val RENAMED = mapOf("timers.showAntiPoison" to "timers.showAntipoison", "timers.showBurn" to "timers.showBurnDamageNextHit")
+    private val RENAMED = mapOf("timers.showAntiPoison" to "timers.showAntipoison", "timers.showBurn" to "timers.showBurnDamageNextHit", "timers.showPoison" to "poison.showInfoboxes")
 
-    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "zoom", "minimap", "loottracker", "chatbox", "chatfilter", "chathistory", "chatnotification", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "lootbeamsdeluxe", "agility", "worldmap", "interacthighlight")
+    val PLUGINS = listOf("boosts", "opponent", "grounditems", "timers", "poison", "zoom", "minimap", "loottracker", "chatbox", "chatfilter", "chathistory", "chatnotification", "questhelper", "stretchedmode", "toaextended", "antidrag", "tileindicators", "groundmarkers", "menuentryswapper", "xptracker", "statusbars", "pvpperformancetracker", "itemcharges", "bosstimers", "wildylines", "barrowsdoors", "coxtimers", "npcindicators", "npcunaggroarea", "slayer", "lootbeamsdeluxe", "agility", "worldmap", "interacthighlight")
 
     /**
      * A2 round 3 / N93 (owner 2026-10-17): RuneLite keeps Stretched Mode in the CLIENT's config, so logging in to an account -

@@ -30,6 +30,7 @@ object ForestryTimer {
             TreeType.YEW to 190,
             TreeType.MAGIC to 390,
             TreeType.HOLLOW to 60,
+            TreeType.REDWOOD to 440, // OSRS Wiki "Redwood tree": 4 min 24 s
         )
 
     fun despawnTicks(tree: TreeType): Int = DESPAWN_TICKS[tree] ?: 0

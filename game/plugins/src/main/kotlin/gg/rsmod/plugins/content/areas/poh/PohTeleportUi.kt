@@ -67,7 +67,7 @@ object PohTeleportUi {
         if (choosing) player.attr[PohNexusLeftClick.CHOOSING] = true else player.attr.remove(PohNexusLeftClick.CHOOSING)
         val left = if (choosing) PohNexusLeftClick.current(player) else null
         player.openInterface(NEXUS, InterfaceDestination.MAIN_SCREEN)
-        player.setComponentText(NEXUS, NEXUS_TITLE, if (choosing) PohNexusLeftClick.CHOOSE_TITLE else "Portal Nexus")
+        player.setComponentText(NEXUS, NEXUS_TITLE, if (choosing) PohNexusLeftClick.chooseTitle(left?.name) else "Portal Nexus")
         player.setInterfaceEvents(NEXUS, CLOSE, -1..-1, OP1)
         if (NEXUS_ROWS.size > Nexus.ROWS) {
             Trace.problem(Trace.Cat.INTERFACE) { "nexus for ${player.username}: ${NEXUS_ROWS.size} teleports but the screen has ${Nexus.ROWS} rows - the last ones are missing" }
@@ -90,8 +90,7 @@ object PohTeleportUi {
                     player.setComponentHidden(NEXUS, row + Nexus.ROW_SPELL, true)
                 }
             }
-            val name = if (left != null && leaf == left) "${leaf.name} <col=00ff00>(left-click)</col>" else leaf.name
-            player.setComponentText(NEXUS, row + Nexus.ROW_NAME, rowText(r, name))
+            player.setComponentText(NEXUS, row + Nexus.ROW_NAME, rowText(r, choiceName(leaf, left)))
             player.setInterfaceEvents(NEXUS, row, -1..-1, OP1)
         }
         player.runClientScript(
@@ -100,6 +99,20 @@ object PohTeleportUi {
             (NEXUS shl 16) or Nexus.SCROLLBAR,
             maxOf(rows.size * Nexus.ROW_HEIGHT, Nexus.SCROLL_H),
         )
+    }
+
+    private fun choiceName(
+        leaf: PohTeleports.Leaf,
+        left: PohTeleports.Leaf?,
+    ): String = if (left != null && leaf == left) "${leaf.name} <col=00ff00>(left-click)</col>" else leaf.name
+
+    /** Configuration after a click: the title and the row marks follow the new choice; the screen keeps its scroll position. */
+    fun showChoice(player: Player) {
+        val left = PohNexusLeftClick.current(player)
+        player.setComponentText(NEXUS, NEXUS_TITLE, PohNexusLeftClick.chooseTitle(left?.name))
+        NEXUS_ROWS.take(Nexus.ROWS).forEachIndexed { r, leaf ->
+            player.setComponentText(NEXUS, Nexus.row(r) + Nexus.ROW_NAME, rowText(r, choiceName(leaf, left)))
+        }
     }
 
     /**

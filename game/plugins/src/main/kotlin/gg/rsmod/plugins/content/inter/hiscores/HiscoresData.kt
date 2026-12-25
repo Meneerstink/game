@@ -83,8 +83,7 @@ object HiscoresData {
 
     /** PlayerExt.calculateCombatLevel on base levels (melee / ranged / magic, the highest). */
     fun combatLevel(level: (Int) -> Int): Int {
-        val base = 0.25 * (level(Skills.DEFENCE) + level(Skills.CONSTITUTION) + floor(level(Skills.PRAYER) * 0.50) +
-            floor(level(Skills.SUMMONING) * 0.50))
+        val base = 0.25 * (level(Skills.DEFENCE) + level(Skills.CONSTITUTION) + floor(level(Skills.PRAYER) * 0.50))
         val melee = floor(base + 0.325 * (level(Skills.ATTACK) + level(Skills.STRENGTH)))
         val ranged = floor(base + 0.325 * (floor(level(Skills.RANGED) * 0.50) + level(Skills.RANGED)))
         val magic = floor(base + 0.325 * (floor(level(Skills.MAGIC) * 0.50) + level(Skills.MAGIC)))

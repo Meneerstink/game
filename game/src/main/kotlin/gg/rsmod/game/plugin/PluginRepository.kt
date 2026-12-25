@@ -1974,6 +1974,25 @@ class PluginRepository(
         pluginCount++
     }
 
+    /**
+     * Lets [obj] answer every item used on it the way [twin] does (an imported loc that is the same thing under another id: the
+     * sinks, ranges and anvils of the Kourend map). A handler [obj] already has stays its own. Returns how many were added.
+     */
+    fun shareItemOnObject(
+        obj: Int,
+        twin: Int,
+    ): Int {
+        var added = 0
+        itemOnObjectPlugins.values.forEach { byObject ->
+            val logic = byObject[twin] ?: return@forEach
+            if (byObject.putIfAbsent(obj, logic) == null) added++
+        }
+        val any = anyItemOnObjectPlugins[twin]
+        if (any != null && anyItemOnObjectPlugins.putIfAbsent(obj, any) == null) added++
+        pluginCount += added
+        return added
+    }
+
     fun executeItemOnObject(
         p: Player,
         obj: Int,

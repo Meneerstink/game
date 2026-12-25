@@ -222,3 +222,37 @@ DURADEL	WYRMS	100	160	8	200-250	62	1			complete	and		Duradel_Slayer_assignments
 DURADEL	LIZARDMEN	130	210	10		1	1			complete	and	Reptile Got Ripped	Duradel_Slayer_assignments
 DURADEL	HYDRAS	125	190	10		95	1			complete	and		Konar_quo_Maten_Slayer_assignments
 DURADEL	SMOKE_DEVILS	130	200	9		93	85			complete	and		Duradel_Slayer_assignments
+KONAR	ABERRANT_SPECTRE	120	170	6	200-250	60	65		Priest in Peril	complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	ABYSSAL_DEMON	120	170	9	200-250	85	85		Priest in Peril|Fairy Tale II - Cure a Queen	complete	or		Konar_quo_Maten_Slayer_assignments
+KONAR	ANKOU	50	50	5	91-150	1	40			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	AVIANSIE	120	170	6	200-250	1	0			complete	and	Watch the Birdie	Konar_quo_Maten_Slayer_assignments
+KONAR	BASILISKS	110	170	5	200-250	40	0			complete	and	Basilocked	Konar_quo_Maten_Slayer_assignments
+KONAR	BLACK_DEMON	120	170	9	200-250	1	80			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	BLACK_DRAGON	10	15	6	40-60	1	80		Dragon Slayer	started	and		Konar_quo_Maten_Slayer_assignments
+KONAR	BLOODVELD	120	170	9	200-250	50	50		Priest in Peril	complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	BLUE_DRAGONS	120	170	4		1	65		Dragon Slayer	started	and		Konar_quo_Maten_Slayer_assignments
+KONAR	BRINE_RATS	120	170	2		47	45		Olaf's Quest	complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	CAVE_KRAKEN	80	100	9	150-200	87	80	MAGIC=50		complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	DAGANNOTH	120	170	8		1	75		Horror from the Deep	complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	DARK_BEASTS	10	15	5	110-135	90	90		Mourning's Ends Part II	started	and		Konar_quo_Maten_Slayer_assignments
+KONAR	DRAKES	75	140	10		84	1			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	DUST_DEVIL	120	170	6	200-250	65	70		Desert Treasure	started	and		Konar_quo_Maten_Slayer_assignments
+KONAR	FIRE_GIANT	120	175	9		1	65			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	GARGOYLE	120	170	6	200-250	75	80		Priest in Peril	complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	GREATER_DEMON	120	170	7	200-250	1	75			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	HELLHOUNDS	120	170	8		1	75			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	HYDRAS	125	190	10		95	1			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	JELLY	120	170	6		52	57			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	KALPHITE	120	170	9		1	15			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	KURASK	120	170	3		70	65			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	LIZARDMEN	90	110	8		1	1			complete	and	Reptile Got Ripped	Konar_quo_Maten_Slayer_assignments
+KONAR	METAL_DRAGONS	30	40	15	150-200	1	85		Dragon Slayer	started	and		Konar_quo_Maten_Slayer_assignments
+KONAR	NECHRYAEL	110	110	7	200-250	80	85		Priest in Peril	complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	RED_DRAGONS	30	50	5		1	68		Dragon Slayer	started	and	Seeing Red	Konar_quo_Maten_Slayer_assignments
+KONAR	SKELETAL_WYVERNS	5	12	5	50-70	72	70		Elemental Workshop I	complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	SMOKE_DEVILS	120	170	7		93	85			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	TROLLS	120	170	6		1	60			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	TUROTH	120	170	3		55	60			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	VAMPYRES	100	160	4	200-250	1	0			complete	and	Actual Vampyre Slayer	Konar_quo_Maten_Slayer_assignments
+KONAR	WATERFIENDS	120	170	2		1	75			complete	and		Konar_quo_Maten_Slayer_assignments
+KONAR	WYRMS	125	190	10	200-250	62	1			complete	and		Konar_quo_Maten_Slayer_assignments

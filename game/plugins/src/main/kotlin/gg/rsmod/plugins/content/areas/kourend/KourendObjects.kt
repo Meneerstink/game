@@ -35,9 +35,34 @@ object MinecartNetwork {
             Station("Shayzien West", Tile(1414, 3577, 0)),
         )
 
+    /** The conductors (OSRS Wiki "Lovakengj Minecart Network"; ids in data/cfg/npcs/kourend-people.tsv): "Travel" is the ride. */
+    val CONDUCTORS = intArrayOf(15804, 15805, 15806, 15807, 15808, 15839, 15991, 15992, 15993, 15994, 15995, 15996)
+
     /** The station whose minecart stands on or next to [tile]. */
     fun at(tile: Tile): Station? = STATIONS.firstOrNull { it.cart.height == tile.height && it.cart.getDistance(tile) <= 3 }
 }
+
+/**
+ * The ferrymen of Kourend (OSRS Wiki, 25-12-2026). "Sandicrahb": a trip to Crabclaw Isle is 10,000 coins; the way back is
+ * not charged (the Wiki names no price for it). "Captain Magoro" at Land's End sails to Port Sarim or Port Piscarilius for free, to the docks where
+ * OSRS has Veos (3054,3245 and 1824,3690).
+ */
+object KourendFerries {
+    class Ferry(val npc: Int, val option: String, val to: String, val at: Tile, val fare: Int = 0)
+
+    const val ISLAND_FARE = 10_000
+
+    val FERRIES =
+        listOf(
+            Ferry(15832, "travel", "Crabclaw Isle", Tile(1778, 3418, 0), ISLAND_FARE),
+            Ferry(15833, "travel", "the mainland", Tile(1782, 3457, 0)),
+            Ferry(15824, "port sarim", "Port Sarim", Tile(3054, 3245, 0)),
+            Ferry(15824, "port piscarilius", "Port Piscarilius", Tile(1824, 3690, 0)),
+        )
+}
+
+/** The gardeners of Kourend; all of them keep the same "Farming Supplies" (data/cfg/shops/wiki-shops.json). */
+val KOUREND_GARDENERS = intArrayOf(15634, 15682, 15860, 15861, 15862, 15863, 15864, 15903)
 
 /**
  * Boaty, the rowing boat on Lake Molch (OSRS Wiki "Boaty", 25-12-2026): "Board" offers the other three docks; the ride is free.
@@ -98,14 +123,13 @@ object StoneChest {
             }
         }
 
-    /** Xerician fabric (66/300) is not in this world, so an empty slot - the same as on the lizardman shaman ([LizardmenDrops]). */
     val table =
         DropTableFactory.build {
             main {
                 total(300)
                 obj(Items.COINS_995, quantityRange = 20..260, slots = 100)
                 obj(LizardmenDrops.LIZARDMAN_FANG, slots = 85)
-                nothing(66)
+                obj(KourendItems.XERICIAN_FABRIC, slots = 66)
                 table(Seeds.uncommonSeedTable, slots = 15)
                 obj(Items.UNCUT_SAPPHIRE, slots = 12)
                 table(boltTips, slots = 10)

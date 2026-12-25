@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.areas.kourend.lizardmen
 
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.areas.kourend.karuulm.KaruulmDrops
 import gg.rsmod.plugins.content.drops.DropTableBuilder
 import gg.rsmod.plugins.content.drops.DropTableFactory
@@ -51,7 +52,8 @@ object LizardmenDrops {
                 obj(LIZARDMAN_FANG, quantityRange = 10..14, slots = 80)
                 obj(Items.CHILLI_POTATO, quantity = 2, slots = 60)
                 obj(XERICS_TALISMAN_INERT, slots = 4)
-                nothing(130)
+                obj(KourendItems.XERICIAN_FABRIC, quantity = 2, slots = 80)
+                nothing(50)
             }
             table("Hard clue") {
                 total(200)

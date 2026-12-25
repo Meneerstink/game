@@ -1203,6 +1203,7 @@ fun Player.setGnomeAgilityStage(stage: Int) {
 
 val PRECISE_COMBAT_LEVEL = AttributeKey<Boolean>(persistenceKey = "precise_combat_level")
 
+/** The OSRS formula, max 126.10: Summoning does not count (owner 24-12-2026: "summoning mag geen combat level meer beinvloeden"). */
 private fun Player.exactCombatLevel(): Double {
     val attack = skills.getMaxLevel(Skills.ATTACK)
     val defence = skills.getMaxLevel(Skills.DEFENCE)
@@ -1211,8 +1212,7 @@ private fun Player.exactCombatLevel(): Double {
     val prayer = skills.getMaxLevel(Skills.PRAYER)
     val ranged = skills.getMaxLevel(Skills.RANGED)
     val magic = skills.getMaxLevel(Skills.MAGIC)
-    val summoning = skills.getMaxLevel(Skills.SUMMONING)
-    val base = 0.25 * (defence + hitpoints + prayer / 2 + summoning / 2)
+    val base = 0.25 * (defence + hitpoints + prayer / 2)
     val style = maxOf(attack + strength, ranged + ranged / 2, magic + magic / 2)
     return base + 0.325 * style
 }

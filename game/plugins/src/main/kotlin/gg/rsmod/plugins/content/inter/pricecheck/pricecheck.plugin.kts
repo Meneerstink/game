@@ -11,7 +11,7 @@ private val OP2 = 64
 private val OP3 = 4
 private val OP4 = 52
 private val OP5 = 81
-private val OP6 = 91
+private val OP10 = 25
 
 /**
  * "Show Price-checker" on the worn-equipment tab. The component bakes op1 itself
@@ -37,11 +37,11 @@ on_button(interfaceId = 387, component = 42) {
  */
 on_button(interfaceId = PriceChecker.INTERFACE_ID, component = PriceChecker.GRID_COMPONENT) {
     val container = PriceChecker.container(player) ?: return@on_button
-    val slot = player.getInteractingSlot()
+    val slot = PriceChecker.slotOf(player.getInteractingSlot())
     val opcode = player.getInteractingOpcode()
     val item = container[slot] ?: return@on_button
 
-    if (opcode == OP6) {
+    if (opcode == OP10) {
         world.sendExamine(player, item.id, ExamineEntityType.ITEM)
         return@on_button
     }

@@ -116,6 +116,21 @@ object HouseViewerInterfaceImportTool {
 
     fun cell(col: Int, row: Int): Int = CELL_FIRST + (col + row * CELLS) * CELL_STRIDE
 
+    /**
+     * HOUSE-VIEWER hover (owner 24-12 'houseviewer heeft ook hover nodig'), after OSRS `poh_viewer_room_hover`: the room picture
+     * under the mouse goes see-through (cc_settrans 175, back to 0 on leave) and - ours, so an empty cell shows it too - the cell's
+     * grid square turns yellow. Both are mouse hooks on the cell (its layer and its square), run by the client alone, with the
+     * two small scripts the All Settings window already brought ([AllSettingsData.SET_TRANS_SCRIPT] / SET_COLOUR_SCRIPT:
+     * (int component, int value)). Written with `--hover` (only these 162 components).
+     */
+    const val HOVER_TRANS_SCRIPT = AllSettingsData.SET_TRANS_SCRIPT
+    const val HOVER_COLOUR_SCRIPT = AllSettingsData.SET_COLOUR_SCRIPT
+    const val HOVER_TRANS = 175
+    const val SQUARE = 0xAFAFAF
+    const val HOVER_SQUARE = 0xFFFF00
+
+    private fun hash(component: Int): Int = (VIEWER shl 16) or component
+
     const val COUNT = CELL_FIRST + CELLS * CELLS * CELL_STRIDE
 
     /** House Options 398: the new View House button (layer, three pieces, label). */
@@ -208,12 +223,20 @@ object HouseViewerInterfaceImportTool {
             for (col in 0 until CELLS) {
                 val id = cell(col, row)
                 b.layer(id, col * CELL, (CELLS - 1 - row) * CELL, CELL, CELL, MAP)
-                b.rect(id + 1, 0, 0, CELL, CELL, id, 0xAFAFAF)
+                b.rect(id + 1, 0, 0, CELL, CELL, id, SQUARE)
                 b.add(Comp(id + CELL_ROOM, 5, 0, 0, CELL, CELL, id, graphic = -1))
                 b.add(Comp(id + CELL_TICK, 5, 2, 2, 17, 17, id, hidden = true, graphic = TICK))
             }
         }
-        return b.done(COUNT)
+        return b.done(COUNT).map { c ->
+            val k = c.id - CELL_FIRST
+            when {
+                k < 0 -> c
+                k % CELL_STRIDE == 0 -> c.copy(onMouseOver = listOf(HOVER_TRANS_SCRIPT, hash(c.id + CELL_ROOM), HOVER_TRANS), onMouseLeave = listOf(HOVER_TRANS_SCRIPT, hash(c.id + CELL_ROOM), 0))
+                k % CELL_STRIDE == 1 -> c.copy(onMouseOver = listOf(HOVER_COLOUR_SCRIPT, hash(c.id), HOVER_SQUARE), onMouseLeave = listOf(HOVER_COLOUR_SCRIPT, hash(c.id), SQUARE))
+                else -> c
+            }
+        }
     }
 
     /** House Options 398 components 35-39: "View House", laid out as the arrival buttons 25/26 (pieces 176, 174, 183 + label). */
@@ -331,6 +354,8 @@ object HouseViewerInterfaceImportTool {
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
+        // --hover: only the map cells' layer and square (their mouse hooks); everything else of the window stays as it is.
+        val hoverOnly = "--hover" in args
         val previous = args.firstOrNull { it.startsWith("--replace-from-journal=") }?.substringAfter('=')?.let(LootKeyInterfaceImportTool::journalIntendedSha1s) ?: emptyMap()
         val fonts: LootKeyInterfaceImportTool.Fonts
         val mutations = mutableListOf<CacheMutation>()
@@ -345,7 +370,7 @@ object HouseViewerInterfaceImportTool {
                 val files = library.index(INDEX_INTERFACES).archive(HOUSE_OPTIONS)!!.fileIds()
                 require(files.size == HOUSE_OPTIONS_OLD_COUNT && files.max() == HOUSE_OPTIONS_OLD_COUNT - 1) { "House Options $HOUSE_OPTIONS changed: ${files.size} components" }
             }
-            OSRS_SPRITES.forEachIndexed { i, osrs ->
+            if (!hoverOnly) OSRS_SPRITES.forEachIndexed { i, osrs ->
                 val bytes = source.file(INDEX_SPRITES, osrs, 0) ?: error("OSRS sprite $osrs missing")
                 mutations +=
                     CacheMutation(
@@ -357,14 +382,14 @@ object HouseViewerInterfaceImportTool {
             library.close()
             source.close()
         }
-        viewer(fonts).forEach { c ->
+        viewer(fonts).filter { c -> !hoverOnly || (c.id >= CELL_FIRST && (c.id - CELL_FIRST) % CELL_STRIDE <= 1) }.forEach { c ->
             mutations +=
                 CacheMutation(
                     INDEX_INTERFACES, VIEWER, c.id, DeathsOfficeInterfaceImportTool.encode(c), "interface $VIEWER:${c.id}",
                     expectedCurrentSha1 = previous["idx${INDEX_INTERFACES}_grp${VIEWER}_file${c.id}"],
                 )
         }
-        houseOptions(fonts).forEach { c ->
+        if (!hoverOnly) houseOptions(fonts).forEach { c ->
             mutations +=
                 CacheMutation(
                     INDEX_INTERFACES, HOUSE_OPTIONS, c.id, DeathsOfficeInterfaceImportTool.encode(c), "interface $HOUSE_OPTIONS:${c.id} View House",
@@ -372,7 +397,7 @@ object HouseViewerInterfaceImportTool {
                 )
         }
         // LAYOUT_SCRIPT came after the first apply (tx-20261128-191650): new unless an earlier journal already wrote it.
-        if (previous["idx${INDEX_CLIENTSCRIPTS}_grp${LAYOUT_SCRIPT}_file0"] == null) {
+        if (!hoverOnly && previous["idx${INDEX_CLIENTSCRIPTS}_grp${LAYOUT_SCRIPT}_file0"] == null) {
             val check = CacheLibrary(OsrsItemImportTool.TARGETS[0])
             try {
                 require(check.index(INDEX_CLIENTSCRIPTS).archive(LAYOUT_SCRIPT) == null) { "clientscript $LAYOUT_SCRIPT already exists" }
@@ -380,7 +405,7 @@ object HouseViewerInterfaceImportTool {
                 check.close()
             }
         }
-        listOf(GFX_SCRIPT to gfxScript(), OPS_SCRIPT to opsScript(), LAYOUT_SCRIPT to layoutScript()).forEach { (id, bytes) ->
+        if (!hoverOnly) listOf(GFX_SCRIPT to gfxScript(), OPS_SCRIPT to opsScript(), LAYOUT_SCRIPT to layoutScript()).forEach { (id, bytes) ->
             mutations +=
                 CacheMutation(
                     INDEX_CLIENTSCRIPTS, id, 0, bytes, "clientscript $id (house viewer)",

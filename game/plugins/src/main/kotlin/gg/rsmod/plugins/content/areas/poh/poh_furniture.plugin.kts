@@ -188,4 +188,5 @@ PlayerHouse.Dummy.values().forEach { variant ->
 on_login {
     PohStorage.returnToBank(player)
     JewelleryBoxRecent.sync(player) // SPELER-20261220-6: the box's op3 names the last destination
+    PohNexusLeftClick.sync(player) // SPELER-20261225-2: the nexus's op1 names the left-click teleport
 }

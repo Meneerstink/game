@@ -35,23 +35,28 @@ load_metadata {
 
 load_service(GateService())
 
+/** Whether [obj] is in this cache, has [option] and nothing answers it yet (an open gate of the Woodcutting Guild cannot be closed). */
+fun gate_slot_free(obj: Int, option: String): Boolean {
+    val def = world.definitions.getNullable(gg.rsmod.game.fs.def.ObjectDef::class.java, obj) ?: return false
+    val slot = def.options.indexOfFirst { it?.lowercase() == option } + 1
+    return slot > 0 && slot !in world.plugins.boundObjectOptions(obj)
+}
+
 on_world_init {
     world.getService(GateService::class.java)?.let { service ->
-        service.gates.forEach { gate ->
-            on_obj_option(obj = gate.closed.hinge, option = "open", lineOfSightDistance = 1) {
-                open_gate(player, player.getInteractingGameObj(), gate)
+        service.gates.filter { gate ->
+            // A pair whose open half is not in the cache (an import that has not been applied) stays shut instead of vanishing.
+            listOf(gate.opened.hinge, gate.opened.extension).all { world.definitions.getNullable(gg.rsmod.game.fs.def.ObjectDef::class.java, it) != null }
+        }.forEach { gate ->
+            listOf(gate.closed.hinge, gate.closed.extension).filter { gate_slot_free(it, "open") }.forEach { closed ->
+                on_obj_option(obj = closed, option = "open", lineOfSightDistance = 1) {
+                    open_gate(player, player.getInteractingGameObj(), gate)
+                }
             }
-
-            on_obj_option(obj = gate.closed.extension, option = "open", lineOfSightDistance = 1) {
-                open_gate(player, player.getInteractingGameObj(), gate)
-            }
-
-            on_obj_option(obj = gate.opened.hinge, option = "close", lineOfSightDistance = 1) {
-                close_gate(player, player.getInteractingGameObj(), gate)
-            }
-
-            on_obj_option(obj = gate.opened.extension, option = "close", lineOfSightDistance = 1) {
-                close_gate(player, player.getInteractingGameObj(), gate)
+            listOf(gate.opened.hinge, gate.opened.extension).filter { gate_slot_free(it, "close") }.forEach { opened ->
+                on_obj_option(obj = opened, option = "close", lineOfSightDistance = 1) {
+                    close_gate(player, player.getInteractingGameObj(), gate)
+                }
             }
         }
     }

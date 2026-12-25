@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.skills.woodcutting
 
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Objs
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 
 /**
  * @author Tom <rspsmods@gmail.com>
@@ -246,6 +247,29 @@ enum class TreeType(
         lowChance = 6,
         highChance = 6,
         arrayOf(Objs.MAGIC_TREE_1306, Objs.MAGIC_TREE_37823),
+    ),
+    // OSRS Wiki "Mature juniper tree" 25-12-2026: level 42, 35 xp, 1 in 16 to fall, back after 8.4 seconds, "very low" difficulty (no
+    // chances listed: those of the willow). Its ids come from the Kourend map import (ImportedMapObjects), as do those of the redwood.
+    JUNIPER(
+        level = 42,
+        xp = 35.0,
+        log = KourendItems.JUNIPER_LOGS,
+        depleteChance = 16,
+        respawnTime = 14,
+        lowChance = 16,
+        highChance = 50,
+        arrayOf(),
+    ),
+    // OSRS Wiki "Redwood tree" 25-12-2026: level 90, 380 xp, 440 ticks of cutting, back after 199; rune axe 8.20% at 90, dragon 11.33%.
+    REDWOOD(
+        level = 90,
+        xp = 380.0,
+        log = KourendItems.REDWOOD_LOGS,
+        depleteChance = 8,
+        respawnTime = 199,
+        lowChance = 2,
+        highChance = 6,
+        arrayOf(),
     ),
     ;
 

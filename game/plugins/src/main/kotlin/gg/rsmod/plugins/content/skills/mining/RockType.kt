@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.skills.mining
 
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Objs
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 
 enum class RockType(
     val level: Int,
@@ -276,6 +277,18 @@ enum class RockType(
                 Objs.ROCKS_5785,
                 Objs.ROCKS_5786,
             ),
+    ),
+    // OSRS Wiki "Lovakite rocks" (65, 60 xp, 35 seconds) + OpenRune Mining.kt mining_lovakiterock (chance 2 / 50, 59 ticks). The rocks
+    // themselves come from the Kourend map import (areas/kourend/ImportedMapObjects.kt).
+    LOVAKITE(
+        level = 65,
+        experience = 60.0,
+        reward = KourendItems.LOVAKITE_ORE,
+        respawnDelay = 59,
+        varrockArmourAffected = Items.VARROCK_ARMOUR_2,
+        lowChance = 2,
+        highChance = 50,
+        objectIds = arrayOf(),
     ),
     ADAMANTITE(
         level = 70,

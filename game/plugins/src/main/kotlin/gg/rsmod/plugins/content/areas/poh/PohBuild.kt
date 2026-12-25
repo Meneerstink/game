@@ -37,6 +37,8 @@ object PohBuild {
         val plant: Boolean = false,
         /** False for a piece the OSRS Wiki lists without tools (the desert, polar and volcanic habitats). */
         val needsTools: Boolean = true,
+        /** The menu icon when the piece has no flatpack and no item of its own name (the Deadman rug shows its reward rug), or -1. */
+        val icon: Int = -1,
     )
 
     /** Nails of any metal (OSRS / 2009scape `NailType`): bronze, iron, steel, black, mithril, adamantite, rune. */

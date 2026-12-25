@@ -36,6 +36,7 @@ object SlayerBlocks {
         SlayerMaster.MAZCHNA -> 50
         SlayerMaster.VANNAKA -> 60
         SlayerMaster.CHAELDAR -> 70
+        SlayerMaster.KONAR -> 80
         else -> 100
     }
 

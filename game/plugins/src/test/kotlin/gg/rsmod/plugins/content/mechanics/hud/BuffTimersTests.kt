@@ -138,7 +138,7 @@ class BuffTimersTests {
 
     @Test
     fun `the client draws every buff the server names`() {
-        val client = File("C:/RSPS/2011scape-client/2011scape-client/runescape/src/main/java/RspsBuffTimers.java")
+        val client = File(System.getProperty("rsps.clientSrc", "C:/RSPS/2011scape-client/2011scape-client"), "runescape/src/main/java/RspsBuffTimers.java")
         if (!client.isFile) return
         val text = client.readText()
         val missing = BuffTimers.Buff.values().map { it.key }.filter { !text.contains("(\"$it\",") }

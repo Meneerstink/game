@@ -27,6 +27,7 @@ enum class FiremakingData(
     MAGIC_LOGS(raw = Items.MAGIC_LOGS, levelRequired = 75, experience = 303.8, life = 90),
     CURLY_ROOT(raw = Items.CURLY_ROOT, levelRequired = 75, experience = 161.6),
     CURSED_MAGIC_LOGS(raw = Items.CURSED_MAGIC_LOGS, levelRequired = 82, experience = 303.8, life = 100),
+    REDWOOD_LOGS(raw = gg.rsmod.plugins.content.areas.kourend.KourendItems.REDWOOD_LOGS, levelRequired = 90, experience = 350.0), // OSRS Wiki "Redwood logs"
     ;
 
     companion object {

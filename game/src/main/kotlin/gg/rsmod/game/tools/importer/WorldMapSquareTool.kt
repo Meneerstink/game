@@ -87,10 +87,18 @@ object WorldMapSquareTool {
                     Link(1800, 9968, 1670, 3569)),
                 newMap = NewMap("Kourend Underground", 1664, 10048)),
             "osrs-names" to Batch("main", emptyList(), WorldMapOsrsBatches.MAIN_LABELS, projected = true),
+            // WERELDKAART-ONDERZOEK-2312 (owner 23-12 choice 2: rebuild the outdated squares): the Necropolis, Larran's ship and three coast
+            // squares whose floor changed after their picture was made. Grand Exchange, Falador and east Varrock stay: there the picture
+            // shows paving where the landscape has a hidden floor under an object, a rebuild would draw black spots.
+            "outdated-2312" to Batch("main", squares(51 to 42, 52 to 42, 52 to 43, 53 to 43, 47 to 61, 35 to 48, 43 to 49, 41 to 53), projected = true),
         )
 
     /** Everything KOUREND-WERELDKAART-ONTBREEKT-2412 adds, in the order it has to be written. */
-    val GROUPS = mapOf("osrs-2412" to listOf("kourend", "kebos-underground", "kourend-underground", "sire", "ungael", "osrs-names"))
+    val GROUPS = mapOf(
+        "osrs-2412" to listOf("kourend", "kebos-underground", "kourend-underground", "sire", "ungael", "osrs-names"),
+        // Everything again after a landscape change (run 25-12: floors and water of the imported squares).
+        "refresh-2512" to listOf("kourend", "kebos-underground", "kourend-underground", "sire", "ungael", "zul-andra", "outdated-2312"),
+    )
 
     private const val MAX_ID = 0xFFFF
     private const val INDEX = FeroxWorldMapTool.WORLD_MAP_INDEX

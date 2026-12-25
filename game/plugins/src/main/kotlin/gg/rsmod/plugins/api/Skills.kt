@@ -38,7 +38,7 @@ object Skills {
     const val DUNGEONEERING = 24
 
     const val MIN_COMBAT_LVL = 3
-    const val MAX_COMBAT_LVL = 138
+    const val MAX_COMBAT_LVL = 126
 
     // Sets the current slayer master milestone
     const val SLAYER_MASTER_MILESTONE_VARBIT = 5395

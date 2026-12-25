@@ -283,13 +283,13 @@ object AreaState {
      */
     const val MAX_COMBAT_LEVEL_DIFFERENCE = 14
 
-    /** Lowest and highest combat level a player can ever have (3 - 138). */
+    /** Lowest and highest combat level a player can ever have (3 - 126, as OSRS; owner 24-12). */
     const val MIN_COMBAT_LEVEL = 3
-    const val MAX_COMBAT_LEVEL = 138
+    const val MAX_COMBAT_LEVEL = 126
 
     /**
      * DMM-ARMAGEDDON D8 (owner 20-11-2026, "alleen eigen bracket"): two players may fight only inside the same Deadman: Armageddon
-     * combat bracket ([DeadmanBrackets]: 3-50, 51-70, 71-90, 91-110, 111-138) - OSRS gives every bracket its own world. This
+     * combat bracket ([DeadmanBrackets]: 3-50, 51-70, 71-90, 91-110, 111-126) - OSRS gives every bracket its own world. This
      * replaces the +/-[MAX_COMBAT_LEVEL_DIFFERENCE] rule; the name stays so every gate keeps calling the one check.
      */
     fun isWithinCombatLevelRange(

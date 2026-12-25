@@ -121,7 +121,7 @@ class CombatEngageTests {
         }
     }
 
-    /** DMM-ARMAGEDDON D8 (owner 20-11-2026): only players of the same combat bracket fight (3-50, 51-70, 71-90, 91-110, 111-138). */
+    /** DMM-ARMAGEDDON D8 (owner 20-11-2026): only players of the same combat bracket fight (3-50, 51-70, 71-90, 91-110, 111-126). */
     @Test
     fun `players of the same bracket fight in the wilderness, however far apart inside it`() {
         val home = Tile(3140, 3640, 0)
@@ -141,12 +141,12 @@ class CombatEngageTests {
     }
 
     @Test
-    fun `bracket boundaries - 70 and 71, 110 and 111 never fight, 111 and 138 do`() {
+    fun `bracket boundaries - 70 and 71, 110 and 111 never fight, 111 and 126 do`() {
         val home = Tile(3140, 3640, 0)
         fun fight(a: Int, b: Int) = Combat.canEngage(newPlayer(Tile(3040, 3528), a, home), newPlayer(Tile(3040, 3530), b, home))
         assertFalse(fight(70, 71))
         assertFalse(fight(110, 111))
-        assertTrue(fight(111, 138))
+        assertTrue(fight(111, 126))
         assertTrue(fight(3, 50))
     }
 

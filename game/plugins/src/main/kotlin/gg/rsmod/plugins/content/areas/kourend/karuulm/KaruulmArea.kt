@@ -21,6 +21,19 @@ object KaruulmArea {
     const val HEAT_DAMAGE = 4
     val HEAT = gg.rsmod.game.model.timer.TimerKey()
 
+    /** Says where the damage comes from: without it a player who teleports in thinks something invisible attacks him (owner 24-12). */
+    const val HEAT_LINE = "The scorching floor burns your feet! You need boots of stone, boots of brimstone or granite boots here."
+    const val HEAT_LINE_CYCLES = 25
+    private val HEAT_LINE_AT = gg.rsmod.game.model.attr.AttributeKey<Int>()
+
+    /** True on the first burn and then once every [HEAT_LINE_CYCLES] while he keeps burning. */
+    fun heatLineDue(player: Player, cycle: Int): Boolean {
+        val last = player.attr[HEAT_LINE_AT]
+        if (last != null && cycle - last in 0 until HEAT_LINE_CYCLES) return false
+        player.attr[HEAT_LINE_AT] = cycle
+        return true
+    }
+
     /** Map squares of the dungeon (the 5021 / 5278 border squares are only scenery). */
     val REGIONS = intArrayOf(5022, 5023, 5279, 5280, 5535, 5536)
 

@@ -55,6 +55,7 @@ object SlayerBossTasks {
         player.attr[SLAYER_AMOUNT] = 0
         player.attr[PENDING] = true
         player.attr.remove(Krystilia.TASK)
+        player.attr.remove(Konar.AREA)
         return true
     }
     fun finish(player: Player, amount: Int): Boolean {
