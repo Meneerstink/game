@@ -35,6 +35,7 @@ object DairyChurn {
         player.queue {
             produceItemBox(
                 *products.map { it.item }.toIntArray(),
+                maxItems = INPUTS.sumOf { player.inventory.getItemCount(it) },
                 logic = { item, amount -> products.firstOrNull { it.item == item }?.let { churn(this, it, amount) } },
             )
         }
