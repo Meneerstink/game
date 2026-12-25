@@ -21,6 +21,7 @@ class NigelRewardDialogueTests {
     private val picks = ArrayDeque<Int>()
 
     @BeforeTest fun setup() {
+        Dmm2Ids.install(java.io.File(gg.rsmod.game.RspsPaths.data("cfg/dmm2/ids.tsv")).readLines()) // other test classes leave their own short list behind
         mockkStatic("gg.rsmod.plugins.api.ext.QueueTaskExtKt")
         every { task.ctx } returns f.player
         coEvery { task.chatNpc(*anyVararg(), npc = any(), facialExpression = any(), title = any(), wrap = any(), animationOverride = any()) } coAnswers {
