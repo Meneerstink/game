@@ -270,6 +270,7 @@ class CombatEngageTests {
         every { familiar.tile } returns tile
         every { familiar.entityType } returns EntityType.NPC
         every { familiar.lock } returns LockState.NONE  // COMBATENGAGE-FLAKY: canEngage asks target.lock.canBeAttacked() since 22-11 (bbe327fa3); a relaxed mock lock is not NONE
+        every { familiar.attr } returns AttributeMap() // a relaxed mock answers every attribute, so PhotoStudio.canAttack took it for a photo monster
         every { familiar.owner } returns owner
         every { familiar.publicOwner } returns true
         every { familiar.isDead() } returns false
