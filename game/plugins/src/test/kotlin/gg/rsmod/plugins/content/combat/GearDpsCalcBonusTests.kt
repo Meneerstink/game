@@ -16,6 +16,10 @@ class GearDpsCalcBonusTests {
     private val expected: Map<Int, Map<String, Int>> =
         mapOf(
             3194 to mapOf("defence_slash" to 1, "defence_crush" to 2), // Steel halberd (3194)
+            1259 to mapOf("defence_crush" to 0), // Adamant spear (p)
+            5016 to mapOf("equip_type" to -1), // Bone spear
+            5712 to mapOf("defence_crush" to 0), // Adamant spear (p+)
+            5726 to mapOf("defence_crush" to 0), // Adamant spear (p++)
             6760 to mapOf("attack_speed" to 6), // Guthix mjolnir (6760)
             6762 to mapOf("attack_speed" to 6), // Saradomin mjolnir (6762)
             6764 to mapOf("attack_speed" to 6), // Zamorak mjolnir (6764)
@@ -49,15 +53,32 @@ class GearDpsCalcBonusTests {
             24653 to mapOf("attack_stab" to 108, "attack_slash" to -2, "attack_crush" to 57, "melee_strength" to 67), // Keris partisan of amascut (30891)
         )
 
+    private val byId by lazy {
+        val items: JsonNode = ObjectMapper(YAMLFactory()).readTree(Paths.get("..", "..", "data", "cfg", "items.yml").toFile())
+        items.associateBy { it.path("id").asInt() }
+    }
+
     @Test
     fun `gear bonuses equal the OSRS dps-calc equipment dump`() {
-        val items: JsonNode = ObjectMapper(YAMLFactory()).readTree(Paths.get("..", "..", "data", "cfg", "items.yml").toFile())
-        val byId = items.associateBy { it.path("id").asInt() }
         for ((id, fields) in expected) {
             val equipment = byId.getValue(id).path("equipment")
             for ((field, value) in fields) {
                 assertEquals(value, equipment.path(field).asInt(), "item $id $field")
             }
+        }
+    }
+
+    @Test
+    fun `poisoned spears and hastae keep their four tick attack speed`() {
+        // Same OSRS IDs, with one shared speed per family in each Wiki equipment box.
+        val poisonedVariants = listOf(
+            1251, 1253, 1255, 1257, 1259, 1261, 1263, 4582,
+            5704, 5706, 5708, 5710, 5712, 5714, 5716, 5718, 5720, 5722, 5724, 5726, 5728, 5730, 5734, 5736,
+            11379, 11382, 11384, 11386, 11389, 11391, 11393, 11396, 11398,
+            11400, 11403, 11405, 11407, 11410, 11412, 11414, 11417, 11419,
+        )
+        for (id in poisonedVariants) {
+            assertEquals(4, byId.getValue(id).path("equipment").path("attack_speed").asInt(), "item $id attack speed")
         }
     }
 
