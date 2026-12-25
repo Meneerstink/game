@@ -102,6 +102,15 @@ object TreeGnomeVillage : ShortQuest(
 
     override suspend fun QueueTask.intro(): Boolean = with(TreeGnomeTalk) { bolrenIntro() }
 
+    override suspend fun QueueTask.afterStep(stage: Int) {
+        with(TreeGnomeTalk) {
+            when (stage) {
+                0 -> shownOut("We're out of the maze now. Please hurry, we must have the orb if we are to survive.")
+                ORB -> shownOut("Good luck friend.")
+            }
+        }
+    }
+
     override val steps =
         listOf(
             QuestStep(

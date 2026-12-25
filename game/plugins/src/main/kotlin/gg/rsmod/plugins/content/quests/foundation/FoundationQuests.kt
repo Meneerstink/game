@@ -1515,6 +1515,7 @@ object FoundationQuests {
         quest.setStage(task.player, 1)
         task.player.announceQuestStart(quest.name)
         QuestHelper.onStarted(task.player, quest)
+        with(quest) { task.afterStep(0) }
         val first = quest.steps.first()
         val firstPlace = first.place
         val firstLocation = first.location
@@ -1555,6 +1556,7 @@ object FoundationQuests {
         // The conversation suspends: never advance a stage another path changed meanwhile.
         if (quest.stage(player) != stage) return
         completeStep(player, quest, stage)
+        with(quest) { task.afterStep(stage) }
         offerNextStep(task, quest, afterKill = false)
     }
 

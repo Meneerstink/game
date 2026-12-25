@@ -49,9 +49,13 @@ object TreeGnomeTalk {
             "That is if he's still alive.",
             "My assistant shall guide you out. Good luck friend, try your best to return the orb.",
         )
-        TreeGnomeVillage.escort(this, TreeGnomeVillage.MAZE_ENTRANCE)
-        play(ELKOY, "We're out of the maze now. Please hurry, we must have the orb if we are to survive.")
         return true
+    }
+
+    /** Elkoy shows the way out once the quest or the step counts, so walking off halfway costs nothing. */
+    suspend fun QueueTask.shownOut(line: String) {
+        TreeGnomeVillage.escort(this, TreeGnomeVillage.MAZE_ENTRANCE)
+        play(ELKOY, line)
     }
 
     suspend fun QueueTask.bolrenWaits(stage: Int) =
@@ -91,10 +95,7 @@ object TreeGnomeTalk {
             "You are brave, but this task will be tough even for you. I wish you the best of luck. Once again you are our only hope.",
             "I will safeguard this orb and pray for your safe return. My assistant will guide you out.",
         )
-        if (!player.inventory.remove(Items.ORB_OF_PROTECTION).hasSucceeded()) return false
-        TreeGnomeVillage.escort(this, TreeGnomeVillage.MAZE_ENTRANCE)
-        play(ELKOY, "Good luck friend.")
-        return true
+        return player.inventory.remove(Items.ORB_OF_PROTECTION).hasSucceeded()
     }
 
     suspend fun QueueTask.bolrenReturn(): Boolean {

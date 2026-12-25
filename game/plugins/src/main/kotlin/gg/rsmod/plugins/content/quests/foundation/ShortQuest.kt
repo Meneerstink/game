@@ -184,6 +184,9 @@ abstract class ShortQuest(
     /** The start conversation; true when the player takes the quest on. */
     abstract suspend fun QueueTask.intro(): Boolean
 
+    /** What still happens once [stage] counts, 0 = the start (an npc walking the player out): leaving halfway no longer undoes it. */
+    open suspend fun QueueTask.afterStep(stage: Int) {}
+
     val completedValue: Int get() = stages
 
     /** PROJECT48: called by [FoundationQuests.completeStep] when step [stage] is done (before the next stage is written). */
