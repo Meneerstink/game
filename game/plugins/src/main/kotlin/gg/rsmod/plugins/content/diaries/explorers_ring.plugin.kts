@@ -9,8 +9,7 @@ val isRun = { o: String -> o.contains("run", ignoreCase = true) || o.contains("e
 val isAlch = { o: String -> o.contains("alch", ignoreCase = true) }
 // OSRS "Alchemy"/"Check": the 667 ring option tells the free casts left (casting itself goes through the spellbook alchemy spells).
 fun alchInfo(player: gg.rsmod.game.model.entity.Player, ring: Int) = player.message(
-    if (DiaryItems.explorerTier(ring) < 2) "Your ring needs to be upgraded to cast free alchemy."
-    else "Your ring has ${DiaryItems.explorerAlchLeft(player)} free ${if (DiaryItems.explorerTier(ring) >= 4) "low or high" else "low"} alchemy casts left today. Cast the spell without runes to use one.",
+    "Your ring has ${DiaryItems.explorerAlchLeft(player)} free ${if (DiaryItems.explorerTier(ring) >= 4) "low or high" else "low"} alchemy casts left today. Cast the spell without runes to use one.",
 )
 val isTele = { o: String -> o.contains("teleport", ignoreCase = true) || o.contains("cabbage", ignoreCase = true) }
 fun cabbage(player: gg.rsmod.game.model.entity.Player, ring: Int) = DiaryItems.cabbageTeleport(player, ring)

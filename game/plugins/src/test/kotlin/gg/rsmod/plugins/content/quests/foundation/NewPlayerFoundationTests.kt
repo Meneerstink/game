@@ -701,7 +701,10 @@ class NewPlayerFoundationTests {
         File("src/main/kotlin").walkTopDown().filter { it.name.endsWith(".kts") }.forEach { f ->
             line.findAll(f.readText()).forEach { m ->
                 val id = m.groupValues[1].toIntOrNull() ?: ids[m.groupValues[1]] ?: return@forEach
-                posts += id to gg.rsmod.game.model.Tile(m.groupValues[2].toInt(), m.groupValues[3].toInt(), m.groupValues[4].toIntOrNull() ?: m.groupValues[5].toIntOrNull() ?: 0)
+                val at = gg.rsmod.game.model.Tile(m.groupValues[2].toInt(), m.groupValues[3].toInt(), m.groupValues[4].toIntOrNull() ?: m.groupValues[5].toIntOrNull() ?: 0)
+                posts += id to at
+                // The 667 map's Rantz is a morph (8659 looks like 1010 for every player); he answers as 1010.
+                if (id == 8659) posts += gg.rsmod.plugins.api.cfg.Npcs.RANTZ to at
             }
         }
         com.fasterxml.jackson.databind.ObjectMapper().readTree(File("../../data/world_edits.json")).let { if (it.isArray) it else it.first { c -> c.isArray } }.forEach { e ->

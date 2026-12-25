@@ -105,3 +105,11 @@ listOf(gg.rsmod.plugins.api.cfg.Npcs.STRAY_DOG_5917, gg.rsmod.plugins.api.cfg.Np
         Diaries.event(player, "dog_bone")
     }
 }
+
+// DIARIES-OSRS 81: the wine of the Chaos Temple goes into the pack noted (by hand or with Telekinetic Grab) with the hard Wilderness diary.
+on_global_item_pickup {
+    val item = player.getInteractingGroundItem()
+    if (DiaryItems.notedWine(player, item.item, item.tile) && player.inventory.remove(Items.WINE_OF_ZAMORAK).hasSucceeded()) {
+        player.inventory.add(Items.WINE_OF_ZAMORAK_NOTED)
+    }
+}

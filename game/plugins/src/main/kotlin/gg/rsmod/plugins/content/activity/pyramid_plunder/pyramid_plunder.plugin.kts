@@ -47,10 +47,16 @@ on_obj_option(obj = 16517, option = "Pass") {
 val MUMMY = Npcs.GUARDIAN_MUMMY
 
 suspend fun QueueTask.chargeSceptre(onlyCharge: Boolean): Boolean {
-    chatPlayer("This sceptre seems to have run out of charges.")
+    // OSRS Wiki "Transcript:Guardian mummy" (25-12-2026).
+    chatPlayer("I want to charge my sceptre.")
     chatNpc("You shouldn't have that thing in the first place, thief!", npc = MUMMY)
-    chatPlayer("If I gave you back some of the artefacts I've taken from the tomb, would you recharge the sceptre for me?")
-    chatNpc("*sigh* Oh alright. But only if the sceptre is fully empty, I'm not wasting the King's magic...", npc = MUMMY)
+    chatPlayer("Hmm... If I give you back some of the artefacts I've taken from the tomb, will you recharge the sceptre for me?")
+    val had = PlunderSceptre.carriedCharges(player) ?: return false
+    if (had >= PlunderSceptre.maxCharges(player)) {
+        chatNpc("No! Why would I waste the King's magic when it's already fully charged?", npc = MUMMY)
+        return false
+    }
+    chatNpc("*sigh* Oh alright, but this is such a waste of the King's magic...", npc = MUMMY)
     val kind = when (options("Gold artefacts?", "Stone artefacts?", "Pottery and Ivory artefacts?",
         "Actually, I'm more interested in plundering the tombs.", title = "Recharge the sceptre with...")) {
         1 -> PlunderSceptre.Kind.GOLD
@@ -59,8 +65,17 @@ suspend fun QueueTask.chargeSceptre(onlyCharge: Boolean): Boolean {
         else -> return !onlyCharge // Zenyte: back to the minigame question
     }
     when (val result = PlunderSceptre.charge(player, kind)) {
-        is PlunderSceptre.Result.TooFew -> player.message("You need ${result.needed} artefacts of this type to charge the sceptre.")
-        PlunderSceptre.Result.Charged -> messageBox(kind.message)
+        is PlunderSceptre.Result.TooFew ->
+            chatNpc("You need to have ${result.needed} ${kind.label} artefacts to recharge your sceptre.", npc = MUMMY)
+        PlunderSceptre.Result.Charged -> {
+            val now = PlunderSceptre.maxCharges(player)
+            chatNpc(
+                if (had == 0) "Right, ${kind.needed} artefacts gives you $now charges. Now be on your way."
+                else "Right, you already had $had charge${if (had == 1) "" else "s"}, and I don't give discounts. That means ${kind.needed} artefacts gives you " +
+                    "${now - had} charge${if (now - had == 1) "" else "s"}. Now be on your way.",
+                npc = MUMMY,
+            )
+        }
         PlunderSceptre.Result.NoSceptre -> {}
     }
     return false
@@ -124,6 +139,14 @@ on_npc_option(npc = MUMMY, option = "Talk-to") {
                 4 -> when {
                     PlunderSceptre.hasEmpty(player) -> if (chargeSceptre(onlyCharge = false)) continue
                     PlunderSceptre.hasCharged(player) -> {
+                        when (options("I want to charge my sceptre.", "Can you remove charges from my sceptre?")) {
+                            1 -> {
+                                chargeSceptre(onlyCharge = true)
+                                return@queue
+                            }
+                            2 -> {}
+                            else -> return@queue
+                        }
                         chatPlayer("Can you remove charges from my sceptre?")
                         PlunderSceptre.uncharge(player)
                         chatNpc("It is done.", npc = MUMMY)

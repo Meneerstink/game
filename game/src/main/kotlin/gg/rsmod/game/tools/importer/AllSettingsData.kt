@@ -229,6 +229,7 @@ object AllSettingsData {
             61, 62, 63, 64, // Show warning when casting Dareeyak / Carrallanger / Annakarl / Ghorrock Teleport (AllSettings.WILD_SPELL_WARN_OFF)
             253, // Show warning on Wilderness teleport levers (DISABLE_LEVER_WARNING, levers.plugin.kts)
             67, 68, 69, 70, 71, 72, 73, 74, 75, // tablet warnings = the tablet's Configure switch (AllSettings.TABLET_WARN_ITEM) + Disable/Enable all
+            50, 8, 4, 3, 116, 280, // carried out by the client: follower options, data orbs, prayer tooltips, remaining XP, regeneration rings, max hit threshold
             76, 77, // Disable / Enable Wilderness teleport warnings (the spell rows 61-64)
             297, 298, // Grand Exchange price warnings (opt-in, owner 13-12)
             234, 235, // Examine price info - Grand Exchange and Alchemy

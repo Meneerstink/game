@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
+import gg.rsmod.plugins.content.items.EnchantedLyre
 import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
@@ -206,6 +207,12 @@ object FremennikTasks {
     }
 
     fun enchant(player: Player, fish: Int) {
+        // After the trials the offering charges the lyre for the Rellekka teleport (EnchantedLyre).
+        if (FremennikTrials.isFinished(player)) {
+            val answer = EnchantedLyre.offerOne(player, EnchantedLyre.Fish.values().first { it.raw == fish })
+            if (!answer.startsWith("I offer")) player.message(answer)
+            return
+        }
         if (swap(player, listOf(Items.LYRE, fish), listOf(Items.ENCHANTED_LYRE))) player.message("The altar takes your offering. Your lyre feels different.")
         else player.message("The Fossegrimen wants a fish, and a lyre to bless.")
     }

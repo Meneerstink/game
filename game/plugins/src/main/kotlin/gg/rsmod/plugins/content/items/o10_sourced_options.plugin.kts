@@ -93,17 +93,11 @@ boundWhereCached(Items.ADDRESS_FORM, "read") { p ->
 }
 on_button(interfaceId = ADDRESS_FORM_UI, component = 6) { player.closeInterface(InterfaceDestination.MAIN_SCREEN) }
 
-// Ogre bow Wiki rev15183145: only the pre-quest message is sourced. A post-quest
-// kill counter/message needs its own source and is deliberately not fabricated.
-fun checkOgrePrequest(p: gg.rsmod.game.model.entity.Player) {
-    if (!gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(p, "Big Chompy Bird Hunting")) {
-        p.message("You've scratched up no kills yet! You've got to complete the quest first!")
-    }
-}
+// Ogre bow "Check kills": ChompyHunting.checkKills (OSRS Wiki Chompy bird hunting, donor Zenyte BowItemAction).
 listOf(Items.OGRE_BOW, Items.COMP_OGRE_BOW).forEach { bow ->
-    boundWhereCached(bow, "check kills") { p -> checkOgrePrequest(p) }
+    boundWhereCached(bow, "check kills") { p -> gg.rsmod.plugins.content.activity.chompy.ChompyHunting.checkKills(p) }
     val def = world.definitions.get(ItemDef::class.java, bow)
     if (def.equipmentMenu.any { it.equals("check kills", ignoreCase = true) }) {
-        on_equipment_option(item = bow, option = "check kills") { checkOgrePrequest(player) }
+        on_equipment_option(item = bow, option = "check kills") { gg.rsmod.plugins.content.activity.chompy.ChompyHunting.checkKills(player) }
     }
 }

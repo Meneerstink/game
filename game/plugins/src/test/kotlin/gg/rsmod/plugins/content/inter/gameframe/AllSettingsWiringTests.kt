@@ -133,7 +133,7 @@ class AllSettingsWiringTests {
 
     @Test
     fun `the plugin rows switch the client plugin keys (bouwer1 18-12)`() {
-        val ids = listOf(115, 279, 5, 6, 128, 82, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385)
+        val ids = listOf(115, 279, 5, 6, 128, 82, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 50, 8, 4, 3, 116)
         ids.forEach { assertTrue("row $it in WORKING", it in AllSettingsData.WORKING) }
         assertEquals(ids.toSet(), AllSettings.HUD_TOGGLES.keys)
         assertTrue(236 in AllSettingsData.WORKING)
@@ -222,5 +222,25 @@ class AllSettingsWiringTests {
         val fired = (0..500 step afk.CHECK_EVERY).filter { afk.notifyNow(it + 3, 5) }
         assertEquals(listOf(450), fired)
         assertTrue(!afk.idleTooLong(453, 5) && afk.idleTooLong(500, 5))
+    }
+
+    @Test
+    fun `run-2512 - the client-side rows work and only OSRS's attack style row is left locked`() {
+        listOf(50, 8, 4, 3, 116, 280).forEach { assertTrue("row $it is working", it in AllSettingsData.WORKING) }
+        assertEquals(listOf(123), AllSettingsData.ROWS.filter { AllSettingsData.locked(it) }.map { it.osrs })
+        val config = gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig
+        val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        io.mockk.every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
+        // The defaults change nothing for a player who never opens the window.
+        assertEquals(listOf(false, true, true, true, false), listOf(50, 8, 4, 3, 116).map { AllSettings.hudToggleOn(player, it) })
+        assertEquals("2", config.get(player, "opponent.maxHitThreshold"))
+        assertTrue(!config.set(player, "opponent.maxHitThreshold", "1") && config.set(player, "opponent.maxHitThreshold", "500") && !config.set(player, "opponent.maxHitThreshold", "501"))
+    }
+
+    @Test
+    fun `run-2512 - the regeneration ring counts whole restore steps`() {
+        val rates = gg.rsmod.plugins.content.mechanics.restoration.RestorationRates
+        // progress 0 at the normal rate: the next step + 9 more = 100 ticks; Rapid Heal 50; one step before the restore: none more.
+        assertEquals(listOf(9, 4, 0, 0, 3), listOf(rates.stepsLeft(0, 1), rates.stepsLeft(0, 2), rates.stepsLeft(90, 1), rates.stepsLeft(0, 15), rates.stepsLeft(0, 3)))
     }
 }

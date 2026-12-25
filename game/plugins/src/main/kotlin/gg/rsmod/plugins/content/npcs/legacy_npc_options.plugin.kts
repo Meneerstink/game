@@ -1,21 +1,9 @@
 package gg.rsmod.plugins.content.npcs
 
-import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.content.quests.foundation.bracket.FremennikTrials
 
-// These two 667 option labels differ from the standard Talk-to label.
-// OSRS cache 2686: FYCIE (1471) and VIKING_LONGHALL_BARKEEP (3932).
-on_npc_option(Npcs.FYCIE, "Talk") {
-    player.queue {
-        // https://oldschool.runescape.wiki/w/Transcript:Fycie
-        if (QuestStatus.isCompleted(player, "Big Chompy Bird Hunting")) {
-            chatNpc("Thanks for da chompy, it was deloverly!", npc = Npcs.FYCIE)
-        } else {
-            chatNpc("You's better talk to Dad, We not talk to wierdly 'umans.", npc = Npcs.FYCIE)
-        }
-    }
-}
-
+// This 667 option label differs from the standard Talk-to label (Fycie: activity/chompy).
+// OSRS cache 2686: VIKING_LONGHALL_BARKEEP (3932).
 on_npc_option(Npcs.THORA_THE_BARKEEP, "Talk to") {
     player.queue {
         if (gg.rsmod.plugins.content.quests.foundation.FoundationQuests.talk(this, Npcs.THORA_THE_BARKEEP)) return@queue

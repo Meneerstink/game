@@ -61,6 +61,18 @@ object RestorationRates {
 
     fun lifeDue(player: Player): Int = advance(player, LIFE_PROGRESS, lifePointRate(player))
 
+    /** Ticks until the next natural life point at the current rate (Regeneration Meter); -1 when the timer is not running. */
+    fun ticksUntilLifeRestore(player: Player): Int {
+        if (!player.timers.has(gg.rsmod.game.model.timer.STAT_RESTORE)) return -1
+        return player.timers[gg.rsmod.game.model.timer.STAT_RESTORE] + stepsLeft(player.attr[LIFE_PROGRESS] ?: 0, lifePointRate(player)) * STEP
+    }
+
+    /** Whole steps after the next one until a channel at [progress] is full. */
+    fun stepsLeft(progress: Int, rate: Int): Int = (CYCLE - progress + STEP * rate - 1) / (STEP * rate) - 1
+
+    /** Ticks one natural life point takes at the current rate. */
+    fun lifeCycle(player: Player): Int = maxOf(STEP, CYCLE / lifePointRate(player))
+
     /** N463 Rejuvenation (OSRS Wiki): switching it on or off restarts the Hitpoints timer from zero at the new rate. */
     fun restartLifeTimer(player: Player) {
         player.attr[LIFE_PROGRESS] = 0

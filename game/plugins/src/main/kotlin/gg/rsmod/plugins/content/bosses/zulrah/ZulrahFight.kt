@@ -62,6 +62,18 @@ class ZulrahFight(player: Player, map: InstancedMap) : BossFight(player, ARENA, 
     private var tailTarget: Spot? = null
     private var tailSwing = ZulrahRules.Tail.RIGHT
 
+    /** The player's action counter at the moment of the diary's resurrection; the fight goes on with the next one. */
+    private var pausedAt: Long? = null
+
+    init { player.preventDeath = { stage != Stage.WAITING && ZulrahResurrection.use(player).also { if (it) pausedAt = player.actionRevision } } }
+
+    override fun paused(): Boolean {
+        if (pausedAt != null && player.actionRevision != pausedAt) pausedAt = null
+        return pausedAt != null
+    }
+
+    override fun onClose() { player.preventDeath = null }
+
     override val retrieval get() = PRIESTESS
     val duration: Int get() = tick - startedAt
 

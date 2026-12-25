@@ -16,7 +16,10 @@ import gg.rsmod.game.model.timer.POISON_IMMUNITY
 import gg.rsmod.game.model.timer.POISON_TIMER
 import gg.rsmod.game.model.timer.VENOM_IMMUNITY
 import gg.rsmod.game.model.timer.VENOM_TIMER
+import gg.rsmod.plugins.content.inter.attack.AttackTab
+import gg.rsmod.plugins.content.inter.attack.SpecialEnergyRegen
 import gg.rsmod.plugins.content.items.osrs.Burns
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat
 import gg.rsmod.plugins.content.mechanics.poison.Poison
 import gg.rsmod.plugins.content.mechanics.poison.Venom
 import gg.rsmod.game.model.timer.TELEBLOCK_TIMER
@@ -54,6 +57,8 @@ object ClientHudSync {
         var cycle = 0
         var boost = intArrayOf(Int.MIN_VALUE, Int.MIN_VALUE, Int.MIN_VALUE)
         var timers = IntArray(TIMER_FIELDS) { Int.MIN_VALUE }
+        var regen: IntArray? = null
+        var regenCycle = 0
         var opponent: String? = null
         var last: java.lang.ref.WeakReference<Pawn>? = null
         var lastPayload: String? = null
@@ -105,6 +110,8 @@ object ClientHudSync {
             state.timers = timers
             state.cycle = now
         }
+
+        syncRegen(player, state, now)
 
         val previousActor = state.last?.get()
         val opponent = heldOpponent(player, state)
@@ -187,6 +194,37 @@ object ClientHudSync {
             remaining(player, MinigameTeleport.TIMER),
             if (player.attr[MAGIC_IMBUE_ATTR] == true) 1 else 0,
             BuffTimers.freezeSpell(player),
+        )
+    }
+
+    /** Only with the Regeneration Meter on; sent again when a value leaves the client's own countdown (a restore, a prayer, a ring). */
+    private fun syncRegen(player: Player, state: State, now: Int) {
+        if (!ClientHudConfig.bool(player, "regenmeter.enabled")) {
+            state.regen = null
+            return
+        }
+        val regen = regen(player)
+        val sent = state.regen
+        val elapsed = now - state.regenCycle
+        if (sent != null && regen.indices.all { if (it == 0 || it == 3) !drifted(sent[it], regen[it], elapsed) else sent[it] == regen[it] }) return
+        ClientHud.send(player, "regen|${regen.joinToString("|")}")
+        state.regen = regen
+        state.regenCycle = now
+    }
+
+    /**
+     * ALLSETTINGS-BUGS-2212/05, the `regen` fields: ticks to the next natural life point, ticks one takes, 1 when it will change the
+     * hitpoints, then ticks to the next 10% special attack energy (0 at 100%: RuneLite's ring stands still there) and ticks that takes.
+     */
+    fun regen(player: Player): IntArray {
+        val ring = SpecialEnergyRegen.wearingLightbearer(player)
+        val spec = if (AttackTab.getEnergy(player) >= 100) 0 else SpecialEnergyRegen.remaining(player.timers)
+        return intArrayOf(
+            RestorationRates.ticksUntilLifeRestore(player),
+            RestorationRates.lifeCycle(player),
+            if (player.getCurrentLifepoints() < player.getMaximumLifepoints()) 1 else 0,
+            spec,
+            SigilCombat.specRegenTicks(player, ring) ?: SpecialEnergyRegen.interval(ring),
         )
     }
 
