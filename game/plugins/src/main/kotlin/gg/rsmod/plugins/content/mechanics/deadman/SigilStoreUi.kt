@@ -27,8 +27,12 @@ object SigilStoreUi {
     const val MAIN = S.INTERFACE_ID
     private const val TITLE = "Deadman's Skull Store"
     private const val CURRENCY = "Deadman Points"
-    private const val HELP = "This panel will show further information about an item when selected from the left-hand menu.<br><br>" +
+    private const val HELP = "Feel free to peruse our stock.<br><br>This panel will show further information about an item when selected from the left-hand menu.<br><br>" +
         "Once selected, you may then choose to purchase the item using the buttons below."
+
+    /** The labels of the buy buttons 1 / 5 / 10 / 50; the last three are drawn but off (owner 25-12: one of each sigil per player). */
+    private val BUY_LABELS = listOf(164 to "1", 173 to "5", 182 to "10", 191 to "50")
+    private const val OFF = "<col=9f9f9f>"
 
     /** Select (1), Buy-1 (2) and Examine (10): the stock is one, so the 5/10/50 options stay off. */
     private const val CARD_EVENTS = 0x406
@@ -79,7 +83,6 @@ object SigilStoreUi {
         player.setComponentText(MAIN, 32, CURRENCY)
         player.setComponentHidden(MAIN, 11, false)
         player.setComponentHidden(MAIN, 40, true)
-        (27..29).forEach { player.setComponentHidden(MAIN, it, true) }
         Filter.values().forEach { player.setComponentText(MAIN, S.FILTER_FIRST + it.ordinal, it.label) }
         drawLayout(player)
         player.timers[POINTS_TIMER] = 2
@@ -110,8 +113,6 @@ object SigilStoreUi {
     private fun drawLayout(player: Player) {
         val view = player.attr[VIEW] ?: return
         Dmm2RewardUi.frameLayout(player, MAIN, view.expanded)
-        // One Buy button in the middle of the cluster (owner photo), not four.
-        if (view.expanded) Dmm2RewardUi.layout(player, MAIN, 26, 87, 26, 51, 18) else Dmm2RewardUi.layout(player, MAIN, 26, 78, 26, 44, 18)
         player.setComponentHidden(MAIN, S.COMPACT_LAYER, view.expanded)
         player.setComponentHidden(MAIN, S.EXPANDED_LAYER, !view.expanded)
         fillCards(player, view.expanded)
@@ -164,8 +165,11 @@ object SigilStoreUi {
         player.setComponentPosition(MAIN, W.REWARD_INFO_TEXT, 10, top)
         val lines = text.split("<br>").sumOf { N108Ui.lines(player.world, "p12_full", it, if (view.expanded) 417 else 161) }
         scroll(player, 35, 36, top + lines * 16 + 10)
-        player.setComponentHidden(MAIN, 23, product == null)
-        player.setComponentHidden(MAIN, 26, product == null)
+        // The four buttons always stand there, as on the OSRS photo (owner 25-12); grey = nothing to buy with it.
+        BUY_LABELS.forEachIndexed { button, (component, amount) ->
+            val on = button == 0 && product != null && SigilStore.stock(player, product) > 0
+            player.setComponentText(MAIN, component, if (on) amount else "$OFF$amount")
+        }
         drawPoints(player, view)
     }
 
