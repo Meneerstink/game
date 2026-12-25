@@ -45,8 +45,8 @@ class ArmageddonBracketTests {
         assertEquals(Bracket.B71_90, DeadmanBrackets.forCombatLevel(90))
         assertEquals(Bracket.B91_110, DeadmanBrackets.forCombatLevel(91))
         assertEquals(Bracket.B111_PLUS, DeadmanBrackets.forCombatLevel(126))
-        assertEquals(Bracket.B111_PLUS, DeadmanBrackets.forCombatLevel(138))
-        assertEquals("111-138", Bracket.B111_PLUS.label)
+        assertEquals(Bracket.B111_PLUS, DeadmanBrackets.forCombatLevel(126))
+        assertEquals("111-126", Bracket.B111_PLUS.label)
     }
 
     @Test

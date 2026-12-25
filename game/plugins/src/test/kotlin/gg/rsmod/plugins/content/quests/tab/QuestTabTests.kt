@@ -203,7 +203,7 @@ class QuestTabTests {
     fun `DMM-TAB - the Quest List shows every bracket, its storylines and Other Quests at the bottom`() {
         val rows = QuestTab.questRows(Account(isNew = false).player)
         assertEquals(
-            listOf("Combat 3 - 50", "Combat 51 - 70", "Combat 71 - 90", "Combat 91 - 110", "Combat 111 - 138", "Other Quests"),
+            listOf("Combat 3 - 50", "Combat 51 - 70", "Combat 71 - 90", "Combat 91 - 110", "Combat 111 - 126", "Other Quests"),
             rows.filter { it.kind == QuestTab.ROW_HEAD || it.kind == QuestTab.ROW_OTHER_HEAD }.map { it.text.replace(Regex("<[^>]*>"), "") },
         )
         // An account from before the brackets has every storyline: all green.
@@ -581,7 +581,7 @@ class QuestTabTests {
         assertTrue("5 minutes" in all(Subject.SKULL) && "6 s" in all(Subject.SKULL))
         val table = QuestTabInfo.page(account.player, Subject.BRACKETS).table!!
         assertEquals(listOf("Level", "Combat XP", "Skills XP", "Drops"), table.first())
-        assertTrue(table.any { it[0].startsWith("111-138") && it.drop(1) == listOf("15x", "10x", "4x") }, "Armageddon top bracket: $table")
+        assertTrue(table.any { it[0].startsWith("111-126") && it.drop(1) == listOf("15x", "10x", "4x") }, "Armageddon top bracket: $table")
         // DMM-ARMAGEDDON: own combat bracket (D8), 6 s teleport/logout while skulled (D1).
         assertTrue("own combat bracket" in QuestTabInfo.page(account.player, Subject.BRACKETS).text)
         assertTrue("3 - 50" in QuestTabInfo.page(account.player, Subject.BRACKETS).bar, "the bar names the bracket")

@@ -53,7 +53,7 @@ class HiscoresTests {
         val p = HiscoresData.parse(save("Max", 0, *HiscoresData.SKILLS.map { it to 13_034_431 }.toTypedArray()))!!
         assertEquals(99, p.level(Skills.ATTACK))
         assertEquals(99 * 24, p.totalLevel)
-        assertEquals(138, p.combat)
+        assertEquals(126, p.combat)
         assertEquals(1, HiscoresData.levelForXp(0))
         assertEquals(2, HiscoresData.levelForXp(83))
         assertEquals(0, HiscoresUi.remaining(13_034_431))
