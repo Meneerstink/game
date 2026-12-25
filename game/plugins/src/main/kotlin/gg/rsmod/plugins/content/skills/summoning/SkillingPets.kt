@@ -168,7 +168,8 @@ object SkillingPets {
 
     fun woodcutting(player: Player, tree: TreeType) = roll(player, "Beaver", Skills.WOODCUTTING, WOODCUTTING[tree])
 
-    fun fishing(player: Player, fish: Fish) = roll(player, "Heron", Skills.FISHING, FISHING[fish])
+    /** [rarity]: shark lures make the Heron 4, 5 or 6 times as rare (OSRS Wiki Shark lure). */
+    fun fishing(player: Player, fish: Fish, rarity: Int = 1) = roll(player, "Heron", Skills.FISHING, FISHING[fish]?.times(rarity))
 
     fun pickpocket(player: Player, target: PickpocketTarget) = roll(player, "Rocky", Skills.THIEVING, PICKPOCKET[target])
 
