@@ -148,5 +148,85 @@
       "left": 12047,
       "right": 12045
     }
+  },
+  {
+    "opened": {
+      "left": 72938,
+      "right": 72939
+    },
+    "closed": {
+      "left": 70792,
+      "right": 70793
+    }
+  },
+  {
+    "opened": {
+      "left": 72940,
+      "right": 72941
+    },
+    "closed": {
+      "left": 67339,
+      "right": 67340
+    }
+  },
+  {
+    "opened": {
+      "left": 72942,
+      "right": 72943
+    },
+    "closed": {
+      "left": 68204,
+      "right": 68203
+    }
+  },
+  {
+    "opened": {
+      "left": 72944,
+      "right": 72945
+    },
+    "closed": {
+      "left": 70263,
+      "right": 70262
+    }
+  },
+  {
+    "opened": {
+      "left": 72946,
+      "right": 72947
+    },
+    "closed": {
+      "left": 69876,
+      "right": 69880
+    }
+  },
+  {
+    "opened": {
+      "left": 72948,
+      "right": 72949
+    },
+    "closed": {
+      "left": 69877,
+      "right": 69881
+    }
+  },
+  {
+    "opened": {
+      "left": 72950,
+      "right": 72951
+    },
+    "closed": {
+      "left": 69878,
+      "right": 69882
+    }
+  },
+  {
+    "opened": {
+      "left": 72952,
+      "right": 72953
+    },
+    "closed": {
+      "left": 69879,
+      "right": 69883
+    }
   }
 ]
