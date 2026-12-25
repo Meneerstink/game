@@ -121,4 +121,81 @@ object Seeds {
                 nothing(50)
             }
         }
+
+    /**
+     * OSRS 'General seed drop table' at Obor's combat level (it shifts with the level): the rates of the Wiki page "Obor". Snape grass and potato cactus
+     * seeds do not exist here -> nothing.
+     */
+    val generalSeedTableObor =
+        DropTableFactory.build {
+            main {
+                total(1000000)
+                obj(Items.POTATO_SEED, quantity = 4, slots = 169197)
+                obj(Items.ONION_SEED, quantity = 4, slots = 126181)
+                obj(Items.CABBAGE_SEED, quantity = 4, slots = 83648)
+                obj(Items.TOMATO_SEED, quantity = 3, slots = 41590)
+                obj(Items.SWEETCORN_SEED, quantity = 3, slots = 20737)
+                obj(Items.STRAWBERRY_SEED, quantity = 2, slots = 10369)
+                obj(Items.WATERMELON_SEED, quantity = 2, slots = 4957)
+                obj(Items.BARLEY_SEED, quantity = 4, slots = 52427)
+                obj(Items.HAMMERSTONE_SEED, quantity = 3, slots = 52061)
+                obj(Items.ASGARNIAN_SEED, quantity = 3, slots = 39183)
+                obj(Items.JUTE_SEED, quantity = 2, slots = 38977)
+                obj(Items.YANILLIAN_SEED, quantity = 2, slots = 26030)
+                obj(Items.KRANDORIAN_SEED, quantity = 2, slots = 12992)
+                obj(Items.WILDBLOOD_SEED, quantity = 1, slots = 6600)
+                obj(Items.MARIGOLD_SEED, quantity = 1, slots = 43033)
+                obj(Items.NASTURTIUM_SEED, quantity = 1, slots = 28524)
+                obj(Items.ROSEMARY_SEED, quantity = 1, slots = 18427)
+                obj(Items.WOAD_SEED, quantity = 1, slots = 13610)
+                obj(Items.LIMPWURT_SEED, quantity = 1, slots = 10868)
+                obj(Items.REDBERRY_SEED, quantity = 1, slots = 36494)
+                obj(Items.CADAVABERRY_SEED, quantity = 1, slots = 25495)
+                obj(Items.DWELLBERRY_SEED, quantity = 1, slots = 18202)
+                obj(Items.JANGERBERRY_SEED, quantity = 1, slots = 7270)
+                obj(Items.WHITEBERRY_SEED, quantity = 1, slots = 2634)
+                obj(Items.POISON_IVY_SEED, quantity = 1, slots = 999)
+                obj(Items.GUAM_SEED, quantity = 1, slots = 14400)
+                obj(Items.MARRENTILL_SEED, quantity = 1, slots = 9809)
+                obj(Items.TARROMIN_SEED, quantity = 1, slots = 6701)
+                obj(Items.HARRALANDER_SEED, quantity = 1, slots = 4542)
+                obj(Items.RANARR_SEED, quantity = 1, slots = 3102)
+                obj(Items.TOADFLAX_SEED, quantity = 1, slots = 2113)
+                obj(Items.IRIT_SEED, quantity = 1, slots = 1439)
+                obj(Items.AVANTOE_SEED, quantity = 1, slots = 989)
+                obj(Items.KWUARM_SEED, quantity = 1, slots = 674)
+                obj(Items.SNAPDRAGON_SEED, quantity = 1, slots = 450)
+                obj(Items.CADANTINE_SEED, quantity = 1, slots = 315)
+                obj(Items.LANTADYME_SEED, quantity = 1, slots = 225)
+                obj(Items.DWARF_WEED_SEED, quantity = 1, slots = 135)
+                obj(Items.TORSTOL_SEED, quantity = 1, slots = 90)
+                obj(Items.BITTERCAP_MUSHROOM_SPORE, quantity = 1, slots = 27675)
+                obj(Items.BELLADONNA_SEED, quantity = 1, slots = 16618)
+                obj(Items.CACTUS_SEED, quantity = 1, slots = 11078)
+                nothing(9140)
+            }
+        }
+
+    /** The same table at the level of the Sulphur Lizard of Mount Karuulm (Wiki "Sulphur Lizard"): allotment seeds and a few hops. */
+    val generalSeedTableSulphurLizard =
+        DropTableFactory.build {
+            main {
+                total(1000000)
+                obj(Items.POTATO_SEED, quantity = 4, slots = 353675)
+                obj(Items.ONION_SEED, quantity = 4, slots = 266924)
+                obj(Items.CABBAGE_SEED, quantity = 4, slots = 176837)
+                obj(Items.TOMATO_SEED, quantity = 3, slots = 88419)
+                obj(Items.SWEETCORN_SEED, quantity = 3, slots = 44072)
+                obj(Items.STRAWBERRY_SEED, quantity = 2, slots = 22036)
+                obj(Items.WATERMELON_SEED, quantity = 2, slots = 10534)
+                obj(Items.BARLEY_SEED, quantity = 4, slots = 6834)
+                obj(Items.HAMMERSTONE_SEED, quantity = 3, slots = 6805)
+                obj(Items.ASGARNIAN_SEED, quantity = 3, slots = 5133)
+                obj(Items.JUTE_SEED, quantity = 2, slots = 5104)
+                obj(Items.YANILLIAN_SEED, quantity = 2, slots = 3402)
+                obj(Items.KRANDORIAN_SEED, quantity = 2, slots = 1701)
+                obj(Items.WILDBLOOD_SEED, quantity = 1, slots = 865)
+                nothing(7659)
+            }
+        }
 }

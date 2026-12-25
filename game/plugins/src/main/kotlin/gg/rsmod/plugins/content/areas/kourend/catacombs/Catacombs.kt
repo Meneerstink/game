@@ -9,6 +9,7 @@ import gg.rsmod.plugins.api.ext.hasItem
 import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.drops.DropTableBuilder
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.skills.fishing.FishingItems
 
 /** The Catacombs of Kourend: the dark totem, the shards, prayer from buried bones and Skotizo's loot. OSRS Wiki, 23-12-2026. */
 object Catacombs {
@@ -107,7 +108,7 @@ object Catacombs {
 
     // ----------------------------------------------------------------------------------------------------------------- Skotizo
 
-    /** OSRS Wiki 'Skotizo'. Not in this world, so an empty slot: raw anglerfish (7/100), ensouled demon head, brimstone key. */
+    /** OSRS Wiki 'Skotizo'. Not in this world, so left out: the ensouled demon head; the brimstone key is Konar's. */
     val skotizo =
         DropTableFactory.build {
             guaranteed {
@@ -140,7 +141,7 @@ object Catacombs {
                 obj(Items.BATTLESTAFF_NOTED, quantity = 25, slots = 70)
                 obj(Items.ONYX_BOLT_TIPS, quantity = 40, slots = 70)
                 obj(Items.SHIELD_LEFT_HALF, slots = 10)
-                nothing(70)
+                obj(FishingItems.RAW_ANGLERFISH_NOTED, quantity = 60, slots = 70)
             }
             table("Elite clue") {
                 total(5)
