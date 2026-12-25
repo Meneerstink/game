@@ -434,13 +434,19 @@ object BarrowsPetTalk {
         }
     }
 
+    /** Another player's follower; a brother who walks around in a menagerie follows nobody and simply talks. */
+    private fun someoneElses(
+        player: Player,
+        pet: Npc,
+    ): Boolean = Pets.current(player) !== pet && player.world.players.any { it !== player && Pets.current(it) === pet }
+
     /** Talk-to: his voice, then a conversation; somebody else's brother has one line for you. */
     suspend fun QueueTask.talk(
         pet: Npc,
         brother: Brother,
     ) {
         PetVoices.play(player, pet)
-        if (Pets.current(player) !== pet) {
+        if (someoneElses(player, pet)) {
             say(pet, listOf(SCRIPTS.getValue(brother).stranger))
             return
         }
@@ -455,7 +461,7 @@ object BarrowsPetTalk {
     ) {
         PetVoices.play(player, pet)
         when {
-            Pets.current(player) !== pet -> say(pet, listOf(SCRIPTS.getValue(brother).stranger))
+            someoneElses(player, pet) -> say(pet, listOf(SCRIPTS.getValue(brother).stranger))
             else -> say(pet, if (weapon) SCRIPTS.getValue(brother).weapon else SPADE)
         }
     }
