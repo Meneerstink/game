@@ -67,6 +67,16 @@ SpecialAttacks.register(30, Items.DRAGON_HALBERD, gg.rsmod.plugins.content.items
     adjacentTargets(player, victim).forEach { other -> meleeHit(player, other, accuracy = 0.75, damage = 1.1, delay = 1) }
 }
 
+val shoveStunTicks = 5
+val shoveBindImmunityStart = TimerKey(resetOnDeath = true)
+
+on_timer(shoveBindImmunityStart) {
+    // OSRS Wiki, Dragon spear: binds cannot land for five ticks after Shove's stun wears off.
+    val immunity = gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER
+    val existing = if (player.timers.has(immunity)) player.timers[immunity] else 0
+    player.timers[immunity] = maxOf(existing, gg.rsmod.plugins.api.ext.FREEZE_IMMUNITY_TICKS)
+}
+
 /* Dragon spear / Zamorakian spear - Shove: 25%, no damage; pushes the victim back one tile and stuns it for 3 seconds. */
 SpecialAttacks.register(
     25,
@@ -85,6 +95,9 @@ SpecialAttacks.register(
         return@register
     }
     player.animate(1064)
+    // Like Void's SpearShove, the cooldown follows the duration of this special, not the weapon speed.
+    player.attr[gg.rsmod.plugins.content.combat.Combat.ATTACK_DELAY_OVERRIDE] = shoveStunTicks
+    if (victim is Player) victim.timers[shoveBindImmunityStart] = shoveStunTicks
     // Graphic 253's sequence 2039 carries the Shove sound (cache: synth 5274, radius 20); the server cue doubled it.
     player.graphic(253, 96)
     val dx = victim.tile.x - player.tile.x
@@ -93,16 +106,16 @@ SpecialAttacks.register(
     // OSRS Wiki "Dragon spear": "the brief stun causes all incoming damage to be stalled until it expires, after which all damage
     // taken is applied at once" (PvP run 2026-10-03, conform combat "stun").
     if (world.collision.isBlocked(victim.tile, gg.rsmod.game.model.Direction.between(victim.tile, dest), false)) {
-        victim.stun(5)
-        victim.timers[gg.rsmod.game.model.timer.DAMAGE_STALL_TIMER] = 5
+        victim.stun(shoveStunTicks)
+        victim.timers[gg.rsmod.game.model.timer.DAMAGE_STALL_TIMER] = shoveStunTicks
         return@register
     }
-    victim.stun(5) {
+    victim.stun(shoveStunTicks) {
         victim.animate(424)
         victim.graphic(80, 96)
         if (victim is Player) victim.message("You have been stunned!")
     }
-    victim.timers[gg.rsmod.game.model.timer.DAMAGE_STALL_TIMER] = 5
+    victim.timers[gg.rsmod.game.model.timer.DAMAGE_STALL_TIMER] = shoveStunTicks
     victim.moveTo(dest.x, dest.z, dest.height)
 }
 

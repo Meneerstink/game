@@ -7,6 +7,7 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.timer.ATTACK_DELAY
+import gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER
 import gg.rsmod.game.model.timer.FROZEN_TIMER
 import gg.rsmod.game.model.timer.SPECIAL_ATTACK_TIMER
 import gg.rsmod.game.model.timer.STAFF_OF_LIGHT_TIMER
@@ -17,6 +18,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.freeze
+import gg.rsmod.plugins.api.ext.STUN_IMMUNITY_TIMER
 import gg.rsmod.plugins.api.ext.setSpellbook
 import gg.rsmod.plugins.api.ext.setVarbit
 import gg.rsmod.plugins.api.ext.getVarp
@@ -1032,6 +1034,8 @@ object CombatSuite : Conformance.Suite {
         reset(b, arena.transform(1, 0))
         b.timers.remove(gg.rsmod.game.model.timer.STUN_TIMER)
         a.equipment[3] = Item(Items.ZAMORAKIAN_SPEAR)
+        // The bots fight through the regular Deadman risk check and must carry the minimum risk.
+        a.inventory.add(Items.COINS_995, 250_000)
         a.attr[gg.rsmod.game.model.attr.LAST_KNOWN_WEAPON_TYPE] = a.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, Items.ZAMORAKIAN_SPEAR).weaponType
         a.addBlock(UpdateBlockType.APPEARANCE)
         wait(1)
@@ -1059,7 +1063,9 @@ object CombatSuite : Conformance.Suite {
         a.resetInteractions()
         Combat.reset(a)
         if (stunAt < 0) {
-            run.add(Result(e, "setup: Zamorakian spear Shove stuns the player", Verdict.FAIL, "stunned", "not stunned (${lastMessages(run, "C1", c)})"))
+            val riskRefusal = gg.rsmod.plugins.content.mechanics.pvp.AttackRisk.refusal(a, b)
+            run.add(Result(e, "setup: Zamorakian spear Shove stuns the player", Verdict.FAIL, "stunned",
+                "not stunned (${riskRefusal ?: lastMessages(run, "C1", c)})"))
             return
         }
         run.check(e, "Shove special energy", 100 - AttackTab.getEnergy(a), "osrs wiki Dragon spear" to 25)
@@ -1075,11 +1081,17 @@ object CombatSuite : Conformance.Suite {
         val pushed = b.tile
         var endAt = -1
         var moved = -1
+        var bindImmunity = 0
+        var bindRefused = false
         t = 0
         while (t++ < 15) {
             Bots.walk(b, pushed.transform(0, 5))
             wait(1)
-            if (endAt < 0 && !b.timers.has(gg.rsmod.game.model.timer.STUN_TIMER)) endAt = run.world.currentCycle
+            if (endAt < 0 && !b.timers.has(gg.rsmod.game.model.timer.STUN_TIMER)) {
+                endAt = run.world.currentCycle
+                if (b.timers.has(FREEZE_IMMUNITY_TIMER)) bindImmunity = b.timers[FREEZE_IMMUNITY_TIMER]
+                bindRefused = !b.freeze(8, a) {}
+            }
             if (!b.tile.sameAs(pushed)) {
                 moved = run.world.currentCycle - stunAt
                 break
@@ -1090,6 +1102,8 @@ object CombatSuite : Conformance.Suite {
         val landed = hitEvents(run, "C2", dealt).firstOrNull()?.first
         run.expectTrue(e, "a hit dealt during the stun lands when the stun ends", landed != null && endAt > 0 && landed >= endAt - 1 && landed <= endAt + 1,
             "dealt t$dealt (delay 1) landed t$landed stun ended t$endAt", "osrs wiki: incoming damage stalled until the stun expires")
+        run.check(e, "bind immunity at the end of Shove (ticks)", bindImmunity, source to 5)
+        run.check(e, "a bind is refused after Shove", bindRefused, source to true)
         // One tick of immunity after the stun wears off.
         b.timers.remove(gg.rsmod.game.model.timer.STUN_TIMER)
         wait(3)
@@ -1102,7 +1116,16 @@ object CombatSuite : Conformance.Suite {
         val acceptedNext = b.stun(5) {}
         b.timers.remove(gg.rsmod.game.model.timer.STUN_TIMER)
         run.expectTrue(e, "stun immunity: refused on the tick the stun ends, allowed one tick later", refusedAtEnd && acceptedNext, "refused=$refusedAtEnd next=$acceptedNext", "osrs wiki: one tick of immunity")
+
+        b.timers.remove(STUN_IMMUNITY_TIMER)
         b.moveTo(arena.transform(1, 0))
+        AttackTab.setEnergy(a, 100)
+        val followUp = SpecialAttacks.perform(a, b, run.world)
+        run.check(e, "another Shove succeeds after immunity", followUp, source to SpecialAttacks.Outcome.PERFORMED)
+        if (followUp == SpecialAttacks.Outcome.PERFORMED) {
+            Combat.postAttack(a, b)
+            run.check(e, "attack delay after a successful Shove (ticks)", a.timers[ATTACK_DELAY], source to 5)
+        }
     }
 
     /**

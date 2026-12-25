@@ -201,6 +201,9 @@ object Combat {
     /** Set by an attack whose landing makes the attacker's next attack one tick sooner; consumed by [postAttack]. */
     val NEXT_ATTACK_ONE_TICK_FASTER = gg.rsmod.game.model.attr.AttributeKey<Boolean>(resetOnDeath = true)
 
+    /** Set by a special with its own attack speed and consumed by [postAttack] for that swing. */
+    val ATTACK_DELAY_OVERRIDE = gg.rsmod.game.model.attr.AttributeKey<Int>(resetOnDeath = true)
+
     fun postAttack(
         pawn: Pawn,
         target: Pawn,
@@ -209,7 +212,8 @@ object Combat {
         // Interruptible actions observe the actual swing, even when a re-armed combat timer stays at the same value.
         pawn.recordAction()
         target.recordAction()
-        val attackDelay = CombatConfigs.getAttackDelay(pawn)
+        val attackDelay = pawn.attr[ATTACK_DELAY_OVERRIDE] ?: CombatConfigs.getAttackDelay(pawn)
+        pawn.attr.remove(ATTACK_DELAY_OVERRIDE)
         pawn.attr.remove(SPELL_OF_THIS_ATTACK)
         pawn.timers[ATTACK_DELAY] = attackDelay
         // Blood moon armour Bloodrager: the dual macuahuitl attacks one tick earlier after a trigger (MoonSets).
