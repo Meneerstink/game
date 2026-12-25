@@ -7,6 +7,7 @@ import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
@@ -307,21 +308,23 @@ object TreeGnomeVillage : ShortQuest(
     // ------------------------------------------------------------------------------------------------ Elkoy and the ceremony
 
     /**
-     * Elkoy shows the way through the maze. A conversation (STANDARD) stands still behind a main-screen window unless it holds an
-     * answer (PawnQueueTaskSet.isPaused): without one the screen stayed black for ever (seen in the client 25-12).
+     * Elkoy shows the way through the maze. A conversation (STANDARD) stands still behind a main-screen window
+     * (PawnQueueTaskSet.isPaused), so the walk is a task of its own and the conversation goes on after it: inside the conversation
+     * the screen stayed black for ever (seen in the client 25-12).
      */
     suspend fun escort(task: QueueTask, to: Tile) {
         val player = task.player
-        task.requestReturnValue = Unit
-        player.lock()
-        player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
-        task.wait(3)
-        player.moveTo(to)
-        player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
-        task.wait(3)
-        player.closeMainInterface()
-        player.unlock()
-        task.requestReturnValue = null
+        var arrived = false
+        player.lockingQueue(TaskPriority.WEAK) {
+            player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
+            wait(3)
+            player.moveTo(to)
+            player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
+            wait(3)
+            player.closeMainInterface()
+            arrived = true
+        }
+        task.wait { arrived }
     }
 
     /** The gnomes round the spirit tree chant and the orbs settle in its branches (donor 2009scape KingBolrenDialogue). */
