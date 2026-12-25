@@ -206,6 +206,8 @@ object ChampionsChallenge {
         val now = player.world.currentCycle
         if (now - (player.attr[LAST_REFUSAL] ?: Int.MIN_VALUE / 2) < REFUSAL_DELAY) return
         player.attr[LAST_REFUSAL] = now
+        // The champion's next hit closes his dialogue at once, so the line also goes to the chatbox.
+        player.message("Larxus: I believe I mentioned ${champion.refusal}")
         player.queue { chatNpc("I believe I mentioned ${champion.refusal}", npc = LARXUS) }
     }
 
