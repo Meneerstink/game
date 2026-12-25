@@ -70,7 +70,7 @@ at=3028 3842 0
 me=0 -8
 cam=0 -11 6.5  0 1 0.6
 cam=11 -4 3  -1 1 0.9
-light=sky=1; strength=70; filter=4; corners=1
+light=sky=1; strength=35; filter=4; corners=1
 bot=-7 0 | kit=max:high:melee; wear=@torva; skull=red; pray=deflectmelee; do=fight #2
 bot=-4 0 | kit=max:mid:melee; wear=@dharok; skull=red; pray=melee; do=fight #1
 bot=-1 1 | kit=max:high:melee; wear=@bandos, Dragon claws; skull=red; pray=soulsplit; do=fight #4
@@ -102,7 +102,7 @@ light=sky=0; strength=0; filter=1; corners=1
 bot=-1 0 | kit=pure:high:melee; wear=White partyhat, Armadyl godsword; bare=shield; skull=red; pray=smite; hp=60; spec=yes; do=fight #2; name=Pure Nate
 bot=2 0 | kit=pure:high:melee; wear=Dragon claws, Robin hood hat; skull=blue; pray=melee; hp=45; do=fight #1; look=female; name=Miss Clawz
 bot=-5 4 | kit=70:mid; wear=Dragon chainbody; face=0 0; do=emote CHEER; name=Bram
-bot=-2 5 | kit=def20:cheap; face=0 0; do=emote CLAP
+bot=-2 5 | kit=20:cheap; face=0 0; do=emote CLAP
 bot=2 5 | kit=max:mid:mage; wear=@ahrim; face=0 0; look=female
 bot=6 4 | kit=70:cheap:melee; wear=@rune; face=0 0; do=emote LAUGH
 say=0 3 5m on nate
@@ -147,7 +147,7 @@ cam=4.5 -6.5 1.8  -1.5 2.5 1.1
 cam=-6 -6 5  0 2 0.8
 light=sky=2; strength=60; filter=3; corners=1
 bot=0 -1 | kit=max:high:melee; wear=@bandos, Abyssal bludgeon, Dragon full helm; skull=red; keys=2; face=-3 5; name=Riven Ash
-bot=-4 4 | kit=def20:cheap; face=0 -1; do=emote THINK
+bot=-4 4 | kit=20:cheap; face=0 -1; do=emote THINK
 bot=-1 5 | kit=70:cheap:range; face=0 -1
 bot=-7 4 | kit=pure:mid; face=0 -1; do=emote CRY; look=female
 say=0 2 is he still there
@@ -167,7 +167,7 @@ cam=5 -6.5 2.6  0 0.8 1.0
 cam=-6 -5 3  0 0.5 1.0
 light=sky=0; strength=0; filter=4; corners=1
 bot=0 0 | kit=70:mid:melee; wear=@dharok; skull=red; keys=1; hp=30; do=fight m; name=Wrong Turn
-bot=-6 5 | kit=def20:cheap; face=0 0; do=emote LAUGH
+bot=-6 5 | kit=20:cheap; face=0 0; do=emote LAUGH
 bot=-3 6 | kit=max:cheap:mage; face=0 0; look=female
 bot=6 5 | kit=70:cheap:range; face=0 0; do=emote CLAP
 npc=14407 -3 1 | attack=1
@@ -188,7 +188,7 @@ at=3083 3546 0
 me=0 -8
 cam=0 -9.5 3  0 2 1.6
 cam=9 -3 4.5  0 2 1
-light=sky=2; strength=75; filter=4; corners=1
+light=sky=2; strength=40; filter=4; corners=1
 prop=62747 0 4 10 0
 npc=1615 -4 2 | attack=1
 npc=1615 4 2 | attack=2
@@ -247,7 +247,7 @@ bot=-5 0 | kit=70:mid:melee; wear=@verac, Anti-dragon shield; bare=shield; pray=
 bot=5 1 | kit=max:high:range; wear=Dragon hunter crossbow, Anti-dragon shield; pray=mage; do=fight m; look=female
 bot=-6 5 | kit=70:cheap:range; pray=range; do=fight m
 bot=5 6 | kit=max:mid:mage; wear=@mystic, Staff of fire; pray=mage; spell=ICE_BLITZ; do=fight m; look=female
-bot=3 -4 | kit=def20:cheap:melee; wear=Anti-dragon shield, Rune scimitar; hp=40; do=fight m
+bot=3 -4 | kit=20:cheap:melee; wear=Anti-dragon shield, Rune scimitar; hp=40; do=fight m
 say=0 1 shields up!!
 say=2 6 it burns IT BURNS
 say=4.6 3 stay behind me rookie
@@ -414,7 +414,7 @@ light=sky=1; strength=50; filter=2; corners=1
 bot=-1 0 | kit=max:mid:melee; wear=@dharok; hp=25; do=fight #2; name=Sand Baron
 bot=2 0 | kit=max:mid:melee; wear=Abyssal whip, Dragon defender, @bandos; hp=60; do=fight #1; look=female; name=Whip Queen
 bot=-5 4 | kit=70:cheap; face=0 0; do=emote CHEER
-bot=-1 5 | kit=def20:mid; face=0 0; do=emote CLAP; look=female
+bot=-1 5 | kit=20:mid; face=0 0; do=emote CLAP; look=female
 bot=4 5 | kit=max:cheap:mage; face=0 0; do=emote CHEER
 say=0 3 dharok 100% dharok
 say=2.2 5 all my gp on the whip
@@ -498,7 +498,7 @@ at=3565 3289 0
 me=0 -8
 cam=0 -9.5 1.8  0 3 1.7
 cam=9 -5 5  0 2 1
-light=sky=2; strength=85; filter=4; corners=1
+light=sky=2; strength=40; filter=4; corners=1
 npc=2025 -7 4 | face=cam
 npc=2026 -4 5 | face=cam
 npc=2027 -1 6 | face=cam
@@ -506,7 +506,7 @@ npc=2028 2 6 | face=cam
 npc=2029 5 5 | face=cam
 npc=2030 8 4 | face=cam
 bot=0 -1 | kit=70:cheap:melee; wear=Large spade; bare=shield; face=0 6; name=Tarn Wilde
-bot=-4 -3 | kit=def20:mid; face=0 6; do=emote SCARED; look=female; name=Nettle Crow
+bot=-4 -3 | kit=20:mid; face=0 6; do=emote SCARED; look=female; name=Nettle Crow
 say=0 1 so... which one did you wake up
 say=3 2 all of them
 say=5 1 all of them??
@@ -526,7 +526,7 @@ cam=-8 6 4.5  0 -1 0.6
 light=sky=1; strength=60; filter=2; corners=1; blur=1
 bot=-6 0 | kit=max:cheap; wear=@angler; do=skill fish
 bot=-3 0 | kit=70:cheap:range; do=skill fish; look=female
-bot=0 0 | kit=def20:cheap:melee; do=skill fish
+bot=0 0 | kit=20:cheap:melee; do=skill fish
 bot=4 0 | kit=max:mid; wear=Fishing cape (t), Blue boater; do=skill fish
 bot=8 1 | kit=70:cheap:mage; do=skill fish; look=female
 say=1 2 lobbies or sharks today?
@@ -548,7 +548,7 @@ cam=-7 -6 4.5  0 1 0.9
 light=sky=0; strength=0; filter=2; corners=1; blur=1
 bot=-4 1 | kit=max:cheap; wear=@lumber; do=skill chop
 bot=0 2 | kit=70:mid:melee; do=skill chop; look=female
-bot=4 1 | kit=def20:cheap; do=skill chop
+bot=4 1 | kit=20:cheap; do=skill chop
 bot=2 -2 | kit=max:mid; wear=Woodcutting cape; do=skill chop
 bot=-2 -3 | kit=pure:cheap; do=skill fletch; look=female
 say=1 4 NEST
@@ -569,7 +569,7 @@ cam=-6 -5 4.5  0 1 0.8
 light=sky=0; strength=0; filter=4; corners=1
 bot=-4 1 | kit=max:cheap; wear=@miner; do=skill mine
 bot=0 2 | kit=70:cheap:melee; do=skill mine
-bot=4 1 | kit=def20:cheap; do=skill mine; look=female
+bot=4 1 | kit=20:cheap; do=skill mine; look=female
 bot=2 -2 | kit=max:mid; wear=Mining cape (t); do=skill mine
 bot=-3 -3 | kit=pure:cheap; do=skill mine
 say=1 1 this rock hates me
@@ -590,7 +590,7 @@ light=sky=1; strength=45; filter=1; corners=1
 bot=-4 1 | kit=none; wear=Farming hood, Farming cape, Gardening boots; do=act rake
 bot=0 2 | kit=70:cheap:range; bare=weapon,shield,head; do=act plant; look=female
 bot=4 1 | kit=max:cheap; bare=weapon,shield; wear=Farming cape (t); do=act water
-bot=-2 -3 | kit=def20:cheap; bare=weapon,shield; do=act rake; look=female
+bot=-2 -3 | kit=20:cheap; bare=weapon,shield; do=act rake; look=female
 say=1 1 who planted potatoes in my herb patch
 say=4 4 ...
 say=6 4 no idea
@@ -608,7 +608,7 @@ cam=5 -7 2.2  0 0.8 1.0
 cam=-7 -6 5  0 1 0.8
 light=sky=1; strength=40; filter=2; corners=1
 bot=-3 1 | kit=max:cheap; wear=Rogue mask, Rogue top, Rogue trousers, Rogue gloves, Rogue boots; bare=weapon,shield; face=-3 3; do=act pickpocket
-bot=2 2 | kit=def20:cheap; bare=weapon,shield; face=2 4; do=act pickpocket; look=female
+bot=2 2 | kit=20:cheap; bare=weapon,shield; face=2 4; do=act pickpocket; look=female
 bot=5 0 | kit=70:mid:melee; face=0 0; do=walk 2
 bot=-6 -1 | kit=max:cheap:mage; do=walk 2; look=female
 bot=0 -3 | kit=pure:mid:range; face=2 2; do=emote THINK
@@ -650,7 +650,7 @@ light=sky=2; strength=60; filter=3; corners=1
 bot=-3 -1 | kit=max:cheap:mage; wear=@mystic; bare=weapon,shield; face=0 0; do=act runes; look=female
 bot=3 -1 | kit=max:mid:mage; wear=@ahrim; bare=weapon,shield; face=0 0; do=act runes
 bot=-3 3 | kit=70:cheap:mage; bare=weapon,shield; face=0 0; do=act runes
-bot=3 3 | kit=def20:cheap; bare=weapon,shield; face=0 0; do=act runes; look=female
+bot=3 3 | kit=20:cheap; bare=weapon,shield; face=0 0; do=act runes; look=female
 say=1 2 feel that? thats the cosmic wind
 say=4.4 4 thats my stomach
 say=7 1 focus. 40 more trips
@@ -669,7 +669,7 @@ light=sky=3; strength=40; filter=1; corners=1
 bot=-3 0 | kit=none; wear=Druidic mage top 100, Druidic mage bottom 100, Druidic mage hood 100; do=act potion
 bot=3 0 | kit=max:cheap:mage; wear=Herblore cape (t); bare=weapon,shield; do=act potion; look=female
 bot=0 3 | kit=70:cheap; bare=weapon,shield; do=act infuse; pet=6829
-bot=-2 -3 | kit=def20:cheap:range; bare=weapon,shield; do=act potion; look=female
+bot=-2 -3 | kit=20:cheap:range; bare=weapon,shield; do=act potion; look=female
 say=1 4 is it supposed to be green
 say=3.6 1 no
 say=5 4 its glowing now
@@ -686,7 +686,7 @@ cam=5 -6 2.2  -1 0.6 0.9
 cam=8 3 4.5  -1 0 0.8
 light=sky=1; strength=80; filter=4; corners=1
 bot=-1 0 | kit=none; wear=Monk's robe top (g), Monk's robe (g); skull=off; face=-3 0; do=act pray; name=Bone Man
-bot=-1 3 | kit=def20:cheap; bare=weapon,shield; face=-4 2; do=act pray; look=female
+bot=-1 3 | kit=20:cheap; bare=weapon,shield; face=-4 2; do=act pray; look=female
 bot=5 1 | kit=max:high:range; wear=@masori; skull=red; keys=1; pray=range; face=-1 0; name=Kestrel Oak
 say=1 1 48 bones left
 say=3.6 2 dont say it out loud
@@ -713,7 +713,7 @@ bot=-6 2 | kit=void:mid:melee; do=walk 3
 bot=-2 4 | kit=pure:high; wear=Red partyhat; do=emote DANCE; look=female
 bot=2 5 | kit=70:cheap:melee; wear=@rune; do=walk 3
 bot=6 5 | kit=max:cheap:mage; wear=@mystic; do=act alch; look=female
-bot=-7 6 | kit=def20:cheap; do=walk 3
+bot=-7 6 | kit=20:cheap; do=walk 3
 bot=-4 -3 | kit=max:mid:melee; wear=@dharok; do=walk 2
 bot=8 -2 | kit=70:mid:mage; do=walk 3; look=female
 say=0 6 selling d claws!!
@@ -785,7 +785,7 @@ light=sky=2; strength=75; filter=2; corners=1
 prop=2732 0 0 10 0
 bot=-2 0 | kit=70:cheap:range; bare=weapon,shield,head; face=0 0
 bot=1 2 | kit=max:cheap:mage; wear=@mystic; bare=weapon,shield; face=0 0; look=female
-bot=2 -1 | kit=def20:cheap; bare=weapon,shield; face=0 0; do=emote LAUGH
+bot=2 -1 | kit=20:cheap; bare=weapon,shield; face=0 0; do=emote LAUGH
 bot=-2 3 | kit=max:mid:melee; wear=@dharok; bare=weapon,shield; face=0 0; do=emote THINK
 say=1 4 so there i am. 1 hp. no food
 say=4.4 3 you had food last time you told this
@@ -808,7 +808,7 @@ bot=-3 0 | kit=none; wear=Santa hat, @graceful; do=emote DANCE
 bot=0 1 | kit=max:mid:melee; wear=Santa hat; bare=weapon,shield; do=emote JIG
 bot=3 0 | kit=70:cheap:mage; wear=Santa hat; bare=weapon,shield; do=emote DANCE; look=female
 bot=-1 4 | kit=max:cheap; wear=Santa hat; bare=weapon,shield; do=emote SPIN
-bot=4 4 | kit=def20:cheap; wear=Santa hat; bare=weapon,shield; do=emote CHEER; look=female
+bot=4 4 | kit=20:cheap; wear=Santa hat; bare=weapon,shield; do=emote CHEER; look=female
 say=0 1 merry christmas everyone!
 say=3 3 who gave him the eggnog
 say=5.6 2 nobody. he found it
