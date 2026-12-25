@@ -34,22 +34,48 @@ fun travel(player: Player, to: Tile, arrival: String) {
 
 // ------------------------------------------------------------------------------------------------ Lovakengj Minecart Network
 
-MinecartNetwork.CARTS.filter { free(it) }.forEach { cart ->
-    on_obj_option(obj = cart, option = 1) {
-        val here = MinecartNetwork.at(player.getInteractingGameObj().tile)
-        player.queue {
-            val others = MinecartNetwork.STATIONS.filter { it !== here }
-            val pick = options(*others.map { it.label }.toTypedArray(), title = "Where would you like to go?")
-            val to = others.getOrNull(pick - 1) ?: return@queue
-            if (player.inventory.getItemCount(Items.COINS_995) < MinecartNetwork.FARE) {
-                messageBox("You need ${MinecartNetwork.FARE} coins to travel on the minecart.")
-                return@queue
+fun ride(player: Player, at: Tile) {
+    val here = MinecartNetwork.at(at)
+    player.queue {
+        val others = MinecartNetwork.STATIONS.filter { it !== here }
+        val pick = options(*others.map { it.label }.toTypedArray(), title = "Where would you like to go?")
+        val to = others.getOrNull(pick - 1) ?: return@queue
+        if (player.inventory.getItemCount(Items.COINS_995) < MinecartNetwork.FARE) {
+            messageBox("You need ${MinecartNetwork.FARE} coins to travel on the minecart.")
+            return@queue
+        }
+        // Deadman: non-teleport transport opens the 7-second timer first; the fare is taken only when the ride starts.
+        DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
+            if (player.inventory.remove(Items.COINS_995, MinecartNetwork.FARE, assureFullRemoval = true).hasSucceeded()) {
+                travel(player, CityGuards.nearestWalkable(world, to.cart, radius = 2) ?: to.cart, "You travel on the minecart to ${to.label}.")
             }
-            // Deadman: non-teleport transport opens the 7-second timer first; the fare is taken only when the ride starts.
-            DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
-                if (player.inventory.remove(Items.COINS_995, MinecartNetwork.FARE, assureFullRemoval = true).hasSucceeded()) {
-                    travel(player, CityGuards.nearestWalkable(world, to.cart, radius = 2) ?: to.cart, "You travel on the minecart to ${to.label}.")
-                }
+        }
+    }
+}
+
+MinecartNetwork.CARTS.filter { free(it) }.forEach { cart ->
+    on_obj_option(obj = cart, option = 1) { ride(player, player.getInteractingGameObj().tile) }
+}
+
+// The conductor next to every cart ("Travel"): the same ride. OSRS hands out the destinations of the cart he stands at.
+MinecartNetwork.CONDUCTORS.filter { if_npc_has_option(it, "travel") }.forEach { conductor ->
+    on_npc_option(npc = conductor, option = "travel") {
+        val npc = player.getInteractingNpc()
+        ride(player, npc.spawnTile)
+    }
+}
+
+// ------------------------------------------------------------------------------------------------ Boats with a ferryman
+
+KourendFerries.FERRIES.filter { if_npc_has_option(it.npc, it.option) }.forEach { ferry ->
+    on_npc_option(npc = ferry.npc, option = ferry.option) {
+        if (player.inventory.getItemCount(Items.COINS_995) < ferry.fare) {
+            player.message("You need ${ferry.fare} coins to travel to ${ferry.to}.")
+            return@on_npc_option
+        }
+        DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
+            if (ferry.fare == 0 || player.inventory.remove(Items.COINS_995, ferry.fare, assureFullRemoval = true).hasSucceeded()) {
+                travel(player, CityGuards.nearestWalkable(world, ferry.at, radius = 4) ?: ferry.at, "You sail to ${ferry.to}.")
             }
         }
     }

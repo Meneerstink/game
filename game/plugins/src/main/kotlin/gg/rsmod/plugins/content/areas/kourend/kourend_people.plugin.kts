@@ -3,6 +3,8 @@ package gg.rsmod.plugins.content.areas.kourend
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.combat.removeCombatTarget
+import gg.rsmod.plugins.content.skills.farming.data.npcs.Farmer
+import gg.rsmod.plugins.content.skills.farming.npcs.FarmerDialogue
 
 /*
  * LIJST 24-12 point 3: the people and animals of Great Kourend that came with OSRS import "kourend-surface" (OsrsNpcImportTool).
@@ -81,3 +83,23 @@ SAND_CRABS.forEach { (rocks, crabId) ->
 val EODAN = 16018 // OSRS 8711
 spawn_npc(npc = EODAN, x = 1808, z = 9952, walkRadius = 2)
 on_npc_option(npc = EODAN, option = "tan-hides") { openTanningInterface(player) }
+
+// The gardeners: the wiki transcript of two of them only knows their clue step ("... has given you a puzzle box!"), the others had no
+// conversation at all. The questions are those of every OSRS gardener (skills/farming/npcs/FarmerDialogue.kt).
+KOUREND_GARDENERS.filter { if_npc_has_option(it, "talk-to") }.forEach { gardener ->
+    on_npc_option(npc = gardener, option = "talk-to") {
+        player.queue {
+            when (options("Can you give me any Farming advice?", "Can you sell me something?", "That's all, thanks.")) {
+                1 -> {
+                    chatPlayer("Can you give me any Farming advice?")
+                    chatNpc(*FarmerDialogue(Farmer.Dantaera).farmingAdvicePossibilities.random())
+                }
+                2 -> {
+                    chatPlayer("Can you sell me something?")
+                    player.openShop("Farming Supplies")
+                }
+                3 -> chatPlayer("That's all, thanks.")
+            }
+        }
+    }
+}

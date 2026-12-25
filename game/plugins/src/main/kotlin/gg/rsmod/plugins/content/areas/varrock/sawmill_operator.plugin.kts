@@ -54,30 +54,35 @@ suspend fun QueueTask.sawmillMenu() {
     if (chosen == Items.MAHOGANY_PLANK && logs >= 20) gg.rsmod.plugins.content.diaries.Diaries.event(player, "sawmill:mahogany:20")
 }
 
-on_npc_option(Npcs.SAWMILL_OPERATOR, "talk-to") {
-    player.queue {
-        chatNpc(
-            "Hello there. Do you want me to make some planks for you? I can make planks from wood, oak, teak and mahogany logs. " +
-                "Or would you like to buy some other housing supplies?",
-        )
-        when (options("Yes, please make me some planks.", "Can I buy some housing supplies?", "I'm good, thanks.")) {
-            1 -> {
-                chatPlayer("Yes, please make me some planks.")
-                sawmillMenu()
-            }
-            2 -> {
-                chatPlayer("Can I buy some housing supplies?")
-                chatNpc("Of course!")
-                player.openShop("Construction supplies")
-            }
-            3 -> {
-                chatPlayer("I'm good, thanks.")
-                chatNpc("Well come back when you want some. You'll struggle to find quality planks anywhere but here!")
+/** The operator of the Woodcutting Guild in Kourend (OSRS import): the same planks and fees (OSRS Wiki "Sawmill operator"). */
+val GUILD_OPERATOR = 15615
+
+listOf(Npcs.SAWMILL_OPERATOR, GUILD_OPERATOR).filter { if_npc_has_option(it, "buy-plank") }.forEach { operator ->
+    on_npc_option(operator, "talk-to") {
+        player.queue {
+            chatNpc(
+                "Hello there. Do you want me to make some planks for you? I can make planks from wood, oak, teak and mahogany logs. " +
+                    "Or would you like to buy some other housing supplies?",
+            )
+            when (options("Yes, please make me some planks.", "Can I buy some housing supplies?", "I'm good, thanks.")) {
+                1 -> {
+                    chatPlayer("Yes, please make me some planks.")
+                    sawmillMenu()
+                }
+                2 -> {
+                    chatPlayer("Can I buy some housing supplies?")
+                    chatNpc("Of course!")
+                    player.openShop("Construction supplies")
+                }
+                3 -> {
+                    chatPlayer("I'm good, thanks.")
+                    chatNpc("Well come back when you want some. You'll struggle to find quality planks anywhere but here!")
+                }
             }
         }
     }
-}
 
-on_npc_option(Npcs.SAWMILL_OPERATOR, "buy-plank") {
-    player.queue { sawmillMenu() }
+    on_npc_option(operator, "buy-plank") {
+        player.queue { sawmillMenu() }
+    }
 }
