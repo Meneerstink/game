@@ -9,6 +9,7 @@ import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.timer.ATTACK_DELAY
 import gg.rsmod.game.model.timer.FROZEN_TIMER
 import gg.rsmod.game.model.timer.SPECIAL_ATTACK_TIMER
+import gg.rsmod.game.model.timer.STAFF_OF_LIGHT_TIMER
 import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.Skills
@@ -124,6 +125,7 @@ object CombatSuite : Conformance.Suite {
         scenario("stun") { shoveStun(run, a, b, arena) }
         scenario("damage responses") { damageResponses(run, a, b, arena) }
         scenario("venom") { venom(run, a, b, arena) }
+        scenario("staff-of-balance") { staffOfBalance(run, a, b, dummy, arena) }
         scenario("scorching burn") { scorchingBurn(run, a, dummy, arena) }
         // Explicit opt-in: the source caches for the inventory are only available in the tooling workspace.
         if (only == "gear inventory") scenario("gear inventory") { GearInventory.export(run) }
@@ -1249,6 +1251,56 @@ object CombatSuite : Conformance.Suite {
         b.timers.remove(gg.rsmod.game.model.timer.POISON_IMMUNITY)
         b.skills.setBaseLevel(Skills.DEFENCE, 99)
         b.skills.setBaseLevel(Skills.MAGIC, 99)
+    }
+
+    private suspend fun QueueTask.staffOfBalance(
+        run: Conformance.Run,
+        wielder: Client,
+        opponent: Client,
+        dummy: Npc,
+        arena: Tile,
+    ) {
+        val entry = "combat Staff of balance"
+        val source = "OSRS Wiki Staff of Balance, Power of Death"
+        reset(wielder, arena)
+        reset(opponent, arena.transform(1, 0))
+        wielder.equipment[3] = Item(Items.STAFF_OF_BALANCE)
+        wielder.timers[SPECIAL_ATTACK_TIMER] = 1000
+        AttackTab.setEnergy(wielder, 99)
+        AttackTab.clickSpecialBar(wielder)
+        run.check(entry, "below full energy: energy kept", AttackTab.getEnergy(wielder), source to 99)
+        run.check(entry, "below full energy: no protection", wielder.timers.has(STAFF_OF_LIGHT_TIMER), source to false)
+
+        fun activate() {
+            AttackTab.setEnergy(wielder, 100)
+            AttackTab.clickSpecialBar(wielder, fromOrb = true)
+        }
+
+        suspend fun damage(sourcePawn: Pawn, type: HitType): Int {
+            keep(wielder)
+            val before = wielder.getCurrentLifepoints()
+            sourcePawn.dealHit(wielder, minHit = 20.0, maxHit = 20.0, landHit = true, delay = 0, hitType = type)
+            wait(2)
+            return before - wielder.getCurrentLifepoints()
+        }
+
+        activate()
+        run.check(entry, "orb activation spends full energy without a target", AttackTab.getEnergy(wielder), source to 0)
+        run.check(entry, "initial duration (ticks)", wielder.timers[STAFF_OF_LIGHT_TIMER], source to 100)
+        run.check(entry, "PvP melee", damage(opponent, HitType.MELEE), source to 10)
+        run.check(entry, "PvM melee", damage(dummy, HitType.MELEE), source to 10)
+        run.check(entry, "PvP magic", damage(opponent, HitType.MAGIC), source to 20)
+        wielder.equipment[3] = null
+        run.check(entry, "switch alone keeps the effect", wielder.timers.has(STAFF_OF_LIGHT_TIMER), source to true)
+        run.check(entry, "damage after switch is unreduced", damage(opponent, HitType.MELEE), source to 20)
+        run.check(entry, "damage after switch ends protection", wielder.timers.has(STAFF_OF_LIGHT_TIMER), source to false)
+
+        wielder.equipment[3] = Item(Items.STAFF_OF_BALANCE)
+        activate()
+        wait(100)
+        run.check(entry, "protection expires after one minute", wielder.timers.has(STAFF_OF_LIGHT_TIMER), source to false)
+        run.check(entry, "PvM melee after expiry", damage(dummy, HitType.MELEE), source to 20)
+        wielder.timers[SPECIAL_ATTACK_TIMER] = 50
     }
 
     // ---- helpers -------------------------------------------------------------------------------------------------------------
