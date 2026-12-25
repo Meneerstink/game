@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.skills.slayer
 
+import gg.rsmod.plugins.content.quests.tab.UnlockChests
+
 /** Konar's Brimstone chest ([BrimstoneChest]) and Otto Godblessed, who mends the broken dragon hasta from it for free (OSRS Wiki). */
 
 fun hasObject(id: Int, option: String): Boolean =
@@ -17,8 +19,12 @@ if (hasObject(BrimstoneChest.CHEST, "unlock")) {
         if (player.inventory.remove(BrimstoneChest.KEY, 1).hasFailed()) return@on_obj_option
         player.animate(Anims.REACH_OUT_GRAB)
         player.message("You unlock the chest with your key.")
-        player.attr[BrimstoneChest.OPENED] = (player.attr[BrimstoneChest.OPENED] ?: 0) + 1
-        val item = BrimstoneChest.open(player) ?: run { player.message("You find nothing of use to you."); return@on_obj_option }
+        val item = BrimstoneChest.open(player)
+        UnlockChests.opened(player, UnlockChests.BRIMSTONE, listOfNotNull(item))
+        if (item == null) {
+            player.message("You find nothing of use to you.")
+            return@on_obj_option
+        }
         val added = player.inventory.add(item.id, item.amount)
         if (added.hasFailed() || added.completed < item.amount) {
             world.spawn(gg.rsmod.game.model.entity.GroundItem(item.id, item.amount - added.completed, player.tile, player))

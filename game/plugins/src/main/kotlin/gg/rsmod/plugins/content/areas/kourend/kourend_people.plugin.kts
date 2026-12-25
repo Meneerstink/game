@@ -86,7 +86,7 @@ on_npc_option(npc = EODAN, option = "tan-hides") { openTanningInterface(player) 
 
 // The gardeners: the wiki transcript of two of them only knows their clue step ("... has given you a puzzle box!"), the others had no
 // conversation at all. The questions are those of every OSRS gardener (skills/farming/npcs/FarmerDialogue.kt).
-KOUREND_GARDENERS.filter { if_npc_has_option(it, "talk-to") }.forEach { gardener ->
+KOUREND_GARDENERS.filter { id -> Farmer.values().none { it.id == id } }.filter { if_npc_has_option(it, "talk-to") }.forEach { gardener ->
     on_npc_option(npc = gardener, option = "talk-to") {
         player.queue {
             when (options("Can you give me any Farming advice?", "Can you sell me something?", "That's all, thanks.")) {

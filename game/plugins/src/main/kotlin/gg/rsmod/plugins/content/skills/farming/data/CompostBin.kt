@@ -11,10 +11,14 @@ enum class CompostBin(
     Catherby(Objs.COMPOST_BIN_7837),
     Morytania(Objs.COMPOST_BIN_7838),
     Ardougne(Objs.COMPOST_BIN_7839),
+    Hosidius(69090), // OSRS 27112, HosidiusFarmingPatchTool
     ;
 
     var varbit: Int = -1
         private set
+
+    /** See [Patch.usable]. */
+    val usable: Boolean get() = varbit != -1 || id < 60942
 
     companion object {
         /**

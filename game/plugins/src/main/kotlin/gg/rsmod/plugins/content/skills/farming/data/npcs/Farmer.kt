@@ -35,6 +35,13 @@ enum class Farmer(
             ProtectionOption("pay (south)", "The southern allotment.", Patch.ArdougneAllotmentSouth),
         ),
     ),
+    Marisi(
+        15682, // OSRS 6921, Hosidius
+        listOf(
+            ProtectionOption("pay (north-east)", "The north-eastern allotment.", Patch.HosidiusAllotmentNorth),
+            ProtectionOption("pay (south-west)", "The south-western allotment.", Patch.HosidiusAllotmentSouth),
+        ),
+    ),
     Selena(Npcs.SELENA, listOf(ProtectionOption("pay", "", Patch.YanilleHops))),
     Francis(Npcs.FRANCIS, listOf(ProtectionOption("pay", "", Patch.EntranaHops))),
     Vasquen(Npcs.VASQUEN, listOf(ProtectionOption("pay", "", Patch.LumbridgeHops))),

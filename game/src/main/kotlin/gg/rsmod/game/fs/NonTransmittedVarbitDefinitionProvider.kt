@@ -530,7 +530,16 @@ object NonTransmittedVarbitDefinitionProvider {
                 it.startBit = 2
                 it.endBit = 6
             }, // Lives left on farm patch 7807
-        )
+        ) + NonTransmittedVarpDefinitionProvider.IMPORTED_PATCHES.flatMap { patch ->
+            // Protected, composted, lives left: the ids of farming/logic/PatchState.kt.
+            listOf(200_000 to 0..0, 300_000 to 7..8, 400_000 to 2..6).map { (base, bits) ->
+                VarbitDef(base + patch).also {
+                    it.varp = 100_000 + patch
+                    it.startBit = bits.first
+                    it.endBit = bits.last
+                }
+            }
+        }
 
     init {
         for (varbit in varbits) {

@@ -23,7 +23,7 @@ object BrimstoneChest {
     const val DRAGON_HASTA = gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.DRAGON_HASTA
     const val CHEST = 73005 // OSRS 34660 (OsrsLocImportTool batch konar)
     const val CHEST_OPEN = 73006 // OSRS 34661
-    private const val SHARK_LURE = 26242
+    const val SHARK_LURE = 26242
 
     /** The OSRS map has the chest's (empty) multiloc 34662 here, type 10, rotation 0. */
     val TILE = Tile(1309, 3783, 0)

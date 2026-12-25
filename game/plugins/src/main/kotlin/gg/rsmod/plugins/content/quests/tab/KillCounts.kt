@@ -30,6 +30,7 @@ object KillCounts {
             CollectionLogPages.COX -> player.attr[gg.rsmod.plugins.content.activity.cox.CoxRewards.COMPLETIONS] ?: 0
             CollectionLogPages.MAHOGANY_HOMES -> player.attr[gg.rsmod.plugins.content.skills.construction.mahogany.MahoganyHomes.CONTRACTS_DONE] ?: 0
             else -> gg.rsmod.plugins.content.bosses.giants.GiantLairs.byChest(key)?.let { player.attr[it.opened] ?: 0 }
+                ?: UnlockChests.byKey(key)?.let { player.attr[it.opened] ?: 0 }
                 ?: ClueCompletions.tierForKey(key)?.let { ClueCompletions.get(player, it) }
                 ?: DropSources.byKey(player, key)?.let { source -> ofNpcs(player, source.npcs) } ?: 0
         }

@@ -49,11 +49,11 @@ object Geomancy {
 
     fun cards(player: Player, tab: Int): List<String> {
         val types = GROUPS.getOrNull(tab) ?: return emptyList()
-        val cards = Patch.values().filter { p -> p.seedTypes.any { it in types } }.map { patch ->
+        val cards = Patch.values().filter { p -> p.usable && p.seedTypes.any { it in types } }.map { patch ->
             val name = patch.name.replace(Regex("([a-z])([A-Z])"), "$1 $2")
             "<col=ff981f>$name</col><br>" + view(player.farmingManager().getPatchManager(patch).state).lines().joinToString("<br>")
         }.toMutableList()
-        if (tab == 5) for (bin in CompostBin.values()) {
+        if (tab == 5) for (bin in CompostBin.values().filter { it.usable }) {
             val raw = player.getVarbit(bin.varbit)
             val state = CompostBinState.values().firstOrNull { raw in it.varbits }
             cards += "<col=ff981f>${bin.name} compost bin</col><br>" +
