@@ -54,6 +54,8 @@ fun Player.handleDecrease(npc: Npc, awardXp: Boolean = true, ownKill: Boolean = 
     if (ownKill && attr[Krystilia.TASK] == true) LarransChests.rollKey(this, npc)
     // N570: Slayer's enchantment, Krystilia's second unusual loot (not tied to Larran's switch).
     if (ownKill && attr[Krystilia.TASK] == true) SlayersStaffE.rollEnchantment(this, npc)
+    // Konar's Brimstone key: every kill that counts for her task (matches above already checked the location).
+    if (ownKill && Konar.active(this)) BrimstoneChest.rollKey(this, npc)
     // OSRS-ONTBREKEND-2012/13: Bigger and Badder - a 1/200 chance the superior of the killed monster appears.
     if (ownKill) SlayerSuperiors.roll(this, npc)
     if (attr.has(SLAYER_AMOUNT)) {
@@ -96,6 +98,7 @@ fun Player.handleDecrease(npc: Npc, awardXp: Boolean = true, ownKill: Boolean = 
         playJingle(61)
         attr.remove(SLAYER_ASSIGNMENT, SLAYER_AMOUNT)
         attr.remove(SlayerJad.ACTIVE)
+        attr.remove(Konar.AREA)
         SlayerPartners.clearTask(this)
     }
 }
@@ -107,6 +110,7 @@ fun Player.handleDecrease(npc: Npc, awardXp: Boolean = true, ownKill: Boolean = 
 fun Player.removeSlayerAssignment() {
     attr.remove(SlayerJad.ACTIVE)
     attr.remove(Krystilia.TASK)
+    attr.remove(Konar.AREA)
     attr.remove(SlayerBossTasks.PENDING)
     SlayerPartners.clearTask(this)
     if (attr.has(SLAYER_ASSIGNMENT)) {

@@ -319686,3 +319686,21 @@
   tradeable: false
   weight: 1.3
   equipment: null
+- id: 26372
+  name: "Brimstone key"
+  examine: "Unlocks Konar's chest found atop Mount Karuulm."
+  tradeable: false
+  weight: 0.0
+  equipment: null
+- id: 26373
+  name: "Broken dragon hasta"
+  examine: "The item to make into a hasta."
+  tradeable: true
+  weight: 0.01
+  equipment: null
+- id: 26374
+  name: "Broken dragon hasta"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null

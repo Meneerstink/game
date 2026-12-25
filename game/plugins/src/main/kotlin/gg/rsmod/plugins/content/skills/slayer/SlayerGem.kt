@@ -10,6 +10,7 @@ object SlayerGem {
     fun check(player: Player) {
         val task = player.getSlayerAssignment()
         if (task == null) player.message("You currently do not have a task; speak to a Slayer Master to receive one.")
+        else if (Konar.summary(player) != null) player.message(Konar.summary(player)!!)
         else player.message("Your current assignment is ${task.identifier.lowercase()}; only ${player.attr[SLAYER_AMOUNT] ?: 0} more to go.")
         player.message("Tasks completed in a row: ${player.attr[CONSECUTIVE_SLAYER_TASKS] ?: 0}. Wilderness tasks: ${player.attr[Krystilia.STREAK] ?: 0}. Slayer points: ${player.getSlayerPointsCount()}.")
     }
@@ -20,6 +21,7 @@ object SlayerGem {
         SlayerMaster.VANNAKA -> "Edgeville Dungeon"
         SlayerMaster.CHAELDAR -> "Zanaris"
         SlayerMaster.SUMONA -> "Pollnivneach"
+        SlayerMaster.KONAR -> "Mount Karuulm"
         SlayerMaster.DURADEL, SlayerMaster.LAPALOK -> "Shilo Village"
         SlayerMaster.KURADAL -> "the Ancient Cavern"
     }

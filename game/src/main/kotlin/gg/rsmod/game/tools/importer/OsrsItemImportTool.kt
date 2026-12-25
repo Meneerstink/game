@@ -1425,6 +1425,9 @@ object OsrsItemImportTool {
             // OSRS-GEBIED-WERKING-2412 (owner 24-12 'lovakite furnace doet niks', 'alles moet uit de donors gehaald worden'): what the
             // Kourend trees and rocks give - lovakite ore 13356 + bar 13354, redwood logs 19669, juniper logs 13355.
             "kourend-skilling" to listOf(Spec(13356, noted = true), Spec(13354, noted = true), Spec(19669, noted = true), Spec(13355, noted = true)),
+            // OSRS-GEBIED-WERKING-2412 (owner 24-12: a Slayer master at 1309,3784 = Konar quo Maten): her Brimstone key 23083 (stackable, not
+            // noteable) and the broken dragon hasta 22963 of the Brimstone chest.
+            "konar" to listOf(Spec(23083), Spec(22963, noted = true)),
             // FISHING-CONTROLE-2412 points 26 + 29 (owner 24-12 'alle fishing moet t volledig doen'): raw / cooked / burnt anglerfish and
             // sandworms (Port Piscarilius, 82 Fishing) and the sacred eel (Zul-Andra, 87 Fishing). Plain inventory items, no worn model.
             "fishing-2412" to listOf(Spec(13439, noted = true), Spec(13441, noted = true), Spec(13443, noted = true), Spec(13431), Spec(13339),
