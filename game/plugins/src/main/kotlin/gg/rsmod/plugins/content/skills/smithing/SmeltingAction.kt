@@ -27,7 +27,7 @@ class SmeltingAction(
     private val barNames =
         SmeltingData.values.associate {
             it.product to
-                defs.get(ItemDef::class.java, it.product).name.lowercase()
+                defs.getNullable(ItemDef::class.java, it.product)?.name?.lowercase().orEmpty()
         }
 
     /**
@@ -43,12 +43,7 @@ class SmeltingAction(
             }.flatMap { it.toList() }
             .distinct()
             .associateWith {
-                defs
-                    .get(
-                        ItemDef::class.java,
-                        it,
-                    ).name
-                    .lowercase()
+                defs.getNullable(ItemDef::class.java, it)?.name?.lowercase().orEmpty()
             }
 
     /**

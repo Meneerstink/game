@@ -1422,6 +1422,9 @@ object OsrsItemImportTool {
             // (stab sword) with 60 Attack to wield and 61 Fishing to use; the two necklaces need 70 Prayer.
             // The key of the Grubby Chest in the Forthos Dungeon and the two egg sacs that recolour Sraracha.
             "kourend-grubby" to listOf(Spec(23499, noted = true), Spec(25844), Spec(25846)),
+            // OSRS-GEBIED-WERKING-2412 (owner 24-12 'lovakite furnace doet niks', 'alles moet uit de donors gehaald worden'): what the
+            // Kourend trees and rocks give - lovakite ore 13356 + bar 13354, redwood logs 19669, juniper logs 13355.
+            "kourend-skilling" to listOf(Spec(13356, noted = true), Spec(13354, noted = true), Spec(19669, noted = true), Spec(13355, noted = true)),
             // FISHING-CONTROLE-2412 points 26 + 29 (owner 24-12 'alle fishing moet t volledig doen'): raw / cooked / burnt anglerfish and
             // sandworms (Port Piscarilius, 82 Fishing) and the sacred eel (Zul-Andra, 87 Fishing). Plain inventory items, no worn model.
             "fishing-2412" to listOf(Spec(13439, noted = true), Spec(13441, noted = true), Spec(13443, noted = true), Spec(13431), Spec(13339),

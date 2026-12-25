@@ -72,6 +72,8 @@ fun performSuperheat(player: Player): Boolean {
             Items.SILVER_ORE -> SuperheatRequirements(Items.SILVER_BAR, 0, null, 20)
             Items.MITHRIL_ORE -> SuperheatRequirements(Items.MITHRIL_BAR, 4, null, 50)
             Items.ADAMANTITE_ORE -> SuperheatRequirements(Items.ADAMANT_BAR, 6, null, 70)
+            gg.rsmod.plugins.content.areas.kourend.KourendItems.LOVAKITE_ORE ->
+                SuperheatRequirements(gg.rsmod.plugins.content.areas.kourend.KourendItems.LOVAKITE_BAR, 2, null, 45)
             Items.RUNITE_ORE -> SuperheatRequirements(Items.RUNE_BAR, 8, null, 85)
             else -> SuperheatRequirements(null, 0, null, 1)
         }

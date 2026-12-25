@@ -101,6 +101,34 @@ class GenericLaddersTests {
         kotlin.test.assertTrue(destination in setOf(Tile(3201, 3199, 1), Tile(3201, 3201, 1)), "landed on $destination")
     }
 
+    // OSRS-GEBIED-WERKING-2412: the flights of the Tower of Magic (Arceuus) only say "Climb", three tiles apart.
+    private val towerFoot = 69127
+    private val towerTop = 69126
+
+    @Test
+    fun `a flight that only says Climb goes to its other end`() {
+        assertTrue(GenericLadders.climbsOnly(definitions.get(ObjectDef::class.java, towerFoot)))
+        val foot = obj(towerFoot, Tile(1614, 3794, 0))
+        val top = obj(towerTop, Tile(1611, 3794, 1))
+        val world = worldWith(foot, top)
+
+        assertEquals(1, GenericLadders.destination(world, foot, Tile(1613, 3794, 0), GenericLadders.Direction.UP)?.height)
+        assertNull(GenericLadders.destination(world, foot, Tile(1613, 3794, 0), GenericLadders.Direction.DOWN))
+        assertEquals(0, GenericLadders.destination(world, top, Tile(1612, 3794, 1), GenericLadders.Direction.DOWN)?.height)
+    }
+
+    @Test
+    fun `the top of one flight does not take the next flight up`() {
+        val foot = obj(towerFoot, Tile(1614, 3794, 0))
+        val top = obj(towerTop, Tile(1611, 3794, 1))
+        val nextFoot = obj(towerFoot, Tile(1613, 3794, 1))
+        val nextTop = obj(towerTop, Tile(1614, 3794, 2))
+        val world = worldWith(foot, top, nextFoot, nextTop)
+
+        assertNull(GenericLadders.destination(world, top, Tile(1611, 3793, 1), GenericLadders.Direction.UP))
+        assertEquals(2, GenericLadders.destination(world, nextFoot, Tile(1613, 3793, 1), GenericLadders.Direction.UP)?.height)
+    }
+
     private fun obj(
         id: Int,
         tile: Tile,

@@ -319656,3 +319656,33 @@
   tradeable: false
   weight: 0.0
   equipment: null
+- id: 26361
+  name: "Lovakite ore"
+  examine: "This needs refining."
+  tradeable: false
+  weight: 1.814
+  equipment: null
+- id: 26362
+  name: "Lovakite bar"
+  examine: "This metal is a popular material for military equipment in Great Kourend."
+  tradeable: false
+  weight: 1.36
+  equipment: null
+- id: 26363
+  name: "Redwood logs"
+  examine: "Logs cut from a redwood tree."
+  tradeable: true
+  weight: 2.0
+  equipment: null
+- id: 26364
+  name: "Redwood logs"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26365
+  name: "Juniper logs"
+  examine: "The strange wood of a mature juniper tree."
+  tradeable: false
+  weight: 1.3
+  equipment: null
