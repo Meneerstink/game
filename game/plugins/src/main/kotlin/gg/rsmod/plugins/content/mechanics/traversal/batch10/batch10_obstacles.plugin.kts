@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.traversal.batch10
 
+import gg.rsmod.plugins.content.quests.foundation.bracket.TreeGnomeVillage
 import gg.rsmod.plugins.content.skills.agility.animateLoc
 import gg.rsmod.plugins.content.skills.agility.darkanForceMove
 import gg.rsmod.plugins.content.skills.agility.doorStep
@@ -52,9 +53,14 @@ shortcut(2324, "Swing-on") {
 // RS3 Wiki Crumbled wall (Battlefield) 12762: the Khazard stronghold wall reduced by the gnome ballista (Tree Gnome Village); players
 // leave either via the wall again or the door. 2009scape TreeGnomeVillageListeners ClimbWall (quest stage > 30): the dialogue "The wall
 // has been reduced to rubble. It should be possible to climb over the remains", then animation 839 and a forced move 2 tiles north or
-// south. Map: 2509,3252 (south) and 2509,3254 (north, inside) are walkable. (The 2009scape commander chat only belongs to the quest.)
+// south. Map: 2509,3252 (south) and 2509,3254 (north, inside) are walkable. Before the player's own ballista shot the wall
+// holds (Darkan TreeGnomeVillage); inside, the commander attacks him while he is after the orb (quests/foundation/bracket/TreeGnomeVillage).
 shortcut(12762, "Climb-over") {
     obstacle { target ->
+        if (!TreeGnomeVillage.breached(player)) {
+            player.message("The wall is too tough to cross.")
+            return@obstacle
+        }
         val north = player.tile.z <= target.tile.z
         val start = Tile(target.tile.x, target.tile.z + if (north) -1 else 1, 0)
         val landing = Tile(target.tile.x, target.tile.z + if (north) 1 else -1, 0)
@@ -64,6 +70,7 @@ shortcut(12762, "Climb-over") {
         exactMove(player, landing, delay = 60, direction = if (north) Direction.NORTH else Direction.SOUTH)
         // Its own unlocked task (ROOT_CAUSES #152): inside the obstacle the line held the player FULL-locked until "continue".
         player.queue { messageBox("The wall has been reduced to rubble. It should be possible to climb over the remains") }
+        if (north) TreeGnomeVillage.intruder(player)
     }
 }
 

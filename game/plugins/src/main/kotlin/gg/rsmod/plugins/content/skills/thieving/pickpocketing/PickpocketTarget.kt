@@ -728,6 +728,28 @@ enum class PickpocketTarget(
     // OSRS Wiki (Black-eye, Gummy, No fingers, The Guns): the Tower of Life builders - level 1, 8 xp, always a
     // triangle sandwich; success 180/255 at level 1 to 240/255 at 99 (wiki success chart, Jagex data). No stun/damage on the wiki:
     // the ordinary man's values. The quest-only builder's boots ('No fingers') wait for Tower of Life itself.
+    /** 2009scape TheDigSiteListeners (84..240, the pocket); the animal skull of The Dig Site comes first ([TheDigSite.stealSkull]). */
+    DigsiteWorkman(
+        objectIds = listOf(Npcs.DIGSITE_WORKMAN, Npcs.DIGSITE_WORKMAN_4564, Npcs.DIGSITE_WORKMAN_4565),
+        level = 25,
+        minChance = 84,
+        maxChance = 240,
+        xp = 10.4,
+        drops =
+            DropTableFactory.build {
+                main {
+                    total(11)
+                    obj(Items.SPECIMEN_BRUSH, slots = 3)
+                    obj(Items.COINS_995, quantity = 10, slots = 4)
+                    obj(Items.ROPE)
+                    obj(Items.BUCKET)
+                    obj(Items.LEATHER_GLOVES)
+                    obj(Items.SPADE)
+                }
+            },
+        damage = 10..10,
+        stunnedTicks = 8,
+    ),
     TowerOfLifeBuilder(
         objectIds = listOf(Npcs.BLACKEYE, Npcs.NO_FINGERS, Npcs.GUMMY, Npcs.THE_GUNS),
         level = 1,

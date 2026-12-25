@@ -1515,6 +1515,7 @@ object FoundationQuests {
         quest.setStage(task.player, 1)
         task.player.announceQuestStart(quest.name)
         QuestHelper.onStarted(task.player, quest)
+        with(quest) { task.afterStep(0) }
         val first = quest.steps.first()
         val firstPlace = first.place
         val firstLocation = first.location
@@ -1536,7 +1537,7 @@ object FoundationQuests {
             val trigger = fight.trigger
             QuestFights.handTriggerItem(player, fight)
             val stepPlace = step.place
-            val stepLocation = step.location
+            val stepLocation = step.travel ?: step.location
             if (trigger != null && player.tile.height == fight.tile.height && player.tile.isWithinRadius(fight.tile, QuestFights.REACH)) {
                 player.message(trigger.hint)
             } else if (trigger == null && player.tile.height == fight.tile.height && !fight.challenge && player.tile.isWithinRadius(fight.tile, QuestFights.REACH)) {
@@ -1555,6 +1556,7 @@ object FoundationQuests {
         // The conversation suspends: never advance a stage another path changed meanwhile.
         if (quest.stage(player) != stage) return
         completeStep(player, quest, stage)
+        with(quest) { task.afterStep(stage) }
         offerNextStep(task, quest, afterKill = false)
     }
 
@@ -1569,7 +1571,7 @@ object FoundationQuests {
         if (quest.isFinished(player)) return
         val step = quest.steps.getOrNull(quest.stage(player) - 1) ?: return
         val place = step.place ?: return
-        val location = step.location ?: return
+        val location = step.travel ?: step.location ?: return
         if (step.fight != null && QuestFights.active(player) != null) return
         with(quest) {
             if (afterKill) {
@@ -1668,7 +1670,7 @@ object FoundationQuests {
         }
         task.chatPlayer(*step.journal.map { it.replace(Regex("<[^>]+>"), "") }.toTypedArray(), facialExpression = FacialExpression.THINKING)
         val remindPlace = step.place
-        val remindLocation = step.location
+        val remindLocation = step.travel ?: step.location
         if (remindLocation != null && remindPlace != null) with(quest) { task.offerTravel(remindPlace, remindLocation, step.npc.takeIf { step.fight == null && step.npc >= 0 }) }
     }
 
