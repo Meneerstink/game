@@ -70,10 +70,13 @@ object TheLostTribe : ShortQuest(
                     with(this@TheLostTribe) { offerTravel(next.place!!, next.location!!, next.npc.takeIf { it >= 0 }) }
                     false
                 } else {
-                    player.inventory.remove(Items.SILVERWARE)
-                    ExtraQuests.reclaim(player, Items.PEACE_TREATY)
-                    chatNpc("Sigmund has deceived us. He is dismissed.", "Take this treaty to Mistag. We shall make peace.")
-                    true
+                    val given = FoundationRewards.handOver(this, Items.SILVERWARE to 1) {
+                        chatNpc("Sigmund has deceived us. He is dismissed.", "Take this treaty to Mistag. We shall make peace.")
+                    }
+                    if (given) {
+                        ExtraQuests.reclaim(player, Items.PEACE_TREATY)
+                    }
+                    given
                 }
             }),
         QuestStep(Npcs.MISTAG, listOf("Bring the peace treaty to Mistag."), listOf("The Duke and the Dorgeshuun made peace."),

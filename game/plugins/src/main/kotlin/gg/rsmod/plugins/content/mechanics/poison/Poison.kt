@@ -182,6 +182,7 @@ object Poison {
         val fruitSlot = player.inventory.getItemIndex(gg.rsmod.plugins.api.cfg.Items.STRANGE_FRUIT, false)
         val fruit = gg.rsmod.plugins.content.items.food.Food.STRANGE_FRUIT
         if (fruitSlot >= 0 && gg.rsmod.plugins.content.items.food.Foods.canEat(player, fruit) &&
+            !gg.rsmod.plugins.content.activity.toa.ToaConsumables.refusesFood(player) &&
             player.inventory.remove(fruit.item, beginSlot = fruitSlot).hasSucceeded()
         ) {
             gg.rsmod.plugins.content.items.food.Foods.eat(player, fruit)

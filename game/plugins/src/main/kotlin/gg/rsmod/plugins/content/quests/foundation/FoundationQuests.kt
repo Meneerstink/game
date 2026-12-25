@@ -250,18 +250,18 @@ object DesertTreasure : ShortQuest(
                         if (FoundationRewards.waitingInBank(player, DIAMONDS)) chatNpc(FoundationRewards.IN_BANK_LINE.replace("It's", "They are").replace("it out", "them out").replace("got it", "got them"), facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        DIAMONDS.forEach { player.inventory.remove(it) }
-                        chatNpc(
-                            "Blood, ice, smoke and shadow... the seals break.",
-                            "Zaros remembers those who serve him, mortal.",
-                            facialExpression = FacialExpression.CALM_TALK,
-                        )
-                        chatNpc(
-                            "Take the magicks of the ancients as your reward.",
-                            "Tell the digger his tomb is empty now.",
-                            facialExpression = FacialExpression.SECRETLY_TALKING,
-                        )
-                        true
+                        FoundationRewards.handOver(this, *DIAMONDS.map { it to 1 }.toTypedArray()) {
+                            chatNpc(
+                                "Blood, ice, smoke and shadow... the seals break.",
+                                "Zaros remembers those who serve him, mortal.",
+                                facialExpression = FacialExpression.CALM_TALK,
+                            )
+                            chatNpc(
+                                "Take the magicks of the ancients as your reward.",
+                                "Tell the digger his tomb is empty now.",
+                                facialExpression = FacialExpression.SECRETLY_TALKING,
+                            )
+                        }
                     }
                 },
             ),
@@ -1643,6 +1643,20 @@ object FoundationQuests {
         return true
     }
 
+    /**
+     * Audit 25-12: a quest item of the previous search step that is nowhere in the player's possession is found again at the place of
+     * that step. Zadimus's corpse (Shilo Village) had no way back, so losing it ended the quest for good.
+     */
+    fun findAgain(player: Player, quest: ShortQuest, stage: Int): Boolean {
+        val search = quest.steps.getOrNull(stage - 2)?.search ?: return false
+        if (player.tile.height != search.tile.height || !player.tile.isWithinRadius(search.tile, search.radius)) return false
+        val lost = search.gives.filter { (item, _) -> !gg.rsmod.plugins.content.mechanics.ownership.Possessions.owns(player, setOf(item)) }
+        if (lost.isEmpty() || player.inventory.freeSlotCount < lost.size) return false
+        player.message(search.text)
+        lost.forEach { (item, amount) -> FoundationRewards.grant(player, item, amount) }
+        return true
+    }
+
     /** Names of the quest npcs, for messages that point the player back to one. */
     val NPC_NAMES: Map<Int, String> =
         mapOf(
@@ -1651,19 +1665,26 @@ object FoundationQuests {
             Npcs.DR_NABANIK to "Dr Nabanik", Npcs.ARIANWYN to "Arianwyn", Npcs.BRUNDT_THE_CHIEFTAIN to "Brundt the Chieftain",
         )
 
+    /**
+     * What [npc] gives again: the items of his earlier steps, and of the quest start while the first step runs.
+     * Owner 2026-09-26: no free copies. Only untradeable quest items come back (nothing that can be sold or traded on),
+     * and only when the account holds none anywhere - inventory, bank or worn (the Seal of passage is an amulet).
+     */
+    internal fun lostItems(player: Player, quest: ShortQuest, stage: Int, npc: Int): List<Pair<Int, Int>> {
+        val fromStart = if (stage == 1 && quest.matchesNpc(quest.startNpc, npc)) quest.startGives else emptyList()
+        return (fromStart + quest.steps.take(stage - 1).filter { it.npc == npc }.flatMap { it.gives }).filter { (item, _) ->
+            val def = player.world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item)
+            def != null && !def.tradeable &&
+                !player.inventory.contains(item) && !player.bank.contains(item) && !player.equipment.contains(item)
+        }
+    }
+
     private suspend fun runReminder(task: QueueTask, quest: ShortQuest, stage: Int) {
         val player = task.player
         val step = quest.steps[stage - 1]
         // An npc of an earlier step hands its quest items out again when the player lost them (before they are used).
         val npc = task.player.getInteractingNpc().id
-        // Owner 2026-09-26: no free copies. Only untradeable quest items come back (nothing that can be sold or traded on),
-        // and only when the account holds none anywhere - inventory, bank or worn (the Seal of passage is an amulet).
-        val lost =
-            quest.steps.take(stage - 1).filter { it.npc == npc }.flatMap { it.gives }.filter { (item, _) ->
-                val def = player.world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item)
-                def != null && !def.tradeable &&
-                    !player.inventory.contains(item) && !player.bank.contains(item) && !player.equipment.contains(item)
-            }
+        val lost = lostItems(player, quest, stage, npc)
         if (lost.isNotEmpty()) {
             task.chatNpc("You've lost what I gave you? Here, take", "it again - and be careful this time.")
             lost.forEach { (item, amount) -> FoundationRewards.grant(player, item, amount) }

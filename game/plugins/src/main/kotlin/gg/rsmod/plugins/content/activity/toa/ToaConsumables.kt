@@ -71,6 +71,8 @@ object ToaConsumables {
         val raid = ToaLobby.of(player.world).raid(player.uid) ?: return false
         if (!raid.contains(player)) return false
         val food = kind == Kind.HONEY_LOCUST
+        if (food && refusesFood(player)) return false
+        if ((kind == Kind.NECTAR || kind == Kind.AMBROSIA) && refusesHealingDrink(player)) return false
         if (player.timers.has(if (food) FOOD_DELAY else POTION_DELAY)) return false
         // Honey locust?oldid=15352003: in Expert, a stack larger than the wipe allowance falls to one upon eating.
         // The owner fixes that allowance at two per player for every room (07-11 20:5x).
@@ -101,10 +103,36 @@ object ToaConsumables {
         return true
     }
 
-    /** TOA-INVOCATIONS 1b Dehydration (summary 6757 'Healing Potions: Disabled'): nectar and ambrosia restore no hitpoints.
-     *  ONZEKER (BUGLIJST sectie 3): OSRS may refuse the drink instead; the other effects stay. */
+    /**
+     * Dehydration (summary 6757 'Healing Potions: Disabled'; OSRS Wiki Tombs of Amascut, Invocations, +30): "Players can no longer
+     * drink potions that restore health" - the drink itself is refused ([refusesHealingDrink]). Audit 25-12: until then nectar and
+     * ambrosia only healed nothing, and Saradomin brews and the other healing potions worked as always.
+     */
     fun dehydrated(player: Player): Boolean =
-        ToaLobby.of(player.world).raid(player.uid)?.let { "Dehydration" in it.settings.invocations } ?: false
+        ToaLobby.of(player.world).raid(player.uid)?.let { it.contains(player) && "Dehydration" in it.settings.invocations } ?: false
+
+    /** True, and the player is told so, when Dehydration forbids a drink that heals. Our own wording, as in [refusesFood]. */
+    fun refusesHealingDrink(player: Player): Boolean {
+        if (!dehydrated(player)) return false
+        player.message("You can't drink potions that restore health while the 'Dehydration' invocation is active.")
+        return true
+    }
+
+    /**
+     * "On a Diet" (OSRS Wiki Tombs of Amascut, Invocations, +15): "Players can no longer eat food within the raid, though potions that
+     * restore health (such as Saradomin brews) can still be used." Audit 25-12: the raid level was paid, but food still worked.
+     */
+    fun onADiet(player: Player): Boolean =
+        ToaLobby.of(player.world).raid(player.uid)?.let { it.contains(player) && ON_A_DIET in it.settings.invocations } ?: false
+
+    /** True, and the player is told so, when the diet forbids food. The wording is ours: OSRS' own message is in no source. */
+    fun refusesFood(player: Player): Boolean {
+        if (!onADiet(player)) return false
+        player.message("You can't eat food while the 'On a Diet' invocation is active.")
+        return true
+    }
+
+    const val ON_A_DIET = "On a Diet"
 
     fun apply(player: Player, kind: Kind) {
         val skills = player.skills

@@ -172,9 +172,9 @@ object FremennikIsles : ShortQuest(
                         }
                         false
                     } else {
-                        player.inventory.remove(head)
-                        chatNpc("The troll king is dead! Neitiznot is in your debt. Take this helm of our people, champion.", facialExpression = FacialExpression.HAPPY)
-                        true
+                        FoundationRewards.handOver(this, head to 1) {
+                            chatNpc("The troll king is dead! Neitiznot is in your debt. Take this helm of our people, champion.", facialExpression = FacialExpression.HAPPY)
+                        }
                     }
                 },
             ),

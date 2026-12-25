@@ -149,10 +149,13 @@ object HeroesQuest : ShortQuest(
                         chatNpc("Bring me Scarface Pete's candlestick first.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        player.inventory.remove(Items.PETES_CANDLESTICK)
-                        chatNpc("Excellent work! Here is your", "master thieves' armband.", facialExpression = FacialExpression.HAPPY)
-                        FoundationRewards.grant(player, Items.THIEVES_ARMBAND, 1)
-                        true
+                        val given = FoundationRewards.handOver(this, Items.PETES_CANDLESTICK to 1) {
+                            chatNpc("Excellent work! Here is your", "master thieves' armband.", facialExpression = FacialExpression.HAPPY)
+                        }
+                        if (given) {
+                            FoundationRewards.grant(player, Items.THIEVES_ARMBAND, 1)
+                        }
+                        given
                     }
                 },
             ),
@@ -182,9 +185,9 @@ object HeroesQuest : ShortQuest(
                         chatNpc("You need the fire feather, the master", "thieves' armband and the lava eel.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        things.forEach { p.inventory.remove(it) }
-                        chatNpc("Welcome to the Heroes' Guild, hero!", facialExpression = FacialExpression.HAPPY)
-                        true
+                        FoundationRewards.handOver(this, *things.map { it to 1 }.toTypedArray()) {
+                            chatNpc("Welcome to the Heroes' Guild, hero!", facialExpression = FacialExpression.HAPPY)
+                        }
                     }
                 },
             ),

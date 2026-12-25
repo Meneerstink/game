@@ -151,11 +151,13 @@ object DragonSlayer : ShortQuest(
                         chatNpc("You need all three map pieces and 2,000 coins", "for the ship, and the voyage is dangerous.", facialExpression = FacialExpression.CALM_TALK)
                         false
                     } else {
-                        parts.forEach { p.inventory.remove(it) }
-                        p.inventory.remove(Items.COINS_995, 2_000)
-                        chatNpc("The map is whole! All aboard - next stop: Crandor.", facialExpression = FacialExpression.HAPPY)
-                        p.moveTo(Tile(ELVARG_LAIR.x + 3, ELVARG_LAIR.z + 3, ELVARG_LAIR.height))
-                        true
+                        val given = FoundationRewards.handOver(this, *parts.map { it to 1 }.toTypedArray(), Items.COINS_995 to 2_000) {
+                            chatNpc("The map is whole! All aboard - next stop: Crandor.", facialExpression = FacialExpression.HAPPY)
+                        }
+                        if (given) {
+                            p.moveTo(Tile(ELVARG_LAIR.x + 3, ELVARG_LAIR.z + 3, ELVARG_LAIR.height))
+                        }
+                        given
                     }
                 },
             ),

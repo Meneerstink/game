@@ -2,6 +2,9 @@ package gg.rsmod.plugins.content.mechanics.restoration
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.EquipmentType
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.ext.hasEquipped
 import gg.rsmod.plugins.content.mechanics.prayer.Prayer
 import gg.rsmod.plugins.content.mechanics.prayer.Prayers
 
@@ -59,7 +62,14 @@ object RestorationRates {
 
     fun boostedDue(player: Player): Int = advance(player, BOOSTED_PROGRESS, 1)
 
-    fun lifeDue(player: Player): Int = advance(player, LIFE_PROGRESS, lifePointRate(player))
+    fun lifeDue(player: Player): Int = advance(player, LIFE_PROGRESS, lifePointRate(player)) * lifePointAmount(player)
+
+    /**
+     * Hitpoints per natural restoration. OSRS Wiki "Regen bracelet": "it doubles the player's natural Hitpoints regeneration amount,
+     * healing 2 Hitpoints per minute instead of the standard 1 ... stacks with either the Rapid Heal prayer or with the Hitpoints
+     * cape" (2 per 30 s): the amount doubles, not the rate. The bracelet did nothing here until the audit of 25-12.
+     */
+    fun lifePointAmount(player: Player): Int = if (player.hasEquipped(EquipmentType.GLOVES, Items.REGEN_BRACELET)) 2 else 1
 
     /** Ticks until the next natural life point at the current rate (Regeneration Meter); -1 when the timer is not running. */
     fun ticksUntilLifeRestore(player: Player): Int {

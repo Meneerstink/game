@@ -22,6 +22,7 @@ class CompostBinHandler(
     private val varbit = VarbitUpdater(bin.varbit, player)
 
     private val state get() = CompostBinState.forVarbit(varbit.value)
+    val isFermenting get() = state == ClosedFermentingCompost || state == ClosedFermentingSupercompost
 
     fun addCompostable(itemId: Int) {
         // Check whether the item can be composted

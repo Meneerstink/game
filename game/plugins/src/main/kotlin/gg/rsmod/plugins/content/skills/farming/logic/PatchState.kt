@@ -48,6 +48,9 @@ class PatchState(
             }
         } ?: false
     val isFullyGrown get() = isWeedsFullyGrown || isPlantFullyGrown
+
+    /** Nothing changes here any more with time: fully grown and, for bushes and fruit trees, all produce back. */
+    val isAtRest get() = isFullyGrown && !isProducing
     val isProtected get() = isProtectedThroughPayment || isProtectedByFlower
     val healthCanBeChecked get() = mainVarbit.value == seed?.harvest?.healthCheckVarbit
     val isProducing get() = seed?.producingVarbits?.let { mainVarbit.value in it } ?: false

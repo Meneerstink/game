@@ -8,8 +8,10 @@ javelinData.forEach { data ->
         player.queue {
             produceItemBox(
                 data.product,
-                option = SkillDialogueOption.MAKE,
-                title = "Choose how many you wish to make, then<br>click on the chosen item to begin.",
+                maxItems = JavelinAction.sets(player, data),
+                option = SkillDialogueOption.MAKE_SETS,
+                title = "Choose how many sets of 15 javelins you<br>wish to make, then click on the item to begin.",
+                extraNames = arrayOf("(Set of 15)"),
                 logic = ::attachTip,
             )
         }

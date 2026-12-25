@@ -4,9 +4,10 @@ import gg.rsmod.plugins.content.skills.Skillcapes
 
 on_item_on_npc(1716, Npcs.BROTHER_JERED) {
     player.queue {
-        player.inventory.remove(item = Item(Items.UNBLESSED_SYMBOL, amount = 1))
-        messageBox("Jered closes his eyes and softly chants. The symbol is imbued with his blessing.")
+        // Audit 25-12: the swap in one go; walking away from the message lost the symbol.
+        if (!player.inventory.remove(item = Item(Items.UNBLESSED_SYMBOL, amount = 1)).hasSucceeded()) return@queue
         player.inventory.add(item = Item(Items.HOLY_SYMBOL, amount = 1))
+        messageBox("Jered closes his eyes and softly chants. The symbol is imbued with his blessing.")
     }
 }
 

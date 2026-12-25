@@ -51,6 +51,8 @@ fun consume(player: Player, food: Consumable, name: String) {
     ) {
         return
     }
+    // ToA "On a Diet": no food, and a tea or wine that heals is food too (only potions stay allowed).
+    if ((!food.drink || food.healMax > 0) && gg.rsmod.plugins.content.activity.toa.ToaConsumables.refusesFood(player)) return
     val slot = player.getInteractingSlot()
     if (player.inventory[slot]?.id != food.id || world.definitions.get(ItemDef::class.java, food.id).noted) return
     if (!player.inventory.remove(food.id, 1, beginSlot = slot).hasSucceeded()) return

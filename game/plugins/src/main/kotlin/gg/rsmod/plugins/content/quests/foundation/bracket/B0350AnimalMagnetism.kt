@@ -85,37 +85,47 @@ object AnimalMagnetism : ShortQuest(
             gives = listOf(Items.UNDEAD_CHICKEN to 2), talk = { buyChickens() }),
         QuestStep(Npcs.AVA, listOf("Take the chickens to Ava."), listOf("Ava has the chickens."), "Draynor Manor", AVA_POST,
             talk = {
-                if (!player.inventory.remove(Items.UNDEAD_CHICKEN, 2, assureFullRemoval = true).hasSucceeded()) {
+                if (player.inventory.getItemCount(Items.UNDEAD_CHICKEN) < 2) {
                     chatNpc("Bring me both undead chickens.")
                     false
                 } else {
-                    chatNpc("One for the bed and one for your reward. I'll need a magnet too.", "The witch in the north-west room can help.")
-                    player.attr[progressKey] = Progress.WITCH_INTRO.name
-                    true
+                    val given = FoundationRewards.handOver(this, Items.UNDEAD_CHICKEN to 2) {
+                        chatNpc("One for the bed and one for your reward. I'll need a magnet too.", "The witch in the north-west room can help.")
+                    }
+                    if (given) player.attr[progressKey] = Progress.WITCH_INTRO.name
+                    given
                 }
             }),
         QuestStep(Npcs.WITCH_5200, listOf("Take five iron bars to the witch."), listOf("The witch picked out a bar of iron."), "Draynor Manor", WITCH_POST,
             gives = listOf(Items.SELECTED_IRON to 1), talk = {
-                if (!player.inventory.remove(Items.IRON_BAR, 5, assureFullRemoval = true).hasSucceeded()) {
+                if (player.inventory.getItemCount(Items.IRON_BAR) < 5) {
                     chatNpc("Bring me five ordinary iron bars to choose from.")
                     false
                 } else {
-                    giveOnce(player, Items.SELECTED_IRON)
-                    chatNpc("This bar will do. In the middle of Rimmington mine, face north and tap it with a hammer.")
-                    player.attr[progressKey] = Progress.SELECTED_IRON.name
-                    true
+                    val given = FoundationRewards.handOver(this, Items.IRON_BAR to 5) {
+                        chatNpc("This bar will do. In the middle of Rimmington mine, face north and tap it with a hammer.")
+                    }
+                    if (given) {
+                        giveOnce(player, Items.SELECTED_IRON)
+                        player.attr[progressKey] = Progress.SELECTED_IRON.name
+                    }
+                    given
                 }
             }),
         QuestStep(Npcs.AVA, listOf("Bring the bar magnet to Ava."), listOf("Ava has the magnet."), "Draynor Manor", AVA_POST,
             talk = {
-                if (!player.inventory.remove(Items.BAR_MAGNET).hasSucceeded()) {
+                if (!player.inventory.contains(Items.BAR_MAGNET)) {
                     chatNpc("I still need the finished magnet.")
                     false
                 } else {
-                    chatNpc("The magnet works. Now try to cut a twig from one of the undead trees outside.")
-                    UndeadTrees.showChoppableTrees(player)
-                    player.attr[progressKey] = Progress.TEST_TREE.name
-                    true
+                    val given = FoundationRewards.handOver(this, Items.BAR_MAGNET to 1) {
+                        chatNpc("The magnet works. Now try to cut a twig from one of the undead trees outside.")
+                    }
+                    if (given) {
+                        UndeadTrees.showChoppableTrees(player)
+                        player.attr[progressKey] = Progress.TEST_TREE.name
+                    }
+                    given
                 }
             }),
         QuestStep(Npcs.TURAEL, listOf("Take a mithril axe and holy symbol to Turael."), listOf("Turael blessed a mithril axe."), "Burthorpe", TURAEL_POST,
@@ -132,12 +142,13 @@ object AnimalMagnetism : ShortQuest(
             }),
         QuestStep(Npcs.AVA, listOf("Give Ava the finished container."), listOf("Ava made a device to recover my ammunition."), "Draynor Manor", AVA_POST,
             talk = {
-                if (!player.inventory.remove(Items.A_CONTAINER).hasSucceeded()) {
+                if (!player.inventory.contains(Items.A_CONTAINER)) {
                     chatNpc("I'll need the finished container to put your device together.")
                     false
                 } else {
-                    chatNpc("It all fits! Take this with you and it'll pick up some of the ammunition you fire.")
-                    true
+                    FoundationRewards.handOver(this, Items.A_CONTAINER to 1) {
+                        chatNpc("It all fits! Take this with you and it'll pick up some of the ammunition you fire.")
+                    }
                 }
             }),
     )

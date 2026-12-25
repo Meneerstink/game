@@ -44,22 +44,23 @@ suspend fun QueueTask.identify(rusty: Int) {
     if (!p.inventory.remove(Items.COINS_995, FEE).hasSucceeded()) return
     if (!p.inventory.remove(rusty, 1).hasSucceeded()) { p.inventory.add(Items.COINS_995, FEE); return }
     val noun = if (rusty == Items.RUSTY_SCIMITAR) "scimitar" else "sword"
+    // Audit 25-12: rolled and handed over at once; walking away from the talk lost the coins, the sword and the result.
+    val o = roll(if (rusty == Items.RUSTY_SCIMITAR) SCIMITAR else SWORD)
+    val coins = if (o.item == -1) world.random(1500..1999) else 0
+    if (coins > 0 && !p.inventory.add(Items.COINS_995, coins).hasSucceeded()) world.spawn(gg.rsmod.game.model.entity.GroundItem(Items.COINS_995, coins, p.tile, p))
+    if (o.item > 0 && !p.inventory.add(o.item, 1).hasSucceeded()) world.spawn(gg.rsmod.game.model.entity.GroundItem(o.item, 1, p.tile, p))
     // The wiki notes the scimitar box shows the rusty sword picture (sic); the right item is shown here.
     doubleItemMessageBox("You hand Tindel 100 coins plus the rusty $noun.", rusty, Items.COINS_995, amount2 = FEE)
-    val o = roll(if (rusty == Items.RUSTY_SCIMITAR) SCIMITAR else SWORD)
     gg.rsmod.plugins.content.diaries.Diaries.event(p, "tindel:identify") // DIARIES-OSRS Ardougne easy 7 (the identify itself counts, also when the sword is worthless)
     when (o.item) {
         0 -> chatNpc("Sorry my friend, but the item wasn't worth anything. I've disposed of it for you.")
         -1 -> {
-            val coins = world.random(1500..1999)
             chatNpc("Wow! The item you gave me was a very rare antique...no real use...but hey, it's worth some money!")
-            p.inventory.add(Items.COINS_995, coins)
             itemMessageBox("Tindel gives you $coins coins.", Items.COINS_995, amountOrZoom = coins)
             chatNpc("That's a fair price for the item! I'll add it to my collection!")
         }
         else -> {
             chatNpc("There you go my friend, it turned out to be ${o.name}.")
-            if (!p.inventory.add(o.item, 1).hasSucceeded()) world.spawn(gg.rsmod.game.model.entity.GroundItem(o.item, 1, p.tile, p))
             itemMessageBox("Tindel gives you ${o.name}.", o.item)
         }
     }

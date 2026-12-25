@@ -640,7 +640,7 @@ enum class Seed(
             canDisease = true,
             diseaseSlots = 30,
             protectionPayment = Item(Items.POTATOES_10),
-            waterVarbit = 78,
+            waterVarbit = 77,
             diseaseVarbit = 141,
             diedVarbit = 205,
         ),
@@ -720,7 +720,7 @@ enum class Seed(
             growthStages = 6,
             canDisease = true,
             diseaseSlots = 30,
-            protectionPayment = Item(Items.APPLES_5),
+            protectionPayment = Item(Items.JUTE_FIBRE, amount = 10), // OSRS Wiki "Sweetcorn seed"
             waterVarbit = 98,
             diseaseVarbit = 162,
             diedVarbit = 226,
@@ -747,7 +747,7 @@ enum class Seed(
             growthStages = 6,
             canDisease = true,
             diseaseSlots = 30,
-            protectionPayment = Item(Items.CURRY_LEAF, amount = 10),
+            protectionPayment = Item(Items.APPLES_5), // OSRS Wiki "Strawberry seed"
             waterVarbit = 107,
             diseaseVarbit = 171,
             diedVarbit = 235,
@@ -774,7 +774,7 @@ enum class Seed(
             growthStages = 8,
             canDisease = true,
             diseaseSlots = 30,
-            protectionPayment = Item(Items.JANGERBERRIES, amount = 5),
+            protectionPayment = Item(Items.CURRY_LEAF, amount = 10), // OSRS Wiki "Watermelon seed"
             waterVarbit = 116,
             diseaseVarbit = 180,
             diedVarbit = 244,
@@ -1520,7 +1520,7 @@ enum class Seed(
     val wateredVarbits =
         (
             growth.waterVarbit?.let {
-                plant.plantedVarbit until plant.plantedVarbit + growth.growthStages
+                it until it + growth.growthStages
             }
         )?.toList()
     val diseasedVarbits = (growth.diseaseVarbit until growth.diseaseVarbit + growth.growthStages).toList()

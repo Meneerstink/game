@@ -96,13 +96,12 @@ object HolyGrail : ShortQuest(
             place = "Camelot Castle",
             location = CAMELOT_COURT,
             talk = {
-                if (!player.inventory.remove(Items.HOLY_GRAIL).hasSucceeded()) {
+                if (!player.inventory.contains(Items.HOLY_GRAIL)) {
                     chatNpc("Find the Grail in the east tower of the Fisher King's castle.")
                     if (FoundationRewards.waitingInBank(player, listOf(Items.HOLY_GRAIL))) chatNpc(FoundationRewards.IN_BANK_LINE)
                     false
                 } else {
-                    chatNpc("You have found the Grail. Camelot thanks you.")
-                    true
+                    FoundationRewards.handOver(this, Items.HOLY_GRAIL to 1) { chatNpc("You have found the Grail. Camelot thanks you.") }
                 }
             },
         ),

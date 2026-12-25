@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.fletching.tippedbolts
 
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.Skills
@@ -7,7 +8,6 @@ import gg.rsmod.plugins.api.ext.doubleItemMessageBox
 import gg.rsmod.plugins.api.ext.filterableMessage
 import gg.rsmod.plugins.api.ext.grantOrRefund
 import gg.rsmod.plugins.api.ext.player
-import kotlin.math.min
 
 object TippedBoltAction {
     suspend fun attach(
@@ -17,26 +17,28 @@ object TippedBoltAction {
     ) {
         val player = task.player
         val inventory = player.inventory
-        val maxCount = min(amount, min(inventory.getItemCount(data.plainBolt), inventory.getItemCount(data.tip)))
-
-        repeat(maxCount) {
-            if (!canAttach(task, data)) {
+        repeat(amount) {
+            if (!canAttach(task, data)) return
+            val made = minOf(inventory.getItemCount(data.plainBolt), inventory.getItemCount(data.tip), SET)
+            if (made < 1) return
+            if (!inventory.remove(data.plainBolt, made, assureFullRemoval = true).hasSucceeded()) return
+            if (!inventory.remove(data.tip, made, assureFullRemoval = true).hasSucceeded()) {
+                inventory.add(data.plainBolt, made)
                 return
             }
-            if (!inventory.remove(data.plainBolt, assureFullRemoval = true).hasSucceeded()) {
-                return
-            }
-            if (!inventory.remove(data.tip, assureFullRemoval = true).hasSucceeded()) {
-                return
-            }
-            if (!player.grantOrRefund(Item(data.product, 1), listOf(Item(data.plainBolt, 1), Item(data.tip, 1)))) {
-                return
-            }
-            player.addXp(Skills.FLETCHING, data.experience)
+            if (!player.grantOrRefund(Item(data.product, made), listOf(Item(data.plainBolt, made), Item(data.tip, made)))) return
+            player.addXp(Skills.FLETCHING, data.experience * made)
             player.filterableMessage("You attach the bolt tips to the bolts.")
-            task.wait(1)
+            task.wait(2)
         }
     }
+
+    /** OSRS Wiki "Ruby bolts" (10 bolts, 10 tips, 2 ticks): a set per action. The last one may be smaller. */
+    const val SET = 10
+
+    /** How many sets (the last one possibly smaller) the player can make. */
+    fun sets(player: Player, data: TippedBoltData): Int =
+        (minOf(player.inventory.getItemCount(data.plainBolt), player.inventory.getItemCount(data.tip)) + SET - 1) / SET
 
     private suspend fun canAttach(
         task: QueueTask,
