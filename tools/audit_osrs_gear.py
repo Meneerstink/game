@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import re
+import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -52,6 +53,23 @@ OPEN_STATIC_REVIEWS = {
     1035: "Owner choice pending: same ID as Zamorak monk top; local bonuses are twice the Wiki values.",
     4159: "Owner choice pending: second local Leaf-bladed spear. The directly matched 4158 is two-handed.",
     23792: "Conflicting Wiki evidence: the ornament page lists 7 stab, but says the kit is cosmetic; the base page lists 10.",
+}
+WIKI_REQUIREMENTS = (
+    ((9084,), "Lunar staff", {"magic": 65, "defence": 40}),
+    ((20135, 20137, 20139, 20141, 20143, 20145), "Torva armour", {"defence": 80}),
+    ((22326,), "Twisted bow", {"ranged": 85}),
+    ((22372, 22374, 22376), "Masori armour", {"ranged": 80, "defence": 30}),
+    ((22378, 22380, 22382), "Masori armour", {"ranged": 80, "defence": 80}),
+    ((22638,), "Dragon warhammer", {"strength": 60}),
+    ((22672,), "Voidwaker", {"attack": 75}),
+    ((22713,), "Sanguinesti staff", {"magic": 82}),
+    ((22737, 22739, 22741), "Crystal armour", {"defence": 70, "agility": 50}),
+    ((22933, 22935, 22936), "Elidinis' ward", {"magic": 80, "defence": 80, "prayer": 80}),
+)
+WIKI_REQUIREMENTS_BY_ID = {
+    item_id: (page, {SKILLS[skill]: level for skill, level in levels.items()})
+    for item_ids, page, levels in WIKI_REQUIREMENTS
+    for item_id in item_ids
 }
 SET_PREFIXES = (
     "Ahrim", "Dharok", "Guthan", "Karil", "Torag", "Verac", "Blood moon", "Blue moon",
@@ -152,12 +170,12 @@ def requirements(local, reference):
 
 
 def requirement_review(item_id, local, difference):
-    if item_id == 9084:
-        expected = {SKILLS["magic"]: 65, SKILLS["defence"]: 40}
+    if item_id in WIKI_REQUIREMENTS_BY_ID:
+        page, expected = WIKI_REQUIREMENTS_BY_ID[item_id]
         actual = equipped_requirements(local)
         if actual == expected:
-            return "match (OSRS Wiki Lunar staff)"
-        return f"OSRS Wiki Lunar staff: {actual}->{expected}"
+            return f"match (OSRS Wiki: {page})"
+        return f"OSRS Wiki {page}: {actual}->{expected}"
     if difference in ("match", "source missing"):
         return difference
     return "Open: verify with the current Wiki before editing."
@@ -173,7 +191,17 @@ def static_review(item_id, name, stats, effects):
         return "GEAR-DIFF-REST-1812: legacy thrown javelin; keep the original behaviour."
     if normalized.startswith(("dragonhide body", "dragonhide chaps")):
         return "Source identity pending: local names omit the colour; verify the exact trim and tier."
+    if item_id in (22873, 22874, 22875) and stats == "magic_damage 1.0->0":
+        return "Matches live Dagon'hai robes. The Wiki ornament pages describe an archived poll variant."
     return OPEN_STATIC_REVIEWS.get(item_id, "Open: confirm source values and local equipment behaviour.")
+
+
+def effect_review(osrs_id, label):
+    if label == "Crystal" and osrs_id in (23971, 23975, 23979):
+        return ("Crystal helm, legs and body add per-piece ranged accuracy and damage with crystal bows. "
+                "Local CrystalEquipment.kt:95-122 and CrystalEquipmentTests.kt:15-28 match the DPS donor "
+                "PlayerVsNPCCalc.ts:581-584, 740-743. PvP/PvM integration remains open.")
+    return ""
 
 
 def main():
@@ -181,6 +209,7 @@ def main():
     parser.add_argument("--root", type=Path, default=Path("C:/RSPS"))
     parser.add_argument("--items", type=Path, default=Path("data/cfg/items.yml"))
     parser.add_argument("--prior-inventory", type=Path, help="Older conformance gear-inventory.tsv with sourced identities")
+    parser.add_argument("--baseline-ref", help="Git ref to compare before this round of equipment fixes")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     donors = args.root / "import-source/donors/github-1712"
@@ -215,6 +244,10 @@ def main():
             for row in csv.DictReader(file, delimiter="\t"):
                 prior[int(row["local_id"])][(normalize(row["name"]), row["slot_id"])] = row
     items = yaml.load(args.items.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
+    baseline = {}
+    if args.baseline_ref:
+        original = subprocess.check_output(["git", "show", f"{args.baseline_ref}:data/cfg/items.yml"])
+        baseline = {item["id"]: item.get("equipment") for item in yaml.load(original, Loader=yaml.CSafeLoader)}
     counts = Counter()
     families = defaultdict(Counter)
     args.output.mkdir(parents=True, exist_ok=True)
@@ -222,8 +255,9 @@ def main():
         writer = csv.writer(file, delimiter="\t")
         writer.writerow(("local_id", "name", "family", "slot", "osrs_id", "identity", "candidates", "dps_id",
                          "stats_slot_speed_handedness", "wiki_page", "wiki_stats_slot_speed_handedness",
-                         "wiki_special_name", "wiki_special_energy", "static_review", "requirements_osrsreboxed",
-                         "requirement_review", "effect_evidence",
+                         "wiki_special_name", "wiki_special_energy", "static_review", "changes_since_baseline",
+                         "requirements_osrsreboxed",
+                         "requirement_review", "effect_evidence", "effect_review",
                          "prior_wearability", "prior_variant", "prior_source_version",
                          "prior_effect_reference", "prior_test_coverage",
                          "prior_bonus_speed_review"))
@@ -261,8 +295,11 @@ def main():
                 review_stats = wiki_stats
             if effects == "open" and historical.get("test_coverage") not in (None, "", "NOT_TESTED"):
                 effects = "see earlier per-item evidence"
+            previous = baseline.get(item_id)
+            changes = differences(previous, equipment) if previous is not None else []
             counts[identity] += 1
             families[label]["items"] += 1
+            families[label]["changed items"] += bool(changes)
             families[label]["stats match" if stats == "match" else "stats open"] += 1
             families[label]["Wiki stats match" if wiki_stats == "match" else "Wiki stats open"] += 1
             req_review = requirement_review(item_id, equipment, reqs)
@@ -273,14 +310,16 @@ def main():
                              stats, wiki["page"] if wiki else "", wiki_stats,
                              special.get("special_name", ""), special.get("energy_percent", ""),
                              static_review(item_id, name, review_stats, effects),
-                             reqs, req_review, effects,
+                             "; ".join(changes),
+                             reqs, req_review, effects, effect_review(osrs_id, label),
                              historical.get("wearability", ""), historical.get("variant", ""),
                              historical.get("source_version", ""), historical.get("effect_reference", ""),
                              historical.get("test_coverage", ""),
                              "2026-12-25" if 26026 <= item_id <= 26410 else ""))
     with (args.output / "families.tsv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file, delimiter="\t")
-        columns = ("items", "stats match", "stats open", "Wiki stats match", "Wiki stats open", "reqs match", "reqs open",
+        columns = ("items", "changed items", "stats match", "stats open", "Wiki stats match", "Wiki stats open",
+                   "reqs match", "reqs open",
                    "see earlier family evidence", "see earlier per-item evidence", "owner exclusion",
                    "owner PvP balance", "runtime scenario", "partial Shove review", "open")
         writer.writerow(("family", *columns))
