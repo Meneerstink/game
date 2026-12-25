@@ -47,8 +47,8 @@ object B111Quests {
             BracketNpc(Npcs.TRAIBORN, null, Direction.SOUTH, listOf("Ello young thingummywut.")),
             BracketNpc(Npcs.DORIS, null, Direction.SOUTH, listOf("Hello again dearie. How are you doing?")),
             BracketNpc(Npcs.SIR_AMIK_VARZE, null, Direction.SOUTH, listOf("Hello, friend!")),
-            BracketNpc(Npcs.GUARD_812, SINCLAIR_GUARD_POST, Direction.SOUTH, listOf("I'm on duty at the moment.")),
-            BracketNpc(Npcs.POISON_SALESMAN, null, Direction.SOUTH, listOf("Poisons for every occasion, friend.")),
+            BracketNpc(Npcs.GUARD_812, MurderMystery.GUARD_POST, Direction.SOUTH, listOf("I'm on duty at the moment."), extra = { MurderMystery.afterwards(this, Npcs.GUARD_812) }),
+            BracketNpc(Npcs.POISON_SALESMAN, null, Direction.SOUTH, listOf("Poisons for every occasion, friend."), extra = { MurderMystery.afterwards(this, Npcs.POISON_SALESMAN) }),
             BracketNpc(Npcs.MOSOL_REI, null, Direction.SOUTH, listOf("Shilo Village is a sad place, bwana.")),
             BracketNpc(Npcs.YANNI_SALIKA, null, Direction.SOUTH, listOf("Greetings Bwana! My name is Yanni and I buy and sell antiques.")),
             BracketNpc(Npcs.JUNGLE_FORESTER, null, Direction.SOUTH, listOf("The jungle is full of things that bite.")),
@@ -153,113 +153,6 @@ object BlackKnightsFortress : ShortQuest(
                 talk = {
                     chatNpc("Excellent! The Black Knights' plan is", "ruined. Here is your reward, 2,500 coins.", facialExpression = FacialExpression.HAPPY)
                     true
-                },
-            ),
-        )
-}
-
-// PROJECT48 Q35: Murder Mystery. OSRS Wiki: no requirements; 3 QP, 1,406 Crafting XP, 2,000 coins. The culprit is fixed per account
-// (hash of the account name) like the saved choice in OSRS: the Poison Salesman names who bought the poison, the Gossip takes the accusation.
-private val GOSSIP_POST = Tile(2742, 3555, 0)
-private val SINCLAIR_GUARD_POST = Tile(2742, 3562, 0)
-private val SALESMAN_POST = Tile(2697, 3496, 0)
-private val SUSPECTS = listOf("Anna", "Bob", "Carol", "David", "Elizabeth", "Frank")
-
-private fun culprit(player: gg.rsmod.game.model.entity.Player): String = SUSPECTS[Math.floorMod(player.username.hashCode(), SUSPECTS.size)]
-
-object MurderMystery : ShortQuest(
-    name = "Murder Mystery",
-    startPoint = "Speak to the guard outside Sinclair Mansion, north of Seers' Village.",
-    rewards = "3 Quest Points, 1,406 Crafting XP, 2,000 coins.",
-    pointReward = 3,
-    questId = Varps.MURDER_MYSTERY_PROGRESS,
-    slot = 78,
-    completedValue = 4, // internal: steps.size + 1 (ownSteps)
-    usesVarbits = false,
-    startNpc = Npcs.GUARD_812,
-    startNpcName = "the guard",
-    startPlace = "the Sinclair Mansion",
-    startLocation = SINCLAIR_GUARD_POST,
-) {
-    override val ownSteps: Boolean get() = true
-
-    override val needs = QuestRequirements()
-
-    override val recommendation = Recommendation.combat(3)
-
-    override val reward =
-        QuestReward(
-            icon = Items.COINS_995,
-            xp = listOf(Skills.CRAFTING to 1_406.0),
-            items = listOf(Items.COINS_995 to 2_000),
-            lines = listOf("3 Quest Points", "1,406 Crafting XP", "2,000 coins"),
-        )
-
-    override suspend fun QueueTask.intro(): Boolean {
-        chatNpc(
-            "Have you heard? Lord Sinclair has",
-            "been murdered! The killer is one of",
-            "the family. Will you find out who?",
-            facialExpression = FacialExpression.WORRIED,
-        )
-        if (options("I'll investigate.", "Not right now.", title = "Start Murder Mystery?") != 1) return false
-        chatPlayer("I'll find the murderer.", facialExpression = FacialExpression.CALM_TALK)
-        chatNpc("The poison used was bought somewhere - ask", "the Poison Salesman in Seers' Village.", facialExpression = FacialExpression.HAPPY)
-        return true
-    }
-
-    override val steps =
-        listOf(
-            QuestStep(
-                npc = Npcs.GOSSIP,
-                journal = listOf("I should ask the ${red("Gossip")} about the Sinclair family."),
-                done = listOf("The Gossip told me the poison came from a salesman."),
-                place = "the Sinclair Mansion",
-                location = GOSSIP_POST,
-                talk = {
-                    chatNpc("Anna, Bob, Carol, David, Elizabeth and Frank all", "disliked him. Find who bought the poison!", facialExpression = FacialExpression.CALM_TALK)
-                    true
-                },
-            ),
-            QuestStep(
-                npc = Npcs.POISON_SALESMAN,
-                journal = listOf("I should ask the ${red("Poison Salesman")} in Seers' Village who bought the poison."),
-                done = listOf("The Poison Salesman told me who bought the poison."),
-                place = "Seers' Village",
-                location = SALESMAN_POST,
-                talk = {
-                    chatNpc("A Sinclair bought it, all right: ${culprit(player)}!", "I remember the face.", facialExpression = FacialExpression.CALM_TALK)
-                    true
-                },
-            ),
-            QuestStep(
-                npc = Npcs.GOSSIP,
-                journal = listOf("I should accuse the murderer to the ${red("Gossip")}."),
-                done = listOf("I accused the right murderer."),
-                place = "the Sinclair Mansion",
-                location = GOSSIP_POST,
-                talk = accuse@{
-                    chatNpc("So, who killed Lord Sinclair?", facialExpression = FacialExpression.CALM_TALK)
-                    var named: String? = null
-                    while (named == null) {
-                        val pick = options("Anna", "Bob", "Carol", "David", "Another suspect...", title = "The murderer is...")
-                        // CRASH-DIARY-TASKMASTER (29-11): options() = -1 when the menu is closed -> SUSPECTS[-2] (and a closed second page
-                        // named Carol as the murderer: -1 <= 2 -> SUSPECTS[2]).
-                        if (pick < 1) return@accuse false
-                        named =
-                            if (pick <= 4) SUSPECTS[pick - 1]
-                            else options("Elizabeth", "Frank", "Back", title = "The murderer is...").let {
-                                if (it < 1) return@accuse false
-                                if (it <= 2) SUSPECTS[3 + it] else null
-                            }
-                    }
-                    if (named == culprit(player)) {
-                        chatNpc("Of course - $named! Justice will be done.", facialExpression = FacialExpression.HAPPY)
-                        true
-                    } else {
-                        chatNpc("That cannot be right. Think again.", facialExpression = FacialExpression.CALM_TALK)
-                        false
-                    }
                 },
             ),
         )
