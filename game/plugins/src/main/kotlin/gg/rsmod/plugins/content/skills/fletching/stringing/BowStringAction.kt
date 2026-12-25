@@ -86,6 +86,8 @@ class BowStringAction(
                     player.animate(Anims.FLETCH_MAGIC_LONGBOW)
                 }
             task.wait(2)
+            // The string can be gone after the wait: then the bow stays.
+            if (!inventory.contains(Items.BOW_STRING)) return
             if (!inventory.remove(bow_u, assureFullRemoval = true).hasSucceeded()) {
                 return
             }

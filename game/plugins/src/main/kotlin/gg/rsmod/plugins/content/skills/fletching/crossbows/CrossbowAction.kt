@@ -32,6 +32,7 @@ class CrossbowAction(
                 return
             }
             task.wait(2)
+            if (!inventory.contains(data.limbs)) return
             if (!inventory.remove(data.stock, assureFullRemoval = true).hasSucceeded()) {
                 return
             }
@@ -69,6 +70,7 @@ class CrossbowAction(
             }
             player.animate(data.stringAnim)
             task.wait(2)
+            if (!inventory.contains(Items.CROSSBOW_STRING)) return
             if (!inventory.remove(data.unstrung, assureFullRemoval = true).hasSucceeded()) {
                 return
             }
