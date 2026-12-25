@@ -482,6 +482,7 @@ sad_meadow:
 scape_cave:
   index: 102
   areas:
+    - region: 6298  # the ent dungeon of the Woodcutting Guild
     - region: 12436
     - region: 12698
     - region: 6298
@@ -3377,6 +3378,7 @@ ice_and_fire:
 beneath_the_kingdom:
   index: 1060
   areas:
+    - region: 5786  # Giants' Den
     - region: 6556
     - region: 6557
     - region: 6812
@@ -3482,3 +3484,32 @@ roots_and_flutes:  # Bryophyta's lair (OSRS square 12955 moved to 7068)
   index: 157
   areas:
     - region: 7068
+way_of_the_wyrm:  # the Karuulm Slayer Dungeon shuffles between this, Ful to the Brim and Kanon of Kahlith
+  index: 1081
+  areas:
+    - region: 5022
+    - region: 5023
+    - region: 5278
+    - region: 5279
+    - region: 5280
+kanon_of_kahlith:
+  index: 1082
+  areas:
+    - region: 5022
+    - region: 5023
+    - region: 5278
+    - region: 5279
+    - region: 5280
+darkness_in_the_depths:  # Chasm of Fire
+  index: 1083
+  areas:
+    - region: 5789
+subterranea_osrs:  # Crabclaw Caves
+  index: 1084
+  areas:
+    - region: 6553
+    - region: 6809
+the_walking_dead:  # Shayzien Crypts
+  index: 1085
+  areas:
+    - region: 6043

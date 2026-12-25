@@ -19,3 +19,15 @@ if (SURFACE.exists()) {
 } else {
     logger.warn("kourend_surface_spawns: {} not found", SURFACE.absolutePath)
 }
+
+// OSRS Wiki "Shayzien Crypts": "they are a multicombat area"; the Chasm of Fire and the Giants' Den are single-way.
+set_multi_combat_region(6043)
+
+// The monsters of the Chasm of Fire, Giants' Den, Shayzien Crypts and Crabclaw Caves (OpenRune map/npcs, work/kourend-resten-2512/maak.py).
+val BELOW = kourendData("npcs/kourend-dungeon-spawns.json")
+
+if (BELOW.exists()) {
+    val rows = FileReader(BELOW).use { Gson().fromJson(it, Array<SurfaceRow>::class.java) }
+    rows.forEach { spawn_npc(npc = it.id, x = it.x, z = it.z, height = it.height, walkRadius = it.walk) }
+    logger.info("kourend_surface_spawns: {} monsters below ground", rows.size)
+}

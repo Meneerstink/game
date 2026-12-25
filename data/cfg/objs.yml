@@ -76837,3 +76837,59 @@
   examine: "Washing here... may not be a good idea."
 - id: 71656
   examine: "Wash here."
+- id: 74027
+  examine: "Dead tree parts piled together neatly."
+- id: 74034
+  examine: "Human juice."
+- id: 74035
+  examine: "Suspicious looking stains."
+- id: 74036
+  examine: "Something bad happened here."
+- id: 74048
+  examine: "This old tree is rotting away."
+- id: 74049
+  examine: "This old tree is rotting away."
+- id: 74050
+  examine: "This old tree is rotting away."
+- id: 74054
+  examine: "These fat fungi take up so much room."
+- id: 74055
+  examine: "These fat fungi take up so much room."
+- id: 74056
+  examine: "These fat fungi take up so much room."
+- id: 74057
+  examine: "It's open."
+- id: 74114
+  examine: "Good for sitting on."
+- id: 74140
+  examine: "A tree root is protruding through the floor."
+- id: 74141
+  examine: "A tree root is protruding through the floor."
+- id: 74144
+  examine: "A large crystal glowing with an arcane power."
+- id: 74147
+  examine: "A small crystal glowing with an arcane power."
+- id: 74149
+  examine: "A small crystal glowing with a bloody arcane power."
+- id: 74159
+  examine: "It might be sturdy enough to climb."
+- id: 74186
+  examine: "This will take me back to the surface."
+- id: 74196
+  examine: "The door has been removed, getting out shouldn't be an issue... I guess it will take me lower."
+- id: 74197
+  examine: "The door has been removed, getting out shouldn't be an issue... It may take me up a floor."
+- id: 74198
+  examine: "Wouldn't want to end up locked in that."
+- id: 74200
+  examine: "I can use this to climb out of here."
+- id: 74201
+  examine: "Someone has tied a rope here."
+- id: 74202
+  examine: "I can squeeze through here."
+- id: 74203
+  examine: "I can squeeze through here."
+- id: 74204
+  examine: "I might be able to climb over these."
+- id: 74205
+  examine: "It's a good job these are here."

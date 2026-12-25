@@ -178,7 +178,7 @@ object EnchantedBolts {
      */
     data class ShotChange(
         val forceHit: Boolean = false,
-        val maxHitMultiplier: Double = 1.0,
+        val maxHitPercent: Int = 100,
         val bonusDamage: Int = 0,
         val overrideDamage: Int? = null,
     )
@@ -190,6 +190,7 @@ object EnchantedBolts {
         val minHit: Double,
         val maxHit: Double,
         val bonusDamage: Int,
+        val zaryte: Boolean = false,
     )
 
     /**
@@ -211,33 +212,36 @@ object EnchantedBolts {
             !gg.rsmod.plugins.content.mechanics.deadman.items.ArchiveWeapons.isCrossbow(attacker.getEquipment(EquipmentType.WEAPON)?.id)) return none
         val bolt = boltFor(ammoId) ?: return none
         if (!activates(bolt, attacker, target, landHit, special, roll)) return none
-        val change = shotChange(bolt, attacker, target, special)
-        change.overrideDamage?.let { exact -> return Resolution(bolt, true, exact - 0.1, exact.toDouble(), 0) }
+        // Snapshot the firing weapon so switching after the shot does not change the passive.
+        val zaryte = attacker.hasEquipped(EquipmentType.WEAPON, Items.ZARYTE_CROSSBOW)
+        val change = shotChange(bolt, attacker, target, zaryte)
+        change.overrideDamage?.let { exact -> return Resolution(bolt, true, exact - 0.1, exact.toDouble(), 0, zaryte) }
         val normalHit = landHit || change.forceHit
-        val base = if (normalHit) floor(maxHit * change.maxHitMultiplier) else 0.0
-        return Resolution(bolt, true, DEFAULT_MIN_HIT, base, change.bonusDamage)
+        val base = if (normalHit) floor(maxHit * change.maxHitPercent / 100) else 0.0
+        return Resolution(bolt, true, DEFAULT_MIN_HIT, base, change.bonusDamage, zaryte)
     }
 
     fun shotChange(
         bolt: Bolt,
         attacker: Player,
         target: Pawn,
-        special: Special,
+        zaryte: Boolean,
     ): ShotChange {
-        val zaryte = special == Special.ZARYTE_EVOKE
         val ranged = attacker.skills.getCurrentLevel(Skills.RANGED)
         return when (bolt.effect) {
-            // "+10 % of visible Ranged level" / "+20 %" (22 % under the Zaryte crossbow).
-            Effect.LUCKY_LIGHTNING -> ShotChange(bonusDamage = floor(ranged * 0.10).toInt())
-            Effect.DRAGONS_BREATH -> ShotChange(bonusDamage = floor(ranged * if (zaryte) 0.22 else 0.20).toInt())
-            // "1/20 of the user's Ranged level" (1/15 against fiery targets), activates even on a miss.
-            Effect.SEA_CURSE -> ShotChange(bonusDamage = ranged / if (isFiery(target)) 15 else 20)
+            Effect.LUCKY_LIGHTNING -> ShotChange(bonusDamage = ranged / if (zaryte) 9 else 10)
+            Effect.DRAGONS_BREATH -> ShotChange(bonusDamage = ranged * (if (zaryte) 22 else 20) / 100)
+            // OSRS Wiki Zaryte crossbow and DPS calculator bolts.ts: smaller divisors under the passive.
+            Effect.SEA_CURSE -> {
+                val divisor = if (isFiery(target)) 15 else 20
+                ShotChange(bonusDamage = ranged / (if (zaryte) divisor - 2 else divisor))
+            }
             // Hits regardless of accuracy with +15 % max hit (+26 % under the Zaryte crossbow).
-            Effect.ARMOUR_PIERCING -> ShotChange(forceHit = true, maxHitMultiplier = if (zaryte) 1.26 else 1.15)
-            Effect.LIFE_LEECH -> ShotChange(maxHitMultiplier = if (zaryte) 1.32 else 1.20)
+            Effect.ARMOUR_PIERCING -> ShotChange(forceHit = true, maxHitPercent = if (zaryte) 126 else 115)
+            Effect.LIFE_LEECH -> ShotChange(maxHitPercent = if (zaryte) 132 else 120)
             // Overrides bolt damage: 20 % of the target's current hitpoints, capped at 100 (22 % / 110 under Zaryte).
             Effect.BLOOD_FORFEIT -> {
-                val damage = floor(target.getCurrentLifepoints() * if (zaryte) 0.22 else 0.20).toInt()
+                val damage = target.getCurrentLifepoints() * (if (zaryte) 22 else 20) / 100
                 // OSRS Wiki "Deadman Mode" (Breaches): "Efficacy of ruby bolts (e) special attacks is limited on breach monsters,
                 // having a max hit of 30."
                 val cap = if (target is Npc && DeadmanBreach.isBreachNpc(target)) DeadmanBreach.RUBY_BOLT_CAP else if (zaryte) 110 else 100
@@ -249,18 +253,23 @@ object EnchantedBolts {
 
     /** Effects applied once the hit is resolved: visuals, audio, heals, drains, poison and binds. */
     fun afterHit(
-        bolt: Bolt,
+        shot: Resolution,
         attacker: Player,
         target: Pawn,
         damageDealt: Int,
     ) {
+        val bolt = shot.bolt ?: return
         target.graphic(bolt.effect.gfx)
         attacker.playSound(bolt.effect.sound)
         when (bolt.effect) {
             // "heal the attacker's Hitpoints by 25% of the total damage dealt".
             Effect.LIFE_LEECH -> if (damageDealt >= 4 && !gg.rsmod.plugins.content.combat.LifeLeech.immune(target)) attacker.heal(damageDealt / 4)
-            // N463 Fumus' Vow: a poison the attack inflicts deals its damage at once (poison 5 = severity 25).
-            Effect.MAGICAL_POISON -> if (Poison.poison(target, 5)) gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.afterPoisonInflicted(attacker, target, 25)
+            Effect.MAGICAL_POISON -> {
+                val initialDamage = if (shot.zaryte) 6 else 5
+                if (Poison.poison(target, initialDamage)) {
+                    gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.afterPoisonInflicted(attacker, target, initialDamage * 5)
+                }
+            }
             Effect.EARTHS_FURY -> target.freeze(8, attacker)
             Effect.DOWN_TO_EARTH -> (target as? Player)?.skills?.decrementCurrentLevel(Skills.MAGIC, 1, capped = false)
             Effect.CLEAR_MIND ->

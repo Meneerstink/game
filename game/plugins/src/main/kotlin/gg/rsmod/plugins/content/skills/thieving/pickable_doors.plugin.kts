@@ -69,15 +69,21 @@ fun attemptPickableDoor(player: Player) {
         player.message("You need a lockpick in order to pick this lock.")
         return
     }
-    player.message("You pick the lock.")
-    gg.rsmod.plugins.content.diaries.Diaries.event(player, "picklock:${site.tile.x},${site.tile.z}") // DIARIES-OSRS Ardougne (Yanille dungeon basement, West Ardougne door)
-    player.addXp(Skills.THIEVING, site.xp, checkBrawlingGloves = true)
     player.queue {
         // One shared crossing rule for every door script (DoorCrossing, owner priority #1 2026-10-03).
         if (gg.rsmod.plugins.content.mechanics.doors.DoorCrossing.destination(player.tile, obj) == null) {
             player.message("The door is blocked.")
             return@queue
         }
+        player.message("You attempt to pick the lock.")
+        wait(2)
+        if (!PickLock.succeeds(player.skills.getCurrentLevel(Skills.THIEVING), player.world.random(255))) {
+            player.message("You fail to pick the lock.")
+            return@queue
+        }
+        player.message("You manage to pick the lock.")
+        gg.rsmod.plugins.content.diaries.Diaries.event(player, "picklock:${site.tile.x},${site.tile.z}") // DIARIES-OSRS Ardougne (Yanille dungeon basement, West Ardougne door)
+        player.addXp(Skills.THIEVING, site.xp, checkBrawlingGloves = true)
         player.lock = LockState.FULL
         gg.rsmod.plugins.content.mechanics.doors.DoorCrossing.cross(this, player, obj)
         player.lock = LockState.NONE

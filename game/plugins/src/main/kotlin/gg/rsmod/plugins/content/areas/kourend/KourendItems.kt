@@ -50,6 +50,17 @@ object KourendItems {
     const val ORANGE_EGG_SAC = 26245 // 25844
     const val BLUE_EGG_SAC = 26246 // 25846
 
+    /** KOUREND-RESTEN-2512, item batch 'kourend-library': OSRS 13513, 13524-13537, 19637 and 13571. */
+    const val BOOK_OF_ARCANE_KNOWLEDGE = 26409
+    const val VOLCANIC_SULPHUR = 26425
+
+    /** OSRS id -> local id of the books of the Arceuus Library. */
+    val LIBRARY_BOOKS: Map<Int, Int> = (13524..13537).associateWith { 26410 + it - 13524 } + (19637 to 26424)
+
+    fun libraryBook(osrs: Int): Int = LIBRARY_BOOKS.getValue(osrs)
+
+    fun isLibraryItem(item: Int): Boolean = item == BOOK_OF_ARCANE_KNOWLEDGE || item in 26410..26424
+
     /** Already in the game before this area opened. */
     const val DRAGON_SHORTSWORD = 26065
 }

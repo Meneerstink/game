@@ -111,6 +111,8 @@ object PohTeleports {
                                 Items.SKILLS_NECKLACE_4,
                                 "Fishing Guild" to Tile(2611, 3390, 0), "Mining Guild" to Tile(3049, 9763, 0),
                                 "Crafting Guild" to Tile(2933, 3294, 0), "Cooking Guild" to Tile(3143, 3441, 0),
+                                "Woodcutting Guild" to gg.rsmod.plugins.content.areas.kourend.KourendTeleports.WOODCUTTING_GUILD,
+                                "Farming Guild" to gg.rsmod.plugins.content.areas.kourend.KourendTeleports.FARMING_GUILD,
                             ),
                         ),
                         Branch(
@@ -131,6 +133,13 @@ object PohTeleports {
                             ),
                         ),
                     ),
+                ),
+                // KOUREND-RESTEN-2512 (owner 25-12 'poh teleports naar kourend'): the towns, under the talisman that goes there.
+                Branch(
+                    "Great Kourend",
+                    gg.rsmod.plugins.content.areas.kourend.KourendTeleports.NEXUS.map { place ->
+                        Leaf(place.name, TeleportType.JEWELRY, Icon.Obj(24918)) { place.tile }
+                    },
                 ),
                 Branch(
                     "Tablets and scrolls",

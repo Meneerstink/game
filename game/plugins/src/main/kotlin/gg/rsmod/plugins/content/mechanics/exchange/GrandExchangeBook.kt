@@ -124,8 +124,19 @@ object GrandExchangeBook {
                     ),
                 ).toList()
 
+        // Owner 25-12: the best price always wins. The house is one more resting offer, so a player offer worse for
+        // [newOffer] than the house quote is left alone and the house fills the rest below; at an equal price players go first.
+        val quote = houseQuote(newOffer.itemId)
+
+        fun houseIsBetter(resting: GrandExchangeOffer): Boolean =
+            when {
+                quote == null -> false
+                newOffer.type == OfferType.BUY -> quote.ask in 1 until resting.pricePerItem
+                else -> quote.bid > resting.pricePerItem
+            }
+
         for (resting in opposite) {
-            if (newOffer.remaining <= 0) break
+            if (newOffer.remaining <= 0 || houseIsBetter(resting)) break
             val buyOffer = if (newOffer.type == OfferType.BUY) newOffer else resting
             val sellOffer = if (newOffer.type == OfferType.SELL) newOffer else resting
             val allowed = allowance.remaining(buyOffer.username, newOffer.itemId)
@@ -157,8 +168,6 @@ object GrandExchangeBook {
             allowance.record(buyOffer.username, newOffer.itemId, quantity)
             fills.add(GeFill(buyOffer.id, sellOffer.id, quantity, execPrice, fromSystem = false))
         }
-
-        val quote = houseQuote(newOffer.itemId)
 
         if (newOffer.type == OfferType.BUY && newOffer.remaining > 0 && quote != null) {
             val house = quote.ask

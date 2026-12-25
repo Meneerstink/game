@@ -72,6 +72,9 @@ object DeathsOfficeArea {
             Entrance("Edgeville", DeathsOfficeIds.ENTRANCE_EDGEVILLE, Tile(3096, 3476, 0), 0, replaces = listOf(Tile(3096, 3476, 0))),
         )
 
+    /** "Death's domain" at Kourend Castle (OSRS 42344), already in the imported map. */
+    const val KOUREND_ENTRANCE = 70913
+
     /** Every loc that takes a player into the office ("Enter"). */
-    val ENTRANCE_LOCS: Set<Int> = ENTRANCES.map { it.loc }.toSet() + DeathsOfficeIds.ENTRANCE_FEROX
+    val ENTRANCE_LOCS: Set<Int> = ENTRANCES.map { it.loc }.toSet() + DeathsOfficeIds.ENTRANCE_FEROX + KOUREND_ENTRANCE
 }

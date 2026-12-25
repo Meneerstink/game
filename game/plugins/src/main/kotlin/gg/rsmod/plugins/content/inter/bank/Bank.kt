@@ -240,7 +240,10 @@ class Bank {
                 player.filterableMessage("A magical force prevents you from banking this item!")
                 return DepositResult(0, success = false, bankFull = false)
             }
-            if (gg.rsmod.plugins.content.areas.wilderness.MageArenaII.isRemains(item.id)) {
+            // OSRS Wiki "Arceuus Library": "you cannot bank the books"; Book of Arcane Knowledge: bankable = No.
+            if (gg.rsmod.plugins.content.areas.wilderness.MageArenaII.isRemains(item.id) ||
+                gg.rsmod.plugins.content.areas.kourend.KourendItems.isLibraryItem(item.id)
+            ) {
                 player.filterableMessage("You can't bank this item.")
                 return DepositResult(0, success = false, bankFull = false)
             }

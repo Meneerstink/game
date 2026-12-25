@@ -119,6 +119,32 @@ object WorldMapOsrsBatches {
             Label("Bone<br>Burner", 0, 1811, 9951), Label("Temple Spiders", 0, 1842, 9960),
             Label("Sarachnis", 0, 1844, 9902),
         )
+    /**
+     * KOUREND-RESTEN-2512: the dungeons that came in on 25-12. They stand on the map 'Kourend Underground' west of the Catacombs, each at a
+     * place of its own (OSRS gives most of them a map of their own); several floors of one dungeon stand side by side.
+     */
+    val KOUREND_DUNGEON_PIECES =
+        listOf(
+            // Giants' Den 22,154; ent dungeon 24,154; Crabclaw Caves 25,153 and 26,153.
+            Chunk(0, 1408, 9856, 1471, 9919, 1408, 9856, 1471, 9919),
+            Chunk(0, 1536, 9856, 1599, 9919, 1536, 9984, 1599, 10047),
+            Chunk(0, 1600, 9792, 1727, 9855, 1600, 9792, 1727, 9855),
+            // Chasm of Fire 22,157, the top floor west and the two below it to the east.
+            Chunk(3, 1408, 10048, 1471, 10111, 1344, 10048, 1407, 10111),
+            Chunk(2, 1408, 10048, 1471, 10111, 1408, 10048, 1471, 10111),
+            Chunk(1, 1408, 10048, 1471, 10111, 1472, 10048, 1535, 10111),
+            // Shayzien Crypts 23,155.
+            Chunk(3, 1472, 9920, 1535, 9983, 1344, 9920, 1407, 9983),
+            Chunk(2, 1472, 9920, 1535, 9983, 1408, 9920, 1471, 9983),
+            Chunk(1, 1472, 9920, 1535, 9983, 1472, 9920, 1535, 9983),
+        )
+    val KOUREND_DUNGEON_LABELS =
+        listOf(
+            Label("Giants' Den", 1, 1440, 9890), Label("Woodcutting<br>Guild Dungeon", 1, 1568, 9890),
+            Label("Crabclaw<br>Caves", 1, 1680, 9824), Label("Chasm of Fire<br>Lesser demons", 1, 1440, 10080, 3),
+            Label("Greater<br>demons", 0, 1440, 10080, 2), Label("Black<br>demons", 0, 1440, 10080, 1),
+            Label("Shayzien<br>Crypts", 1, 1504, 9952, 3),
+        )
     val ABYSS_PIECES =
         listOf(
             Chunk(0, 2944, 4736, 3135, 4863, 2944, 4736, 3135, 4863),

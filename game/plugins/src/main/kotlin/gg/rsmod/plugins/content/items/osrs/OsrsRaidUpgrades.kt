@@ -80,8 +80,8 @@ object OsrsRaidUpgrades {
 
     /**
      * OSRS Wiki "Justiciar armour" set effect: with all three pieces worn, damage taken is reduced by the wearer's defence bonus against
-     * the attack's style divided by 3,000 (+300 = 10 %); it does not work against other players. ADAPTED/SOURCE_GAP: rounding (the
-     * reduction is floored); an NPC melee hit uses the NPC's own attack style (combat def), a magic-melee hit the magic defence.
+     * the attack's style divided by 3,000 (+300 = 10 %); it does not work against other players. An NPC melee hit uses the NPC's
+     * own attack style (combat def), a magic-melee hit the magic defence.
      */
     fun wearsJusticiar(player: Player): Boolean =
         player.getEquipment(EquipmentType.HEAD)?.id == JUSTICIAR_FACEGUARD &&
@@ -89,8 +89,12 @@ object OsrsRaidUpgrades {
             player.getEquipment(EquipmentType.LEGS)?.id == JUSTICIAR_LEGGUARDS
 
     fun justiciarReduce(damage: Int, defenceBonus: Int): Int {
-        if (damage <= 0 || defenceBonus <= 0) return damage
-        return damage - (damage.toLong() * defenceBonus / 3_000L).toInt().coerceAtMost(damage)
+        if (damage <= 0) return damage
+        // Jagex's Theatre of Blood launch example rounds the remaining damage down: 30 × 0.85 = 25.
+        // The set removes at least one damage, and a negative defence bonus must never increase damage.
+        val numerator = 3_000L - defenceBonus.coerceIn(0, 3_000)
+        val remaining = (damage.toLong() * numerator / 3_000L).toInt()
+        return minOf(damage - 1, remaining)
     }
 
     fun modifyIncoming(attacker: Pawn, target: Player, hitType: HitType, damage: Int): Int {

@@ -51,6 +51,24 @@ fun search(player: Player, message: String) {
     }
 }
 
+/** A shelf of the Arceuus Library with a book on it: a copy, the shelf keeps its own (ArceuusLibrary). */
+fun takeBook(player: Player, book: Int) {
+    if (!player.inventory.hasFreeSpace()) {
+        player.message("You don't have enough inventory space.")
+        return
+    }
+    player.queue {
+        player.lock = LockState.FULL
+        player.animate(Anims.REACH_FORWARD)
+        wait(2)
+        player.unlock()
+        val item = KourendItems.libraryBook(book)
+        if (player.inventory.add(item, 1).hasSucceeded()) {
+            itemMessageBox("You find:<br><col=00007f>${ArceuusLibrary.books.getValue(book).description}</col><br>You take a copy.", item)
+        }
+    }
+}
+
 fun bindImported(id: Int, def: ObjectDef) {
     val name = def.name.lowercase()
     ImportedMapObjects.ITEM_TWINS[name]?.let { world.plugins.shareItemOnObject(id, it) }
@@ -79,7 +97,11 @@ fun bindImported(id: Int, def: ObjectDef) {
             "cook" -> if (name in ImportedMapObjects.ITEM_TWINS) on_obj_option(obj = id, option = slot) { cook(player, id) }
             "search" -> {
                 val message = ImportedMapObjects.searchMessage(name) ?: return@forEachIndexed
-                on_obj_option(obj = id, option = slot) { search(player, message) }
+                on_obj_option(obj = id, option = slot) {
+                    val shelf = player.getInteractingGameObj().tile
+                    val book = if (name == "bookshelf" && ArceuusLibrary.inside(shelf)) ArceuusLibrary.bookAt(shelf) else null
+                    if (book == null) search(player, message) else takeBook(player, book)
+                }
             }
             "open" ->
                 when (name) {

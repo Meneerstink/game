@@ -380,7 +380,7 @@ enum class PotionData(
     MAGIC_ESSENCE_MIX(
         primary = Items.MAGIC_ESSENCE_2,
         secondary = Items.CAVIAR,
-        product = Items.MAGIC_POTION_2,
+        product = Items.MAGIC_ESSENCE_MIX_2,
         levelRequirement = 61,
         experience = 43.0,
     ),

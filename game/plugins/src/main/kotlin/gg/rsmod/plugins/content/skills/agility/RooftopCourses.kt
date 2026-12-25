@@ -120,6 +120,19 @@ object RooftopCourses {
             ),
             listOf(Tile(2623, 3675, 3), Tile(2628, 3652, 3), Tile(2629, 3653, 3), Tile(2641, 3650, 3), Tile(2642, 3651, 3)),
         ),
+
+        // KOUREND-RESTEN-2512: the Shayzien Agility Course (OSRS Wiki, 25-12-2026); its platforms stand over the camp. Donor of the tiles:
+        // TSPS-241 ShayzienBasic/ShayzienAdvanced. The first three obstacles belong to both laps (shayzien_course.plugin.kts).
+        SHAYZIEN(
+            "Shayzien Basic", 1, listOf(5.5, 8.0, 9.0, 7.0, 9.0, 9.0, 106.0), 0.0, null, 10, 31_804,
+            listOf(Roof(2, 1507, 3616, 1557, 3647), Roof(3, 1507, 3616, 1557, 3647)),
+            listOf(Tile(1553, 3632, 3), Tile(1539, 3633, 2), Tile(1524, 3636, 2)),
+        ),
+        SHAYZIEN_ADVANCED(
+            "Shayzien Advanced", 45, listOf(5.5, 8.0, 9.0, 23.0, 18.0, 21.0, 23.0, 400.0), 0.0, null, 10, 29_738,
+            listOf(Roof(2, 1507, 3616, 1557, 3647), Roof(3, 1507, 3616, 1557, 3647)),
+            listOf(Tile(1553, 3632, 3), Tile(1539, 3633, 2), Tile(1524, 3636, 2)),
+        ),
         ;
 
         val obstacles get() = xp.size

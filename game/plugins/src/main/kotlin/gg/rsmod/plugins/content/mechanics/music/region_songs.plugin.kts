@@ -41,6 +41,14 @@ on_world_init {
                     if (id == MimicEncounter.BOX_OF_DELIGHTS && !MimicEncounter.inArena(player)) return@on_enter_region
                     player.unlockSong(music.index)
                     if (playlistActive(player)) return@on_enter_region
+                    val shuffled = service.shuffleOf(area.region)
+                    if (shuffled.isNotEmpty()) {
+                        // A place with a shuffle (Karuulm): the first of its tracks picks one, and a track of the same shuffle plays on.
+                        if (music !== shuffled.first() || player.getVarbit(Varbits.CURRENT_SONG_INDEX) in shuffled.map { it.index }) return@on_enter_region
+                        val pick = shuffled[world.random(shuffled.size - 1)]
+                        player.playSong(getTrackIdFromIndex(pick.index), getTrackNameFromIndex(pick.index))
+                        return@on_enter_region
+                    }
 
                     player.playSong(id, name)
                 }
