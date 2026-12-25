@@ -319779,3 +319779,33 @@
   tradeable: true
   weight: 0.0
   equipment: null
+- id: 26384
+  name: "Coal bag"
+  examine: "You can carry coal in here."
+  tradeable: false
+  weight: 10.0
+  equipment: null
+- id: 26385
+  name: "Open coal bag"
+  examine: "You can carry coal in here."
+  tradeable: false
+  weight: 10.0
+  equipment: null
+- id: 26386
+  name: "Gem bag"
+  examine: "You can carry uncut gems in here."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26387
+  name: "Open gem bag"
+  examine: "You can carry uncut gems in here."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26388
+  name: "Bonecrusher"
+  examine: "Crushes bones."
+  tradeable: false
+  weight: 0.025
+  equipment: null

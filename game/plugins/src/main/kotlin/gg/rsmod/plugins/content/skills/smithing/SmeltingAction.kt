@@ -10,6 +10,7 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.skills.mining.MiningBags
 import gg.rsmod.plugins.content.skills.smithing.data.SmeltingData
 import kotlin.math.min
 
@@ -69,7 +70,7 @@ class SmeltingAction(
         var ringCharges = player.attr[RING_OF_FORGING_CHARGES] ?: maxRingCharges
 
         val primaryCount = inventory.getItemCount(bar.primaryOre)
-        val secondaryCount = inventory.getItemCount(bar.secondaryOre)
+        val secondaryCount = secondaries(player, bar)
 
         val barCount =
             if (bar.secondaryCount >
@@ -92,14 +93,15 @@ class SmeltingAction(
             }
 
             val removePrimary = inventory.remove(item = bar.primaryOre)
+            // Coal of the inventory first, then of a coal bag (OSRS Wiki "Coal bag").
             val removeSecondary =
-                inventory.remove(
-                    item = bar.secondaryOre,
-                    amount = bar.secondaryCount,
-                    assureFullRemoval = true,
-                )
+                if (bar.secondaryOre == Items.COAL) {
+                    MiningBags.takeCoal(player, bar.secondaryCount)
+                } else {
+                    inventory.remove(item = bar.secondaryOre, amount = bar.secondaryCount, assureFullRemoval = true).hasSucceeded()
+                }
 
-            val removedFromInventory = removePrimary.hasSucceeded() && removeSecondary.hasSucceeded()
+            val removedFromInventory = removePrimary.hasSucceeded() && removeSecondary
 
             var ironBarSuccess =
                 if (wearingRing && bar.product == Items.IRON_BAR) {
@@ -144,6 +146,9 @@ class SmeltingAction(
      * @param task  The queued task
      * @param bar   The bar to smelt
      */
+    private fun secondaries(player: Player, bar: SmeltingData): Int =
+        if (bar.secondaryOre == Items.COAL) MiningBags.coalAvailable(player) else player.inventory.getItemCount(bar.secondaryOre)
+
     private suspend fun canSmelt(
         task: QueueTask,
         bar: SmeltingData,
@@ -152,7 +157,7 @@ class SmeltingAction(
         val player = task.player
         val inventory = player.inventory
 
-        if (!inventory.contains(bar.primaryOre) || inventory.getItemCount(bar.secondaryOre) < bar.secondaryCount) {
+        if (!inventory.contains(bar.primaryOre) || secondaries(player, bar) < bar.secondaryCount) {
             val message =
                 when (bar.secondaryCount) {
                     0 -> "You don't have any ${oreNames[bar.primaryOre]} to smelt."

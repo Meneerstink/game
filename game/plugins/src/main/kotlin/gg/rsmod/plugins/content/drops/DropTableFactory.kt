@@ -345,6 +345,7 @@ object DropTableFactory {
         return try {
             val drops = getDrop(player, tableId, type)
             drops?.forEach { item ->
+                if (gg.rsmod.plugins.content.skills.mining.MiningBags.storeGem(player, item.id, item.amount) >= item.amount) return@forEach // stolen gems, open gem bag
                 if (player.inventory.hasFreeSpace() ||
                     player.inventory.contains(item.id) &&
                     item.getDef(player.world.definitions).stackable
@@ -490,6 +491,7 @@ object DropTableFactory {
         // PROJECT48 S21 Sigil of Devotion: dropped bones are buried, ashes scattered at once.
         if (owner is Player && gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.devotion(owner, item)) return
         if (owner is Player && gg.rsmod.plugins.content.mechanics.deadman.items.AshSanctifier.purify(owner, item)) return
+        if (owner is Player && gg.rsmod.plugins.content.skills.prayer.burying.Bonecrusher.crush(owner, item)) return
         // PROJECT48 I-A07 / I-A08: an open herb sack / seed box takes the grimy herbs / seeds that drop (what does not fit drops as usual).
         if (owner is Player) {
             val stored = gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.autoStore(owner, item.id, item.amount)

@@ -34,6 +34,15 @@ enum class PotionData(
         experience = 50.0,
     ),
 
+    /** AUDIT-KLEIN-2312, OSRS Wiki "Serum 207": ashes, level 15, 50 xp. */
+    SERUM_207(
+        primary = Items.TARROMIN_POTION_UNF,
+        secondary = Items.ASHES,
+        product = Items.SERUM_207_3,
+        levelRequirement = 15,
+        experience = 50.0,
+    ),
+
     RESTORE_POTION(
         primary = Items.HARRALANDER_POTION_UNF,
         secondary = Items.RED_SPIDERS_EGGS,

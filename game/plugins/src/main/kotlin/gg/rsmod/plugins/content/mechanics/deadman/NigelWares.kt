@@ -112,6 +112,9 @@ object NigelWares {
         FISH_BARREL(gg.rsmod.plugins.content.skills.fishing.FishingItems.FISH_BARREL, 1_500, "Fish barrel"),
         SPIRIT_FLAKES(gg.rsmod.plugins.content.skills.fishing.FishingItems.SPIRIT_FLAKES, 250, "Spirit flakes (500)", amount = 500),
         CRYSTAL_HARPOON(gg.rsmod.plugins.content.skills.fishing.FishingItems.CRYSTAL_HARPOON, 4_000, "Crystal harpoon"),
+        // AUDIT-KLEIN-2312: OSRS sells the bags in the Motherlode Mine, which is not in this world. Price ours, below the fish barrel.
+        COAL_BAG(gg.rsmod.plugins.content.skills.mining.MiningBags.COAL_BAG, 1_000, "Coal bag"),
+        GEM_BAG(gg.rsmod.plugins.content.skills.mining.MiningBags.GEM_BAG, 1_000, "Gem bag"),
     }
 
     /**

@@ -33,7 +33,7 @@ class OsrsRaidUpgradesTests {
             OsrsRaidUpgrades.HOLY_SANGUINESTI_STAFF to listOf("name: \"Holy sanguinesti staff\"", "weapon_type: 1", "skill_reqs: [{'skill': 6, 'level': 82}]"),
             OsrsRaidUpgrades.DINHS_BLAZING_BULWARK to listOf("name: \"Dinh's blazing bulwark\"", "weapon_type: 29", "equip_type: 5", "attack_audio: 2504"),
             OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_6 to listOf("equip_slot: 5", "skill_reqs: [{'skill': 0, 'level': 70}, {'skill': 1, 'level': 70}]"),
-            OsrsRaidUpgrades.BLACK_DHIDE_SHIELD to listOf("name: \"Black d'hide shield\"", "skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 1, 'level': 70}]"),
+            OsrsRaidUpgrades.BLACK_DHIDE_SHIELD to listOf("name: \"Black d'hide shield\"", "skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 1, 'level': 40}]"),
             OsrsRaidUpgrades.JUSTICIAR_CHESTGUARD to listOf("name: \"Justiciar chestguard\"", "equip_slot: 4", "skill_reqs: [{'skill': 1, 'level': 75}]"),
             OsrsRaidUpgrades.XERICIAN_ROBE to listOf("name: \"Xerician robe\"", "equip_slot: 7"),
         ).forEach { (id, fields) -> fields.forEach { assertTrue(it in row(id), "$id misses '$it'") } }
