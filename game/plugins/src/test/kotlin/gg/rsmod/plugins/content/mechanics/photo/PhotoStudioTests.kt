@@ -141,4 +141,46 @@ class PhotoStudioTests {
         assertNull(PhotoStudio.emoteOf("nope"))
         assertNull(PhotoStudio.emoteOf(null))
     }
+
+    @Test
+    fun `FOTOTOOL4-2512 every formation keeps two empty tiles between all bots`() {
+        for (shape in listOf("line", "rows", "circle", "wedge", "square")) for (count in 1..PhotoStudio.MAX_ACTORS) {
+            val spots = PhotoStudio.formationOffsets(shape, count)
+            assertEquals(count, spots.size, "$shape $count")
+            for (i in spots.indices) for (j in 0 until i) {
+                val gap = maxOf(Math.abs(spots[i].first - spots[j].first), Math.abs(spots[i].second - spots[j].second))
+                assertTrue(gap >= PhotoStudio.SPACING, "$shape with $count bots: $i and $j are $gap apart")
+            }
+        }
+    }
+
+    @Test
+    fun `FOTOTOOL4-2512 twenty-two bots fit around the director in the open with two empty tiles between them`() {
+        val origin = gg.rsmod.game.model.Tile(3200, 3200, 0)
+        val open = (-13..13).flatMap { x -> (-13..13).map { z -> origin.transform(x, z, 0) } }.sortedBy { it.getDistance(origin) }
+        val spots = PhotoStudio.spaced(open, listOf(origin), PhotoStudio.MAX_ACTORS)
+        assertEquals(PhotoStudio.MAX_ACTORS, spots.size)
+        val all = spots + origin
+        for (a in all) for (b in all) if (a != b) assertFalse(a.isWithinRadius(b, 2), "$a and $b")
+    }
+
+    @Test
+    fun `FOTOTOOL4-2512 a photo bot casts its own spell and only a fighting familiar joins in`() {
+        val director = client()
+        val actor = client()
+        val target = client()
+        assertNull(PhotoStudio.spellFor(actor, target))
+        PhotoStudio.configureActor(actor, director)
+        assertNull(PhotoStudio.spellFor(actor, target))
+        PhotoStudio.setSpell(actor, "ICE_BARRAGE")
+        assertEquals(gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell.ICE_BARRAGE, PhotoStudio.spellFor(actor, target))
+        PhotoStudio.setSpell(actor, "off")
+        assertNull(PhotoStudio.spellFor(actor, target))
+        assertTrue(PhotoStudio.SPELLS.none { it.name.startsWith("WEAK_") || it.name.startsWith("WARLOCK") })
+        assertTrue(PhotoStudio.SPELLS.size > 40)
+
+        assertTrue(PhotoStudio.fights(gg.rsmod.plugins.content.skills.summoning.SummoningPouchData.STEEL_TITAN.npc))
+        assertFalse(PhotoStudio.fights(gg.rsmod.plugins.content.skills.summoning.SummoningPouchData.PACK_YAK.npc))
+        assertFalse(PhotoStudio.fights(1))
+    }
 }
