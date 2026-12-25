@@ -6,6 +6,7 @@ import java.io.File
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
@@ -87,34 +88,36 @@ object OsrsDecalLiftTool {
         fun corners(f: Int) = intArrayOf(m.faceA[f], m.faceB[f], m.faceC[f])
         val clothVertices = cloth.flatMap { corners(it).toList() }.toSet()
         if (cloth.isEmpty() || sheet.any { f -> corners(f).any { it in clothVertices } }) return null
-        val out = copy(m, 0)
-        val touched = HashSet<Int>()
-        val lifted = HashSet<Int>()
-        repeat(SHEET_ROUNDS) {
-            val normal = normals(out)
-            val push = DoubleArray(m.vertexCount)
-            for (f in sheet) {
-                val short = clearance - clearanceOf(out, f, cloth, normal)
-                if (short <= 0.0) continue
-                lifted += f
-                corners(f).forEach { v -> push[v] = maxOf(push[v], short) }
+        val normal = normals(m)
+        fun clear(model: ModelData) = sheet.all { clearanceOf(model, it, cloth, normal) >= clearance }
+        if (clear(m)) return null
+        // The whole sheet moves one distance along its mean direction (by area): the picture keeps its exact shape. Pushing each
+        // vertex on its own folded the skull (up to 398 units, plan of 25-12).
+        val mean = DoubleArray(3)
+        sheet.forEach { f -> normal[f]?.let { n -> area(m, f).let { w -> for (k in 0..2) mean[k] += n[k] * w } } }
+        val len = sqrt(mean[0] * mean[0] + mean[1] * mean[1] + mean[2] * mean[2])
+        check(len > 0) { "the sheet has no direction" }
+        val vertices = sheet.flatMap { corners(it).toList() }.toSet()
+        for (d in 1..SHEET_MAX_MOVE) {
+            val out = copy(m, 0)
+            fun step(k: Int) = (mean[k] / len * d).roundToInt()
+            for (v in vertices) {
+                out.vertexX[v] += step(0); out.vertexY[v] += step(1); out.vertexZ[v] += step(2)
             }
-            if (push.all { it <= 0.0 }) return if (lifted.isEmpty()) null else out to done(m, out, lifted.size, touched.size)
-            for (v in push.indices) {
-                if (push[v] <= 0.0) continue
-                touched += v
-                // Along the mean direction of the sheet at this vertex, so neighbouring faces stay joined and keep their shape.
-                val mean = DoubleArray(3)
-                sheet.filter { v in corners(it) }.forEach { f -> normal[f]?.let { n -> for (k in 0..2) mean[k] += n[k] } }
-                val len = sqrt(mean[0] * mean[0] + mean[1] * mean[1] + mean[2] * mean[2]).takeIf { it > 0 } ?: continue
-                fun step(d: Double) = (d / len * maxOf(1.0, push[v] / 2)).let { if (it >= 0) floor(it + 0.5).toInt() else -floor(0.5 - it).toInt() }
-                out.vertexX[v] += step(mean[0]); out.vertexY[v] += step(mean[1]); out.vertexZ[v] += step(mean[2])
-            }
+            if (clear(out)) return out to done(m, out, sheet.size, vertices.size)
         }
-        error("the sheet does not come free of the cloth in $SHEET_ROUNDS rounds")
+        error("the sheet does not come free of the cloth within $SHEET_MAX_MOVE units")
     }
 
-    private const val SHEET_ROUNDS = 60
+    private fun area(m: ModelData, f: Int): Double {
+        val a = m.faceA[f]; val b = m.faceB[f]; val c = m.faceC[f]
+        val ux = (m.vertexX[b] - m.vertexX[a]).toDouble(); val uy = (m.vertexY[b] - m.vertexY[a]).toDouble(); val uz = (m.vertexZ[b] - m.vertexZ[a]).toDouble()
+        val vx = (m.vertexX[c] - m.vertexX[a]).toDouble(); val vy = (m.vertexY[c] - m.vertexY[a]).toDouble(); val vz = (m.vertexZ[c] - m.vertexZ[a]).toDouble()
+        val x = uy * vz - uz * vy; val y = uz * vx - ux * vz; val z = ux * vy - uy * vx
+        return sqrt(x * x + y * y + z * z)
+    }
+
+    private const val SHEET_MAX_MOVE = 40
     private const val SHEET_SAMPLES = 12
 
     /** Cloth facing at least this much the way of the sheet lies under it; the hem and the inside of the cape do not. */
