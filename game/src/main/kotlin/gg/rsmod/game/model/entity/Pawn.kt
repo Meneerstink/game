@@ -253,6 +253,9 @@ abstract class Pawn(
     /** While true a hit to 0 lifepoints starts no death (a cutscene plays its own); see the hit processing. */
     var scriptedDeath = false
 
+    /** Runs as a hit takes the last lifepoint; true = the death is prevented (it must have restored the lifepoints). */
+    var preventDeath: (() -> Boolean)? = null
+
     var invisible = false
         set(value) {
             if (field == value) return
@@ -565,6 +568,10 @@ abstract class Pawn(
                             // A scripted death (the new-player intro's guard scene): the hit takes the bar to 0, the scene plays
                             // the death look itself and restores the lifepoints - no real death, nothing lost.
                             if (scriptedDeath) {
+                                pendingHits.remove(hit)
+                                break@processing
+                            }
+                            if (preventDeath?.invoke() == true && !isDead()) {
                                 pendingHits.remove(hit)
                                 break@processing
                             }

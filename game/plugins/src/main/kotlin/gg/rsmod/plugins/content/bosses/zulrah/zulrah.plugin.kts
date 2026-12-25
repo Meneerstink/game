@@ -20,6 +20,7 @@ import gg.rsmod.plugins.content.magic.teleport
  * (hitpoints here are real HP x10, the DSL rule); sounds: TSPS-241. Pet: Pet snakeling 1/4,000 (data/cfg/pets/pet_tiers.tsv).
  */
 BossRetrieval.register(ZulrahFight.PRIESTESS)
+on_login { ZulrahResurrection.loggedIn(player) }
 
 // ------------------------------------------------------------------ stats
 

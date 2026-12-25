@@ -179,7 +179,7 @@ object ChompyHunting {
         val toad = Npc(Npcs.BLOATED_TOAD, Tile(p.tile), p.world)
         toad.respawnOverride = false
         toad.walkRadius = 0
-        toad.attr[OWNER] = WeakReference(p)
+        own(toad, p)
         if (!p.world.spawn(toad)) return false
         if (!finished && stage == BigChompyBirdHunting.PLACE_TOAD) FoundationQuests.completeStep(p, BigChompyBirdHunting, stage)
         runToad(p.world, toad)
@@ -233,7 +233,7 @@ object ChompyHunting {
         val bird = Npc(BIRD, at, world)
         bird.respawnOverride = false
         bird.walkRadius = 0
-        bird.attr[OWNER] = WeakReference(owner)
+        own(bird, owner)
         world.spawn(bird)
         bird.animate(Anims.ANIM_6766)
         bird.forceChat("Sqwirk!")
@@ -304,6 +304,8 @@ object ChompyHunting {
 
     fun ownerOf(npc: Npc): Player? = npc.attr[OWNER]?.get()
 
+    internal fun own(npc: Npc, player: Player) { npc.attr[OWNER] = WeakReference(player) }
+
     /** Why [attacker] may not shoot [bird], or null when he may. */
     fun refusal(attacker: Player, bird: Npc): String? = when {
         ownerOf(bird) !== attacker -> "This is not your Chompy Bird to shoot."
@@ -339,7 +341,7 @@ object ChompyHunting {
         val corpse = Npc(CORPSE, Tile(bird.tile), world)
         corpse.respawnOverride = false
         corpse.walkRadius = 0
-        corpse.attr[OWNER] = WeakReference(killer)
+        own(corpse, killer)
         if (!world.spawn(corpse)) return
         world.queue {
             wait(CORPSE_LIFE)

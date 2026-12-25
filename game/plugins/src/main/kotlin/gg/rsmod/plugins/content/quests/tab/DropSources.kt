@@ -260,6 +260,10 @@ object DropSources {
                 val owned = Pets.infos.keys.filter { runCatching { Pets.owns(player, it) }.getOrDefault(false) }.toSet()
                 if (owned.isEmpty()) base else chestView(world, rate = 1.0, owned = owned)
             }
+            Kind.BARROWS -> if (!Barrows.hasDiaryRunes(player)) base else View(base.always, base.lines.map { l ->
+                val runes = Barrows.diaryQuantity(l.item) ?: return@map l
+                Line(l.key, l.item, l.name, runes, l.your, l.normal, l.tag, l.kids, l.note, l.sub)
+            })
             else -> base
         }
     }
