@@ -26,9 +26,9 @@ import gg.rsmod.plugins.content.mechanics.exchange.OsrsGuidePrices
  *    2182/2183, both of which call 2184, and whose triggers are `inventoryTriggers=[90]` and
  *    `varcTriggers=[700..728]`. So the client rebuilds the screen by itself whenever container
  *    [CONTAINER_KEY] or one of those varcs is sent - the server never has to draw the grid;
- *  - the hook arguments are the component hashes 13500432 and 13500434, which are 206:16 (the item
- *    grid) and 206:18 (the total line);
- *  - clientscript 2184 lays container 90 out over 206:16 in four columns and calls `cc_setop` with
+ *  - the hook arguments are the layer itself (the script's own component), 13500432 = 206:16 (its
+ *    scrollbar) and 13500434 = 206:18 (the total line);
+ *  - clientscript 2184 lays container 90 out over 206:15 in four columns and calls `cc_setop` with
  *    "Remove-1", "Remove-5", "Remove-10", "Remove-All", "Remove-X" and "Examine" - so those six ops
  *    are the grid's, in that order, and [GRID_OPS] has to enable exactly them;
  *  - 2184 reads varc [TOTAL_VALUE_VARC] for the "Total value:" line, and calls clientscript 2185
@@ -58,8 +58,11 @@ object PriceChecker {
     /** The bare inventory overlay the trade screen also uses; see the class note. */
     const val OVERLAY_INTERFACE_ID = 336
 
-    /** 206:16, the item grid clientscript 2184 builds over container [CONTAINER_KEY]. */
-    const val GRID_COMPONENT = 16
+    /**
+     * 206:15, the layer in which clientscript 2184 creates the items of container [CONTAINER_KEY]. SPELER-20261224-42: this was 206:16,
+     * the scrollbar, so no item had an op and nothing could be taken back (test client 25-12: the item children are 206:15[0..]).
+     */
+    const val GRID_COMPONENT = 15
 
     /** 206:13, `Close`. The component bakes op1 itself, so the click always reaches us. */
     const val CLOSE_COMPONENT = 13

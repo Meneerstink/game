@@ -52,6 +52,7 @@ class PriceCheckerTests {
     fun `SPELER-20261224-42 - the item child of every slot leads back to its slot`() {
         for (slot in 0 until PriceChecker.CAPACITY) assertEquals(slot, PriceChecker.slotOf(slot * 2))
         assertEquals(56, PriceChecker.GRID_CHILDREN)
+        assertEquals(15, PriceChecker.GRID_COMPONENT, "206:15 holds the items, 206:16 is the scrollbar")
     }
 
     @Test
