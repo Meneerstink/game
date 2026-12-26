@@ -276,32 +276,35 @@ object FamiliarCombat {
         return formula.getAccuracy(familiar, target) >= familiar.world.randomDouble()
     }
 
-    /** One attack in [oneIn] lands [hits] times; [animation] / [graphic] is its own look, -1 = the normal attack's. */
-    data class ExtraHits(val oneIn: Int, val hits: Int, val animation: Int = -1, val graphic: Int = -1)
+    /** One attack in [oneIn] lands [hits] times; [animation] / [graphic] is its own look, -1 = the normal attack's. [onPlayers] = on players too. */
+    data class ExtraHits(val oneIn: Int, val hits: Int, val animation: Int = -1, val graphic: Int = -1, val onPlayers: Boolean = false)
 
     /**
      * 2011 Knowledge Base "Ferocious - chance of attacking again without delay" (honey badger, spirit dagannoth; chances and looks of
      * Darkan, and Void's one in five for the dagannoth). The talon beast claws three times in Darkan, always - which would beat every
-     * titan, so it does as often as the honey badger.
+     * titan, so it does as often as the honey badger. NERF-2612 (owner 2026-12-26 "alleen op monsters"): the badger's and the talon
+     * beast's extra hits are not for players; the dagannoth's double hit stays on both.
      */
     val EXTRA_HITS =
         mapOf(
             SummoningPouchData.HONEY_BADGER to ExtraHits(oneIn = 3, hits = 2, animation = 7930, graphic = 1397),
             SummoningPouchData.TALON_BEAST to ExtraHits(oneIn = 3, hits = 3),
-            SummoningPouchData.SPIRIT_DAGANNOTH to ExtraHits(oneIn = 5, hits = 2, animation = 7791, graphic = 1427),
+            SummoningPouchData.SPIRIT_DAGANNOTH to ExtraHits(oneIn = 5, hits = 2, animation = 7791, graphic = 1427, onPlayers = true),
         )
 
-    /** How many times a normal attack lands on a [roll] of 0 until the familiar's own chance. */
+    /** How many times a normal attack lands on a [roll] of 0 until the familiar's own chance, on a player or a monster. */
     fun hitsPerAttack(
         pouch: SummoningPouchData,
         roll: Int,
-    ): Int = if (roll == 0) EXTRA_HITS[pouch]?.hits ?: 1 else 1
+        onPlayer: Boolean,
+    ): Int = EXTRA_HITS[pouch]?.takeIf { roll == 0 && (!onPlayer || it.onPlayers) }?.hits ?: 1
 
-    /** Knowledge Base, graahk: "if the graahk has to move to get into combat, it will strike twice". */
+    /** Knowledge Base, graahk: "if the graahk has to move to get into combat, it will strike twice". NERF-2612: on monsters only. */
     fun tramples(
         pouch: SummoningPouchData,
         moved: Boolean,
-    ): Boolean = moved && pouch == SummoningPouchData.SPIRIT_GRAAHK
+        onPlayer: Boolean,
+    ): Boolean = moved && !onPlayer && pouch == SummoningPouchData.SPIRIT_GRAAHK
 
     /** Knowledge Base, kyatt: "if summoned or called directly into combat, its first attack can deal up to triple normal damage". */
     const val POUNCE = 3
@@ -466,7 +469,7 @@ object FamiliarCombat {
             } else {
                 attack(
                     familiar, owner, target, definition,
-                    tramples = opening && tramples(definition.pouch, moved = familiar.tile != start),
+                    tramples = opening && tramples(definition.pouch, moved = familiar.tile != start, onPlayer = target is Player),
                     pounces = opening && pounces(familiar, target, definition.pouch),
                 )
             }
@@ -528,7 +531,7 @@ object FamiliarCombat {
             sourcedSounds?.let { if (!shoots || it.ranged == null) FamiliarAudio.play(owner, it.attack) }
         }
         val extraHits = EXTRA_HITS[definition.pouch]
-        val hits = if (tramples) 2 else extraHits?.let { hitsPerAttack(definition.pouch, familiar.world.random(it.oneIn - 1)) } ?: 1
+        val hits = if (tramples) 2 else extraHits?.let { hitsPerAttack(definition.pouch, familiar.world.random(it.oneIn - 1), onPlayer = target is Player) } ?: 1
         val maxHit = maxHitAgainst(definition, target).toDouble() * (if (pounces) pounceFactor(target) else 1)
         if (hits > 1 && extraHits != null && extraHits.animation >= 0) {
             familiar.animate(extraHits.animation, priority = true)

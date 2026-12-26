@@ -1156,10 +1156,12 @@ gg.rsmod.game.CommandServerCommands.handlers["botlogin"] = { w, a ->
 // involved is an abuse kill (ValidPkKill.abuseKill) = never a PvP death; dropping the bot to player (0) after the setup lets two bots
 // prove a real PvP death (Guardian Angel). Bots have no address, so the same-address rule does not fire between them.
 gg.rsmod.game.CommandServerCommands.handlers["botpriv"] = { w, a ->
-    val bot = cmdBots[a.getOrNull(0) ?: ""]
+    val name = a.getOrNull(0) ?: ""
+    // A team test account too (26-12): the only way to see in a client what a player without a rank sees, e.g. his own crown.
+    val bot = cmdBots[name] ?: if (gg.rsmod.game.service.serializer.TeamTestAccounts.isTeamAccount(name)) w.getPlayerForName(name) else null
     val priv = a.getOrNull(1)?.toIntOrNull()?.let { w.privileges.get(it) }
     if (System.getProperty("rsps.testServer") != "true") "Only on the test server."
-    else if (bot == null || priv == null) "usage: botpriv <bot> <privilege id> (a bot made with botlogin)"
+    else if (bot == null || priv == null) "usage: botpriv <bot> <privilege id> (a bot made with botlogin, or a team test account)"
     else {
         bot.privilege = priv
         "bot ${bot.username} privilege ${priv.id} staff=${gg.rsmod.plugins.content.mechanics.pvp.ValidPkKill.isStaff(bot)}"

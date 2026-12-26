@@ -104,9 +104,9 @@ All figures are this server's own, in hitpoints as you see them in the game (one
 - **Spirit Tz-Kih**: takes up to 2 Prayer from a player instead of hitpoints.
 - **Lava titan**: 1 attack in 10 does up to 5 extra damage on a monster, up to 4 on a player.
 - **Spirit dagannoth**: 1 attack in 5 hits twice.
-- **Honey badger**: 1 attack in 3 hits twice.
-- **Talon beast**: 1 attack in 3 hits three times.
-- **Spirit graahk**: hits twice when it had to walk to its target.
+- **Honey badger**: 1 attack in 3 hits twice, on monsters only.
+- **Talon beast**: 1 attack in 3 hits three times, on monsters only.
+- **Spirit graahk**: hits twice when it had to walk to its target, on monsters only.
 - **Spirit kyatt**: its first attack after it is summoned or called into a fight can hit three times as hard (up to 12), on monsters only.
 - **Smoke devil** (Flames) and **Karamthulhu overlord** (Drown): right-click attacks that never miss. They hit as hard as the familiar's normal attack.
 - **Barker toad** (Cannon): load it with a cannonball. Up to 12 on a monster, up to 3 on a player.
