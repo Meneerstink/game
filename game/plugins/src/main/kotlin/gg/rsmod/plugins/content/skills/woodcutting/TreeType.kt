@@ -26,6 +26,7 @@ enum class TreeType(
         lowChance = 64,
         highChance = 200,
         arrayOf(
+            42893, // Dead tree covered in snow (26 of them on Trollweiss; dead until 26-12)
             Objs.TREE_1276,
             Objs.TREE_1277,
             Objs.TREE_1278,

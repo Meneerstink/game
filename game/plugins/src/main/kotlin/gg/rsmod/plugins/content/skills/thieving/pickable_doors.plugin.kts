@@ -40,6 +40,8 @@ val PICKABLE_DOOR_SITES =
         PickableDoorSite(Tile(2672, 3301, 0), 14, 15.0),
         PickableDoorSite(Tile(2610, 3316, 0), 15, 15.0),
         PickableDoorSite(Tile(3190, 3957, 0), 32, 25.0, requiresLockpick = true),
+        PickableDoorSite(Tile(3191, 3963, 0), 32, 25.0, requiresLockpick = true), // the other door of the Axe Hut (dead until 26-12)
+        PickableDoorSite(Tile(3183, 9611, 0), 1, 0.5), // the cell of the H.A.M. Hideout (Darkan HAMHideout.java)
         PickableDoorSite(Tile(2565, 3356, 0), 46, 37.5),
         PickableDoorSite(Tile(2579, 3286, 1), 61, 50.0),
         PickableDoorSite(Tile(2579, 3307, 1), 61, 50.0),
