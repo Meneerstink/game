@@ -41,6 +41,14 @@ on_npc_option(Npcs.THORMAC, "Talk-to") {
         }
     }
 }
+// AUDIT-2612: a battlestaff used on him asks the same question (it said "Nothing interesting happens"); before the quest he talks instead.
+ScorpionCatcher.STAVES.forEach { (staff, _) ->
+    on_item_on_npc(item = staff, npc = Npcs.THORMAC) {
+        player.queue {
+            if (ScorpionCatcher.isFinished(player)) ScorpionCatcher.enchant(this) else FoundationQuests.talk(this, Npcs.THORMAC)
+        }
+    }
+}
 on_npc_option(Npcs.SEER, "Talk-to") {
     player.queue {
         if (ScorpionCatcher.stage(player) in 3..4) {
