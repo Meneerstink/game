@@ -283,6 +283,7 @@ object MeleeCombatFormula : CombatFormula {
         hit = floor(hit * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.accuracyFactor(player, target)) // Efaritay's aid
         hit = TargetModifiers.addPercent(hit, TargetModifiers.meleeDemonbanePercent(player, target))
         hit = floor(hit * TargetModifiers.meleeDragonbaneAccuracy(player, target))
+        if (wieldsPartisan(player, BREACHING) && (isKalphite(target) || isScarab(target))) hit = floor(hit * 1.33)
         if (gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(player, target)) hit = floor(hit * 3 / 2)
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.avariceBoost(player, target)) hit = floor(hit * 6 / 5)
@@ -493,9 +494,9 @@ object MeleeCombatFormula : CombatFormula {
                         Items.GADDERHAMMER,
                     ) &&
                         isShade(target) -> if (world.chance(1, 20)) 2.0 else 1.25
-                    pawn.hasEquipped(EquipmentType.WEAPON, Items.KERIS, Items.KERIS_P) &&
+                    kerisDamage(pawn) > 1.0 &&
                         // OSRS Wiki "Keris": "33% bonus damage against all kalphites and scabarites", 1/51 triple damage.
-                        (isKalphite(target) || isScarab(target)) -> if (world.chance(1, 51)) 3.0 else 1.33
+                        (isKalphite(target) || isScarab(target)) -> kerisDamage(pawn) * (if (world.chance(1, 51)) 3.0 else 1.0)
                     else -> 1.0
                 }
             // Verac's "Defiler" (25 % guaranteed hit, +1 damage against monsters) is a proc on the hit roll, not a
@@ -510,6 +511,27 @@ object MeleeCombatFormula : CombatFormula {
     private fun getDamageTakeMultiplier(pawn: Pawn): Double = pawn.attr[Combat.DAMAGE_TAKE_MULTIPLIER] ?: 1.0
 
     private fun isDemon(pawn: Pawn): Boolean = gg.rsmod.plugins.content.items.osrs.Demonbane.isDemon(pawn)
+
+    private const val BREACHING = 25981
+    private const val AMASCUT = 30891
+
+    private fun wieldsPartisan(player: Player, osrs: Int): Boolean {
+        val id = gg.rsmod.plugins.content.activity.toa.ToaIds.item(osrs) ?: return false
+        return player.hasEquipped(EquipmentType.WEAPON, id)
+    }
+
+    /**
+     * AUDIT-2612: the extra damage of the whole Keris family against kalphites and scabarites; only the plain and the (p) dagger had it.
+     * OSRS Wiki DPS calculator (PlayerVsNPCCalc, isWearingKeris): 133 %, the Keris partisan of amascut 115 %; one hit in 51 does triple damage.
+     * Breaching: "an additional 33% accuracy against all Kalphites and Scabarites".
+     */
+    private fun kerisDamage(player: Player): Double =
+        when {
+            player.hasEquipped(EquipmentType.WEAPON, Items.KERIS, Items.KERIS_P, Items.KERIS_P_10583, Items.KERIS_P_10584) -> 1.33
+            wieldsPartisan(player, AMASCUT) -> 1.15
+            intArrayOf(25979, BREACHING, 27287, 27291).any { wieldsPartisan(player, it) } -> 1.33
+            else -> 1.0
+        }
 
     private fun isShade(pawn: Pawn): Boolean {
         if (pawn.entityType.isNpc) {

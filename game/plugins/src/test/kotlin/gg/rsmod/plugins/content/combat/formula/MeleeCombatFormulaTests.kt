@@ -133,6 +133,21 @@ class MeleeCombatFormulaTests {
         assertEquals(kotlin.math.floor(base * (7.0 / 6.0)), hit, 1e-9)
     }
 
+    /** AUDIT-2612: the partisans of the Tombs of Amascut and the stronger poisons did no extra damage at all. */
+    @Test
+    fun `every Keris hits kalphites a third harder and nothing else, the partisan of amascut 15 percent`() {
+        fun partisan(osrs: Int) = checkNotNull(gg.rsmod.plugins.content.activity.toa.ToaIds.item(osrs)) { "no local item for OSRS $osrs" }
+        val kalphite = newNpc(species = setOf(NpcSpecies.KALPHITE))
+        val base = kotlin.math.floor(0.5 + 107.0 * 84.0 / 640.0)
+        val third = listOf(Items.KERIS, Items.KERIS_P, Items.KERIS_P_10583, Items.KERIS_P_10584) + listOf(25979, 25981, 27287, 27291).map(::partisan)
+        for ((weapon, factor) in third.map { it to 1.33 } + (partisan(30891) to 1.15) + (Items.DRAGON_DAGGER to 1.0)) {
+            val player = newPlayer(strengthLevel = 99, strengthBonus = 20, weapon = weapon)
+            assertEquals(kotlin.math.floor(base * factor), MeleeCombatFormula.getMaxHit(player, kalphite, 1.0, 1.0), 1e-9, "weapon $weapon")
+            assertEquals(base, MeleeCombatFormula.getMaxHit(player, newNpc(), 1.0, 1.0), 1e-9, "weapon $weapon on another monster")
+        }
+        kotlin.test.assertTrue(MeleeCombatFormula.isKalphiteName("Kalphite Queen"))
+    }
+
     // ---- getMaxHit: baseline/control ----
 
     @Test
@@ -243,6 +258,7 @@ class MeleeCombatFormulaTests {
         prayer: Prayer? = null,
         void: Boolean = false,
         amulet: Int? = null,
+        weapon: Int? = null,
     ): Player {
         val player = mockk<Player>(relaxed = true)
         every { player.prayerIcon } returns PrayerIcon.NONE.id
@@ -265,6 +281,7 @@ class MeleeCombatFormulaTests {
             equipment[EquipmentType.GLOVES.id] = Item(Items.VOID_KNIGHT_GLOVES)
         }
         amulet?.let { equipment[EquipmentType.AMULET.id] = Item(it) }
+        weapon?.let { equipment[EquipmentType.WEAPON.id] = Item(it) }
         every { player.equipment } returns equipment
 
         every { player.attr } returns AttributeMap()
