@@ -4,9 +4,11 @@ import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.items.AncientArtifacts
 import gg.rsmod.plugins.content.items.combine.CombinationData
 import gg.rsmod.plugins.content.items.osrs.CrystalEquipment
+import gg.rsmod.plugins.content.items.osrs.OsrsBootsCapes
 import gg.rsmod.plugins.content.items.osrs.OsrsOrnamentKits
 import gg.rsmod.plugins.content.items.osrs.PoweredStaves
 import gg.rsmod.plugins.content.skills.summoning.EnchantedHeadgear
@@ -63,6 +65,10 @@ class GeHouseLoopsTests {
         verify(Items.NEITIZNOT_FACEGUARD, mapOf(Items.HELM_OF_NEITIZNOT to 1, Items.BASILISK_JAW to 1), makes = true, breaks = true)
         verify(Items.VENATOR_BOW_UNCHARGED, mapOf(Items.VENATOR_SHARD to 5), makes = true)
         verify(Items.VOIDWAKER, mapOf(Items.VOIDWAKER_BLADE to 1, Items.VOIDWAKER_HILT to 1, Items.VOIDWAKER_GEM to 1, Items.COINS_995 to 500_000), makes = true)
+        verify(OsrsBootsCapes.DEVOUT_BOOTS, mapOf(25264 to 1, KourendItems.DRAKES_TOOTH to 1), makes = true, breaks = true)
+        verify(Items.FEROCIOUS_GLOVES, mapOf(Items.HYDRA_LEATHER to 1), makes = true, breaks = true)
+        verify(OsrsBootsCapes.GUARDIAN_BOOTS, mapOf(GeHouseLoops.BLACK_TOURMALINE_CORE to 1, Items.BANDOS_BOOTS to 1), makes = true)
+        verify(OsrsBootsCapes.BOOTS_OF_BRIMSTONE, mapOf(KourendItems.DRAKES_CLAW to 1, OsrsBootsCapes.BOOTS_OF_STONE to 1), makes = true)
         verify(Items.SCORCHING_BOW, mapOf(Items.TORMENTED_SYNAPSE to 1, Items.MAGIC_LONGBOW_U to 1), makes = true)
         verify(Items.PURGING_STAFF, mapOf(Items.TORMENTED_SYNAPSE to 1, Items.IRON_BAR to 1, Items.BATTLESTAFF to 1), makes = true)
         verify(Items.EMBERLIGHT, mapOf(Items.TORMENTED_SYNAPSE to 1, Items.ARCLIGHT to 1), makes = true)

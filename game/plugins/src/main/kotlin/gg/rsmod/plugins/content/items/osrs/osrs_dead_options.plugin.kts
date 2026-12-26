@@ -36,7 +36,7 @@ fun capeTeleport(player: Player, tile: Tile, use: SkillcapePerks.DailyUse? = nul
 // These crystal and blessed weapons keep their strength for ever here (no charges, no light in the cache), so undoing them would only
 // destroy a bought weapon: the options answer instead. Texts ADAPTED.
 val PERMANENT =
-    listOf(OsrsMeleeWeapons.BLADE_OF_SAELDOR, OsrsMeleeWeapons.CRYSTAL_HALBERD, OsrsMeleeWeapons.SARAS_BLESSED_SWORD_FULL, OsrsMeleeWeapons.SARADOMINS_BLESSED_SWORD) +
+    listOf(OsrsMeleeWeapons.BLADE_OF_SAELDOR, OsrsMeleeWeapons.CRYSTAL_HALBERD, OsrsMeleeWeapons.CRYSTAL_HALBERD_INACTIVE, OsrsMeleeWeapons.SARAS_BLESSED_SWORD_FULL, OsrsMeleeWeapons.SARADOMINS_BLESSED_SWORD) +
         OsrsMeleeWeapons.BLADE_OF_SAELDOR_C
 PERMANENT.forEach { id ->
     onBoth(id, "Check") { it.message("This weapon does not use up any charges.") }
@@ -47,6 +47,14 @@ PERMANENT.forEach { id ->
 // Music cape: "unlimited teleports to Falo the Bard". The trimmed cape is not in this cache.
 onBoth(OsrsBootsCapes.MUSIC_CAPE, "Teleport") { capeTeleport(it, Tile(2689, 3549)) }
 onBoth(OsrsBootsCapes.MUSIC_CAPE, "Trim") { it.message("This cape has no trimmed version here.") }
+
+// Circlet of water: it only saves waterskins, and the desert drains nobody here. Text ADAPTED.
+for (circlet in intArrayOf(24734, 24735)) {
+    for (option in listOf("Check", "Charge", "Uncharge")) onBoth(circlet, option) { it.message("The desert heat does not make you thirsty here, so the circlet needs no water.") }
+}
+
+// Amy's saw: the off-hand saw (OSRS 24880) is not in this cache.
+onBoth(25702, "Swap") { it.message("This saw can only be held in your main hand here.") }
 
 // Soul cape: the second colour (OSRS 25346) is not in this cache.
 onBoth(OsrsBootsCapes.SOUL_CAPE, "Toggle-colour") { it.message("This cape has only one colour here.") }

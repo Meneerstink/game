@@ -227,3 +227,12 @@ on_obj_option(ChampionsRewards.CHEST, "Open") {
 on_obj_option(ChampionsRewards.CHEST_OPEN, "Search") { ChampionsRewards.search(player) }
 
 on_item_option(ChampionsRewards.LAMP, "Rub") { player.queue { ChampionsRewards.rub(this, player) } }
+
+/** Test server only: `::champions <mask>` sets which champions are beaten (1023 = the ten), so Leon d'Cour can be tested on his own. */
+on_command("champions", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
+    if (!gg.rsmod.util.io.SharedDataFiles.testServer()) return@on_command player.message("Only on the test server.")
+    val mask = player.getCommandArgs().firstOrNull()?.toIntOrNull() ?: return@on_command player.message("champions <mask>")
+    player.attr[ChampionsChallenge.DEFEATED] = mask
+    ChampionsChallenge.syncBanners(player)
+    player.message("Champions beaten: $mask (Leon ${if (ChampionsChallenge.mayFightLeon(mask)) "waits" else "does not wait yet"}).")
+}
