@@ -33,6 +33,11 @@ fun sail(
     port: Ports,
     cost: Int,
 ) {
+    // Night run 26-12: the seven-second timer sits between choosing a port and leaving; coins dropped in it made the trip free.
+    if (cost > 0 && player.inventory.getItemCount(Items.COINS_995) < cost) {
+        player.message("You don't have enough coins for that.")
+        return
+    }
     gg.rsmod.plugins.content.diaries.Diaries.event(player, "charter:sail") // DIARIES-OSRS Karamja medium 18 (the player still stands at the origin)
     player.lockingQueue(TaskPriority.WEAK) {
         val varpValue = charter.varpValue

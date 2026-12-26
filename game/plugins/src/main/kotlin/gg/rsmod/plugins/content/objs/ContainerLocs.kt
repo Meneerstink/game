@@ -45,7 +45,7 @@ object ContainerLocs {
         return (last + 1..last + MAX_GAP).firstOrNull { opened(def(it), def) }
     }
 
-    /** The closed form an open one goes back to: the first closed loc before it whose [openForm] it is. */
+    /** The closed form an open one goes back to: of the closed locs before it whose [openForm] it is, the first of the run. */
     fun closedForm(definitions: DefinitionSet, id: Int): Int? =
-        (id - 1 downTo id - 12).firstOrNull { openForm(definitions, it) == id }
+        (id - 12 until id).firstOrNull { openForm(definitions, it) == id }
 }

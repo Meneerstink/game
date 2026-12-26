@@ -2,6 +2,8 @@ package gg.rsmod.plugins.content.areas.lumbridge
 
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.yanille.SinisterChest
+import gg.rsmod.plugins.content.diaries.MuddyChest
+import gg.rsmod.plugins.content.skills.slayer.LarransChests
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -28,5 +30,12 @@ class HamStoreroomsTests {
     fun `the sinister chest holds nine noted herbs`() {
         assertEquals(9, SinisterChest.LOOT.sumOf { it.amount })
         assertEquals(6, SinisterChest.LOOT.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun `the muddy chest gives an extra 3 in 40 times`() {
+        val rolls = (0 until MuddyChest.RARE_TOTAL).mapNotNull { MuddyChest.rare(it)?.id }
+        assertEquals(21, rolls.size)
+        assertEquals(6, rolls.count { it == LarransChests.KEY })
     }
 }

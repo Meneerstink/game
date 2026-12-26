@@ -38,7 +38,7 @@ on_obj_option(obj = HamStorerooms.TRAPDOOR_OPEN, option = "climb-down") {
 
 on_obj_option(obj = HamStorerooms.CRACK, option = "squeeze-through") {
     val crack = player.getInteractingGameObj()
-    player.lockingQueue { DoorCrossing.cross(this, player, crack) }
+    player.queue { DoorCrossing.enter(this, player, crack) }
 }
 
 fun openSmallChest(player: Player) {

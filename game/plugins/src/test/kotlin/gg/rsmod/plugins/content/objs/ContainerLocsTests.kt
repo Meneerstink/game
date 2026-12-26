@@ -39,6 +39,7 @@ class ContainerLocsTests {
         assertEquals(378, ContainerLocs.openForm(definitions, 377), "380 is a bookcase: the nearest open chest")
         assertEquals(2194, ContainerLocs.openForm(definitions, 2191))
         assertEquals(368, ContainerLocs.closedForm(definitions, 371))
+        assertEquals(375, ContainerLocs.closedForm(definitions, 378), "377 opens as 378 too, but 375 is its own form")
         assertEquals(2191, ContainerLocs.closedForm(definitions, 2194))
     }
 

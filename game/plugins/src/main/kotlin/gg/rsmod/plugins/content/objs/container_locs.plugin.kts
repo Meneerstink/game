@@ -32,7 +32,10 @@ on_world_init {
             }
             "shut", "close" -> {
                 if (obj.id != def.id) return@bindObjectFallback false
-                val closed = ContainerLocs.closedForm(definitions, obj.id) ?: return@bindObjectFallback false
+                // Opened by a player: the timer still knows which closed form stood here.
+                val closed =
+                    world.temporaryObjects.firstOrNull { it.gameObject.id == obj.id && it.gameObject.tile == obj.tile }?.oldObj?.id
+                        ?: ContainerLocs.closedForm(definitions, obj.id) ?: return@bindObjectFallback false
                 val chest = ContainerLocs.kind(def.name) == "chest"
                 player.queue {
                     player.animate(if (chest) 535 else Anims.REACH_FORWARD)

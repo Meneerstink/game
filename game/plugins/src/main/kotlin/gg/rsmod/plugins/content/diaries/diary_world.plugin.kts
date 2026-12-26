@@ -5,7 +5,7 @@ package gg.rsmod.plugins.content.diaries
  *  - Seers' church organ (loc 25818 @2691,3461): 'Play' (OSRS Wiki "Organ": interactable with 'Play') - Kandarin easy 4.
  *  - Muddy chest in the Lava Maze (loc 170 'Closed chest' @3089,3859; open form 171): OSRS Wiki "Muddy chest": opened with a
  *    muddy key that is used up, guaranteed loot Uncut ruby 1, Mithril bar 2 (noted), Law rune 5, Death rune 5, Chaos rune 15.
- *    The mobile-only/blighted rolls and Larran's key are not ported. Wilderness medium 11.
+ *    One roll of the rare table ([MuddyChest], 3/40) on top since 26-12. Wilderness medium 11.
  */
 
 on_obj_option(obj = 25818, option = "Play") {
@@ -24,9 +24,7 @@ on_obj_option(obj = 170, option = "Open") {
         player.message("The chest is locked.")
         return@on_obj_option
     }
-    val loot = listOf(
-        Item(Items.UNCUT_RUBY, 1), Item(Items.MITHRIL_BAR_NOTED, 2), Item(Items.LAW_RUNE, 5), Item(Items.DEATH_RUNE, 5), Item(Items.CHAOS_RUNE, 15),
-    )
+    val loot = MuddyChest.ALWAYS + listOfNotNull(MuddyChest.rare(world.random(0 until MuddyChest.RARE_TOTAL)))
     val slotsNeeded = loot.count { player.inventory.getItemCount(it.id) == 0 } - 1 // the key's slot frees up
     if (player.inventory.freeSlotCount < slotsNeeded) {
         player.message("You don't have enough inventory space to take the treasure.")
