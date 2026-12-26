@@ -12,7 +12,7 @@ import gg.rsmod.plugins.content.drops.global.Rare
  * AUDIT-NIEUWE-CONTENT-2612: the four God Wars generals drop the OSRS table (OSRS Wiki "General Graardor", "Kree'arra", "Commander
  * Zilyana", "K'ril Tsutsaroth"; donor OpenRune KrilTsutsarothDropTable.kt and the three others for the lines that fall together).
  *
- * Until now they rolled Void's 2011 table ([GodWarsDrops]): the Staff of the Dead, the Armadyl crossbow and the Zamorakian spear had no
+ * Until 26-12 they rolled Void's 2011 table: the Staff of the Dead, the Armadyl crossbow and the Zamorakian spear had no
  * source although their bosses are here, the hilts were 1/762 (OSRS 1/508) and the rare drop table was missing. Owner 2026-12-26: an
  * imported item whose boss exists here drops at the OSRS chance (replaces "remove the osrs items" of 2026-09-13, from before the import).
  *

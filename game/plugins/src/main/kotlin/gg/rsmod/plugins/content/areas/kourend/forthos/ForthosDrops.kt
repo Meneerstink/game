@@ -57,7 +57,7 @@ object ForthosDrops {
                 obj(Items.COINS_995, quantityRange = 17_000..25_000, slots = 48)
                 obj(Items.DRAGON_BONES_NOTED, quantityRange = 10..15, slots = 40)
                 obj(Items.EGG_POTATO, quantityRange = 5..8, slots = 40)
-                obj(Items.WEAPON_POISON_NOTED_5938, quantityRange = 4..6, slots = 16)
+                obj(Items.WEAPON_POISON_NOTED_5941, quantityRange = 4..6, slots = 16)
                 obj(Items.CRYSTAL_KEY, slots = 8)
                 obj(Items.SPIDER_CARCASS_NOTED, quantity = 10, slots = 8)
             }

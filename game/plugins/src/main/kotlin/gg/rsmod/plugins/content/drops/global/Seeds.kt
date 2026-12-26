@@ -4,11 +4,13 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.drops.DropTableFactory
 
 object Seeds {
+    /** Imported OSRS item (22879). */
+    const val SNAPE_GRASS_SEED = 25380
+
     /**
      * DROPS-ALLOTMENT-SEED-TABEL (18-12): OSRS 'Fixed allotment seed drop table' (Guard, Hill Giant, Black/White Knight, H.A.M. Guard,
      * Cockatrice, Rockslug, unarmed Hobgoblin), copied from Zenyte near-reality AllotmentSeedTable.java:17-24 (x/263, fixed amounts;
-     * Wiki dropsline Guard: potato 4 at 1/19 = 18/128 * 96/263). Snape grass seed (2/263) is not plantable in our game yet -> nothing,
-     * so every other seed keeps its exact OSRS rate (same as the rare seed table).
+     * Wiki dropsline Guard: potato 4 at 1/19 = 18/128 * 96/263). AUDIT-2612: with the snape grass seed (2/263).
      */
     val allotmentSeedTable =
         DropTableFactory.build {
@@ -21,14 +23,14 @@ object Seeds {
                 obj(Items.SWEETCORN_SEED, quantity = 3, slots = 12)
                 obj(Items.STRAWBERRY_SEED, quantity = 2, slots = 6)
                 obj(Items.WATERMELON_SEED, quantity = 2, slots = 3)
-                nothing(2)
+                obj(SNAPE_GRASS_SEED, quantity = 2, slots = 2)
             }
         }
 
     /**
      * DROPS-ALLOTMENT-SEED-TABEL (18-12): OSRS 'Allotment seed drop table' with random amounts (Cave crawler, members Farmer,
      * Catablepon), copied from Zenyte near-reality AllotmentSeedDropTable.kt:8-15 (x/128; Wiki dropsline Cave crawler potato 1-4 at
-     * 1/9.8 = 26/128 * 64/128). Snape grass seed (1/128) not plantable yet -> nothing.
+     * 1/9.8 = 26/128 * 64/128). AUDIT-2612: with the snape grass seed (1/128).
      */
     val variableAllotmentSeedTable =
         DropTableFactory.build {
@@ -41,42 +43,49 @@ object Seeds {
                 obj(Items.SWEETCORN_SEED, quantityRange = 1..2, slots = 4)
                 obj(Items.STRAWBERRY_SEED, quantity = 1, slots = 2)
                 obj(Items.WATERMELON_SEED, quantity = 1, slots = 1)
-                nothing(1)
+                obj(SNAPE_GRASS_SEED, quantity = 1, slots = 1)
             }
         }
 
+    /**
+     * AUDIT-2612: OSRS 'Uncommon seed drop table' (x/1046, OSRS Wiki dropsline of Ice giant and Earth warrior, 26-12-2026). The potato cactus
+     * seed (8) does not exist in our game -> nothing, so every other seed keeps its exact OSRS rate.
+     */
     val uncommonSeedTable =
         DropTableFactory.build {
             main {
-                total(1048)
+                total(1046)
                 obj(Items.LIMPWURT_SEED, quantity = 1, slots = 137)
                 obj(Items.STRAWBERRY_SEED, quantity = 1, slots = 131)
                 obj(Items.MARRENTILL_SEED, quantity = 1, slots = 125)
                 obj(Items.JANGERBERRY_SEED, quantity = 1, slots = 92)
                 obj(Items.TARROMIN_SEED, quantity = 1, slots = 85)
                 obj(Items.WILDBLOOD_SEED, quantity = 1, slots = 83)
-                obj(Items.WATERMELON_SEED, quantity = 1, slots = 83)
-                obj(Items.HARRALANDER_SEED, quantity = 1, slots = 86)
-                obj(Items.RANARR_SEED, quantity = 1, slots = 49)
-                obj(Items.WHITEBERRY_SEED, quantity = 1, slots = 39)
+                obj(Items.WATERMELON_SEED, quantity = 1, slots = 63)
+                obj(Items.HARRALANDER_SEED, quantity = 1, slots = 56)
+                obj(SNAPE_GRASS_SEED, quantity = 1, slots = 40)
+                obj(Items.RANARR_SEED, quantity = 1, slots = 39)
+                obj(Items.WHITEBERRY_SEED, quantity = 1, slots = 34)
+                obj(Items.BITTERCAP_MUSHROOM_SPORE, quantity = 1, slots = 29)
                 obj(Items.TOADFLAX_SEED, quantity = 1, slots = 27)
                 obj(Items.BELLADONNA_SEED, quantity = 1, slots = 18)
                 obj(Items.IRIT_SEED, quantity = 1, slots = 18)
                 obj(Items.POISON_IVY_SEED, quantity = 1, slots = 13)
-                obj(Items.AVANTOE_SEED, quantity = 1, slots = 18)
-                obj(Items.CACTUS_SEED, quantity = 1, slots = 16)
-                obj(Items.KWUARM_SEED, quantity = 1, slots = 13)
+                obj(Items.AVANTOE_SEED, quantity = 1, slots = 12)
+                obj(Items.CACTUS_SEED, quantity = 1, slots = 12)
+                obj(Items.KWUARM_SEED, quantity = 1, slots = 9)
                 obj(Items.SNAPDRAGON_SEED, quantity = 1, slots = 5)
                 obj(Items.CADANTINE_SEED, quantity = 1, slots = 4)
                 obj(Items.LANTADYME_SEED, quantity = 1, slots = 3)
                 obj(Items.DWARF_WEED_SEED, quantity = 1, slots = 2)
                 obj(Items.TORSTOL_SEED, quantity = 1, slots = 1)
+                nothing(8)
             }
         }
 
     /**
-     * N614 (15-11): OSRS rare seed drop table, OSRS Wiki 'Drop table#Rare seed drop table' (x/1090). Potato cactus seed (70) and
-     * snape grass seed x3 (20) do not exist in our game -> their 90 slots drop nothing, so every other seed keeps its exact OSRS rate.
+     * N614 (15-11): OSRS rare seed drop table, OSRS Wiki 'Drop table#Rare seed drop table' (x/1090). Potato cactus seed (70)
+     * does not exist in our game -> nothing, so every other seed keeps its exact OSRS rate.
      */
     val rareSeedTable =
         DropTableFactory.build {
@@ -94,7 +103,8 @@ object Seeds {
                 obj(Items.LANTADYME_SEED, quantity = 1, slots = 23)
                 obj(Items.DWARF_WEED_SEED, quantity = 1, slots = 14)
                 obj(Items.TORSTOL_SEED, quantity = 1, slots = 9)
-                nothing(90)
+                obj(SNAPE_GRASS_SEED, quantity = 3, slots = 20)
+                nothing(70)
             }
         }
 

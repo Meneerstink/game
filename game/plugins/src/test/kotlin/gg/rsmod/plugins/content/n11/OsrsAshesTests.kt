@@ -42,10 +42,11 @@ class OsrsAshesTests {
         }
     }
 
-    @Test fun `K'ril and his bodyguards drop the OSRS ashes from the God Wars tables`() {
-        val json = File("../../data/cfg/npcs/godwars-drops.json").readText()
-        fun table(name: String) = json.substring(Regex("\"$name\":\\s+\\{\\s+\"type\"").find(json)!!.range.first).take(1500)
-        assertTrue(Regex("\"item\":\\s+${Items.INFERNAL_ASHES_22312},").containsMatchIn(table("kril_tsutsaroth_drop_table")))
-        assertTrue(Regex("\"item\":\\s+${Items.MALICIOUS_ASHES},").containsMatchIn(table("zamorak_bodyguard_drop_table")))
+    @Test fun `K'ril's bodyguards drop the OSRS ashes`() {
+        listOf(6204, 6206, 6208).forEach { npc ->
+            val row = File("../../data/cfg/npcs/drop-tables.json").useLines { lines -> lines.first { it.startsWith("{\"id\":$npc,") } }
+            val guaranteed = row.substringAfter("\"guaranteed\":[").substringBefore("]")
+            assertTrue(guaranteed.contains("{\"item\":${Items.MALICIOUS_ASHES},"), "npc $npc guaranteed=$guaranteed")
+        }
     }
 }

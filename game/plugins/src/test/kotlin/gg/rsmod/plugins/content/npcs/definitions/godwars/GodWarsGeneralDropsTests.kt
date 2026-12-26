@@ -56,4 +56,20 @@ class GodWarsGeneralDropsTests {
         check(GodWarsGeneralDrops.graardor, Items.BANDOS_CHESTPLATE to 381, Items.BANDOS_TASSETS to 381, Items.BANDOS_BOOTS to 381, Items.BANDOS_HILT to 508)
         check(GodWarsGeneralDrops.kreearra, Items.ARMADYL_HELMET to 381, Items.ARMADYL_CHESTPLATE to 381, Items.ARMADYL_CHAINSKIRT to 381, Items.ARMADYL_HILT to 508)
     }
+
+    /** AUDIT-2612: the bodyguards' OSRS rows (owner 26-12: every drop follows OSRS). */
+    @Test
+    fun `the bodyguards drop the OSRS table`() {
+        val rows = com.google.gson.Gson().fromJson(java.io.File("../../data/cfg/npcs/drop-tables.json").readText(), Array<gg.rsmod.plugins.content.npcs.bulk.BulkNpcDropTables.Row>::class.java).associateBy { it.id }
+
+        fun slots(npc: Int, item: Int): Int = rows.getValue(npc).main.filter { it.item == item }.sumOf { it.slots }
+        val guards = intArrayOf(6204, 6206, 6208, 6223, 6225, 6227, 6248, 6250, 6252, 6261, 6263, 6265)
+        guards.forEach { npc ->
+            assertEquals(100_000, rows.getValue(npc).main.sumOf { it.slots }, "npc $npc main table is full")
+            assertEquals(66, slots(npc, Items.GODSWORD_SHARD_1), "npc $npc shard 1/1524")
+        }
+        intArrayOf(6204, 6206, 6208).forEach { assertEquals(19, slots(it, Items.ZAMORAKIAN_SPEAR), "npc $it spear 3/16129") }
+        intArrayOf(6223, 6225, 6227).forEach { assertEquals(6299, slots(it, Items.CRUSHED_NEST), "npc $it crushed nest 8/127") }
+        intArrayOf(6261, 6263, 6265).forEach { assertEquals(1, rows.getValue(it).tertiary.count { d -> d.slots == 16_667 }, "npc $it food 1/6") }
+    }
 }

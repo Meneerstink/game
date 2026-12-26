@@ -4,7 +4,7 @@ import gg.rsmod.game.model.combat.StyleType
 
 /**
  * Kree'arra, leader of the Armadyl faction at the God Wars Dungeon. Attacks: shared NpcAttacks model + GodWarsGenerals
- * hooks (RCV-005). Drops: godwars_drops.plugin.kts ([GodWarsDrops], RCV-011 Void 2011-filtered tables).
+ * hooks (RCV-005). Drops: godwars_drops.plugin.kts ([GodWarsGeneralDrops]).
  */
 val KREEARRA = Npcs.KREEARRA
 

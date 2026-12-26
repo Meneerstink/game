@@ -2,7 +2,7 @@ package gg.rsmod.plugins.content.npcs.definitions.godwars
 
 import gg.rsmod.game.model.combat.StyleType
 
-/** Commander Zilyana, leader of the Saradomin faction. Drops: godwars_drops.plugin.kts ([GodWarsDrops], RCV-011). */
+/** Commander Zilyana, leader of the Saradomin faction. Drops: godwars_drops.plugin.kts ([GodWarsGeneralDrops], RCV-011). */
 val ZILYANA = Npcs.COMMANDER_ZILYANA
 
 set_combat_def(npc = ZILYANA) {

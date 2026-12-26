@@ -2,7 +2,7 @@ package gg.rsmod.plugins.content.npcs.definitions.godwars
 
 import gg.rsmod.game.model.combat.StyleType
 
-/** General Graardor, leader of the Bandos faction. Drops: godwars_drops.plugin.kts ([GodWarsDrops], RCV-011). */
+/** General Graardor, leader of the Bandos faction. Drops: godwars_drops.plugin.kts ([GodWarsGeneralDrops], RCV-011). */
 val GRAARDOR = Npcs.GENERAL_GRAARDOR
 
 set_combat_def(npc = GRAARDOR) {
