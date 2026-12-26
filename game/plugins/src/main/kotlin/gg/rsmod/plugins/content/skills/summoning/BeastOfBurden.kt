@@ -397,6 +397,29 @@ object BeastOfBurden {
         return added
     }
 
+    /** Darkan Runecrafting.takeFamiliarEssence: the essence [ids] an abyssal familiar holds, for the altar its owner crafts at. */
+    fun essenceHeld(player: Player, ids: Collection<Int>): Int {
+        if (!isEssenceOnly(player)) return 0
+        val held = activeContainer(player) ?: return 0
+        return ids.sumOf { held.getItemCount(it) }
+    }
+
+    /** Takes that essence out of the familiar; the amount taken. */
+    fun takeEssence(player: Player, ids: Collection<Int>): Int {
+        if (essenceHeld(player, ids) == 0) return 0
+        val held = activeContainer(player) ?: return 0
+        val taken = ids.sumOf { id -> held.getItemCount(id).let { if (it > 0) held.remove(item = id, amount = it).completed else 0 } }
+        synchronise(player)
+        return taken
+    }
+
+    /** Darkan GlobalNPCDropPlugins: a macaw picks up the grimy herbs its owner's kills drop; how many of [amount] it took. */
+    fun macawCollects(player: Player, item: Int, amount: Int): Int {
+        if (Familiar.current(player)?.id != SummoningPouchData.MACAW.npc) return 0
+        if (item !in gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.HERBS) return 0
+        return grant(player, Item(item, amount))
+    }
+
     /**
      * How many items the active familiar is holding, counting stack sizes.
      *

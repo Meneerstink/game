@@ -114,7 +114,7 @@ object Falconry {
             wait(flight)
             p.resetFacePawn()
             // Donor: a kebbit that moved meanwhile is a 1-in-3; otherwise the level roll.
-            val roll = if (npc.tile != start) p.world.random(2) == 1 else p.world.random(255) < chance(p.skills.getCurrentLevel(Skills.HUNTER), c.level)
+            val roll = if (npc.tile != start) p.world.random(2) == 1 else p.world.random(255) < chance(gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(p, Skills.HUNTER), c.level)
             if (npc.invisible || !roll) {
                 if (p.equipment.contains(GLOVE_EMPTY)) p.equipment[EquipmentType.WEAPON.id] = Item(GLOVE_FALCON)
                 p.filterableMessage("The falcon swoops down on the kebbit, but just misses catching it.")

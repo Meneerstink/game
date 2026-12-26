@@ -299,7 +299,7 @@ object MagicCombatFormula : CombatFormula {
         val a = Math.floor(effectiveLvl + magicLvl).toInt()
         val b = getEquipmentDefenceBonus(target)
 
-        val maxRoll = a * (b + 64.0)
+        val maxRoll = a * (b + 64.0) * gg.rsmod.plugins.content.skills.summoning.FamiliarPerks.defenceMultiplier(target, magic = true)
         return maxRoll.toInt()
     }
 

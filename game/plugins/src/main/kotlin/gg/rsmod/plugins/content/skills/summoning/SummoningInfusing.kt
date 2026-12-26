@@ -15,6 +15,9 @@ import gg.rsmod.plugins.api.ext.message
  * what the player dropped or banked in the meantime still became pouches. The level was not checked at all.
  */
 object SummoningInfusing {
+    /** 2009scape SummoningCreator: Sounds.CRAFT_POUCH_4164, for pouches and scrolls. */
+    const val INFUSE_SOUND = 4164
+
     /** Makes up to [amount] pouches from what the player holds now; returns how many. */
     fun infuse(player: Player, amount: Int, data: SummoningPouchData): Int {
         if (!hasLevel(player, data.level)) return 0
@@ -32,6 +35,7 @@ object SummoningInfusing {
         player.addXp(Skills.SUMMONING, made * data.creationExperience)
         player.inventory.add(data.pouch, made)
         player.animate(Anims.SUMMONING_INFUSE)
+        FamiliarAudio.play(player, INFUSE_SOUND)
         return made
     }
 
@@ -50,6 +54,7 @@ object SummoningInfusing {
         player.addXp(Skills.SUMMONING, used * data.creationExperience)
         player.inventory.add(data.scroll, used * 10)
         player.animate(Anims.SUMMONING_INFUSE)
+        FamiliarAudio.play(player, INFUSE_SOUND)
         return used
     }
 

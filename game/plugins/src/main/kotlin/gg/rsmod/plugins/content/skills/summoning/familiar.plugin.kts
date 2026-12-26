@@ -274,7 +274,8 @@ familiarNpcIds.forEach { npc ->
             if (Familiar.current(player)?.id != npc) {
                 return@on_npc_option
             }
-            player.queue { familiarDialogue(player, npc) }
+            val familiar = player.getInteractingNpc()
+            player.queue { if (FamiliarPerks.wantsToTalk(this, familiar)) familiarDialogue(player, npc) }
         }
         boundInteract++
     } else {
@@ -317,7 +318,8 @@ familiarNpcIds.filter { BeastOfBurden.isCarrierNpc(it) }.forEach { npc ->
  *   Special (Dreadfowl)       Fireball (Forge regent)  Drown (Karamthulhu overlord)
  *   Ash-blast (Phoenix)       Flames (Smoke devil)     Strike (Void torcher)
  *
- * Every one of those thirteen non-carry options is the same thing wearing the familiar's own
+ * Cure, Flames, Drown, Burrow and Cannon are a power of their own without a scroll ([FamiliarAbilities], owner 2026-12-26).
+ * Every other non-carry option is the same thing wearing the familiar's own
  * name: a second entry point to that familiar's special move, next to the follower panel's
  * button and the orb's "Cast <move>". So they are bound once, generically, to the same
  * [SummoningSpecialMoves] dispatch - there are no per-npc ability implementations here, and no
@@ -331,9 +333,12 @@ familiarNpcIds.forEach { npcId ->
         .distinct()
         .forEach { option ->
             on_npc_option(npc = npcId, option = option) {
-                if (Familiar.current(player)?.id != npcId) {
+                val familiar = Familiar.current(player)
+                if (familiar == null || familiar.id != npcId) {
                     return@on_npc_option
                 }
+                // Cure, Flames, Drown, Burrow and Cannon are the familiar's own power, without a scroll (owner 2026-12-26).
+                if (FamiliarAbilities.use(player, familiar, option)) return@on_npc_option
                 SummoningSpecialMoves.castFromFamiliarOption(player)
             }
             boundAbility++

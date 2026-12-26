@@ -173,7 +173,7 @@ object Pitfall {
                 p.filterableMessage("The ${beast.label} won't jump the same pit twice in a row.")
                 return@queue
             }
-            val chance = interpolate(128, 250, (p.skills.getCurrentLevel(Skills.HUNTER) - beast.level + 1).coerceIn(1, 99))
+            val chance = interpolate(128, 250, (gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(p, Skills.HUNTER) - beast.level + 1).coerceIn(1, 99))
             if (p.world.random(255) < chance) {
                 p.attr.remove(TEASED)
                 npc.attr.remove(LAST_PIT)
@@ -218,7 +218,7 @@ object Pitfall {
         p.playSound(Sfx.HUNTING_TAKEBRANCHES)
         p.addXp(Skills.HUNTER, beast.xp, checkBrawlingGloves = true)
         p.inventory.add(Items.BIG_BONES, 1)
-        val good = p.world.random(255) < interpolate(128, 250, (p.skills.getCurrentLevel(Skills.HUNTER) - beast.level + 1).coerceIn(1, 99))
+        val good = p.world.random(255) < interpolate(128, 250, (gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(p, Skills.HUNTER) - beast.level + 1).coerceIn(1, 99))
         p.inventory.add(if (good) beast.fur else beast.tatty, 1)
         p.filterableMessage("You've caught a ${beast.label}!")
         gg.rsmod.plugins.content.diaries.Diaries.event(p, "hunt:${beast.label}")

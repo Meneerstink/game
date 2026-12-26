@@ -148,6 +148,27 @@ class SummoningAudioTests {
         }
     }
 
+    /** Owner 2026-12-26 "ok kun je sounds checken": rows on the id that is really summoned hid the familiar's own sounds. */
+    @Test
+    fun `the summoned form sounds like its familiar and not like another creature`() {
+        NpcCombatAudio.load(Paths.get("..", "..", "data", "cfg", "npcs", "combat-sounds.json").toFile())
+        mapOf(
+            SummoningPouchData.SPIRIT_SCORPION to (4305 to 4317),
+            SummoningPouchData.ARCTIC_BEAR to (4232 to 4206),
+            SummoningPouchData.ALBINO_RAT to (4188 to 4230),
+            SummoningPouchData.UNICORN_STALLION to (4135 to 4195),
+        ).forEach { (pouch, sounds) ->
+            val row = assertNotNull(NpcCombatAudio.rowFor(pouch.npc), pouch.name)
+            assertEquals(sounds, row.defend to row.death, pouch.name)
+        }
+        // lore_cockatrice_1 to _7: seven sets of their own (they borrowed the cockatrice's, the saratrice a rat's).
+        val cockatrices = SummoningPouchData.values.filter { it.name.startsWith("SPIRIT_") && it.name.endsWith("TRICE") }
+        assertEquals(7, cockatrices.size)
+        val sets = cockatrices.map { pouch -> assertNotNull(NpcCombatAudio.rowFor(pouch.npc), pouch.name).let { Triple(it.attack.single().id, it.defend, it.death) } }
+        assertEquals(7, sets.toSet().size)
+        assertTrue(sets.flatMap { it.toList() }.all { it in 4138..4260 })
+    }
+
     @Test
     fun `QC3 familiar spawn cues are wired only to actual summon arrival presentation`() {
         val expected =

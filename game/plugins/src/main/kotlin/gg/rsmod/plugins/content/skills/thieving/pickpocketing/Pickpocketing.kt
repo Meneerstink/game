@@ -131,7 +131,7 @@ object Pickpocketing {
         val capeFactor = if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.THIEVING)) 1.1 else 1.0
         val adjustmentFactor = (if (player.hasEquipped(EquipmentType.GLOVES, Items.GLOVES_OF_SILENCE)) 1.05 else 1.0) * capeFactor *
             gg.rsmod.plugins.content.diaries.DiaryItems.ardougnePickpocketFactor(player)
-        return targetInfo.roll(player.skills.getCurrentLevel(Skills.THIEVING), adjustmentFactor)
+        return targetInfo.roll(gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.THIEVING), adjustmentFactor)
     }
 
     private suspend fun onSuccess(

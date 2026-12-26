@@ -29867,7 +29867,7 @@
    }
   ],
   "attack_blocked": null,
-  "defend": 4196,
+  "defend": 4135,
   "death": 4195,
   "source_2009scape": [
    "attack",
@@ -29929,12 +29929,10 @@
    }
   ],
   "attack_blocked": null,
-  "defend": 3612,
-  "death": 3610,
+  "defend": 4305,
+  "death": 4317,
   "source_2009scape": [
-   "attack",
-   "defend",
-   "death"
+   "attack"
   ]
  },
  {
@@ -29961,12 +29959,10 @@
    }
   ],
   "attack_blocked": null,
-  "defend": 500,
-  "death": 499,
+  "defend": 4232,
+  "death": 4206,
   "source_2009scape": [
-   "attack",
-   "defend",
-   "death"
+   "attack"
   ]
  },
  {
@@ -30047,12 +30043,10 @@
    }
   ],
   "attack_blocked": null,
-  "defend": 705,
-  "death": 704,
+  "defend": 4188,
+  "death": 4230,
   "source_2009scape": [
-   "attack",
-   "defend",
-   "death"
+   "attack"
   ]
  },
  {
@@ -30186,48 +30180,242 @@
   "death": 4207
  },
  {
-  "id": 6879,
-  "name": "Spirit saratrice",
-  "void_key": "",
-  "combat_def": "",
+  "id": 6875,
+  "name": "Spirit cockatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
   "attack": [
    {
-    "id": 703,
+    "id": 4189,
     "radius": 0,
     "delay": 0,
     "on": "target"
    }
   ],
   "attack_blocked": null,
-  "defend": 705,
-  "death": 704,
-  "source_2009scape": [
-   "attack",
-   "defend",
-   "death"
-  ]
+  "defend": 4173,
+  "death": 4204
+ },
+ {
+  "id": 6876,
+  "name": "Spirit cockatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4189,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4173,
+  "death": 4204
+ },
+ {
+  "id": 6877,
+  "name": "Spirit guthatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4260,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4167,
+  "death": 4166
+ },
+ {
+  "id": 6878,
+  "name": "Spirit guthatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4260,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4167,
+  "death": 4166
+ },
+ {
+  "id": 6879,
+  "name": "Spirit saratrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4250,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4158,
+  "death": 4256
  },
  {
   "id": 6880,
   "name": "Spirit saratrice",
-  "void_key": "",
-  "combat_def": "",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
   "attack": [
    {
-    "id": 703,
+    "id": 4250,
     "radius": 0,
     "delay": 0,
     "on": "target"
    }
   ],
   "attack_blocked": null,
-  "defend": 705,
-  "death": 704,
-  "source_2009scape": [
-   "attack",
-   "defend",
-   "death"
-  ]
+  "defend": 4158,
+  "death": 4256
+ },
+ {
+  "id": 6881,
+  "name": "Spirit zamatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4186,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4238,
+  "death": 4152
+ },
+ {
+  "id": 6882,
+  "name": "Spirit zamatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4186,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4238,
+  "death": 4152
+ },
+ {
+  "id": 6883,
+  "name": "Spirit pengatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4227,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4228,
+  "death": 4202
+ },
+ {
+  "id": 6884,
+  "name": "Spirit pengatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4227,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4228,
+  "death": 4202
+ },
+ {
+  "id": 6885,
+  "name": "Spirit coraxatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4259,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4194,
+  "death": 4138
+ },
+ {
+  "id": 6886,
+  "name": "Spirit coraxatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4259,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4194,
+  "death": 4138
+ },
+ {
+  "id": 6887,
+  "name": "Spirit vulatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4171,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4209,
+  "death": 4213
+ },
+ {
+  "id": 6888,
+  "name": "Spirit vulatrice",
+  "void_key": "lore_cockatrice",
+  "combat_def": "summoning",
+  "attack": [
+   {
+    "id": 4171,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 4209,
+  "death": 4213
  },
  {
   "id": 6890,

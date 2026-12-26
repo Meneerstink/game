@@ -7,6 +7,7 @@ import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.api.ext.filterableMessage
 import gg.rsmod.plugins.api.ext.player
 import mu.KLogging
 import java.security.SecureRandom
@@ -506,6 +507,13 @@ object DropTableFactory {
             val stored = gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.autoStore(owner, item.id, item.amount)
             if (stored > 0) {
                 if (stored < item.amount) createDrop(world, Item(item.id, item.amount - stored), tile, owner)
+                return
+            }
+            // Owner 2026-12-26 "ja bouw alle 5": the macaw picks up herbs (Darkan).
+            val picked = gg.rsmod.plugins.content.skills.summoning.BeastOfBurden.macawCollects(owner, item.id, item.amount)
+            if (picked > 0) {
+                owner.filterableMessage("Your macaw picks up the ${def.name.lowercase()} from the ground.")
+                if (picked < item.amount) world.spawn(GroundItem(item.id, item.amount - picked, tile, owner))
                 return
             }
         }

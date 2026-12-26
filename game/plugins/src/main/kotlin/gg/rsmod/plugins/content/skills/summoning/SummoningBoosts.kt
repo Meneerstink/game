@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.skills.summoning
 
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.ext.message
 
 /**
  * The familiars' invisible skilling boosts.
@@ -51,12 +52,16 @@ object SummoningBoosts {
                 if (parsed.isEmpty()) null else entry.pouch.npc to parsed.toMap()
             }.toMap()
 
+    /** Void familiar_boosts and 2009scape MagpieNPC: Thieving +3. The 2011 table does not mention it, so it is not in [boosts]. */
+    private const val MAGPIE_THIEVING = 3
+
     /** The invisible boost the player's active familiar gives [skill], or 0. */
     fun invisibleBoost(
         player: Player,
         skill: Int,
     ): Int {
         val npc = Familiar.current(player) ?: return 0
+        if (skill == Skills.THIEVING && npc.id == SummoningPouchData.MAGPIE.npc) return MAGPIE_THIEVING
         return boosts[npc.id]?.get(skill) ?: 0
     }
 
@@ -77,7 +82,15 @@ object SummoningBoosts {
      * in its invisible `familiar_boosts` table but never reads a Ranged row anywhere (conform summoning 2026-10-03).
      * familiar pouch -> (skill, flat, percent of the base level).
      */
-    private val INTERACT_BOOSTS = mapOf(SummoningPouchData.GEYSER_TITAN to Triple(Skills.RANGED, 1, 3))
+    private val INTERACT_BOOSTS =
+        mapOf(
+            SummoningPouchData.GEYSER_TITAN to Triple(Skills.RANGED, 1, 3),
+            // Knowledge Base "Farming boost (1)", "(1 + 2% of your level)", "(1 + 4% of your level)"; Darkan Interactions gives them
+            // on Interact too. Not "invisible" in the text, so visible like the geyser titan's.
+            SummoningPouchData.DREADFOWL to Triple(Skills.FARMING, 1, 0),
+            SummoningPouchData.COMPOST_MOUND to Triple(Skills.FARMING, 1, 2),
+            SummoningPouchData.STRANGER_PLANT to Triple(Skills.FARMING, 1, 4),
+        )
 
     /** The level [interactBoost] raises [skill] (base level [base]) to for this familiar, or null when talking to it boosts nothing. */
     fun interactBoostLevel(
@@ -97,7 +110,11 @@ object SummoningBoosts {
     ) {
         val skill = INTERACT_BOOSTS[pouch]?.first ?: return
         val level = interactBoostLevel(pouch, skill, player.skills.getMaxLevel(skill)) ?: return
-        if (player.skills.getCurrentLevel(skill) < level) player.skills.setCurrentLevel(skill, level)
+        if (player.skills.getCurrentLevel(skill) >= level) return
+        player.skills.setCurrentLevel(skill, level)
+        FamiliarAudio.play(player, 4391) // lore_skill_boost
+        // Darkan Interactions (stranger plant): "The stranger plant boosts your Farming level."
+        player.message("The ${pouch.name.lowercase().replace('_', ' ')} boosts your ${Skills.getSkillName(player.world, skill)} level.")
     }
 
     /** Every familiar that gives at least one invisible skilling boost, for the ledger's checks. */
