@@ -52,27 +52,27 @@ object DonatorPetTool {
     val PETS =
         listOf(
             Pet(
-                "ahrim", "Lil' Ahrim", 2025, 80, 2800, ambient = 80, headModel = 38094,
+                "ahrim", "Lil' Ahrim", 2025, 80, 3450, ambient = 80, headModel = 38094,
                 headRecolours = mapOf(0x2225 to 0x2910),
             ),
             Pet(
-                "dharok", "Lil' Dharok", 2026, 80, 2800, ambient = 80, headModel = 39969,
+                "dharok", "Lil' Dharok", 2026, 80, 3600, ambient = 80, headModel = 39969,
                 headRecolours = mapOf(0x289A to 0x2894, 0x2894 to 0x290C),
             ),
             Pet(
-                "guthan", "Lil' Guthan", 2027, 80, 2800, ambient = 80, headModel = 39782,
+                "guthan", "Lil' Guthan", 2027, 80, 3450, ambient = 80, headModel = 39782,
                 headRecolours = mapOf(0x289A to 0x2894, 0x1784 to 0x2B84),
             ),
             Pet(
-                "karil", "Lil' Karil", 2028, 80, 2800, ambient = 80, headModel = 39872,
+                "karil", "Lil' Karil", 2028, 80, 3550, ambient = 80, headModel = 39872,
                 headRecolours = mapOf(0x289A to 0x2894, 0x2894 to 0x2910, 0x2912 to 0x290C, 0x298E to 0x2A08, 0x2A0A to 0x2B84),
             ),
             Pet(
-                "torag", "Lil' Torag", 2029, 80, 2800, ambient = 80, headModel = 39896,
+                "torag", "Lil' Torag", 2029, 80, 3450, ambient = 80, headModel = 39896,
                 headRecolours = mapOf(0x289A to 0x2894, 0x1784 to 0x2B84),
             ),
             Pet(
-                "verac", "Lil' Verac", 2030, 80, 2800, ambient = 80, headModel = 39735,
+                "verac", "Lil' Verac", 2030, 80, 3650, ambient = 80, headModel = 39735,
                 headRecolours = mapOf(0x28AB to 0x2894, 0x28A3 to 0x2910, 0x289A to 0x290C, 0x2916 to 0x2A08, 0x2912 to 0x2B84, 0x298E to 0x2B82),
             ),
             Pet("goblin", "Pet goblin", 4261, 100, 2200),
