@@ -62,7 +62,7 @@ class AdminItemsTests {
         val all = AdminItems.entries(definitions).map { it.id }.toSet()
         // Chaotic rapier (broken), Ahrim's hood 0, Broken pickaxe, Eclipse moon helm (broken), a whip without a slot, a "Picture".
         assertEquals(emptyList(), listOf(18350, 4860, 468, 23110, 14661, 15601).filter { it in all }.map { name(it) })
-        assertTrue(listOf(Items.ABYSSAL_WHIP, 18349, 4708, Items.SHARK, Items.SUPER_RESTORE_4, Items.DEATH_RUNE).all { it in all })
+        assertTrue(listOf(Items.ABYSSAL_WHIP, Items.DRAGON_SCIMITAR, 4708, Items.SHARK, Items.SUPER_RESTORE_4, Items.DEATH_RUNE).all { it in all })
         val left = (0 until definitions.getCount(ItemDef::class.java)).mapNotNull { definitions.getNullable(ItemDef::class.java, it) }
             .filter { AdminItems.spawnable(it) && it.id !in all }
         println("ADMINTOOL broken or not wearable ${left.size}, OSRS ones: " +

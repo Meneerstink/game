@@ -313,6 +313,7 @@ class PhotoStudioTests {
         assertEquals(listOf(4151, -1) to emptyMap(), PhotoWardrobe.parse("4151,-1"), "a line from before has only the gear")
         val attrs = AttributeMap()
         val actor = client().also { every { it.attr } returns attrs }
+        every { actor.world.definitions.get(VarbitDef::class.java, any()) } returns VarbitDef(0)
         PhotoStudio.setSpell(actor, "ICE_BARRAGE")
         val now = PhotoStudio.extras(actor)
         assertEquals("ICE_BARRAGE", now["spell"])
