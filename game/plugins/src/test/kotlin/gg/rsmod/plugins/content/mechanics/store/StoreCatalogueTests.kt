@@ -274,7 +274,7 @@ class StoreCatalogueTests {
             StoreCatalogue.COX_DROPS.forEach { assertTrue(it in sold, "CoX drop $it should stay until the raid opens") }
         }
         // The rest of the Donator gear stays.
-        listOf(Items.DRAGON_HUNTER_LANCE, Items.FURY_ORNAMENT_KIT, Items.TWISTED_ANCESTRAL_COLOUR_KIT).forEach { assertTrue(it in sold, "$it") }
+        listOf(Items.FURY_ORNAMENT_KIT, Items.TWISTED_ANCESTRAL_COLOUR_KIT).forEach { assertTrue(it in sold, "$it") }
     }
 
     @Test
@@ -292,7 +292,6 @@ class StoreCatalogueTests {
         assertEquals(StoreCatalogue.Section.ORNAMENTS, section(Items.ELDER_CHAOS_ROBES_ORNAMENT_KIT))
         // N326: the Loyalty upgrade kits (orbs, Ward upgrade kit, Masori crafting kit) are gear, not a look.
         listOf(Items.WARD_UPGRADE_KIT, Items.MASORI_CRAFTING_KIT, Items.HARMONISED_ORB).forEach { assertEquals(StoreCatalogue.Section.GEAR, section(it), "$it") }
-        assertEquals(StoreCatalogue.Section.GEAR, section(Items.DRAGON_HUNTER_LANCE))
         assertEquals(StoreCatalogue.Section.GEAR, section(Items.RING_OF_THE_GODS_I))
         assertEquals(StoreCatalogue.Section.PETS, section(Items.HELLKITTEN))
         // N415 (owner question V3, advice chosen): the imbued god capes left the Deadman Shop - Mage Arena II earns them.

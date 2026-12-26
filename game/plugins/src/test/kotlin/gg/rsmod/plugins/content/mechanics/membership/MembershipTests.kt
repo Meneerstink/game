@@ -46,11 +46,15 @@ class MembershipTests {
 
         @BeforeClass
         @JvmStatic
-        fun load() = Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File(DIR, "pets_667.tsv"))
+        fun load() {
+            Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File(DIR, "pets_667.tsv"))
+        }
 
         @AfterClass
         @JvmStatic
-        fun reset() = Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File("does-not-exist"))
+        fun reset() {
+            Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File("does-not-exist"))
+        }
     }
 
     @After
