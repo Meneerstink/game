@@ -147,6 +147,8 @@ object OsrsItemImportTool {
             // AUDIT-KLEIN-2312 (owner 23-12): Coal bag 12019 / open 24480, Gem bag 12020 / open 24481 and Bonecrusher 13116 (OSRS Wiki ids). The 667
             // items 18337-18339 stay removed with Dungeoneering (owner 11-10).
             "mining-bags" to listOf(Spec(12019), Spec(24480), Spec(12020), Spec(24481), Spec(13116)),
+            // WENS-POTION-BARREL-2412 (owner 26-12): Chugging barrel, disassembled 30002 (tradeable, noted) and assembled 30000 (OSRS Wiki ids).
+            "chugging-barrel" to listOf(Spec(30002, noted = true), Spec(30000)),
             // Rooftop agility (DONOR-2312-667-EN-SYSTEMEN): Mark of grace 11849, the graceful outfit 11850-11860 and the Amylase pack 12641 of
             // Grace in the Rogues' Den (OSRS Wiki "Grace's Graceful Clothing"; untradeable, no noted forms).
             "graceful" to listOf(11849, 11850, 11852, 11854, 11856, 11858, 11860, 12641).map { Spec(it) },
