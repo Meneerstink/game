@@ -33,6 +33,8 @@ val ENCHANT_TABLETS: Map<Int, SpellbookData> =
     )
 
 ENCHANT_TABLETS.forEach { (tablet, level) ->
+    // Night run 26-12: "Break" did nothing at all (OSRS renamed the option to "Info"; its exact line is not in the wiki).
+    on_item_option(item = tablet, option = "break") { player.message("Use this tablet on a piece of matching jewellery to enchant it.") }
     EnchantmentData.values().filter { it.spell == level }.forEach { jewellery ->
         on_item_on_item(tablet, jewellery.raw) {
             if (!player.inventory.contains(tablet) || !player.inventory.contains(jewellery.raw)) return@on_item_on_item
