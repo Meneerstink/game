@@ -40,8 +40,7 @@ import gg.rsmod.plugins.content.magic.MonsterInformation
  * LunarListeners/HealSpell/VengeanceSpell/MagicImbueSpell handlers (same-era ids) and the 2011
  * RuneScape Wiki for experience values.
  *
- * Out of scope / not implemented here: Borrowed
- * Power, Tune Bane Ore, Repair Rune Pouch, Remote Farm (farming). Those buttons currently do nothing.
+ * Out of scope / not implemented here: Borrowed Power, Tune Bane Ore, Repair Rune Pouch. Those buttons currently do nothing.
  * Fertile Soil and Cure Plant (cast on a patch) are at the bottom (N72 deel C, LunarFarming).
  */
 
@@ -734,12 +733,9 @@ on_spell_on_item(fromInterface = 430, fromComponent = SpellbookData.BOOST_POTION
     )
 }
 
-// Spells with no implementation yet (see file header) - bind so the click is at least acknowledged.
-listOf("Remote Farm").forEach { name ->
-    on_magic_spell_button(name) {
-        player.message("This spell is not available yet.")
-    }
-}
+// Remote Farm: the 667 window with every farming patch (RemoteFarm; donor Darkan).
+on_magic_spell_button("Remote Farm") { RemoteFarm.cast(player) }
+RemoteFarm.STATUS_COMPONENTS.forEach { component -> on_button(RemoteFarm.INTERFACE, component) { RemoteFarm.cure(player, component) } }
 
 // N72 Astral Contact / NPC Contact (NpcContact: Void donor): cast, then the contact window two ticks later.
 val npcContactPending = TimerKey()

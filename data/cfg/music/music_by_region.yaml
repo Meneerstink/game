@@ -129,6 +129,7 @@ chain_of_command:
   areas:
     - region: 10648
     - region: 10650
+    - region: 10649
 crystal_cave:
   index: 28
   areas:
@@ -169,6 +170,7 @@ dunjun:
   index: 36
   areas:
     - region: 11672
+    - region: 11928
 egypt:
   index: 37
   areas:
@@ -487,6 +489,8 @@ scape_cave:
     - region: 12698
     - region: 6298
     - region: 12954
+    - region: 13210
+    - region: 12178
 scape_sad:
   index: 104
   areas:
@@ -818,6 +822,7 @@ venture_2:
   index: 168
   areas:
     - region: 13464
+    - region: 13465
 landlubber:
   index: 169
   areas:
@@ -908,6 +913,8 @@ cursed:
   areas:
     - region: 9623
     - region: 9879
+    - region: 13252
+    - region: 9291
 understanding:
   index: 187
   areas:
@@ -1241,6 +1248,7 @@ hells_bells:
   index: 254
   areas:
     - region: 11066
+    - region: 11067
 the_navigator:
   index: 255
   areas:
@@ -1267,6 +1275,7 @@ courage:
   index: 260
   areas:
     - region: 11673
+    - region: 11674
 superstition:
   index: 261
   areas:
@@ -1310,10 +1319,12 @@ body_parts:
   index: 270
   areas:
     - region: 13979
+    - region: 14235
 fenkenstrains_refrain:
   index: 271
   areas:
     - region: 13879
+    - region: 14135
 monster_melee:
   index: 272
   areas:
@@ -1342,6 +1353,8 @@ the_other_side:
   index: 278
   areas:
     - region: 14646
+    - region: 14647
+    - region: 14902
 settlement:
   index: 279
   areas:
@@ -1371,6 +1384,7 @@ down_below:
   index: 284
   areas:
     - region: 12438
+    - region: 12439
 "7th_realm":
   index: 285
   areas:
@@ -1390,6 +1404,7 @@ eagles_peak:
   index: 288
   areas:
     - region: 9014
+    - region: 9270
 time_to_mine:
   index: 289
   areas:
@@ -1462,6 +1477,7 @@ cave_of_the_goblins:
     - region: 12693
     - x: [ 2496, 2496, 2528, 2528 ]
       y: [ 5504, 5632, 5632, 5504 ]
+    - region: 12949
 bish_bash_bosh:
   index: 305
   areas:
@@ -1571,6 +1587,7 @@ over_to_nardah:
   index: 328
   areas:
     - region: 13613
+    - region: 13612
 the_monsters_below:
   index: 329
   areas:
@@ -1783,6 +1800,7 @@ poles_apart:
   areas:
     - region: 10811
     - region: 10911
+    - region: 10810
 scarabaeoidea:
   index: 383
   areas:
@@ -2267,6 +2285,7 @@ the_maze:
       y: [ 3240, 3240, 3239, 3238, 3238, 3240, 3240, 3238, 3237, 3237, 3238, 3258, 3258, 3257, 3255, 3253, 3251 ]
     - region: 11670
     - region: 11408
+    - region: 11409
 zamorak_zoo:
   index: 490
   areas:
@@ -2346,10 +2365,12 @@ temple_of_tribes:
   index: 505
   areas:
     - region: 11074
+    - region: 14915
 catacombs_and_tombs:
   index: 506
   areas:
     - region: 9794
+    - region: 14916
 dusk_in_yubiusk:
   index: 508
   areas:
@@ -2420,6 +2441,10 @@ bloodbath:
       plane: 1
     - region: 14899
     - region: 14900
+    - region: 14642
+    - region: 14643
+    - region: 14644
+    - region: 14901
 the_route_of_all_evil:
   index: 585
   areas:
@@ -2444,6 +2469,7 @@ the_terrible_tunnels:
     - x: [ 3614, 3614, 3631, 3631, 3603 ]
       y: [ 9727, 9679, 9679, 9673, 9673 ]
     - region: 14232
+    - region: 14233
 the_terrible_caverns:
   index: 590
   areas:
@@ -2516,6 +2542,7 @@ the_ruins_of_camdozaal:
     - region: 11610
     - region: 11866
     - region: 12122
+    - region: 11611
 slain_to_waste:
   index: 612
   areas:
@@ -3448,6 +3475,7 @@ the_maiden_s_sorrow:
   index: 1073
   areas:
     - region: 12613
+    - region: 12869
 dance_of_the_nylocas:
   index: 1074
   areas:
