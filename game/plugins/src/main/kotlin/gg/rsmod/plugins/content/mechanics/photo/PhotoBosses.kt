@@ -5,6 +5,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.activity.cox.CoxMap
 import gg.rsmod.plugins.content.activity.cox.CoxRaids
+import gg.rsmod.plugins.content.activity.cox.rooms.CoxRooms
 import gg.rsmod.plugins.content.activity.toa.ToaLobby
 import gg.rsmod.plugins.content.activity.toa.ToaMap
 import gg.rsmod.plugins.content.activity.toa.ToaPath
@@ -50,6 +51,14 @@ object PhotoBosses {
                 true
             }
             else -> toa(player, key)
+        }
+    }
+
+    /** A scene needs the boss awake: into Olm's chamber, or past Osmumten, who starts the Wardens. */
+    internal fun wake(player: Player, key: String) {
+        when (key) {
+            "olm" -> CoxRaids.raidAt(player.tile)?.let { CoxRooms.olm(it) }?.photoStart(player)
+            "wardens" -> ToaLobby.of(player.world).raid(player.uid)?.readyForWardens(player)
         }
     }
 

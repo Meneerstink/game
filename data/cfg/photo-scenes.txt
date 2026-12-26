@@ -8,10 +8,12 @@
 # cam= x z height  tox toz toheight  [tilt]    the camera; the second one is view 2 (a film flies from 1 to 2)
 # light= sky=0-3 (sunset night mist); strength=0-100; snow=1; filter=0-6 (vivid warm cold dramatic black/white old); corners=1; blur=0-3
 # bot= dx dz | kit=tier:budget:style; wear=item, @outfit; bare=slot,slot; look=male/female; name=; skull=; keys=; pray=; pet=npc id; spell=;
-#              spec=yes; hp=percent; face=cam / #2 / m / dx dz; do=fight #2 / fight m / skill fish / emote DANCE / act alch / anim id ticks / walk 3
-# npc= id dx dz | face=; attack=2 (bot 2); anim=id ticks        id * = the monster picked from choose=
+#              spec=yes; hp=percent; face=cam / #2 / m / dx dz; do=fight #2 / fight m / skill fish / emote CHEER,CLAP (now and then one of these) /
+#              act alch / anim id ticks / fall (lies down) / walk 3 (strolls around) / run dx dz dx dz or path dx dz dx dz (up and down between those tiles)
+# npc= id dx dz | face=; attack=2 (bot 2), attack=m (the first npc of the scene); anim=id ticks        id * = the monster picked from choose=
 # prop= loc id dx dz type rotation
-# say= second bot text         bot 0 = a line in your own chat box; loop= seconds before the talk starts again
+# pose=yes                     everybody keeps looking at the camera; otherwise they look at who is talking
+# say= second bot text {LAUGH}  the emote with it is optional ({} = none; without it the words decide); bot 0 = a line in your own chat box; loop= seconds before the talk starts again
 # drop= dx dz amount | item name     on the ground, only on your screen
 
 outfit torva = Torva full helm, Torva platebody, Torva platelegs, Osmumten's fang, Avernic defender, Amulet of rancour, Infernal cape, Ferocious gloves, Primordial boots, Ultor ring
@@ -101,17 +103,17 @@ cam=6 -4 3.4  0 1 0.9
 light=sky=0; strength=0; filter=1; corners=1
 bot=-1 0 | kit=pure:high:melee; wear=White partyhat, Armadyl godsword; bare=shield; skull=red; pray=smite; hp=60; spec=yes; do=fight #2; name=Pure Nate
 bot=2 0 | kit=pure:high:melee; wear=Dragon claws, Robin hood hat; skull=blue; pray=melee; hp=45; do=fight #1; look=female; name=Miss Clawz
-bot=-5 4 | kit=70:mid; wear=Dragon chainbody; face=0 0; do=emote CHEER; name=Bram
-bot=-2 5 | kit=20:cheap; face=0 0; do=emote CLAP
-bot=2 5 | kit=max:mid:mage; wear=@ahrim; face=0 0; look=female
-bot=6 4 | kit=70:cheap:melee; wear=@rune; face=0 0; do=emote LAUGH
+bot=-5 4 | kit=70:mid; wear=Dragon chainbody; face=0 0; do=emote CHEER,CLAP,JUMP_FOR_JOY; name=Bram
+bot=-2 5 | kit=20:cheap; face=0 0; do=emote CLAP,THINK,LAUGH
+bot=2 5 | kit=max:mid:mage; wear=@ahrim; face=0 0; look=female; do=emote THINK,SHRUG,CLAP
+bot=6 4 | kit=70:cheap:melee; wear=@rune; face=0 0; do=emote LAUGH,BECKON,CHEER
 say=0 3 5m on nate
 say=2.4 5 taking that bet
 say=5 1 gl hf
 say=6.4 2 you too
 say=9.6 6 OHHH that ags
 say=11.8 4 she's still alive?!
-say=15 3 told you
+say=15 3 told you {LAUGH}
 loop=24
 
 [kill]
@@ -123,16 +125,16 @@ me=0 -8
 cam=3.6 -5.6 1.7  0 0.6 0.75
 cam=-5 -4 4.5  0 0.5 0.5
 light=sky=1; strength=80; filter=4; corners=1; blur=1
-bot=0 2 | kit=max:high:melee; wear=@torva, Voidwaker; skull=red; keys=5; pray=soulsplit; face=0 -1; do=emote YES; name=Grim Talon
-bot=0 -1 | kit=70:mid:melee; skull=red; do=anim 836 9; face=0 2; name=Dusk Pallor
-bot=-5 4 | kit=void:high:range; skull=green; pray=range; face=0 0; look=female
+bot=0 2 | kit=max:high:melee; wear=@torva, Voidwaker; skull=red; keys=5; pray=soulsplit; face=0 -1; do=emote YES,LAUGH,CHEER; name=Grim Talon
+bot=0 -1 | kit=70:mid:melee; skull=red; face=0 2; do=fall; name=Dusk Pallor
+bot=-5 4 | kit=void:high:range; skull=green; pray=range; face=0 0; look=female; do=emote THINK,SHRUG
 drop=-1 0 1 | Bandos chestplate
 drop=1 0 1 | Dragon claws
 drop=0 -2 1 | Abyssal whip
 drop=1 -1 48210000 | Coins
 drop=-1 -1 1 | Amulet of fury
 say=1 1 sit.
-say=3.2 3 that was 200m...
+say=3.2 3 that was 200m... {CRY}
 say=6 1 5 keys, straight to the bank
 say=9 2 nooooo my claws
 loop=20
@@ -146,14 +148,14 @@ me=4 -9
 cam=4.5 -6.5 1.8  -1.5 2.5 1.1
 cam=-6 -6 5  0 2 0.8
 light=sky=2; strength=60; filter=3; corners=1
-bot=0 -1 | kit=max:high:melee; wear=@bandos, Abyssal bludgeon, Dragon full helm; skull=red; keys=2; face=-3 5; name=Riven Ash
-bot=-4 4 | kit=20:cheap; face=0 -1; do=emote THINK
-bot=-1 5 | kit=70:cheap:range; face=0 -1
-bot=-7 4 | kit=pure:mid; face=0 -1; do=emote CRY; look=female
-say=0 2 is he still there
+bot=0 -1 | kit=max:high:melee; wear=@bandos, Abyssal bludgeon, Dragon full helm; skull=red; keys=2; face=-3 5; do=path 0 -1 -3 -1 1 -2; name=Riven Ash
+bot=-4 4 | kit=20:cheap; face=0 -1; do=emote THINK,SHRUG
+bot=-1 5 | kit=70:cheap:range; face=0 -1; do=emote NO,THINK
+bot=-7 4 | kit=pure:mid; face=0 -1; look=female; do=emote CRY,PANIC,SCARED
+say=0 2 is he still there {THINK}
 say=2.6 3 yep. red skull
 say=5.4 4 ive got 3 keys on me man
-say=8.8 1 take your time :)
+say=8.8 1 take your time :) {WAVE}
 say=12 2 nope nope nope
 loop=21
 
@@ -167,16 +169,16 @@ cam=5 -6.5 2.6  0 0.8 1.0
 cam=-6 -5 3  0 0.5 1.0
 light=sky=0; strength=0; filter=4; corners=1
 bot=0 0 | kit=70:mid:melee; wear=@dharok; skull=red; keys=1; hp=30; do=fight m; name=Wrong Turn
-bot=-6 5 | kit=20:cheap; face=0 0; do=emote LAUGH
-bot=-3 6 | kit=max:cheap:mage; face=0 0; look=female
-bot=6 5 | kit=70:cheap:range; face=0 0; do=emote CLAP
+bot=-6 5 | kit=20:cheap; face=0 0; do=emote LAUGH,CLAP,BECKON
+bot=-3 6 | kit=max:cheap:mage; face=0 0; look=female; do=emote SHRUG,THINK,NO
+bot=6 5 | kit=70:cheap:range; face=0 0; do=emote CLAP,CHEER,LAUGH
 npc=14407 -3 1 | attack=1
 npc=14407 3 1 | attack=1
 npc=14409 1 5 | attack=1
 say=0 1 wait wait im leaving
 say=2.4 2 LOL he forgot his skull
 say=5 1 not the guards again
-say=8 4 rip
+say=8 4 rip {CLAP}
 say=10.6 3 every single day
 loop=19
 
@@ -266,11 +268,11 @@ cam=7 9.5 2.4  -0.5 0.5 1.9
 cam=-9 7 5  0 0 1.3
 light=sky=1; strength=60; filter=4; corners=1
 npc=* -2 2 | face=0 -6; attack=1
-npc=19 -4 -1 | face=m; anim=451 5
-npc=19 -1 -2 | face=m; anim=390 4
-npc=19 3 -1 | face=m; anim=451 5
-npc=9 5 1 | face=m; anim=390 4
-npc=9 -6 1 | face=m; anim=412 5
+npc=19 -4 1 | face=m; attack=m
+npc=19 -1 0 | face=m; attack=m
+npc=19 3 0 | face=m; attack=m
+npc=9 4 2 | face=m; attack=m
+npc=9 -4 4 | face=m; attack=m
 bot=1 -4 | kit=max:mid:melee; wear=Dragon hunter lance, Dragonfire shield; pray=mage; do=fight m
 bot=-7 -3 | kit=max:mid:range; wear=@armadyl; pray=mage; do=fight m; look=female
 bot=7 -3 | kit=void:mid:mage; pray=mage; do=fight m
@@ -310,10 +312,10 @@ me=0 -5
 cam=3.5 -5 1.8  0 0.6 0.9
 cam=-4.5 -4 3.6  0 0.5 0.7
 light=sky=2; strength=30; filter=1; corners=1; blur=1
-bot=-1 2 | kit=max:high:melee; wear=@torva, Zamorakian spear; face=0 0; do=emote JUMP_FOR_JOY; name=Hollow Pike
-bot=3 2 | kit=max:mid:range; wear=@armadyl; face=0 0; do=emote CHEER; look=female; name=Quill Mercy
-bot=-4 1 | kit=70:mid:melee; wear=@verac; face=0 0; do=emote CLAP; name=Odd Fennick
-bot=2 5 | kit=max:mid:mage; wear=@ahrim; face=0 0; do=emote DANCE; look=female; name=Vera Flint
+bot=-1 2 | kit=max:high:melee; wear=@torva, Zamorakian spear; face=0 0; do=emote JUMP_FOR_JOY,CHEER,YES; name=Hollow Pike
+bot=3 2 | kit=max:mid:range; wear=@armadyl; face=0 0; look=female; do=emote CHEER,CLAP,JUMP_FOR_JOY; name=Quill Mercy
+bot=-4 1 | kit=70:mid:melee; wear=@verac; face=0 0; do=emote CLAP,YES,CHEER; name=Odd Fennick
+bot=2 5 | kit=max:mid:mage; wear=@ahrim; face=0 0; look=female; do=emote DANCE,CHEER,BLOW_KISS; name=Vera Flint
 drop=0 0 1 | Elysian sigil
 drop=1 -1 18500 | Coins
 say=0 0 <col=ef1020>Hollow Pike received a drop: Elysian sigil</col>
@@ -321,9 +323,9 @@ say=0.6 0 Hollow Pike received: 1 Elysian sigil.
 say=0.6 0 Your chance of receiving loot has improved.
 say=0.8 2 OMG
 say=1.6 3 ELY!! ELYYYY
-say=2.6 1 NO WAY
+say=2.6 1 NO WAY {JUMP_FOR_JOY}
 say=4.4 4 gz gz gz
-say=7 1 first one ever, im shaking
+say=7 1 first one ever, im shaking {CRY}
 say=10 3 split? :D
 loop=20
 
@@ -375,10 +377,10 @@ text=The end of the Chambers of Xeric (your own test raid)
 boss=olm
 me=0 0
 light=sky=0; strength=0; filter=4; corners=1
-bot=-3 2 | kit=max:high:melee; wear=@torva; pray=mage; do=fight m
+bot=-3 2 | kit=max:high:melee; wear=@torva; pray=mage; do=fight m2
 bot=3 2 | kit=max:high:range; wear=@masori; pray=mage; do=fight m; look=female
 bot=0 4 | kit=max:high:mage; wear=@ancestral, Sanguinesti staff; pray=mage; do=fight m
-bot=-5 5 | kit=void:high:range; pray=range; do=fight m
+bot=-5 5 | kit=void:high:range; pray=range; do=fight m2
 say=0 1 left hand first
 say=2.4 2 crystals, move
 say=5 3 tbow. calling it
@@ -413,14 +415,14 @@ cam=-7 -4 5  0 0.5 0.7
 light=sky=1; strength=50; filter=2; corners=1
 bot=-1 0 | kit=max:mid:melee; wear=@dharok; hp=25; do=fight #2; name=Sand Baron
 bot=2 0 | kit=max:mid:melee; wear=Abyssal whip, Dragon defender, @bandos; hp=60; do=fight #1; look=female; name=Whip Queen
-bot=-5 4 | kit=70:cheap; face=0 0; do=emote CHEER
-bot=-1 5 | kit=20:mid; face=0 0; do=emote CLAP; look=female
-bot=4 5 | kit=max:cheap:mage; face=0 0; do=emote CHEER
+bot=-5 4 | kit=70:cheap; face=0 0; do=emote CHEER,CLAP,ANGRY
+bot=-1 5 | kit=20:mid; face=0 0; look=female; do=emote CLAP,PANIC,CHEER
+bot=4 5 | kit=max:cheap:mage; face=0 0; do=emote CHEER,JUMP_FOR_JOY,CLAP
 say=0 3 dharok 100% dharok
 say=2.2 5 all my gp on the whip
 say=4.4 1 one hit. thats all i need
 say=7 2 then hit me
-say=9.6 4 im not watching
+say=9.6 4 im not watching {PANIC}
 loop=19
 
 [castlewars]
@@ -463,7 +465,7 @@ bot=-3 2 | kit=void:mid:melee; do=fight m2
 bot=3 2 | kit=void:high:melee; do=fight m3; look=female
 bot=-3 -3 | kit=void:mid:range; do=fight m4
 bot=3 -2 | kit=void:mid:mage; do=fight m5; look=female
-bot=0 5 | kit=max:mid:melee; wear=@verac; do=walk 2
+bot=0 5 | kit=max:mid:melee; wear=@verac; do=run -4 5 4 5
 say=0 1 purple portal open
 say=2 3 knight is at 60, back back
 say=4.4 5 brawler at the gate
@@ -480,7 +482,7 @@ me=0 -8
 cam=5.5 -8 2.2  0 1 1.2
 cam=-8 -6 5  0 0.5 1
 light=sky=3; strength=60; filter=4; corners=1
-bot=0 0 | kit=max:mid:mage; wear=@mystic; hp=35; pray=mage; do=fight #2; name=Stonebearer
+bot=0 0 | kit=max:mid:mage; wear=@mystic; hp=35; pray=mage; spell=FIRE_WAVE; do=fight #2; name=Stonebearer
 bot=-4 2 | kit=max:mid:mage; wear=@ahrim; pray=mage; spell=FIRE_WAVE; do=fight #1; look=female
 bot=4 3 | kit=70:high:range; wear=@karil; pray=range; do=fight #1
 bot=0 6 | kit=70:mid:melee; wear=@torag; do=fight #1
@@ -505,12 +507,12 @@ npc=2027 -1 6 | face=cam
 npc=2028 2 6 | face=cam
 npc=2029 5 5 | face=cam
 npc=2030 8 4 | face=cam
-bot=0 -1 | kit=70:cheap:melee; wear=Large spade; bare=shield; face=0 6; name=Tarn Wilde
-bot=-4 -3 | kit=20:mid; face=0 6; do=emote SCARED; look=female; name=Nettle Crow
+bot=0 -1 | kit=70:cheap:melee; wear=Large spade; bare=shield; face=0 6; do=emote THINK,PANIC,SHRUG; name=Tarn Wilde
+bot=-4 -3 | kit=20:mid; face=0 6; look=female; do=emote SCARED,PANIC,CRY; name=Nettle Crow
 say=0 1 so... which one did you wake up
-say=3 2 all of them
+say=3 2 all of them {SCARED}
 say=5 1 all of them??
-say=8 2 run
+say=8 2 run {PANIC}
 loop=18
 
 # ---- Skills --------------------------------------------------------------------------------------------------------------------
@@ -524,11 +526,11 @@ me=0 9
 cam=5 5.5 2  -1 -1 0.8
 cam=-8 6 4.5  0 -1 0.6
 light=sky=1; strength=60; filter=2; corners=1; blur=1
-bot=-6 0 | kit=max:cheap; wear=@angler; do=skill fish
-bot=-3 0 | kit=70:cheap:range; do=skill fish; look=female
-bot=0 0 | kit=20:cheap:melee; do=skill fish
-bot=4 0 | kit=max:mid; wear=Fishing cape (t), Blue boater; do=skill fish
-bot=8 1 | kit=70:cheap:mage; do=skill fish; look=female
+bot=-6 0 | kit=max:cheap; wear=@angler; face=-6 -6; do=skill fish
+bot=-3 0 | kit=70:cheap:range; face=-3 -6; do=skill fish; look=female
+bot=0 0 | kit=20:cheap:melee; face=0 -6; do=skill fish
+bot=4 0 | kit=max:mid; wear=Fishing cape (t), Blue boater; face=4 -6; do=skill fish
+bot=8 1 | kit=70:cheap:mage; face=8 -6; do=skill fish; look=female
 say=1 2 lobbies or sharks today?
 say=4 1 whatever bites
 say=8 4 99 this week. been saying that since june
@@ -611,7 +613,7 @@ bot=-3 1 | kit=max:cheap; wear=Rogue mask, Rogue top, Rogue trousers, Rogue glov
 bot=2 2 | kit=20:cheap; bare=weapon,shield; face=2 4; do=act pickpocket; look=female
 bot=5 0 | kit=70:mid:melee; face=0 0; do=walk 2
 bot=-6 -1 | kit=max:cheap:mage; do=walk 2; look=female
-bot=0 -3 | kit=pure:mid:range; face=2 2; do=emote THINK
+bot=0 -3 | kit=pure:mid:range; face=2 2; do=emote THINK,BECKON,SHRUG
 npc=9 -7 4 | face=-12 4
 say=1 1 shhh
 say=3 5 i saw that
@@ -629,9 +631,9 @@ me=1 3
 cam=5 -6.5 2.6  -0.5 0 0.9
 cam=-7 -5 5  0 0 0.6
 light=sky=1; strength=60; filter=2; corners=1
-bot=-3 0 | kit=none; wear=@graceful; do=walk 3; look=female
-bot=0 0 | kit=none; wear=@graceful; face=cam; do=emote CHEER
-bot=2 2 | kit=max:cheap; bare=weapon,shield; wear=Agility cape (t); do=emote YAWN
+bot=-3 0 | kit=none; wear=@graceful; look=female; do=run -3 0 1 1
+bot=0 0 | kit=none; wear=@graceful; face=cam; do=emote CHEER,THINK,WAVE
+bot=2 2 | kit=max:cheap; bare=weapon,shield; wear=Agility cape (t); do=emote YAWN,BECKON,CLAP
 say=1 2 dont look down
 say=3 1 i looked down
 say=6 3 mark of grace on the next roof, first one there
@@ -687,7 +689,7 @@ cam=8 3 4.5  -1 0 0.8
 light=sky=1; strength=80; filter=4; corners=1
 bot=-1 0 | kit=none; wear=Monk's robe top (g), Monk's robe (g); skull=off; face=-3 0; do=act pray; name=Bone Man
 bot=-1 3 | kit=20:cheap; bare=weapon,shield; face=-4 2; do=act pray; look=female
-bot=5 1 | kit=max:high:range; wear=@masori; skull=red; keys=1; pray=range; face=-1 0; name=Kestrel Oak
+bot=5 1 | kit=max:high:range; wear=@masori; skull=red; keys=1; pray=range; face=-1 0; do=emote THINK,WAVE,LAUGH; name=Kestrel Oak
 say=1 1 48 bones left
 say=3.6 2 dont say it out loud
 say=6 3 hi :)
@@ -705,24 +707,24 @@ me=0 -8
 cam=6 -9 3.2  0 2 1.0
 cam=-10 -7 6  0 2 0.7
 light=sky=0; strength=0; filter=1; corners=1
-bot=-3 0 | kit=max:high:melee; wear=@torva; pet=6646; do=emote SALUTE
-bot=0 1 | kit=max:high:mage; wear=@ancestral; look=female
-bot=3 -1 | kit=none; wear=@newbie; face=#1; name=First Day
+bot=-3 0 | kit=max:high:melee; wear=@torva; pet=6646; do=emote WAVE,YES,LAUGH
+bot=0 1 | kit=max:high:mage; wear=@ancestral; look=female; do=emote THINK,YES,SHRUG
+bot=3 -1 | kit=none; wear=@newbie; face=#1; do=emote THINK,SHRUG,WAVE; name=First Day
 bot=6 1 | kit=70:mid:range; wear=@karil; do=walk 3
-bot=-6 2 | kit=void:mid:melee; do=walk 3
-bot=-2 4 | kit=pure:high; wear=Red partyhat; do=emote DANCE; look=female
+bot=-6 2 | kit=void:mid:melee; do=run -6 2 -6 -3 -2 -3
+bot=-2 4 | kit=pure:high; wear=Red partyhat; look=female; do=emote DANCE,JIG,CHEER
 bot=2 5 | kit=70:cheap:melee; wear=@rune; do=walk 3
 bot=6 5 | kit=max:cheap:mage; wear=@mystic; do=act alch; look=female
 bot=-7 6 | kit=20:cheap; do=walk 3
 bot=-4 -3 | kit=max:mid:melee; wear=@dharok; do=walk 2
 bot=8 -2 | kit=70:mid:mage; do=walk 3; look=female
-say=0 6 selling d claws!!
+say=0 6 selling d claws!! {}
 say=2.2 7 buying rune ore 1k+
 say=4.4 3 how do i get that armour
 say=6.6 1 years, my friend
 say=9 5 ge or wild?
 say=11 4 wild. bring nothing you love
-say=14 2 nice hat
+say=14 2 nice hat {BOW}
 say=16 6 ty its worth more than you
 loop=25
 
@@ -735,22 +737,23 @@ me=0 9
 cam=0 10 3  0 -1 1.3
 cam=8 8 5  0 -1 1
 light=sky=1; strength=50; filter=1; corners=1
-bot=0 0 | kit=max:high:melee; wear=@torva; do=emote CHEER; name=Captain Oss
-bot=-3 -1 | kit=max:high:mage; wear=@ancestral, Tumeken's shadow; look=female
-bot=3 -1 | kit=max:high:range; wear=@masori
-bot=-6 -2 | kit=max:high:melee; wear=@justiciar; do=emote SALUTE
-bot=6 -2 | kit=max:mid:melee; wear=@dharok; do=emote CHEER
-bot=-3 -4 | kit=70:high:range; wear=@armadyl; do=emote WAVE; look=female
-bot=0 -4 | kit=void:high:melee; do=emote SALUTE
-bot=3 -4 | kit=max:mid:mage; wear=@ahrim; do=emote WAVE; look=female
-bot=-6 -5 | kit=max:mid:melee; wear=@verac
-bot=6 -5 | kit=70:mid:melee; wear=@guthan; do=emote CLAP
+bot=0 0 | kit=max:high:melee; wear=@torva; do=emote CHEER,BECKON,YES; name=Captain Oss
+bot=-3 -1 | kit=max:high:mage; wear=@ancestral, Tumeken's shadow; look=female; do=emote WAVE,BOW
+bot=3 -1 | kit=max:high:range; wear=@masori; do=emote CHEER,SALUTE
+bot=-6 -2 | kit=max:high:melee; wear=@justiciar; do=emote SALUTE,YES
+bot=6 -2 | kit=max:mid:melee; wear=@dharok; do=emote CHEER,CLAP
+bot=-3 -4 | kit=70:high:range; wear=@armadyl; look=female; do=emote WAVE,CHEER
+bot=0 -4 | kit=void:high:melee; do=emote SALUTE,WAVE
+bot=3 -4 | kit=max:mid:mage; wear=@ahrim; look=female; do=emote WAVE,BLOW_KISS
+bot=-6 -5 | kit=max:mid:melee; wear=@verac; do=emote SALUTE,CHEER
+bot=6 -5 | kit=70:mid:melee; wear=@guthan; do=emote CLAP,LAUGH
 say=0 1 ok everyone look at the camera
 say=3 6 is it recording
-say=5 1 its a PHOTO
-say=7.4 5 cheese
+say=5 1 its a PHOTO {ANGRY}
+say=7.4 5 cheese {CHEER}
 say=10 8 my eyes were closed again
 loop=20
+pose=yes
 
 [journey]
 group=People
@@ -761,17 +764,18 @@ me=0 -8
 cam=7 -6.5 2.2  0 0.8 1.0
 cam=-8 -6 3.4  0 0.5 0.9
 light=sky=1; strength=55; filter=1; corners=1
-bot=-6 0 | kit=none; wear=@newbie; name=Day One
-bot=-3 0 | kit=70:cheap:melee; wear=@rune; name=Week One
-bot=0 0 | kit=70:mid:melee; wear=@verac; name=Month One
-bot=3 0 | kit=max:mid:melee; wear=@bandos, Abyssal whip, Dragon defender; name=Summer
-bot=6 0 | kit=max:high:melee; wear=@torva; skull=blue; name=Today
+bot=-6 0 | kit=none; wear=@newbie; do=emote THINK,SHRUG; name=Day One
+bot=-3 0 | kit=70:cheap:melee; wear=@rune; do=emote WAVE,YES; name=Week One
+bot=0 0 | kit=70:mid:melee; wear=@verac; do=emote YES,CLAP; name=Month One
+bot=3 0 | kit=max:mid:melee; wear=@bandos, Abyssal whip, Dragon defender; do=emote CHEER,WAVE; name=Summer
+bot=6 0 | kit=max:high:melee; wear=@torva; skull=blue; do=emote SALUTE,CHEER; name=Today
 say=1 1 where do i start
-say=3.6 2 cows. always cows
+say=3.6 2 cows. always cows {YES}
 say=6 3 then the brothers
 say=8.6 4 then a team that shouts at you
 say=11.6 5 and then the wild
 loop=24
+pose=yes
 
 [campfire]
 group=People
@@ -783,16 +787,16 @@ cam=4 -5.5 1.5  0 0.5 0.8
 cam=-6 -4 3.5  0 0 0.6
 light=sky=2; strength=75; filter=2; corners=1
 prop=2732 0 0 10 0
-bot=-2 0 | kit=70:cheap:range; bare=weapon,shield,head; face=0 0
-bot=1 2 | kit=max:cheap:mage; wear=@mystic; bare=weapon,shield; face=0 0; look=female
-bot=2 -1 | kit=20:cheap; bare=weapon,shield; face=0 0; do=emote LAUGH
-bot=-2 3 | kit=max:mid:melee; wear=@dharok; bare=weapon,shield; face=0 0; do=emote THINK
-say=1 4 so there i am. 1 hp. no food
+bot=-2 0 | kit=70:cheap:range; bare=weapon,shield,head; face=0 0; do=emote YAWN,THINK,LAUGH
+bot=1 2 | kit=max:cheap:mage; wear=@mystic; bare=weapon,shield; face=0 0; look=female; do=emote LAUGH,CLAP,THINK
+bot=2 -1 | kit=20:cheap; bare=weapon,shield; face=0 0; do=emote LAUGH,YES,CLAP
+bot=-2 3 | kit=max:mid:melee; wear=@dharok; bare=weapon,shield; face=0 0; do=emote THINK,BECKON,SHRUG
+say=1 4 so there i am. 1 hp. no food {BECKON}
 say=4.4 3 you had food last time you told this
 say=7.4 4 ONE hp
 say=10 2 and then?
-say=12 4 then i hit a 91
-say=15 1 last week it was 72
+say=12 4 then i hit a 91 {CHEER}
+say=15 1 last week it was 72 {LAUGH}
 loop=26
 
 [christmas]
@@ -804,15 +808,15 @@ me=0 -8
 cam=4.5 -6.5 1.9  0 0.8 1.0
 cam=-7 -5 4.5  0 0.5 0.8
 light=sky=2; strength=45; snow=1; filter=2; corners=1
-bot=-3 0 | kit=none; wear=Santa hat, @graceful; do=emote DANCE
-bot=0 1 | kit=max:mid:melee; wear=Santa hat; bare=weapon,shield; do=emote JIG
-bot=3 0 | kit=70:cheap:mage; wear=Santa hat; bare=weapon,shield; do=emote DANCE; look=female
-bot=-1 4 | kit=max:cheap; wear=Santa hat; bare=weapon,shield; do=emote SPIN
-bot=4 4 | kit=20:cheap; wear=Santa hat; bare=weapon,shield; do=emote CHEER; look=female
+bot=-3 0 | kit=none; wear=Santa hat, @graceful; do=emote DANCE,JIG
+bot=0 1 | kit=max:mid:melee; wear=Santa hat; bare=weapon,shield; do=emote JIG,SPIN
+bot=3 0 | kit=70:cheap:mage; wear=Santa hat; bare=weapon,shield; look=female; do=emote DANCE,HEADBANG,CHEER
+bot=-1 4 | kit=max:cheap; wear=Santa hat; bare=weapon,shield; do=emote SPIN,DANCE,LAUGH
+bot=4 4 | kit=20:cheap; wear=Santa hat; bare=weapon,shield; look=female; do=emote CHEER,CLAP,BLOW_KISS
 say=0 1 merry christmas everyone!
 say=3 3 who gave him the eggnog
 say=5.6 2 nobody. he found it
-say=8.4 5 truce till midnight ok?
+say=8.4 5 truce till midnight ok? {BECKON}
 say=11 4 ...ok
 loop=20
 
@@ -825,9 +829,9 @@ me=0 -8
 cam=4 -7.5 1.7  0 3 2.4
 cam=-8 -8 6  0 2 1.6
 light=sky=2; strength=80; filter=3; corners=1
-bot=-1 0 | kit=max:mid:mage; wear=@ahrim; face=0 8; look=female; name=Lune Barrow
-bot=2 1 | kit=max:mid:range; wear=@karil; face=0 8; name=Mire Rowan
-say=1 1 dont touch anything
+bot=-1 0 | kit=max:mid:mage; wear=@ahrim; face=0 8; look=female; do=emote THINK,SCARED,NO; name=Lune Barrow
+bot=2 1 | kit=max:mid:range; wear=@karil; face=0 8; do=emote SHRUG,THINK,BECKON; name=Mire Rowan
+say=1 1 dont touch anything {NO}
 say=4 2 define anything
 say=8 1 they can smell you, you know
 loop=20
@@ -842,11 +846,11 @@ cam=4.5 -7 1.9  0 2 1.6
 cam=-8 -6 5  0 1 1
 light=sky=2; strength=70; filter=3; corners=1
 bot=-3 1 | kit=max:cheap:mage; wear=Lunar helm, Lunar torso, Lunar legs, Lunar gloves, Lunar boots, Lunar cape, Lunar staff; do=act enchant; look=female
-bot=1 2 | kit=max:high:mage; wear=@ancestral; do=emote BOW
+bot=1 2 | kit=max:high:mage; wear=@ancestral; do=emote BOW,THINK,WAVE
 bot=4 0 | kit=70:cheap:mage; do=act enchant; look=female
 say=1 1 the moon is close tonight
 say=4.4 2 its always close, we live on it
-say=8 3 thats not how that works
+say=8 3 thats not how that works {NO}
 loop=20
 
 [harbour]
@@ -858,11 +862,11 @@ me=-9 2
 cam=-7 3 1.9  1 0 1.2
 cam=-6 -7 4.5  1 0 0.9
 light=sky=1; strength=90; filter=2; corners=1; blur=1
-bot=0 0 | kit=max:mid:melee; wear=@bandos, Abyssal whip; face=6 0; name=Ferro Glade
-bot=0 3 | kit=70:mid:range; face=6 0; look=female; name=Tansy Rook
-bot=0 -3 | kit=max:cheap:mage; wear=@mystic; face=6 0; name=Wick Thane
+bot=0 0 | kit=max:mid:melee; wear=@bandos, Abyssal whip; face=6 0; do=emote THINK,YAWN; name=Ferro Glade
+bot=0 3 | kit=70:mid:range; face=6 0; look=female; do=emote WAVE,THINK; name=Tansy Rook
+bot=0 -3 | kit=max:cheap:mage; wear=@mystic; face=6 0; do=emote YAWN,SHRUG; name=Wick Thane
 say=1 1 where to now
 say=4 2 somewhere without pkers
-say=7 3 there is no such place
+say=7 3 there is no such place {NO}
 say=10 1 good
 loop=22

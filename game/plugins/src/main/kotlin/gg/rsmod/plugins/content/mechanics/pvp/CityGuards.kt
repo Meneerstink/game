@@ -263,20 +263,20 @@ object CityGuards {
     fun mayAttack(
         guard: Npc,
         target: Player,
-    ): Boolean = isSkulledIntruder(target) && isGuardedZone(guard.tile)
+    ): Boolean = (isSkulledIntruder(target) && isGuardedZone(guard.tile)) || gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.stagedGuard(guard, target)
 
     /** OSRS Wiki: "The guards can only be attacked inside the guarded area while skulled." The
      * Wizguard is "unattackable". */
     fun mayBeAttackedBy(
         guard: Npc,
         attacker: Player,
-    ): Boolean = guard.id != WIZGUARD_ID && isSkulledIntruder(attacker) && isGuardedZone(guard.tile)
+    ): Boolean = guard.id != WIZGUARD_ID && ((isSkulledIntruder(attacker) && isGuardedZone(guard.tile)) || gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.stagedGuard(guard, attacker))
 
     /** Leash rule for `NpcLeash`: a guard keeps chasing anywhere inside the zone, never outside it. */
     fun mayPursue(
         guard: Npc,
         target: Pawn,
-    ): Boolean = isGuard(guard) && isGuardedZone(guard.tile) && target is Player && isSkulledIntruder(target)
+    ): Boolean = isGuard(guard) && target is Player && ((isGuardedZone(guard.tile) && isSkulledIntruder(target)) || gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.stagedGuard(guard, target))
 
     private val REACTIVE_GUARDS_ATTR = AttributeKey<MutableList<WeakReference<Npc>>>()
     private val REACTIVE_PLAN_ATTR = AttributeKey<List<Kind>>()

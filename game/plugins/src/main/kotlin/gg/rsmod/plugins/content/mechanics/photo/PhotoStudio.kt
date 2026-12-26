@@ -48,10 +48,12 @@ import gg.rsmod.plugins.content.combat.removeCombatTarget
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 import gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
+import gg.rsmod.plugins.content.combat.strategy.ranged.RangedAmmo
 import gg.rsmod.plugins.content.inter.attack.AttackTab
 import gg.rsmod.plugins.content.inter.emotes.Emote
 import gg.rsmod.plugins.content.items.food.Food
 import gg.rsmod.plugins.content.items.food.Foods
+import gg.rsmod.plugins.content.items.osrs.PoweredStaves
 import gg.rsmod.plugins.content.mechanics.moderation.GearPresets
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurse
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
@@ -135,7 +137,15 @@ object PhotoStudio {
     private val STAGED = AttributeKey<Int>()
     /** Strolls this far around its spot, also when the "Walk around" switch is off. */
     private val WALKS = AttributeKey<Int>()
+    /** FOTO-ACTEREN-2612: how it behaves in that scene (its opponent, gestures, route); his own orders replace this. */
+    private val ROLE = AttributeKey<PhotoActing.Role>()
+    /** A monster of the scene that has somebody to fight. */
+    private val FIGHTS = AttributeKey<Boolean>()
+    private val CAPPED = AttributeKey<Boolean>()
     private const val FIRE_TICKS = 60
+    /** How long somebody who fell stays down before he goes down again: the last frame of the death animation holds for 100 seconds. */
+    private const val DOWN_TICKS = 150
+    private const val RUN_VARP = 173
     /** Side in a team fight: 0 or 1. */
     private val TEAM = AttributeKey<Int>()
     /** A monster put down with the studio: only photo bots fight it, and it never dies (so never drops). */
@@ -149,7 +159,9 @@ object PhotoStudio {
     private val slots = EquipmentType.values
 
     /** An animation repeated every [ticks]; [spot] = what it works at (a fishing spot that moved is looked up again). */
-    internal class Work(val skill: PhotoSkills.Skill?, val animation: Int, val graphic: Int, val ticks: Int, var next: Int, val spot: PhotoSkills.Spot? = null)
+    internal class Work(val skill: PhotoSkills.Skill?, val animation: Int, val graphic: Int, val ticks: Int, var next: Int, val spot: PhotoSkills.Spot? = null,
+        /** Up to so many ticks later than [ticks], for what nobody does like a clock. */
+        val vary: Int = 0)
 
     /** Something that is being said, from game cycle [from]; [loop] seconds later it starts again (0 = once). */
     internal class Speech(val lines: List<PhotoScenes.Line>, var from: Int, val loop: Int, var next: Int = 0, var round: Int = 0)
@@ -176,6 +188,9 @@ object PhotoStudio {
         /** FOTO-SCENES-2512 "Freeze": everything stands still in the client; the bots' orders wait here until it is off again. */
         var frozen = false
         val waiting = mutableMapOf<Client, Pawn>()
+        val resume = mutableListOf<Client>()
+        var shield: ((gg.rsmod.game.model.Hit) -> Unit)? = null
+        var lastSpeaker: Client? = null
         /** FOTO-SCENES2-2512: the ready-made scene these bots belong to (null = his own), and whether the wardrobe keeps their gear for it. */
         var ready: PhotoScenes.PhotoScene? = null
         var keepGear = true
@@ -215,7 +230,7 @@ object PhotoStudio {
         if (from == null && to == null) return true
         if (attacker === target || !near(attacker, target)) return false
         if (to != null && (!(target as Player).isOnline || target.attr[PAUSED] == true)) return false
-        if (from == null) return attacker is Npc && (attacker.owner == null || attacker.owner === to)
+        if (from == null) return attacker is Npc && (attacker.owner == null || attacker.owner === to) && (to == null || belongs(attacker, target as Player, to))
         val actor = attacker as Player
         if (!actor.isOnline || actor.attr[PAUSED] == true) return false
         return when (target) {
@@ -224,6 +239,23 @@ object PhotoStudio {
             else -> false
         }
     }
+
+    /**
+     * FOTO-ACTEREN-2612: a passing beast does not spoil a ready-made scene: only the scene's own fighting monsters, or in a boss room (no
+     * monsters of the scene itself) whatever lives there, attack the cast.
+     */
+    private fun belongs(npc: Npc, actor: Player, director: Player): Boolean {
+        if (actor.attr[ROLE] == null) return true
+        val scene = director.attr[SCENE] ?: return true
+        val ready = scene.ready ?: return true
+        if (npc.attr[FIGHTS] == true || scene.actors.any { it.attr[ORDER] === npc || it.attr[ROLE]?.target === npc }) return true
+        return ready.extras.isEmpty() && scene.actors.any { it.attr[ROLE]?.target is Npc }
+    }
+
+    fun isPhotoMonster(npc: Npc): Boolean = npc.attr[PHOTO_MONSTER] != null
+
+    /** A Deadman guard put down for a scene and the bot he is after: the real rules (skull timer, guarded city) do not count there. */
+    fun stagedGuard(guard: Npc, target: Player): Boolean = guard.attr[PHOTO_MONSTER] != null && ownerOf(target) === guard.attr[PHOTO_MONSTER]
 
     /** FOTOTOOL4-2512 (owner 'als een bot een summoning monster heeft wil ik dat die kan aanvallen'): it joins its own bot's fight only. */
     private fun familiarMayAttack(familiar: Npc, master: Player, target: Pawn): Boolean {
@@ -280,6 +312,8 @@ object PhotoStudio {
     fun retaliate(actor: Player, attacker: Pawn): Boolean {
         val owner = ownerOf(actor) ?: return true
         if (actor.attr[PAUSED] == true || !near(actor, attacker)) return false
+        // In a ready-made scene everybody keeps his own opponent (PhotoActing.Role), whoever else hits him.
+        actor.attr[ROLE]?.let { return it.target === attacker && actor.attr[ORDER] === attacker && canAttack(actor, attacker) }
         if (attacker is Npc && (attacker.owner == null || attacker.owner === owner)) actor.attr[ORDER] = attacker
         return canAttack(actor, attacker)
     }
@@ -415,7 +449,12 @@ object PhotoStudio {
             return
         }
         director.attr[SCENE]?.let { if (it.actors.firstOrNull() === actor) speak(it) }
-        actor.attr[STAGED]?.let { if (actor.isAlive() && actor.getCurrentLifepoints() * 4 < actor.getMaximumLifepoints()) actor.setCurrentLifepoints(it) }
+        actor.attr[STAGED]?.let {
+            if (actor.isAlive() && actor.getCurrentLifepoints() * 4 < actor.getMaximumLifepoints()) {
+                actor.animate(Anims.EAT_FOOD)
+                actor.setCurrentLifepoints(it)
+            }
+        }
         if (shouldEat(actor)) Foods.eat(actor, Food.SHARK)
         // FOTOTOOL-BOTPRAYER-1812: a chosen overhead stays on for the photo (points never run out).
         if (actor.attr[OVERHEAD] != null) {
@@ -429,7 +468,10 @@ object PhotoStudio {
         // The energy is full again for every attack; an instant special (no target) only goes off with the button.
         if (actor.attr[SPEC_ALWAYS] == true && actor.getCombatTarget() != null && hasSpecial(actor) &&
             !SpecialAttacks.hasInstantSpecial(actor.equipment[EquipmentType.WEAPON.id]!!.id)) (actor as? Client)?.let { special(it) }
-        (actor as? Client)?.let { if (it.attr[WORK] != null) keepWorking(director, it) else crowd(it) }
+        (actor as? Client)?.let { bot ->
+            director.attr[SCENE]?.let { scene -> bot.attr[ROLE]?.let { play(scene, bot, it) } }
+            if (bot.attr[WORK] != null) keepWorking(director, bot) else crowd(bot)
+        }
         actor.timers[upkeepTimer] = 1
     }
 
@@ -522,7 +564,7 @@ object PhotoStudio {
                 ?.let { startWork(actor, work.skill, it) }
             return
         }
-        work.next = now + work.ticks
+        work.next = now + work.ticks + (if (work.vary > 0) actor.world.random(work.vary) else 0)
         actor.animate(work.animation)
         if (work.graphic >= 0) actor.graphic(work.graphic)
         if (work.skill == PhotoSkills.Skill.FIREMAKING) work.spot?.tile?.let { tile ->
@@ -561,6 +603,8 @@ object PhotoStudio {
     /** Everything of the scene leaves: bots, monsters, props, the conversation. */
     private fun strike(scene: Scene) {
         scene.ready = null
+        scene.shield?.let { if (scene.director.hitModifier === it) scene.director.hitModifier = null }
+        scene.shield = null
         scene.speeches.clear()
         clearMonsters(scene)
         scene.props.forEach { it.world(scene).remove(it) }
@@ -590,9 +634,38 @@ object PhotoStudio {
         else if (!PhotoBosses.teleport(player, wanted.boss ?: return)) { player.message("That boss room could not be opened."); return }
         player.world.queue {
             wait(if (place != null) 2 else 4)
+            if (place == null && player.attr[SCENE] === scene && scene.ready == null) {
+                PhotoBosses.wake(player, wanted.boss ?: return@queue)
+                shield(player, scene)
+                wait(1)
+            }
             // He may have logged out, or pressed another scene, in the meantime.
             if (player.attr[SCENE] === scene && scene.actors.isEmpty() && scene.ready == null) {
                 cast(player, scene, wanted, wanted.at ?: player.tile.transform(-dx, -dz, 0), choice)
+            }
+        }
+    }
+
+    /** The boss of a raid scene is awake and he only wants to take a picture: inside this raid map nothing hurts him while the scene is up. */
+    private fun shield(player: Player, scene: Scene) {
+        if (player.hitModifier != null) return
+        val maps = player.world.instanceAllocator
+        val here = maps.getMap(player.tile) ?: return
+        val shield = { hit: gg.rsmod.game.model.Hit -> if (player.attr[SCENE] === scene && scene.shield != null && maps.getMap(player.tile) === here) hit.hitmarks.forEach { it.damage = 0 } }
+        scene.shield = shield
+        player.hitModifier = shield
+    }
+
+    /** The bots never beat a raid boss: no next phase, no loot (they stop at a quarter of its Hitpoints). */
+    private fun capped(npc: Npc) {
+        if (npc.attr[CAPPED] == true) return
+        npc.attr[CAPPED] = true
+        val before = npc.hitModifier
+        npc.hitModifier = { hit ->
+            before?.invoke(hit)
+            if ((hit.source as? Player)?.let { ownerOf(it) } != null) {
+                var left = npc.getCurrentLifepoints() - npc.getMaximumLifepoints() / 4
+                hit.hitmarks.forEach { mark -> mark.damage = minOf(mark.damage, maxOf(0, left)); left -= mark.damage }
             }
         }
     }
@@ -647,12 +720,24 @@ object PhotoStudio {
             actor.equipment[def.equipSlot] = Item(id, if (def.equipSlot == EquipmentType.AMMO.id) 1000 else 1)
             if (def.equipSlot == EquipmentType.WEAPON.id && def.equipType == 5) actor.equipment[EquipmentType.SHIELD.id] = null
         }
+        arm(actor)
         refreshGear(actor)
         setSkull(actor, part["skull"] ?: "off")
         setKeys(actor, part["keys"]?.toIntOrNull() ?: 0)
         part["pet"]?.toIntOrNull()?.let { setFollower(actor, it) }
         part["spell"]?.let { setSpell(actor, it) }
         if (part["spec"] == "yes") actor.attr[SPEC_ALWAYS] = true
+    }
+
+    /** Its weapon really works: ammunition that fits a bow or crossbow, and a powered staff is charged. */
+    private fun arm(actor: Client) {
+        val weapon = actor.equipment[EquipmentType.WEAPON.id] ?: return
+        PoweredStaves.staffFor(weapon.id)?.let { staff ->
+            if (PoweredStaves.charges(weapon) <= 0) actor.equipment[EquipmentType.WEAPON.id] = PoweredStaves.withCharges(weapon, staff.maxCharges)
+        }
+        val fits = RangedAmmo.validAmmo(weapon.id) ?: return
+        val worn = actor.equipment[EquipmentType.AMMO.id]?.id
+        PhotoActing.ammo(fits, worn)?.let { if (it != worn) actor.equipment[EquipmentType.AMMO.id] = Item(it, 1000) }
     }
 
     /** A skiller holds nothing: its tool is part of the animation. */
@@ -686,14 +771,19 @@ object PhotoStudio {
 
     /** "m" or "m2": the scene's own monster; without one the strongest that lives here. */
     private fun monsterArg(scene: Scene, text: String): Npc? =
-        scene.monsters.getOrNull((text.drop(1).toIntOrNull() ?: 1) - 1) ?: scene.director.world.npcs.entries.filterNotNull()
-            .filter { it.isSpawned() && it.isAlive() && it.owner == null && it.def.isAttackable() && near(scene.director, it) }.maxByOrNull { it.combatDef.lifepoints }
+        (text.drop(1).toIntOrNull() ?: 1).let { nr ->
+            scene.monsters.getOrNull(nr - 1) ?: scene.director.world.npcs.entries.filterNotNull()
+                .filter { it.isSpawned() && it.isAlive() && it.owner == null && it.def.isAttackable() && near(scene.director, it) }
+                .sortedByDescending { it.combatDef.lifepoints }.let { it.getOrNull(nr - 1) ?: it.firstOrNull() }
+        }
 
     /** The bot starts its part: `do=` fight / skill / emote / act / anim / walk. */
     private fun act(player: Player, scene: Scene, actor: Client, middle: Tile, wanted: PhotoScenes.PhotoScene) {
         val part = actor.attr[PART] ?: return
         actor.attr.remove(PAUSED)
-        pointOf(scene, middle, wanted, part["face"] ?: "cam")?.let { if (it != actor.tile) actor.faceTile(it) }
+        val home = pointOf(scene, middle, wanted, part["face"] ?: "cam")?.takeIf { it != actor.tile }
+        home?.let { actor.faceTile(it) }
+        val role = PhotoActing.Role(home, wanted.value("pose") == "yes").also { actor.attr[ROLE] = it }
         part["hp"]?.toIntOrNull()?.let { actor.setCurrentLifepoints(maxOf(1, actor.getMaximumLifepoints() * it.coerceIn(1, 100) / 100)) }
         val order = part["do"]?.split(' ') ?: return
         val now = player.world.currentCycle
@@ -701,25 +791,148 @@ object PhotoStudio {
             "fight" -> {
                 staged(actor)
                 val target: Pawn? = order.getOrNull(1)?.let { if (it.startsWith("#")) botArg(scene, it) else monsterArg(scene, it) }
-                if (target != null) order(actor, target)
+                role.nextSpecial = now + 5 + player.world.random(20)
+                if (target != null) engage(player, scene, actor, role, target) else role.waitsFor = order.getOrNull(1)
             }
             "skill" -> PhotoSkills.skill(order.getOrNull(1))?.let { skill ->
                 if (!skill.needsSpot) { work(player, scene, listOf(actor), skill); return }
                 val want = actor.attr[ANCHOR] ?: actor.tile
-                val open = (-6..6).flatMap { x -> (-6..6).map { z -> want.transform(x, z, 0) } }.filter { openTile(player, it) }.toSet()
                 val others = scene.actors.filter { it !== actor }
                 val busy = others.mapNotNull { it.attr[WORK]?.spot?.tile }.groupingBy { it }.eachCount()
-                val place = PhotoSkills.place(PhotoSkills.spots(player.world, want, 7, skill), open, others.map { it.tile } + player.tile, busy, want, SPACING)
-                if (place != null) startWork(actor, skill, place) else println("[photo] ${wanted.key}: no ${skill.looksFor} near ${want.x},${want.z}")
+                // Close to where the scene wants him, else further along the water, the trees or the rocks.
+                val place = listOf(6, 13).firstNotNullOfOrNull { far ->
+                    val open = (-far..far).flatMap { x -> (-far..far).map { z -> want.transform(x, z, 0) } }.filter { openTile(player, it) && player.tile.isWithinRadius(it, RANGE - 1) }.toSet()
+                    PhotoSkills.place(PhotoSkills.spots(player.world, want, far + 1, skill), open, others.map { it.tile } + player.tile, busy, want, SPACING)
+                }
+                if (place != null) startWork(actor, skill, place)
+                // Nothing to work at with room next to it: he works from where he stands (the water in front of him).
+                else if (skill == PhotoSkills.Skill.FISHING) actor.attr[WORK] = Work(skill, PhotoSkills.animation(PhotoSkills.loose(skill)), -1, skill.ticks, now + 1 + player.world.random(3))
+                else println("[photo] ${wanted.key}: no ${skill.looksFor} near ${want.x},${want.z}")
             }
-            "emote" -> emoteOf(order.getOrNull(1))?.let { repeatEmote(actor, it) }
-            "act" -> PhotoDirector.ACTS[order.getOrNull(1)]?.let { (anim, ticks) -> actor.attr[WORK] = Work(null, anim, -1, ticks, now + player.world.random(3)) }
+            "emote" -> {
+                role.emotes = order.drop(1).joinToString("").split(',').mapNotNull { emoteOf(it) }
+                role.nextEmote = now + player.world.random(8)
+            }
+            "act" -> PhotoDirector.ACTS[order.getOrNull(1)]?.let { (anim, ticks) -> actor.attr[WORK] = Work(null, anim, -1, ticks, now + player.world.random(3), vary = 3) }
+            "fall" -> actor.attr[WORK] = Work(null, Anims.HUMAN_DEATH, -1, DOWN_TICKS, now + 1)
+            // "run 3 0 -4 2": up and down between those tiles, "path" the same but walking.
+            "run", "path" -> {
+                role.route = order.drop(1).mapNotNull { it.toIntOrNull() }.chunked(2).filter { it.size == 2 }.map { middle.transform(it[0], it[1], 0) }
+                actor.setVarp(RUN_VARP, if (order[0] == "run") 1 else 0)
+            }
             "anim" -> actor.attr[WORK] = Work(null, order[1].toInt(), order.getOrNull(3)?.toIntOrNull() ?: -1, order.getOrNull(2)?.toIntOrNull() ?: 6, now + 1)
             "walk" -> actor.attr[WALKS] = order.getOrNull(1)?.toIntOrNull() ?: STROLL_RADIUS
         }
     }
 
-    /** In a staged fight every hit shows, but nobody falls and nobody stops to eat. */
+    private fun engage(player: Player, scene: Scene, actor: Client, role: PhotoActing.Role, target: Pawn) {
+        role.waitsFor = null
+        if (scene.ready?.boss != null && target is Npc) capped(target)
+        closeIn(player, scene, actor, target)
+        role.target = target
+        order(actor, target)
+    }
+
+    /** Somebody who cannot walk to his opponent (lava, a wall) is put on the nearest tile from where he can. */
+    private fun closeIn(player: Player, scene: Scene, actor: Client, target: Pawn) {
+        val size = target.getSize()
+        fun beside(tile: Tile) = tile.x in target.tile.x - 1..target.tile.x + size && tile.z in target.tile.z - 1..target.tile.z + size
+        val collision = player.world.collision
+        if (PhotoActing.walkable(collision, actor.tile, RANGE).any { beside(it) }) return
+        val others = scene.actors.filter { it !== actor }.mapNotNull { it.attr[ANCHOR] }
+        val edge = (-1..size).flatMap { x -> (-1..size).map { z -> target.tile.transform(x, z, 0) } }.filter { beside(it) && openTile(player, it) }
+        val near = edge.flatMap { PhotoActing.walkable(collision, it, 6) }.distinct().filter { openTile(player, it) && it != player.tile }
+            .sortedBy { (it.x - actor.tile.x) * (it.x - actor.tile.x) + (it.z - actor.tile.z) * (it.z - actor.tile.z) }
+        val tile = (2 downTo 1).firstNotNullOfOrNull { gap -> near.firstOrNull { free(it, others, gap) } } ?: return
+        println("[photo] ${scene.ready?.key}: ${actor.username} could not reach his opponent, stands on ${tile.x},${tile.z}")
+        actor.teleportTo(tile)
+        actor.attr[ANCHOR] = tile
+    }
+
+    /** Has no fight, no work and nowhere to go: he can look around and make a gesture. */
+    private fun atEase(actor: Client): Boolean = actor.isAlive() && actor.attr[PAUSED] != true && actor.attr[HOLD] != true && actor.attr[WORK] == null &&
+        actor.getCombatTarget() == null && actor.attr[ROLE]?.target == null && !actor.hasMoveDestination()
+
+    /** Every tick of a bot in a ready-made scene: back into its fight, the next tile of its route, look at who talks, a gesture. */
+    private fun play(scene: Scene, actor: Client, role: PhotoActing.Role) {
+        val world = actor.world
+        val now = world.currentCycle
+        if (!actor.isAlive() || actor.attr[PAUSED] == true || actor.attr[HOLD] == true) return
+        val target = role.target
+        if (target != null) {
+            if (actor.getCombatTarget() == null) {
+                // Frozen, pushed away or out of reach for a moment: he goes on as soon as he can.
+                if (now >= role.retry && target.isAlive()) { role.retry = now + 3; order(actor, target) }
+            } else if (now >= role.nextSpecial) {
+                role.nextSpecial = now + 18 + world.random(24)
+                val weapon = actor.equipment[EquipmentType.WEAPON.id]
+                if (weapon != null && actor.attr[SPELL] == null && actor.attr[SPEC_ALWAYS] != true && hasSpecial(actor) && !SpecialAttacks.hasInstantSpecial(weapon.id)) special(actor)
+            }
+            return
+        }
+        role.waitsFor?.let { text ->
+            // The boss of a raid is still on its way up.
+            if (now >= role.retry) { role.retry = now + 3; monsterArg(scene, text)?.let { engage(scene.director, scene, actor, role, it) } }
+            return
+        }
+        if (!atEase(actor)) return
+        if (role.route.isNotEmpty()) {
+            if (!role.arrived) { role.arrived = true; role.nextLeg = now + (if (actor.isRunning()) 0 else 2 + world.random(5)) }
+            if (now < role.nextLeg) return
+            actor.runEnergy = 100.0
+            role.arrived = false
+            actor.walkTo(role.route[role.leg++ % role.route.size])
+            return
+        }
+        role.lookAt?.let { to ->
+            if (now < role.lookCycle) return@let
+            if (to != actor.tile) actor.faceTile(to)
+            role.lookAt = role.home?.takeIf { it != to }
+            role.lookCycle = now + 5 + world.random(4)
+        }
+        if (role.emotes.isNotEmpty() && now >= role.nextEmote) {
+            PhotoActing.pick(role.emotes, role.lastEmote)?.let { emote ->
+                role.lastEmote = emote
+                gesture(actor, role, emote)
+            }
+        } else if (role.lookAt == null && !role.still && now >= role.nextGlance) {
+            // Nobody stands like a statue: now and then he looks at somebody else.
+            if (role.nextGlance > 0) scene.actors.filter { it !== actor && it.tile != actor.tile && it.tile.isWithinRadius(actor.tile, 9) }.randomOrNull()?.let { role.look(it.tile, now) }
+            role.nextGlance = now + 12 + world.random(20)
+        }
+    }
+
+    private fun gesture(actor: Client, role: PhotoActing.Role, emote: Emote) {
+        playEmote(actor, emote)
+        val length = actor.world.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, emote.anim)?.cycleLength ?: 0
+        role.nextEmote = actor.world.currentCycle + length.coerceIn(2, 40) + PhotoActing.pauseAfter(emote)
+    }
+
+    /** [speaker] just said [line]: he turns to whom he answers and uses his hands, the people around look at him. */
+    private fun react(scene: Scene, speaker: Client, line: PhotoScenes.Line) {
+        val now = speaker.world.currentCycle
+        val before = scene.lastSpeaker
+        scene.lastSpeaker = speaker
+        speaker.attr[ROLE]?.takeIf { atEase(speaker) && it.route.isEmpty() }?.let { role ->
+            if (!role.still && before != null && before !== speaker && before in scene.actors && before.tile != speaker.tile) role.look(before.tile, now)
+            (emoteOf(line.gesture) ?: PhotoActing.gesture(line.text).takeIf { line.gesture == null })?.let { gesture(speaker, role, it) }
+        }
+        scene.actors.filter { it !== speaker && it.tile != speaker.tile && atEase(it) }.forEach { listener ->
+            val role = listener.attr[ROLE] ?: return@forEach
+            if (!role.still && role.route.isEmpty() && listener.world.random(3) > 0) role.look(speaker.tile, now + 1 + listener.world.random(2))
+        }
+    }
+
+    /** He gave this bot something else to do: its part in the scene is over. */
+    private fun ownOrder(actor: Client, target: Pawn? = null) {
+        val role = actor.attr[ROLE] ?: return
+        role.target = target
+        role.waitsFor = null
+        role.route = emptyList()
+        role.emotes = emptyList()
+    }
+
+    /** In a staged fight every hit shows, but nobody falls; who gets low eats something. */
     private fun staged(actor: Client) {
         actor.attr[STAGED] = maxOf(actor.getCurrentLifepoints(), actor.getMaximumLifepoints() / 2)
         actor.attr[EAT_BELOW] = 0
@@ -744,7 +957,16 @@ object PhotoStudio {
             wait(2)
             if (ready == null || scene.ready !== ready) return@queue
             pointOf(scene, middle, ready, wanted.settings["face"] ?: "cam")?.let { if (!npc.tile.sameAs(it.x, it.z)) npc.faceTile(it) }
-            wanted.settings["attack"]?.let { botArg(scene, "#$it") }?.let { npc.attack(it) }
+            // "attack=2" = bot 2, "attack=m" = the first monster of the scene (a knight against the dragon); he keeps at it.
+            wanted.settings["attack"]?.let { foe ->
+                npc.attr[FIGHTS] = true
+                while (scene.ready === ready && npc in scene.monsters) {
+                    if (!scene.frozen && npc.isAlive() && npc.getCombatTarget() == null)
+                        (if (foe.startsWith("m")) monsterArg(scene, foe).takeIf { it !== npc } else botArg(scene, "#$foe"))?.let { npc.attack(it) }
+                    wait(3)
+                }
+                return@queue
+            }
             val anim = wanted.settings["anim"]?.split(' ')?.mapNotNull { it.toIntOrNull() } ?: return@queue
             while (anim.isNotEmpty() && scene.ready === ready && npc in scene.monsters) {
                 if (!scene.frozen) npc.animate(anim[0])
@@ -785,7 +1007,7 @@ object PhotoStudio {
             val second = (now - speech.from) * 0.6
             while (speech.next < speech.lines.size && speech.lines[speech.next].second <= second) {
                 val line = speech.lines[speech.next++]
-                if (line.bot > 0) scene.actors.getOrNull(line.bot - 1)?.takeIf { it.isAlive() }?.forceChat(line.text)
+                if (line.bot > 0) scene.actors.getOrNull(line.bot - 1)?.takeIf { it.isAlive() }?.let { it.forceChat(line.text); react(scene, it, line) }
                 else if (speech.round == 0) scene.director.message(line.text)
             }
             if (speech.next < speech.lines.size) return@forEach
@@ -816,6 +1038,8 @@ object PhotoStudio {
         if (scene.frozen == on) return
         if (on) {
             scene.waiting.clear()
+            scene.resume.clear()
+            scene.resume += scene.actors.filter { it.attr[ROLE] != null && it.attr[PAUSED] != true && it.attr[HOLD] != true }
             scene.actors.forEach { actor ->
                 val target = actor.getCombatTarget() ?: actor.attr[ORDER]
                 if (target != null) scene.waiting[actor] = target
@@ -827,6 +1051,8 @@ object PhotoStudio {
         scene.frozen = false
         val waiting = scene.waiting.toMap()
         scene.waiting.clear()
+        scene.resume.forEach { if (it in scene.actors) it.attr.remove(PAUSED) }
+        scene.resume.clear()
         waiting.forEach { (actor, target) ->
             val there = target.isAlive() && (target !is Player || target.isOnline) && (target !is Npc || target.isSpawned())
             if (actor in scene.actors && actor.isAlive() && there) order(actor, target)
@@ -860,7 +1086,7 @@ object PhotoStudio {
         }
         scene.autoFight = false
         scene.roam = false
-        scene.actors.forEachIndexed { i, a -> a.attr[TEAM] = i % 2; a.attr.remove(HOLD) }
+        scene.actors.forEachIndexed { i, a -> a.attr[TEAM] = i % 2; a.attr.remove(HOLD); ownOrder(a) }
         formation(player, scene, "rows")
         scene.teamFight = true
         scene.actors.forEach { actor -> nextOpponent(scene, actor)?.let { order(actor, it) } }
@@ -1415,6 +1641,7 @@ object PhotoStudio {
         }
         scene.placing = null
         stopFight(actor)
+        ownOrder(actor)
         actor.teleportTo(tile)
         actor.attr[ANCHOR] = tile
         actor.attr.remove(PAUSED)
@@ -1632,6 +1859,7 @@ object PhotoStudio {
         }
         if (actor.getCombatTarget() === target) return
         stopFight(actor)
+        ownOrder(actor, target)
         actor.attr.remove(PAUSED)
         actor.attr.remove(HOLD)
         if (target is Player) target.attr.remove(PAUSED)
@@ -1803,6 +2031,8 @@ object PhotoStudio {
         if (scene.targeting === actor) scene.targeting = null
         scene.placeQueue.remove(actor)
         scene.waiting.remove(actor)
+        scene.resume.remove(actor)
+        if (scene.lastSpeaker === actor) scene.lastSpeaker = null
         scene.waiting.values.removeAll { it === actor }
         clearFollower(actor)
         scene.actors.filter { it.getCombatTarget() === actor || it.attr[ORDER] === actor }.forEach { stop(it) }

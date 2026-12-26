@@ -64,6 +64,7 @@ object PhotoSkills {
 
     /** The animations of a skill that needs no spot. */
     fun loose(skill: Skill): List<Int> = when (skill) {
+        Skill.FISHING -> FishingSpot.values().flatMap { it.tools }.map { it.animation }.distinct()
         Skill.FIREMAKING -> listOf(Anims.LIGHT_FIRE)
         Skill.FLETCHING -> BOWS
         Skill.CRAFTING -> listOf(Anims.CRAFT_LEATHER)
