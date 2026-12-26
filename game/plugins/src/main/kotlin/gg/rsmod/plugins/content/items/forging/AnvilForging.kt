@@ -43,6 +43,8 @@ object AnvilForging {
         Recipe(Items.SPECTRAL_SIGIL, Items.BLESSED_SPIRIT_SHIELD, Items.SPECTRAL_SPIRIT_SHIELD, 85, 90, 1800.0, SIGIL),
         Recipe(Items.ARCANE_SIGIL, Items.BLESSED_SPIRIT_SHIELD, Items.ARCANE_SPIRIT_SHIELD, 85, 90, 1800.0, SIGIL),
         Recipe(Items.ELYSIAN_SIGIL, Items.BLESSED_SPIRIT_SHIELD, Items.ELYSIAN_SPIRIT_SHIELD, 85, 90, 1800.0, SIGIL),
+        // AUDIT-2612, OSRS Wiki "Dragonfire shield": at an anvil with 90 Smithing, 2,000 xp (Oziach does it for coins).
+        Recipe(Items.DRACONIC_VISAGE, Items.ANTIDRAGON_SHIELD, Items.DRAGONFIRE_SHIELD, 90, 0, 2000.0, VISAGE),
         // OSRS Wiki "Dragonfire ward" (Vorkath): 90 Smithing, 2,000 xp, comes out uncharged.
         Recipe(Items.SKELETAL_VISAGE, Items.ANTIDRAGON_SHIELD, Items.DRAGONFIRE_WARD_UNCHARGED, 90, 0, 2000.0, VISAGE),
         // AUDIT-2612, OSRS Wiki "Aquanite hopper": tendon and mithril bar at an anvil, 60 Smithing, 350 xp. Message ADAPTED.
