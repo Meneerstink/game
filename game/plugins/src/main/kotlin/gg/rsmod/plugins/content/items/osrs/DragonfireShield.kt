@@ -18,11 +18,10 @@ import gg.rsmod.plugins.api.ext.getEquipment
  * - Ancient wyvern shield: charged with fossils or numulites ("Recharge"), not by breath - [gainChargeFromDragonfire] skips it.
  *
  * The ward and the wyvern shield are two cache items each (charged / uncharged): the charged id exists only while charges > 0.
- * Both native 667 Dragonfire shield forms retain their current id when their charge counter changes.
- * Charges live in [ItemAttribute.CHARGES]; neither native form assumes a full counter by id alone.
+ * Charges live in [ItemAttribute.CHARGES]; the Dragonfire shield never assumes a full counter by id alone.
  *
  * Night run 26-12: a ward or wyvern shield gives +1 stab/slash/crush/ranged defence per charge ([bonusCorrection]; it had the full +50 at
- * one charge) and the ward's Activate works ([DragonfireBlast]). The native Dragonfire shield keeps its fixed 667 stats (OSRS: per charge too; a question for the owner).
+ * one charge) and the ward's Activate works ([DragonfireBlast]). The Dragonfire shield does the same (owner 26-12: as in OSRS), +20 without charges to +70 with 50.
  *
  * SOURCE_GAP / not built yet (recorded in OSRS_IMPORT_MASTER.yml): the Operate breath attack of the wyvern shield and its fossil /
  * numulite Recharge, the trade lock while charged.
@@ -36,7 +35,8 @@ object DragonfireShield {
         val noun: String,
         val emptyMessage: String,
         val breathCharged: Boolean,
-        val changesForm: Boolean = true,
+        /** What the charged id holds when it carries no counter: full, or nothing at all. */
+        val fullWithoutCounter: Boolean = true,
     ) {
         val ids: Set<Int> = setOf(charged, uncharged)
     }
@@ -49,7 +49,7 @@ object DragonfireShield {
                 "shield",
                 "You empty the shield of its remaining charges, releasing them in a harmless burst.",
                 breathCharged = true,
-                changesForm = false,
+                fullWithoutCounter = false,
             ),
             Family(
                 Items.DRAGONFIRE_WARD,
@@ -72,12 +72,13 @@ object DragonfireShield {
     /**
      * The shield's charges. The ward's and wyvern shield's charged id "exists only while charges > 0", so a charged-id item that
      * carries no counter (spawned with `item`, or from before this model) is a full one; it used to read as 0, which made Inspect
-     * report 0 and Empty skip its burst sound (owner 2026-09-18). The single-id Dragonfire shield keeps 0 as its default.
+     * report 0 and Empty skip its burst sound (owner 2026-09-18). A charged-id Dragonfire shield without a counter was forged here
+     * before 26-12 and never took a breath: 0.
      */
     fun charges(item: Item): Int {
         item.attr[ItemAttribute.CHARGES]?.let { return it }
         val family = familyOf(item.id) ?: return 0
-        return if (family.changesForm && item.id == family.charged) MAX_CHARGES else 0
+        return if (family.fullWithoutCounter && item.id == family.charged) MAX_CHARGES else 0
     }
 
     /** [item] holding [charges] (0-50): the family's charged id while it holds any, its uncharged id at 0. */
@@ -87,16 +88,19 @@ object DragonfireShield {
     ): Item {
         val clamped = charges.coerceIn(0, MAX_CHARGES)
         val family = familyOf(item.id)
-        val id = if (family == null || !family.changesForm) item.id else if (clamped > 0) family.charged else family.uncharged
+        val id = if (family == null) item.id else if (clamped > 0) family.charged else family.uncharged
         return Item(id, item.amount).copyAttr(item).also {
             if (clamped > 0) it.attr[ItemAttribute.CHARGES] = clamped else it.attr.remove(ItemAttribute.CHARGES)
         }
     }
 
-    /** The charged id carries the stats of 50 charges: what a worn [item] with fewer charges lacks on each melee and ranged defence. */
+    /**
+     * The charged id carries the stats of 50 charges: what a worn [item] with fewer charges lacks on each melee and ranged defence. An
+     * uncharged Dragonfire shield that still carries a counter (from before 26-12) gets those charges on top.
+     */
     fun bonusCorrection(item: Item): Int {
         val family = familyOf(item.id) ?: return 0
-        return if (family.changesForm && item.id == family.charged) charges(item) - MAX_CHARGES else 0
+        return charges(item) - if (item.id == family.charged) MAX_CHARGES else 0
     }
 
     fun inspectMessage(item: Item): String = "The ${familyOf(item.id)?.noun ?: "shield"} has ${charges(item)} charges."
