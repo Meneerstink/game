@@ -129,7 +129,8 @@ on_obj_option(obj = Objs.WATER_RIFT, option = "exit-through", lineOfSightDistanc
     if (obj.isSpawned(world)) {
         player.faceTile(obj.tile)
         when (obj.tile.x) {
-            3051 -> player.moveTo(2725, 4832)
+            // Reis-ronde 26-12: 2725,4832 is the OSRS map; there is only void in our 667 map. The same landing as the ruins of the water altar.
+            3051 -> player.moveTo(gg.rsmod.plugins.content.skills.runecrafting.Altar.WATER.entrance!!)
         }
     }
 }

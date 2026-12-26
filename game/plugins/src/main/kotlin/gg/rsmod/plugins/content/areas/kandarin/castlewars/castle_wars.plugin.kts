@@ -299,7 +299,8 @@ on_obj_option(obj = 4415, option = "Climb-down") {
     }
 }
 
-on_obj_option(obj = 36481, option = "Climb-up") { player.moveTo(Tile(2417, 3075, 0)) }
+// Reis-ronde 26-12: 2417,3075 is the staircase itself; land on the floor beside it.
+on_obj_option(obj = 36481, option = "Climb-up") { player.moveTo(Tile(2416, 3075, 0)) }
 on_obj_option(obj = 36495, option = "Climb-up") { if (player.tile.height == 0) player.moveTo(Tile(2420, 3080, 1)) }
 on_obj_option(obj = 36480, option = "Climb-up") { if (player.tile.height == 1) player.moveTo(Tile(2430, 3080, 2)) }
 on_obj_option(obj = 36484, option = "Climb-up") { if (player.tile.height == 2) player.moveTo(Tile(2426, 3074, 3)) }
