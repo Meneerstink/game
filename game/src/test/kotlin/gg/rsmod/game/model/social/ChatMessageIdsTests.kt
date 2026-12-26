@@ -2,7 +2,6 @@ package gg.rsmod.game.model.social
 
 import gg.rsmod.game.message.encoder.MessagePrivateReceivedEncoder
 import gg.rsmod.game.message.impl.MessagePrivateReceivedMessage
-import gg.rsmod.game.model.priv.Privilege
 import io.mockk.mockk
 import java.io.File
 import kotlin.test.Test
@@ -39,7 +38,7 @@ class ChatMessageIdsTests {
     fun `high and low words carry the whole id, the same split for private messages`() {
         val id = ChatMessageIds.next()
         assertEquals(id, (ChatMessageIds.high(id).toLong() shl 24) + ChatMessageIds.low(id))
-        val pm = MessagePrivateReceivedMessage("someone", Privilege.DEFAULT, id, "hi", mockk(relaxed = true))
+        val pm = MessagePrivateReceivedMessage("someone", ChatCrown.NONE, id, "hi", mockk(relaxed = true))
         val encoder = MessagePrivateReceivedEncoder()
         assertEquals(ChatMessageIds.high(id), encoder.extract(pm, "id_hi").toInt())
         assertEquals(ChatMessageIds.low(id), encoder.extract(pm, "id_lo").toInt())

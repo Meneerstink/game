@@ -35,7 +35,7 @@ class MemberBenefitsTests {
     fun `a row opens its own page and the minus goes back`() {
         val player = mockk<Player>(relaxed = true)
         MemberBenefits.view(player, 3)
-        verify { player.write(IfSetTextMessage(Ui.INTERFACE_ID, Ui.DETAIL_TITLE, "Reward 4")) }
+        verify { player.write(IfSetTextMessage(Ui.INTERFACE_ID, Ui.DETAIL_TITLE, MemberBenefits.REWARDS[3].title)) }
         verify { player.write(IfSetHideMessage(Ui.INTERFACE_ID shl 16 or Ui.LIST, true)) }
         verify { player.write(IfSetHideMessage(Ui.INTERFACE_ID shl 16 or Ui.DETAIL, false)) }
         MemberBenefits.back(player)

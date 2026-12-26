@@ -17,3 +17,5 @@ on_login {
 }
 
 on_command("vote") { VoteLinks.show(player) }
+
+on_item_option(item = VoteCasket.ITEM, option = "open") { VoteCasket.open(player, player.getInteractingItemSlot()) }

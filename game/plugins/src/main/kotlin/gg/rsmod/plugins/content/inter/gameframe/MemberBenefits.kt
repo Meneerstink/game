@@ -22,15 +22,29 @@ object MemberBenefits {
 
     data class Reward(val title: String, val text: String = TODO, val icon: Int = Ui.ICON_EMPTY, val picture: Int = Ui.PICTURE_EMPTY)
 
-    /** BARROWS-PETS-2512 (owner 2026-12-25: "78 members donator"): the first reward he named. */
+    /** BARROWS-PETS-2512; for 78 Legendary since 2026-12-26 (TIERS-2612). */
     private val BARROWS_PETS =
         Reward(
-            "Barrows pets",
-            "Lil' Ahrim, Dharok, Guthan, Karil, Torag and Verac follow you and fight monsters at your side. Each has his own set effect. " +
+            "Legendary: Barrows pets",
+            "Lil' Ahrim, Dharok, Guthan, Karil, Torag and Verac follow you and fight at your side. Each has his own set effect. " +
                 "Get them from Perdu at the Grand Exchange.",
         )
 
-    val REWARDS: List<Reward> = listOf(BARROWS_PETS) + (2..Ui.REWARDS).map { Reward("Reward $it") }
+    /** What the owner fixed for the two tiers on 2026-12-26; the rest (kill effect) follows later. */
+    val REWARDS: List<Reward> =
+        listOf(
+            Reward("Member: two pets", "Pet goblin and Pet sheep follow you wherever you go. Get them from Perdu at the Grand Exchange."),
+            Reward(
+                "Member: burden trinkets",
+                "All five burden trinkets. Bind one to a pet and it carries ${gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets.Tier.values().map { it.slots }.let { "${it.dropLast(1).joinToString(", ")} or ${it.last()}" }} items for you. Get them from Perdu at the Grand Exchange.",
+            ),
+            Reward(
+                "Member: crown and bank",
+                "A white crown before your name in every chat, 800 bank spaces instead of 516, and ten skin colours that only members can wear. Choose yours with the character customization on the Account Management tab.",
+            ),
+            BARROWS_PETS,
+            Reward("Legendary: 900 tokens", "Every month 900 tokens for the 78 Store, and a purple and gold crown before your name in every chat. A 78 Legendary Member also gets everything a 78 Member gets."),
+        )
 
     private const val EVENTS_OP1 = 0x2
 
@@ -73,5 +87,5 @@ object MemberBenefits {
     fun close(player: Player) = player.closeInterface(Ui.INTERFACE_ID)
 
     /** What this button does and what 78 Member costs is the owner's choice (open on 23-12). */
-    fun upgrade(player: Player) = AccountManagement.comingSoon(player, "78 Member")
+    fun upgrade(player: Player) = AccountManagement.link(player, "78 Legacy Store", AccountManagement.STORE)
 }

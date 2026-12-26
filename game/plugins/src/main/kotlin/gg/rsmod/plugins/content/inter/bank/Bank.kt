@@ -326,12 +326,14 @@ class Bank {
             player: Player,
             item: Item,
         ): Int {
-            if (item.hasAnyAttr()) return player.bank.nextFreeSlot
+            // TIERS-2612: a full bank is full at the player's own bank size, also when the container behind it is larger.
+            val free = if (player.bank.hasSpace) player.bank.nextFreeSlot else -1
+            if (item.hasAnyAttr()) return free
             val bankId = item.toUnnoted(player.world.definitions).id
             return player.bank
                 .indexOfFirst {
                     it != null && it.id == bankId && !it.hasAnyAttr() && it.amount < Int.MAX_VALUE
-                }.takeUnless { it == -1 } ?: player.bank.nextFreeSlot
+                }.takeUnless { it == -1 } ?: free
         }
 
         /** Discard only empty stacks from older saves, preserving the order and membership of real bank items. */
@@ -437,6 +439,20 @@ class Bank {
                 else -> null
             }
 
+        /** Bank spaces: 800 for a 78 Member and 78 Legendary, 516 (the 2011 bank) for everyone else (owner 2026-12-26). */
+        const val MEMBER_SIZE = 800
+        const val NORMAL_SIZE = 516
+
+        /**
+         * TIERS-2612: gives [player] the bank size of his tier and tells the client (CS2 1465 and 1665 count with it, BankSizeCacheTool).
+         * Someone who holds more keeps every item; only a new stack has to wait for room.
+         */
+        fun applySize(player: Player) {
+            val size = if (gg.rsmod.plugins.content.mechanics.membership.Membership.member(player)) MEMBER_SIZE else NORMAL_SIZE
+            player.bank.slotLimit = size
+            player.setVarc(gg.rsmod.game.tools.importer.BankSizeCacheTool.SIZE_VARC, size)
+        }
+
         /**
          * Sends the bank space counters (varc 1038 free-to-play slots used, varc 192 all slots used) that CS2 1465 prints
          * on 762:29-32. They were never sent, so the bank always read 0 used.
@@ -489,6 +505,7 @@ class Bank {
                 BankPin.request(player) { open(it) }
                 return
             }
+            applySize(player)
             // The bank is the visible screen again (CS2 2319 hides 762:0 while varbit 8348 is 1).
             player.setVarbit(EQUIPMENT_VIEW_VARBIT, 0)
             player.openInterface(BANK_INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)

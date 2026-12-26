@@ -30630,9 +30630,9 @@
   weight: 0.0
   equipment: null
 - id: 2744
-  name: "Casket (hard)"
-  examine: "I hope there's treasure in it."
-  tradeable: true
+  name: "Royal casket"
+  examine: "It holds a rare look for your gear."
+  tradeable: false
   weight: 5.0
   equipment: null
 - id: 2745
@@ -30642,9 +30642,9 @@
   weight: 0.0
   equipment: null
 - id: 2746
-  name: "Casket (hard)"
-  examine: "I hope there's treasure in it."
-  tradeable: true
+  name: "Mystery casket"
+  examine: "Which look for your gear is inside?"
+  tradeable: false
   weight: 5.0
   equipment: null
 - id: 2747
@@ -30654,9 +30654,9 @@
   weight: 0.0
   equipment: null
 - id: 2748
-  name: "Casket (hard)"
-  examine: "I hope there's treasure in it."
-  tradeable: true
+  name: "Vote casket"
+  examine: "A thank you for voting for 78 Deadman."
+  tradeable: false
   weight: 5.0
   equipment: null
 - id: 2749

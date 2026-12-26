@@ -20,6 +20,7 @@ class FriendsChatTests {
     private val online = HashMap<String, Player>()
 
     init {
+        every { world.socialHooks } returns SocialHooks()
         every { world.getPlayerForName(any()) } answers { online[firstArg<String>().lowercase()] }
     }
 

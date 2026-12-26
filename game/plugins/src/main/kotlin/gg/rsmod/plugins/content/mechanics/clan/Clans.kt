@@ -515,7 +515,7 @@ object Clans {
                         putString(name)
                         put(DataType.SHORT, (id shr 24) and 0xFFFF)
                         put(DataType.TRI_BYTE, id and 0xFFFFFF)
-                        put(DataType.BYTE, sender.privilege.id.coerceIn(0, 2))
+                        put(DataType.BYTE, gg.rsmod.game.model.social.ChatCrown.of(sender))
                         putSmart(text.length)
                         putBytes(compressed, 0, length)
                     },
@@ -539,7 +539,7 @@ object Clans {
                         putString(name)
                         put(DataType.SHORT, (id shr 24) and 0xFFFF)
                         put(DataType.TRI_BYTE, id and 0xFFFFFF)
-                        put(DataType.BYTE, sender.privilege.id.coerceIn(0, 2))
+                        put(DataType.BYTE, gg.rsmod.game.model.social.ChatCrown.of(sender))
                         putBytes(payload)
                     },
                 ),

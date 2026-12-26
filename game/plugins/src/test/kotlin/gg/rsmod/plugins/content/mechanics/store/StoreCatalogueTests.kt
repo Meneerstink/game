@@ -27,12 +27,18 @@ class StoreCatalogueTests {
         assertTrue(donator.isNotEmpty())
         // Owner 2026-09-29 (layout page): kits, gear, 3rd Age and look unlocks; the kit stays the product, never its ornamented result.
         assertTrue(donator.any { it.kind == Kind.KIT })
-        assertTrue(donator.any { it.kind == Kind.ITEM && it.purchaseItem == Items.PRIMORDIAL_BOOTS })
+        assertTrue(donator.any { it.kind == Kind.ITEM && it.purchaseItem == Items.THIRDAGE_BOW })
+        // TIERS-2612 (owner 2026-12-25 'zoiezo'): the eleven pieces of PvM gear are not for sale.
+        val pvm = setOf(
+            Items.AMULET_OF_TORTURE, Items.NECKLACE_OF_ANGUISH, Items.OCCULT_NECKLACE, Items.RING_OF_SUFFERING, Items.TORMENTED_BRACELET,
+            Items.PRIMORDIAL_BOOTS, Items.PEGASIAN_BOOTS, Items.ETERNAL_BOOTS, Items.DRAGON_HUNTER_LANCE, Items.TOXIC_BLOWPIPE_EMPTY,
+            Items.UNCHARGED_TOXIC_TRIDENT,
+        )
+        assertEquals(emptyList(), StoreCatalogue.ENTRIES.filter { it.purchaseItem in pvm }.map { it.purchaseItem })
         val ornamented = OsrsOrnamentKits.ORNAMENTED_RESULTS
         assertEquals(emptyList(), donator.filter { it.purchaseItem in ornamented }.map { it.purchaseItem })
-        // Charged weapons are sold empty/uncharged only (no free charges); the loaded forms are never listed.
+        // Charged weapons are never listed loaded.
         assertEquals(emptyList(), donator.filter { it.purchaseItem == Items.TOXIC_BLOWPIPE || it.purchaseItem == Items.TRIDENT_OF_THE_SWAMP }.map { it.purchaseItem })
-        assertTrue(donator.any { it.purchaseItem == Items.TOXIC_BLOWPIPE_EMPTY })
     }
 
     @Test
@@ -268,7 +274,7 @@ class StoreCatalogueTests {
             StoreCatalogue.COX_DROPS.forEach { assertTrue(it in sold, "CoX drop $it should stay until the raid opens") }
         }
         // The rest of the Donator gear stays.
-        listOf(Items.DRAGON_HUNTER_LANCE, Items.FURY_ORNAMENT_KIT, Items.TWISTED_ANCESTRAL_COLOUR_KIT).forEach { assertTrue(it in sold, "$it") }
+        listOf(Items.FURY_ORNAMENT_KIT, Items.TWISTED_ANCESTRAL_COLOUR_KIT).forEach { assertTrue(it in sold, "$it") }
     }
 
     @Test
@@ -286,7 +292,6 @@ class StoreCatalogueTests {
         assertEquals(StoreCatalogue.Section.ORNAMENTS, section(Items.ELDER_CHAOS_ROBES_ORNAMENT_KIT))
         // N326: the Loyalty upgrade kits (orbs, Ward upgrade kit, Masori crafting kit) are gear, not a look.
         listOf(Items.WARD_UPGRADE_KIT, Items.MASORI_CRAFTING_KIT, Items.HARMONISED_ORB).forEach { assertEquals(StoreCatalogue.Section.GEAR, section(it), "$it") }
-        assertEquals(StoreCatalogue.Section.GEAR, section(Items.DRAGON_HUNTER_LANCE))
         assertEquals(StoreCatalogue.Section.GEAR, section(Items.RING_OF_THE_GODS_I))
         assertEquals(StoreCatalogue.Section.PETS, section(Items.HELLKITTEN))
         // N415 (owner question V3, advice chosen): the imbued god capes left the Deadman Shop - Mage Arena II earns them.

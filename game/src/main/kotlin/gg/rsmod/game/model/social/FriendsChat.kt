@@ -375,10 +375,10 @@ class FriendsChat(private val settingsFile: File = gg.rsmod.util.io.SharedDataFi
     }
 
     /**
-     * The sender crown of a channel line. The client draws `<img=0>` for 1 and `<img=1>` for 2/3 - the player-moderator and staff
-     * crowns - so this is the sender's privilege, never their channel rank (the old code gave every owner a staff crown).
+     * The sender crown of a channel line ([ChatCrown]): the sender's privilege or membership, never their channel rank (the old code gave
+     * every owner a staff crown).
      */
-    fun crownOf(sender: Player): Int = sender.privilege.id.coerceIn(0, 2)
+    fun crownOf(sender: Player): Int = ChatCrown.of(sender)
 
     fun talkQuickChat(
         world: World,
