@@ -304,4 +304,19 @@ class PhotoStudioTests {
         assertTrue(lines.any { it.text.contains("received: 1 Elysian spirit shield") })
         verify(exactly = 0) { winner.inventory }
     }
+
+    @Test
+    fun `FOTO-BETER-2612 a scene remembers skull, keys, spell and overhead next to the gear`() {
+        val kept = mapOf("skull" to "red", "keys" to "3", "pray" to "7", "spell" to "ICE_BARRAGE", "specials" to "0", "casting" to "1", "pet" to "-1")
+        val line = PhotoWardrobe.line("4151,-1,20", kept)
+        assertEquals(listOf(4151, -1, 20) to kept, PhotoWardrobe.parse(line))
+        assertEquals(listOf(4151, -1) to emptyMap(), PhotoWardrobe.parse("4151,-1"), "a line from before has only the gear")
+        val attrs = AttributeMap()
+        val actor = client().also { every { it.attr } returns attrs }
+        PhotoStudio.setSpell(actor, "ICE_BARRAGE")
+        val now = PhotoStudio.extras(actor)
+        assertEquals("ICE_BARRAGE", now["spell"])
+        assertEquals("off", now["skull"])
+        assertNull(now["pray"], "the scene's own overhead stays when he chose none")
+    }
 }

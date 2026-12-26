@@ -35,7 +35,7 @@ class AdminItemsTests {
         val gear = Paths.get("..", "..", "data", "cfg", "osrs_gear_testlist.txt").toFile().readLines()
             .mapNotNull { Regex("^item (\\d+) ").find(it)?.groupValues?.get(1)?.toInt() }
         assertTrue(gear.size > 300)
-        assertEquals(emptyList(), gear.filter { it !in ids && !RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
+        assertEquals(emptyList(), gear.filter { it !in ids && !RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) && !AdminItems.isBroken(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
         assertEquals(emptyList(), Food.values().map { it.item }.filter { it !in ids && AdminItems.spawnable(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
         assertEquals(emptyList(), Potion.values().map { it.item }.filter { it !in ids && it !in RemovedPotions.itemIds && !unspawnable(it) }.map { name(it) })
         assertTrue(ids.none { RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) || definitions.get(ItemDef::class.java, it).noted })
@@ -54,7 +54,19 @@ class AdminItemsTests {
         val left = imported.filter { it.id !in ids }
         println("ADMINTOOL imported ${imported.size}, in the list ${imported.count { it.id in ids }}, left out: ${left.map { name(it.id) }}")
         assertTrue(imported.size > 1_000, "only ${imported.size} imported items")
-        assertEquals(emptyList(), left.filter { !RemovedItems.blocksSpawn(it) && it.id !in RemovedPotions.itemIds }.map { name(it.id) })
+        assertEquals(emptyList(), left.filter { !RemovedItems.blocksSpawn(it) && it.id !in RemovedPotions.itemIds && !AdminItems.isBroken(it) && !AdminItems.isUnwearable(it) }.map { name(it.id) })
+    }
+
+    @Test
+    fun `owner 26-12 broken gear and gear that cannot be worn are not in the list, food and good gear are`() {
+        val all = AdminItems.entries(definitions).map { it.id }.toSet()
+        // Chaotic rapier (broken), Ahrim's hood 0, Broken pickaxe, Eclipse moon helm (broken), a whip without a slot, a "Picture".
+        assertEquals(emptyList(), listOf(18350, 4860, 468, 23110, 14661, 15601).filter { it in all }.map { name(it) })
+        assertTrue(listOf(Items.ABYSSAL_WHIP, 18349, 4708, Items.SHARK, Items.SUPER_RESTORE_4, Items.DEATH_RUNE).all { it in all })
+        val left = (0 until definitions.getCount(ItemDef::class.java)).mapNotNull { definitions.getNullable(ItemDef::class.java, it) }
+            .filter { AdminItems.spawnable(it) && it.id !in all }
+        println("ADMINTOOL broken or not wearable ${left.size}, OSRS ones: " +
+            left.filter { it.id >= AdminItems.FIRST_OSRS_ID }.map { "${it.id} ${it.name}" })
     }
 
     @Test
@@ -104,6 +116,7 @@ class AdminItemsTests {
             ItemDef(id).apply {
                 this.name = name
                 equipSlot = slot.id
+                inventoryMenu[1] = "Wield"
                 if (level > 0) skillReqs = Byte2ByteOpenHashMap().also { it[Skills.ATTACK.toByte()] = level.toByte() }
                 bonus.forEachIndexed { i, b -> bonuses[i] = b }
             },

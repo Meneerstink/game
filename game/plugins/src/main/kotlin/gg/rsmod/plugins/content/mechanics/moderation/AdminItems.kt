@@ -83,6 +83,8 @@ object AdminItems {
         ".*( (0|25|50|75)|\\((broken|damaged|mangled|deg|p|p\\+|h[1-5]|t|g)\\))$|.*\\((broken|damaged|mangled)\\).*",
         RegexOption.IGNORE_CASE,
     )
+    private val BROKEN = Regex("^(broken|damaged) .*|.*\\((broken|damaged|mangled)\\).*|.* 0$", RegexOption.IGNORE_CASE)
+    private val WEAR_OPTIONS = setOf("wear", "wield", "equip", "hold", "ride")
     private val LOW_METAL = Regex("^(bronze|iron|steel|black|mithril|adamant|rune)\\b.*", RegexOption.IGNORE_CASE)
     /** Imported javelins carry the level of the ballista: these metals are low whatever level they ask for. */
     private val ALWAYS_LOW = Regex("^(bronze|iron|steel|mithril|adamant)\\b.*", RegexOption.IGNORE_CASE)
@@ -138,11 +140,17 @@ object AdminItems {
 
     /** [def] as an item of the list, or null when nobody should be able to spawn it. */
     fun entry(def: ItemDef): Entry? {
-        if (!spawnable(def)) return null
+        if (!spawnable(def) || isBroken(def) || isUnwearable(def)) return null
         val category = categoryOf(def)
         val osrs = def.id >= FIRST_OSRS_ID
         return Entry(def.id, category, isLow(def, category, osrs), osrs)
     }
+
+    /** Owner 26-12 'uit de item tool haal je de items die broken zijn': "(broken)", "Broken ...", Barrows and PvP gear worn down to 0. */
+    fun isBroken(def: ItemDef): Boolean = BROKEN.matches(def.name.trim())
+
+    /** Owner 26-12 '... of je niet kunt wearen': it says Wear but has no place on the body, or it has a place but no Wear option. */
+    fun isUnwearable(def: ItemDef): Boolean = (def.equipSlot >= 0) != def.inventoryMenu.any { it?.lowercase() in WEAR_OPTIONS }
 
     fun spawnable(def: ItemDef): Boolean {
         val name = def.name.trim()

@@ -22,12 +22,15 @@ import java.io.IOException
 object PhotoWardrobe {
     private val SENDING = AttributeKey<Boolean>()
     private const val MAX_LINE = 230
+
+    /** A place in the cast whose bot was never kept. */
+    private const val GONE = "-"
     private const val MESSAGES_PER_CYCLE = 20
 
     /** Everything a bot can wear in [slot]: in the game, not removed, no note. */
     internal fun fitting(definitions: DefinitionSet, slot: EquipmentType): List<Int> =
         definitions.getAll(ItemDef::class.java).entries.asSequence()
-            .mapNotNull { (id, def) -> (def as? ItemDef)?.takeIf { PhotoStudio.findable(it, slot) && AdminItems.spawnable(it) }?.let { id } }
+            .mapNotNull { (id, def) -> (def as? ItemDef)?.takeIf { PhotoStudio.findable(it, slot) && AdminItems.spawnable(it) && !AdminItems.isBroken(it) && !AdminItems.isUnwearable(it) }?.let { id } }
             .sorted().toList()
 
     /** `photoitems|<slot>|<id>,<step>,...`: base 36, every id after the first of a line as the step from the one before (like admitems). */
@@ -86,12 +89,23 @@ object PhotoWardrobe {
     private fun file(player: Player, scene: String) =
         File("data/photostudio", "${player.username.lowercase().replace(Regex("[^a-z0-9_]"), "_")}-scene-${scene.replace(Regex("[^a-z0-9]"), "")}.txt")
 
-    /** Remembers what the bots of the ready-made scene [key] wear now. */
-    fun keep(player: Player, key: String, actors: List<Client>, slots: Array<EquipmentType>) {
+    /** `<gear ids>;skull=red;keys=3;...`; a line from before FOTO-BETER-2612 has only the gear. */
+    internal fun line(gear: String, extras: Map<String, String>): String = gear + extras.entries.joinToString("") { ";${it.key}=${it.value}" }
+
+    internal fun parse(line: String): Pair<List<Int>, Map<String, String>> {
+        val parts = line.trim().split(';')
+        val extras = parts.drop(1).filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
+        return parts[0].split(',').map { it.trim().toIntOrNull() ?: -1 } to extras
+    }
+
+    /** Remembers what the bots of the ready-made scene [key] wear and show now; [cast] = one per place, null = that bot is gone. */
+    fun keep(player: Player, key: String, cast: List<Client?>, slots: Array<EquipmentType>) {
         val file = file(player, key)
         try {
             file.parentFile.mkdirs()
-            file.writeText(actors.joinToString("\n", postfix = "\n") { gearLine(it, slots) })
+            val before = if (file.exists()) file.readLines().filter { it.isNotBlank() } else emptyList()
+            file.writeText(cast.mapIndexed { i, actor -> actor?.let { line(gearLine(it, slots), PhotoStudio.extras(it)) } ?: before.getOrNull(i) ?: GONE }
+                .joinToString("\n", postfix = "\n"))
         } catch (e: IOException) {
             player.message("The gear of this scene could not be kept.")
         }
@@ -109,7 +123,11 @@ object PhotoWardrobe {
         } catch (e: IOException) {
             return false
         }
-        actors.zip(lines).forEach { (actor, line) -> wearAll(actor, slots, line.split(',').map { it.trim().toIntOrNull() ?: -1 }) }
+        actors.zip(lines).filter { it.second != GONE }.forEach { (actor, line) ->
+            val (ids, extras) = parse(line)
+            wearAll(actor, slots, ids)
+            PhotoStudio.applyExtras(actor, extras)
+        }
         return lines.isNotEmpty()
     }
 }
