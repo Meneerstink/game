@@ -1,6 +1,6 @@
 package gg.rsmod.plugins.content.areas.spawns
 
-spawn_npc(npc = 1903, x = 3280, z = 2888, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
+spawn_npc(npc = 1905, x = 3280, z = 2888, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
 spawn_npc(
     npc = Npcs.CROCODILE,
     x = 3279,

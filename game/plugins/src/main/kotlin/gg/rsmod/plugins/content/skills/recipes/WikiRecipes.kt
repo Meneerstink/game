@@ -35,12 +35,15 @@ object WikiRecipes {
         val cost: Map<Int, Int> = parts,
         /** False where the tool on the first part already does something else (the pestle grinds guam). */
         val toolOnPart: Boolean = true,
+        /** Every part can be used on the first one, not only the second (the half baked gnome dishes). */
+        val anyPart: Boolean = false,
     ) {
         /** The two items a player uses on each other; the tool on the first part works as well. */
         val pairs: List<Pair<Int, Int>>
             get() {
                 val ids = parts.keys.toList()
-                return listOfNotNull(if (ids.size > 1) ids[0] to ids[1] else null, tool?.takeIf { toolOnPart }?.let { it to ids[0] })
+                val others = if (anyPart) ids.drop(1) else ids.drop(1).take(1)
+                return others.map { ids[0] to it } + listOfNotNull(tool?.takeIf { toolOnPart }?.let { it to ids[0] })
             }
     }
 
@@ -138,6 +141,7 @@ object WikiRecipes {
                 add(Recipe(juice, linkedMapOf(fruit to count, Items.BEER_GLASS to 1), tool = Items.PESTLE_AND_MORTAR, skill = Skills.COOKING, xp = 5.0,
                     line = "You squeeze the sq'irks into the empty glass."))
             }
+            addAll(GnomeCooking.RECIPES)
         }
 
     private fun key(a: Int, b: Int) = minOf(a, b) to maxOf(a, b)

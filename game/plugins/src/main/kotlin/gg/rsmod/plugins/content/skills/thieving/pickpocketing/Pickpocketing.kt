@@ -107,8 +107,9 @@ object Pickpocketing {
             } else onFailure(player, target, targetInfo)
             return
         }
-        player.animate(Anims.PICKPOCKET)
-        if (rollForSuccess(targetInfo, player)) {
+        val unconscious = Blackjacking.unconscious(target)
+        player.animate(if (unconscious) Anims.REACH_DOWN else Anims.PICKPOCKET)
+        if (unconscious || rollForSuccess(targetInfo, player)) {
             onSuccess(task, player, target, targetInfo)
             // PROJECT48 S41 Sigil of Deception: automatically re-pickpocket until it is no longer possible (a failure still stuns).
             if (gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.DECEPTION) &&
@@ -156,13 +157,22 @@ object Pickpocketing {
             player.graphic(multiplierGfx[displayMultiplier]!!)
         }
         if (targetInfo != PickpocketTarget.DigsiteWorkman || !TheDigSite.stealSkull(player)) {
-            repeat(totalMultiplier) { DropTableFactory.createDropInventory(player, target.id, DropTableType.PICKPOCKET) }
+            repeat(totalMultiplier) { DropTableFactory.createDropInventory(player, target.getTransform(player), DropTableType.PICKPOCKET) }
         }
         player.addXp(Skills.THIEVING, targetInfo.xp, checkBrawlingGloves = true)
         gg.rsmod.plugins.content.skills.summoning.SkillingPets.pickpocket(player, targetInfo)
-        gg.rsmod.plugins.content.diaries.Diaries.event(player, "pickpocket:${target.def.name.lowercase()}")
+        gg.rsmod.plugins.content.diaries.Diaries.event(player, "pickpocket:${diaryName(targetInfo, visibleName(player, target))}")
         player.filterableMessage(messages[displayMultiplier]!!.replace("{npc}", pocketOwner(player, target)))
     }
+
+    /** AUDIT-2612: the Lletya elves carry their own names (Goreu, Arvel, Mawrth), so "Pickpocket an Elf" (elite Western diary) never counted. */
+    fun diaryName(target: PickpocketTarget, npcName: String): String = if (target == PickpocketTarget.Elf) "elf" else npcName.lowercase()
+
+    /**
+     * AUDIT-2612: the name of the form [player] sees. The people of Pollnivneach are placed as a form without a name that turns into a
+     * villager, a bandit or a thug; under their own id they gave no loot and "You pick the 's pocket."
+     */
+    fun visibleName(player: Player, target: Npc): String = player.world.definitions.get(NpcDef::class.java, target.getTransform(player)).name
 
     /** Npcs with a proper name: OSRS names them without "the" ("You fail to pick Martin's pocket."). */
     private val NAMED =
@@ -178,11 +188,12 @@ object Pickpocketing {
      * "You pick the Menaphite's pocket." (OSRS Wiki Menaphite Thug). The old line said "successfully" and lower-cased proper names.
      */
     fun pocketOwner(player: Player, target: Npc): String {
-        val name = player.world.definitions.get(NpcDef::class.java, target.id).name
+        val name = visibleName(player, target)
+        val id = target.getTransform(player)
         return when {
-            target.id == Npcs.MARTIN_THE_MASTER_GARDENER -> "Martin"
-            target.id == Npcs.MENAPHITE_THUG || target.id == Npcs.MENAPHITE_THUG_1905 -> "the Menaphite"
-            target.id in NAMED -> name
+            id == Npcs.MARTIN_THE_MASTER_GARDENER -> "Martin"
+            id == Npcs.MENAPHITE_THUG || id == Npcs.MENAPHITE_THUG_1905 -> "the Menaphite"
+            id in NAMED -> name
             else -> "the " + name.lowercase()
         }
     }

@@ -123,7 +123,7 @@ object DiaryTasks {
     val DESERT = Area("Kharidian Desert", Box(3130, 2740, 3520, 3115), Box(3200, 9280, 3520, 9540), Box(3130, 4250, 3400, 4480))
     val SHANTAY_PASS = Area("Shantay Pass", Box(3295, 3105, 3315, 3130))
     val KALPHITE_HIVE = Area("Kalphite Hive", Box(3450, 9470, 3520, 9535))
-    val NE_DESERT = Area("north-eastern desert", Box(3400, 3050, 3520, 3115))
+    val NE_DESERT = Area("north-eastern desert", Box(3395, 3050, 3520, 3175)) // AUDIT-2612: with the clay of the Uzer mine (3400..3423, 3153..3168)
     val BANDIT_CAMP = Area("Bandit Camp", Box(3155, 2960, 3195, 3000))
     val BEDABIN = Area("Bedabin Camp", Box(3155, 3015, 3190, 3055))
     val POLLNIVNEACH = Area("Pollnivneach", Box(3330, 2930, 3385, 3010))
@@ -149,7 +149,7 @@ object DiaryTasks {
     val WATERBIRTH_TELE = Area("Waterbirth Island", Box(2524, 3736, 2530, 3742))
     val FREM_ISLES = Area("Fremennik Isles", Box(2300, 3770, 2430, 3900))
     val FREM_SLAYER = Area("Fremennik Slayer Dungeon", Box(2680, 9980, 2820, 10050))
-    val JATIZSO = Area("Jatizso", Box(2370, 3780, 2430, 3830))
+    val JATIZSO = Area("Jatizso", Box(2370, 3780, 2430, 3830), Box(2368, 10176, 2431, 10239)) // AUDIT-2612: and its mine, the only adamantite there
     val NEITIZNOT = Area("Neitiznot", Box(2300, 3770, 2370, 3830))
     val GWD = Area("God Wars Dungeon", Box(2820, 5250, 2950, 5380))
 
@@ -224,7 +224,7 @@ object DiaryTasks {
     val BLACK_KNIGHTS_FORTRESS = Area("Black Knights' Fortress", Box(3008, 3500, 3035, 3530))
     val HEROES_GUILD_BASEMENT = Area("Heroes' Guild basement", Box(2880, 9880, 2945, 9920))
     val ROGUES_DEN = Area("Rogues' Den", Box(3040, 4960, 3070, 5000))
-    val PORT_SARIM_CHURCH = Area("Port Sarim church", Box(3006, 3170, 3018, 3184))
+    val PORT_SARIM_CHURCH = Area("Port Sarim church", Box(2990, 3172, 3004, 3192)) // AUDIT-2612: it lay east of the church (altar 2995, 3177)
     val WARRIORS_GUILD = Area("Warriors' Guild", Box(2836, 3533, 2876, 3558))
     val FALADOR_CASTLE = Area("Falador Castle", Box(2954, 3330, 2996, 3355))
     val FALADOR_CASTLE_TOP = Area("top of Falador Castle", Box(2954, 3330, 2996, 3355, 3), Box(2954, 3330, 2996, 3355, 2))
@@ -296,7 +296,8 @@ object DiaryTasks {
         t(K, Tier.MEDIUM, 6, "Teleport to Camelot.", Tele(CAMELOT_TELE), "Magic 45")
         t(K, Tier.MEDIUM, 7, "String a Maple shortbow in Seers' Village bank.", Gain(s("Maple shortbow"), SEERS_BANK), "Fletching 50")
         t(K, Tier.MEDIUM, 8, "Pick some Limpwurt root from the farming patch in Catherby.", Gain(s("Limpwurt root"), CATHERBY), "Farming 26")
-        t(K, Tier.MEDIUM, 9, "Create a Mind helmet.", Gain(s("Mind helmet")))
+        t(K, Tier.MEDIUM, 9, "Smith a Steel med helm in Seers' Village.", Gain(s("Steel med helm"), SEERS, skill = Skills.SMITHING), "Smithing 33",
+            osrs = "Create a Mind helmet.") // AUDIT-2612: Elemental Workshop II is not here
         t(K, Tier.MEDIUM, 10, "Kill a Fire Giant inside Baxtorian Waterfall.", Kill(s("Fire giant"), WATERFALL))
         t(K, Tier.MEDIUM, 11, "Catch a Leaping trout at Otto's Grotto.", Gain(s("Leaping trout"), OTTO), "Fishing 48, Agility 15, Strength 15", osrs = "Complete a wave of Barbarian Assault.")
         t(K, Tier.MEDIUM, 12, "Steal from the chest in Hemenster.", Xp(Skills.THIEVING, HEMENSTER), "Thieving 47")
@@ -570,7 +571,7 @@ object DiaryTasks {
         t(F, Tier.HARD, 4, "Kill a Skeletal Wyvern in the Asgarnia Ice Dungeon.", Kill(s("Skeletal wyvern")), "Slayer 72")
         t(F, Tier.HARD, 5, "Kill a Black Knight in the Black Knights' Fortress.", Kill(s("Black knight"), BLACK_KNIGHTS_FORTRESS),
             osrs = "Complete a lap of the Falador rooftop agility course.")
-        t(F, Tier.HARD, 6, "Mine some Runite ore in the Mining Guild.", Gain(s("Runite ore"), MINING_GUILD, skill = sk.MINING), "Mining 85",
+        t(F, Tier.HARD, 6, "Mine some Mithril ore in the Mining Guild.", Gain(s("Mithril ore"), MINING_GUILD, skill = sk.MINING), "Mining 60",
             osrs = "Enter the mining guild while wearing a Prospector helmet.")
         t(F, Tier.HARD, 7, "Kill the Blue Dragon under the Heroes' Guild.", Kill(s("Blue dragon"), HEROES_GUILD_BASEMENT))
         t(F, Tier.HARD, 8, "Crack a wall safe within Rogues' Den.", Trigger.Xp(Skills.THIEVING, ROGUES_DEN), "Thieving 50")
