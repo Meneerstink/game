@@ -30,6 +30,7 @@ class ToaOpponentHudTests {
             every { player.tile } returns Tile(6400, 256)
             every { world.currentCycle } answers { cycle }
             every { world.gameContext.cycleTime } returns 600
+            every { world.socialHooks } returns SocialHooks()
             ClientHudSync.reset(player)
         }
         fun npc() = mockk<Npc>(relaxed = true).also {
