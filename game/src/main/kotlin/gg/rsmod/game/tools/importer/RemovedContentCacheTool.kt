@@ -118,8 +118,9 @@ object RemovedContentCacheTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val mode = args.getOrNull(0) ?: "plan"
-        require(mode == "plan" || mode == "apply") { "Usage: plan|apply" }
+        // zetlive.sh runs a cache tool without arguments (the plan) and then with --apply.
+        val mode = if ("--apply" in args) "apply" else args.getOrNull(0) ?: "plan"
+        require(mode == "plan" || mode == "apply") { "Usage: plan|apply (or --apply)" }
         val removedComponents = REMOVED_SPELL_COMPONENTS.map { (SPELLBOOK shl 16) or it }.toSet()
         val mutations = ArrayList<CacheMutation>()
         val library = CacheLibrary(GAME_CACHE)
