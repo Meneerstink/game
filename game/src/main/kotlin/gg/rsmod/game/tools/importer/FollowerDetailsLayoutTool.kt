@@ -5,40 +5,31 @@ import gg.rsmod.game.model.FollowerDetailsWidgets as W
 import java.io.File
 
 /**
- * FOLLOWER-DETAILS-TAB/08 - layout v3 of interface 662 (Follower Details), EXACTLY the owner's approved design v4
- * (register/naslag/GOEDGEKEURDE-ONTWERPEN.txt FOLLOWER-DETAILS-TAB A-E, register/bugs/FOLLOWER-DETAILS-TAB-notities/
- * ONTWERP-GOEDGEKEURD-1112.png):
- *  (A) top = the OLD 662 of 10-12 (before tx-20261210-213355): its original bytes ship in resources/follower662_old (the journal
- *      .orig files of that tx, 44/47 from tx-20261210-223725), so the tool gives the same result on an old, v1 or v2 cache;
- *  (B) the four buttons in the four corners of the box in the old corner style: Call (bottom left) and Take BoB (bottom right) are
- *      the top corners' sprites upside down, shorter (40x34 incl. the rim, inside 24 high, y 110-143);
- *  (C) below: heart + 'HP: x / y' + red bar, wolf + 'Combat lvl: n' + blue bar, hourglass + time, Dismiss and Renew as 31x31 stone
- *      buttons at (116,228) and (151,228);
- *  (D) all values in font 496 (b12), colour 0xffb746 with a shadow;
- *  (E) a dark layer (black, 60 %) per button, shown by the server when the follower cannot use it.
- * Every button keeps its own component (49 call, 51 dismiss, 67 take BoB, 69 renew, 74 special, 60 attack) with its options and hooks.
+ * FOLLOWER-DETAILS-TAB-2612 - layout v4 of interface 662 (Follower Details), EXACTLY the owner's approved design of 26-12
+ * (register/naslag/GOEDGEKEURDE-ONTWERPEN.txt FOLLOWER-DETAILS-TAB-2612, register/bugs/FOLLOWER-DETAILS-TAB-notities/
+ * ONTWERP-GOEDGEKEURD-2612.png), 'dit is origineel zo wil ik t precies met alleen die 2 balkjes':
+ *  (A) the original 662 of the clean 667 cache, components 0-75; the ones this server changed since ship in resources/follower662_old;
+ *  (B) added: two upright bars, HP and combat level, with the heart / wolf icon above and the number below;
+ *  (C) to make room the four stone buttons stand at x 13 and 55 (was 23 and 76) and the divider 8 px to the right. Nothing else moves.
+ * The time (43) keeps its place, font and colour but is a plain text the server writes: the original countdown knows half minutes only.
  */
 object FollowerDetailsLayoutTool {
     private const val PANEL = 662
     private const val SPECIAL_SCRIPT = 606
-    private const val TEXT = 0xffb746
-    private const val BOLD = 496
-    private const val DARK = 0x000000
-    private const val DARK_ALPHA = 102 // 667 transparency 0 = solid; 102 = 60 % black over the button = 40 % of its brightness
+    private const val SMALL = 494
+    private const val VALUE = 0xffb746 // the numbers under the bars
+    private const val ORIGINAL_TEXT = 0xc4b074 // the original tab's time and points
+    private const val FRAME = 0x211810
 
-    // the 'looo' part (design C)
-    const val HP_Y = 167
-    const val COMBAT_Y = 198
-    const val TIME_Y = 231
-    const val DISMISS_X = 116
-    const val RENEW_X = 151
-    const val BUTTON_Y = 228
-    const val BUTTON = 31
-    const val CORNER_Y = 110
+    const val LEFT_X = 13
+    const val RIGHT_X = 55
+    const val HP_CENTRE = 107
+    const val COMBAT_CENTRE = 129
+    const val BAR_Y = 185
 
-    private val sources = setOf(297, 852, 853, 859, 1179, 1181, 1182, 1178, 1197, 1728, 1747)
+    private val sources = setOf(1182, 1197)
 
-    /** The OLD 662 component [id] (10-12 18:58), or null where the old tab equals every later cache. */
+    /** The original 662 component [id], or null where this server never changed it. */
     fun old(id: Int): ByteArray? = javaClass.getResourceAsStream("/follower662_old/$id.bin")?.use { it.readBytes() }
 
     fun oldScript(): ByteArray = requireNotNull(javaClass.getResourceAsStream("/follower662_old/script606.bin")).use { it.readBytes() }
@@ -46,116 +37,62 @@ object FollowerDetailsLayoutTool {
     fun components(current: Map<Int, ByteArray>): Map<Int, ByteArray> {
         val base = (0..75).associateWith { id -> old(id) ?: current.getValue(id) }
         val edited = linkedMapOf<Int, ByteArray>()
-        // Every old component goes back first; the edits below overwrite some of them.
+        // Every original component goes back first; the edits below overwrite some of them.
         base.forEach { (id, bytes) -> if (current[id]?.contentEquals(bytes) != true) edited[id] = bytes }
 
         fun put(
             id: Int, type: Int, x: Int, y: Int, w: Int, h: Int, parent: Int,
-            sprite: Int = -1, colour: Int = 0, tile: Boolean = false, hidden: Boolean = false, flipV: Boolean = false, flipH: Boolean = false,
-            text: String = "", alignX: Int = 0, alignY: Int = 1, opacity: Int = 0,
+            sprite: Int = -1, colour: Int = 0, hidden: Boolean = false,
         ) {
             edited[id] = OsrsInterfacePortTool.encode(
                 OsrsInterfacePortTool.C(
                     id, type, x, y, w, h, parent, 0, 0, 0, 0, hidden,
-                    sprite = sprite, tiling = tile, font = BOLD, text = text, alignX = alignX, alignY = alignY, shadow = true,
-                    colour = if (type == 4) TEXT else colour, filled = type == 3, opacity = opacity, flipV = flipV, flipH = flipH,
+                    sprite = sprite, font = SMALL, alignX = 1, alignY = 1, shadow = true, colour = colour, filled = type == 3,
                 ),
             )
         }
 
-        fun bytes(id: Int) = edited[id] ?: base.getValue(id)
-
-        fun move(id: Int, x: Int, y: Int, w: Int, h: Int) {
-            val b = bytes(id)
+        fun shift(id: Int, dx: Int) {
+            val b = edited[id] ?: base.getValue(id)
             check(InterfaceGeometryTool.modes(b).all { it == 0 }) { "Relative geometry on $PANEL:$id" }
-            edited[id] = InterfaceGeometryTool.patch(b, InterfaceGeometryTool.Box(x, y, w, h))
+            edited[id] = InterfaceGeometryTool.patch(b, InterfaceGeometryTool.Box(InterfaceGeometryTool.read(b).toList()[0] + dx, null, null, null))
         }
 
         fun hide(id: Int) {
-            val b = bytes(id).copyOf()
+            val b = (edited[id] ?: base.getValue(id)).copyOf()
             val flags = InterfaceGeometryTool.geometryOffset(b) + 14
             b[flags] = (b[flags].toInt() or 1).toByte()
             edited[id] = b
         }
 
-        fun dark(id: Int, x: Int, y: Int, w: Int, h: Int, parent: Int) =
-            put(id, 3, x, y, w, h, parent, colour = DARK, opacity = DARK_ALPHA, hidden = true)
+        // (C) room for the bars: Take BoB / Call, Renew / Dismiss (each with its icon) and the divider.
+        for (id in listOf(67, 68, 49, 50)) shift(id, LEFT_X - 23)
+        for (id in listOf(69, 70, 51, 52)) shift(id, RIGHT_X - 76)
+        for (id in listOf(13, 14)) shift(id, 8)
+        // The 2011 growth / hunger icons lie on the hourglass and the points; a pet here neither grows nor eats.
+        for (id in listOf(44, 47)) hide(id)
+        put(W.TIME, 4, 146, 196, 32, 15, W.FAMILIAR_LAYER, colour = ORIGINAL_TEXT)
 
-        /**
-         * One bottom corner = the matching top corner's pieces upside down (bg 297, vertical line 852, the bevel corner 859, the
-         * join 853 to the box border) and the button icon, as children [first]..[first]+4 of the corner layer [layer].
-         */
-        fun corner(layer: Int, first: Int, bgX: Int, lineX: Int, pieceX: Int, joinX: Int, icon: Int, iconX: Int, iconY: Int, iconW: Int, iconH: Int, mirror: Boolean = false) {
-            put(first, 5, bgX, CORNER_Y + 4, 32, 25, layer, sprite = 297, tile = true)
-            put(first + 1, 5, lineX, CORNER_Y, 32, 32, layer, sprite = 852, flipV = true, flipH = mirror)
-            put(first + 2, 5, pieceX, CORNER_Y + 2, 32, 32, layer, sprite = 859, flipV = true, flipH = mirror)
-            put(first + 3, 5, joinX, CORNER_Y - 14, 32, 32, layer, sprite = 853, flipV = true, flipH = mirror)
-            put(first + 4, 5, iconX, iconY, iconW, iconH, layer, sprite = icon)
-        }
-
-        // The old tab's right column (hourglass 6.00, points 98/99, divider) and the pet icons give way to the 'looo' part.
-        for (id in listOf(13, 14, 18, 41, 44, 47)) hide(id)
-
-        // (D) the scroll count under the special icon: same hooks (onInvTransmit), bold font.
-        edited[66] = text(InterfaceGeometryTool.patch(bytes(66), InterfaceGeometryTool.Box(7, 59, 32, 15)), BOLD, TEXT)
-        // (E) special (74 + its icon) and attack (60) corners: dark layers over their inside.
-        dark(W.DARK_SPECIAL, 8, 28, 32, 46, W.FAMILIAR_LAYER)
-        dark(W.DARK_ATTACK, 34, 28, 32, 46, 60)
-
-        // (B) Call: the button 49 (options) = the inside of the corner; 50 = the corner art, drawn after 49 so its bg covers the
-        // stone rim script 92 draws on 49 (the design has only the corner lines there).
-        move(49, 8, CORNER_Y + 4, 32, 25)
-        put(W.CALL_CORNER, 0, 0, 0, 190, 261, 75)
-        corner(W.CALL_CORNER, first = 89, bgX = 8, lineX = 26, pieceX = 11, joinX = -8, icon = 1179, iconX = 12, iconY = 114, iconW = 25, iconH = 25)
-        dark(W.DARK_CALL, 8, 114, 32, 25, W.CALL_CORNER)
-        // Take BoB: 67 in the corner, 68 = the art (the attack corner's pieces, container 60 sits at x 113).
-        move(67, 147, CORNER_Y + 4, 32, 25)
-        put(W.BOB_CORNER, 0, 0, 0, 190, 261, W.FAMILIAR_LAYER)
-        corner(W.BOB_CORNER, first = 95, bgX = 147, lineX = 129, pieceX = 144, joinX = 163, icon = 1728, iconX = 148, iconY = 116, iconW = 29, iconH = 21, mirror = true)
-        dark(W.DARK_BOB, 147, 114, 32, 25, W.BOB_CORNER)
-
-        // (C) Dismiss (51/52 under 75) and Renew (69/70 under 72): 31x31 stone buttons (hook 92 draws the frame to the layer's size).
-        move(51, DISMISS_X, BUTTON_Y, BUTTON, BUTTON)
-        move(52, DISMISS_X + 3, BUTTON_Y + 3, 25, 25)
-        move(69, RENEW_X, BUTTON_Y, BUTTON, BUTTON)
-        move(70, RENEW_X + 3, BUTTON_Y + 3, 25, 25)
-        dark(W.DARK_DISMISS, DISMISS_X + 4, BUTTON_Y + 4, BUTTON - 8, BUTTON - 8, 75)
-        dark(W.DARK_RENEW, RENEW_X + 4, BUTTON_Y + 4, BUTTON - 8, BUTTON - 8, W.FAMILIAR_LAYER)
-
-        // The values: a layer the server shows with a follower and without one (then N/A).
+        // (B) the bars: 8 px wide = 2 px frame + a 4 px clip layer whose fill the server moves down.
         put(W.METRICS, 0, 0, 0, 190, 261, W.FAMILIAR_LAYER, hidden = true)
-        put(80, 5, 27, HP_Y + 2, 15, 15, W.METRICS, sprite = 1197)
-        put(W.HP, 4, 45, HP_Y, 130, 20, W.METRICS)
-        put(82, 3, 27, HP_Y + 19, 148, 8, W.METRICS, colour = 0x211810)
-        put(83, 0, 29, HP_Y + 21, W.HP_WIDTH, 4, W.METRICS)
-        put(W.HP_FILL, 3, -W.HP_WIDTH, 0, W.HP_WIDTH, 4, 83, colour = 0xb9130b)
-        put(81, 5, 27, COMBAT_Y + 2, 15, 15, W.METRICS, sprite = 1182)
-        put(W.COMBAT_LEVEL, 4, 45, COMBAT_Y, 130, 20, W.METRICS)
-        put(84, 3, 27, COMBAT_Y + 19, 148, 8, W.METRICS, colour = 0x211810)
-        put(85, 0, 29, COMBAT_Y + 21, W.SPECIAL_WIDTH, 4, W.METRICS)
-        put(W.SPECIAL_FILL, 3, -W.SPECIAL_WIDTH, 0, W.SPECIAL_WIDTH, 4, 85, colour = 0x1f8fd0)
-        // The hourglass keeps its tooltip hook; the time is a plain text (the old 43 ran a half-minute CS2 countdown over it).
-        move(42, 28, TIME_Y + 2, 16, 20)
-        put(W.TIME, 4, 47, TIME_Y, 66, 24, W.METRICS)
-        put(W.SPECIAL_POINTS, 4, 0, 0, 0, 0, W.METRICS, hidden = true)
-        put(87, 3, 0, 0, 0, 0, W.METRICS, hidden = true)
+        put(80, 5, HP_CENTRE - 9, 167, 20, 20, W.METRICS, sprite = 1197) // native size: 15x14 inside a 20x20 canvas
+        put(81, 5, COMBAT_CENTRE - 8, 169, 15, 15, W.METRICS, sprite = 1182)
+
+        fun bar(frame: Int, clip: Int, fill: Int, text: Int, centre: Int, colour: Int) {
+            put(frame, 3, centre - 4, BAR_Y, 8, W.BAR_HEIGHT + 4, W.METRICS, colour = FRAME)
+            put(clip, 0, centre - 2, BAR_Y + 2, 4, W.BAR_HEIGHT, W.METRICS)
+            put(fill, 3, 0, W.BAR_HEIGHT, 4, W.BAR_HEIGHT, clip, colour = colour)
+            put(text, 4, centre - 20, 240, 40, 15, W.METRICS, colour = VALUE)
+        }
+        bar(82, 83, W.HP_FILL, W.HP, HP_CENTRE, 0xb9130b)
+        bar(84, 85, W.COMBAT_FILL, W.COMBAT_LEVEL, COMBAT_CENTRE, 0x1f8fd0)
+
+        // What v3 added and v4 does not use (corner art, dark layers); V4 itself is the layout's marker.
+        for (id in listOf(W.SPECIAL_POINTS, 87) + (89..W.V4)) put(id, 3, 0, 0, 0, 0, W.METRICS, hidden = true)
         return edited
     }
 
-    /** A text component's font and colour, in place (its hooks stay). 667 TYPE_TEXT: font g2, text, 4 bytes, colour g4. */
-    fun text(bytes: ByteArray, font: Int, colour: Int): ByteArray {
-        val out = bytes.copyOf()
-        require(out[1].toInt() and 0x7F == 4) { "not a text component" }
-        val font0 = InterfaceGeometryTool.geometryOffset(out) + 15
-        out[font0] = (font shr 8).toByte(); out[font0 + 1] = font.toByte()
-        var p = font0 + 2
-        while (out[p].toInt() != 0) p++
-        val c = p + 1 + 4
-        for (i in 0 until 4) out[c + i] = (colour ushr (24 - 8 * i)).toByte()
-        return out
-    }
-
-    /** 606 builds both special targets; the v3 tab is the old one again, so the old script (panel child 36 high) comes back. */
+    /** 606 builds both special targets; the tab is the original one, so the original script (panel child 36 high) stays. */
     fun specialScript(): ByteArray = oldScript()
 
     @JvmStatic
@@ -180,7 +117,7 @@ object FollowerDetailsLayoutTool {
                 println("DUMPED ${current.size + (wanted.keys - current.keys).size} files to $dir")
             }
             val edits = wanted.filter { (id, b) -> current[id]?.contentEquals(b) != true }.map { (id, bytes) ->
-                CacheMutation(3, PANEL, id, bytes, "Follower Details v3 $PANEL:$id", current[id]?.let(CacheItemProbeTool::sha1))
+                CacheMutation(3, PANEL, id, bytes, "Follower Details v4 $PANEL:$id", current[id]?.let(CacheItemProbeTool::sha1))
             }
             val script = requireNotNull(cache.data(12, SPECIAL_SCRIPT, 0))
             edits + if (script.contentEquals(specialScript())) emptyList() else listOf(

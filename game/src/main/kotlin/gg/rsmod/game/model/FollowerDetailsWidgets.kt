@@ -40,4 +40,13 @@ object FollowerDetailsWidgets {
 
     /** The highest component id of layout v3: its presence in the cache is the v3 gate. */
     const val LAST = 104
+
+    /**
+     * Layout v4 (FOLLOWER-DETAILS-TAB-2612, owner 26-12: 'dit is origineel zo wil ik t precies met alleen die 2 balkjes'): the
+     * original 667 tab plus two UPRIGHT bars between the stone buttons and the hourglass. [HP_FILL] and [SPECIAL_FILL] (here: the
+     * combat level) sit in 4 x [BAR_HEIGHT] clip layers and move down as they empty. The dark layers are gone.
+     */
+    const val V4 = 105
+    const val BAR_HEIGHT = 52
+    const val COMBAT_FILL = SPECIAL_FILL
 }

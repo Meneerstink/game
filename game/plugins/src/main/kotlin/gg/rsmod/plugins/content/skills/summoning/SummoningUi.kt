@@ -594,7 +594,9 @@ object SummoningUi {
         player.setComponentHidden(PANEL, PANEL_FAMILIAR_LAYER, false)
         player.setComponentHidden(PANEL, FollowerDetailsWidgets.METRICS, false)
         // v3: the old right column (wolf 18, points 41) stays hidden; the time 43 now lives in the values layer 88.
-        FAMILIAR_ONLY_IN_72.forEach { player.setComponentHidden(PANEL, it, it == 18 || it == 41) }
+        // v4 (owner 26-12, 'dit is origineel'): the original column is back - hourglass, time, wolf, Summoning points.
+        val v4 = FollowerDetailsStats.layoutV4(player)
+        FAMILIAR_ONLY_IN_72.forEach { player.setComponentHidden(PANEL, it, !v4 && (it == 18 || it == 41)) }
         PET_VALUE_TEXTS.forEach { player.setComponentHidden(PANEL, it, true) }
         (PANEL_CALL + PANEL_DISMISS + PANEL_RENEW + PANEL_TAKE_BOB).forEach { player.setComponentHidden(PANEL, it, false) }
         player.setComponentHidden(PANEL, PANEL_ATTACK_LAYER, false)
@@ -619,7 +621,8 @@ object SummoningUi {
             if (capabilities?.supports(FamiliarAction.ATTACK) != true && (npcId == null || !BarrowsPets.canFight(npcId))) add(65)
         }
         player.attr[DARK_BUTTONS] = dark
-        DARK_LAYER.forEach { (button, layer) -> player.setComponentHidden(PANEL, layer, button !in dark) }
+        // v4 has no dark layers (the original tab always shows its buttons); a click still says why it does nothing (refuseDark).
+        if (!v4) DARK_LAYER.forEach { (button, layer) -> player.setComponentHidden(PANEL, layer, button !in dark) }
         player.setComponentHidden(PANEL, PANEL_SCROLL_COUNT, !special)
         if (!active) {
             player.setComponentText(PANEL, PANEL_NAME, NO_FOLLOWER_TITLE)

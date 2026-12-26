@@ -12,6 +12,19 @@ internal object FollowerDetailsStats {
     private val ENABLED = AttributeKey<Boolean>()
     private val RENDERED = AttributeKey<Values>()
     private val LAYOUT_V3 = AttributeKey<Boolean>()
+    private val LAYOUT_V4 = AttributeKey<Boolean>()
+
+    /** v4: a full combat bar = the strongest familiar (Steel titan, 230). */
+    private val TOP_LEVEL: Int by lazy { SummoningCombatLevels.levels.values.max() }
+
+    /** v4: how far an upright bar's fill hangs below its top: 0 = full, [Widget.BAR_HEIGHT] = empty; anything above zero shows 1 px. */
+    internal fun fillY(value: Int, max: Int): Int {
+        if (value <= 0 || max <= 0) return Widget.BAR_HEIGHT
+        val filled = (value.coerceAtMost(max).toLong() * Widget.BAR_HEIGHT * 2 + max) / (max * 2L)
+        return Widget.BAR_HEIGHT - filled.toInt().coerceAtLeast(1)
+    }
+
+    internal fun combatFillY(level: Int?): Int = fillY(level ?: 0, TOP_LEVEL)
 
     /** FOLLOWER-DETAILS-TAB/08 (design F, owner 11-12: 'bij geen pet ... N/A BIJ COMBAT HP TIMER'). */
     internal const val NOT_AVAILABLE = "N/A"
@@ -61,6 +74,12 @@ internal object FollowerDetailsStats {
             player.world.filestore.index(3).archive(SummoningUi.PANEL)?.fileIds()?.contains(Widget.LAST) == true
         }.getOrDefault(false).also { player.attr[LAYOUT_V3] = it }
 
+    /** FOLLOWER-DETAILS-TAB-2612: the cache carries layout v4 (the original tab + two upright bars). */
+    fun layoutV4(player: Player): Boolean =
+        player.attr[LAYOUT_V4] ?: runCatching {
+            player.world.filestore.index(3).archive(SummoningUi.PANEL)?.fileIds()?.contains(Widget.V4) == true
+        }.getOrDefault(false).also { player.attr[LAYOUT_V4] = it }
+
     fun specialFillX(points: Int): Int =
         (points.coerceIn(0, Familiar.MAX_SPECIAL_POINTS) * Widget.SPECIAL_WIDTH) / Familiar.MAX_SPECIAL_POINTS - Widget.SPECIAL_WIDTH
 
@@ -99,6 +118,11 @@ internal object FollowerDetailsStats {
             )
         }
         val empty = current === EMPTY
+        if (layoutV4(player)) {
+            refreshV4(player, previous.takeUnless { force }, current)
+            player.attr[RENDERED] = current
+            return
+        }
         if (force || previous == null || previous.currentHp != current.currentHp || previous.maxHp != current.maxHp || (previous === EMPTY) != empty) {
             player.setComponentText(panel, Widget.HP, if (empty) "HP: $NOT_AVAILABLE" else "HP: ${current.currentHp} / ${current.maxHp}")
             player.setComponentPosition(panel, Widget.HP_FILL, current.hpFillX, 0)
@@ -114,5 +138,25 @@ internal object FollowerDetailsStats {
             player.setComponentText(panel, Widget.TIME, if (empty) NOT_AVAILABLE else current.time)
         }
         player.attr[RENDERED] = current
+    }
+
+    /** v4: HP and combat level as upright bars with only the number below; the time in the original tab's own style (42.53). */
+    private fun refreshV4(player: Player, previous: Values?, current: Values) {
+        val panel = SummoningUi.PANEL
+        val empty = current === EMPTY
+        val changed = previous == null || (previous === EMPTY) != empty
+        if (changed || previous?.currentHp != current.currentHp || previous.maxHp != current.maxHp) {
+            player.setComponentText(panel, Widget.HP, if (empty) NOT_AVAILABLE else current.currentHp.toString())
+            player.setComponentPosition(panel, Widget.HP_FILL, 0, fillY(current.currentHp, current.maxHp))
+        }
+        if (changed || previous?.combatLevel != current.combatLevel) {
+            player.setComponentText(panel, Widget.COMBAT_LEVEL, current.combatLevel?.toString() ?: NOT_AVAILABLE)
+            player.setComponentPosition(panel, Widget.COMBAT_FILL, 0, combatFillY(current.combatLevel))
+        }
+        if (changed || previous?.seconds != current.seconds) {
+            // A pet never runs out, and "No limit" does not fit beside the divider.
+            val seconds = current.seconds?.takeUnless { empty }
+            player.setComponentText(panel, Widget.TIME, seconds?.let { "${it / 60}.${(it % 60).toString().padStart(2, '0')}" } ?: NOT_AVAILABLE)
+        }
     }
 }
