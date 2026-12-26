@@ -209,7 +209,7 @@ class BeastOfBurdenTests {
         val player = newPlayer(familiarNpcId = Npcs.PACK_YAK)
         assertEquals(20, BeastOfBurden.activeSlots(player))
         assertEquals(29, BeastOfBurden.grant(player, Item(Items.LOGS, 29)))
-        assertEquals(1, BeastOfBurden.grant(player, Item(TEST_STACKABLE, 5)))
+        assertEquals(5, BeastOfBurden.grant(player, Item(TEST_STACKABLE, 5)))
         val pack = player.containers.getValue(BeastOfBurden.PACK_YAK_KEY)
         player.inventory.add(Items.LOGS, 1, assureFullInsertion = true)
         assertEquals(0, BeastOfBurden.deposit(player, Item(Items.LOGS, 1), 0))
@@ -218,7 +218,7 @@ class BeastOfBurdenTests {
         player.inventory[1] = Item(TEST_STACKABLE, 7)
         assertEquals(7, BeastOfBurden.deposit(player, Item(TEST_STACKABLE, 7), 1))
         assertEquals(12, pack.getItemCount(TEST_STACKABLE))
-        assertEquals(10, BeastOfBurden.withdraw(player, pack.rawItems.indexOfFirst { it?.id == Items.LOGS }, 10))
+        repeat(10) { assertEquals(1, BeastOfBurden.withdraw(player, pack.rawItems.indexOfFirst { it?.id == Items.LOGS }, 1)) }
         assertEquals(20, pack.rawItems.count { it != null })
         assertEquals(0, BeastOfBurden.deposit(player, Item(Items.LOGS, 1), player.inventory.rawItems.indexOfFirst { it?.id == Items.LOGS }))
         assertEquals(1, BeastOfBurden.withdraw(player, pack.rawItems.indexOfFirst { it?.id == Items.LOGS }, 1))

@@ -112,7 +112,7 @@ class BurdenTrinketsTests {
         p.inventory.add(24236, 1)
         assertEquals("Your Pack yak burden trinket is not bound to a pet.", BurdenTrinkets.checkText(p, BurdenTrinkets.Tier.PACK_YAK))
         p.attr[BurdenTrinkets.BOUND_ATTR] = "Beef=24236"
-        assertEquals("Your Pack yak burden trinket is bound to your Upgraded Beef (30 storage).", BurdenTrinkets.checkText(p, BurdenTrinkets.Tier.PACK_YAK))
+        assertEquals("Your Pack yak burden trinket is bound to your Upgraded Beef (20 storage).", BurdenTrinkets.checkText(p, BurdenTrinkets.Tier.PACK_YAK))
         // The trinket in the bank counts the same.
         p.inventory.remove(24236, 1)
         p.bank.add(24236, 1)
@@ -161,7 +161,9 @@ class BurdenTrinketsTests {
             assertEquals(b.basId, u.basId, "npc $up animations")
             val ops = u.options.toList().take(5).filterNotNull().filter { it.isNotBlank() }
             // Talk-to (when the pet has it), then Store, then Pick-up and the pet's own ops.
-            assertEquals("Store", ops[if (ops.first() == "Talk-to") 1 else 0], "npc $up ops $ops")
+            // A Barrows brother has Attack second and Store last (DonatorPetTool).
+            if (BarrowsPets.canFight(up)) assertEquals(listOf("Talk-to", "Attack", "Pick-up", "Store"), ops, "npc $up")
+            else assertEquals("Store", ops[if (ops.first() == "Talk-to") 1 else 0], "npc $up ops $ops")
             assertTrue(ops.size <= 5 && "Pick-up" in ops, "npc $up ops $ops")
             assertEquals(base, Pets.baseNpc(up))
             assertEquals(Pets.variantOfNpc(base), Pets.variantOfNpc(up))

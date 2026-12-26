@@ -47,7 +47,8 @@ class FamineSpecialMoveTests {
         assertTrue(SummoningSpecialMoves.castOnPlayer(setup.attacker, setup.target))
         assertEquals(1, setup.target.inventory.getItemCount(Items.SHARK))
         assertEquals(0, setup.attacker.inventory.getItemCount(Items.FAMINE_SCROLL))
-        assertEquals(48, Familiar.currentSpecialPoints(setup.attacker))
+        // Owner 2026-12-26: 20 points a time, was 12.
+        assertEquals(40, Familiar.currentSpecialPoints(setup.attacker))
     }
 
     @Test

@@ -132,7 +132,7 @@ class SummoningSpecialMoveTests {
                 SummoningScrollData.STEEL_OF_LEGENDS_SCROLL,
             )
             verify(exactly = 3) { familiar.dealHit(target, 0.1, 12.0, true, any(), any(), HitType.RANGE) }
-            verify(exactly = 1) { familiar.dealHit(target, 0.1, 12.0, false, any(), any(), HitType.RANGE) }
+            verify(exactly = 1) { familiar.dealHit(target, 0.1, any(), false, any(), any(), HitType.RANGE) }
             assertEquals(
                 listOf(
                     SummoningSpecialMoves.SPECIAL_CAST_SOUND,

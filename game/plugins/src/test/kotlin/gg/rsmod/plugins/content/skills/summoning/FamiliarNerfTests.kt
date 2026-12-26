@@ -51,7 +51,8 @@ class FamiliarNerfTests {
             )
         }
 
-    private val fighters get() = SummoningCombatDefinitions.executableCombatValues
+    /** The albino rat has his figures too, but no attack animation: it never attacks ([SummoningCombatDefinition.isExecutable]). */
+    private val fighters get() = SummoningCombatDefinitions.combatValues
 
     private fun definition(pouch: SummoningPouchData) = SummoningCombatDefinitions.getByNpc(pouch.npc)!!
 
@@ -172,7 +173,7 @@ class FamiliarNerfTests {
         fighters.forEach {
             val row = rows[name(it.pouch)]?.first() ?: error("${it.pouch} is not in the guide")
             val players = if (FamiliarCombat.drainsPrayer(it.pouch)) "${it.maxHitPlayers / 10} Prayer" else "${it.maxHitPlayers / 10}"
-            val hits = if (BeastOfBurden.storageFor(it.pouch)?.withdrawOnly == false) listOf("never attacks", "never attacks") else listOf("${it.maxHit / 10}", players)
+            val hits = if (!it.isExecutable || BeastOfBurden.storageFor(it.pouch)?.withdrawOnly == false) listOf("never attacks", "never attacks") else listOf("${it.maxHit / 10}", players)
             assertEquals(listOf("${it.pouch.level}", "${it.hitpoints / 10}") + hits, listOf(row[1], row[3], row[5], row[6]), it.pouch.name)
         }
         SummoningScrollData.values().forEach { scroll ->

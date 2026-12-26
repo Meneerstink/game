@@ -18,6 +18,8 @@ import gg.rsmod.plugins.content.cmd.Sweeps
 import gg.rsmod.plugins.content.combat.LifepointUnits
 import gg.rsmod.plugins.content.cmd.conformance.Conformance.Result
 import gg.rsmod.plugins.content.cmd.conformance.Conformance.Verdict
+import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_ATTACK_SPEED
+import gg.rsmod.plugins.content.skills.summoning.SummoningCatalogue
 import gg.rsmod.plugins.content.skills.summoning.BeastOfBurden
 import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_LIFETIME_TIMER
 import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_SPECIAL_POINTS_ATTR
@@ -270,7 +272,7 @@ object SummoningSuite : Conformance.Suite {
         special(run, bot, fam, dummy, data, v, n, common, e)
 
         // 6. Beast of burden.
-        val capacity = SummoningCatalogue[data.pouch].inventory.capacity.takeIf { it > 0 }
+        val capacity = SummoningCatalogue[data].inventory.capacity.takeIf { it > 0 }
         if (capacity != null && Familiar.current(bot) != null) bob(run, bot, fam, capacity, n, e)
 
         // 7. Panel texts, invisible boosts, every npc option.
