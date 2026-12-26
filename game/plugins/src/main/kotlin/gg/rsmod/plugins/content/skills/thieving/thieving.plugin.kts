@@ -4,6 +4,7 @@ import gg.rsmod.game.Server.Companion.logger
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.DropTableType
+import gg.rsmod.plugins.content.skills.thieving.pickpocketing.Blackjacking
 import gg.rsmod.plugins.content.skills.thieving.pickpocketing.PickpocketTarget
 import gg.rsmod.plugins.content.skills.thieving.pickpocketing.Pickpocketing
 import gg.rsmod.plugins.content.skills.thieving.stalls.StallTarget
@@ -28,6 +29,15 @@ PickpocketTarget.values().forEach { target ->
             }
         }
     }
+}
+
+// AUDIT-2612: the blackjack in Pollnivneach, see [Blackjacking].
+Blackjacking.VICTIMS.forEach { (id, target) ->
+    on_npc_option(id, "knock-out") {
+        val npc = player.getInteractingNpc()
+        player.queue { Blackjacking.knockOut(this, npc, target) }
+    }
+    on_npc_option(id, "lure") { Blackjacking.lure(player, player.getInteractingNpc(), target) }
 }
 
 // OSRS-GEBIED-WERKING-2412: the townspeople of an imported OSRS map (Great Kourend: about 220 of them) answer like their 667 twins.

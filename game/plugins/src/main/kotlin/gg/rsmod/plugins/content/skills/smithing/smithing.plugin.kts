@@ -56,6 +56,7 @@ val anvils = arrayOf(DORICS_ANVIL, Objs.ANVIL_12692, Objs.ANVIL_2783, Objs.ANVIL
 anvils.forEach { anvil ->
     BarType.values.forEach { bar ->
         on_item_on_obj(anvil, item = bar.item) {
+            if (anvil == Objs.BARBARIAN_ANVIL && BarbarianSmithing.open(player, bar.item)) return@on_item_on_obj
             if (anvil == DORICS_ANVIL) {
                 if (!checkDoricsQuest(player)) {
                     player.interruptQueues()
@@ -81,7 +82,25 @@ anvils.forEach { anvil ->
         }
     }
 
+    // AUDIT-2612: the gold helmet, on every anvil.
+    on_item_on_obj(anvil, item = Items.GOLD_BAR) {
+        if (anvil == DORICS_ANVIL && !checkDoricsQuest(player)) {
+            player.interruptQueues()
+            return@on_item_on_obj
+        }
+        GoldHelmet.refusal(player)?.let {
+            player.message(it)
+            return@on_item_on_obj
+        }
+        player.queue {
+            player.animate(Anims.SMITH_ANVIL)
+            wait(2)
+            GoldHelmet.make(player)
+        }
+    }
+
     on_obj_option(anvil, option = "Smith") {
+        if (anvil == Objs.BARBARIAN_ANVIL && BarbarianSmithing.open(player)) return@on_obj_option
         if (anvil == DORICS_ANVIL) {
             if (!checkDoricsQuest(player)) {
                 player.interruptQueues()
@@ -107,6 +126,13 @@ anvils.forEach { anvil ->
             return@on_obj_option
         }
         SmithingUi.open(player, bar)
+    }
+}
+
+// AUDIT-2612: the logs of a spear work on the barbarian anvil as well as the bar.
+BarbarianSmithing.METALS.forEach { metal ->
+    on_item_on_obj(Objs.BARBARIAN_ANVIL, item = metal.log) {
+        if (!BarbarianSmithing.open(player, metal.bar)) player.message("Nothing interesting happens.")
     }
 }
 

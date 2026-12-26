@@ -72,7 +72,7 @@ object Diaries {
         class Gain(val names: Set<String>, val area: Area? = null, val count: Int = 1, val ids: Set<Int> = emptySet(), val cond: ((Player) -> Boolean)? = null,
                    val skill: Int = producedBy(names), val once: Boolean = false) : Trigger()
 
-        /** These logs leave the inventory in the same tick as Firemaking experience. */
+        /** One of these logs was set on fire, see [burned]. */
         class Burn(val names: Set<String>, val area: Area? = null) : Trigger()
 
         /** Be in the area (with [cond]). Area null = anywhere. */
@@ -187,6 +187,13 @@ object Diaries {
     fun event(player: Player, key: String) = runCatching { handle(player, listOf(E.Key(key.lowercase()))) }
         .onFailure { gg.rsmod.game.model.Trace.crash("diary event $key", it) }
 
+    /**
+     * AUDIT-2612: a log caught fire. The logs leave the pack when the player starts lighting them and the experience comes at least two
+     * ticks later, so the old check (both in one tick) never saw a burnt log: ten "burn some logs" tasks could not be done by anybody.
+     */
+    fun burned(player: Player, log: Int) = runCatching { handle(player, listOf(E.Burned(player.world.definitions.get(ItemDef::class.java, log).name.lowercase()))) }
+        .onFailure { gg.rsmod.game.model.Trace.crash("diary burned $log", it) }
+
     /** Every tick (diary timer): the inventory, xp, prayer, cape and tile against the last tick. */
     /**
      * DIARY-MELDING-TELEPORT (T4 05-12): a staff/test command move (::tele, ::teleto, ::teletome, ::home, TCP 'tp') is no teleport
@@ -206,7 +213,6 @@ object Diaries {
         val oldXp = player.attr[SNAP_XP]
         val oldTile = player.attr[SNAP_TILE]
         if (oldInv != null && oldXp != null && !bankOpen) {
-            val fmXp = xp[gg.rsmod.plugins.api.Skills.FIREMAKING] > oldXp[gg.rsmod.plugins.api.Skills.FIREMAKING]
             val xpSkills = xp.indices.filter { xp[it] > oldXp[it] }.toSet()
             inv.forEach { (id, n) ->
                 val d = n - (oldInv[id] ?: 0)
@@ -215,7 +221,6 @@ object Diaries {
                     if (!def.noted) events += E.Gained(id, def.name.lowercase(), d, xpSkills)
                 }
             }
-            if (fmXp) oldInv.forEach { (id, n) -> if ((inv[id] ?: 0) < n) events += E.Burned(player.world.definitions.get(ItemDef::class.java, id).name.lowercase()) }
             for (s in xp.indices) if (xp[s] > oldXp[s]) events += E.Xp(s)
         }
         val pray = player.skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER)

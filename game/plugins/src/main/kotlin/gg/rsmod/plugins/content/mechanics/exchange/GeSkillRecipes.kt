@@ -145,6 +145,13 @@ object GeSkillRecipes {
             )
         }
 
+        // AUDIT-2612: the spears and hastae of the barbarian anvil, and the gold helmet.
+        for (m in gg.rsmod.plugins.content.skills.smithing.BarbarianSmithing.METALS) {
+            recipe("smithing:barbarian", m.spear, 1, m.bar to 1, m.log to 1)
+            recipe("smithing:barbarian", m.hasta, 1, m.bar to 1, m.log to 1)
+        }
+        recipe("smithing:helmet", Items.GOLD_HELMET, 1, Items.GOLD_BAR to gg.rsmod.plugins.content.skills.smithing.GoldHelmet.BARS)
+
         // Cooking.
         for (food in CookingData.values) recipe("cooking", food.cooked, 1, food.raw to 1)
 

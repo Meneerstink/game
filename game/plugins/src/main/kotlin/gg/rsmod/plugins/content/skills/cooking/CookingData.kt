@@ -646,6 +646,72 @@ enum class CookingData(
         lowChance = 128,
         highChance = 512,
     ),
+    // AUDIT-2612, OSRS Wiki "Gnome cooking": both bakes of the gnome dishes, on a range only; 118/492 for all (no burning from 38).
+    // The mould comes back when the dough is baked. The steps between are in recipes/GnomeCooking.
+    GNOME_RAW_CRUNCHIES(
+        raw = Items.RAW_CRUNCHIES, cooked = Items.HALF_BAKED_CRUNCHY, burnt = Items.BURNT_CRUNCHIES,
+        levelRequirement = 1, experience = 30.0, lowChance = 118, highChance = 492, rangeOnly = true, leftover = Items.CRUNCHY_TRAY,
+    ),
+    GNOME_RAW_BATTA(
+        raw = Items.RAW_BATTA, cooked = Items.HALF_BAKED_BATTA, burnt = Items.BURNT_BATTA,
+        levelRequirement = 1, experience = 30.0, lowChance = 118, highChance = 492, rangeOnly = true, leftover = Items.BATTA_TIN,
+    ),
+    GNOME_RAW_GNOMEBOWL(
+        raw = Items.RAW_GNOMEBOWL, cooked = Items.HALF_BAKED_BOWL, burnt = Items.BURNT_GNOMEBOWL,
+        levelRequirement = 1, experience = 30.0, lowChance = 118, highChance = 492, rangeOnly = true, leftover = Items.GNOMEBOWL_MOULD,
+    ),
+    GNOME_TOAD_CRUNCHY(
+        raw = Items.HALF_MADE_CRUNCHY_9581, cooked = Items.UNFINISHED_CRUNCHY_9582, burnt = Items.BURNT_CRUNCHIES,
+        levelRequirement = 10, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_SPICY_CRUNCHY(
+        raw = Items.HALF_MADE_CRUNCHY_9579, cooked = Items.UNFINISHED_CRUNCHY_9580, burnt = Items.BURNT_CRUNCHIES,
+        levelRequirement = 12, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_WORM_CRUNCHY(
+        raw = Items.HALF_MADE_CRUNCHY_9583, cooked = Items.UNFINISHED_CRUNCHY_9584, burnt = Items.BURNT_CRUNCHIES,
+        levelRequirement = 14, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_CHOCCHIP_CRUNCHY(
+        raw = Items.HALF_MADE_CRUNCHY, cooked = Items.UNFINISHED_CRUNCHY, burnt = Items.BURNT_CRUNCHIES,
+        levelRequirement = 16, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_FRUIT_BATTA(
+        raw = Items.HALF_MADE_BATTA, cooked = Items.UNFINISHED_BATTA_9479, burnt = Items.BURNT_BATTA,
+        levelRequirement = 25, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_TOAD_BATTA(
+        raw = Items.HALF_MADE_BATTA_9482, cooked = Items.TOAD_BATTA, burnt = Items.BURNT_BATTA,
+        levelRequirement = 26, experience = 82.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_WORM_BATTA(
+        raw = Items.HALF_MADE_BATTA_9480, cooked = Items.UNFINISHED_BATTA_9481, burnt = Items.BURNT_BATTA,
+        levelRequirement = 27, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_VEGETABLE_BATTA(
+        raw = Items.HALF_MADE_BATTA_9485, cooked = Items.UNFINISHED_BATTA_9486, burnt = Items.BURNT_BATTA,
+        levelRequirement = 28, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_CHEESE_TOMATO_BATTA(
+        raw = Items.HALF_MADE_BATTA_9483, cooked = Items.UNFINISHED_BATTA_9484, burnt = Items.BURNT_BATTA,
+        levelRequirement = 29, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_WORM_HOLE(
+        raw = Items.HALF_MADE_BOWL_9559, cooked = Items.UNFINISHED_BOWL, burnt = Items.BURNT_GNOMEBOWL,
+        levelRequirement = 30, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_VEG_BALL(
+        raw = Items.HALF_MADE_BOWL_9561, cooked = Items.UNFINISHED_BOWL_9562, burnt = Items.BURNT_GNOMEBOWL,
+        levelRequirement = 35, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_TANGLED_TOADS_LEGS(
+        raw = Items.HALF_MADE_BOWL, cooked = Items.TANGLED_TOADS_LEGS, burnt = Items.BURNT_GNOMEBOWL,
+        levelRequirement = 40, experience = 105.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
+    GNOME_CHOCOLATE_BOMB(
+        raw = Items.HALF_MADE_BOWL_9563, cooked = Items.UNFINISHED_BOWL_9564, burnt = Items.BURNT_GNOMEBOWL,
+        levelRequirement = 42, experience = 0.0, lowChance = 118, highChance = 492, rangeOnly = true,
+    ),
 
     ;
 

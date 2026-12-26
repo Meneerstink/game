@@ -43,6 +43,8 @@ val cookingObjects =
         Objs.FIRE_14169,
         Objs.RANGE_14919,
         69201, // Great Kourend (OSRS map import)
+        62720, 62875, 67838, 67870, 68817, 69380, 72994, // AUDIT-2612: the other ranges and ovens of the Kourend import
+        Objs.GNOME_COOKER, // AUDIT-2612: Grand Tree, first floor (next to Hudo)
         Objs.FIRE_15156,
         Objs.FIRE_20000,
         Objs.FIRE_20001,

@@ -1050,12 +1050,13 @@ abstract class Player(
      * The calculated bonuses are stored in the `equipmentBonuses` array.
      * This method should be called when there's a change in the player's equipment.
      */
-    private fun calculateBonuses() {
+    fun calculateBonuses() {
         Arrays.fill(equipmentBonuses, 0)
         for (i in 0 until equipment.capacity) {
             val item = equipment[i] ?: continue
             val def = item.getDef(world.definitions)
             def.bonuses.forEachIndexed { index, bonus -> equipmentBonuses[index] += bonus }
+            wornBonuses?.invoke(item, equipmentBonuses)
         }
         calculateBonuses = false
     }
@@ -1484,6 +1485,10 @@ abstract class Player(
         /** Called from the equipment flush whenever the weapon slot holds a different item than at the last flush (plugins). */
         @JvmStatic
         var weaponChanged: ((Player) -> Unit)? = null
+
+        /** Corrects the summed bonuses for the state of one worn item, e.g. a shield that is not fully charged (plugins). */
+        @JvmStatic
+        var wornBonuses: ((gg.rsmod.game.model.item.Item, IntArray) -> Unit)? = null
 
         /**
          * Look-only override of a worn item in the appearance block: (player, equipment slot, worn item id) -> the item id whose

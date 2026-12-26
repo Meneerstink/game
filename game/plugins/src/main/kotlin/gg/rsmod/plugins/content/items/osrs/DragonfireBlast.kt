@@ -134,6 +134,10 @@ object DragonfireBlast {
         player.dealHit(target = target, maxHit = max.toDouble(), landHit = land, delay = delay, hitType = HitType.MAGIC)
     }
 
-    /** The two 667 cache ids that both carry the worn "Activate" (the charged model and the old uncharged id). */
-    val SHIELDS = intArrayOf(gg.rsmod.plugins.api.cfg.Items.DRAGONFIRE_SHIELD, gg.rsmod.plugins.api.cfg.Items.DRAGONFIRE_SHIELD_11284)
+    /** The two 667 cache ids that both carry the worn "Activate", and the ward (OSRS Wiki "Dragonfire ward": the same blast and cooldown). */
+    val SHIELDS =
+        intArrayOf(
+            gg.rsmod.plugins.api.cfg.Items.DRAGONFIRE_SHIELD, gg.rsmod.plugins.api.cfg.Items.DRAGONFIRE_SHIELD_11284,
+            gg.rsmod.plugins.api.cfg.Items.DRAGONFIRE_WARD,
+        )
 }

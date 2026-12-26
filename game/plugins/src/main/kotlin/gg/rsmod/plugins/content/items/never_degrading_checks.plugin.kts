@@ -20,6 +20,12 @@ if (world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, ibansStaffO)
     }
 }
 
+if (world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, ibansStaffO).equipmentMenu.any { it.equals("check", true) }) {
+    on_equipment_option(item = ibansStaffO, option = "check") {
+        player.message(IBANS_STAFF_CHECK)
+    }
+}
+
 on_item_option(item = Items.GLOVES_OF_SILENCE, option = "check") {
     player.message(GLOVES_OF_SILENCE_CHECK)
 }

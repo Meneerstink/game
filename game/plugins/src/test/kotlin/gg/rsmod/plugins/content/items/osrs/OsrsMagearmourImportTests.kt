@@ -111,7 +111,9 @@ class OsrsMagearmourImportTests {
         // "Each piece of Virtus robes gives a 2% magic damage bonus... an additional 3% magic damage is given per
         // piece [with Ancient Magicks], taking the bonus to 5% per piece for a total of 15% for the full set."
         assertEquals(0.03, VirtusRobes.ANCIENT_MAGICKS_BONUS_PER_PIECE)
-        assertEquals(setOf(Items.VIRTUS_MASK, Items.VIRTUS_MASK_20161, Items.VIRTUS_ROBE_TOP, Items.VIRTUS_ROBE_TOP_20165, Items.VIRTUS_ROBE_LEGS, Items.VIRTUS_ROBE_LEGS_20169), VirtusRobes.PIECES)
+        // Since 20-12-2026 (f1baab814) the OSRS pieces carry the bonus; every native piece turns into one of them at login.
+        assertEquals(setOf(VirtusRobes.MASK, VirtusRobes.ROBE_TOP, VirtusRobes.ROBE_BOTTOM), VirtusRobes.PIECES)
+        intact.forEach { assertTrue(VirtusRobes.FROM_667[it] in VirtusRobes.PIECES, "$it becomes an OSRS piece") }
         val formula = File("src/main/kotlin/gg/rsmod/plugins/content/combat/formula/MagicCombatFormula.kt").readText()
         assertTrue("VirtusRobes.ancientMagicksBonus(pawn, spell)" in formula, "the Ancient Magicks bonus must be wired into the max hit additive")
     }

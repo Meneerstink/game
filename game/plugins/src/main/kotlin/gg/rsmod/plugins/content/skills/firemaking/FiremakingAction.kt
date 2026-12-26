@@ -85,6 +85,7 @@ object FiremakingAction {
                 player.filterableMessage("The fire catches and the logs begin to burn.")
                 player.animate(Anims.RESET)
                 player.addXp(Skills.FIREMAKING, data.experience, checkBrawlingGloves = true)
+                gg.rsmod.plugins.content.diaries.Diaries.burned(player, data.raw)
                 if (data == FiremakingData.MAGIC_LOGS) ClueTasks.succeeded(player, ClueTasks.Action.MAGIC_LOG)
 
                 val targetTile = player.findWesternTile()
