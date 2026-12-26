@@ -21,7 +21,7 @@ import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
  * OSRS Wiki special-attack table (reference/weapons/osrs_weapons.json); looks: the imported OSRS sequences/spotanims (punt01-fx);
  * handlers ported from the Near-Reality donor SpecialAttack.java (PENANCE, WILD_STAB, UNLEASH, HAMMER_BLOW, SARADOMINS_LIGHTNING).
  * Zamorakian hasta (Shove) and Crystal halberd (Sweep) share the 667 handlers in melee_specials; Vesta's blighted longsword shares
- * Feint in vestas_longsword. Not ported (stack mechanics, not a special bar): Soulreaper axe Behead, Sunlight spear Sol Slam.
+ * Feint in vestas_longsword. Soulreaper axe Behead: soulreaper_axe.plugin.kts.
  */
 
 /* Saradomin's blessed sword - Saradomin's Blessed Lightning: 65 %, slash attack bonus against magic defence, +25 % damage, magic hit. */
@@ -120,7 +120,8 @@ SpecialAttacks.register(50, OsrsMeleeWeapons.SUNSPEAR) {
     player.animate(OsrsSeq.HUMAN_WEAPONS_SUNSPEAR_SPEC)
     player.graphic(OsrsGfx.VFX_SUNSPEAR_SPECIAL)
     player.playSound(OsrsSfx.ATLATL_SPECIAL_IMPACT) // ADAPTED: Varlamore weapon special sound
-    val fixed = kotlin.math.floor(MeleeCombatFormula.getMaxHit(player, victim) * 0.7)
+    // Wiki DPS calculator: "In-game testing shows that the spec hits are consistent with adding 1 after the 70% factor".
+    val fixed = kotlin.math.floor(MeleeCombatFormula.getMaxHit(player, victim) * 7 / 10) + 1
     val accuracy = if (victim.getCurrentLifepoints() < fixed) MeleeCombatFormula.getAccuracy(player, victim, specialAttackMultiplier = 0.7)
         else MeleeCombatFormula.getAccuracy(player, victim)
     val landHit = accuracy >= world.randomDouble()

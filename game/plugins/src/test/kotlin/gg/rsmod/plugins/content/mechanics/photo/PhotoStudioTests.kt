@@ -241,6 +241,7 @@ class PhotoStudioTests {
             scene.talk.forEach { line ->
                 assertTrue(line.bot in 0..scene.cast.size, "$key: line of bot ${line.bot}")
                 if (line.bot > 0) assertEquals(line.text, PhotoDirector.clean(line.text), key)
+                line.gesture?.takeIf { it.isNotEmpty() }?.let { assertTrue(PhotoStudio.emoteOf(it) != null, "$key: gesture $it") }
             }
             scene.cast.forEachIndexed { i, part ->
                 val who = "$key bot ${i + 1}"
@@ -256,7 +257,9 @@ class PhotoStudioTests {
                 when (order[0]) {
                     "fight" -> if (order[1].startsWith("#")) assertTrue(order[1].drop(1).toInt() in 1..scene.cast.size && order[1] != "#${i + 1}", who)
                     "skill" -> assertTrue(PhotoSkills.skill(order[1]) != null, "$who skill ${order[1]}")
-                    "emote" -> assertTrue(PhotoStudio.emoteOf(order[1]) != null, "$who emote ${order[1]}")
+                    "emote" -> order[1].split(',').forEach { assertTrue(PhotoStudio.emoteOf(it) != null, "$who emote $it") }
+                    "fall" -> assertEquals(1, order.size, who)
+                    "run", "path" -> assertTrue(order.size >= 5 && order.size % 2 == 1 && order.drop(1).all { it.toIntOrNull() != null }, "$who route $order")
                     "act" -> assertTrue(order[1] in PhotoDirector.ACTS, "$who act ${order[1]}")
                     "anim" -> assertTrue(order[1].toInt() > 0, who)
                     "walk" -> assertTrue(order.getOrNull(1)?.toIntOrNull() != 0, who)
@@ -265,6 +268,23 @@ class PhotoStudioTests {
             }
         }
         assertNull(book.scenes.firstOrNull { it.key == "nope" })
+    }
+
+    /** FOTO-ACTEREN-2612: no emote without a break, hands that fit the words, ammunition that fits the weapon. */
+    @Test
+    fun `the cast acts like people`() {
+        val wave = gg.rsmod.plugins.content.inter.emotes.Emote.WAVE
+        val clap = gg.rsmod.plugins.content.inter.emotes.Emote.CLAP
+        repeat(20) { assertEquals(clap, PhotoActing.pick(listOf(wave, clap), wave)) }
+        assertEquals(wave, PhotoActing.pick(listOf(wave), wave))
+        assertTrue(PhotoActing.pauseAfter(wave) >= 6)
+        assertEquals(gg.rsmod.plugins.content.inter.emotes.Emote.LAUGH, PhotoActing.gesture("they brought TORVA lol"))
+        assertNull(PhotoActing.gesture("cabbages are safe right"))
+        assertEquals(4740, PhotoActing.ammo(arrayOf(4740), 11212), "Karil's crossbow gets its own bolts")
+        assertEquals(892, PhotoActing.ammo(arrayOf(882, 892), 892), "what fits stays")
+        val line = PhotoScenes.parse(listOf("[a]", "at=1 1", "bot=0 0", "say=0 1 told you {LAUGH}", "say=1 1 hm {}", "say=2 1 gz")).scenes[0].talk
+        assertEquals(listOf("told you", "hm", "gz"), line.map { it.text })
+        assertEquals(listOf("LAUGH", "", null), line.map { it.gesture })
     }
 
     @Test

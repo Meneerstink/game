@@ -33,7 +33,10 @@ object AbyssalDemonCombatScript : CombatScript() {
                 npc.postAttackLogic(target)
 
                 // Check for teleportation after a successful hit
-                if (world.random(6) == 0) { // 1/6 chance to teleport away
+                // A demon put down for a photo scene stays there, and so does whoever fights it (its tiles are in the Slayer Tower).
+                if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.isPhotoMonster(npc)) {
+                    // no teleport
+                } else if (world.random(6) == 0) { // 1/6 chance to teleport away
                     val randomNPCTile = getRandomTileWithinArea()
                     if (npc.lock.canMove() && !world.collision.isClipped(randomNPCTile)) {
                         world.spawn(TileGraphic(tile = randomNPCTile, id = Gfx.ABYSSAL_DEMON_TELEPORT, height = 0))

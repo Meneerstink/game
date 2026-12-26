@@ -25,7 +25,7 @@ object PhotoScenes {
     class Prop(val loc: Int, val dx: Int, val dz: Int, val type: Int, val rot: Int)
 
     /** [second] after the start [bot] (1 = the first) says [text]; bot 0 = a line in his own chat box. */
-    class Line(val second: Double, val bot: Int, val text: String)
+    class Line(val second: Double, val bot: Int, val text: String, /** The emote with it ("... {LAUGH}"), "" = none, null = what fits the words. */ val gesture: String? = null)
 
     /** Camera at [x], [z] tiles from the middle and [y] tiles high, looking at [toX], [toZ], [toY]. */
     class Shot(val x: Double, val z: Double, val y: Double, val toX: Double, val toZ: Double, val toY: Double, val roll: Int)
@@ -71,7 +71,8 @@ object PhotoScenes {
             ?.map { it.substringBefore(' ').toInt() to it.substringAfter(' ') }.orEmpty()
         val talk: List<Line> = all("say").map { line ->
             val (second, bot, said) = line.trim().split(Regex("\\s+"), 3)
-            Line(second.toDouble(), bot.toInt(), said)
+            val gesture = Regex("\\{([A-Z_]*)}$").find(said)
+            Line(second.toDouble(), bot.toInt(), if (gesture == null) said else said.substring(0, gesture.range.first).trim(), gesture?.groupValues?.get(1))
         }.sortedBy { it.second }
 
         /** The conversation starts again after so many seconds. */

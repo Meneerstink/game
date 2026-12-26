@@ -346,6 +346,9 @@ object MeleeCombatFormula : CombatFormula {
     private fun getEffectiveStrengthLevel(player: Player, opponent: Pawn? = null): Double {
         var effectiveLevel = levelFloor(player.skills.getCurrentLevel(Skills.STRENGTH) * getPrayerStrengthMultiplier(player, opponent) * AncientCurses.drainMultiplier(player, Skills.STRENGTH))
 
+        // Soul Stacks: +6% of the Strength level each, next to the prayers (SoulreaperAxe).
+        effectiveLevel += gg.rsmod.plugins.content.items.osrs.SoulreaperAxe.strengthBonus(player, player.skills.getCurrentLevel(Skills.STRENGTH))
+
         effectiveLevel +=
             when (CombatConfigs.getAttackStyle(player)) {
                 WeaponStyle.AGGRESSIVE -> 3.0

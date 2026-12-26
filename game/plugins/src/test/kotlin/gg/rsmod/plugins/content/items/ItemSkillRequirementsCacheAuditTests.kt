@@ -30,6 +30,8 @@ class ItemSkillRequirementsCacheAuditTests {
             14732 to mapOf(1 to 40, 6 to 70), 14733 to mapOf(1 to 40, 6 to 70), 14734 to mapOf(1 to 40, 6 to 70),
             Items.ABYSSAL_TENTACLE to mapOf(0 to 75),
             Items.DRAGON_DEFENDER to mapOf(1 to 60),
+            // GODBOWS-LATER (owner 26-12): the god bows shoot like the Bow of Faerdhinen with its crystal set and need 80 Ranged.
+            19143 to mapOf(4 to 80), 19146 to mapOf(4 to 80), 19149 to mapOf(4 to 80),
             // OSRS-audit 2026-09-17b: Initiate sallet/hauberk/cuisse (Recruitment Drive reward). The 2011 cache only
             // encodes 20 Defence for these 3 ids; OSRS Wiki "Initiate sallet"/"hauberk"/"cuisse" (fetched 2026-09-17b)
             // all state "requires 20 Defence, 10 Prayer... to equip". The sibling Proselyte armour set (same "Temple

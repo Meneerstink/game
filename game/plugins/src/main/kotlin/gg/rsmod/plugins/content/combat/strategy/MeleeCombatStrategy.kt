@@ -116,6 +116,8 @@ object MeleeCombatStrategy : CombatStrategy {
         }
         val accuracy = formula.getAccuracy(pawn, target)
         val maxHit = formula.getMaxHit(pawn, target)
+        // The stack of this swing counts from the next one on (SoulreaperAxe).
+        if (pawn is Player) gg.rsmod.plugins.content.items.osrs.SoulreaperAxe.afterSwing(pawn)
         // OSRS Wiki Verac the Defiled's equipment ("Defiler"): 25 % chance of a guaranteed hit ignoring accuracy,
         // and against monsters that attack does 1 extra damage.
         val defiler = pawn is Player && MeleeCombatFormula.isWearingVerac(pawn) && world.chance(1, 4)

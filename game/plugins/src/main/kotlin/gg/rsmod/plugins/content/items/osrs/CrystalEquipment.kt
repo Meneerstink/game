@@ -92,7 +92,22 @@ object CrystalEquipment {
     fun revertSeedCount(itemId: Int): Int =
         (CrystalColours.BASE[itemId] ?: itemId).let { id -> ARMOUR.firstOrNull { id == it.active || id == it.inactive } }?.let { ARMOUR_CREATION[it.active]?.seeds } ?: 1
 
-    fun isCrystalBow(weaponId: Int?): Boolean = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(weaponId)?.let { it in Bows.CRYSTAL_BOWS || it in BOWFA } == true
+    fun isCrystalBow(weaponId: Int?): Boolean = gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.base(weaponId)?.let { it in Bows.CRYSTAL_BOWS || it in BOWFA || it in Bows.GOD_BOWS } == true
+
+    fun isGodBow(weaponId: Int?): Boolean = weaponId != null && weaponId in Bows.GOD_BOWS
+
+    /** The full crystal armour weight. */
+    const val FULL_SET = 6
+
+    /** The weight the shot counts with: a god bow always has the full set built in; worn crystal armour adds nothing to that. */
+    fun shotWeight(player: Player): Int =
+        if (isGodBow(player.getEquipment(EquipmentType.WEAPON)?.id)) FULL_SET else armourWeight(player)
+
+    /** The last step of the max hit: a god bow hits one lower than the Bow of Faerdhinen with the full set. */
+    fun godBowMaxHit(
+        player: Player,
+        maxHit: Double,
+    ): Double = if (isGodBow(player.getEquipment(EquipmentType.WEAPON)?.id)) (maxHit - 1).coerceAtLeast(0.0) else maxHit
 
     /** Sum of the worn active crystal armour weights (0..6). */
     fun armourWeight(player: Player): Int {
@@ -103,12 +118,12 @@ object CrystalEquipment {
     fun applyAccuracy(
         player: Player,
         roll: Double,
-    ): Double = if (isCrystalBow(player.getEquipment(EquipmentType.WEAPON)?.id)) accuracy(roll, armourWeight(player)) else roll
+    ): Double = if (isCrystalBow(player.getEquipment(EquipmentType.WEAPON)?.id)) accuracy(roll, shotWeight(player)) else roll
 
     fun applyDamage(
         player: Player,
         maxHit: Double,
-    ): Double = if (isCrystalBow(player.getEquipment(EquipmentType.WEAPON)?.id)) damage(maxHit, armourWeight(player)) else maxHit
+    ): Double = if (isCrystalBow(player.getEquipment(EquipmentType.WEAPON)?.id)) damage(maxHit, shotWeight(player)) else maxHit
 
     fun accuracy(
         roll: Double,

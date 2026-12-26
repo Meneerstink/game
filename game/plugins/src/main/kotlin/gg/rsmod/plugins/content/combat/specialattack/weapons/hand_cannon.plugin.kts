@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
 import gg.rsmod.plugins.content.combat.CombatConfigs
+import gg.rsmod.plugins.content.combat.createProjectile
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
@@ -14,19 +15,13 @@ import gg.rsmod.plugins.content.mechanics.weapons.HandCannon
  * `RangedCombatFormula.getMaxHit()`'s raw (un-multiplied-by-10) scale, so no custom
  * damage-rolling code is needed to express the 30%-200% range.
  *
- * BLOCKED, documented rather than guessed: no unique special-attack animation id exists
- * anywhere in this cache/codebase for the hand cannon (confirmed by a prior session and
- * re-confirmed this session - see `RSPS_DECISIONS.md`). This reuses the weapon's normal
- * attack animation (`CombatConfigs.getAttackAnimation`) as a functional placeholder instead
- * of inventing an id; replace with the real special animation the moment one is sourced.
+ * SPELER-20261226-1: no separate special animation exists; the special fires like a normal shot (Matrix 718: fire sequence 12174
+ * with muzzle flash 2138 and ball 2143). The sequence carries the shot sound (synth 7182) itself, so no server cue is sent.
  */
 val ENERGY_REQUIRED = 50
 val MIN_DAMAGE_MULTIPLIER = 0.30
 val MAX_DAMAGE_MULTIPLIER = 2.00
 val ACCURACY_MULTIPLIER = 1.75
-
-/** N3: the 667 hand cannon firing sound - the frame sound of its own fire sequence 12174 (cache: synth 7182, radius 10). */
-val HAND_CANNON_FIRE_SOUND = 7182
 
 SpecialAttacks.register(ENERGY_REQUIRED, Items.HAND_CANNON) {
     val ammo = player.getEquipment(EquipmentType.AMMO)
@@ -43,7 +38,8 @@ SpecialAttacks.register(ENERGY_REQUIRED, Items.HAND_CANNON) {
     }
 
     player.animate(CombatConfigs.getAttackAnimation(player))
-    player.playSound(HAND_CANNON_FIRE_SOUND)
+    player.graphic(HandCannon.FIRE_GRAPHIC)
+    world.spawn(player.createProjectile(target, HandCannon.SHOT_GRAPHIC, ProjectileType.HAND_CANNON))
     player.equipment.remove(Items.HAND_CANNON_SHOT, amount = 1)
 
     val baseMaxHit = RangedCombatFormula.getMaxHit(player, target, specialAttackMultiplier = 1.0)
