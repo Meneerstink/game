@@ -28,8 +28,10 @@ on_obj_option(obj = Objs.MONKEY_BARS_29375, option = 1) {
         return@on_obj_option
     }
     obstacle { target ->
-        val end = target.tile.transform(0, if (player.tile.z > 9967) -5 else 5)
-        darkanCrossMonkeyBars(player, Tile(target.tile), end, 20.0)
+        // Night run 26-12: two bar locs of three tiles wide lie over each other on each side (3119 and 3120); the corner tile of the first
+        // is solid rock, so half of all clicks answered "I can't reach that!". The lanes one can hang from are 3120 and 3121.
+        val start = Tile(player.tile.x.coerceIn(3120, 3121), target.tile.z, target.tile.height)
+        darkanCrossMonkeyBars(player, start, start.transform(0, if (player.tile.z > 9967) -5 else 5), 20.0)
     }
 }
 
