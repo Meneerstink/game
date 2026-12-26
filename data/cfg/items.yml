@@ -279747,7 +279747,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: 1
+    weapon_type: 26
     attack_speed: 5
     attack_stab: 70
     attack_slash: 62
@@ -320579,3 +320579,21 @@
   examine: "Minerals from an unstable area, very rich in sulphur."
   tradeable: false
   weight: 0.056
+
+- id: 26426
+  name: "Chugging barrel (disassembled)"
+  examine: "Can be assembled to consume multiple potions."
+  tradeable: true
+  weight: 0.453
+
+- id: 26427
+  name: "Chugging barrel (disassembled)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+
+- id: 26428
+  name: "Chugging barrel"
+  examine: "Used to store and drink multiple potions."
+  tradeable: false
+  weight: 0.453

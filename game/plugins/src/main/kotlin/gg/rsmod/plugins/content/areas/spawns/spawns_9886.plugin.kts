@@ -456,15 +456,6 @@ spawn_npc(
 ) // Dagannoth
 spawn_npc(
     npc = Npcs.DAGANNOTH_2455,
-    x = 2472,
-    z = 10155,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Dagannoth
-spawn_npc(
-    npc = Npcs.DAGANNOTH_2455,
     x = 2470,
     z = 10155,
     height = 0,
@@ -501,61 +492,7 @@ spawn_npc(
 ) // Dagannoth
 spawn_npc(
     npc = Npcs.DAGANNOTH_2455,
-    x = 2474,
-    z = 10155,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Dagannoth
-spawn_npc(
-    npc = Npcs.DAGANNOTH_2455,
-    x = 2472,
-    z = 10155,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Dagannoth
-spawn_npc(
-    npc = Npcs.DAGANNOTH_2455,
-    x = 2479,
-    z = 10155,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Dagannoth
-spawn_npc(
-    npc = Npcs.DAGANNOTH_2455,
-    x = 2476,
-    z = 10155,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Dagannoth
-spawn_npc(
-    npc = Npcs.DAGANNOTH_2455,
     x = 2478,
-    z = 10155,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Dagannoth
-spawn_npc(
-    npc = Npcs.DAGANNOTH_2455,
-    x = 2474,
-    z = 10155,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Dagannoth
-spawn_npc(
-    npc = Npcs.DAGANNOTH_2455,
-    x = 2476,
     z = 10155,
     height = 0,
     walkRadius = 5,
@@ -575,15 +512,6 @@ spawn_npc(
     npc = Npcs.DAGANNOTH_2455,
     x = 2474,
     z = 10157,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Dagannoth
-spawn_npc(
-    npc = Npcs.DAGANNOTH_2455,
-    x = 2473,
-    z = 10159,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,

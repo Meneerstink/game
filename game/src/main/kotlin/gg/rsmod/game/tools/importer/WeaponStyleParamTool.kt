@@ -12,7 +12,7 @@ import gg.rsmod.game.RspsPaths
  * Staff -> 1. The Monkey talisman is 'Unarmed' in OSRS = no class, unchanged.
  * The server half (items.yml weapon_type) is set to the same numbers.
  *
- * Usage: `java -cp <game lib> gg.rsmod.game.tools.importer.WeaponStyleParamTool plan|apply` (servers stopped for apply).
+ * Usage: `java -cp <game lib> gg.rsmod.game.tools.importer.WeaponStyleParamTool plan|apply|--apply` (servers stopped for apply).
  */
 object WeaponStyleParamTool {
     private val GAME_CACHE = RspsPaths.data("cache")
@@ -59,6 +59,8 @@ object WeaponStyleParamTool {
             25480 to ("Wilderness sword 1" to 5),
             25481 to ("Wilderness sword 2" to 5),
             25482 to ("Wilderness sword 3" to 5),
+            // Night run 26-12: OSRS Wiki infobox combatstyle = Bladed Staff (Jab stab / Swipe slash / Fend crush).
+            23137 to ("Blue moon spear" to 26),
             25483 to ("Wilderness sword 4" to 5),
             25494 to ("Twinflame staff" to 1),
             // CW-BANNER-KLASSE (08-12): Castle Wars Saradomin/Zamorak banner (import N276/03). OSRS Wiki infobox combatstyle = Banner,
@@ -105,7 +107,7 @@ object WeaponStyleParamTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val mode = args.firstOrNull() ?: "plan"
+        val mode = if ("--apply" in args) "apply" else args.firstOrNull() ?: "plan" // --apply = how zetlive.sh calls every cache tool
         require(mode == "plan" || mode == "apply") { "Usage: plan|apply" }
         val library = CacheLibrary(GAME_CACHE)
         val mutations = ArrayList<CacheMutation>()

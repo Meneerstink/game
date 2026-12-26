@@ -132,7 +132,8 @@ enum class WeaponCombatData(
     SCYTHE(
         arrayOf(WeaponType.SCYTHE),
         AttackStyleData(CombatStyle.FIRST, WeaponStyle.ACCURATE, StyleType.SLASH, XpMode.ATTACK_XP),
-        AttackStyleData(CombatStyle.SECOND, WeaponStyle.AGGRESSIVE, StyleType.STAB, XpMode.STRENGTH_XP),
+        // OSRS Wiki "Scythe of vitur": Chop is slash (the 667 interface called it stab).
+        AttackStyleData(CombatStyle.SECOND, WeaponStyle.AGGRESSIVE, StyleType.SLASH, XpMode.STRENGTH_XP),
         AttackStyleData(CombatStyle.THIRD, WeaponStyle.AGGRESSIVE, StyleType.CRUSH, XpMode.STRENGTH_XP),
         AttackStyleData(CombatStyle.FOURTH, WeaponStyle.DEFENSIVE, StyleType.SLASH, XpMode.DEFENCE_XP),
     ),

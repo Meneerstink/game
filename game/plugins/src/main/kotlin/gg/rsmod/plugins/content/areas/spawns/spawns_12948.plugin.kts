@@ -101,15 +101,6 @@ spawn_npc(
 ) // Light creature
 spawn_npc(
     npc = Npcs.LIGHT_CREATURE,
-    x = 3239,
-    z = 9514,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Light creature
-spawn_npc(
-    npc = Npcs.LIGHT_CREATURE,
     x = 3231,
     z = 9515,
     height = 2,

@@ -405,6 +405,21 @@ class NpcCombatAudioTests {
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }
 
+    @Test
+    fun `night run 26-12 - the gap file fills only empty sound slots`() {
+        NpcCombatAudio.load(File("../../data/cfg/npcs/combat-sounds.json"))
+        assertTrue(NpcCombatAudio.loadGaps(File("../../data/cfg/npcs/combat-sound-gaps.json")) > 200)
+        val troll = NpcCombatAudio.rowFor(5521)!!
+        assertEquals(listOf(861), troll.attack.map { it.id })
+        assertEquals(849, troll.defend, "the table's own ice troll sound stays")
+        assertEquals(866, troll.death)
+        val archer = NpcCombatAudio.rowFor(7923)!!
+        assertEquals(listOf(2700), archer.attack.map { it.id })
+        assertEquals(923, archer.defend)
+        assertEquals(922, archer.death)
+        assertEquals(513, NpcCombatAudio.rowFor(1)!!.defend, "Man is untouched")
+    }
+
     companion object {
         private const val SYNTH_SOUNDS_INDEX = 4
         private val definitions = DefinitionSet()

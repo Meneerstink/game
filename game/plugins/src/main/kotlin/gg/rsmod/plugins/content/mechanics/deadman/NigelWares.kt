@@ -115,6 +115,8 @@ object NigelWares {
         // AUDIT-KLEIN-2312: OSRS sells the bags in the Motherlode Mine, which is not in this world. Price ours, below the fish barrel.
         COAL_BAG(gg.rsmod.plugins.content.skills.mining.MiningBags.COAL_BAG, 1_000, "Coal bag"),
         GEM_BAG(gg.rsmod.plugins.content.skills.mining.MiningBags.GEM_BAG, 1_000, "Gem bag"),
+        // WENS-POTION-BARREL-2412: OSRS sells it for Mastering Mixology resin, which this world does not have. Price ours.
+        CHUGGING_BARREL(gg.rsmod.plugins.content.items.potion.ChuggingBarrel.LOOSE, 5_000, "Chugging barrel"),
     }
 
     /**

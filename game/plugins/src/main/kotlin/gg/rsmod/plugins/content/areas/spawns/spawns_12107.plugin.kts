@@ -16,7 +16,6 @@ spawn_npc(npc = Npcs.ABYSSAL_LEECH, x = 3017, z = 4847, walkRadius = 5, directio
 spawn_npc(npc = Npcs.ABYSSAL_LEECH, x = 3022, z = 4852, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.ABYSSAL_LEECH, x = 3028, z = 4851, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.ABYSSAL_LEECH, x = 3033, z = 4854, walkRadius = 5, direction = Direction.NORTH)
-spawn_npc(npc = Npcs.ABYSSAL_LEECH, x = 3033, z = 4854, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.ABYSSAL_LEECH, x = 3036, z = 4854, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.ABYSSAL_LEECH, x = 3042, z = 4854, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.ABYSSAL_LEECH, x = 3048, z = 4851, walkRadius = 5, direction = Direction.NORTH)

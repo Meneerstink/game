@@ -13,7 +13,7 @@ spawn_npc(npc = Npcs.PIT_SCORPION, x = 2715, z = 9743, height = 0, walkRadius = 
 spawn_npc(npc = Npcs.PIT_SCORPION, x = 2717, z = 9742, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) //Pit Scorpion
 spawn_npc(npc = Npcs.PIT_SCORPION, x = 2721, z = 9742, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) //Pit Scorpion
 spawn_npc(npc = Npcs.PIT_SCORPION, x = 2724, z = 9745, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) //Pit Scorpion
-spawn_npc(npc = Npcs.PIT_SCORPION, x = 2715, z = 9743, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) //Pit Scorpion
+//Pit Scorpion
 spawn_npc(npc = Npcs.PIT_SCORPION, x = 2724, z = 9749, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) //Pit Scorpion
 spawn_npc(npc = Npcs.PIT_SCORPION, x = 2720, z = 9750, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) //Pit Scorpion
 spawn_npc(npc = Npcs.PIT_SCORPION, x = 2722, z = 9754, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) //Pit Scorpion

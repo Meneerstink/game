@@ -137,15 +137,6 @@ spawn_npc(
 ) // Dire Wolf
 spawn_npc(
     npc = Npcs.DIRE_WOLF,
-    x = 3311,
-    z = 5534,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Dire Wolf
-spawn_npc(
-    npc = Npcs.DIRE_WOLF,
     x = 3323,
     z = 5551,
     height = 0,
@@ -413,15 +404,6 @@ spawn_npc(
 ) // Shadow Hound
 spawn_npc(
     npc = Npcs.SHADOW_HOUND,
-    x = 3323,
-    z = 5511,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
     x = 3300,
     z = 5510,
     height = 0,
@@ -442,15 +424,6 @@ spawn_npc(
     npc = Npcs.SHADOW_HOUND,
     x = 3281,
     z = 5511,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3287,
-    z = 5508,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -765,15 +738,6 @@ spawn_npc(
 spawn_npc(
     npc = Npcs.BABY_BLACK_DRAGON,
     x = 3303,
-    z = 5546,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Baby black dragon
-spawn_npc(
-    npc = Npcs.BABY_BLACK_DRAGON,
-    x = 3298,
     z = 5546,
     height = 0,
     walkRadius = 5,

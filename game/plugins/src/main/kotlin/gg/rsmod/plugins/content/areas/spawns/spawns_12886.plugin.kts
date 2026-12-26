@@ -75,15 +75,6 @@ spawn_npc(
 spawn_npc(
     npc = Npcs.DEADLY_RED_SPIDER,
     x = 3256,
-    z = 5550,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Deadly red spider
-spawn_npc(
-    npc = Npcs.DEADLY_RED_SPIDER,
-    x = 3256,
     z = 5558,
     height = 0,
     walkRadius = 5,

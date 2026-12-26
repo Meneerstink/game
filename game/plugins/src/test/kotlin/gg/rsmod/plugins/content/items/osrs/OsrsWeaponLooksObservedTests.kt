@@ -57,6 +57,7 @@ class OsrsWeaponLooksObservedTests {
             "23753:attack" to "Mystic mist staff: combat-logger 393 vs replacer 419",
             "23755:attack" to "Dust battlestaff: combat-logger 393 vs replacer 419",
             "23757:attack" to "Mystic dust staff: combat-logger 393 vs replacer 419",
+            "26288:attack" to "Bryophyta's staff: same battlestaff bash, combat-logger 393 vs replacer 419 (weapon added to the table 26-12)",
             "22759:attack" to "Staff of the dead: bladed-staff swipe 440 (Zenyte table); the replacer only fills crush",
             "22761:attack" to "Toxic staff of the dead: as the Staff of the dead",
             "22950:attack" to "Staff of balance: as the Staff of the dead",

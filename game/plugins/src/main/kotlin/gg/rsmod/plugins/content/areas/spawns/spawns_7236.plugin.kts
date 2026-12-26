@@ -83,15 +83,6 @@ spawn_npc(
 ) // Boulder
 spawn_npc(
     npc = Npcs.BOULDER_2453,
-    x = 1816,
-    z = 4362,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Boulder
-spawn_npc(
-    npc = Npcs.BOULDER_2453,
     x = 1820,
     z = 4366,
     height = 2,

@@ -92,15 +92,6 @@ spawn_npc(
 ) // Skeleton
 spawn_npc(
     npc = Npcs.SKELETON_1471,
-    x = 2745,
-    z = 9122,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
     x = 2744,
     z = 9122,
     height = 0,
@@ -200,62 +191,8 @@ spawn_npc(
 ) // Skeleton
 spawn_npc(
     npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
     x = 2740,
     z = 9101,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2740,
-    z = 9101,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2740,
-    z = 9101,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2739,
-    z = 9102,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -283,123 +220,6 @@ spawn_npc(
     npc = Npcs.SKELETON_1471,
     x = 2745,
     z = 9102,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2739,
-    z = 9102,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2739,
-    z = 9102,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2739,
-    z = 9102,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2739,
-    z = 9102,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Skeleton
-spawn_npc(
-    npc = Npcs.SKELETON_1471,
-    x = 2703,
-    z = 9114,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,

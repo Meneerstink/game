@@ -165,6 +165,23 @@ class BulkNpcCombatDefsTests {
         assertTrue(wrong.isEmpty(), "${wrong.size} filled animations on another skeleton: $wrong")
     }
 
+    @Test
+    fun `night run 26-12 - live monsters that vanished now die on their own skeleton, also with the newest sequences`() {
+        val defs = BulkNpcCombatDefs.load(definitions, TABLE).defs
+        // Ice trolls, corpse archers and mages, Vyrewatch, bandits, dungeon rats, mithril dragon (Void / the same creature).
+        val ids = listOf(88, 195, 678, 1477, 1936, 1942, 3202, 4920, 5363, 5473, 5476, 5521, 5528, 7459, 7492, 7693, 7914, 7916, 7921, 7923, 8387, 9612, 9622, 13246, 13456)
+        ids.forEach { id ->
+            val def = defs.getValue(id)
+            assertTrue(def.deathAnimation.any { it > 0 } && def.attackAnimation > 0, "npc $id")
+            (def.deathAnimation + def.attackAnimation + def.blockAnimation).filter { it > 0 }.forEach {
+                assertTrue(AnimSkeletons.fits(definitions, store, id, it), "npc $id anim $it is another skeleton")
+            }
+        }
+        val imported = BulkNpcCombatDefs.load(definitions, TABLE.resolveSibling("osrs-combat-defs.json"))
+        assertEquals(0, imported.droppedAnimations, "sequence ids have gaps, so ids above getCount() exist")
+        listOf(15621, 15894, 15946, 15947, 15948, 15949).forEach { assertTrue(imported.defs.getValue(it).deathAnimation.any { a -> a > 0 }, "npc $it") }
+    }
+
     companion object {
         private val TABLE = Paths.get("..", "..", "data", "cfg", "npcs", "combat-defs.json").toFile()
 

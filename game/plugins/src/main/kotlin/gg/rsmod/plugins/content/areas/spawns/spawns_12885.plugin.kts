@@ -145,15 +145,6 @@ spawn_npc(
     static = false,
 ) // Ice warrior
 spawn_npc(
-    npc = Npcs.BIG_WOLF,
-    x = 3224,
-    z = 5480,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Big Wolf
-spawn_npc(
     npc = Npcs.FIRE_GIANT_1585,
     x = 3233,
     z = 5496,
@@ -262,42 +253,6 @@ spawn_npc(
     static = false,
 ) // Infernal Mage
 spawn_npc(
-    npc = Npcs.CAVE_BUG,
-    x = 3224,
-    z = 5480,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Cave bug
-spawn_npc(
-    npc = Npcs.CAVE_BUG,
-    x = 3224,
-    z = 5480,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Cave bug
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3224,
-    z = 5480,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3224,
-    z = 5480,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
     npc = Npcs.GIANT_ROCK_CRAB,
     x = 3255,
     z = 5490,
@@ -371,15 +326,6 @@ spawn_npc(
 ) // Boulder
 spawn_npc(
     npc = Npcs.BOULDER_2453,
-    x = 3253,
-    z = 5495,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Boulder
-spawn_npc(
-    npc = Npcs.BOULDER_2453,
     x = 3254,
     z = 5487,
     height = 0,
@@ -409,15 +355,6 @@ spawn_npc(
     npc = Npcs.BOULDER_2886,
     x = 3250,
     z = 5485,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Boulder
-spawn_npc(
-    npc = Npcs.BOULDER_2886,
-    x = 3259,
-    z = 5493,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -468,15 +405,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Ice giant
-spawn_npc(
-    npc = Npcs.CAVE_BUG_5750,
-    x = 3224,
-    z = 5480,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Cave bug
 spawn_npc(
     npc = Npcs.ZAMORAK_WARRIOR,
     x = 3257,

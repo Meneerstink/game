@@ -2,8 +2,8 @@ package gg.rsmod.plugins.content.areas.spawns
 
 spawn_npc(
     npc = Npcs.MITHRIL_DRAGON,
-    x = 1712,
-    z = 5312,
+    x = 1783,
+    z = 5328,
     height = 1,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -11,8 +11,8 @@ spawn_npc(
 ) // Mithril dragon
 spawn_npc(
     npc = Npcs.MITHRIL_DRAGON,
-    x = 1712,
-    z = 5312,
+    x = 1766,
+    z = 5331,
     height = 1,
     walkRadius = 5,
     direction = Direction.NORTH,

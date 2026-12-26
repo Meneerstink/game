@@ -2,8 +2,8 @@ package gg.rsmod.plugins.content.areas.spawns
 
 spawn_npc(
     npc = Npcs.GOBLIN_4412,
-    x = 1848,
-    z = 5192,
+    x = 1859,
+    z = 5201,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -11,8 +11,8 @@ spawn_npc(
 ) // Goblin
 spawn_npc(
     npc = Npcs.GOBLIN_4412,
-    x = 1848,
-    z = 5192,
+    x = 1861,
+    z = 5224,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,

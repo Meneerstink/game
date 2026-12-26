@@ -94,6 +94,9 @@ object WorldMapSquareTool {
             // squares whose floor changed after their picture was made. Grand Exchange, Falador and east Varrock stay: there the picture
             // shows paving where the landscape has a hidden floor under an object, a rebuild would draw black spots.
             "outdated-2312" to Batch("main", squares(51 to 42, 52 to 42, 52 to 43, 53 to 43, 47 to 61, 35 to 48, 43 to 49, 41 to 53), projected = true),
+            // Ruins of Unkah and the Tempoross dock (region batch 'tempoross-unkah', 25-12) came after the map work: open sea until now.
+            "unkah" to Batch("main", squares(48 to 43, 48 to 44, 49 to 43, 49 to 44),
+                listOf(Label("Ruins of<br>Unkah", 1, 3171, 2841), Label("Sea Spirit<br>Dock", 0, 3123, 2839), Label("The Storm<br>Tempor", 1, 3082, 2878)), projected = true),
         )
 
     /** Everything KOUREND-WERELDKAART-ONTBREEKT-2412 adds, in the order it has to be written. */
@@ -101,6 +104,8 @@ object WorldMapSquareTool {
         "osrs-2412" to listOf("kourend", "kebos-underground", "kourend-underground", "sire", "ungael", "osrs-names"),
         // Everything again after a landscape change (run 25-12: floors and water of the imported squares).
         "refresh-2512" to listOf("kourend", "kebos-underground", "kourend-underground", "sire", "ungael", "zul-andra", "outdated-2312"),
+        // 26-12: Unkah for the first time, and the Kourend squares whose land changed after the last run.
+        "refresh-2612" to listOf("unkah", "kourend", "kourend-underground", "kourend-dungeons"),
     )
 
     private const val MAX_ID = 0xFFFF
