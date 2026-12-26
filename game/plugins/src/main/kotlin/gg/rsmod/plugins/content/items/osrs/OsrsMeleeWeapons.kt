@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.items.osrs
 
+import gg.rsmod.plugins.api.cfg.Items
+
 /**
  * OSRS-ONTBREKEND-2012/01 (owner 20-12: "van punt 1 melee wapens willen we ze allemaal behalve ..."): the 42 OSRS melee weapons of
  * import batch punt-01-melee (cache tx-20261220-071430, local ids 26038-26079; OSRS ids in OSRS_IMPORT_MASTER.yml). Stats,
@@ -46,6 +48,13 @@ object OsrsMeleeWeapons {
     const val SUNSPEAR = 26079 // OSRS 33722
 
     val ALL: List<Int> = (26038..26079).toList()
+
+    /** OSRS Wiki item pages: "two independently rolled hits per attack", each with half of the max hit (45 is 22 and 23). */
+    val TWO_HIT_WEAPONS: Set<Int> =
+        setOf(
+            EARTHBOUND_TECPATL, INFERNAL_TECPATL, GLACIAL_TEMOTLI, SULPHUR_BLADES,
+            Items.TORAGS_HAMMERS, Items.TORAGS_HAMMERS_25, Items.TORAGS_HAMMERS_50, Items.TORAGS_HAMMERS_75, Items.TORAGS_HAMMERS_100,
+        )
 
     val DRAGON_HASTAS = intArrayOf(DRAGON_HASTA, DRAGON_HASTA_P, DRAGON_HASTA_P_PLUS, DRAGON_HASTA_P_PLUS_PLUS, DRAGON_HASTA_KP)
 

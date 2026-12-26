@@ -75,6 +75,8 @@ class SilverJewelleryTests {
         val player = player(Jewel.EFARITAYS_AID)
         val vampyre = npc("Vampyre Juvinate")
         assertEquals(1.10, SilverJewellery.damageFactor(player, vampyre))
+        assertEquals(1.0, SilverJewellery.accuracyFactor(player, vampyre), "the accuracy is for silver weapons only")
+        player.equipment[EquipmentType.WEAPON.id] = Item(Items.SILVER_SICKLE_B)
         assertEquals(1.15, SilverJewellery.accuracyFactor(player, vampyre))
         for (name in listOf("Goblin", "Vampire bat", "Revenant vampyre")) assertEquals(1.0, SilverJewellery.damageFactor(player, npc(name)), name)
         assertEquals(1.0, SilverJewellery.damageFactor(player(null), vampyre))

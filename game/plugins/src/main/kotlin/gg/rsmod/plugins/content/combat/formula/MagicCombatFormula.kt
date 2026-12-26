@@ -188,6 +188,9 @@ object MagicCombatFormula : CombatFormula {
             if (pawn.hasEquipped(EquipmentType.WEAPON, Items.DRAGON_HUNTER_WAND) && Draconic.isDraconic(target)) {
                 hit = Math.floor(hit * 7 / 5)
             }
+            // AUDIT-2612: the lance and the crossbow keep their dragonbane for a spell cast with them (wiki DPS calculator).
+            hit = Math.floor(hit * TargetModifiers.meleeDragonbaneDamage(pawn, target))
+            if (TargetModifiers.isDragonbaneRanged(pawn, target)) hit = Math.floor(hit * TargetModifiers.DHCB_DAMAGE)
             // "Damage per second/Magic": against a player praying Protect from Magic, multiply by 6/10 - the same step
             // melee and ranged already take (owner audit 2026-09-22: magic was the only style that ignored it in PvP).
             // Deflect Magic is excluded here because AncientCurses.deflectDamageTaken applies its own 6/10, never both.
@@ -333,6 +336,8 @@ object MagicCombatFormula : CombatFormula {
         if (player.hasEquipped(EquipmentType.WEAPON, Items.DRAGON_HUNTER_WAND) && Draconic.isDraconic(target)) {
             roll = Math.floor(roll * 7 / 4)
         }
+        roll = Math.floor(roll * TargetModifiers.meleeDragonbaneAccuracy(player, target))
+        if (TargetModifiers.isDragonbaneRanged(player, target)) roll = Math.floor(roll * TargetModifiers.DHCB_ACCURACY)
         // Special attack accuracy factor (Volatile Nightmare staff Immolate [3, 2] in the wiki DPS calculator), applied last.
         roll = Math.floor(roll * specialAttackMultiplier)
         return roll

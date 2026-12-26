@@ -131,7 +131,9 @@ object SilverJewellery {
 
     fun damageFactor(player: Player, target: Pawn): Double = if (aids(player, target)) AID_DAMAGE else 1.0
 
-    fun accuracyFactor(player: Player, target: Pawn): Double = if (aids(player, target)) AID_ACCURACY else 1.0
+    /** The accuracy is for silver weapons only (OSRS Wiki DPS calculator, isWearingSilverWeapon). */
+    fun accuracyFactor(player: Player, target: Pawn): Double =
+        if (aids(player, target) && gg.rsmod.plugins.content.combat.formula.WeaponBanes.isSilver(player.equipment[EquipmentType.WEAPON.id]?.id ?: -1)) AID_ACCURACY else 1.0
 
     /** A successful hit on a vampyre: one charge an attack (a multi-hit special lands in one game tick). */
     fun onHitLanded(player: Player, target: Npc) {

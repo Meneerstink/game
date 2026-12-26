@@ -49,10 +49,11 @@ class DemonbaneTests {
     @Test
     fun `the dps calculator demons and kalphites count by name (DONORS-HERCONTROLE-ALLES-1712)`() {
         listOf("Agrith Naar", "Blood reaver", "Chronozon", "Nezikchened").forEach { assertTrue(Demonbane.isDemonName(it), it) }
-        listOf("Kalphite Soldier", "Locust rider", "Giant scarab", "Small scarab").forEach {
+        // AUDIT-2612: the Queen was expected to have a species tag, but her fighting forms 1158 and 1160 have none; the wiki lists her as a kalphite.
+        listOf("Kalphite Soldier", "Locust rider", "Giant scarab", "Small scarab", "Kalphite Queen").forEach {
             assertTrue(gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula.isKalphiteName(it), it)
         }
-        listOf("Kalphite Queen", "Man", null).forEach { assertFalse(gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula.isKalphiteName(it), "$it") }
+        listOf("Man", null).forEach { assertFalse(gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula.isKalphiteName(it), "$it") }
     }
 
     @Test

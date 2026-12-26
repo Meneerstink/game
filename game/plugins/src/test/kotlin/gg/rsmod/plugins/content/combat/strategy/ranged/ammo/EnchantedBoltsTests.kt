@@ -260,11 +260,32 @@ class EnchantedBoltsTests {
         assertTrue(EnchantedBolts.applicable(dragonstone, attacker, noPotion), "shield alone, no potion, must not block Dragon's Breath")
     }
 
+    /** AUDIT-2612: these monsters carry no species tag, so the bolts treated them as ordinary targets. */
+    @Test
+    fun `dragons and fiery monsters are recognised by name for Dragon's Breath and Sea Curse`() {
+        val attacker = player(ranged = 99, hp = 99)
+        val dragonstone = EnchantedBolts.ROSTER.getValue(Items.DRAGONSTONE_DRAGON_BOLTS_E)
+        val pearl = EnchantedBolts.ROSTER.getValue(Items.PEARL_DRAGON_BOLTS_E)
+        for (name in listOf("Bronze dragon", "Steel dragon", "King Black Dragon", "Vorkath", "Pyrefiend", "Fire giant")) {
+            assertFalse(EnchantedBolts.applicable(dragonstone, attacker, npc(name = name)), "$name is immune to dragonfire")
+            assertEquals(6, EnchantedBolts.shotChange(pearl, attacker, npc(name = name), zaryte = false).bonusDamage, "$name is fiery: 99 / 15")
+        }
+        // Dragons without the fiery attribute: immune, but the water bolt does its plain damage.
+        for (name in listOf("Wyrm", "Drake", "Baby blue dragon")) {
+            assertFalse(EnchantedBolts.applicable(dragonstone, attacker, npc(name = name)), "$name is immune to dragonfire")
+            assertEquals(4, EnchantedBolts.shotChange(pearl, attacker, npc(name = name), zaryte = false).bonusDamage, "$name is not fiery: 99 / 20")
+        }
+        assertTrue(EnchantedBolts.applicable(dragonstone, attacker, npc(name = "Hill Giant")))
+        assertEquals(6, EnchantedBolts.shotChange(pearl, attacker, player(weapon = Items.STAFF_OF_FIRE), zaryte = false).bonusDamage, "a staff of fire")
+    }
+
     private fun npc(
         species: Set<Any> = emptySet(),
         hp: Int = 100,
+        name: String = "",
     ): Npc {
         val npc = mockk<Npc>(relaxed = true)
+        every { npc.name } returns name
         every { npc.species } returns species
         every { npc.combatDef } returns NpcCombatDef.DEFAULT
         every { npc.getCurrentLifepoints() } returns hp

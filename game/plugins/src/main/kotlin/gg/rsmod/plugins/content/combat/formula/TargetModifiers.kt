@@ -135,7 +135,7 @@ object TargetModifiers {
         "slash bash", "sorebones", "summoned zombie", "tarn", "the draugen", "tormented soul", "tortured soul", "trapped soul",
         "tree spirit", "treus dayth", "twisted banshee", "ulfric", "undead binder", "undead chicken", "undead cow", "undead druid",
         "undead lumberjack", "undead one", "urium shade", "vet'ion", "vorkath", "zogre", "zombie", "zombie pirate", "zombie rat",
-        "zombie swab", "zombified spawn",
+        "zombie swab", "zombified spawn", "loar shadow", "phrin shadow", "fiyr shadow", "urium shadow",
         )
 
     /**
@@ -346,8 +346,10 @@ object TargetModifiers {
         if (isWieldingTwistedBow(player)) {
             multiplier *= twistedBowDamagePercent(twistedBowMagicInput(target)) / 100.0
         }
+        // AUDIT-2612: "stacks additively with the Slayer helmet (i)" - 23/20 and 5/20 make 28/20, not 1.15 x 1.25 (damage only).
         if (isDragonbaneRanged(player, target)) {
             multiplier *= DHCB_DAMAGE
+            if (imbuedBoost(player, target, magic = false) == IMBUED_SLAYER_HELMET_BOOST) return multiplier + (IMBUED_SLAYER_HELMET_BOOST - 1.0)
         }
         multiplier *= imbuedBoost(player, target, magic = false)
         return multiplier
