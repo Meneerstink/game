@@ -181,7 +181,7 @@ object LootKeyChest {
         player.setComponentSprite(INTERFACE_ID, Layout.NOTE_RIGHT, if (noted) SPRITE_RED_RIGHT else SPRITE_GREY_RIGHT)
 
         player.setComponentText(INTERFACE_ID, Layout.BANK_USED_TEXT, player.bank.occupiedSlotCount.toString())
-        player.setComponentText(INTERFACE_ID, Layout.BANK_SIZE_TEXT, player.bank.capacity.toString())
+        player.setComponentText(INTERFACE_ID, Layout.BANK_SIZE_TEXT, player.bank.slotLimit.toString())
     }
 
     /** Clicking a key tab views that key; an empty tab does nothing. */

@@ -56,7 +56,7 @@ import java.lang.ref.WeakReference
  *  - a pet that also fights: dropped and picked up as before, Attack on the orb and tab, its own hitpoints and combat level; no
  *    pouch, no Summoning level, no timer. Defeated it goes back into the backpack, or to Perdu when that is full.
  *  - every brother has a small form of his own set effect ([Brother.effect]).
- *  - they come with 78 Member: Perdu hands them out ([claimable]).
+ *  - they come with 78 Legendary (owner 2026-12-26, first 78 Member): Perdu hands them out ([claimable]).
  *
  * BARROWS-PETS-2 (owner 2026-12-26, replaces "monsters only" and "a carrying pet does not fight"):
  *  - they fight npcs AND players "gewoon net als summoning familiars" ([FamiliarCombat.mayFightHere]: players in multi only) and can be
@@ -710,11 +710,11 @@ object BarrowsPets {
         )
     }
 
-    // ---- 78 Member --------------------------------------------------------------------------------------------------
+    // ---- 78 Legendary --------------------------------------------------------------------------------------------------
 
-    /** The brothers a 78 Member can still get from Perdu: never had (a lost one is Perdu's ordinary free return). */
+    /** The brothers a 78 Legendary Member can still get from Perdu: never had (a lost one is Perdu's ordinary free return). */
     fun claimable(player: Player): List<Brother> {
-        if (!CharacterCreatorRules.rights(player).memberColours) return emptyList()
+        if (!CharacterCreatorRules.rights(player).legendary) return emptyList()
         val had = Pets.ownedOnce(player)
         return Brother.values().filter { b -> b.variant?.let { it.pet !in had && !Pets.owns(player, it.pet) } == true }
     }

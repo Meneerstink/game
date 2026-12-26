@@ -111,6 +111,8 @@ object RemovedItems {
             gg.rsmod.plugins.content.items.armor.DragonChainbodyMigration.UNWEARABLE +
             // N577 deel 3 stap 2 (25-11): OSRS does not allow these on the GE (OsrsGeUntradeable, source in its KDoc).
             OsrsGeUntradeable.IDS +
+            // GE-REWARDS-2612 (owner 26-12 'ja eerst alle items van de grand exchange'): only as a reward, never from the GE.
+            RewardOnlyItems.IDS +
             // SPELER-20261205-7 (owner 07-12 klik 'ornament kits alleen via winkels (niet op de GE)'): kits and kitted items leave
             // the GE search too, not only the order book (GrandExchangeInterface.isOrnamentKitOrKitted).
             gg.rsmod.plugins.content.items.osrs.OrnamentKitRules.KITS + gg.rsmod.plugins.content.items.osrs.OrnamentKitRules.KITTED +

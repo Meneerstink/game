@@ -48,7 +48,7 @@ class MessagePrivateHandler : MessageHandler<MessagePrivateMessage> {
         fromPlayer.sendPrivateMessage(formattedMessage, Misc.formatForDisplay(toPlayer.username))
         toPlayer.receivePrivateMessage(
             formattedMessage,
-            fromPlayer.privilege,
+            gg.rsmod.game.model.social.ChatCrown.of(fromPlayer),
             senderName,
         )
 

@@ -408,6 +408,14 @@ object Pets {
         Familiar.updateHud(player)
     }
 
+    /** TIERS-2612 (owner 2026-12-26): the Barrows pets are for 78 Legendary; without it they stay yours but cannot come out. */
+    private fun needsLegendary(
+        player: Player,
+        variant: Variant,
+    ): Boolean =
+        BarrowsPets.Brother.named(variant.name) != null &&
+            !gg.rsmod.plugins.content.mechanics.membership.Membership.legendary(player)
+
     /** Drop on a pet item: the follower comes out. Returns true when the item was used (the engine must then not drop it). */
     fun drop(
         player: Player,
@@ -417,6 +425,10 @@ object Pets {
         val variant = variantOfItem(item) ?: return false
         if (hasFollower(player)) {
             player.message("You already have a follower.")
+            return true
+        }
+        if (needsLegendary(player, variant)) {
+            player.message("Only a 78 Legendary Member can bring out ${variant.name}. He waits for you until you are one again.")
             return true
         }
         if (BarrowsPets.Brother.named(variant.name) != null) {
@@ -738,7 +750,9 @@ object Pets {
     ): Award? {
         if (item < 0 || variantOfItem(item)?.pet != pet) return null
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.ITEM) { "pet roll hit: $pet for ${player.username}" }
-        val outcome = awardOutcome(owns(player, pet), hasFollower(player), player.inventory.hasSpace, player.bank.hasSpace)
+        // A Barrows pet given back to someone without 78 Legendary goes to the backpack instead of following him.
+        val cannotFollow = hasFollower(player) || needsLegendary(player, byItem.getValue(item))
+        val outcome = awardOutcome(owns(player, pet), cannotFollow, player.inventory.hasSpace, player.bank.hasSpace)
         // The variant received counts as unlocked (a rift guardian in its altar's colour); a duplicate gives nothing (OSRS Wiki Pet).
         // N414: a pet with no room anywhere is owned all the same - Perdu gives it back for free (OSRS: it goes to Probita).
         if (outcome == Award.LOST) recordOwned(player, listOf(pet))
@@ -873,8 +887,9 @@ object Pets {
             if (!player.inventory.add(item, 1, assureFullInsertion = true).hasSucceeded()) player.bank.add(item, 1, assureFullInsertion = true)
             return
         }
-        if (Familiar.current(player) != null) {
-            // Two followers can never be out together: the pet goes back into the backpack (bank when full), keeping its items (D17).
+        if (Familiar.current(player) != null || needsLegendary(player, variant)) {
+            // Two followers can never be out together, and a Barrows pet needs 78 Legendary: the pet goes back into the backpack (bank
+            // when full), keeping its items (D17).
             BeastOfBurden.stowPetCargo(player, item)
             player.attr.remove(PET_ITEM_ATTR)
             if (!player.inventory.add(item, 1, assureFullInsertion = true).hasSucceeded()) player.bank.add(item, 1, assureFullInsertion = true)

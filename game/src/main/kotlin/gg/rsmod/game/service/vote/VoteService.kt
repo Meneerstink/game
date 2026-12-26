@@ -6,6 +6,8 @@ import gg.rsmod.game.Server
 import gg.rsmod.game.model.World
 import gg.rsmod.game.service.GameService
 import gg.rsmod.game.service.Service
+import gg.rsmod.game.service.store.PurchaseLedger
+import gg.rsmod.game.service.store.StoreWebhook
 import gg.rsmod.util.ServerProperties
 import mu.KLogging
 import java.net.InetAddress
@@ -58,9 +60,28 @@ class VoteService : Service {
             HttpServer.create(address, 0).apply {
                 executor = Executors.newFixedThreadPool(2) { r -> Thread(r, "vote-http").apply { isDaemon = true } }
                 createContext("/vote/") { exchange -> handle(exchange, world, ledger, secret, saves) }
+                mountStore(this, world, saves, serviceProperties)
                 start()
             }
         logger.info { "Vote callback page listening on $bind:$port." }
+    }
+
+    /** TIERS-2612: the website's store shares this page's HTTPS address (StoreWebhook). */
+    private fun mountStore(
+        http: HttpServer,
+        world: World,
+        saves: Path,
+        properties: ServerProperties,
+    ) {
+        val orders = PurchaseLedger(Paths.get(properties.getOrDefault("store-orders-path", "./data/store/orders.json")))
+        // Outside data/: that folder goes into the backups, the signing secret must not.
+        val secret = Paths.get(properties.getOrDefault("store-secret-path", "./store-webhook.secret"))
+        PurchaseLedger.instance = orders
+        StoreWebhook(orders, StoreWebhook.secretFrom(secret), { accountExists(saves, it) }) { account ->
+            val game = world.getService(GameService::class.java)
+            val deliver = { PurchaseLedger.onOrder?.invoke(account) ?: Unit }
+            if (game != null) game.submitGameThreadJob { deliver() } else deliver()
+        }.mount(http)
     }
 
     private fun params(exchange: HttpExchange): Map<String, String> {

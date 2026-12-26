@@ -16,7 +16,7 @@ object CharacterCreatorRules {
     /** 78 Member (store zet hem later aan; staff-commando voor tests) */
     val MEMBER78 = AttributeKey<Boolean>(persistenceKey = "member78")
 
-    /** 78 Legendary Member */
+    /** 78 Legendary Member without an end date (staff); the paid months are Membership.LEGENDARY_UNTIL */
     val LEGENDARY78 = AttributeKey<Boolean>(persistenceKey = "legendary78")
 
     /** vrijgespeelde huidkleuren: bit (index - 22) voor de 6 'Unlock in game'-kleuren (index 22-27); hoe vrijspelen = later (eigenaar) */
@@ -48,7 +48,7 @@ object CharacterCreatorRules {
     fun rights(player: Player): Rights =
         Rights(
             member = player.attr[MEMBER78] == true,
-            legendary = player.attr[LEGENDARY78] == true,
+            legendary = gg.rsmod.plugins.content.mechanics.membership.Membership.legendary(player),
             unlockedMask = player.attr[UNLOCKED_SKINS] ?: 0,
         )
 

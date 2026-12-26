@@ -1,4 +1,4 @@
-# Voting system (owner 2026-10-10): 1,000,000 coins per vote, one per site per 12 hours, straight into the bank (VoteRewards).
+# Voting system (owner 2026-10-10): a vote casket (VoteCasket: 500,000 coins) per vote, one per site per 12 hours, straight into the bank (VoteRewards).
 # Read on every use - no rebuild needed. A site without a link is left out of ::vote (fill it in once the server is listed).
 #
 # Callback / postback URL to enter on each site's dashboard (the VPS address + the secret from game.yml VoteService):

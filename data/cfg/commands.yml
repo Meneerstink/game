@@ -1419,7 +1419,7 @@
 - name: vote
   rank: player
   usage: "::vote"
-  description: "Show the toplists to vote on: 1,000,000 coins per site every 12 hours, straight into your bank."
+  description: "Show the toplists to vote on: a vote casket (500,000 coins) per site every 12 hours, straight into your bank."
   example: "::vote"
 - name: bots
   rank: moderator
@@ -1702,6 +1702,51 @@
   usage: "::setlegendary"
   description: "Toggle 78 Legendary Member on your own account (creator options)."
   example: "::setlegendary"
+- name: claim
+  rank: player
+  usage: "::claim"
+  description: "Receive what you bought on the website, when you had no room for it before."
+  example: "::claim"
+- name: donate
+  rank: player
+  usage: "::donate"
+  description: "The link to the 78 Legacy Store on the website: memberships, tokens and packs."
+  example: "::donate"
+- name: income
+  rank: admin
+  usage: "::income [months back]"
+  description: "What the website store sold this month, or some months back."
+  example: "::income 1"
+- name: orders
+  rank: admin
+  usage: "::orders [name]"
+  description: "The last 10 website orders, of everyone or of one account."
+  example: "::orders some player"
+- name: moveorder
+  rank: admin
+  usage: "::moveorder <last 10 characters of the order> <name>"
+  description: "Give a waiting website order to another account (the buyer typed the wrong name)."
+  example: "::moveorder a1b2c3d4e5 some player"
+- name: storeorder
+  rank: admin
+  usage: "::storeorder <name> <product>"
+  description: "Test server only: pretend that <name> bought <product> on the website."
+  example: "::storeorder teamtest1 legendary"
+- name: givemember
+  rank: admin
+  usage: "::givemember <name>"
+  description: "Make an online player a 78 Member, for good."
+  example: "::givemember some player"
+- name: givelegendary
+  rank: admin
+  usage: "::givelegendary <name> <months>"
+  description: "Give an online player 78 Legendary for 1-12 months (added to the time left), with 900 tokens per month."
+  example: "::givelegendary some player 1"
+- name: givestarter
+  rank: admin
+  usage: "::givestarter <name>"
+  description: "Give an online player the Starter Pack (500 tokens), once per account."
+  example: "::givestarter some player"
 - name: setunlockskins
   rank: admin
   usage: "::setunlockskins all|off|<mask>"

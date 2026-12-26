@@ -7,6 +7,8 @@ gen/
 
 /data/saves/
 /data/logs/
+/data/store/
+/store-webhook.secret
 **/logs/botmeting/
 /data/banned_ips.txt
 /data/banned_ips.txt.tmp
