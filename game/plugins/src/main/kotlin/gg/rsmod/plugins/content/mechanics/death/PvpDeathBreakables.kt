@@ -502,14 +502,18 @@ object PvpDeathBreakables {
      * Night run 26-12: what is left after the kit or the recolour comes off can itself be untradeable (a god book, Iban's staff, a Keris
      * partisan, a corrupted Bow of Faerdhinen). The killer then gets what that plain item gives on a death, its coins - never the item.
      */
+    private val UNTRADEABLE_BASES =
+        setOf(
+            Items.HOLY_BOOK, Items.UNHOLY_BOOK, Items.BOOK_OF_BALANCE, Items.BOOK_OF_LAW, Items.BOOK_OF_WAR, Items.BOOK_OF_DARKNESS,
+            Items.IBANS_STAFF, 24649 /* Keris partisan */, Items.BOW_OF_FAERDHINEN_C,
+        )
+
     private fun coinsForUntradeable(
         item: Item,
         victim: gg.rsmod.game.model.entity.Player?,
     ): Item {
+        if (item.id !in UNTRADEABLE_BASES) return item
         val definitions = victim?.world?.definitions ?: return item
-        if (item.id == Items.COINS_995 || item.id == gg.rsmod.plugins.content.items.potion.ChuggingBarrel.LOOSE) return item
-        val def = definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item.id) ?: return item
-        if (def.tradeable || def.noted) return item
         val coins = UntradeableDeathProtection.lostCoins(definitions, item)
         return if (coins > 0) Item(Items.COINS_995, coins.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) else item
     }
