@@ -9,7 +9,7 @@
 # light= sky=0-3 (sunset night mist); strength=0-100; snow=1; filter=0-6 (vivid warm cold dramatic black/white old); corners=1; blur=0-3
 # bot= dx dz | kit=tier:budget:style; wear=item, @outfit; bare=slot,slot; look=male/female; name=; skull=; keys=; pray=; pet=npc id; spell=;
 #              spec=yes; hp=percent; face=cam / #2 / m / dx dz; do=fight #2 / fight m / skill fish / emote CHEER,CLAP (now and then one of these) /
-#              act alch / anim id ticks / fall (lies down) / walk 3 (strolls around) / run dx dz dx dz or path dx dz dx dz (up and down between those tiles)
+#              act alch / anim id ticks / fall (dies, once per 20 seconds) / walk 3 (strolls around) / run dx dz dx dz or path dx dz dx dz (up and down between those tiles)
 # npc= id dx dz | face=; attack=2 (bot 2), attack=m (the first npc of the scene); anim=id ticks        id * = the monster picked from choose=
 # prop= loc id dx dz type rotation
 # pose=yes                     everybody keeps looking at the camera; otherwise they look at who is talking

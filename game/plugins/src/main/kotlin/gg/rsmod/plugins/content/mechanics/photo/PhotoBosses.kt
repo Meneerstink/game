@@ -57,7 +57,11 @@ object PhotoBosses {
     /** A scene needs the boss awake: into Olm's chamber, or past Osmumten, who starts the Wardens. */
     internal fun wake(player: Player, key: String) {
         when (key) {
-            "olm" -> CoxRaids.raidAt(player.tile)?.let { CoxRooms.olm(it) }?.photoStart(player)
+            "olm" -> CoxRaids.raidAt(player.tile)?.let { raid ->
+                // The rooms (and the Olm) are only there once the raid has begun.
+                if (!raid.started) CoxRaids.begin(player, raid)
+                CoxRooms.olm(raid)?.photoStart(player)
+            }
             "wardens" -> ToaLobby.of(player.world).raid(player.uid)?.readyForWardens(player)
         }
     }

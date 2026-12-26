@@ -143,8 +143,8 @@ object PhotoStudio {
     private val FIGHTS = AttributeKey<Boolean>()
     private val CAPPED = AttributeKey<Boolean>()
     private const val FIRE_TICKS = 60
-    /** How long somebody who fell stays down before he goes down again: the last frame of the death animation holds for 100 seconds. */
-    private const val DOWN_TICKS = 150
+    /** Somebody who falls is gone after the death animation, only his loot is left; about once per conversation (20 seconds) he falls again. */
+    private const val DOWN_TICKS = 33
     private const val RUN_VARP = 173
     /** Side in a team fight: 0 or 1. */
     private val TEAM = AttributeKey<Int>()
