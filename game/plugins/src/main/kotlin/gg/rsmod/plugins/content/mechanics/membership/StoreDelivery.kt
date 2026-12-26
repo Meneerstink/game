@@ -103,8 +103,11 @@ object StoreDelivery {
             }
         }
         if (product.tokens > 0 || product.items.isNotEmpty()) {
-            val parts = listOfNotNull("${product.tokens} 78 Tokens".takeIf { product.tokens > 0 }, "the items are in your inventory".takeIf { product.items.isNotEmpty() })
-            player.message("<col=00ff00>Thank you for buying the ${product.name}: ${parts.joinToString(" and ")}${if (banked) " and bank" else ""}.</col>")
+            val got = listOfNotNull(
+                "%,d 78 Tokens have been added to your account".format(java.util.Locale.US, product.tokens).takeIf { product.tokens > 0 },
+                "your items are in your inventory${if (banked) " and bank" else ""}".takeIf { product.items.isNotEmpty() },
+            ).joinToString(" and ")
+            player.message("<col=00ff00>Thank you for your purchase! ${product.name}: $got.</col>")
         }
     }
 
