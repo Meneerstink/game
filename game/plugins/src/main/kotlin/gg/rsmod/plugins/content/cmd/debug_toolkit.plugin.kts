@@ -310,6 +310,17 @@ gg.rsmod.game.CommandServerCommands.handlers["oplocitem"] = { w, a ->
         if (p.gameSystem.inject(msg)) "used item $item (slot $slot) on $id at $x,$z for ${p.username}" else "no handler"
     }
 }
+// `opspellloc <name> <spell interface> <spell component> <loc id> <x> <z>` (AUDIT-2612): cast a spell on an object, e.g. the Charge Orb
+// spells on an obelisk, through the real OpLocT route.
+gg.rsmod.game.CommandServerCommands.handlers["opspellloc"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
+    val n = a.drop(1).map { it.toIntOrNull() }
+    if (p == null || n.size != 5 || n.any { it == null }) "usage: opspellloc <name> <spell interface> <spell component> <loc id> <x> <z>"
+    else {
+        val msg = gg.rsmod.game.message.impl.OpLocTMessage((n[0]!! shl 16) or n[1]!!, -1, -1, n[3]!!, n[4]!!, n[2]!!, 0)
+        if (p.gameSystem.inject(msg)) "cast ${n[0]}:${n[1]} on ${n[2]} at ${n[3]},${n[4]} for ${p.username}" else "no handler"
+    }
+}
 // `findloc <name> <loc id> [radius]`: where the locs with that id stand around the player (agent client checks).
 // `clipmap <x> <z> <height> [radius]` (N462 vault-chest route): one row per z (north first); per tile a hex digit of the open
 // cardinal steps (N=1 E=2 S=4 W=8; 'F' = free, '0' = shut in).
