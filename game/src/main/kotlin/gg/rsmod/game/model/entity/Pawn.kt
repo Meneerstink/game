@@ -216,6 +216,9 @@ abstract class Pawn(
             }
         }
 
+    /** The death task is under way: nothing that waits for a click may be queued in front of it. */
+    val hasDeathTask: Boolean get() = queues.hasDeathTask
+
     /**
      * The equipment bonus for the pawn.
      */
