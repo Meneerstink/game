@@ -24,8 +24,8 @@ class PatchState(
 
     val seed get() = findSeed()
     val growthStage get() = seed?.growthStage(mainVarbit.value)
-    val isDiseased get() = seed?.diseasedVarbits?.let { mainVarbit.value in it } ?: false
-    val isDead get() = seed?.diedVarbits?.let { mainVarbit.value in it } ?: false
+    val isDiseased get() = seed?.isDiseased(mainVarbit.value) ?: false
+    val isDead get() = seed?.isDead(mainVarbit.value) ?: false
     val compostState get() = CompostState.fromVarbit(compostVarbit.value) ?: CompostState.None
     val isProtectedThroughPayment get() = protectedVarbit.value == 1
     val isWatered get() = seed?.wateredVarbits?.let { mainVarbit.value in it } ?: false

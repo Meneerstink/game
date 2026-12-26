@@ -16,6 +16,7 @@ enum class Patch(
     CatherbyHerb(Objs.HERB_PATCH_8151, "herb patch", SeedType.Herb),
     ArdougneHerb(Objs.HERB_PATCH_8152, "herb patch", SeedType.Herb),
     MorytaniaHerb(Objs.HERB_PATCH_8153, "herb patch", SeedType.Herb),
+    TrollStrongholdHerb(18816, "herb patch", SeedType.Herb), // on the roof of the Troll Stronghold; never diseased (GrowingHandler)
 
     /**
      * Flower
@@ -75,6 +76,9 @@ enum class Patch(
      * Special
      */
     Calquat(Objs.CALQUAT_TREE_7807, "calquat tree patch", SeedType.Calquat),
+    DraynorBelladonna(7572, "belladonna patch", SeedType.Belladonna),
+    AlKharidCactus(7771, "cactus patch", SeedType.Cactus),
+    CanifisMushroom(8337, "mushroom patch", SeedType.Mushroom),
 
     /**
      * Hosidius (Great Kourend, OSRS 27111 / 27113-27115): HosidiusFarmingPatchTool gives these imported locs the growth stages

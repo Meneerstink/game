@@ -1514,6 +1514,89 @@ enum class Seed(
             clearableVarbit = 12,
         ),
     ),
+
+    // Night run 26-12: these three patches stood in the world but answered nothing. Levels, xp and stages: OSRS Wiki; varbit values: loc 7572 / 7771 / 8337.
+    Belladonna(
+        seedId = Items.BELLADONNA_SEED,
+        produce = Item(Items.CAVE_NIGHTSHADE),
+        seedType = SeedType.Belladonna,
+        SeedPlant(level = 63, plantXp = 91.0, plantedVarbit = 4, baseLives = 1),
+        SeedGrowth(
+            growthStages = 4,
+            canDisease = true,
+            diseaseSlots = 18, // ADAPTED: the chance of the calquat, the Wiki lists none
+            protectionPayment = null, // no gardener stands at this patch in the 667 cache
+            waterVarbit = null,
+            diseaseVarbit = 8,
+            diedVarbit = 11,
+        ),
+        SeedHarvest(
+            harvestXp = 512.0,
+            minLiveSaveBaseSlots = -1,
+            maxLiveSaveBaseSlots = -1,
+            harvestOption = "pick",
+            fullLivesHarvestableVarbit = 8,
+            choppableVarbit = null,
+            choppedDownVarbit = null,
+            clearableVarbit = null,
+            healthCheckVarbit = null,
+            healthCheckXp = null,
+        ),
+    ),
+    Cactus(
+        seedId = Items.CACTUS_SEED,
+        produce = Item(Items.CACTUS_SPINE),
+        seedType = SeedType.Cactus,
+        SeedPlant(level = 55, plantXp = 66.5, plantedVarbit = 8, baseLives = 3),
+        SeedGrowth(
+            growthStages = 7,
+            canDisease = true,
+            diseaseSlots = 18, // ADAPTED: the chance of the calquat, the Wiki lists none
+            protectionPayment = null, // no gardener stands at this patch in the 667 cache
+            waterVarbit = null,
+            diseaseVarbit = 18,
+            diedVarbit = 24,
+        ),
+        SeedHarvest(
+            harvestXp = 25.0,
+            minLiveSaveBaseSlots = -1,
+            maxLiveSaveBaseSlots = -1,
+            harvestOption = "pick-spine",
+            fullLivesHarvestableVarbit = 18,
+            choppableVarbit = null,
+            choppedDownVarbit = null,
+            clearableVarbit = 15,
+            healthCheckVarbit = 31,
+            healthCheckXp = 374.0,
+        ),
+    ),
+    Mushroom(
+        seedId = Items.BITTERCAP_MUSHROOM_SPORE,
+        produce = Item(Items.BITTERCAP_MUSHROOM),
+        seedType = SeedType.Mushroom,
+        SeedPlant(level = 53, plantXp = 61.5, plantedVarbit = 4, baseLives = 6),
+        SeedGrowth(
+            growthStages = 6,
+            canDisease = true,
+            diseaseSlots = 18, // ADAPTED: the chance of the calquat, the Wiki lists none
+            protectionPayment = null, // no gardener stands at this patch in the 667 cache
+            waterVarbit = null,
+            diseaseVarbit = 15,
+            diedVarbit = 20,
+        ),
+        SeedHarvest(
+            harvestXp = 57.7,
+            minLiveSaveBaseSlots = -1,
+            maxLiveSaveBaseSlots = -1,
+            harvestOption = "pick",
+            fullLivesHarvestableVarbit = 10,
+            choppableVarbit = null,
+            choppedDownVarbit = null,
+            clearableVarbit = null,
+            healthCheckVarbit = null,
+            healthCheckXp = null,
+        ),
+    ),
     ;
 
     val growableVarbits = (plant.plantedVarbit until plant.plantedVarbit + growth.growthStages).toList()
@@ -1560,6 +1643,16 @@ enum class Seed(
             ),
         ).flatten().toSet()
 
+    /**
+     * A crop that cannot fall ill in its first stage has no such value: the first of [diseasedVarbits] / [diedVarbits] then belongs to
+     * another state (calquat 18 = six fruits and 25 = diseased in the last stage, which used to count as diseased and as dead).
+     */
+    private val firstIllStage = if (seedType.growth.canDiseaseOnFirstStage) 0 else 1
+
+    fun isDiseased(varbit: Int) = varbit !in harvestableVarbits && diseasedVarbits.indexOf(varbit) >= firstIllStage
+
+    fun isDead(varbit: Int) = !isDiseased(varbit) && diedVarbits.indexOf(varbit) >= firstIllStage
+
     fun amountToPlant() = seedType.plant.amountToPlant.takeUnless { this == Jute } ?: 3
 
     lateinit var seedName: String
@@ -1573,10 +1666,10 @@ enum class Seed(
     fun growthStage(varbit: Int): Int {
         return when {
             varbit in growableVarbits -> growableVarbits.indexOf(varbit)
+            varbit in harvestableVarbits -> growth.growthStages
             wateredVarbits != null && varbit in wateredVarbits -> wateredVarbits.indexOf(varbit)
             varbit in diseasedVarbits -> diseasedVarbits.indexOf(varbit)
             varbit in diedVarbits -> diedVarbits.indexOf(varbit)
-            varbit in harvestableVarbits -> growth.growthStages
             else -> 0
         }
     }
