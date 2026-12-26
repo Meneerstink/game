@@ -28,7 +28,7 @@ class FamiliarAttackAudioTests {
     @Test
     fun `all executable familiar attacks keep their sourced animation for cache dispatch`() {
         val executable = SummoningCombatDefinitions.values.filter { it.isExecutable }
-        assertEquals(72, executable.size)
+        assertEquals(73, executable.size)
         assertTrue(executable.all { it.attackAnimation >= 0 })
     }
 

@@ -75,7 +75,7 @@ object SigilStore {
 
     private val SOLD = Sigil.values().associateWith { AttributeKey<Int>("sigil_store_${it.number}") }
 
-    fun stock(player: Player, sigil: Sigil): Int = if (player.attr[SOLD.getValue(sigil)] == 1) 0 else 1
+    fun stock(player: Player, sigil: Sigil): Int = if (!sigil.enabled || player.attr[SOLD.getValue(sigil)] == 1) 0 else 1
 
     fun buy(player: Player, sigil: Sigil): Result {
         if (sigil !in products) return Result.NOT_FOR_SALE

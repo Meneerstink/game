@@ -518,10 +518,11 @@ object CursesSuite : Conformance.Suite {
                 .mapNotNull { Regex("hp: (\\d+)/\\d+ -> (\\d+)/").find(it.text)?.let { m -> m.groupValues[2].toInt() - m.groupValues[1].toInt() } }
                 .filter { it > 0 }
         val dealt = run.recording.of("Conf2", "out").filter { it.cycle >= c0 && it.text.startsWith("hits ") }.flatMap { damages(it.text) }.filter { it > 0 }
-        val fraction = soul["heal_fraction"]?.get("divergent")?.asDouble()
+        // The hit bot is a player: the owner's 5% (NERF-2612), not the donor's 20%.
+        val fraction = gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.SOUL_SPLIT_HEAL_PLAYER_PCT / 100.0
         if (dealt.isNotEmpty()) {
             val measured = heals.sum().toDouble() / dealt.sum()
-            run.check(e, "soul split: healed share of damage dealt", "%.2f".format(java.util.Locale.ENGLISH, measured), "divergent" to fraction?.let { "%.2f".format(java.util.Locale.ENGLISH, it) }, same = { a, b -> a != null && b != null && Math.abs(a.toString().toDouble() - b.toString().toDouble()) <= 0.05 })
+            run.check(e, "soul split: healed share of damage dealt", "%.2f".format(java.util.Locale.ENGLISH, measured), "owner 2026-12-26" to "%.2f".format(java.util.Locale.ENGLISH, fraction), same = { a, b -> a != null && b != null && Math.abs(a.toString().toDouble() - b.toString().toDouble()) <= 0.05 })
         }
         val projs = run.recording.events.filter { it.cycle >= c0 && it.kind == "proj" }.map { idOf(it.text.replace("gfx=", "id=")) }.distinct()
         run.add(Result(e, "soul split projectiles seen", if (projs.isNotEmpty()) Verdict.PASS else Verdict.FAIL, "a projectile per damaging hit", "$projs"))

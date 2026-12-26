@@ -190,7 +190,9 @@ class ClassicPetsTests {
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/skills/summoning/pets.plugin.kts").readText()
         val handled = setOf("pick-up", "talk-to", "interact-with", "shoo")
         val missing = Pets.variants.filter { it.classic }.flatMap { v ->
-            defs.get(NpcDef::class.java, v.npc).options.filterNotNull().filter { it.isNotBlank() }.map { it.lowercase() }.filter { it !in handled }.map { "${v.name} (${v.npc}): $it" }
+            defs.get(NpcDef::class.java, v.npc).options.filterNotNull().filter { it.isNotBlank() }.map { it.lowercase() }
+                // The Barrows brothers fight (BARROWS-PETS-2512; familiar.plugin.kts and BarrowsPets handle their Attack).
+                .filter { it !in handled && !(it == "attack" && BarrowsPets.canFight(v.npc)) }.map { "${v.name} (${v.npc}): $it" }
         }.distinct()
         // N407 (owner 2026-10-31): the Clockwork cat's "Shoo" releases it like RS (Void ClockworkCat.kt).
         assertEquals(emptyList(), missing)

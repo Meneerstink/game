@@ -151,7 +151,7 @@ data class FamiliarCapabilities(
             )
         }
 
-    val bobSlots: Int get() = BeastOfBurden.storageFor(pouch)?.key?.capacity ?: 0
+    val bobSlots: Int get() = BeastOfBurden.storageFor(pouch)?.slots ?: 0
     val bobType: FamiliarInventoryKind
         get() = when {
             isBeastOfBurden -> FamiliarInventoryKind.BEAST_OF_BURDEN

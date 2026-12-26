@@ -53,7 +53,9 @@ class BeastOfBurdenTests {
         // pet, one per burden trinket size.
         assertEquals(31 + BurdenTrinkets.Tier.values().size, BeastOfBurden.allKeys.size)
         assertEquals(BeastOfBurden.allKeys.size, BeastOfBurden.allKeys.map { it.name }.distinct().size)
+        // The saved packs keep their size and name for ever (NERF-2612); how much may go in is FamiliarNerfTests'.
         assertEquals(listOf(6, 9, 12, 18, 30), BeastOfBurden.PET_KEYS.values.map { it.capacity })
+        assertEquals(listOf("bob_pet_6", "bob_pet_9", "bob_pet_12", "bob_pet_18", "bob_pet_30"), BeastOfBurden.PET_KEYS.values.map { it.name })
         assertFalse(BeastOfBurden.isBobNpc(Npcs.SPIRIT_WOLF))
     }
 
@@ -193,12 +195,35 @@ class BeastOfBurdenTests {
     @Test
     fun `partial deposit removes only cargo that fits`() {
         val player = newPlayer(familiarNpcId = Npcs.PACK_YAK)
-        assertEquals(29, BeastOfBurden.grant(player, Item(Items.LOGS, 29)))
+        assertEquals(19, BeastOfBurden.grant(player, Item(Items.LOGS, 19)))
         player.inventory.add(Items.LOGS, 3, assureFullInsertion = true)
 
         assertEquals(1, BeastOfBurden.deposit(player, Item(Items.LOGS, 3)))
         assertEquals(2, player.inventory.getItemCount(Items.LOGS))
-        assertEquals(30, player.containers.getValue(BeastOfBurden.PACK_YAK_KEY).getItemCount(Items.LOGS))
+        assertEquals(20, player.containers.getValue(BeastOfBurden.PACK_YAK_KEY).getItemCount(Items.LOGS))
+    }
+
+    /** NERF-2612: the yak went from 30 to 20; nobody loses what was in it, and there is room again below 20. */
+    @Test
+    fun `a yak filled before the nerf keeps everything, gives it back and takes nothing until it holds fewer than twenty`() {
+        val player = newPlayer(familiarNpcId = Npcs.PACK_YAK)
+        assertEquals(20, BeastOfBurden.activeSlots(player))
+        assertEquals(29, BeastOfBurden.grant(player, Item(Items.LOGS, 29)))
+        assertEquals(5, BeastOfBurden.grant(player, Item(TEST_STACKABLE, 5)))
+        val pack = player.containers.getValue(BeastOfBurden.PACK_YAK_KEY)
+        player.inventory.add(Items.LOGS, 1, assureFullInsertion = true)
+        assertEquals(0, BeastOfBurden.deposit(player, Item(Items.LOGS, 1), 0))
+        assertEquals(29, pack.getItemCount(Items.LOGS))
+        // A stack that is in there already takes no extra slot.
+        player.inventory[1] = Item(TEST_STACKABLE, 7)
+        assertEquals(7, BeastOfBurden.deposit(player, Item(TEST_STACKABLE, 7), 1))
+        assertEquals(12, pack.getItemCount(TEST_STACKABLE))
+        repeat(10) { assertEquals(1, BeastOfBurden.withdraw(player, pack.rawItems.indexOfFirst { it?.id == Items.LOGS }, 1)) }
+        assertEquals(20, pack.rawItems.count { it != null })
+        assertEquals(0, BeastOfBurden.deposit(player, Item(Items.LOGS, 1), player.inventory.rawItems.indexOfFirst { it?.id == Items.LOGS }))
+        assertEquals(1, BeastOfBurden.withdraw(player, pack.rawItems.indexOfFirst { it?.id == Items.LOGS }, 1))
+        assertEquals(1, BeastOfBurden.deposit(player, Item(Items.LOGS, 5), player.inventory.rawItems.indexOfFirst { it?.id == Items.LOGS }))
+        assertEquals(20, pack.rawItems.count { it != null })
     }
 
     @Test

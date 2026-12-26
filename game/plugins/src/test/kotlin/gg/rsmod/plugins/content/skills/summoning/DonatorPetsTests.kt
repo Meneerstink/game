@@ -48,7 +48,9 @@ class DonatorPetsTests {
             assertEquals(name, npc.name)
             assertTrue(npc.combatLevel <= 0, "$name shows combat level ${npc.combatLevel}")
             val ops = npc.options.filterNotNull().filter { it.isNotBlank() }
-            assertTrue("Pick-up" in ops && ops.none { it.equals("Attack", ignoreCase = true) || it.equals("Shear", ignoreCase = true) }, "$name ops $ops")
+            assertTrue("Pick-up" in ops && ops.none { it.equals("Shear", ignoreCase = true) }, "$name ops $ops")
+            // BARROWS-PETS-2: the brothers fight and can be fought back; the Goblin and the Sheep cannot.
+            assertEquals(BarrowsPets.Brother.of(v.npc) != null, ops.any { it.equals("Attack", ignoreCase = true) }, "$name ops $ops")
             // Talk-to opens a dialogue with the pet's head: only a pet that has a chat head offers it.
             assertEquals(npc.chatheadModels?.isNotEmpty() == true, "Talk-to" in ops, "$name ops $ops, chat head ${npc.chatheadModels?.toList()}")
 

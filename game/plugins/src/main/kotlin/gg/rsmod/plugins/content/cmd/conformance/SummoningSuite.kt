@@ -18,6 +18,8 @@ import gg.rsmod.plugins.content.cmd.Sweeps
 import gg.rsmod.plugins.content.combat.LifepointUnits
 import gg.rsmod.plugins.content.cmd.conformance.Conformance.Result
 import gg.rsmod.plugins.content.cmd.conformance.Conformance.Verdict
+import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_ATTACK_SPEED
+import gg.rsmod.plugins.content.skills.summoning.SummoningCatalogue
 import gg.rsmod.plugins.content.skills.summoning.BeastOfBurden
 import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_LIFETIME_TIMER
 import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_SPECIAL_POINTS_ATTR
@@ -74,6 +76,9 @@ object SummoningSuite : Conformance.Suite {
      */
     private val ERA = mapOf(12796 to mapOf("time_minutes" to 32))
     private const val ERA_SOURCE = "rs wiki 667 era"
+
+    /** Attack speed, max hits, hitpoints and storage are the owner's (NERF-2612), not a donor's. */
+    private const val NERF_SOURCE = "owner 2026-12-26"
 
     /**
      * Boosts the donors file as invisible that are really visible boosts given when the owner talks to the familiar. RS Wiki
@@ -267,8 +272,8 @@ object SummoningSuite : Conformance.Suite {
         special(run, bot, fam, dummy, data, v, n, common, e)
 
         // 6. Beast of burden.
-        val capacity = era["bob_capacity"] ?: v?.get("bob_capacity")?.takeIf { !it.isNull }?.asInt() ?: n?.get("bob_size")?.asText()?.toIntOrNull()?.takeIf { it > 0 }
-        if (capacity != null && Familiar.current(bot) != null) bob(run, bot, fam, capacity, era["bob_capacity"], v, n, e)
+        val capacity = SummoningCatalogue[data].inventory.capacity.takeIf { it > 0 }
+        if (capacity != null && Familiar.current(bot) != null) bob(run, bot, fam, capacity, n, e)
 
         // 7. Panel texts, invisible boosts, every npc option.
         if (Familiar.current(bot) != null) {
@@ -726,7 +731,7 @@ object SummoningSuite : Conformance.Suite {
             if (!selfDefenceOnly) run.expectTrue(e, "attacks when ordered (80 ticks)", attackCycles.size >= 2, "attack animations=${attackCycles.size}", ">= 2")
             val intervals = attackCycles.zipWithNext { x, y -> y - x }
             val speed = intervals.groupBy { it }.maxByOrNull { it.value.size }?.key
-            run.check(e, "attack speed (ticks)", speed, "void" to (a["speed"]?.takeIf { !it.isNull }?.asInt() ?: v["attack_speed"]?.takeIf { !it.isNull }?.asInt()))
+            run.check(e, "attack speed (ticks)", speed, NERF_SOURCE to FAMILIAR_ATTACK_SPEED)
             a["projectile"]?.takeIf { !it.isNull }?.asInt()?.let { p ->
                 val projs = run.recording.events.filter { it.cycle >= c && it.kind == "proj" && it.text.contains("to=dummy") }.map { idOf(it.text.replace("gfx=", "id=")) }
                 run.check(e, "attack projectile", projs.groupBy { it }.maxByOrNull { it.value.size }?.key, "void" to p)
@@ -966,13 +971,11 @@ object SummoningSuite : Conformance.Suite {
         bot: Client,
         fam: Npc,
         capacity: Int,
-        eraCapacity: Int?,
-        v: JsonNode?,
         n: JsonNode?,
         e: String,
     ) {
-        val capacityRef = eraCapacity?.let { ERA_SOURCE to it } ?: ("void" to v?.get("bob_capacity")?.takeIf { !it.isNull }?.asInt())
-        run.check(e, "bob capacity (server storage)", BeastOfBurden.activeContainer(bot)?.capacity, capacityRef, "novite" to n?.get("bob_size")?.asText()?.toIntOrNull()?.takeIf { it > 0 })
+        val capacityRef = NERF_SOURCE to capacity
+        run.check(e, "bob capacity (server storage)", BeastOfBurden.activeSlots(bot), capacityRef, "novite" to n?.get("bob_size")?.asText()?.toIntOrNull()?.takeIf { it > 0 })
         // A forager only gives items (RS: withdraw only) - storing is refused by design, nothing to fill.
         if (BeastOfBurden.isWithdrawOnlyNpc(fam.id)) return
         bot.inventory.removeAll()

@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.hunter
 
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilBalance
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.DynamicObject
@@ -327,7 +328,9 @@ object Hunter {
 
     internal fun catchAmount(player: Player, item: Int, amounts: IntRange): Int {
         val chinchompa = item == Items.CHINCHOMPA || item == Items.RED_CHINCHOMPA || item == Items.BLACK_CHINCHOMPA
-        return if (chinchompa && Sigils.effective(player, Sigil.THE_HUNTER)) 3 else player.world.random(amounts)
+        val caught = player.world.random(amounts)
+        val extra = chinchompa && Sigils.effective(player, Sigil.THE_HUNTER) && player.world.randomDouble() < SigilBalance.HUNTER_EXTRA_CHANCE
+        return caught + if (extra) 1 else 0
     }
 
     /** OSRS Wiki "Butterfly (Hunter)": with a net at the creature's level, barehanded ten levels higher. */

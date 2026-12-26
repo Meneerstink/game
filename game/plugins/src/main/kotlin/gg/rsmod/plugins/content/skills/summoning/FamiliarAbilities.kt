@@ -4,6 +4,7 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ext.message
@@ -41,9 +42,9 @@ object FamiliarAbilities {
         when (SummoningPouchData.values.firstOrNull { it.npc == familiar.id } to option.lowercase()) {
             SummoningPouchData.UNICORN_STALLION to "cure" -> cure(player, familiar)
             SummoningPouchData.SMOKE_DEVIL to "flames" ->
-                spell(player, familiar, ledgerMaxHit = 150.0, animation = 7816, graphic = -1, projectile = 1473, sound = DUST_DEVIL_FIRE, impactSound = DUST_DEVIL_FIRE_IMPACT)
+                spell(player, familiar, animation = 7816, graphic = -1, projectile = 1473, sound = DUST_DEVIL_FIRE, impactSound = DUST_DEVIL_FIRE_IMPACT)
             SummoningPouchData.KARAMTHULHU_OVERLORD to "drown" ->
-                spell(player, familiar, ledgerMaxHit = 76.0, animation = 7970, graphic = 1474, projectile = 1477, sound = KARAMTHULHU_ATTACK)
+                spell(player, familiar, animation = 7970, graphic = 1474, projectile = 1477, sound = KARAMTHULHU_ATTACK)
             SummoningPouchData.DESERT_WYRM to "burrow" -> burrow(player, familiar)
             SummoningPouchData.BARKER_TOAD to "cannon" -> cannon(player, familiar)
             else -> return false
@@ -70,7 +71,6 @@ object FamiliarAbilities {
     private fun spell(
         player: Player,
         familiar: Npc,
-        ledgerMaxHit: Double,
         animation: Int,
         graphic: Int,
         projectile: Int,
@@ -81,8 +81,23 @@ object FamiliarAbilities {
             player.message(Familiar.NOT_ENOUGH_POINTS)
             return
         }
-        if (strike(player, familiar, ledgerMaxHit, animation, graphic, projectile, HitType.MAGIC, sound, impactSound)) Familiar.spendPoints(player, POINTS)
+        if (strike(player, familiar, { normalHit(familiar, it) }, animation, graphic, projectile, HitType.MAGIC, sound, impactSound)) Familiar.spendPoints(player, POINTS)
     }
+
+    /** Flames and Drown never miss but hit no harder than the familiar's own attack (as in Void), on players too. */
+    private fun normalHit(
+        familiar: Npc,
+        target: Pawn,
+    ): Int = SummoningCombatDefinitions.getByNpc(familiar.id)?.let { FamiliarCombat.maxHitAgainst(it, target) } ?: 0
+
+    /**
+     * The cannonball: Toad Bark's damage on a monster. NERF-2612: on a player the toad's own hit against players - the owner's figures
+     * know no familiar special that hurts players harder than that (it did 30, and never missed).
+     */
+    fun cannonHit(
+        familiar: Npc,
+        target: Pawn,
+    ): Int = if (target is Player) normalHit(familiar, target) else SummoningSpecialMoves.TOAD_BARK_MAX_HIT
 
     /** Darkan BarkerToad.shootCannonball: a loaded cannonball needs no scroll; the scroll (Toad Bark) needs no cannonball. */
     private fun cannon(
@@ -93,14 +108,15 @@ object FamiliarAbilities {
             player.message("Your toad needs to be loaded with a cannonball first.")
             return
         }
-        if (strike(player, familiar, 300.0, 7703, 1401, 1402, HitType.RANGE, BARKER_TOAD_SPECIAL_ATTACK)) FamiliarPerks.unloadToad(familiar)
+        if (strike(player, familiar, { cannonHit(familiar, it) }, 7703, 1401, 1402, HitType.RANGE, BARKER_TOAD_SPECIAL_ATTACK)) FamiliarPerks.unloadToad(familiar)
     }
 
     /** One extra-strong attack in place of a normal one, on whoever the familiar or else its owner is fighting. */
     private fun strike(
         player: Player,
         familiar: Npc,
-        ledgerMaxHit: Double,
+        /** The hardest hit on that target, x10. */
+        maxHit: (Pawn) -> Int,
         animation: Int,
         graphic: Int,
         projectile: Int,
@@ -113,7 +129,7 @@ object FamiliarAbilities {
             player.message("Your familiar has no target to attack.")
             return false
         }
-        return FamiliarCombat.strike(player, familiar, target, ledgerMaxHit, animation, graphic, projectile, hitType, sound, impactSound)
+        return FamiliarCombat.strike(player, familiar, target, maxHit(target).toDouble(), animation, graphic, projectile, hitType, sound, impactSound)
     }
 
     /** The best ore of the rocks with these object ids, or null. */

@@ -122,8 +122,12 @@ object TrollChathead {
 fun FacialExpression.chatheadAnimation(
     world: World,
     npcId: Int,
-): Int =
-    when {
+): Int {
+    // BARROWS-HOOFD-2612: every Lil' brother has his own poses on the 667 head rig.
+    gg.rsmod.plugins.content.skills.summoning.BarrowsPets.Brother.of(npcId)?.let {
+        return gg.rsmod.plugins.content.skills.summoning.BarrowsPetFaces.animation(it, this)
+    }
+    return when {
         CreatureChathead.isCreaturePet(npcId) -> CreatureChathead.animation(this)
         TrollChathead.isTroll(world, npcId) -> TrollChathead.animation(this)
         // K02: an OSRS pet plays its own OSRS chathead sequence or stays still - the human poses only for PetChatheads.HUMAN_POSE.
@@ -131,3 +135,4 @@ fun FacialExpression.chatheadAnimation(
         ChatheadRig.isClassic(world, npcId) -> classic
         else -> hd
     }
+}

@@ -35,7 +35,7 @@ import gg.rsmod.plugins.content.inter.attack.AttackTab
  *  * Turmoil: Attack +15% + 10% of the target's Attack level, Defence +15% + 10% of the target's
  *    Defence, Strength +23% + 4% of the target's Strength (N496 owner balance 2026-10-31; 2011 was
  *    15 / 10 / 15 %; target level contribution capped at [TURMOIL_TARGET_LEVEL_CAP]).
- *  * Soul Split heals 20% of the hit and drains a player target's prayer by 20% of the hit;
+ *  * Soul Split heals 20% of the hit (5% on a player, NERF-2612) and drains a player target's prayer by 20% of the hit;
  *    Wrath deals up to 300% of the Prayer level in a 5x5 area on the wearer's death (PROVEN from
  *    the same Novite source - `Utils.getRandom(level * 3)` - this file previously had 250%, which
  *    was a bug, not a sourced value); Deflects block like Protect prayers and reflect 10% of qualifying
@@ -1329,11 +1329,31 @@ object AncientCurses {
     private const val SOUL_SPLIT_TARGET_GFX = 2264
 
     /**
-     * Soul Split heals 20 % of the damage and drains 20 % of it from the target's prayer. Per hit that is a fifth of a
+     * Soul Split heals 20 % of the damage ([soulSplitHeal]) and drains 20 % of it from the target's prayer. Per hit that is a fifth of a
      * small number, and flooring each hit on its own lost everything below 5 (owner 2026-09-22: "Soul Split: hits van 1-4
      * geven niets"). The remainder is carried per player, so every 5 damage dealt is exactly 1 point over a fight.
      */
     private val SOUL_SPLIT_HEAL_REMAINDER = AttributeKey<Int>()
+
+    /** Owner 2026-12-26: Soul Split heals 5% of the damage done to a player (was 20%); against monsters it stays 20%. */
+    const val SOUL_SPLIT_HEAL_PCT = 20
+    const val SOUL_SPLIT_HEAL_PLAYER_PCT = 5
+
+    /**
+     * What Soul Split heals for [damage] on [target]. The remainder is in hundredths of a hitpoint, one for both rates, so small hits
+     * still add up and changing between a player and a monster neither gains nor loses anything.
+     */
+    internal fun soulSplitHeal(
+        attacker: Pawn,
+        target: Pawn,
+        damage: Int,
+    ): Int {
+        if (damage <= 0) return 0
+        val total = (attacker.attr[SOUL_SPLIT_HEAL_REMAINDER] ?: 0) + damage * (if (target is Player) SOUL_SPLIT_HEAL_PLAYER_PCT else SOUL_SPLIT_HEAL_PCT)
+        attacker.attr[SOUL_SPLIT_HEAL_REMAINDER] = total % 100
+        return total / 100
+    }
+
     private val SOUL_SPLIT_DRAIN_REMAINDER = AttributeKey<Int>()
 
     internal fun soulSplitFifths(
@@ -1364,7 +1384,7 @@ object AncientCurses {
                 lifespan = CURSE_PROJECTILE_LIFESPAN,
             ),
         )
-        if (!gg.rsmod.plugins.content.combat.LifeLeech.immune(target)) attacker.heal(soulSplitFifths(attacker, SOUL_SPLIT_HEAL_REMAINDER, damage))
+        if (!gg.rsmod.plugins.content.combat.LifeLeech.immune(target)) attacker.heal(soulSplitHeal(attacker, target, damage))
         if (target is Player) target.decreasePrayerPoints(soulSplitFifths(target, SOUL_SPLIT_DRAIN_REMAINDER, damage))
         attacker.playSound(SOUL_SPLIT_HIT_SOUND, volume = Prayers.PRAYER_SOUND_VOLUME)
         // Graphic packet delays are 20 ms client cycles; one game tick is 30 cycles.

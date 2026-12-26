@@ -73,14 +73,12 @@ object FarmTicker {
             }
         }
 
-    /** The seed types that would grow [ahead] farming ticks from now (PROJECT48 S62 Sigil of Nature: one extra cycle per five minutes). */
-    fun futureSeedTypes(
-        world: World,
-        ahead: Int,
-    ): SeedTypesForTick {
-        val tick = world.attr[Constants.worldFarmTick]!! + ahead
-        return SeedTypesForTick(seedTypes(tick), replenishProduceSeedTypes(tick))
-    }
+    /** The extra growth step on every other normal growth opportunity for each seed type. */
+    fun acceleratedSeedTypes(tick: Int, extraEvery: Int): SeedTypesForTick =
+        SeedTypesForTick(
+            seedTypes(tick).filterTo(mutableSetOf()) { tick / it.growth.growthFrequency % extraEvery == 0 },
+            emptySet(),
+        )
 
     /**
      * Move to the next global farming tick

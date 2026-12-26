@@ -36,7 +36,6 @@ object Sigils {
 
     /** S04 Sigil of Exaggeration: the non-combat skills (Cooking .. Construction) and the boost they hold. */
     val EXAGGERATED_SKILLS: IntRange = 7..22
-    const val EXAGGERATION_BOOST = 5
 
     /** The attuned sigils of a player: sigil numbers, comma separated (persisted). */
     val ATTUNED = AttributeKey<String>(persistenceKey = "p48_sigils_attuned")
@@ -282,17 +281,20 @@ object Sigils {
         return Result.OK
     }
 
-    /** The immediate effect of attuning or unattuning (the rest is read by the hooks): Exaggeration lifts / drops the +5 boost at once. */
+    /** The immediate effect of attuning or unattuning (the rest is read by the hooks): Exaggeration applies its boost at once. */
     private fun onChanged(
         player: Player,
         sigil: Sigil,
         attuned: Boolean,
     ) {
+        if (sigil == Sigil.THE_LIGHTBEARER) {
+            gg.rsmod.plugins.content.inter.attack.SpecialEnergyRegen.onSigilChanged(player, attuned)
+        }
         if (sigil != Sigil.EXAGGERATION) return
         for (skill in EXAGGERATED_SKILLS) {
             val max = player.skills.getMaxLevel(skill)
             if (attuned) {
-                player.skills.alterCurrentLevel(skill, EXAGGERATION_BOOST, EXAGGERATION_BOOST)
+                player.skills.alterCurrentLevel(skill, SigilBalance.EXAGGERATION_BOOST, SigilBalance.EXAGGERATION_BOOST)
             } else if (player.skills.getCurrentLevel(skill) > max) {
                 player.skills.setCurrentLevel(skill, max)
             }

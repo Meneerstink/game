@@ -37,7 +37,7 @@ class ToaZebakLifeLeechTests {
             "combat/strategy/MagicCombatStrategy.kt" to listOf("heal > 0"),
             "combat/strategy/PoweredStaffCombatStrategy.kt" to listOf("PoweredStaves.leechHeal"),
             "combat/strategy/ranged/ammo/EnchantedBolts.kt" to listOf("Effect.LIFE_LEECH ->"),
-            "mechanics/prayer/AncientCurses.kt" to listOf("soulSplitFifths(attacker"),
+            "mechanics/prayer/AncientCurses.kt" to listOf("soulSplitHeal(attacker"),
         ).forEach { (file, markers) ->
             val lines = src(file).lines()
             markers.forEach { m ->

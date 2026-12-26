@@ -102,6 +102,9 @@ class SummoningSpecialMoveTests {
         // The relaxed mock target is no spawned npc: stub the engagement gate (ROOT_CAUSES #115) like plugins.canAttack above.
         io.mockk.mockkObject(gg.rsmod.plugins.content.combat.Combat)
         every { gg.rsmod.plugins.content.combat.Combat.canEngage(familiar, target) } returns true
+        // NERF-2612: the titan's special can miss; here the four hits land, miss, land, land.
+        io.mockk.mockkObject(FamiliarCombat)
+        every { FamiliarCombat.specialLands(familiar, target, FamiliarAttackStyle.RANGED) } returnsMany listOf(true, false, true, true)
         try {
             every { familiar.dealHit(target, any(), any(), any(), any(), any(), any()) } returns mockk(relaxed = true)
             val sent = mutableListOf<Message>()
@@ -128,7 +131,8 @@ class SummoningSpecialMoveTests {
                 target,
                 SummoningScrollData.STEEL_OF_LEGENDS_SCROLL,
             )
-            verify(exactly = 4) { familiar.dealHit(target, 0.1, 24.4, true, any(), any(), HitType.RANGE) }
+            verify(exactly = 3) { familiar.dealHit(target, 0.1, 12.0, true, any(), any(), HitType.RANGE) }
+            verify(exactly = 1) { familiar.dealHit(target, 0.1, any(), false, any(), any(), HitType.RANGE) }
             assertEquals(
                 listOf(
                     SummoningSpecialMoves.SPECIAL_CAST_SOUND,
@@ -140,6 +144,7 @@ class SummoningSpecialMoveTests {
             )
         } finally {
             io.mockk.unmockkObject(gg.rsmod.plugins.content.combat.Combat)
+            io.mockk.unmockkObject(FamiliarCombat)
             unmockkStatic("gg.rsmod.plugins.content.combat.PawnExtKt")
         }
     }

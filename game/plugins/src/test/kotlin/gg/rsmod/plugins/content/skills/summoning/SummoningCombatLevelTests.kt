@@ -117,6 +117,7 @@ class SummoningCombatLevelTests {
                 "attackRange" to { it.attackRange },
                 "attackSpeed" to { it.attackSpeed },
                 "maxHit" to { it.maxHit },
+                "maxHitPlayers" to { it.maxHitPlayers },
                 "attackAnimation" to { it.attackAnimation },
                 "blockAnimation" to { it.blockAnimation },
                 "deathAnimation" to { it.deathAnimation },

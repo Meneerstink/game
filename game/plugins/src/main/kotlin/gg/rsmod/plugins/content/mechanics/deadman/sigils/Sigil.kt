@@ -10,7 +10,7 @@ enum class Sigil(
     val label: String,
     val tier: Int,
     val kind: Kind,
-    /** The attuned item (untradeable, always kept on death) and the unattuned item (sold by Nigel, never traded between players). */
+    /** The attuned item (untradeable) and the unattuned item (sold by Nigel, never traded between players). */
     val attunedId: Int,
     val unattunedId: Int,
     /** Cooldown in seconds of an activatable sigil, or -1 when the sigil is passive. */
@@ -61,7 +61,7 @@ enum class Sigil(
     DECEPTION(41, "Sigil of Deception", 1, Kind.SKILLING, 25581, 25582, -1, 0),
     LITHENESS(42, "Sigil of Litheness", 1, Kind.SKILLING, 25583, 25584, -1, 0),
     STORAGE(43, "Sigil of Storage", 1, Kind.SKILLING, 25585, 25586, -1, 0),
-    BINDING(44, "Sigil of Binding", 2, Kind.COMBAT, 25587, 25588, 15, 12),
+    BINDING(44, "Sigil of Binding", 2, Kind.COMBAT, 25587, 25588, SigilBalance.BINDING_COOLDOWN_SECONDS, 12),
     LAST_RECALL(45, "Sigil of Last Recall", 2, Kind.UTILITY, 25589, 25590, 300, 0),
     ONSLAUGHT(46, "Sigil of Onslaught", 2, Kind.COMBAT, 25591, 25592, -1, 0),
     SPECIALISED_STRIKES(47, "Sigil of Specialised Strikes", 2, Kind.COMBAT, 25593, 25594, 20, 12),
@@ -72,7 +72,7 @@ enum class Sigil(
     THE_MENACING_MAGE(52, "Sigil of the Menacing Mage", 2, Kind.COMBAT, 25603, 25604, -1, 0),
     THE_PORCUPINE(53, "Sigil of the Porcupine", 2, Kind.COMBAT, 25605, 25606, 60, 15),
     THE_RUTHLESS_RANGER(54, "Sigil of the Ruthless Ranger", 2, Kind.COMBAT, 25607, 25608, -1, 0),
-    THE_SERPENT(55, "Sigil of the Serpent", 2, Kind.UTILITY, 25609, 25610, 180, 600),
+    THE_SERPENT(55, "Sigil of the Serpent", 2, Kind.UTILITY, 25609, 25610, SigilBalance.SERPENT_COOLDOWN_SECONDS, SigilBalance.SERPENT_IMMUNITY_SECONDS),
     FINALITY(56, "Sigil of Finality", 3, Kind.COMBAT, 25611, 25612, 60, 12),
     RAMPAGE(57, "Sigil of Rampage", 3, Kind.COMBAT, 25613, 25614, -1, 0),
     REMOTE_STORAGE(58, "Sigil of Remote Storage", 3, Kind.SKILLING, 25615, 25616, -1, 0),
@@ -89,8 +89,14 @@ enum class Sigil(
 
     enum class Kind { COMBAT, SKILLING, UTILITY }
 
-    /** Owner 23-11 (11/36/50/60) + owner 05-12 keuze 3 (66 Feral Fighter): retained only to recognise legacy items/saves; never active or awarded. */
-    val enabled: Boolean get() = number !in setOf(11, 36, 50, 60, 66)
+    /** Retired entries remain readable in legacy items and saves. */
+    val enabled: Boolean get() =
+        when (this) {
+            THE_ALCHEMANIAC, AGGRESSION, THE_BLOODHOUND, AGILE_FORTUNE, THE_FERAL_FIGHTER -> false
+            // owner 2026-12-26: retire these OSRS Armageddon sigils.
+            RESTORATION, FINALITY, SPECIALISED_STRIKES, LAST_RECALL, REMOTE_STORAGE, STORAGE, PROSPERITY, VERSATILITY -> false
+            else -> true
+        }
 
     val activatable: Boolean get() = cooldownSeconds >= 0
 

@@ -16,9 +16,14 @@ private const val RECOVERY_RED = "<col=ff0000>"
 /**
  * Familiar item storage: the nine beasts of burden and the twenty-two foragers.
  *
- * Capacities are the ledger's, not this file's - the beast-of-burden keys carry the sourced
- * 3/6/9/12/7/7/18/7/30 and every forager carries the sourced 30, with
- * [SummoningLedger.validate] failing the server on any disagreement. The two contracts differ in
+ * How many slots a familiar may fill is the ledger's ([SummoningCatalogue]), not this file's, with
+ * [SummoningLedger.validate] failing the server on any disagreement.
+ *
+ * NERF-2612 (owner 2026-12-26): pack yak 30 -> 20, war tortoise 18 -> 14, spirit terrorbird 12 -> 10, bull ant 9 -> 7, and the
+ * burden trinkets the same. The CONTAINERS keep their old size and name on purpose: a player whose yak held 30 items logs in with
+ * all 30, sees them and can take them out; only putting something in is refused while the familiar holds [Storage.slots] or more.
+ * Never make a container smaller - a saved item in a slot that is gone cannot be loaded.
+ * The two contracts differ in
  * direction only: a beast of burden accepts deposits, a forager is withdraw-only.
  *
  * Reuses the existing generic [Player.containers]/[ContainerKey]/`register_container_key`
@@ -44,7 +49,13 @@ object BeastOfBurden {
      * of burden takes items the player hands it; a forager "will find certain items from time to
      * time, and can carry up to 30. You are only able to 'Withdraw' items from these familiars."
      */
-    data class Storage(val key: ContainerKey, val essenceOnly: Boolean = false, val withdrawOnly: Boolean = false)
+    data class Storage(
+        val key: ContainerKey,
+        val essenceOnly: Boolean = false,
+        val withdrawOnly: Boolean = false,
+        /** How many slots may be filled; the container itself may be bigger (see the object's kdoc). */
+        val slots: Int = key.capacity,
+    )
 
     val THORNY_SNAIL_KEY = ContainerKey("bob_thorny_snail", capacity = 3, stackType = ContainerStackType.NORMAL)
     val SPIRIT_KALPHITE_KEY = ContainerKey("bob_spirit_kalphite", capacity = 6, stackType = ContainerStackType.NORMAL)
@@ -59,13 +70,13 @@ object BeastOfBurden {
     private val beastOfBurdenStorage = mapOf(
         SummoningPouchData.THORNY_SNAIL to Storage(THORNY_SNAIL_KEY),
         SummoningPouchData.SPIRIT_KALPHITE to Storage(SPIRIT_KALPHITE_KEY),
-        SummoningPouchData.BULL_ANT to Storage(BULL_ANT_KEY),
-        SummoningPouchData.SPIRIT_TERRORBIRD to Storage(SPIRIT_TERRORBIRD_KEY),
+        SummoningPouchData.BULL_ANT to Storage(BULL_ANT_KEY, slots = 7),
+        SummoningPouchData.SPIRIT_TERRORBIRD to Storage(SPIRIT_TERRORBIRD_KEY, slots = 10),
         SummoningPouchData.ABYSSAL_PARASITE to Storage(ABYSSAL_PARASITE_KEY, essenceOnly = true),
         SummoningPouchData.ABYSSAL_LURKER to Storage(ABYSSAL_LURKER_KEY, essenceOnly = true),
-        SummoningPouchData.WAR_TORTOISE to Storage(WAR_TORTOISE_KEY),
+        SummoningPouchData.WAR_TORTOISE to Storage(WAR_TORTOISE_KEY, slots = 14),
         SummoningPouchData.ABYSSAL_TITAN to Storage(ABYSSAL_TITAN_KEY, essenceOnly = true),
-        SummoningPouchData.PACK_YAK to Storage(PACK_YAK_KEY),
+        SummoningPouchData.PACK_YAK to Storage(PACK_YAK_KEY, slots = 20),
     )
 
     /**
@@ -95,11 +106,12 @@ object BeastOfBurden {
     private val storageByPouch = beastOfBurdenStorage + foragerStorage
 
     /**
-     * N423: the pack of a pet with a bound burden trinket, one per trinket size (6/9/12/18/30, the familiar it is named after).
+     * N423: the pack of a pet with a bound burden trinket, one per trinket ([BurdenTrinkets.Tier.packSize]; how much of it may be
+     * filled is [BurdenTrinkets.Tier.slots], the same as the familiar it is named after).
      * Only the pet that is out carries anything; a bigger trinket moves the pack along ([moveUpgradedCargo]).
      */
     val PET_KEYS: Map<BurdenTrinkets.Tier, ContainerKey> =
-        BurdenTrinkets.Tier.values().associateWith { ContainerKey("bob_pet_${it.slots}", capacity = it.slots, stackType = ContainerStackType.NORMAL) }
+        BurdenTrinkets.Tier.values().associateWith { ContainerKey("bob_pet_${it.packSize}", capacity = it.packSize, stackType = ContainerStackType.NORMAL) }
 
     val allKeys = storageByPouch.values.map { it.key } + PET_KEYS.values
 
@@ -239,7 +251,7 @@ object BeastOfBurden {
     private fun petStorage(player: Player): Storage? {
         if (Pets.current(player) == null) return null
         val tier = BurdenTrinkets.followerTier(player) ?: return null
-        return Storage(PET_KEYS.getValue(tier))
+        return Storage(PET_KEYS.getValue(tier), slots = tier.slots)
     }
 
     /** True while an upgraded pet (a bound burden trinket) is following - it carries like a beast of burden. */
@@ -293,6 +305,9 @@ object BeastOfBurden {
 
     /** True while the familiar out is one of the abyssal ones that carry rune / pure essence only. */
     fun isEssenceOnly(player: Player): Boolean = storage(player)?.essenceOnly == true
+
+    /** How many slots the familiar or upgraded pet that is out may fill, or null when nothing that carries is out. */
+    fun activeSlots(player: Player): Int? = storage(player)?.slots
 
     /** The active familiar inventory key, if the summoned familiar can carry items. */
     fun activeKey(player: Player): ContainerKey? = storage(player)?.key
@@ -375,7 +390,7 @@ object BeastOfBurden {
         val held = container(player, key)
         // Audit E-06 / 25-12: every stack goes in as it is, starting with the one that was clicked. Taking "one of this id" out of the
         // inventory left the charged one behind when an empty one lay before it, and the window's copies had no charges at all.
-        val moved = player.inventory.moveEach(held, item.id, requested, startSlot = from).moved
+        val moved = player.inventory.moveEach(held, item.id, requested, startSlot = from, slotLimit = storage.slots).moved
         // Novite 667 BeastOfBurden.store: a stack that only partly fits stores what fits and says so.
         if (moved < requested) player.message(NO_SPACE_MESSAGE)
         if (moved <= 0) return 0
@@ -388,7 +403,7 @@ object BeastOfBurden {
      * Adds [item] directly into the active familiar's storage without taking it from the
      * player's inventory first - for specials that generate items in the familiar itself
      * (e.g. Cheese Feast) rather than depositing something the player already carries.
-     * Returns the amount actually added.
+     * Returns the amount actually added. Only foragers get anything this way; [Storage.slots] is not checked.
      */
     fun grant(player: Player, item: Item): Int {
         val key = activeKey(player) ?: return 0

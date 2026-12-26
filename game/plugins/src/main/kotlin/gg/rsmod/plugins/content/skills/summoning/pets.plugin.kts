@@ -231,6 +231,27 @@ on_command("petheads", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
         }
         return@on_command
     }
+    // `petheads brothers [name]`: every pose of the Lil' brothers' chat heads for as long as it lasts (BARROWS-HOOFD-2612), to measure them.
+    if (args.getOrNull(0) == "brothers") {
+        val brothers = BarrowsPets.Brother.values().filter { args.size < 2 || it.name.equals(args[1], ignoreCase = true) }
+        player.queue {
+            for (brother in brothers) {
+                val npc = brother.variant?.npc ?: continue
+                for (pose in BarrowsPetFaces.all(brother)) {
+                    val length = player.world.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, pose)?.cycleLength ?: 0
+                    player.openInterface(interfaceId = 242, parent = 752, child = 13)
+                    player.setComponentNpcHead(interfaceId = 242, component = 2, npc = npc)
+                    player.setComponentAnim(interfaceId = 242, component = 2, anim = pose)
+                    player.setComponentText(interfaceId = 242, component = 3, text = brother.petName)
+                    player.setComponentText(interfaceId = 242, component = 4, text = "pose $pose")
+                    player.setComponentText(interfaceId = 242, component = 5, text = "")
+                    wait(length + 1)
+                }
+            }
+            player.closeInterface(242)
+        }
+        return@on_command
+    }
     // `petheads npc <id> ...`: any npc's chat head, 12 ticks each (the native 667 heads the pets are compared with).
     if (args.getOrNull(0) == "npc") {
         player.queue {

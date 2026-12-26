@@ -388,9 +388,11 @@ object SummoningLedger {
                 requireNotNull(storage) {
                     "${entry.pouch.name} carries ${entry.inventory.capacity} items but has no container."
                 }
-            check(carrier.key.capacity == entry.inventory.capacity) {
-                "${entry.pouch.name} carries ${entry.inventory.capacity} items, " +
-                    "but its container holds ${carrier.key.capacity}."
+            check(carrier.slots == entry.inventory.capacity) {
+                "${entry.pouch.name} carries ${entry.inventory.capacity} items, but it may fill ${carrier.slots} slots."
+            }
+            check(carrier.key.capacity >= carrier.slots) {
+                "${entry.pouch.name} may fill ${carrier.slots} slots of a container of ${carrier.key.capacity}."
             }
             check(carrier.essenceOnly == entry.inventory.essenceOnly) {
                 "${entry.pouch.name} essence-only is ${entry.inventory.essenceOnly} in the ledger " +

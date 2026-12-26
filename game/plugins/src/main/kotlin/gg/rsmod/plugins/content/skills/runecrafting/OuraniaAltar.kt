@@ -67,11 +67,10 @@ object OuraniaAltar {
         if (taken <= 0) return
         val level = player.skills.getCurrentLevel(Skills.RUNECRAFTING)
         val diary = Diaries.claimed(player, Diaries.Diary.ARDOUGNE) >= 2
-        val sigil = SigilSkilling.runecraftMultiplier(player)
         val made = (0 until taken).map { pick(level, player.world.random(RANGE - 1)) }.groupingBy { it }.eachCount()
         for ((craft, count) in made.toSortedMap()) {
             val extra = if (diary) (0 until count).count { player.world.random(999) < craft.bonus } else 0
-            val runes = (count + extra) * sigil
+            val runes = SigilSkilling.runecraftYield(player, count + extra)
             val left = runes - player.inventory.add(craft.id, runes, assureFullInsertion = false).completed
             if (left > 0) player.world.spawn(gg.rsmod.game.model.entity.GroundItem(craft.id, left, player.tile, player))
             craft.rune?.let { SkillingPets.runecraft(player, it, count) }

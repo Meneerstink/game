@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
  * breach monster 1/1,000 / 1/2,000 / 1/4,000, Deadman's Chest 1/100 / 1/200 / 1/400 - no bracket boost; the two big ones never drop.
  */
 class BurdenTrinketDropsTests {
-    private val t = BurdenTrinkets.Tier.values().associateBy { it.slots }
+    private val t = BurdenTrinkets.Tier.values().associateBy { it.packSize }
 
     @Test
     fun `the decided chances`() {

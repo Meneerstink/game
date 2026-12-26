@@ -69,6 +69,8 @@ object FamiliarCombat {
         SummoningPouchData.DESERT_WYRM to NormalAttackSounds(4309),
         SummoningPouchData.SPIRIT_SCORPION to NormalAttackSounds(4280),
         SummoningPouchData.SPIRIT_TZ_KIH to NormalAttackSounds(4627, ranged = 4630),
+        // lore_giant_rat (667 synth 4266 = OSRS 4588 byte for byte); its hit 4188 and death 4230 are the same creature's.
+        SummoningPouchData.ALBINO_RAT to NormalAttackSounds(4266),
         SummoningPouchData.COMPOST_MOUND to NormalAttackSounds(4233),
         SummoningPouchData.GIANT_CHINCHOMPA to NormalAttackSounds(4675),
         SummoningPouchData.HONEY_BADGER to NormalAttackSounds(4160),
@@ -134,8 +136,8 @@ object FamiliarCombat {
 
     /**
      * RCV-010 A1: every familiar damage figure in this package (the [SummoningCombatDefinitions] ledger's
-     * maxHit and every special-move max hit) is sourced from Void, whose life-point unit is real HP x10
-     * (Vampyre bat 40, Pack yak 125). Hitpoints, hitsplats and [dealHit] are 1:1 real HP, so the
+     * max hits and every special-move max hit) is written on Void's life-point unit, real HP x10
+     * (Vampyre bat 30 = 3). Hitpoints, hitsplats and [dealHit] are 1:1 real HP, so the
      * figures are converted here, once, the same way `NpcAttacks` converts its x10 sections (max / 10.0).
      */
     const val LEDGER_UNITS_PER_HITPOINT = 10.0
@@ -250,6 +252,30 @@ object FamiliarCombat {
 
     private const val MAX_STRIKE_DISTANCE = 16
 
+    /**
+     * Whether one hit of a special move that can miss lands (owner 2026-12-26 "kan missen": the Steel titan's and the Iron titan's; every
+     * other special still always hits). Rolled exactly like the familiar's normal attack, a new roll for every hit.
+     */
+    fun specialLands(
+        familiar: Npc,
+        target: Pawn,
+        style: FamiliarAttackStyle,
+    ): Boolean {
+        if (blockedBySummoningProtection(target)) return false
+        val formula =
+            when (style) {
+                FamiliarAttackStyle.RANGED -> {
+                    familiar.prepareAttack(CombatClass.RANGED, StyleType.RANGED, WeaponStyle.ACCURATE)
+                    RangedCombatFormula
+                }
+                else -> {
+                    familiar.prepareAttack(CombatClass.MELEE, StyleType.CRUSH, WeaponStyle.CONTROLLED)
+                    MeleeCombatFormula
+                }
+            }
+        return formula.getAccuracy(familiar, target) >= familiar.world.randomDouble()
+    }
+
     /** One attack in [oneIn] lands [hits] times; [animation] / [graphic] is its own look, -1 = the normal attack's. */
     data class ExtraHits(val oneIn: Int, val hits: Int, val animation: Int = -1, val graphic: Int = -1)
 
@@ -280,6 +306,15 @@ object FamiliarCombat {
     /** Knowledge Base, kyatt: "if summoned or called directly into combat, its first attack can deal up to triple normal damage". */
     const val POUNCE = 3
 
+    /** NERF-2612 (owner 2026-12-26 "alleen tegen monsters"): the kyatt's triple first hit is not for players. */
+    fun pounceFactor(target: Pawn): Int = if (target is Player) 1 else POUNCE
+
+    /** The hardest [definition]'s normal attack hits [target], x10: the owner gave every familiar one figure for monsters, one for players. */
+    fun maxHitAgainst(
+        definition: SummoningCombatDefinition,
+        target: Pawn,
+    ): Int = if (target is Player) definition.maxHitPlayers else definition.maxHit
+
     /** "Directly into combat": its first attack comes within this many cycles of appearing. */
     const val POUNCE_CYCLES = 10
 
@@ -306,18 +341,20 @@ object FamiliarCombat {
 
     /** Knowledge Base, lava titan: "Chance of inflicting 50 extra damage with every attack" (life points; one in ten, Darkan). */
     private const val LAVA_EXTRA_ONE_IN = 10
-    private const val LAVA_EXTRA_HIT = 50.0
+    private const val LAVA_EXTRA_HIT = 50
+
+    /** That extra damage on [target]: 5 on a monster; on a player never more than its own hit (owner 2026-12-26). */
+    fun lavaExtraHit(
+        definition: SummoningCombatDefinition,
+        target: Pawn,
+    ): Int = minOf(LAVA_EXTRA_HIT, maxHitAgainst(definition, target))
 
     /**
-     * The familiars that take a player's Prayer instead of his hitpoints: the Tz-Kih the whole hit (Knowledge Base "Despair"), the
-     * abyssal titan half of it (Darkan's half; Lunagang: "verlaagt in plaats van de life points van spelers prayer points").
+     * The familiars that take a player's Prayer instead of his hitpoints: the Tz-Kih (Knowledge Base "Despair") and the abyssal titan
+     * (Lunagang: "verlaagt in plaats van de life points van spelers prayer points"). How much at most is
+     * [SummoningCombatDefinition.maxHitPlayers] (owner 2026-12-26: 2 Prayer a hit for both; before that 5 and 11).
      */
-    fun prayerDrainShare(pouch: SummoningPouchData): Double =
-        when (pouch) {
-            SummoningPouchData.SPIRIT_TZ_KIH -> 1.0
-            SummoningPouchData.ABYSSAL_TITAN -> 0.5
-            else -> 0.0
-        }
+    fun drainsPrayer(pouch: SummoningPouchData): Boolean = pouch == SummoningPouchData.SPIRIT_TZ_KIH || pouch == SummoningPouchData.ABYSSAL_TITAN
 
     /**
      * Where a familiar may fight [target] (owner A9 2026-10-11, dossier 4a "alleen tegen NPC's; tegen spelers alleen in multi",
@@ -492,7 +529,7 @@ object FamiliarCombat {
         }
         val extraHits = EXTRA_HITS[definition.pouch]
         val hits = if (tramples) 2 else extraHits?.let { hitsPerAttack(definition.pouch, familiar.world.random(it.oneIn - 1)) } ?: 1
-        val maxHit = definition.maxHit.toDouble() * (if (pounces) POUNCE else 1)
+        val maxHit = maxHitAgainst(definition, target).toDouble() * (if (pounces) pounceFactor(target) else 1)
         if (hits > 1 && extraHits != null && extraHits.animation >= 0) {
             familiar.animate(extraHits.animation, priority = true)
             familiar.graphic(extraHits.graphic)
@@ -539,11 +576,10 @@ object FamiliarCombat {
         val accuracy = formula.getAccuracy(familiar, target)
         // 2011 Knowledge Base, spirit Tz-Kih: "when fighting other players, the Tz-Kih will drain your opponent's Prayer instead of
         // inflicting damage". The drain is what the hit would have done; its hitsplat is a 0.
-        val drainShare = prayerDrainShare(definition.pouch)
-        if (drainShare > 0.0 && target is Player) {
+        if (drainsPrayer(definition.pouch) && target is Player) {
             val lands = !summoningProtected && accuracy >= familiar.world.randomDouble()
-            val drain = if (lands) (familiar.world.random(ledgerToHitpoints(maxHit).toInt()) * drainShare).toInt() else 0
-            dealLedgerHit(familiar, target, definition.maxHit.toDouble(), false, hitDelay, hitType) { hit ->
+            val drain = if (lands) familiar.world.random(ledgerToHitpoints(maxHit).toInt()) else 0
+            dealLedgerHit(familiar, target, maxHit, false, hitDelay, hitType) { hit ->
                 if (drain > 0) hit.hit.addAction { target.alterPrayerPoints(-drain) }
             }
             return
@@ -554,7 +590,7 @@ object FamiliarCombat {
             ) { hit -> attachOwnerExperience(hit, familiar, owner, target) }
         }
         if (definition.pouch == SummoningPouchData.LAVA_TITAN && !summoningProtected && familiar.world.random(LAVA_EXTRA_ONE_IN - 1) == 0) {
-            dealLedgerHit(familiar, target, LAVA_EXTRA_HIT, true, hitDelay, hitType) { hit -> attachOwnerExperience(hit, familiar, owner, target) }
+            dealLedgerHit(familiar, target, lavaExtraHit(definition, target).toDouble(), true, hitDelay, hitType) { hit -> attachOwnerExperience(hit, familiar, owner, target) }
         }
         dealLedgerHit(
             familiar,

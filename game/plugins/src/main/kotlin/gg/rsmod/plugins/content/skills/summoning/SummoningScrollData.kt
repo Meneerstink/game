@@ -542,7 +542,8 @@ enum class SummoningScrollData(
         arrayOf(Items.RAVENOUS_LOCUST_POUCH),
         1.5,
         1.5,
-        12,
+        // Owner 2026-12-26: three times in a row at most (60 points), was 12 points = five times.
+        20,
         6,
         greyedScroll = Items.FAMINE_SCROLL_GREYED,
     ),

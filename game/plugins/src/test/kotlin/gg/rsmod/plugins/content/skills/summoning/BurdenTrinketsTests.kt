@@ -41,7 +41,7 @@ class BurdenTrinketsTests {
         val defs = SummoningTestCache.definitions
         val fairies = defs.get(ItemDef::class.java, TRINKET_OF_FAIRIES)
         assertEquals(listOf(24232, 24233, 24234, 24235, 24236), BurdenTrinkets.Tier.values().map { it.item })
-        assertEquals(listOf(6, 9, 12, 18, 30), BurdenTrinkets.Tier.values().map { it.slots })
+        assertEquals(listOf(6, 7, 10, 14, 20), BurdenTrinkets.Tier.values().map { it.slots })
         val raw = com.displee.cache.CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString())
         val meshes = mutableSetOf<Int>()
         try {
@@ -55,7 +55,7 @@ class BurdenTrinketsTests {
                 // The bytes are exactly the tool's: the fairy trinket's icon camera, the trinket's own mesh.
                 val bytes = requireNotNull(raw.data(19, t.item ushr 8, t.item and 0xFF)) { "item ${t.item} missing" }
                 val mesh = ((bytes[1].toInt() and 0xFF) shl 8) or (bytes[2].toInt() and 0xFF)
-                assertTrue(java.util.Arrays.equals(gg.rsmod.game.tools.importer.BurdenTrinketTool.itemBytes(t.trinketName, mesh, 10_000 * t.slots), bytes), "${t.trinketName} bytes")
+                assertTrue(java.util.Arrays.equals(gg.rsmod.game.tools.importer.BurdenTrinketTool.itemBytes(t.trinketName, mesh, 10_000 * t.packSize), bytes), "${t.trinketName} bytes")
                 assertNotEquals(gg.rsmod.game.tools.importer.BurdenTrinketTool.TRINKET_OF_FAIRIES_MODEL, mesh, "${t.trinketName} reuses the fairy trinket mesh")
                 assertTrue(meshes.add(mesh), "${t.trinketName} shares a mesh")
                 assertTrue(raw.data(7, mesh, 0) != null, "${t.trinketName}: mesh $mesh missing")
@@ -99,7 +99,7 @@ class BurdenTrinketsTests {
     fun `the bind question is the approved text`() {
         val ok = BurdenTrinkets.BindCheck.Ok("Beef", "Beef", null)
         assertEquals(
-            "Bind this trinket to your Beef? It will carry 30 items for you - just like a Pack yak. You keep the trinket and can unbind it at any time.",
+            "Bind this trinket to your Beef? It will carry 20 items for you - just like a Pack yak. You keep the trinket and can unbind it at any time.",
             BurdenTrinkets.bindQuestion(BurdenTrinkets.Tier.PACK_YAK, ok),
         )
         val bigger = BurdenTrinkets.BindCheck.Ok("Beef", "Beef", BurdenTrinkets.Tier.KALPHITE)
@@ -112,7 +112,7 @@ class BurdenTrinketsTests {
         p.inventory.add(24236, 1)
         assertEquals("Your Pack yak burden trinket is not bound to a pet.", BurdenTrinkets.checkText(p, BurdenTrinkets.Tier.PACK_YAK))
         p.attr[BurdenTrinkets.BOUND_ATTR] = "Beef=24236"
-        assertEquals("Your Pack yak burden trinket is bound to your Upgraded Beef (30 storage).", BurdenTrinkets.checkText(p, BurdenTrinkets.Tier.PACK_YAK))
+        assertEquals("Your Pack yak burden trinket is bound to your Upgraded Beef (20 storage).", BurdenTrinkets.checkText(p, BurdenTrinkets.Tier.PACK_YAK))
         // The trinket in the bank counts the same.
         p.inventory.remove(24236, 1)
         p.bank.add(24236, 1)
@@ -161,7 +161,9 @@ class BurdenTrinketsTests {
             assertEquals(b.basId, u.basId, "npc $up animations")
             val ops = u.options.toList().take(5).filterNotNull().filter { it.isNotBlank() }
             // Talk-to (when the pet has it), then Store, then Pick-up and the pet's own ops.
-            assertEquals("Store", ops[if (ops.first() == "Talk-to") 1 else 0], "npc $up ops $ops")
+            // A Barrows brother has Attack second and Store last (DonatorPetTool).
+            if (BarrowsPets.canFight(up)) assertEquals(listOf("Talk-to", "Attack", "Pick-up", "Store"), ops, "npc $up")
+            else assertEquals("Store", ops[if (ops.first() == "Talk-to") 1 else 0], "npc $up ops $ops")
             assertTrue(ops.size <= 5 && "Pick-up" in ops, "npc $up ops $ops")
             assertEquals(base, Pets.baseNpc(up))
             assertEquals(Pets.variantOfNpc(base), Pets.variantOfNpc(up))
@@ -174,7 +176,8 @@ class BurdenTrinketsTests {
     fun `the pet packs are registered, sized per trinket and named as the pet's`() {
         BurdenTrinkets.Tier.values().forEach { t ->
             val key = BeastOfBurden.PET_KEYS.getValue(t)
-            assertEquals(t.slots, key.capacity)
+            assertEquals(t.packSize, key.capacity)
+            assertTrue(t.slots <= key.capacity)
             assertTrue(key in BeastOfBurden.allKeys, "${key.name} is not registered (it would not be saved)")
             assertEquals("your pet's pack", gg.rsmod.plugins.content.mechanics.ownership.Possessions.label(key))
         }

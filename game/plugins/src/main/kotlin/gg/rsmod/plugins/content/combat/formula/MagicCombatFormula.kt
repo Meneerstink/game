@@ -174,7 +174,7 @@ object MagicCombatFormula : CombatFormula {
             if (pawn is Player) hit = Math.floor(hit * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.damageFactor(pawn, target)) // Efaritay's aid
             // Revenant sceptres: "an additional 50% magic accuracy and damage boost ... when attacking any NPC in the Wilderness",
             // "also applied to any combat spells cast when it is equipped" (RevenantWeapons).
-            if (pawn is Player && gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(pawn, target)) hit = Math.floor(hit * 3 / 2)
+            if (pawn is Player) gg.rsmod.plugins.content.items.osrs.RevenantWeapons.damageAndAccuracyFactor(pawn, target).let { if (it != 1.0) hit = Math.floor(hit * it) }
             // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
             if (pawn is Player && gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.avariceBoost(pawn, target)) hit = Math.floor(hit * 6 / 5)
             if (pawn is Player && gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.surgeBoost(pawn, target)) hit = Math.floor(hit * 23 / 20)
@@ -322,7 +322,7 @@ object MagicCombatFormula : CombatFormula {
         var smoke = Math.floor(base * gg.rsmod.plugins.content.items.osrs.SmokeStaves.accuracyMultiplier(player, castingSpell(player)))
         smoke = Math.floor(smoke * TargetModifiers.imbuedBoost(player, target, magic = true))
         smoke = Math.floor(smoke * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.accuracyFactor(player, target)) // Efaritay's aid
-        if (gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(player, target)) smoke = Math.floor(smoke * 3 / 2)
+        gg.rsmod.plugins.content.items.osrs.RevenantWeapons.damageAndAccuracyFactor(player, target).let { if (it != 1.0) smoke = Math.floor(smoke * it) }
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.avariceBoost(player, target)) smoke = Math.floor(smoke * 6 / 5)
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.surgeBoost(player, target)) smoke = Math.floor(smoke * 23 / 20)

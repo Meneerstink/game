@@ -53,6 +53,7 @@ class SummoningCatalogueTests {
     /**
      * The nine beasts of burden and their exact sourced capacities. The three abyssal familiars
      * carry 7 / 12 / 20 essence (owner 2026-10-30, N426: RuneScape/Void, not Novite's 2011 7 / 7 / 7).
+     * Bull ant, terrorbird, tortoise and yak: owner 2026-12-26 (NERF-2612), were 9 / 12 / 18 / 30.
      */
     @Test
     fun `beasts of burden carry their sourced capacities`() {
@@ -60,13 +61,13 @@ class SummoningCatalogueTests {
             mapOf(
                 SummoningPouchData.THORNY_SNAIL to (3 to false),
                 SummoningPouchData.SPIRIT_KALPHITE to (6 to false),
-                SummoningPouchData.BULL_ANT to (9 to false),
-                SummoningPouchData.SPIRIT_TERRORBIRD to (12 to false),
+                SummoningPouchData.BULL_ANT to (7 to false),
+                SummoningPouchData.SPIRIT_TERRORBIRD to (10 to false),
                 SummoningPouchData.ABYSSAL_PARASITE to (7 to true),
                 SummoningPouchData.ABYSSAL_LURKER to (12 to true),
-                SummoningPouchData.WAR_TORTOISE to (18 to false),
+                SummoningPouchData.WAR_TORTOISE to (14 to false),
                 SummoningPouchData.ABYSSAL_TITAN to (20 to true),
-                SummoningPouchData.PACK_YAK to (30 to false),
+                SummoningPouchData.PACK_YAK to (20 to false),
             )
         val actual =
             SummoningCatalogue.inCategory(FamiliarCategory.BEAST_OF_BURDEN).associate {

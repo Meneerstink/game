@@ -557,10 +557,8 @@ on_button(662, 65) { // "Order your familiar to attack a target"
         if (FamiliarAction.ATTACK in Pets.orbActions(player) && Pets.current(player) != null) player.message("Select a target for your pet.")
         return@on_button
     }
-    // R07.3b update: 72/73 fighting familiars now have real, sourced combat data wired via
-    // set_combat_def above and FamiliarCombat - only Albino Rat (SummoningCombatDefinitions.
-    // blockedCombatValues) still lacks a sourced attack/death animation. commandAttack (bound to
-    // the spell-on-npc/spell-on-player packets, not this button) rejects that one honestly.
+    // All 73 fighting familiars have sourced combat data (set_combat_def above and FamiliarCombat). commandAttack is bound to the
+    // spell-on-npc/spell-on-player packets, not to this button.
     player.message("Select a target for your familiar.")
 }
 

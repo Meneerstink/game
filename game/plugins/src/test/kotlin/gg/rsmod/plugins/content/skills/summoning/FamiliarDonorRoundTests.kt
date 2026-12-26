@@ -50,9 +50,9 @@ class FamiliarDonorRoundTests {
 
     @Test
     fun `titans defend against melee and the wolpertinger against magic only`() {
-        assertEquals(1.10, FamiliarPerks.defenceMultiplier(SummoningPouchData.IRON_TITAN, magic = false))
-        assertEquals(1.15, FamiliarPerks.defenceMultiplier(SummoningPouchData.STEEL_TITAN, magic = false))
-        assertEquals(1.05, FamiliarPerks.defenceMultiplier(SummoningPouchData.WOLPERTINGER, magic = true))
+        assertEquals(1.05, FamiliarPerks.defenceMultiplier(SummoningPouchData.IRON_TITAN, magic = false))
+        assertEquals(1.075, FamiliarPerks.defenceMultiplier(SummoningPouchData.STEEL_TITAN, magic = false))
+        assertEquals(1.025, FamiliarPerks.defenceMultiplier(SummoningPouchData.WOLPERTINGER, magic = true))
         assertEquals(1.0, FamiliarPerks.defenceMultiplier(SummoningPouchData.STEEL_TITAN, magic = true))
         assertEquals(1.0, FamiliarPerks.defenceMultiplier(SummoningPouchData.WOLPERTINGER, magic = false))
         assertEquals(1.0, FamiliarPerks.defenceMultiplier(null as SummoningPouchData?, magic = false))
@@ -102,7 +102,7 @@ class FamiliarDonorRoundTests {
 
     @Test
     fun `only the Tz-Kih and the abyssal titan take Prayer instead of hitpoints`() {
-        val drains = SummoningPouchData.values.filter { FamiliarCombat.prayerDrainShare(it) > 0.0 }.toSet()
+        val drains = SummoningPouchData.values.filter { FamiliarCombat.drainsPrayer(it) }.toSet()
         assertEquals(setOf(SummoningPouchData.SPIRIT_TZ_KIH, SummoningPouchData.ABYSSAL_TITAN), drains)
     }
 

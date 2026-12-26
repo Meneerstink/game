@@ -1,5 +1,8 @@
 package gg.rsmod.plugins.content.mechanics.restoration
 
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilBalance
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.EquipmentType
@@ -37,8 +40,7 @@ object RestorationRates {
     // cape carries it too) - the same doubling as Rapid Heal, not on top of it.
     fun lifePointRate(player: Player): Int =
         when {
-            // PROJECT48 S06 Sigil of Resilience: "your hitpoints restore 15x faster than normal".
-            gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.RESILIENCE) -> 15
+            Sigils.effective(player, Sigil.RESILIENCE) -> SigilBalance.RESILIENCE_RATE
             Prayers.isActive(player, Prayer.RAPID_RENEWAL) -> 5
             // N463 Rejuvenation: "Hitpoints regenerate 3x faster."
             gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.rejuvenation(player) -> 3
@@ -52,15 +54,21 @@ object RestorationRates {
         player: Player,
         key: AttributeKey<Int>,
         rate: Int,
+        cycle: Int = CYCLE,
     ): Int {
         val total = (player.attr[key] ?: 0) + STEP * rate
-        player.attr[key] = total % CYCLE
-        return total / CYCLE
+        player.attr[key] = total % cycle
+        return total / cycle
     }
 
     fun loweredDue(player: Player): Int = advance(player, LOWERED_PROGRESS, loweredStatRate(player))
 
-    fun boostedDue(player: Player): Int = advance(player, BOOSTED_PROGRESS, 1)
+    // Fixed-point progress preserves a half tick when attuning or unattuning Preservation.
+    fun boostDecayUnits(player: Player): Int =
+        if (Sigils.effective(player, Sigil.PRESERVATION)) 1 else SigilBalance.PRESERVATION_DECAY_DIVISOR
+
+    fun boostedDue(player: Player): Int =
+        advance(player, BOOSTED_PROGRESS, boostDecayUnits(player), CYCLE * SigilBalance.PRESERVATION_DECAY_DIVISOR)
 
     fun lifeDue(player: Player): Int = advance(player, LIFE_PROGRESS, lifePointRate(player)) * lifePointAmount(player)
 
@@ -92,12 +100,13 @@ object RestorationRates {
      * Ticks until the next lowered stat comes back one level, read from the running [STAT_RESTORE] timer and the lowered
      * channel's progress at the current rate (Boosts Information overlay). -1 when the timer is not running.
      */
-    /** Ticks until the next boosted non-combat stat drops one level (the boosted channel runs at rate 1). -1 = not running. */
+    /** Ticks until the next boosted non-combat stat drops one level (including Preservation). -1 = not running. */
     fun ticksUntilBoostedRestore(player: Player): Int {
         if (!player.timers.has(gg.rsmod.game.model.timer.STAT_RESTORE)) return -1
         val nextStep = player.timers[gg.rsmod.game.model.timer.STAT_RESTORE]
-        val missing = CYCLE - (player.attr[BOOSTED_PROGRESS] ?: 0)
-        val steps = (missing + STEP - 1) / STEP
+        val missing = CYCLE * SigilBalance.PRESERVATION_DECAY_DIVISOR - (player.attr[BOOSTED_PROGRESS] ?: 0)
+        val progressPerStep = STEP * boostDecayUnits(player)
+        val steps = (missing + progressPerStep - 1) / progressPerStep
         return nextStep + (steps - 1) * STEP
     }
 

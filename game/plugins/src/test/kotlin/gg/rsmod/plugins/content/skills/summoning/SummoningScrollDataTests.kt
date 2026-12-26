@@ -75,7 +75,7 @@ class SummoningScrollDataTests {
             SummoningScrollData.TESTUDO_SCROLL to Sourced(67, 0.7, 0.7, 20),
             SummoningScrollData.SWALLOW_WHOLE_SCROLL to Sourced(68, 1.4, 1.4, 3),
             SummoningScrollData.FRUITFALL_SCROLL to Sourced(69, 1.4, 1.4, 6),
-            SummoningScrollData.FAMINE_SCROLL to Sourced(70, 1.5, 1.5, 12),
+            SummoningScrollData.FAMINE_SCROLL to Sourced(70, 1.5, 1.5, 20),
             SummoningScrollData.ARCTIC_BLAST_SCROLL to Sourced(71, 1.1, 1.1, 6),
             SummoningScrollData.RISH_FROM_THE_ASHES_SCROLL to Sourced(72, 8.0, 5.0, 12),
             SummoningScrollData.VOLCANIC_STRENGTH_SCROLL to Sourced(73, 7.3, 7.3, 12),
