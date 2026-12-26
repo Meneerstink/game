@@ -584,12 +584,13 @@ on_world_init {
             return@shortcut
         }
         obstacle {
+            // Night run 26-12: both rock tiles are solid, so a normal walk onto them was refused ("I can't reach that!") for everyone.
             walkToTile(player, Tile(2486, 3515))
-            walkToTile(player, Tile(2487, 3515))
+            walkOverTile(player, Tile(2487, 3515), Render.NONE)
             player.animate(ANIM_HUMAN_CLIMBING_DOWN)
             exactMove(player, Tile(2488, 3516), delay = 80, direction = Direction.SOUTH, startDelay = 20)
             wait(1)
-            walkToTile(player, Tile(2489, 3517))
+            walkOverTile(player, Tile(2489, 3517), Render.NONE)
             climbDownRocks(player, ANIM_HUMAN_CLIMBING_DOWN, Tile(2489, 3521), 120, Direction.SOUTH)
         }
     }
@@ -768,7 +769,8 @@ on_world_init {
     shortcut(9294, "Jump-over") {
         if (!player.hasAgility(80, "You need an Agility level of 80 to tackle this obstacle.")) return@shortcut
         obstacle { target ->
-            val north = player.tile.z > 9812
+            // Night run 26-12: 2878,9813 borders the floor on the west side too, and "z > 9812" sent the player there to the far side.
+            val north = player.tile.x >= 2881 || (player.tile.x == 2880 && player.tile.z > 9812)
             walkToTile(player, if (north) Tile(2881, 9814) else Tile(2877, 9812))
             player.faceTile(target.tile)
             wait(1)

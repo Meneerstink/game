@@ -420,6 +420,37 @@ object ObjectPathAction {
                 }
         }
 
+        val clipOverlap = !wall && (lineOfSightRange == null || lineOfSightRange > 0)
+        val route = pawn.createPathFindingStrategy().calculateRoute(
+            routeRequest(pawn, tile, width, length, lineOfSightRange, diagonal, blockDirections, clipOverlap),
+        )
+
+        /*
+         * Night run 26-12: OSRS counts a pawn that stands on the object itself as "reached" (rsmod-pathfinder DefaultReachStrategy: the
+         * bodies overlap, whatever the access mask says). Here that tile was never an end tile, so whoever stood on a staircase in a
+         * closed corner (Al Kharid 3284,3190,1: the stairs up end on it) could not use it: "I can't reach that!" and no way out.
+         * Only asked when no tile beside the object can be reached, so every other click walks as it did.
+         */
+        if (!route.success && clipOverlap && !wallDeco && width > 0 && length > 0) {
+            val onTop = pawn.createPathFindingStrategy().calculateRoute(
+                routeRequest(pawn, tile, width, length, lineOfSightRange, diagonal, blockDirections, clipOverlap = false),
+            )
+            if (onTop.success) return ObjectRoute(onTop, tile, wall, blockedWallDirections, width, length)
+        }
+
+        return ObjectRoute(route, tile, wall, blockedWallDirections, width, length)
+    }
+
+    private fun routeRequest(
+        pawn: Pawn,
+        tile: Tile,
+        width: Int,
+        length: Int,
+        lineOfSightRange: Int?,
+        diagonal: Boolean,
+        blockDirections: Set<Direction>,
+        clipOverlap: Boolean,
+    ): PathRequest {
         val builder =
             PathRequest
                 .Builder()
@@ -451,13 +482,11 @@ object ObjectPathAction {
          * set for the object, then we shouldn't clip the tiles that overlap the
          * object; otherwise we do clip them.
          */
-        if (!wall && (lineOfSightRange == null || lineOfSightRange > 0)) {
+        if (clipOverlap) {
             builder.clipOverlapTiles()
         }
 
-        val route = pawn.createPathFindingStrategy().calculateRoute(builder.build())
-
-        return ObjectRoute(route, tile, wall, blockedWallDirections, width, length)
+        return builder.build()
     }
 
     private fun faceObj(
