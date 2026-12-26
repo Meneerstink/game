@@ -43,15 +43,14 @@ class EcumenicalKeyTests {
     }
 
     @Test
-    fun `boss doors and the private chamber pay through the key rule, Nex drops shards from the nothing tail`() {
+    fun `boss doors and the private chamber pay through the key rule, Nex drops shards with her common supplies`() {
         val door = File("src/main/kotlin/gg/rsmod/plugins/content/areas/godwars/godwars_dungeon.plugin.kts").readText()
         assertEquals(2, Regex("EcumenicalKey\\.canEnter\\(player, god, GodWarsPrivateChambers\\.ESSENCE\\)").findAll(door).count())
         assertTrue("EcumenicalKey.pay(player, god, GodWarsPrivateChambers.ESSENCE)" in door)
         val chamber = File("src/main/kotlin/gg/rsmod/plugins/content/areas/godwars/GodWarsPrivateChambers.kt").readText()
         assertTrue("EcumenicalKey.canEnter(player, god, ESSENCE)" in chamber && "EcumenicalKey.pay(player, god, ESSENCE)" in chamber)
         val nex = File("src/main/kotlin/gg/rsmod/plugins/content/npcs/definitions/godwars/nex.plugin.kts").readText()
-        assertTrue("EcumenicalKey.SHARD, quantityRange = 6..39, slots = 300)" in nex)
-        assertTrue("nothing(155)" in nex)
+        assertTrue("EcumenicalKey.SHARD, quantityRange = 6..39, slots = weight)" in nex)
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/areas/godwars/ecumenical_key.plugin.kts").readText()
         assertTrue("set_ground_item_condition(EcumenicalKey.KEY)" in plugin)
         assertTrue("on_item_option(item = EcumenicalKey.SHARD, option = \"Combine\")" in plugin)

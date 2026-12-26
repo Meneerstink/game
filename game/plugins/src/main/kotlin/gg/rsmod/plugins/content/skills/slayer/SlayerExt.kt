@@ -65,8 +65,12 @@ fun Player.handleDecrease(npc: Npc, awardXp: Boolean = true, ownKill: Boolean = 
         }
         val amount = attr.getOrDefault(SLAYER_AMOUNT, 0)
         // PROJECT48 S63 Sigil of Slaughter: "a 50% chance for a Slayer Task kill to not count towards the task while still gaining
-        // you Slayer XP" (OSRS Wiki; there are no bracelets of slaughter/expeditious service here to stack with).
-        if (jadTask || !gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilEffects.slaughterKeepsCount(this)) attr.put(SLAYER_AMOUNT, amount - 1)
+        // you Slayer XP" (OSRS Wiki). A kill the sigil already keeps costs no bracelet charge.
+        if (jadTask || !gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilEffects.slaughterKeepsCount(this)) {
+            // Expeditious bracelet (counts twice) and bracelet of slaughter (does not count): the own kill, not Jad.
+            val counted = if (ownKill && !jadTask) gg.rsmod.plugins.content.items.jewellery.SilverJewellery.slayerKillCount(this) else 1
+            attr.put(SLAYER_AMOUNT, (amount - counted).coerceAtLeast(0))
+        }
     }
     if (attr.getOrDefault(SLAYER_AMOUNT, 0) <= 0) {
         if (SlayerBossTasks.current(this) != null) addXp(Skills.SLAYER, 5000.0, modifiers = false)

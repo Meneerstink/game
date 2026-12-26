@@ -10,6 +10,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.areas.wilderness.bosses.*
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.content.quests.tab.DropSources
 import io.mockk.*
 import java.security.SecureRandom
@@ -33,6 +34,9 @@ class WildernessSharedLootTests {
             val received = mutableMapOf<Player, List<Item>>()
             val previous = DropTableFactory.prng
             mockkObject(DropTableFactory)
+            // Every roll is 0, so Vet'ion also rolls a Champion's scroll; that filter reads the quests of the player.
+            mockkObject(QuestStatus)
+            every { QuestStatus.points(any()) } returns 0
             try {
                 DropTableFactory.prng = mockk<SecureRandom>().also { rng ->
                     every { rng.nextInt(any<Int>()) } returns 0
@@ -46,12 +50,12 @@ class WildernessSharedLootTests {
                 }
                 WildernessBossLoot.drop(npc)
                 assertEquals(2, received.size)
-                assertEquals(1, received.values.flatten().count { it.id == unique })
+                assertEquals(1, received.values.flatten().count { it.id == unique }, "boss $id: ${received.values.map { loot -> loot.map { it.id } }}")
                 assertTrue(received.getValue(other).any { it.id == unique && it.amount == 1 })
                 assertTrue(received.getValue(f.player).any { it.id == Items.BIG_BONES })
                 assertTrue(received.getValue(other).any { it.id == Items.BONES })
                 assertTrue(received.getValue(f.player).any { it.id != Items.BIG_BONES }, "non-unique owner retains its main roll")
-            } finally { DropTableFactory.prng = previous; unmockkObject(DropTableFactory) }
+            } finally { DropTableFactory.prng = previous; unmockkObject(DropTableFactory, QuestStatus) }
         }
         assertNull(WildernessBossLoot.contract(OldWildernessBosses.VETION), "intermediate form gives no group reward")
     }

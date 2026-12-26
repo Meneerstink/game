@@ -60,8 +60,8 @@ on_item_on_obj(obj = Objs.SPIDERWEB, item = Items.KNIFE) {
     }
 }
 
-/** The common web and the two of the Forthos Dungeon (DONOR-2312-KOUREND-MONSTERS). */
-intArrayOf(Objs.WEB, 71898, 72006).forEach { web ->
+/** The common web, the two of the Forthos Dungeon (DONOR-2312-KOUREND-MONSTERS) and the one of the Wilderness import (AUDIT-2612). */
+intArrayOf(Objs.WEB, 71898, 72006, 63218).forEach { web ->
     on_obj_option(obj = web, option = "slash") {
         val obj = player.getInteractingGameObj()
         if (obj.isSpawned(world)) {

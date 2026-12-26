@@ -2,7 +2,7 @@ package gg.rsmod.plugins.content.npcs.definitions.godwars
 
 import gg.rsmod.game.model.combat.StyleType
 
-/** K'ril Tsutsaroth, leader of the Zamorak faction. Drops: godwars_drops.plugin.kts ([GodWarsDrops], RCV-011). */
+/** K'ril Tsutsaroth, leader of the Zamorak faction. Drops: godwars_drops.plugin.kts ([GodWarsGeneralDrops], RCV-011). */
 val KRIL = Npcs.KRIL_TSUTSAROTH
 
 set_combat_def(npc = KRIL) {

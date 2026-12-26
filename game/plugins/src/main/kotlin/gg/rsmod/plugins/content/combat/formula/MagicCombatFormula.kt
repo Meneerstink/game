@@ -171,6 +171,7 @@ object MagicCombatFormula : CombatFormula {
             // Imbued Slayer helmet (OSRS-audit 2026-09-17b, see TargetModifiers.IMBUED_SLAYER_HELMETS):
             // "a 15% boost to Magic accuracy and Magic damage" against the player's current Slayer task.
             hit = Math.floor(hit * TargetModifiers.imbuedBoost(pawn, target, magic = true))
+            if (pawn is Player) hit = Math.floor(hit * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.damageFactor(pawn, target)) // Efaritay's aid
             // Revenant sceptres: "an additional 50% magic accuracy and damage boost ... when attacking any NPC in the Wilderness",
             // "also applied to any combat spells cast when it is equipped" (RevenantWeapons).
             if (pawn is Player && gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(pawn, target)) hit = Math.floor(hit * 3 / 2)
@@ -317,6 +318,7 @@ object MagicCombatFormula : CombatFormula {
         // Mystic smoke staff: +10 % additive magic accuracy for standard spells, before the tome factor (wiki DPS calculator order).
         var smoke = Math.floor(base * gg.rsmod.plugins.content.items.osrs.SmokeStaves.accuracyMultiplier(player, castingSpell(player)))
         smoke = Math.floor(smoke * TargetModifiers.imbuedBoost(player, target, magic = true))
+        smoke = Math.floor(smoke * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.accuracyFactor(player, target)) // Efaritay's aid
         if (gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(player, target)) smoke = Math.floor(smoke * 3 / 2)
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.avariceBoost(player, target)) smoke = Math.floor(smoke * 6 / 5)

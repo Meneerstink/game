@@ -61,6 +61,9 @@ object SkillcapePerks {
         SPELLBOOK(gg.rsmod.plugins.content.items.osrs.MaxCapeTeleports.SPELLBOOK_SWAPS_PER_DAY),
         HUNTER_TELEPORT(gg.rsmod.plugins.content.items.osrs.MaxCapeTeleports.HUNTER_TELEPORTS_PER_DAY),
         FLETCHING_SEARCH(gg.rsmod.plugins.content.items.osrs.MaxCapeTeleports.SEARCHES_PER_DAY),
+
+        /** Ghommal's avernic defender 5/6 (OSRS Wiki "Ghommal's hilt 5"): "Five daily teleports to Mor Ul Rek". */
+        GHOMMAL_TZHAAR(5),
         ;
 
         /** "epochDay:used" (persistent). */

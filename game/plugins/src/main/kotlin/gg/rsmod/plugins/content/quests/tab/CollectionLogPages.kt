@@ -59,14 +59,13 @@ object CollectionLogPages {
             "vet'ion" to listOf("Vet'ion Jr.", "Ring of the gods", "Dragon pickaxe", "Dragon 2h sword", "Skull of Vet'ion", "Voidwaker blade"),
             // N522: OSRS Wiki Collection log "Venenatis and Spindel" (6 items).
             "venenatis" to listOf("Venenatis spiderling", "Fangs of Venenatis", "Voidwaker gem", "Dragon 2h sword", "Dragon pickaxe", "Treasonous ring"),
-            // The local drop table also awards the Divine sigil.
-            "corporeal beast" to listOf("Pet dark core", "Elysian sigil", "Spectral sigil", "Arcane sigil", "Divine sigil", "Holy elixir", "Spirit shield", "Jar of spirits"),
+            "corporeal beast" to listOf("Pet dark core", "Elysian sigil", "Spectral sigil", "Arcane sigil", "Holy elixir", "Spirit shield", "Jar of spirits"),
             "giant mole" to listOf("Baby mole", "Mole skin", "Mole claw"),
             "general graardor" to listOf("Pet general graardor", "Bandos chestplate", "Bandos tassets", "Bandos boots", "Bandos hilt", "Godsword shard 1", "Godsword shard 2", "Godsword shard 3"),
             "commander zilyana" to listOf("Pet zilyana", "Armadyl crossbow", "Saradomin hilt", "Saradomin sword", "Saradomin's light", "Godsword shard 1", "Godsword shard 2", "Godsword shard 3"),
             "kree'arra" to listOf("Pet kree'arra", "Armadyl helmet", "Armadyl chestplate", "Armadyl chainskirt", "Armadyl hilt", "Godsword shard 1", "Godsword shard 2", "Godsword shard 3"),
             "k'ril tsutsaroth" to listOf("Pet k'ril tsutsaroth", "Staff of the dead", "Zamorakian spear", "Steam battlestaff", "Zamorak hilt", "Godsword shard 1", "Godsword shard 2", "Godsword shard 3"),
-            "nex" to listOf("Nexling", "Ancient hilt", "Nihil horn", "Zaryte vambraces", "Zaryte crossbow", "Torva full helm", "Torva platebody", "Torva platelegs", "Pernix cowl", "Pernix body", "Pernix chaps", "Virtus mask", "Virtus robe top", "Virtus robe bottom", "Nihil shard"),
+            "nex" to listOf("Nexling", "Ancient hilt", "Zaryte vambraces", "Zaryte crossbow", "Torva full helm", "Torva platebody", "Torva platelegs", "Virtus mask", "Virtus robe top", "Virtus robe bottom", "Nihil shard"),
             "dagannoth kings" to listOf("Pet dagannoth prime", "Pet dagannoth supreme", "Pet dagannoth rex", "Berserker ring", "Archers' ring", "Seers' ring", "Warrior ring", "Dragon hatchet", "Seercull", "Mud battlestaff"),
             // OSRS Wiki 'Collection log' 23-12-2026 (Hydra leather is the item the gloves are made of).
             "alchemical hydra" to listOf("Ikkle Hydra", "Hydra's claw", "Hydra tail", "Hydra leather", "Hydra's fang", "Hydra's eye", "Hydra's heart", "Dragon knife", "Dragon thrownaxe", "Jar of chemicals", "Alchemical hydra heads"),

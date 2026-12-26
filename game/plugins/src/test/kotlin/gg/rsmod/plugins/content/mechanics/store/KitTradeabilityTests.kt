@@ -58,7 +58,7 @@ class KitTradeabilityTests {
                 "src/main/kotlin/gg/rsmod/plugins/content/items/casket.plugin.kts",
                 "src/main/kotlin/gg/rsmod/plugins/content/mechanics/pvp/chest/DeadmanChestWorld.kt",
                 "../../data/cfg/npcs/drop-tables.json",
-                "../../data/cfg/npcs/godwars-drops.json",
+                "src/main/kotlin/gg/rsmod/plugins/content/npcs/definitions/godwars/GodWarsGeneralDrops.kt",
             )
         val found =
             sources.flatMap { path ->

@@ -2,75 +2,14 @@ package gg.rsmod.plugins.content.npcs.definitions.other
 
 import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
-import gg.rsmod.plugins.content.drops.DropTableFactory
-import gg.rsmod.plugins.content.drops.global.Gems
-import gg.rsmod.plugins.content.drops.global.Seeds
 
 val ids = intArrayOf(Npcs.ICE_GIANT, Npcs.ICE_GIANT_3072, Npcs.ICE_GIANT_4685, Npcs.ICE_GIANT_4686, Npcs.ICE_GIANT_4687)
 
-val table = DropTableFactory
-val iceGiant =
-    table.build {
-        guaranteed {
-            obj(Items.BIG_BONES)
-        }
-
-        main {
-            total(1024)
-            obj(Items.IRON_2H_SWORD, slots = 40)
-            obj(Items.BLACK_KITESHIELD, slots = 32)
-            obj(Items.STEEL_HATCHET, slots = 32)
-            obj(Items.STEEL_SWORD, slots = 32)
-            obj(Items.IRON_PLATELEGS, slots = 8)
-            obj(Items.MITHRIL_MACE, slots = 8)
-            obj(Items.MITHRIL_SQ_SHIELD, slots = 8)
-
-            obj(Items.ADAMANT_ARROW, quantity = 5, slots = 48)
-            obj(Items.NATURE_RUNE, quantity = 6, slots = 32)
-            obj(Items.MIND_RUNE, quantity = 24, slots = 24)
-            obj(Items.BODY_RUNE, quantity = 37, slots = 24)
-            obj(Items.LAW_RUNE, quantity = 3, slots = 16)
-            obj(Items.WATER_RUNE, quantity = 12, slots = 8)
-            obj(Items.COSMIC_RUNE, quantity = 4, slots = 8)
-            obj(Items.DEATH_RUNE, quantity = 3, slots = 8)
-            obj(Items.BLOOD_RUNE, quantity = 2, slots = 8)
-
-            table(Seeds.uncommonSeedTable, slots = 64) // wiki: the uncommon seed table (8/128)
-
-            // N614 (15-11): coins exactly the OSRS Wiki Ice giant table (x8 over 1024, members): 117 32/128, 53 12/128, 196 10/128, 8 7/128,
-            // 22 6/128 (was 2 coins), 400 2/128; the 5-coin line is free-to-play only. Before the table filled 1026 of 1024.
-            obj(Items.COINS_995, quantity = 117, slots = 256)
-            obj(Items.COINS_995, quantity = 53, slots = 96)
-            obj(Items.COINS_995, quantity = 196, slots = 80)
-            obj(Items.COINS_995, quantity = 8, slots = 56)
-            obj(Items.COINS_995, quantity = 22, slots = 48)
-            obj(Items.COINS_995, quantity = 400, slots = 16)
-
-            obj(Items.JUG_OF_WINE, slots = 24)
-            obj(Items.MITHRIL_ORE, slots = 8)
-            obj(Items.BANANA, slots = 8)
-
-            table(Gems.gemTable, slots = 32)
-        }
-
-        table("Tertiary") {
-            total(100_000)
-            obj(Items.LONG_BONE, slots = 250)
-            obj(Items.CURVED_BONE, slots = 20)
-            obj(Items.CHAMPIONS_SCROLL_6800, slots = 20)
-            nothing(99710)
-        }
-    }
-
-table.register(iceGiant, *ids)
+// Loot: data/cfg/npcs/drop-tables.json (OSRS Wiki, AUDIT-2612), rolled by bulk_npc_drop_tables (on_npc_killed).
 
 on_npc_pre_death(Npcs.ICE_GIANT_3072, Npcs.ICE_GIANT_4685, Npcs.ICE_GIANT_4686, Npcs.ICE_GIANT_4687) {
     val p = npc.killer() ?: return@on_npc_pre_death
     p.playSound(Sfx.GIANT_DEATH)
-}
-
-on_npc_death(*ids) {
-    table.getDrop(world, npc.killer() ?: return@on_npc_death, npc.id, npc.tile)
 }
 
 ids.forEach {

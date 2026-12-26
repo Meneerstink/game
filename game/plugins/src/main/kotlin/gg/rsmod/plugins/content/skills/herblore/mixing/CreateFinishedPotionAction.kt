@@ -52,7 +52,9 @@ class CreateFinishedPotionAction {
                     )
             if (success) {
                 player.addXp(Skills.HERBLORE, potion.experience)
-                val made = player.inventory.add(potion.product)
+                // Amulet of chemistry: 5% chance of the four-dose potion, same experience.
+                val amuletWorn = gg.rsmod.plugins.content.items.jewellery.SilverJewellery.worn(player, gg.rsmod.plugins.content.items.jewellery.SilverJewellery.Jewel.AMULET_OF_CHEMISTRY)
+                val made = player.inventory.add(gg.rsmod.plugins.content.items.jewellery.SilverJewellery.brewed(player, potion.product))
                 if (made.hasSucceeded() && potion.product == Items.SUPER_DEFENCE_3) ClueTasks.succeeded(player, ClueTasks.Action.SUPER_DEFENCE)
                 val ingredientName =
                     player.world.definitions
@@ -60,6 +62,7 @@ class CreateFinishedPotionAction {
                         .name
                         .lowercase()
                 player.filterableMessage("You mix the $ingredientName into your potion.")
+                if (amuletWorn && !gg.rsmod.plugins.content.items.jewellery.SilverJewellery.worn(player, gg.rsmod.plugins.content.items.jewellery.SilverJewellery.Jewel.AMULET_OF_CHEMISTRY) && player.attr[gg.rsmod.plugins.content.items.jewellery.SilverJewellery.CHEMISTRY_STOP] == true) return
             }
             player.animate(Anims.MIX_POTION)
             player.playSound(Sfx.GRIND)

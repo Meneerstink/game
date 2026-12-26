@@ -217,6 +217,8 @@ object Pickpocketing {
             handleHamFailure(player)
             return
         }
+        // Dodgy necklace: 25% of the failures give no stun and no damage.
+        if (gg.rsmod.plugins.content.items.jewellery.SilverJewellery.dodges(player)) return
         // OSRS chat on a failed pickpocket (RuneLite TimersAndBuffs: "You fail to pick Martin's pocket.").
         player.filterableMessage("You fail to pick ${pocketOwner(player, target)}'s pocket.")
         target.facePawn(player)

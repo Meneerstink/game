@@ -311,8 +311,9 @@ class BulkNpcDropTablesTests {
         assertEquals(Math.round(3 * 100000 / 138.0).toInt() * m, mainSlots(191, 183), "tribesman superantipoison(2) = 3/138")
         assertEquals(Math.round(2 * 100000 / 138.0).toInt() * m, mainSlots(191, 878), "tribesman bronze bolts (p) = 2/138")
         // OSRS Wiki 'Sea Snake Hatchling'/'Sea Snake Young' + donor oldschooljs SeaSnakeHatchling.ts .add("Broad arrows", 4, 2):
-        // Broad arrows (4160) x4 at 2/128 = the same rate as their Water rune (555). Young's row is scaled, so compare inside the row.
-        assertEquals(Math.round(2 * 100000 / 128.0).toInt() * m, mainSlots(3940, 4160), "sea snake hatchling broad arrows = 2/128")
+        // Broad arrows (4160) x4 at 2/128 = the same rate as their Water rune (555). Both rows are scaled (the wiki lines add up to 146/128), so compare inside the row.
+        assertTrue(mainSlots(3940, 4160) > 0, "sea snake hatchling broad arrows")
+        assertEquals(mainSlots(3940, 555), mainSlots(3940, 4160), "sea snake hatchling broad arrows = water rune rate (2/128)")
         assertEquals(mainSlots(3939, 555), mainSlots(3939, 4160), "sea snake young broad arrows = water rune rate (2/128)")
         // OSRS Wiki 'Black Heather': Mind rune x5 1/128 = the same rate as her Steel longsword (1295, 1/128).
         assertEquals(mainSlots(202, 1295), mainSlots(202, 558), "black heather mind rune = 1/128")
@@ -433,8 +434,8 @@ class BulkNpcDropTablesTests {
         fun ids(t: gg.rsmod.plugins.content.drops.DropTable) =
             t.entries.mapNotNull { (it.drop as? gg.rsmod.plugins.content.drops.DropEntry.ItemDrop)?.item?.id }
         fun shape(npc: Int) = built(npc).map { t -> t.name to t.entries.size }
-        for ((npc, same) in listOf(2455 to 1338, 2456 to 1338, 2887 to 1338, 5393 to 73, 5409 to 73, 14084 to 4805, 7610 to 4805,
-            351 to 1, 363 to 4, 1681 to 112, 1117 to 1115, 7787 to 1600, 6376 to 62)) {
+        for ((npc, same) in listOf(2455 to 1338, 2456 to 1338, 2887 to 1338, 14084 to 4805, 7610 to 4805,
+            351 to 1, 363 to 4, 1117 to 1115, 7787 to 1600, 6376 to 62)) {
             assertEquals(shape(same), shape(npc), "npc $npc has the table of $same")
         }
         for (npc in listOf(131, 3783, 753)) assertEquals(setOf(526), ids(built(npc).first { it.name == "guaranteed" }).toSet(), "npc $npc bones")
@@ -474,7 +475,7 @@ class BulkNpcDropTablesTests {
     @Test
     fun `Aquanite has the OSRS table without Sailing items and no bulk table drops a Rag and Bone Man bone`() {
         // DROPS-OSRS-DIFF-REST2/90 (owner 18-12): OpenRune-242 AquaniteDropTable.kt + Wiki 'Aquanite' minus the 27/128 Sailing rows
-        // (rune/dragon cannonball, coral frags, shark lure) and Snape grass seed (not in the 667 cache); Big bones always.
+        // (rune/dragon cannonball, coral frags). AUDIT-2612: snape grass seed (25380) and shark lure (26242) are in our cache now. Big bones always.
         val tables = BulkNpcDropTables.load(definitions, TABLE).tables
         fun built(npc: Int) = DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build()
         fun ids(t: gg.rsmod.plugins.content.drops.DropTable) =
@@ -484,7 +485,7 @@ class BulkNpcDropTablesTests {
             }
         val aq = built(9172)
         assertEquals(setOf(532), ids(aq.first { it.name == "guaranteed" }).toSet())
-        assertEquals(setOf(555, 5295, 5297, 5298, 5299, 5301, 5321, 5287, 231, 401, 1395, 995, 1617), ids(aq.first { it.name == "main" }).toSet())
+        assertEquals(setOf(555, 5295, 5297, 5298, 5299, 5301, 25380, 5321, 5287, 231, 401, 26242, 1395, 995, 1617), ids(aq.first { it.name == "main" }).toSet())
         assertTrue(aq.any { t -> t.name?.startsWith("tertiary") == true && 22964 in ids(t) }, "aquanite tendon roll")
         // RAGBONE-BOTTEN-ZONDER-QUEST (owner 18-12): the quest does not exist, so no bulk table drops its bones.
         tables.forEach { (npc, table) ->

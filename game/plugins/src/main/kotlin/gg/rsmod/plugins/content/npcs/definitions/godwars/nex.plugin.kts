@@ -3,7 +3,6 @@ package gg.rsmod.plugins.content.npcs.definitions.godwars
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter
 import gg.rsmod.plugins.content.drops.DropTableFactory
-import gg.rsmod.plugins.content.drops.global.Rare
 
 /**
  * Nex, behind the Ancient Prison's Frozen Door. The fight itself (phases, minions, arena entry)
@@ -14,56 +13,73 @@ val NEX = Npcs.NEX
 val NexMinionIds = intArrayOf(Npcs.FUMUS, Npcs.UMBRA, Npcs.CRUOR, Npcs.GLACIES)
 val table = DropTableFactory
 
+// AUDIT-2612 (owner 26-12 "ja drops van osrs overnemen, wat ik voor de import zei geldt niet meer"): the OSRS table instead of the 2011 one.
+// OSRS Wiki "Nex": a unique 1/43 - Ancient hilt 1/516, Nihil horn 1/258, each Torva piece 1/258, Zaryte vambraces 1/172. Supplies (only
+// "Common"/"Uncommon" on the wiki) = Zenyte near-reality NexDropTable.kt: two common lines plus one roll in which a common line weighs twice an
+// uncommon one, in its amounts for one player. Owner decisions from after the import stay: the Zaryte crossbow drops whole in the
+// horn's place (N269), Virtus drops here at the Torva rate (OSRS-ONTBREKEND-2012/14a), and Torva drops ready to wear.
+// The clue scroll (elite) 1/48 and Nexling 1/500 are rolled elsewhere.
+fun gg.rsmod.plugins.content.drops.TableBuilder.commonLines(weight: Int) {
+    obj(Items.BLOOD_RUNE, quantityRange = 84..325, slots = weight)
+    obj(Items.DEATH_RUNE, quantityRange = 85..170, slots = weight)
+    obj(Items.SOUL_RUNE, quantityRange = 86..227, slots = weight)
+    obj(DRAGON_BOLTS_UNF, quantityRange = 12..90, slots = weight)
+    obj(Items.CANNONBALL, quantityRange = 42..298, slots = weight)
+    obj(Items.AIR_ORB_NOTED, quantityRange = 6..20, slots = weight)
+    obj(Items.UNCUT_RUBY_NOTED, quantityRange = 3..26, slots = weight)
+    obj(Items.UNCUT_DIAMOND_NOTED, quantityRange = 3..17, slots = weight)
+    obj(Items.WINE_OF_ZAMORAK_NOTED, quantityRange = 4..14, slots = weight)
+    obj(Items.SHARK, quantity = 3, slots = weight)
+    obj(Items.PRAYER_POTION_4, quantity = 1, slots = weight)
+    obj(Items.SUPER_RESTORE_4, quantity = 1, slots = weight)
+    obj(gg.rsmod.plugins.content.areas.godwars.EcumenicalKey.SHARD, quantityRange = 6..39, slots = weight)
+    obj(Items.NIHIL_SHARD, quantityRange = 1..20, slots = weight)
+}
+
+val DRAGON_BOLTS_UNF = 22435 // OSRS 21930
+val BLOOD_ESSENCE = 24738 // OSRS 26390
+
 val drops =
     table.build {
         guaranteed {
-            obj(Items.COINS_995, quantityRange = 5000..25000)
+            obj(Items.BIG_BONES)
+        }
+
+        table("Uniques") {
+            total(516)
+            obj(Items.ANCIENT_HILT, slots = 1)
+            obj(Items.ZARYTE_CROSSBOW, slots = 2)
+            obj(Items.TORVA_FULL_HELM, slots = 2)
+            obj(Items.TORVA_PLATEBODY, slots = 2)
+            obj(Items.TORVA_PLATELEGS, slots = 2)
+            obj(Items.ZARYTE_VAMBRACES, slots = 3)
+            obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.MASK, slots = 2)
+            obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.ROBE_TOP, slots = 2)
+            obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.ROBE_BOTTOM, slots = 2)
+            nothing(498)
         }
 
         main {
-            // 2011 Nex drop table (RS wiki, Jan 2011 release): unique Torva/Zaryte at 1/384 per piece
-            // (Darkan data/npcs/drops/nex.json: each unique its own 1/384 roll), ancient ceremonial robes,
-            // and a supplies table otherwise.
-            // Owner 2026-10-06: "remove pernix and virtus completely from our rsps" - their six 10-slot rows
-            // are gone. total(3840) stays the roll denominator, so every remaining row keeps its exact rate
-            // and the freed 60 slots are part of the declared-but-unfilled "nothing" tail.
-            total(3840)
-            obj(Items.TORVA_FULL_HELM, slots = 10)
-            obj(Items.TORVA_PLATEBODY, slots = 10)
-            obj(Items.TORVA_PLATELEGS, slots = 10)
-            // OSRS-ONTBREKEND-2012/14a (owner 20-12: OSRS Virtus 'bij nex wordt gedropt'): OSRS has Virtus only from the DT2 bosses,
-            // which this server lacks; each piece drops here at the Torva rate (10 / 3,840 = 1/384), taken from the "nothing" tail.
-            obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.MASK, slots = 10)
-            obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.ROBE_TOP, slots = 10)
-            obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.ROBE_BOTTOM, slots = 10)
-            // Owner 2026-10-24 (N293): the Zaryte bow is gone from the game - no drop, no Drop Viewer line, no log slot.
-            // Its 10 slots joined the unfilled tail, so every other row keeps its rate.
-            // Owner 2026-10-24 (N269): the Zaryte crossbow drops whole, at the OSRS Nihil horn's 1/258 (15 / 3,840 = 1/256),
-            // taken from the "nothing" tail so every other row keeps its rate.
-            obj(Items.ZARYTE_CROSSBOW, slots = 15)
-            obj(Items.ANCIENT_CEREMONIAL_MASK, slots = 40)
-            obj(Items.ANCIENT_CEREMONIAL_TOP, slots = 40)
-            obj(Items.ANCIENT_CEREMONIAL_LEGS, slots = 40)
-            obj(Items.ANCIENT_CEREMONIAL_GLOVES, slots = 40)
-            obj(Items.ANCIENT_CEREMONIAL_BOOTS, slots = 40)
-            obj(Items.ONYX_BOLTS_E, quantityRange = 100..150, slots = 300)
-            obj(Items.SOUL_RUNE, quantityRange = 150..200, slots = 300)
-            obj(Items.BLOOD_RUNE, quantityRange = 100..200, slots = 300)
-            obj(Items.DEATH_RUNE, quantityRange = 150..250, slots = 300)
-            obj(Items.MAGIC_LOGS, quantityRange = 50..100, slots = 250)
-            obj(Items.RUNITE_ORE, quantityRange = 10..20, slots = 250)
-            obj(Items.SHARK, quantityRange = 10..20, slots = 300)
-            obj(Items.GRIMY_TORSTOL, quantityRange = 5..10, slots = 250)
-            obj(Items.MAGIC_SEED, quantityRange = 1..3, slots = 150)
-            obj(Items.CRYSTAL_KEY, quantityRange = 1..2, slots = 150)
-            obj(Items.AIR_BATTLESTAFF, quantityRange = 5..10, slots = 100)
-            obj(Items.WATER_BATTLESTAFF, quantityRange = 5..10, slots = 100)
-            table(Rare.rareTable, slots = 200)
-            // AANVUL-GWD-NEX-MA-1512/10: Ecumenical key shards 6..39 (Zenyte NexDropTable.kt:142; OSRS Wiki Nex: 'Common', no exact
-            // rate - OpenRune _unknown_drop_rates.txt:281). Weight 300 = this table's other common supply rows, taken from the
-            // "nothing" tail so every other row keeps its rate. 50 shards combine into one key (EcumenicalKey).
-            obj(gg.rsmod.plugins.content.areas.godwars.EcumenicalKey.SHARD, quantityRange = 6..39, slots = 300)
-            nothing(155)
+            total(36)
+            commonLines(weight = 2)
+            obj(Items.AIR_RUNE, quantityRange = 123..1365, slots = 1)
+            obj(Items.FIRE_RUNE, quantityRange = 210..1655, slots = 1)
+            obj(Items.WATER_RUNE, quantityRange = 193..1599, slots = 1)
+            obj(Items.ONYX_BOLTS_E, quantityRange = 11..29, slots = 1)
+            obj(Items.COAL_NOTED, quantityRange = 23..95, slots = 1)
+            obj(Items.RUNITE_ORE_NOTED, quantityRange = 2..28, slots = 1)
+            obj(BLOOD_ESSENCE, quantityRange = 1..2, slots = 1)
+            obj(Items.COINS_995, quantityRange = 8539..26738, slots = 1)
+        }
+
+        table("Supplies") {
+            total(14)
+            commonLines(weight = 1)
+        }
+
+        table("Supplies 2") {
+            total(14)
+            commonLines(weight = 1)
         }
     }
 

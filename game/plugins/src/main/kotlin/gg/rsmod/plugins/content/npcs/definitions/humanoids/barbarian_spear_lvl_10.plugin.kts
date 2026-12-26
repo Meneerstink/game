@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.npcs.definitions.humanoids
 
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.drops.global.Gems
 
 val ids = intArrayOf(Npcs.BARBARIAN_3261, Npcs.BARBARIAN_3262)
 
@@ -28,7 +29,8 @@ val barbarian =
             obj(Items.COINS_995, quantity = 17, slots = 45)
             obj(Items.COINS_995, quantity = 27, slots = 26)
 
-            nothing(288)
+            nothing(280)
+            table(Gems.gemTable, slots = 8) // AUDIT-2612: OSRS 1/128
 
             obj(Items.TIN_ORE, slots = 8)
             obj(Items.BEAR_FUR, slots = 8)

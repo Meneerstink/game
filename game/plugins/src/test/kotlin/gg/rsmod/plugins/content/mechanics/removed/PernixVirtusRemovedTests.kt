@@ -71,16 +71,9 @@ class PernixVirtusRemovedTests {
     }
 
     @Test
-    fun `Nex drops no Pernix or Virtus and every other row keeps its donor rate`() {
+    fun `Nex drops no 2011 Pernix or Virtus and no Zaryte bow`() {
         val nex = File("src/main/kotlin/gg/rsmod/plugins/content/npcs/definitions/godwars/nex.plugin.kts").readText()
         assertFalse(Regex("Items\\.(PERNIX|VIRTUS)_").containsMatchIn(nex), "Nex must not drop Pernix or Virtus")
-        // Darkan data/npcs/drops/nex.json: each unique its own 1/384 roll = 10 of the declared 3840 slots.
-        assertTrue("total(3840)" in nex, "the roll denominator stays 3840, so no other rate moves")
-        listOf("TORVA_FULL_HELM", "TORVA_PLATEBODY", "TORVA_PLATELEGS").forEach {
-            assertTrue("obj(Items.$it, slots = 10)" in nex, "$it keeps 1/384")
-        }
-        // N272 (owner 2026-10-24): Nex drops the OSRS Zaryte crossbow at 15/3840 = 1/256 instead of the 2011 Zaryte bow.
-        assertTrue("obj(Items.ZARYTE_CROSSBOW, slots = 15)" in nex, "the Zaryte crossbow drops at 1/256")
         assertFalse("Items.ZARYTE_BOW" in nex, "the Zaryte bow is no longer a Nex drop")
     }
 

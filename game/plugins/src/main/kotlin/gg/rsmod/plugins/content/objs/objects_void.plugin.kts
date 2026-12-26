@@ -53,20 +53,23 @@ val BUSHES =
         Bush(23628, 23629, 23630, Items.REDBERRIES),
     )
 
-BUSHES.forEach { bush ->
-    listOf(bush.full, bush.half).forEach { stage ->
-        on_obj_option(obj = stage, option = "Pick-from") {
-            val obj = player.getInteractingGameObj()
-            if (player.inventory.add(bush.berry).hasFailed()) {
-                player.message("Your inventory is too full to pick the berries from the bush.")
-                return@on_obj_option
-            }
-            player.playSound(PICK_SOUND)
-            player.animate(PICKING_LOW_ANIM)
-            val next = if (stage == bush.full) bush.half else bush.empty
-            world.spawnTemporaryObject(DynamicObject(next, obj.type, obj.rot, obj.tile), 200, DynamicObject(bush.full, obj.type, obj.rot, obj.tile))
-        }
+fun pickBerries(player: Player, bush: Bush, next: Int, full: Int) {
+    val obj = player.getInteractingGameObj()
+    if (player.inventory.add(bush.berry).hasFailed()) {
+        player.message("Your inventory is too full to pick the berries from the bush.")
+        return
     }
+    player.playSound(PICK_SOUND)
+    player.animate(PICKING_LOW_ANIM)
+    world.spawnTemporaryObject(DynamicObject(next, obj.type, obj.rot, obj.tile), 200, DynamicObject(full, obj.type, obj.rot, obj.tile))
+}
+
+// AUDIT-2612: the redberry bush of the Kourend import is the same bush under another id.
+on_obj_option(obj = 68883, option = "Pick-from") { pickBerries(player, BUSHES[1], next = BUSHES[1].half, full = 68883) }
+
+BUSHES.forEach { bush ->
+    on_obj_option(obj = bush.full, option = "Pick-from") { pickBerries(player, bush, next = bush.half, full = bush.full) }
+    on_obj_option(obj = bush.half, option = "Pick-from") { pickBerries(player, bush, next = bush.empty, full = bush.full) }
     on_obj_option(obj = bush.empty, option = "Pick-from") {
         player.message("There are no berries on this bush at the moment.")
     }

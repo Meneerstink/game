@@ -52,6 +52,11 @@ listOf(69620, 69621).forEach { crossing(it, "climb", 52, Tile(1769, 3849), Tile(
 crossing(70530, "climb", 69, Tile(1761, 3874), Tile(1761, 3872), emptyList(), CLIMB_OVER, 60)
 crossing(69623, "jump", 49, Tile(1776, 3884), Tile(1776, 3880), listOf(Tile(1776, 3882)), STEP_ON_STONE, 35)
 
+// AUDIT-2612: the Crabclaw Caves (level 18, Skretzo agility_shortcuts.tsv: crevice 31695/31696, rocks 31679, stepping stones 31699).
+listOf(74202, 74203).forEach { crossing(it, "enter", 18, Tile(1711, 9824), Tile(1711, 9820), emptyList(), 844, 90) }
+crossing(74204, "climb", 18, Tile(1689, 9801), Tile(1687, 9801), emptyList(), CLIMB_OVER, 60)
+crossing(74205, "cross", 18, Tile(1708, 9800), Tile(1702, 9800), listOf(Tile(1706, 9800), Tile(1704, 9800)), STEP_ON_STONE, 35)
+
 // The roots in the dungeon of the Woodcutting Guild: one step over them from either side.
 listOf(74140, 74141).forEach { id ->
     shortcut(id, "step-over") {
@@ -74,3 +79,4 @@ fun closed(id: Int, option: String, line: String) = shortcut(id, option) { playe
 closed(70072, "enter", "The Doors of Dinh are sealed.")
 closed(70072, "peek", "The Doors of Dinh are sealed.")
 closed(70460, "enter", "The cave has been blocked off.")
+closed(74201, "climb-down", "The tunnel has collapsed further down.") // AUDIT-2612, ADAPTED: the quest cave behind it is not on this map

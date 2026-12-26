@@ -74,6 +74,10 @@ object OsrsRaidUpgrades {
             DINHS_BLAZING_BULWARK to DINHS_BULWARK,
             GHOMMALS_AVERNIC_DEFENDER_5 to Items.AVERNIC_DEFENDER,
             GHOMMALS_AVERNIC_DEFENDER_6 to Items.AVERNIC_DEFENDER,
+            // AUDIT-2612: these three had a dead "Dismantle".
+            OsrsMeleeWeapons.HOLY_GHRAZI_RAPIER to OsrsMeleeWeapons.GHRAZI_RAPIER,
+            OsrsMeleeWeapons.HOLY_SCYTHE_OF_VITUR_UNCHARGED to OsrsMeleeWeapons.SCYTHE_OF_VITUR_UNCHARGED,
+            OsrsMeleeWeapons.SANGUINE_SCYTHE_OF_VITUR_UNCHARGED to OsrsMeleeWeapons.SCYTHE_OF_VITUR_UNCHARGED,
         )
 
     val JUSTICIAR = setOf(JUSTICIAR_FACEGUARD, JUSTICIAR_CHESTGUARD, JUSTICIAR_LEGGUARDS)

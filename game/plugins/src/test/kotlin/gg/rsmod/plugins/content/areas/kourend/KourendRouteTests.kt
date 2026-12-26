@@ -63,6 +63,7 @@ class KourendRouteTests {
                 Tile(1524, 3644, 3), Tile(1538, 3644, 2), Tile(1540, 3644, 2), Tile(1552, 3644, 2), Tile(1554, 3642, 2), Tile(1554, 3639, 0),
                 Tile(1521, 3637, 2), Tile(1511, 3637, 2), Tile(1510, 3635, 2), Tile(1510, 3630, 2), Tile(1510, 3628, 2), Tile(1510, 3625, 2), Tile(1510, 3622, 2),
                 Tile(1510, 3620, 2), Tile(1511, 3619, 2), Tile(1521, 3619, 2), Tile(1522, 3620, 2), Tile(1522, 3626, 0),
+                Tile(1711, 9824), Tile(1711, 9820), Tile(1689, 9801), Tile(1687, 9801), Tile(1708, 9800), Tile(1702, 9800),
             ) + SulphurMine.CLOUDS
         assertEquals("", tiles.mapNotNull { closed("tile", it, 2) }.joinToString("\n"))
     }

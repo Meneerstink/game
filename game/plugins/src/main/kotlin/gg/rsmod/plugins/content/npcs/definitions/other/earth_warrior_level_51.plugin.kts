@@ -1,38 +1,12 @@
 package gg.rsmod.plugins.content.npcs.definitions.other
 
 import gg.rsmod.plugins.content.drops.DropTableFactory
-import gg.rsmod.plugins.content.drops.global.Gems
-import gg.rsmod.plugins.content.drops.global.Herbs
-import gg.rsmod.plugins.content.drops.global.Seeds
 
 val NPC_ID = Npcs.EARTH_WARRIOR
 
-val table = DropTableFactory
-val earth_warrior =
-    table.build {
-        guaranteed {
-            obj(Items.BONES)
-        }
-        main {
-            total(128)
-
-            obj(Items.STEEL_SPEAR, slots = 3)
-            obj(Items.STAFF_OF_EARTH, slots = 2)
-            obj(Items.EARTH_RUNE, quantity = 12, slots = 13)
-            obj(Items.NATURE_RUNE, quantity = 3, slots = 9)
-            obj(Items.CHAOS_RUNE, quantity = 3, slots = 7)
-            obj(Items.LAW_RUNE, quantity = 2, slots = 6)
-            obj(Items.DEATH_RUNE, quantity = 2, slots = 4)
-            obj(Items.BLOOD_RUNE, quantity = 2, slots = 3)
-            obj(Items.EARTH_RUNE, quantity = 2, slots = 1)
-            obj(Items.COINS_995, quantity = 12, slots = 18)
-
-            table(Herbs.minorHerbTable, slots = 14)
-            table(Seeds.uncommonSeedTable, slots = 18)
-            table(Gems.gemTable, slots = 2)
-
-            nothing(28)
-        }
+// Loot: data/cfg/npcs/drop-tables.json (OSRS Wiki, AUDIT-2612), rolled by bulk_npc_drop_tables (on_npc_killed); the extras are added to it.
+val extras =
+    DropTableFactory.build {
         table("Charms") {
             total(1000)
             obj(Items.GOLD_CHARM, quantity = 1, slots = 90)
@@ -43,12 +17,7 @@ val earth_warrior =
         }
     }
 
-table.register(earth_warrior, NPC_ID)
-
-
-on_npc_death(NPC_ID) {
-    table.getDrop(world, npc.killer() ?: return@on_npc_death, npc.id, npc.tile)
-}
+DropTableFactory.registerExtras(extras, NPC_ID)
 
 set_combat_def(npc = NPC_ID) {
     // SPELER-20261217-3: aggressive in OSRS (osrsbox monsters-complete / OSRS Wiki infobox "Aggressive: Yes").

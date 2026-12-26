@@ -24,18 +24,17 @@ class OwnerDrops20261024Tests {
     }
 
     @Test
-    fun `Nex drops the Zaryte crossbow at 15 of 3840 and every other row keeps its rate`() {
+    fun `Nex drops the Zaryte crossbow whole at the Nihil horn rate and the OSRS uniques`() {
         val nex = plugin("godwars/nex.plugin.kts")
-        assertTrue("obj(Items.ZARYTE_CROSSBOW, slots = 15)" in nex)
-        assertEquals(258.0, 3840.0 / 15, 2.5, "about the OSRS Nihil horn's 1/258")
-        listOf("TORVA_FULL_HELM", "TORVA_PLATEBODY", "TORVA_PLATELEGS").forEach {
-            assertTrue("obj(Items.$it, slots = 10)" in nex, "$it keeps 1/384")
-        }
+        // AUDIT-2612 (owner 26-12: all drops as in OSRS): 1/516 hilt, 1/258 horn (= the whole crossbow) and Torva, 1/172 vambraces.
+        val uniques = nex.substringAfter("table(\"Uniques\") {").substringBefore("\n        }")
+        assertTrue("total(516)" in uniques)
+        listOf("ANCIENT_HILT" to 1, "ZARYTE_CROSSBOW" to 2, "TORVA_FULL_HELM" to 2, "TORVA_PLATEBODY" to 2, "TORVA_PLATELEGS" to 2, "ZARYTE_VAMBRACES" to 3)
+            .forEach { (item, slots) -> assertTrue("obj(Items.$item, slots = $slots)" in uniques, "$item $slots/516") }
+        val filled = Regex("slots = (\\d+)").findAll(uniques).sumOf { it.groupValues[1].toInt() } + Regex("nothing\\((\\d+)\\)").find(uniques)!!.groupValues[1].toInt()
+        assertEquals(516, filled)
         // N293 (owner 2026-10-24): the Zaryte bow is out of the game - Nex no longer drops it.
         assertTrue("Items.ZARYTE_BOW" !in nex, "no Zaryte bow")
-        val (total, used) = mainSlots(nex)
-        assertEquals(3840, total)
-        assertTrue(used <= total, "the rows fit the roll ($used of $total)")
     }
 
     @Test
