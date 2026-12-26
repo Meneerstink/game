@@ -18,12 +18,12 @@ class TexturedMesh667Tests {
             priority = byteArrayOf(0, 5, 10),
             alpha = byteArrayOf(0, 100, -56),
             texture = intArrayOf(305, 0, 677),
-            space = intArrayOf(1, 0, 2),
+            space = intArrayOf(2, 0, 1),
             colour = intArrayOf(10, 40000, 65535),
             spaces =
                 listOf(
-                    TexturedMesh667.Space(0, intArrayOf(0, 1, 2)),
                     TexturedMesh667.Space(2, intArrayOf(65000, 0, 7), ByteArray(9) { (it * 30).toByte() }, 3, 1, byteArrayOf(1, -2, 3)),
+                    TexturedMesh667.Space(0, intArrayOf(0, 1, 2)),
                 ),
         )
 
@@ -39,11 +39,13 @@ class TexturedMesh667Tests {
         assertEquals(8, merged.vertices.size)
         assertArrayEquals(intArrayOf(0, 1, 2), merged.faces[0])
         assertArrayEquals(intArrayOf(4, 5, 6), merged.faces[3])
-        assertArrayEquals(intArrayOf(1, 0, 2, 3, 0, 4), merged.space)
+        // Box spaces of both parts first, then the planar ones: the client crashed on any other order (in game 2026-12-26, model 72554).
+        assertEquals(listOf(2, 2, 0, 0), merged.spaces.map { it.type })
+        assertArrayEquals(intArrayOf(3, 0, 1, 4, 0, 2), merged.space)
         assertArrayEquals(intArrayOf(305, 0, 677, 305, 0, 677), merged.texture)
         // A planar space points at vertices, a box space holds an axis: only the first moves along.
-        assertArrayEquals(intArrayOf(4, 5, 6), merged.spaces[2].def)
-        assertArrayEquals(intArrayOf(65000, 0, 7), merged.spaces[3].def)
+        assertArrayEquals(intArrayOf(4, 5, 6), merged.spaces[3].def)
+        assertArrayEquals(intArrayOf(65000, 0, 7), merged.spaces[1].def)
         assertArrayEquals(byteArrayOf(0, 100, -56, 0, 100, -56), merged.alpha)
     }
 

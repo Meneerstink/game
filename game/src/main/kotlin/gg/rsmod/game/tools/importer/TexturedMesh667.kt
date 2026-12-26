@@ -36,6 +36,8 @@ class TexturedMesh667(
 
     fun encode(): ByteArray {
         require(spaces.size <= 255) { "${spaces.size} texture spaces do not fit one mesh" }
+        val kinds = spaces.map { if (it.type == 2) 0 else if (it.type == 0) 2 else 1 }
+        require(kinds == kinds.sorted()) { "the client reads box, other complex, planar texture spaces in that order: ${spaces.map { it.type }}" }
         val flags = ByteArrayOutputStream()
         val axes = Array(3) { ByteArrayOutputStream() }
         var last = intArrayOf(0, 0, 0)
@@ -252,7 +254,17 @@ class TexturedMesh667(
             val version = parts.first().version
             check(parts.all { it.version == version }) { "meshes of versions ${parts.map { it.version }}" }
             val vertexBase = parts.runningFold(0) { sum, p -> sum + p.vertices.size }
-            val spaceBase = parts.runningFold(0) { sum, p -> sum + p.spaces.size }
+            // The client sizes its mapping arrays per kind and indexes them with the space's own number, so the order is fixed: box (2),
+            // the other complex ones (1, 3), planar (0). Meshes simply put behind each other gave "Index 13 out of bounds for length 10".
+            val order =
+                parts.flatMapIndexed { i, p -> p.spaces.indices.map { i to it } }.sortedBy { (i, s) ->
+                    when (parts[i].spaces[s].type) {
+                        2 -> 0
+                        0 -> 2
+                        else -> 1
+                    }
+                }
+            val numberOf = order.withIndex().associate { (number, key) -> key to number }
             fun <T> each(pick: (Int, TexturedMesh667) -> List<T>): List<T> = parts.flatMapIndexed { i, p -> pick(i, p) }
             return TexturedMesh667(
                 version = version,
@@ -262,13 +274,12 @@ class TexturedMesh667(
                 priority = each { _, p -> p.priority.toList() }.toByteArray(),
                 alpha = if (opaque || parts.all { it.alpha == null }) null else each { _, p -> (p.alpha ?: ByteArray(p.faces.size)).toList() }.toByteArray(),
                 texture = each { _, p -> p.texture.toList() }.toIntArray(),
-                space = each { i, p -> p.space.map { if (it == 0) 0 else it + spaceBase[i] } }.toIntArray(),
+                space = each { i, p -> p.space.map { if (it == 0) 0 else numberOf.getValue(i to it - 1) + 1 } }.toIntArray(),
                 colour = each { _, p -> p.colour.toList() }.toIntArray(),
                 spaces =
-                    each { i, p ->
-                        p.spaces.map { s ->
-                            if (s.type != 0) s else Space(0, IntArray(3) { s.def[it] + vertexBase[i] })
-                        }
+                    order.map { (i, number) ->
+                        val space = parts[i].spaces[number]
+                        if (space.type != 0) space else Space(0, IntArray(3) { space.def[it] + vertexBase[i] })
                     },
             )
         }
