@@ -4,7 +4,7 @@ package gg.rsmod.plugins.content.areas.lumbridge
  * The trapdoor of the H.A.M. Hideout (multiloc 5492 at 3165,3252: 5490 shut "Open / Pick-lock", 5491 open "Climb-down / Close").
  * Night run 26-12: neither option of the shut trapdoor did anything, so nobody could get in. OSRS Wiki "H.A.M. Hideout": the lock is
  * picked by hand, a lockpick raises the chance. Chances, experience and landing: Darkan HAMHideout.java (190/256, x1.3 with a lockpick);
- * messages and the 40 ticks it stays open: 2009scape HamHideoutPlugin.java. The ladder back up (5493) already worked.
+ * messages and the 40 ticks it stays open: 2009scape HamHideoutPlugin.java. The ladder back up (5493) is unchanged.
  */
 val HAM_MULTILOC = 5492
 val HAM_SHUT = 5490
@@ -43,3 +43,11 @@ on_obj_option(obj = HAM_OPEN, option = "climb-down") {
 }
 
 on_obj_option(obj = HAM_OPEN, option = "close") { setHamTrapdoor(player, open = false) }
+
+on_obj_option(obj = Objs.LADDER_5493, option = "climb-up") {
+    player.lockingQueue {
+        player.animate(Anims.LADDER_CLIMB)
+        wait(1)
+        player.moveTo(Tile(3165, 3251, 0))
+    }
+}
