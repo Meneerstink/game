@@ -98,7 +98,7 @@ class OsrsMaxHitTests {
         val attr = AttributeMap()
         attr[LAST_KNOWN_WEAPON_TYPE] = weapon.type
         every { player.attr } returns attr
-        val varps = VarpSet(4000)
+        val varps = VarpSet((0..4000).toSet())
         varps.setState(Varps.ATTACK_STYLE, style)
         every { player.varps } returns varps
         return player
