@@ -13,9 +13,9 @@ import kotlin.test.assertTrue
 /** Owner 2026-12-26 "wegaan alles doen 1 tot 6 en voor de orb moet de juiste volgorde gecontroleerd worden". */
 class FamiliarDonorRoundTests {
     @Test
-    fun `every forager finds something by itself, except the albino rat that only stores cheese after its scroll`() {
+    fun `every forager finds something by itself, except the albino rat (cheese after its scroll) and the desert wyrm (ore with Burrow)`() {
         val foragers = SummoningCatalogue.inCategory(FamiliarCategory.FORAGER).map { it.pouch }.toSet()
-        assertEquals(setOf(SummoningPouchData.ALBINO_RAT), foragers - FamiliarUpkeep.FORAGE.keys)
+        assertEquals(setOf(SummoningPouchData.ALBINO_RAT, SummoningPouchData.DESERT_WYRM), foragers - FamiliarUpkeep.FORAGE.keys)
         assertEquals(emptySet(), FamiliarUpkeep.FORAGE.keys - foragers, "a familiar without a pack to put it in")
     }
 
