@@ -30,20 +30,20 @@ object MemberBenefits {
                 "Get them from Perdu at the Grand Exchange.",
         )
 
-    /** What the owner fixed for the two tiers on 2026-12-26; the rest (kill effect, shield, title, bank space) follows later. */
+    /** What the owner fixed for the two tiers on 2026-12-26; the rest (kill effect) follows later. */
     val REWARDS: List<Reward> =
         listOf(
             Reward("Member: two pets", "Pet goblin and Pet sheep follow you wherever you go. Get them from Perdu at the Grand Exchange."),
             Reward(
                 "Member: burden trinkets",
-                "All five burden trinkets. Bind one to a pet and it carries 6, 9, 12, 18 or 30 items for you. Get them from Perdu at the Grand Exchange.",
+                "All five burden trinkets. Bind one to a pet and it carries ${gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets.Tier.values().map { it.slots }.let { "${it.dropLast(1).joinToString(", ")} or ${it.last()}" }} items for you. Get them from Perdu at the Grand Exchange.",
             ),
             Reward(
-                "Member: bank and colours",
-                "800 bank spaces instead of 516, and ten skin colours that only members can wear. Choose yours with the character customization on the Account Management tab.",
+                "Member: crown and bank",
+                "A white crown before your name in every chat, 800 bank spaces instead of 516, and ten skin colours that only members can wear. Choose yours with the character customization on the Account Management tab.",
             ),
             BARROWS_PETS,
-            Reward("Legendary: 900 tokens", "Every month 900 tokens for the 78 Store. A 78 Legendary Member also gets everything a 78 Member gets."),
+            Reward("Legendary: 900 tokens", "Every month 900 tokens for the 78 Store, and a purple and gold crown before your name in every chat. A 78 Legendary Member also gets everything a 78 Member gets."),
         )
 
     private const val EVENTS_OP1 = 0x2
@@ -87,5 +87,5 @@ object MemberBenefits {
     fun close(player: Player) = player.closeInterface(Ui.INTERFACE_ID)
 
     /** What this button does and what 78 Member costs is the owner's choice (open on 23-12). */
-    fun upgrade(player: Player) = AccountManagement.comingSoon(player, "78 Member")
+    fun upgrade(player: Player) = AccountManagement.link(player, "78 Legacy Store", AccountManagement.STORE)
 }

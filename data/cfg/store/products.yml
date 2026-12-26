@@ -14,6 +14,73 @@ products:
     name: Starter Pack
     tokens: 500
     once: true
+  # 78 Tokens on their own. The per-token price falls with the size, and 78 Legendary (900 a month) stays the best deal.
+  - id: tokens_250
+    name: 250 78 Tokens
+    tokens: 250
+  - id: tokens_550
+    name: 550 78 Tokens
+    tokens: 550
+  - id: tokens_1200
+    name: 1,200 78 Tokens
+    tokens: 1200
+  - id: tokens_3250
+    name: 3,250 78 Tokens
+    tokens: 3250
+  # Three months of 78 Legendary, paid at once.
+  - id: legendary_3
+    name: 78 Legendary (3 months)
+    legendary_months: 3
+  # Packs of kits: every kit is one of the 78 Token store, all of them looks.
+  - id: pack_dragon
+    name: Gilded dragon pack
+    items:
+      - { id: 23654, amount: 1 } # full helm (g)
+      - { id: 23660, amount: 1 } # platebody (g)
+      - { id: 23650, amount: 1 } # chainbody (g)
+      - { id: 23652, amount: 1 } # platelegs / plateskirt (g)
+      - { id: 23656, amount: 1 } # sq shield (g)
+      - { id: 23658, amount: 1 } # kiteshield (g)
+      - { id: 23759, amount: 1 } # boots (g)
+  - id: pack_godsword
+    name: Godsword pack
+    items:
+      - { id: 23642, amount: 1 }
+      - { id: 23644, amount: 1 }
+      - { id: 23646, amount: 1 }
+      - { id: 23648, amount: 1 }
+  - id: pack_jewellery
+    name: Jewellery pack
+    items:
+      - { id: 22331, amount: 1 } # occult
+      - { id: 22343, amount: 1 } # anguish
+      - { id: 22348, amount: 1 } # torture
+      - { id: 22353, amount: 1 } # tormented
+  - id: pack_whip
+    name: Fire and ice whip pack
+    items:
+      - { id: 23780, amount: 1 }
+      - { id: 23782, amount: 1 }
+  - id: pack_darkbow
+    name: Dark bow paint pack
+    items:
+      - { id: 23793, amount: 1 }
+      - { id: 23795, amount: 1 }
+      - { id: 23797, amount: 1 }
+      - { id: 23799, amount: 1 }
+  # The caskets (MysteryCasket has what is inside and how often).
+  - id: casket_mystery
+    name: Mystery casket
+    items: [{ id: 2746, amount: 1 }]
+  - id: casket_mystery_5
+    name: 5 Mystery caskets
+    items: [{ id: 2746, amount: 5 }]
+  - id: casket_royal
+    name: Royal casket
+    items: [{ id: 2744, amount: 1 }]
+  - id: casket_royal_5
+    name: 5 Royal caskets
+    items: [{ id: 2744, amount: 5 }]
   # The pack of the month: the owner still chooses what is in it. Fill in items like this and give it its own payment link:
   # - id: pack_2027_01
   #   name: Pack of the month

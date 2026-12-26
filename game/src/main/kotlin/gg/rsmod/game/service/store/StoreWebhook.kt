@@ -96,11 +96,11 @@ class StoreWebhook(
         val product = session.path("metadata").text("product")
         if (product.isEmpty() || account.isEmpty()) {
             // Paid without a name or product: kept under a name nobody has, so staff see it in ::orders and can move it.
-            ledger.record(id, account.ifEmpty { UNKNOWN }, product.ifEmpty { UNKNOWN }, session.text("payment_intent"), session.text("subscription"), session.text("invoice"))
+            ledger.record(id, account.ifEmpty { UNKNOWN }, product.ifEmpty { UNKNOWN }, session.text("payment_intent"), session.text("subscription"), session.text("invoice"), session.path("amount_total").asInt(0), session.text("currency"))
             logger.error { "Store: PROBLEM - order $id was paid without an account name or product. Use ::moveorder." }
             return "paid without a name or product"
         }
-        if (!ledger.record(id, account, product, session.text("payment_intent"), session.text("subscription"), session.text("invoice"))) return "already known"
+        if (!ledger.record(id, account, product, session.text("payment_intent"), session.text("subscription"), session.text("invoice"), session.path("amount_total").asInt(0), session.text("currency"))) return "already known"
         if (!accountExists(account.replace('_', ' '))) logger.error { "Store: PROBLEM - order $id is for '$account', an account that does not exist. Use ::moveorder." }
         changed(account)
         return "order for $account: $product"
@@ -114,7 +114,7 @@ class StoreWebhook(
         ledger.invoicePayment(id, invoice.text("payment_intent"))
         if (invoice.path("billing_reason").asText() != "subscription_cycle") return "first invoice, counted by the checkout"
         val (account, product) = ledger.subscription(subscription) ?: error("renewal of unknown subscription '$subscription'")
-        if (!ledger.record(id, account, product, invoice = id)) return "already known"
+        if (!ledger.record(id, account, product, invoice = id, cents = invoice.path("amount_paid").asInt(0), currency = invoice.text("currency"))) return "already known"
         changed(account)
         return "renewal for $account: $product"
     }

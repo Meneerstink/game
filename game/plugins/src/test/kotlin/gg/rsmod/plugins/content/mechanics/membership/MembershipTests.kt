@@ -98,7 +98,9 @@ class MembershipTests {
         Membership.payTokens(p)
         assertEquals(2700, tokens(p))
         assertTrue(Membership.legendary(p) && Membership.member(p), "Legendary holds everything of a Member")
-        on("2027-05-01")
+        on("2027-05-04")
+        assertTrue(Membership.legendary(p), "the next payment may take some days")
+        on("2027-05-06")
         Membership.payTokens(p)
         assertEquals(2700, tokens(p), "three months paid is three times 900")
         assertFalse(Membership.legendary(p))
@@ -122,6 +124,18 @@ class MembershipTests {
         assertEquals(2700, tokens(p))
         assertFalse(Membership.giveLegendary(p, 0))
         assertFalse(Membership.giveLegendary(p, 13))
+    }
+
+    @Test
+    fun `a renewal that arrives some days late follows the old month and pays its tokens at once`() {
+        val p = player()
+        on("2027-01-10")
+        Membership.giveLegendary(p, 1)
+        on("2027-02-13")
+        Membership.giveLegendary(p, 1)
+        assertEquals("2027-03-10", Membership.endDate(p))
+        assertEquals(1800, tokens(p))
+        assertEquals(0, Membership.payTokens(p))
     }
 
     @Test
@@ -171,7 +185,10 @@ class MembershipTests {
         Membership.giveLegendary(p, 1)
         Membership.onLogin(p)
         assertNotNull(LegendaryLooks.lookOf(worn.looks, false), "still Legendary")
-        on("2027-02-11")
+        on("2027-02-14")
+        Membership.onLogin(p)
+        assertNotNull(LegendaryLooks.lookOf(worn.looks, false), "the grace days")
+        on("2027-02-16")
         Membership.onLogin(p)
         assertTrue(worn.looks.contentEquals(Appearance.DEFAULT.looks))
         val own = worn

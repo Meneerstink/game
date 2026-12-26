@@ -5,6 +5,9 @@ import mu.KLogging
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneOffset
 
 /**
  * TIERS-2612 (owner 2026-12-26: "als iemand een van de 2 tieren koopt moet die dat in game krijgen ... custom pack ... in zn inventory"):
@@ -37,6 +40,9 @@ class PurchaseLedger(
         val invoice: String = "",
         val subscription: String = "",
         val at: Long = 0,
+        /** What was paid, in cents, for [sales]. */
+        val cents: Int = 0,
+        val currency: String = "",
         var status: Status = Status.PENDING,
     )
 
@@ -62,10 +68,12 @@ class PurchaseLedger(
         payment: String = "",
         subscription: String = "",
         invoice: String = "",
+        cents: Int = 0,
+        currency: String = "",
         now: Long = System.currentTimeMillis(),
     ): Boolean {
         if (id.isBlank() || state.orders.any { it.id == id }) return false
-        state.orders += Order(id, key(username), product, payment, invoice, subscription, now)
+        state.orders += Order(id, key(username), product, payment, invoice, subscription, now, cents, currency.lowercase())
         if (subscription.isNotBlank()) state.subscriptions[subscription] = listOf(key(username), product)
         save()
         return true
@@ -91,6 +99,23 @@ class PurchaseLedger(
 
     @Synchronized
     fun orders(username: String? = null): List<Order> = state.orders.filter { username == null || it.account == key(username) }
+
+    /** The orders of [month] (UTC) whose money stayed: per product how many, and the cents per currency. */
+    @Synchronized
+    fun sales(month: YearMonth): Sales {
+        val kept = state.orders.filter { it.status != Status.CANCELLED && it.status != Status.TAKE_BACK && YearMonth.from(Instant.ofEpochMilli(it.at).atOffset(ZoneOffset.UTC)) == month }
+        return Sales(
+            kept.groupingBy { it.product }.eachCount(),
+            kept.filter { it.cents > 0 }.groupBy { it.currency }.mapValues { (_, all) -> all.sumOf { it.cents.toLong() } },
+            kept.map { it.account }.toSet().size,
+        )
+    }
+
+    class Sales(
+        val products: Map<String, Int>,
+        val cents: Map<String, Long>,
+        val buyers: Int,
+    )
 
     @Synchronized
     fun order(id: String): Order? = state.orders.firstOrNull { it.id == id }

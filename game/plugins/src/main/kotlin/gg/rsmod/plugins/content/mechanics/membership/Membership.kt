@@ -43,6 +43,15 @@ object Membership {
     val TOKEN_MONTHS_DUE = AttributeKey<Int>(persistenceKey = "legendary78_token_months")
     val NEXT_TOKENS = AttributeKey<Int>(persistenceKey = "legendary78_next_tokens")
 
+    /** The end date he was already told about, so "it has ended" is said once. */
+    val END_TOLD = AttributeKey<Int>(persistenceKey = "legendary78_end_told")
+
+    /**
+     * A subscription's next payment always arrives after the period ends (Stripe charges about an hour later; a bank debit after iDEAL
+     * takes some days), so Legendary runs on this long before it stops.
+     */
+    const val GRACE_SECONDS = 5 * 24 * 60 * 60
+
     val STARTER_PACK = AttributeKey<Boolean>(persistenceKey = "starter_pack78")
 
     /** The pets every member gets (their names in pets_667.tsv). */
@@ -57,7 +66,11 @@ object Membership {
         months: Int,
     ): Int = Instant.ofEpochSecond(from.toLong()).atOffset(ZoneOffset.UTC).plusMonths(months.toLong()).toEpochSecond().toInt()
 
-    fun legendary(player: Player): Boolean = player.attr[CharacterCreatorRules.LEGENDARY78] == true || (player.attr[LEGENDARY_UNTIL] ?: 0) > now()
+    fun legendary(player: Player): Boolean = player.attr[CharacterCreatorRules.LEGENDARY78] == true || running(player)
+
+    private fun running(player: Player): Boolean = player.attr[LEGENDARY_UNTIL]?.let { it + GRACE_SECONDS > now() } ?: false
+
+    private fun date(second: Int): String = Instant.ofEpochSecond(second.toLong()).atOffset(ZoneOffset.UTC).toLocalDate().toString()
 
     /** 78 Member, or 78 Legendary (which holds everything of a Member). */
     fun member(player: Player): Boolean = CharacterCreatorRules.rights(player).memberColours
@@ -71,7 +84,7 @@ object Membership {
         }
 
     fun endDate(player: Player): String? =
-        player.attr[LEGENDARY_UNTIL]?.takeIf { it > now() }?.let { Instant.ofEpochSecond(it.toLong()).atOffset(ZoneOffset.UTC).toLocalDate().toString() }
+        player.attr[LEGENDARY_UNTIL]?.takeIf { it > now() }?.let { date(it) }
 
     /** False when he already is a 78 Member. */
     fun giveMember(player: Player): Boolean {
@@ -90,7 +103,8 @@ object Membership {
         if (months !in 1..MAX_MONTHS) return false
         val now = now()
         val until = player.attr[LEGENDARY_UNTIL] ?: 0
-        val running = until > now
+        // Within the grace days the new month follows the old one, so the date never drifts.
+        val running = running(player)
         player.attr[LEGENDARY_UNTIL] = plusMonths(if (running) until else now, months)
         if (!running && (player.attr[TOKEN_MONTHS_DUE] ?: 0) == 0) player.attr[NEXT_TOKENS] = now
         player.attr[TOKEN_MONTHS_DUE] = (player.attr[TOKEN_MONTHS_DUE] ?: 0) + months
@@ -148,6 +162,22 @@ object Membership {
         if (payTokens(player) > 0) player.persistNow()
         takeOffLook(player)
         Bank.applySize(player)
+        tellEnd(player)
+    }
+
+    /** At every login in the grace days, and once after them. */
+    private fun tellEnd(player: Player) {
+        val until = player.attr[LEGENDARY_UNTIL] ?: return
+        if (until > now() || player.attr[CharacterCreatorRules.LEGENDARY78] == true) return
+        if (running(player)) {
+            player.message("Your 78 Legendary has not been renewed yet. It stops on ${date(until + GRACE_SECONDS)}.")
+        } else if (player.attr[END_TOLD] != until) {
+            player.attr[END_TOLD] = until
+            player.message("Your 78 Legendary has ended. Your Barrows pets stay yours and follow you again when you renew.")
+        } else {
+            return
+        }
+        AccountManagement.link(player, "Renew it", AccountManagement.STORE)
     }
 
     /** The Legendary looks are for as long as he is Legendary: afterwards he wears the default look of his gender. */

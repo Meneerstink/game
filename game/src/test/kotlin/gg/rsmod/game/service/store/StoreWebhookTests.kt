@@ -58,7 +58,7 @@ class StoreWebhookTests {
         subscription: String = "null",
         invoice: String = "null",
         type: String = "checkout.session.completed",
-    ) = """{"type":"$type","data":{"object":{"id":"$id","client_reference_id":$name,"payment_status":"$status",
+    ) = """{"type":"$type","data":{"object":{"id":"$id","client_reference_id":$name,"payment_status":"$status","amount_total":799,"currency":"eur",
         "payment_intent":$payment,"subscription":$subscription,"invoice":$invoice,"metadata":{"product":"$product"}}}}"""
 
     @Test
@@ -139,6 +139,20 @@ class StoreWebhookTests {
     }
 
     @Test
+    fun `the income of a month counts what was paid and kept`() {
+        val month = java.time.YearMonth.now(java.time.ZoneOffset.UTC)
+        post(checkout("cs_1"))
+        post(checkout("cs_2", name = "\"anna\"", product = "starter"))
+        post(checkout("cs_3", name = "\"anna\"", product = "starter"))
+        ledger.reverse("pi_cs_3")
+        val sales = PurchaseLedger(file).sales(month)
+        assertEquals(mapOf("eur" to 1598L), sales.cents)
+        assertEquals(mapOf("member" to 1, "starter" to 1), sales.products)
+        assertEquals(2, sales.buyers)
+        assertTrue(ledger.sales(month.minusMonths(1)).cents.isEmpty())
+    }
+
+    @Test
     fun `the website can check a name before someone pays`() {
         fun ask(name: String) = URL("http://127.0.0.1:${http.address.port}/vote/store/account?name=$name").readText()
         assertEquals("{\"exists\":true}", ask("Big%20Bob"))
@@ -147,10 +161,11 @@ class StoreWebhookTests {
     }
 
     @Test
-    fun `the products file sells the two tiers and the Starter Pack`() {
+    fun `the products file sells the two tiers, tokens and the packs`() {
         val path = Paths.get("..", "data", "cfg", "store", "products.yml").toFile()
         val all = StoreProducts.load(path)
-        assertEquals(listOf("member", "legendary", "starter"), all.map { it.id })
+        assertEquals(listOf("member", "legendary", "starter", "tokens_250", "tokens_550", "tokens_1200", "tokens_3250", "legendary_3"), all.map { it.id }.take(8))
+        all.filter { it.id.startsWith("tokens_") }.forEach { assertEquals(it.id.substringAfter('_').toInt(), it.tokens) }
         assertTrue(assertNotNull(StoreProducts.find("member", path)).member)
         assertEquals(1, assertNotNull(StoreProducts.find("legendary", path)).legendaryMonths)
         assertEquals(500, assertNotNull(StoreProducts.find("starter", path)).tokens)

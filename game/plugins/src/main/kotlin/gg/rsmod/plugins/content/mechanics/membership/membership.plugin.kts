@@ -1,12 +1,14 @@
 package gg.rsmod.plugins.content.mechanics.membership
 
 import gg.rsmod.game.model.priv.Privilege
+import gg.rsmod.plugins.content.inter.gameframe.AccountManagement
 import gg.rsmod.game.service.store.PurchaseLedger
 
 /*
  * TIERS-2612 (owner 2026-12-26): what the webshop sells arrives by itself (StoreDelivery). Staff can also hand it out, to a player who
  * is online, and look after the orders:
  *   ::givemember <name>            ::givelegendary <name> <months>            ::givestarter <name>
+ *   ::income [months back]
  *   ::orders [name]   ::moveorder <last 10 characters of the order> <name>   ::storeorder <name> <product> (test server only)
  */
 
@@ -15,6 +17,10 @@ on_world_init { StoreDelivery.install(world) }
 on_login {
     Membership.onLogin(player)
     StoreDelivery.deliver(player)
+}
+
+MysteryCasket.Casket.values().forEach { casket ->
+    on_item_option(item = casket.item, option = "open") { MysteryCasket.open(player, player.getInteractingItemSlot()) }
 }
 
 on_command("claim") {
@@ -27,6 +33,18 @@ on_command("orders", Privilege.ADMIN_POWER) {
     player.message("Website orders${name?.let { " of $it" } ?: ""}: ${orders.size}, still to hand out: ${orders.count { it.status == PurchaseLedger.Status.PENDING }}")
     orders.takeLast(10).reversed().forEach { player.message(StoreDelivery.line(it)) }
 }
+
+on_command("income", Privilege.ADMIN_POWER) {
+    val back = player.getCommandArgs().firstOrNull()?.toLongOrNull()?.coerceIn(0, 120) ?: 0
+    val month = java.time.YearMonth.now(java.time.ZoneOffset.UTC).minusMonths(back)
+    val sales = PurchaseLedger.instance?.sales(month) ?: return@on_command
+    val money = sales.cents.entries.joinToString(", ") { (currency, cents) -> "${currency.uppercase()} ${"%,d.%02d".format(java.util.Locale.ROOT, cents / 100, cents % 100)}" }.ifEmpty { "nothing yet" }
+    player.message("Website income $month: $money from ${sales.buyers} buyer(s), before tax and payment costs.")
+    sales.products.entries.sortedByDescending { it.value }.forEach { (product, count) -> player.message("$count x $product") }
+}
+
+// The client opens no web pages for the server (AccountManagement), so the store is a chat line.
+on_command("donate") { AccountManagement.link(player, "78 Legacy Store", AccountManagement.STORE) }
 
 on_command("moveorder", Privilege.ADMIN_POWER) {
     val args = player.getCommandArgs()

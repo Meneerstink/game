@@ -1707,6 +1707,16 @@
   usage: "::claim"
   description: "Receive what you bought on the website, when you had no room for it before."
   example: "::claim"
+- name: donate
+  rank: player
+  usage: "::donate"
+  description: "The link to the 78 Legacy Store on the website: memberships, tokens and packs."
+  example: "::donate"
+- name: income
+  rank: admin
+  usage: "::income [months back]"
+  description: "What the website store sold this month, or some months back."
+  example: "::income 1"
 - name: orders
   rank: admin
   usage: "::orders [name]"
