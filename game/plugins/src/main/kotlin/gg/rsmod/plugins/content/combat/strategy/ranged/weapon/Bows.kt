@@ -27,6 +27,12 @@ object Bows {
             Items.CRYSTAL_BOW_OSRS_INACTIVE,
         )
 
+    /**
+     * GODBOWS-LATER (owner 26-12: "even sterk maken als bow of feardinen alsof je crystal set draagt maar 1 lagere hit", 80 Ranged): the
+     * 667 god bows shoot like the Bow of Faerdhinen - own arrows, range 10, speed 5 - with the full crystal set bonus built in.
+     */
+    val GOD_BOWS = arrayOf(Items.SARADOMIN_BOW, Items.GUTHIX_BOW, Items.ZAMORAK_BOW)
+
     /** The dark bow and its 667 recoloured copies (two arrows per attack, Descent of Darkness). */
     val DARK_BOWS: Set<Int> get() =
         setOf(

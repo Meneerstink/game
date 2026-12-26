@@ -167,9 +167,6 @@
 3	1	Bows	40	857	Yew bows<br>Ammo: Arrows up to rune	
 3	1	Bows	50	861	Magic bows<br>Ammo: Arrows up to amethyst	
 3	1	Bows	50	6724	Seerculls<br>Ammo: Arrows up to amethyst	
-3	1	Bows	55	19143	Saradomin bow<br>Ammo: Arrows up to rune	
-3	1	Bows	55	19146	Guthix bow<br>Ammo: Arrows up to rune	
-3	1	Bows	55	19149	Zamorak bow<br>Ammo: Arrows up to rune	
 3	1	Bows	60	11235	Dark bows<br>Ammo: Arrows up to dragon	
 3	1	Bows	60	23007	Craw's bow<br>Ammo: None	
 3	1	Bows	65	23612	3rd Age bow<br>Ammo: Arrows up to dragon	
@@ -178,6 +175,9 @@
 3	1	Bows	77	23027	Scorching bows<br>Ammo: Arrows up to dragon	
 3	1	Bows	80	22733	Bow of Faerdhinen<br>Requires: <col=000080>Level 70 Agility</col>	
 3	1	Bows	80	23018	Venator bow<br>Ammo: Arrows up to dragon	
+3	1	Bows	80	19143	Saradomin bow<br>Ammo: None	
+3	1	Bows	80	19146	Guthix bow<br>Ammo: None	
+3	1	Bows	80	19149	Zamorak bow<br>Ammo: None	
 3	1	Bows	85	22326	Twisted bow<br>Ammo: Arrows up to dragon	
 3	2	Thrown	1	864	Bronze items	
 3	2	Thrown	1	863	Iron items	
