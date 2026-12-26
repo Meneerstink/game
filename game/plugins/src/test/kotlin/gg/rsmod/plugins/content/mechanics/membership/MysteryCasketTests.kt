@@ -33,6 +33,7 @@ class MysteryCasketTests {
         val player = mockk<Player>(relaxed = true)
         every { player.world } returns world
         every { player.attr } returns AttributeMap()
+        every { player.varcs } returns MutableList(2000) { 0 }
         every { player.inventory } returns inventory
         every { player.bank } returns bank
         every { player.containers } returns linkedMapOf(INVENTORY_KEY to inventory, BANK_KEY to bank)
@@ -53,10 +54,9 @@ class MysteryCasketTests {
 
     @Test
     fun `the prizes come as often as the website says`() {
-        val p = player()
         for (casket in Casket.values()) {
             val random = Random(78)
-            val counts = (1..20_000).map { MysteryCasket.draw(p, casket, random).price }.groupingBy { it }.eachCount()
+            val counts = (1..20_000).map { MysteryCasket.draw(casket, random) { false }.price }.groupingBy { it }.eachCount()
             casket.prizes.forEach { assertEquals(it.chance / 100.0, (counts[it.price] ?: 0) / 20_000.0, 0.01, "${casket.title} ${it.price}") }
         }
     }

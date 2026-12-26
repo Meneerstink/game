@@ -46,14 +46,14 @@ object MysteryCasket {
 
     /** The rolled price first; when he has all of those, the better ones, then the lesser ones; with everything owned any of the rolled price. */
     internal fun draw(
-        player: Player,
         casket: Casket,
         random: Random,
+        owned: (StoreCatalogue.Entry) -> Boolean,
     ): StoreCatalogue.Entry {
         var roll = random.nextInt(100)
         val rolled = casket.prizes.indexOfFirst { prize -> (roll < prize.chance).also { roll -= prize.chance } }
         val order = (rolled until casket.prizes.size) + (0 until rolled).reversed()
-        return order.asSequence().map { i -> pool(casket.prizes[i].price).filterNot { has(player, it) } }.firstOrNull { it.isNotEmpty() }?.random(random)
+        return order.asSequence().map { i -> pool(casket.prizes[i].price).filterNot(owned) }.firstOrNull { it.isNotEmpty() }?.random(random)
             ?: pool(casket.prizes[rolled].price).random(random)
     }
 
@@ -69,7 +69,7 @@ object MysteryCasket {
             player.message("You need a free inventory space to open the ${casket.title.lowercase()}.")
             return false
         }
-        val prize = draw(player, casket, random)
+        val prize = draw(casket, random) { has(player, it) }
         if (!player.inventory.remove(casket.item, 1, assureFullRemoval = true, beginSlot = slot).hasSucceeded()) return false
         if (!player.inventory.add(prize.purchaseItem, 1, assureFullInsertion = true).hasSucceeded()) {
             player.inventory.add(casket.item, 1, beginSlot = slot)

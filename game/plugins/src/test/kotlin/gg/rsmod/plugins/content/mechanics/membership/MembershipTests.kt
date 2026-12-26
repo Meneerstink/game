@@ -74,6 +74,7 @@ class MembershipTests {
         val player = mockk<Player>(relaxed = true)
         every { player.world } returns world
         every { player.attr } returns AttributeMap()
+        every { player.varcs } returns MutableList(2000) { 0 }
         every { player.inventory } returns inventory
         every { player.bank } returns bank
         every { player.containers } returns linkedMapOf(INVENTORY_KEY to inventory, BANK_KEY to bank)
