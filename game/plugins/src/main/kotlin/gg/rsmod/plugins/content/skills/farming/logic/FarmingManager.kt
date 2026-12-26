@@ -43,6 +43,12 @@ class FarmingManager(
         saplingGrowingHandler.growSaplings()
     }
 
+    fun onExtraGrowth(seedTypesForTick: FarmTicker.SeedTypesForTick) {
+        for (patch in patches.values) {
+            patch.growExtra(seedTypesForTick.grow)
+        }
+    }
+
     fun itemUsed(
         patch: Patch,
         item: Int,

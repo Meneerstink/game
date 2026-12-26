@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.combat.specialattack
 
+import gg.rsmod.plugins.content.activity.toa.ToaLobby
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
@@ -61,7 +62,7 @@ object SpecialAttacks {
         val reach = if (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.VOLATILE.matches(weaponId)) SpecialReach(6, false) { true }
             else reaches[weaponId] ?: reaches[gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.specialBase(weaponId)] ?: return null
         val special = attacks[weaponId] ?: attacks[gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.specialBase(weaponId)] ?: return null
-        if (!AttackTab.canAffordSpecial(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.specialCost(player, special.energyRequired)) || !reach.requirement(player)) return null
+        if (!AttackTab.canAffordSpecial(player, energyCost(player, special.energyRequired)) || !reach.requirement(player)) return null
         return reach
     }
 
@@ -94,7 +95,7 @@ object SpecialAttacks {
     fun executeInstant(player: Player): Boolean {
         val weaponItem = player.getEquipment(EquipmentType.WEAPON) ?: return false
         val special = instantAttacks[weaponItem.id] ?: return false
-        if (!AttackTab.canAffordSpecial(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.specialCost(player, special.energyRequired))) {
+        if (!AttackTab.canAffordSpecial(player, energyCost(player, special.energyRequired))) {
             player.message("You don't have enough power left.")
             return true
         }
@@ -143,7 +144,7 @@ object SpecialAttacks {
             return Outcome.NOT_USED
         }
 
-        if (!AttackTab.canAffordSpecial(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.specialCost(player, special.energyRequired))) {
+        if (!AttackTab.canAffordSpecial(player, energyCost(player, special.energyRequired))) {
             player.message("You don't have enough power left.")
             return Outcome.NOT_USED
         }
@@ -155,9 +156,7 @@ object SpecialAttacks {
             return Outcome.NOT_USED
         }
 
-        // PROJECT48 S47 Specialised Strikes: the cost of a special above 10 energy is 10 less inside the window (used up by this special).
-        val energyCost = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.specialCost(player, special.energyRequired)
-        if (energyCost != special.energyRequired) gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.windowUsed(player)
+        val energyCost = energyCost(player, special.energyRequired)
         AttackTab.spendSpecial(player, energyCost)
 
         val combatContext = CombatContext(world, player)
@@ -178,10 +177,12 @@ object SpecialAttacks {
             AttackTab.refundSpecial(player, energyCost)
             return Outcome.FAILED
         }
-        // Owner 23-11 S56 Finality (+50% accuracy on the next special attack): the window covers EVERY hit of that special
-        // (dragon dagger, dragon claws, dark bow ...) and is used up once the special is performed, not at its first hit.
-        gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.consumeWindow(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.FINALITY)
         return Outcome.PERFORMED
+    }
+
+    private fun energyCost(player: Player, cost: Int): Int {
+        val raid = ToaLobby.of(player.world).raid(player.uid)
+        return if (raid != null && raid.contains(player) && "Overly Draining" in raid.settings.invocations) 100 else cost
     }
 
     private val attacks = mutableMapOf<Int, SpecialAttack>()

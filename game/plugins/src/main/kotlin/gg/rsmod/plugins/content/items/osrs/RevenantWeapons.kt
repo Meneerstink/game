@@ -1,5 +1,8 @@
 package gg.rsmod.plugins.content.items.osrs
 
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilBalance
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
@@ -91,19 +94,21 @@ object RevenantWeapons {
     /** "Swap" keeps the ether and every other attribute. */
     fun swapped(item: Item): Item? = SWAP[item.id]?.let { Item(it, item.amount).copyAttr(item) }
 
-    /** The +50 % accuracy and damage: a charged weapon with ether, an NPC target, inside the Wilderness. */
-    fun wildernessBuff(
-        player: Player,
-        target: Pawn,
-    ): Boolean {
-        // The ornate wilderness combat dummy counts as a Wilderness npc (OSRS Wiki "Ornate undead combat dummy").
-        // PROJECT48 S28 Sigil of Revoked Limitation: the buff applies to NPCs anywhere, not only in the Wilderness.
-        val wilderness = player.tile.getWildernessLevel() > 0 || gg.rsmod.plugins.content.areas.poh.PlayerHouse.isWildernessDummy(target) ||
-            gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.REVOKED_LIMITATION)
-        if (target !is Npc || !wilderness) return false
-        val weapon = player.getEquipment(EquipmentType.WEAPON) ?: return false
-        return isCharged(weapon.id) && ether(weapon) > 0
+    /** Accuracy and damage multiplier on NPCs for a charged revenant weapon. */
+    fun damageAndAccuracyFactor(player: Player, target: Pawn): Double {
+        val weapon = player.getEquipment(EquipmentType.WEAPON) ?: return 1.0
+        if (!isCharged(weapon.id) || ether(weapon) <= 0) return 1.0
+        return locationFactor(player, target)
     }
+
+    /** The bow and other weapons share the same Wilderness and sigil rules. */
+    internal fun locationFactor(player: Player, target: Pawn): Double =
+        when {
+            target !is Npc -> 1.0
+            player.tile.getWildernessLevel() > 0 || gg.rsmod.plugins.content.areas.poh.PlayerHouse.isWildernessDummy(target) -> 1.5
+            Sigils.effective(player, Sigil.REVOKED_LIMITATION) -> SigilBalance.increase(SigilBalance.REVOKED_LIMITATION_BONUS)
+            else -> 1.0
+        }
 
     /** "1 ether per attack whether the player hits or not"; an empty weapon stays activated. */
     fun afterAttack(player: Player) {

@@ -3,9 +3,7 @@ package gg.rsmod.plugins.content.mechanics.deadman.sigils
 import gg.rsmod.plugins.api.ext.getEquipment
 import gg.rsmod.plugins.api.BonusSlot
 import gg.rsmod.plugins.api.EquipmentType
-import gg.rsmod.plugins.api.ext.heal
 import gg.rsmod.plugins.api.ext.hit
-import gg.rsmod.plugins.api.ext.isMulti
 import gg.rsmod.plugins.api.ext.isProtectedFrom
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.HitType
@@ -75,30 +73,23 @@ object SigilCombat {
     ): Double {
         if (attacker !is Player || !any(attacker)) return accuracy
         var factor = 1.0
-        // S02 Deft Strikes (+10% vs non-player enemies), S24 Precision (+20% vs all monsters), S37 Meticulousness (+30% vs NPCs, the
-        // higher-tier variant of Deft Strikes): they do not stack, the strongest one counts.
+        // The monster-only accuracy sigils do not stack.
         if (target is Npc) {
-            if (Sigils.effective(attacker, Sigil.DEFT_STRIKES)) factor = maxOf(factor, 1.10)
-            if (Sigils.effective(attacker, Sigil.PRECISION)) factor = maxOf(factor, 1.20)
-            if (Sigils.effective(attacker, Sigil.METICULOUSNESS)) factor = maxOf(factor, 1.30)
+            if (Sigils.effective(attacker, Sigil.DEFT_STRIKES)) factor = maxOf(factor, SigilBalance.increase(SigilBalance.DEFT_STRIKES_ACCURACY))
+            if (Sigils.effective(attacker, Sigil.PRECISION)) factor = maxOf(factor, SigilBalance.increase(SigilBalance.PRECISION_ACCURACY))
+            if (Sigils.effective(attacker, Sigil.METICULOUSNESS)) factor = maxOf(factor, SigilBalance.increase(SigilBalance.METICULOUSNESS_ACCURACY))
         }
         val style = styleOf(formula)
-        val special = attacker.attr[gg.rsmod.plugins.content.mechanics.poison.WeaponPoison.SPECIAL_ATTACK_IN_PROGRESS] == true
-        // Owner 23-11 S56: +50% accuracy for every hit of the next special, against players and monsters.
-        if (special && Sigils.windowOpen(attacker, Sigil.FINALITY)) factor *= 1.50
-        // S44 Binding: +75% magic accuracy on the next binding spell inside the window.
         if (style == Style.MAGIC && Sigils.windowOpen(attacker, Sigil.BINDING) && castingBindingSpell(attacker)) {
-            factor *= 1.75
+            factor *= SigilBalance.increase(SigilBalance.BINDING_ACCURACY)
             Sigils.consumeWindow(attacker, Sigil.BINDING)
         }
-        // S57 Rampage: alternating combat styles build a count (max 3); each count is +3% accuracy and damage.
-        factor *= 1.0 + 0.03 * rampageCount(attacker, style)
-        // S20 Barrows: +40% accuracy with Barrows weaponry against players and NPCs.
-        if (Sigils.effective(attacker, Sigil.BARROWS) && wieldsBarrowsWeapon(attacker)) factor *= 1.40
-        // S29 Adroit: +1% accuracy for each hitpoint the player is missing (players and NPCs).
+        factor *= SigilBalance.increase(SigilBalance.RAMPAGE_PER_STACK.against(target) * rampageCount(attacker, style))
+        if (Sigils.effective(attacker, Sigil.BARROWS) && wieldsBarrowsWeapon(attacker)) factor *= SigilBalance.increase(SigilBalance.BARROWS_ACCURACY.against(target))
         if (Sigils.effective(attacker, Sigil.THE_ADROIT)) {
             val missing = (attacker.getMaximumLifepoints() - attacker.getCurrentLifepoints()).coerceAtLeast(0)
-            factor *= 1.0 + missing / 100.0
+            val percent = minOf(missing * SigilBalance.ADROIT_PER_HP, SigilBalance.ADROIT_CAP.against(target))
+            factor *= SigilBalance.increase(percent)
         }
         return if (factor == 1.0) accuracy else scaleRoll(accuracy, factor)
     }
@@ -130,19 +121,16 @@ object SigilCombat {
         if (pawn !is Player || !any(pawn)) return 0
         var bonus = 0
         when (slot) {
-            // S15 Meticulous Mage: magic accuracy +40.
-            BonusSlot.ATTACK_MAGIC -> if (Sigils.effective(pawn, Sigil.THE_METICULOUS_MAGE)) bonus += 40
-            // S17 Rigorous Ranger: ranged accuracy +20.
-            BonusSlot.ATTACK_RANGED -> if (Sigils.effective(pawn, Sigil.THE_RIGOROUS_RANGER)) bonus += 20
-            // S51 Formidable Fighter: melee accuracy +30 in stab, slash and crush.
+            BonusSlot.ATTACK_MAGIC -> if (Sigils.effective(pawn, Sigil.THE_METICULOUS_MAGE)) bonus += SigilBalance.METICULOUS_MAGE_ACCURACY
+            BonusSlot.ATTACK_RANGED -> if (Sigils.effective(pawn, Sigil.THE_RIGOROUS_RANGER)) bonus += SigilBalance.RIGOROUS_RANGER_ACCURACY
             BonusSlot.ATTACK_STAB, BonusSlot.ATTACK_SLASH, BonusSlot.ATTACK_CRUSH ->
-                if (Sigils.effective(pawn, Sigil.THE_FORMIDABLE_FIGHTER)) bonus += 30
+                if (Sigils.effective(pawn, Sigil.THE_FORMIDABLE_FIGHTER)) bonus += SigilBalance.FORMIDABLE_ACCURACY
             else -> {}
         }
         return bonus
     }
 
-    /** Extra defence-bonus points of the attuned sigils for [slot]: S23 Fortification +50, S40 Rampart +100 (no stacking). */
+    /** Extra defence-bonus points of the strongest attuned defence sigil for [slot]. */
     fun defenceBonus(
         pawn: Pawn,
         slot: BonusSlot,
@@ -150,7 +138,11 @@ object SigilCombat {
         if (pawn !is Player || !any(pawn)) return 0
         return when (slot) {
             BonusSlot.DEFENCE_STAB, BonusSlot.DEFENCE_SLASH, BonusSlot.DEFENCE_CRUSH, BonusSlot.DEFENCE_RANGED ->
-                if (Sigils.effective(pawn, Sigil.THE_RAMPART)) 100 else if (Sigils.effective(pawn, Sigil.FORTIFICATION)) 50 else 0
+                when {
+                    Sigils.effective(pawn, Sigil.THE_RAMPART) -> SigilBalance.RAMPART_DEFENCE
+                    Sigils.effective(pawn, Sigil.FORTIFICATION) -> SigilBalance.FORTIFICATION_DEFENCE
+                    else -> 0
+                }
             else -> 0
         }
     }
@@ -189,38 +181,29 @@ object SigilCombat {
     ): Double {
         if (!landed) return damage
         var result = damage
-        // S01 Consistency: every attack does +1 damage to the target.
-        if (Sigils.effective(attacker, Sigil.CONSISTENCY)) result += 1.0
-        // S51 Formidable Fighter: "Upon a successful hit, you have a 30% chance for your next hit to deal +10 damage" (see [formidable]).
-        result += formidable(attacker, type, result)
-        // S57 Rampage: +3% damage per count (Aggression was retired on 23-11).
+        if (target is Npc && Sigils.effective(attacker, Sigil.CONSISTENCY)) result += SigilBalance.CONSISTENCY_DAMAGE
+        result += formidable(attacker, target, type, result)
         if (Sigils.effective(attacker, Sigil.RAMPAGE)) {
-            result = Math.round(result * (1.0 + 0.03 * (attacker.attr[RAMPAGE_COUNT] ?: 0))).toDouble()
+            val stacks = (attacker.attr[RAMPAGE_COUNT] ?: 0).coerceIn(0, SigilBalance.RAMPAGE_MAX)
+            result = Math.round(result * SigilBalance.increase(SigilBalance.RAMPAGE_PER_STACK.against(target) * stacks)).toDouble()
         }
         return result
     }
 
     private val FORMIDABLE_NEXT_HIT = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
-    const val FORMIDABLE_BONUS = 10.0
-    private const val FORMIDABLE_CHANCE = 0.30
 
-    /**
-     * S51 Formidable Fighter (wiki): "Upon a successful hit, you have a 30% chance for your next hit to deal +10 damage. The chance to
-     * deal +10 damage on your next hit does not apply to special attacks." Returns the bonus of THIS landed hit (10 when the previous
-     * successful hit armed it) and rolls the chance for the next one. A successful hit = a landed hit that deals damage. The sigil is a
-     * melee sigil (its other half is melee accuracy), so only melee hits arm and spend it; a special attack never rolls the chance,
-     * and it leaves an armed bonus waiting for the next normal hit.
-     */
+    /** Spend and reroll the bonus on a damaging normal melee hit. */
     private fun formidable(
         attacker: Player,
+        target: Pawn,
         type: HitType,
         damage: Double,
     ): Double {
         if (styleOf(type) != Style.MELEE || !Sigils.effective(attacker, Sigil.THE_FORMIDABLE_FIGHTER)) return 0.0
         if (attacker.attr[gg.rsmod.plugins.content.mechanics.poison.WeaponPoison.SPECIAL_ATTACK_IN_PROGRESS] == true) return 0.0
         if (damage <= 0.0) return 0.0
-        val bonus = if (attacker.attr[FORMIDABLE_NEXT_HIT] == true) FORMIDABLE_BONUS else 0.0
-        val armed = attacker.world.randomDouble() < FORMIDABLE_CHANCE
+        val bonus = if (attacker.attr[FORMIDABLE_NEXT_HIT] == true) SigilBalance.FORMIDABLE_DAMAGE.against(target).toDouble() else 0.0
+        val armed = attacker.world.randomDouble() < SigilBalance.FORMIDABLE_CHANCE
         attacker.attr[FORMIDABLE_NEXT_HIT] = armed
         if (armed) {
             SigilFx.proc(attacker, Sigil.THE_FORMIDABLE_FIGHTER)
@@ -250,8 +233,6 @@ object SigilCombat {
         if (damage <= 0.0) return damage
         var result = damage
         if (attacker is Npc) result = fromMonster(target, result)
-        // S38 Pious Protection: 35% less damage of a style while the matching protection prayer is on, 5% more while a protection prayer
-        // of another style is on (on top of what the prayer itself does).
         if (Sigils.effective(target, Sigil.PIOUS_PROTECTION)) {
             val cls = when (styleOf(type)) {
                 Style.MELEE -> gg.rsmod.game.model.combat.CombatClass.MELEE
@@ -262,20 +243,21 @@ object SigilCombat {
             if (cls != null) {
                 val right = target.isProtectedFrom(cls)
                 val wrong = !right && gg.rsmod.game.model.combat.CombatClass.values().any { it != cls && target.isProtectedFrom(it) }
-                if (right) result = Math.floor(result * 0.65) else if (wrong) result = Math.floor(result * 1.05)
+                if (right) result = Math.floor(result * SigilBalance.reduction(SigilBalance.PIOUS_REDUCTION.against(attacker)))
+                else if (wrong) result = Math.floor(result * SigilBalance.increase(SigilBalance.PIOUS_WRONG_PRAYER))
             }
         }
         return result
     }
 
-    /** S39 Titanium (-25%) and S07 Resistance (-15%): "all attacks from monsters"; they do not stack (Titanium wins). */
+    /** Monster damage reduction uses the stronger sigil. */
     private fun fromMonster(
         target: Player,
         damage: Double,
     ): Double =
         when {
-            Sigils.effective(target, Sigil.TITANIUM) -> Math.floor(damage * 0.75)
-            Sigils.effective(target, Sigil.RESISTANCE) -> Math.floor(damage * 0.85)
+            Sigils.effective(target, Sigil.TITANIUM) -> Math.floor(damage * SigilBalance.reduction(SigilBalance.TITANIUM_REDUCTION))
+            Sigils.effective(target, Sigil.RESISTANCE) -> Math.floor(damage * SigilBalance.reduction(SigilBalance.RESISTANCE_REDUCTION))
             else -> damage
         }
 
@@ -296,9 +278,7 @@ object SigilCombat {
     ): Int {
         if (damage <= 0 || source == null || source === target || target !is Player || type !in ATTACK_TYPES || !any(target)) return damage
         if (SHARE_OF_DEALT_HIT.get()) return damage
-        var result = damage.toDouble()
-        if (source is Npc) result = fromMonster(target, result)
-        return result.toInt()
+        return taken(target, source, damage.toDouble(), type).toInt()
     }
 
     private val SHARE_OF_DEALT_HIT: ThreadLocal<Boolean> = ThreadLocal.withInitial { false }
@@ -337,23 +317,11 @@ object SigilCombat {
         type: HitType,
         landed: Boolean,
     ) {
-        // S56 Finality: the window is used up by SpecialAttacks.execute once the whole special is performed (all its hits receive the accuracy bonus).
         if (!landed) return
         // S54 Ruthless Ranger / S52 Menacing Mage: damage over time.
         SigilDots.onLanded(attacker, target, type)
         // S66 Feral Fighter: 20% on melee damage - next attack (two against an npc) at 1.2 seconds.
         feralOnHit(attacker, target, hit, type)
-        // S27 Restoration: on a successful hit restore 10% of the damage dealt (rounded up) to hitpoints - players and NPCs, not special
-        // attacks (multi-target attacks are not told apart from single hits here: see the dossier).
-        if (Sigils.effective(attacker, Sigil.RESTORATION) &&
-            attacker.attr[gg.rsmod.plugins.content.mechanics.poison.WeaponPoison.SPECIAL_ATTACK_IN_PROGRESS] != true &&
-            !multiTargetAttack(attacker, target, type)
-        ) {
-            hit.addAction {
-                val dealt = hitmarks.sumOf { it.damage }
-                if (dealt > 0) attacker.heal(Math.ceil(dealt / 10.0).toInt())
-            }
-        }
     }
 
     private fun targetAfterHit(
@@ -363,27 +331,10 @@ object SigilCombat {
         type: HitType,
         landed: Boolean,
     ) {
-        // S53 Porcupine: while the window is open every hit taken recoils 4 damage to the attacker - 2 in the 3-50 and 51-70 brackets.
         if (landed && Sigils.windowOpen(target, Sigil.THE_PORCUPINE) && attacker !== target && attacker.isAlive()) {
-            attacker.hit(porcupineRecoil(target), HitType.REFLECTED, source = target)
+            attacker.hit(SigilBalance.PORCUPINE_DAMAGE.against(attacker), HitType.REFLECTED, source = target)
         }
     }
-
-    /**
-     * The wiki's values "on level 3-50 / 51-70 worlds": OSRS runs one world per bracket; here the bracket is the player's own
-     * ([gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.of]: by combat level, never below the highest bracket he reached).
-     */
-    private fun bracketOf(player: Player) = gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.of(player)
-
-    /** S53 Porcupine: "recoil 4 damage ... On level 3-50 and 51-70 worlds: ... recoil 2 damage". */
-    fun porcupineRecoil(player: Player): Int =
-        if (bracketOf(player).ordinal < gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.B71_90.ordinal) 2 else 4
-
-    /** S52 Menacing Mage: "The curse deals 18 damage (12 damage in the level 3-50 combat bracket)". */
-    fun curseDamage(player: Player): Int = if (bracketOf(player) == gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.B3_50) 12 else 18
-
-    /** S54 Ruthless Ranger: "The effect deals 15 damage (10 damage in the level 3-50 combat bracket)". */
-    fun crippleDamage(player: Player): Int = if (bracketOf(player) == gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.B3_50) 10 else 15
 
     private val RAMPAGE_COUNT = gg.rsmod.game.model.attr.AttributeKey<Int>()
     private val RAMPAGE_STYLE = gg.rsmod.game.model.attr.AttributeKey<Style>()
@@ -404,12 +355,12 @@ object SigilCombat {
         val idle = now - (attacker.attr[RAMPAGE_CYCLE] ?: Int.MIN_VALUE / 2) > RAMPAGE_RESET_TICKS
         val before = if (idle) 0 else attacker.attr[RAMPAGE_COUNT] ?: 0
         val changed = last != null && last != style && !idle
-        val count = if (changed) minOf(RAMPAGE_MAX, before + 1) else if (last == style) 0 else before
+        val count = if (changed) minOf(SigilBalance.RAMPAGE_MAX, before + 1) else if (last == style) 0 else before
         if (count > (attacker.attr[RAMPAGE_COUNT] ?: 0)) SigilFx.rampage(attacker, count)
         // OSRS lines (DMM video fgfVGXW2vwI 00:58-03:22, chat OCR run 4; that season's maximum was 5, ours is 3 per the wiki). The
         // green line (frame colour ~006000) is cut off in the frame ("devastating b" / "your opponents."): "blows to" is read from the wrap.
         if (changed) {
-            if (count == RAMPAGE_MAX && before < RAMPAGE_MAX) {
+            if (count == SigilBalance.RAMPAGE_MAX && before < SigilBalance.RAMPAGE_MAX) {
                 attacker.message("<col=006000>Your Sigil of Rampage is radiating with energy, making you deal devastating blows to your opponents.</col>")
             }
             attacker.message("Your Sigil of Rampage glows with power, making your attacks stronger. Your rampage count is: $count")
@@ -422,8 +373,6 @@ object SigilCombat {
         if (count > 0) coolDownWhenIdle(attacker, now)
         return count
     }
-
-    private const val RAMPAGE_MAX = 3
 
     /** "Your rampage count will reset after not attacking for 6 seconds" - with the OSRS line, at the moment it happens. */
     private fun coolDownWhenIdle(
@@ -443,59 +392,21 @@ object SigilCombat {
         ((player.attr[gg.rsmod.plugins.content.combat.Combat.CASTING_SPELL] as Any?)
             ?: (player.attr[gg.rsmod.plugins.content.combat.Combat.SPELL_OF_THIS_ATTACK] as Any?)) as? gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 
-    /**
-     * S27 Restoration "excludes attacks on multiple targets": the two attacks of this server that hit more than one target are a
-     * Burst / Barrage spell and a thrown chinchompa, both only where they really spread - attacker and target in a multi-way area
-     * (the same rule as MagicCombatStrategy.collectTargets and the chinchompa splash).
-     */
-    private fun multiTargetAttack(
-        attacker: Player,
-        target: Pawn,
-        type: HitType,
-    ): Boolean {
-        val spreads =
-            when (styleOf(type)) {
-                Style.MAGIC -> currentSpell(attacker)?.multiTarget == true
-                Style.RANGED ->
-                    gg.rsmod.plugins.content.combat.strategy.ranged.Chinchompas.isChinchompa(attacker.getEquipment(EquipmentType.WEAPON)?.id)
-                else -> false
-            }
-        return spreads && attacker.tile.isMulti(attacker.world) && target.tile.isMulti(attacker.world)
-    }
-
-    /** S17 Rigorous Ranger: "a 50% chance of saving ammunition when using Ranged weapons, except when throwing Chinchompas". */
+    /** Ammunition saving excludes chinchompas. */
     fun savesAmmo(player: Player): Boolean {
         if (!Sigils.effective(player, Sigil.THE_RIGOROUS_RANGER)) return false
         if (gg.rsmod.plugins.content.combat.strategy.ranged.Chinchompas.isChinchompa(player.getEquipment(EquipmentType.WEAPON)?.id)) return false
-        return player.world.randomDouble() < 0.50
+        return player.world.randomDouble() < SigilBalance.RIGOROUS_RANGER_SAVE_CHANCE
     }
 
-    /** S15 Meticulous Mage: "a 50% chance of saving runes or staff charges when using Magic". */
-    fun savesRunes(player: Player): Boolean = Sigils.effective(player, Sigil.THE_METICULOUS_MAGE) && player.world.randomDouble() < 0.50
+    /** Magic rune or staff charge saving. */
+    fun savesRunes(player: Player): Boolean = Sigils.effective(player, Sigil.THE_METICULOUS_MAGE) && player.world.randomDouble() < SigilBalance.METICULOUS_MAGE_SAVE_CHANCE
 
     private fun castingBindingSpell(player: Player): Boolean {
         val spell = currentSpell(player)
         return spell == gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell.BIND ||
             spell == gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell.SNARE ||
             spell == gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell.ENTANGLE
-    }
-
-    /** S47: the energy a special costs; 10 less (when it costs more than 10) while the Specialised Strikes window is open. */
-    fun specialCost(
-        player: Player,
-        cost: Int,
-    ): Int {
-        // TOA-INVOCATIONS 1b Overly Draining (summary 6757: 'Special Attacks: Use 100% of your energy.'): inside a ToA raid with it.
-        val raid = gg.rsmod.plugins.content.activity.toa.ToaLobby.of(player.world).raid(player.uid)
-        if (raid != null && raid.contains(player) && "Overly Draining" in raid.settings.invocations) return 100
-        return if (cost > 10 && Sigils.windowOpen(player, Sigil.SPECIALISED_STRIKES)) cost - 10 else cost
-    }
-
-    /** The window of a one-shot sigil was used up by the special attack that just fired. */
-    fun windowUsed(player: Player) {
-        Sigils.consumeWindow(player, Sigil.SPECIALISED_STRIKES)
-        // SIGIL-TEKST-BRON 23-11: green line from the same DMM video (strikes-sheet.jpg).
-        player.message("<col=006000>Your Sigil of Specialised Strikes reduces the cost of your special attack.</col>")
     }
 
     private val BARROWS_WEAPONS = listOf("dharok's greataxe", "verac's flail", "torag's hammers", "guthan's warspear", "karil's crossbow", "ahrim's staff")
@@ -537,12 +448,6 @@ object SigilCombat {
         pawn: Pawn,
         speed: Int,
     ): Int = if (pawn is Player && speed > 4 && Sigils.effective(pawn, Sigil.ARCANE_SWIFTNESS)) speed - 1 else speed
-
-    /** S34 Lightbearer sigil: ticks between two 10% special-energy restores (25 = 15 s, 17 = 10 s with the ring), or null without the sigil. */
-    fun specRegenTicks(
-        player: Player,
-        wearingRing: Boolean,
-    ): Int? = if (Sigils.effective(player, Sigil.THE_LIGHTBEARER)) (if (wearingRing) 17 else 25) else null
 
     // ---- S66 Feral Fighter (SIGIL-FERAL-FIGHTER, Wiki Deadman: Reborn/Sigils, owner 04-12): "Upon dealing melee damage, you have a
     // 20% chance to set your attack speed to 1.2 seconds for your next attack against a player, or for your next two attacks
@@ -604,6 +509,9 @@ object SigilCombat {
         if (current > FERAL_SPEED) pawn.timers[gg.rsmod.game.model.timer.ATTACK_DELAY] = FERAL_SPEED
         pawn.attr[FERAL_CHARGES] = charges - 1
     }
+
+    fun onslaughtCap(player: Player, target: Pawn, normalCap: Int): Int =
+        if (Sigils.effective(player, Sigil.ONSLAUGHT)) SigilBalance.ONSLAUGHT_TARGETS.against(target) else normalCap
 
     /** True when [pawn] is an npc (sigils such as Deft Strikes only work against non-player enemies). */
     fun isNpc(pawn: Pawn): Boolean = pawn is Npc

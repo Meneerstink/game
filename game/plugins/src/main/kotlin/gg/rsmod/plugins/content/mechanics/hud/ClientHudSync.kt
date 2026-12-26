@@ -19,7 +19,6 @@ import gg.rsmod.game.model.timer.VENOM_TIMER
 import gg.rsmod.plugins.content.inter.attack.AttackTab
 import gg.rsmod.plugins.content.inter.attack.SpecialEnergyRegen
 import gg.rsmod.plugins.content.items.osrs.Burns
-import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat
 import gg.rsmod.plugins.content.mechanics.poison.Poison
 import gg.rsmod.plugins.content.mechanics.poison.Venom
 import gg.rsmod.game.model.timer.TELEBLOCK_TIMER
@@ -224,7 +223,7 @@ object ClientHudSync {
             RestorationRates.lifeCycle(player),
             if (player.getCurrentLifepoints() < player.getMaximumLifepoints()) 1 else 0,
             spec,
-            SigilCombat.specRegenTicks(player, ring) ?: SpecialEnergyRegen.interval(ring),
+            SpecialEnergyRegen.displayInterval(player, ring),
         )
     }
 

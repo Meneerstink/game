@@ -1,6 +1,17 @@
 package gg.rsmod.plugins.content.mechanics.deadman.sigils
 
 import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.model.Hit
+import gg.rsmod.game.model.World
+import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.queue.TaskPriority
+import gg.rsmod.game.model.queue.impl.WorldQueueTaskSet
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import gg.rsmod.game.model.entity.Pawn
+import gg.rsmod.game.model.timer.POISON_IMMUNITY
+import gg.rsmod.game.model.timer.VENOM_IMMUNITY
+import gg.rsmod.plugins.content.mechanics.restoration.RestorationRates
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.container.ContainerStackType
@@ -12,6 +23,9 @@ import gg.rsmod.game.model.timer.TimerMap
 import gg.rsmod.plugins.api.BonusSlot
 import gg.rsmod.plugins.content.combat.formula.CombatFormula
 import gg.rsmod.plugins.api.HitType
+import gg.rsmod.plugins.content.combat.Combat
+import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
+import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -42,7 +56,89 @@ class SigilEffectTests {
     private fun close(expected: Double, actual: Double, what: String) = assertEquals(expected, actual, 1e-9, what)
 
     @Test
-    fun `S20 barrows - 40 percent more accuracy only with a barrows weapon, against monsters and players`() {
+    fun `binding and serpent start the new windows and cooldowns`() {
+        val player = with(Sigil.BINDING, Sigil.THE_SERPENT)
+        assertTrue(Sigils.activate(player, Sigil.BINDING))
+        assertTrue(Sigils.windowLeft(player, Sigil.BINDING) in 11..12)
+        assertTrue(Sigils.cooldownLeft(player, Sigil.BINDING) in 29..30)
+        assertFalse(Sigils.activate(player, Sigil.BINDING))
+
+        assertTrue(Sigils.activate(player, Sigil.THE_SERPENT))
+        SigilEffects.activated(player, Sigil.THE_SERPENT)
+        assertTrue(Sigils.windowLeft(player, Sigil.THE_SERPENT) in 119..120)
+        assertTrue(Sigils.cooldownLeft(player, Sigil.THE_SERPENT) in 599..600)
+        assertEquals(200, player.timers[POISON_IMMUNITY])
+        assertEquals(200, player.timers[VENOM_IMMUNITY])
+        assertFalse(Sigils.activate(player, Sigil.THE_SERPENT))
+    }
+
+    @Test
+    fun `binding multiplies the spell accuracy roll by 1_25 against either target once`() {
+        for (target in listOf<Pawn>(newPlayer(), mockk<Npc>(relaxed = true))) {
+            val player = with(Sigil.BINDING)
+            player.attr[Combat.CASTING_SPELL] = CombatSpell.ENTANGLE
+            assertTrue(Sigils.activate(player, Sigil.BINDING))
+            close(0.25, SigilCombat.accuracy(player, target, 0.20, MagicCombatFormula), "binding roll")
+            close(0.20, SigilCombat.accuracy(player, target, 0.20, MagicCombatFormula), "spent")
+            assertFalse(Sigils.activate(player, Sigil.BINDING))
+        }
+    }
+
+    @Test
+    fun `examine uses the Inspect values on both item forms including retired ones`() {
+        val definitions = mockk<DefinitionSet>()
+        for (sigil in Sigil.values()) {
+            for (id in listOf(sigil.unattunedId, sigil.attunedId)) {
+                val definition = ItemDef(id).apply { examine = "Old season description." }
+                every { definitions.getNullable(ItemDef::class.java, id) } returns definition
+            }
+        }
+        SigilTexts.applyExamines(definitions)
+        for (sigil in Sigil.values()) {
+            assertEquals(SigilTexts.of(sigil), definitions.getNullable(ItemDef::class.java, sigil.unattunedId)?.examine)
+            assertEquals(SigilTexts.of(sigil), definitions.getNullable(ItemDef::class.java, sigil.attunedId)?.examine)
+        }
+    }
+
+    @Test
+    fun `porcupine retaliates for one against a player and two against a monster`() {
+        val wearer = with(Sigil.THE_PORCUPINE)
+        val player = newPlayer()
+        val monster = mockk<Npc>(relaxed = true)
+        every { player.isAlive() } returns true
+        every { monster.isAlive() } returns true
+        val landed = Hit.Builder().addHit(10, HitType.MELEE.id).build()
+        assertTrue(Sigils.activate(wearer, Sigil.THE_PORCUPINE))
+
+        SigilCombat.afterHit(player, wearer, landed, HitType.MELEE, true)
+        SigilCombat.afterHit(monster, wearer, landed, HitType.MELEE, true)
+        verify(exactly = 1) { player.addHit(match { it.hitmarks.single().damage == 1 }) }
+        verify(exactly = 1) { monster.addHit(match { it.hitmarks.single().damage == 2 }) }
+    }
+
+    @Test
+    fun `onslaught limits player and monster targets for both splash caps`() {
+        val player = with(Sigil.ONSLAUGHT)
+        val targets = listOf<Pawn>(newPlayer(), mockk<Npc>(relaxed = true))
+        for (normalCap in listOf(9, 12)) {
+            assertEquals(listOf(9, 11), targets.map { SigilCombat.onslaughtCap(player, it, normalCap) })
+            assertEquals(listOf(normalCap, normalCap), targets.map { SigilCombat.onslaughtCap(newPlayer(), it, normalCap) })
+        }
+    }
+
+    @Test
+    fun `resilience gives fivefold regeneration and sustenance saves at 25 percent`() {
+        val player = with(Sigil.RESILIENCE, Sigil.SUSTENANCE)
+        assertEquals(20, RestorationRates.lifeCycle(player))
+        assertEquals(100, RestorationRates.lifeCycle(newPlayer()))
+        every { player.world.randomDouble() } returnsMany listOf(0.2499, 0.25)
+        assertTrue(SigilConsumables.keepsSecondary(player))
+        assertFalse(SigilConsumables.keepsSecondary(player))
+        assertFalse(SigilConsumables.keepsSecondary(newPlayer()))
+    }
+
+    @Test
+    fun `S20 barrows - matchup accuracy only with a barrows weapon, against monsters and players`() {
         val p = with(Sigil.BARROWS)
         val def = mockk<ItemDef>(relaxed = true)
         every { def.name } returns "Dharok's greataxe 100"
@@ -50,29 +146,32 @@ class SigilEffectTests {
         val npc = mockk<Npc>(relaxed = true)
         close(0.4, SigilCombat.accuracy(p, npc, 0.4, formula), "no weapon: no bonus")
         p.equipment[3] = Item(4718)
-        close(SigilCombat.scaleRoll(0.4, 1.40), SigilCombat.accuracy(p, npc, 0.4, formula), "barrows weapon vs npc")
-        close(SigilCombat.scaleRoll(0.4, 1.40), SigilCombat.accuracy(p, newPlayer(), 0.4, formula), "barrows weapon vs player")
+        close(SigilCombat.scaleRoll(0.4, 1.20), SigilCombat.accuracy(p, npc, 0.4, formula), "barrows weapon vs npc")
+        close(SigilCombat.scaleRoll(0.4, 1.10), SigilCombat.accuracy(p, newPlayer(), 0.4, formula), "barrows weapon vs player")
         every { def.name } returns "Abyssal whip"
         close(0.4, SigilCombat.accuracy(p, npc, 0.4, formula), "another weapon: no bonus")
     }
 
     @Test
-    fun `S29 adroit - plus 1 percent accuracy per missing hitpoint`() {
+    fun `S29 adroit - plus 1 percent per missing Hitpoint with separate matchup caps`() {
         val p = with(Sigil.THE_ADROIT)
         every { p.getMaximumLifepoints() } returns 99
         every { p.getCurrentLifepoints() } returns 50
-        close(SigilCombat.scaleRoll(0.3, 1.49), SigilCombat.accuracy(p, mockk<Npc>(relaxed = true), 0.3, formula), "49 missing = +49%")
+        close(SigilCombat.scaleRoll(0.3, 1.25), SigilCombat.accuracy(p, mockk<Npc>(relaxed = true), 0.3, formula), "PvM cap")
+        close(SigilCombat.scaleRoll(0.3, 1.15), SigilCombat.accuracy(p, newPlayer(), 0.3, formula), "PvP cap")
+        every { p.getCurrentLifepoints() } returns 97
+        close(SigilCombat.scaleRoll(0.3, 1.02), SigilCombat.accuracy(p, newPlayer(), 0.3, formula), "uncapped at two missing")
         every { p.getCurrentLifepoints() } returns 99
         close(0.3, SigilCombat.accuracy(p, newPlayer(), 0.3, formula), "full hitpoints: no bonus")
     }
 
     @Test
-    fun `S23 fortification plus 50 and S40 rampart plus 100 on stab slash crush ranged, never magic, no stacking`() {
+    fun `S23 fortification plus 15 and S40 rampart plus 50 on stab slash crush ranged, never magic, no stacking`() {
         val fort = with(Sigil.FORTIFICATION)
         val ramp = with(Sigil.THE_RAMPART, Sigil.FORTIFICATION)
         for (slot in listOf(BonusSlot.DEFENCE_STAB, BonusSlot.DEFENCE_SLASH, BonusSlot.DEFENCE_CRUSH, BonusSlot.DEFENCE_RANGED)) {
-            assertEquals(50, SigilCombat.defenceBonus(fort, slot), "$slot fortification")
-            assertEquals(100, SigilCombat.defenceBonus(ramp, slot), "$slot rampart wins, not 150")
+            assertEquals(15, SigilCombat.defenceBonus(fort, slot), "$slot fortification")
+            assertEquals(50, SigilCombat.defenceBonus(ramp, slot), "$slot rampart wins")
         }
         assertEquals(0, SigilCombat.defenceBonus(fort, BonusSlot.DEFENCE_MAGIC))
         assertEquals(0, SigilCombat.defenceBonus(ramp, BonusSlot.DEFENCE_MAGIC))
@@ -80,83 +179,122 @@ class SigilEffectTests {
     }
 
     @Test
-    fun `S38 pious protection - 35 percent less with the right protection prayer, 5 percent more with a wrong one`() {
+    fun `S38 pious protection - uses attacker type with the right protection prayer and adds 10 percent for the wrong one`() {
         val target = with(Sigil.PIOUS_PROTECTION)
         val attacker = newPlayer()
         every { target.prayerIcon } returns 0 // protect from melee
-        assertEquals(65.0, SigilCombat.modifyDamage(attacker, target, 100.0, HitType.MELEE, true))
+        assertEquals(95.0, SigilCombat.modifyDamage(attacker, target, 100.0, HitType.MELEE, true))
+        val npc = mockk<Npc>(relaxed = true)
+        assertEquals(90.0, SigilCombat.modifyDamage(npc, target, 100.0, HitType.MELEE, true))
+        assertEquals(90, SigilCombat.directHit(target, npc, 100, HitType.MELEE))
         every { target.prayerIcon } returns 2 // protect from magic, hit is melee
-        assertEquals(105.0, SigilCombat.modifyDamage(attacker, target, 100.0, HitType.MELEE, true))
+        assertEquals(110.0, SigilCombat.modifyDamage(attacker, target, 100.0, HitType.MELEE, true))
+        assertEquals(110.0, SigilCombat.modifyDamage(npc, target, 100.0, HitType.MELEE, true))
         every { target.prayerIcon } returns -1
         assertEquals(100.0, SigilCombat.modifyDamage(attacker, target, 100.0, HitType.MELEE, true), "no prayer: untouched")
         every { target.prayerIcon } returns 1 // missiles
-        assertEquals(65.0, SigilCombat.modifyDamage(attacker, target, 100.0, HitType.RANGE, true))
+        assertEquals(95.0, SigilCombat.modifyDamage(attacker, target, 100.0, HitType.RANGE, true))
         assertEquals(100.0, SigilCombat.modifyDamage(attacker, newPlayer(), 100.0, HitType.RANGE, true), "without the sigil: untouched")
     }
 
     @Test
-    fun `S34 lightbearer - special energy every 15 seconds, 10 with the ring`() {
-        assertEquals(25, SigilCombat.specRegenTicks(with(Sigil.THE_LIGHTBEARER), false), "25 ticks = 15 s")
-        assertEquals(17, SigilCombat.specRegenTicks(with(Sigil.THE_LIGHTBEARER), true), "17 ticks = ~10 s")
-        assertNull(SigilCombat.specRegenTicks(newPlayer(), true))
+    fun `S34 lightbearer grants 10 energy per 20 seconds and the ring takes precedence`() {
+        val regen = gg.rsmod.plugins.content.inter.attack.SpecialEnergyRegen
+        val player = with(Sigil.THE_LIGHTBEARER)
+        val cycles = List(3) { regen.nextInterval(player, false) }
+        assertEquals(listOf(34, 33, 33), cycles)
+        assertEquals(100, cycles.sum())
+        assertEquals(50, regen.nextInterval(newPlayer(), false))
+        for (person in listOf(player, newPlayer())) {
+            repeat(3) {
+                val ticks = regen.nextInterval(person, true)
+                assertEquals(25, ticks)
+                assertEquals(25, regen.displayInterval(person, true))
+                assertEquals(70, regen.onTimer(person.timers, 60, true, ticks))
+            }
+        }
     }
 
     @Test
-    fun `S09 well fed doubles healing at 30 percent`() {
+    fun `S09 well fed doubles healing at 15 percent`() {
         val p = with(Sigil.THE_WELL_FED)
-        every { p.world.randomDouble() } returnsMany listOf(0.2999, 0.30)
+        every { p.world.randomDouble() } returnsMany listOf(0.1499, 0.15)
         assertEquals(40, SigilConsumables.wellFed(p, 20))
         assertEquals(20, SigilConsumables.wellFed(p, 20))
         assertEquals(20, SigilConsumables.wellFed(newPlayer(), 20))
     }
 
     @Test
-    fun `S13 food master keeps food at 40 percent with a 6 second cooldown`() {
+    fun `S13 food master keeps food at 20 percent with a 6 second cooldown`() {
         val p = with(Sigil.THE_FOOD_MASTER)
-        every { p.world.randomDouble() } returns 0.39
+        every { p.world.randomDouble() } returns 0.19
         assertTrue(SigilConsumables.keepsFood(p))
         assertFalse(SigilConsumables.keepsFood(p), "cooldown after a save")
         val q = with(Sigil.THE_FOOD_MASTER)
-        every { q.world.randomDouble() } returns 0.40
+        every { q.world.randomDouble() } returns 0.20
         assertFalse(SigilConsumables.keepsFood(q))
         assertFalse(SigilConsumables.keepsFood(newPlayer()))
     }
 
     @Test
-    fun `S16 potion master keeps a dose at 20 percent with a 6 second cooldown`() {
+    fun `well fed and food master use the existing outgoing and incoming PvP combat windows`() {
+        val player = with(Sigil.THE_WELL_FED, Sigil.THE_FOOD_MASTER)
+        val gate = gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
+        val autocast = gg.rsmod.plugins.content.combat.magic.Autocast
+        every { player.world.randomDouble() } returns 0.0
+        every { player.world.currentCycle } returns 100
+        player.attr[autocast.LAST_PLAYER_ATTACK_CYCLE] = 100
+        assertEquals(20, SigilConsumables.wellFed(player, 20))
+        assertFalse(SigilConsumables.keepsFood(player))
+        player.attr.remove(autocast.LAST_PLAYER_ATTACK_CYCLE)
+        val timer = gg.rsmod.game.model.timer.TELEPORT_COMBAT_TIMER
+        val lastHit = gg.rsmod.game.model.attr.LAST_HIT_BY_ATTR
+        player.timers[timer] = 10
+        val attacker = newPlayer()
+        player.attr[lastHit] = java.lang.ref.WeakReference(attacker)
+        assertTrue(gate.recentlyHitByPlayer(player))
+        assertEquals(20, SigilConsumables.wellFed(player, 20))
+        assertFalse(SigilConsumables.keepsFood(player))
+        val monster = mockk<Npc>(relaxed = true)
+        player.attr[lastHit] = java.lang.ref.WeakReference(monster)
+        assertEquals(40, SigilConsumables.wellFed(player, 20))
+        assertTrue(SigilConsumables.keepsFood(player))
+    }
+
+    @Test
+    fun `S16 potion master keeps a dose at 10 percent with a 6 second cooldown`() {
         val p = with(Sigil.THE_POTION_MASTER)
-        every { p.world.randomDouble() } returns 0.19
+        every { p.world.randomDouble() } returns 0.0999
         assertTrue(SigilConsumables.keepsPotionDose(p))
         assertFalse(SigilConsumables.keepsPotionDose(p), "cooldown after a save")
         val q = with(Sigil.THE_POTION_MASTER)
-        every { q.world.randomDouble() } returns 0.20
+        every { q.world.randomDouble() } returns 0.10
         assertFalse(SigilConsumables.keepsPotionDose(q))
     }
 
     @Test
-    fun `S22 faith doubles prayer restoration at 40 percent`() {
+    fun `S22 faith doubles prayer restoration at 15 percent`() {
         val p = with(Sigil.FAITH)
-        every { p.world.randomDouble() } returnsMany listOf(0.39, 0.40)
+        every { p.world.randomDouble() } returnsMany listOf(0.1499, 0.15)
         assertEquals(62, SigilConsumables.faith(p, 31))
         assertEquals(31, SigilConsumables.faith(p, 31))
         assertEquals(31, SigilConsumables.faith(newPlayer(), 31))
     }
 
     @Test
-    fun `S43 storage sends to the bank at 90 percent and S58 remote storage always`() {
-        val s = with(Sigil.STORAGE)
-        every { s.world.randomDouble() } returnsMany listOf(0.8999, 0.90)
-        assertTrue(SigilSkilling.toBank(s))
-        assertFalse(SigilSkilling.toBank(s))
-        val r = with(Sigil.REMOTE_STORAGE)
-        every { r.world.randomDouble() } returns 0.999
-        assertTrue(SigilSkilling.toBank(r))
-        assertFalse(SigilSkilling.toBank(newPlayer()))
+    fun `S43 storage and S58 remote storage never take effect from a legacy save`() {
+        val player = withBank(Sigil.STORAGE, Sigil.REMOTE_STORAGE)
+        assertFalse(Sigils.effective(player, Sigil.STORAGE))
+        assertFalse(Sigils.effective(player, Sigil.REMOTE_STORAGE))
+        val logs = gg.rsmod.plugins.api.cfg.Items.LOGS
+        SigilSkilling.give(player, logs)
+        assertEquals(1, player.inventory.getItemCount(logs))
+        assertEquals(0, player.bank.getItemCount(logs))
     }
 
     @Test
-    fun `S18 treasure hunter - clues 1_5x as often (owner nerf from 3x)`() {
-        assertEquals(1.5, SigilDrops.clueFactor(with(Sigil.THE_TREASURE_HUNTER)))
+    fun `S18 treasure hunter - clues 1_25x as often`() {
+        assertEquals(1.25, SigilDrops.clueFactor(with(Sigil.THE_TREASURE_HUNTER)))
         assertEquals(1.0, SigilDrops.clueFactor(newPlayer()))
     }
 
@@ -184,33 +322,44 @@ class SigilEffectTests {
         assertEquals(1, chef.inventory.getItemCount(items.SHRIMPS), "one cooked at once")
         assertEquals(1, chef.inventory.getItemCount(items.RAW_SHRIMPS), "one stays raw")
         val smith = withBank(Sigil.THE_INFERNAL_SMITH)
-        every { smith.world.randomDouble() } returns 0.10
+        val smithing = gg.rsmod.plugins.api.Skills.SMITHING
+        every { smith.world.randomDouble() } returns 0.19999
+        every { smith.skills.getCurrentLevel(smithing) } returns 14
+        SigilSkilling.give(smith, items.IRON_ORE)
+        assertEquals(0, smith.inventory.getItemCount(items.IRON_BAR))
+        every { smith.skills.getCurrentLevel(smithing) } returns 15
         SigilSkilling.give(smith, items.IRON_ORE)
         SigilSkilling.give(smith, items.COPPER_ORE)
         assertEquals(1, smith.inventory.getItemCount(items.IRON_BAR), "iron needs no second ore: smelted")
         assertEquals(1, smith.inventory.getItemCount(items.COPPER_ORE), "copper needs tin: stays ore")
+        every { smith.world.randomDouble() } returns 0.20
+        SigilSkilling.give(smith, items.IRON_ORE)
+        assertEquals(1, smith.inventory.getItemCount(items.IRON_BAR))
+        assertEquals(2, smith.inventory.getItemCount(items.IRON_ORE))
     }
 
     @Test
-    fun `S58 remote storage sends the gathered resource to the bank, S03 harvest doubles it`() {
+    fun `S03 enhanced harvest rolls once per resource and delivers extras to the inventory`() {
         val items = gg.rsmod.plugins.api.cfg.Items
         val p = withBank(Sigil.REMOTE_STORAGE, Sigil.ENHANCED_HARVEST)
+        every { p.world.randomDouble() } returnsMany listOf(0.49999, 0.50)
         SigilSkilling.give(p, items.LOGS)
-        assertEquals(2, p.bank.getItemCount(items.LOGS), "2x into the bank")
-        assertEquals(0, p.inventory.getItemCount(items.LOGS))
+        SigilSkilling.give(p, items.LOGS)
+        assertEquals(0, p.bank.getItemCount(items.LOGS))
+        assertEquals(3, p.inventory.getItemCount(items.LOGS))
     }
 
     @Test
-    fun `S04 exaggeration - every non-combat skill is the OSRS cooking to construction range and gets plus 5`() {
+    fun `S04 exaggeration - non-combat skills from Cooking to Construction get plus 3`() {
         // 667 skill ids: 7 cooking .. 22 construction = the OSRS non-combat skills; prayer (5) and summoning (23) stay out.
         assertEquals(7..22, Sigils.EXAGGERATED_SKILLS)
-        assertEquals(5, Sigils.EXAGGERATION_BOOST)
+        assertEquals(3, SigilBalance.EXAGGERATION_BOOST)
         val p = newPlayer()
         val skills = mockk<gg.rsmod.game.model.skill.SkillSet>(relaxed = true)
         every { p.skills } returns skills
         p.inventory[0] = Item(Sigil.EXAGGERATION.unattunedId)
         assertEquals(Sigils.Result.OK, Sigils.attune(p, 0, true))
-        for (skill in 7..22) verify { skills.alterCurrentLevel(skill, 5, 5) }
+        for (skill in 7..22) verify { skills.alterCurrentLevel(skill, 3, 3) }
         verify(exactly = 0) { skills.alterCurrentLevel(5, any(), any()) }
     }
 
@@ -257,12 +406,41 @@ class SigilEffectTests {
         verify(exactly = 1) { world.queue(any()) }
         SigilDots.onLanded(mage, newPlayer(), HitType.RANGE)
         verify(exactly = 1) { world.queue(any()) }
+
+        val npc = mockk<Npc>(relaxed = true)
+        val emptyRunner = runner(0.0)
         every { mage.combatLevel } returns 40
-        assertEquals(12, SigilCombat.curseDamage(mage), "12 in the 3-50 bracket")
-        assertEquals(10, SigilCombat.crippleDamage(mage), "10 in the 3-50 bracket")
-        every { mage.combatLevel } returns 100
-        assertEquals(18, SigilCombat.curseDamage(mage), "18 over 6 seconds outside the 3-50 bracket")
-        assertEquals(15, SigilCombat.crippleDamage(mage), "15 over 6 seconds outside the 3-50 bracket")
+        assertEquals(4, SigilBalance.MENACING_DAMAGE.against(target))
+        assertEquals(8, SigilBalance.MENACING_DAMAGE.against(npc))
+        assertEquals(4, SigilBalance.RUTHLESS_DAMAGE.against(emptyRunner))
+        assertEquals(8, SigilBalance.RUTHLESS_DAMAGE.against(npc))
+    }
+
+    @Test
+    fun `damage over time queues the new totals even against a player with no run energy`() {
+        for ((sigil, style) in listOf(Sigil.THE_MENACING_MAGE to HitType.MAGIC, Sigil.THE_RUTHLESS_RANGER to HitType.RANGE)) {
+            for ((target, expected) in listOf(runner(0.0) to 4, mockk<Npc>(relaxed = true) to 8)) {
+                val attacker = with(sigil)
+                val world = mockk<World>(relaxed = true)
+                val queues = WorldQueueTaskSet()
+                val hits = mutableListOf<Hit>()
+                every { attacker.world } returns world
+                every { world.randomDouble() } returns 0.0
+                every { target.attr } returns AttributeMap()
+                if (target is Player) every { target.isOnline } returns true
+                every { target.addHit(capture(hits)) } returns Unit
+                every { world.queue(any()) } answers {
+                    queues.queue(world, Dispatchers.Unconfined, TaskPriority.STANDARD, firstArg<suspend QueueTask.(CoroutineScope) -> Unit>())
+                }
+
+                SigilDots.onLanded(attacker, target, style)
+                SigilDots.onLanded(attacker, target, style)
+                repeat(9) { queues.cycle() }
+                assertTrue(hits.sumOf { it.hitmarks.single().damage } < expected)
+                repeat(2) { queues.cycle() }
+                assertEquals(expected, hits.sumOf { it.hitmarks.single().damage }, "$sigil vs ${target.javaClass.simpleName}")
+            }
+        }
     }
 
     @Test
@@ -338,19 +516,26 @@ class SigilEffectTests {
         val p = with(Sigil.DEVOTION)
         every { p.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.PRAYER) } returns 1 // plain bones: level 1
         assertTrue(SigilDrops.devotion(p, Item(gg.rsmod.plugins.api.cfg.Items.BONES)))
+        verify { p.addXp(gg.rsmod.plugins.api.Skills.PRAYER, 9.0, modifiers = true, disableBonusExperience = false) }
         assertFalse(SigilDrops.devotion(p, Item(gg.rsmod.plugins.api.cfg.Items.COINS_995, 10)))
         assertFalse(SigilDrops.devotion(newPlayer(), Item(gg.rsmod.plugins.api.cfg.Items.BONES)))
     }
 
     @Test
-    fun `S25 preservation - boosted combat stats never drain while attuned, without it they drop one level per 100 ticks`() {
+    fun `S25 preservation - combat and other skill boosts decay half as fast`() {
         val boosted = gg.rsmod.plugins.content.mechanics.restoration.BoostedCombatStats
         val kept = with(Sigil.PRESERVATION).also {
             every { it.skills.getCurrentLevel(any()) } returns 99
             every { it.skills.getMaxLevel(any()) } returns 90
         }
-        repeat(250) { boosted.tick(kept) }
+
+        repeat(199) { boosted.tick(kept) }
         verify(exactly = 0) { kept.skills.alterCurrentLevel(any(), any()) }
+        boosted.tick(kept)
+        verify(exactly = 1) { kept.skills.alterCurrentLevel(gg.rsmod.plugins.api.Skills.ATTACK, -1) }
+        val rates = gg.rsmod.plugins.content.mechanics.restoration.RestorationRates
+        repeat(19) { assertEquals(0, rates.boostedDue(kept)) }
+        assertEquals(1, rates.boostedDue(kept))
         val plain = newPlayer().also {
             every { it.skills.getCurrentLevel(any()) } returns 99
             every { it.skills.getMaxLevel(any()) } returns 90
@@ -360,16 +545,25 @@ class SigilEffectTests {
     }
 
     @Test
-    fun `S28 revoked limitation - a charged revenant bow keeps its wilderness buff against NPCs outside the wilderness, never against players`() {
-        val bows = gg.rsmod.plugins.content.items.osrs.RevenantBows
-        fun armed(p: Player) = p.also {
-            it.equipment[gg.rsmod.plugins.api.EquipmentType.WEAPON.id] = Item(gg.rsmod.plugins.api.cfg.Items.CRAWS_BOW)
-            every { it.tile } returns gg.rsmod.game.model.Tile(3222, 3218, 0)
-        }
+    fun `S28 revoked limitation gives charged revenant weapons 20 percent outside and 50 percent inside against monsters`() {
+        val weapons = gg.rsmod.plugins.content.items.osrs.RevenantWeapons
         val npc = mockk<Npc>(relaxed = true)
-        assertTrue(bows.wildernessBuff(armed(with(Sigil.REVOKED_LIMITATION)), npc), "sigil: buff outside the wilderness")
-        assertFalse(bows.wildernessBuff(armed(newPlayer()), npc), "no sigil: no buff in Lumbridge")
-        assertFalse(bows.wildernessBuff(armed(with(Sigil.REVOKED_LIMITATION)), mockk<Player>(relaxed = true)), "never against players")
+        val weaponSlot = gg.rsmod.plugins.api.EquipmentType.WEAPON.id
+        val player = with(Sigil.REVOKED_LIMITATION)
+        var tile = gg.rsmod.game.model.Tile(3222, 3218, 0)
+        every { player.tile } answers { tile }
+        player.equipment[weaponSlot] = Item(gg.rsmod.plugins.api.cfg.Items.CRAWS_BOW)
+        assertEquals(1.0, weapons.damageAndAccuracyFactor(player, npc), "requires charges")
+        player.equipment[weaponSlot] = weapons.withEther(player.equipment[weaponSlot]!!, 100)
+        assertEquals(1.2, weapons.damageAndAccuracyFactor(player, npc))
+        assertEquals(1.0, weapons.damageAndAccuracyFactor(player, newPlayer()))
+        tile = gg.rsmod.game.model.Tile(3200, 3600, 0)
+        assertEquals(1.5, weapons.damageAndAccuracyFactor(player, npc))
+        assertEquals(1.0, weapons.damageAndAccuracyFactor(player, newPlayer()))
+        player.attr.remove(Sigils.ATTUNED)
+        assertEquals(1.5, weapons.damageAndAccuracyFactor(player, npc))
+        tile = gg.rsmod.game.model.Tile(3222, 3218, 0)
+        assertEquals(1.0, weapons.damageAndAccuracyFactor(player, npc))
     }
 
     @Test

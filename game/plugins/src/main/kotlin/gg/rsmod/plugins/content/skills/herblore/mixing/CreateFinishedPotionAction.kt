@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.herblore.mixing
 
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilConsumables
 import gg.rsmod.plugins.content.scrolls.TreasureTrailSherlock as ClueTasks
 
 import gg.rsmod.game.fs.def.ItemDef
@@ -40,15 +41,10 @@ class CreateFinishedPotionAction {
             val success =
                 secondaryUsed != null &&
                     inventory.remove(potion.primary, assureFullRemoval = true).hasSucceeded() &&
-                    // PROJECT48 S08 Sigil of Sustenance: a 50% chance not to consume the secondary ingredient.
+                    // Sustenance can spare the secondary ingredient.
                     (
-                        (gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(player, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.SUSTENANCE) &&
-                            player.world.randomDouble() < 0.50) ||
-                            inventory
-                                .remove(
-                                    secondaryUsed,
-                                    assureFullRemoval = true,
-                                ).hasSucceeded()
+                        SigilConsumables.keepsSecondary(player) ||
+                            inventory.remove(secondaryUsed, assureFullRemoval = true).hasSucceeded()
                     )
             if (success) {
                 player.addXp(Skills.HERBLORE, potion.experience)

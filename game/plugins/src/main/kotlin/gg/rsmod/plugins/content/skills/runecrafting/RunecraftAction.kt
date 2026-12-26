@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.runecrafting
 
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling
 import gg.rsmod.plugins.content.scrolls.TreasureTrailSherlock as ClueTasks
 
 import gg.rsmod.game.fs.def.ItemDef
@@ -99,7 +100,7 @@ object RunecraftAction {
                 val binding = player.hasEquipped(EquipmentType.AMULET, Items.BINDING_NECKLACE)
                 val runeCount = if (binding) count else combinationSuccesses(count) { world.random(1) == 0 }
                 if (binding) BindingNecklace.useCharge(player)
-                if (runeCount > 0) inventory.add(item = combo.id, amount = runeCount)
+                if (runeCount > 0) inventory.add(item = combo.id, amount = SigilSkilling.runecraftYield(player, runeCount))
                 // SOURCE_GAP (unchanged): experience stays per essence bound.
                 player.addXp(Skills.RUNECRAFTING, count * combo.xp)
                 // Combination runes are crafted at an elemental altar: the rift guardian takes that altar's colour.
@@ -139,9 +140,10 @@ object RunecraftAction {
         // Owner 2026-12-26 "ja bouw alle 5": an abyssal familiar's essence is crafted along (Darkan takeFamiliarEssence).
         val essAmount = carried + BeastOfBurden.takeEssence(player, rune.essence.toList())
 
-        // Sigil of the Abyss doubles the rune yield after the level multiplier.
-        val count = rune.getAmount(player.skills.getCurrentLevel(Skills.RUNECRAFTING), player, essAmount) *
-            gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling.runecraftMultiplier(player)
+        val count = SigilSkilling.runecraftYield(
+            player,
+            rune.getAmount(player.skills.getCurrentLevel(Skills.RUNECRAFTING), player, essAmount),
+        )
 
         if (essAmount > 0) {
             val made = player.inventory.add(rune.id, count)
