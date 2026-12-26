@@ -13,7 +13,7 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.cfg.Sfx
-import gg.rsmod.plugins.api.ext.createProjectile
+import gg.rsmod.plugins.api.ext.addXp
 import gg.rsmod.plugins.api.ext.filterableMessage
 import gg.rsmod.plugins.api.ext.hit
 import gg.rsmod.plugins.api.ext.message
@@ -28,6 +28,7 @@ import gg.rsmod.plugins.content.magic.teleportRefusal
 import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
 import gg.rsmod.plugins.content.mechanics.pvp.PvpSkull
 import gg.rsmod.plugins.content.skills.cooking.CookingData
+import gg.rsmod.plugins.content.combat.createProjectile
 import gg.rsmod.plugins.content.skills.farming.data.SeedType
 import gg.rsmod.plugins.content.skills.firemaking.FiremakingAction
 import gg.rsmod.plugins.content.skills.firemaking.FiremakingData
