@@ -4,6 +4,7 @@ import gg.rsmod.game.model.TileGraphic
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.content.skills.agility.*
+import gg.rsmod.plugins.content.skills.agility.ApeAtollCourse.asMonkey
 
 /*
  * Ape Atoll Agility Course (obstacle batch 9, owner priority #1 2026-10-03), ported from Void
@@ -17,7 +18,7 @@ import gg.rsmod.plugins.content.skills.agility.*
  * function greegree"). So every player is a human: this port carries Void's human (failure) branch of every obstacle and Void's
  * refusal for a wielded greegree other than the small ninja monkey greegree. Not ported, recorded: Void's monkey (success) branches
  * (agility stages, lap bonus, ninja monkey anims/renders) - they need the greegree transformation, a shared feature that does not exist.
- * A player wielding the small ninja monkey greegree is still a human model here, so he gets the human branch.
+ * AUDIT-2612 (26-12): the success branches are there now for a wielded ninja monkey greegree, see ApeAtollCourse.
  *
  * Map (this 667 cache, MapProbe 2026-10-03): start tiles are the tile Void's player stands on, approached with collision
  * (walkToTile): stepping stone from 2755,2742 (east, jumping west); tropical tree from the islet 2752,2742; monkey bars from
@@ -57,7 +58,6 @@ val SFX_FALL_SPLASH = 1421
 val SFX_MALE_DEFEND_3 = 521
 
 /** Void items: small_ninja_monkey_greegree 4024 .. monkey_greegree 4031 (monkey_madness.items.toml). */
-val SMALL_NINJA_MONKEY_GREEGREE = 4024
 val GREEGREES = 4024..4031
 
 val NOT_MONKEY = "...you're not monkey enough to try this!"
@@ -66,7 +66,7 @@ val SHORE = Tile(2758, 2748)
 /** Void: a greegree other than the small ninja monkey greegree is refused with this message. */
 fun Player.wrongGreegree(): Boolean {
     val weapon = equipment[gg.rsmod.plugins.api.EquipmentType.WEAPON.id]?.id ?: return false
-    if (weapon in GREEGREES && weapon != SMALL_NINJA_MONKEY_GREEGREE) {
+    if (weapon in GREEGREES && weapon !in ApeAtollCourse.GREEGREES) {
         message("Only the stealthiest and most agile monkey can use this!")
         return true
     }
@@ -107,6 +107,18 @@ on_world_init {
             wait(1)
             if (!player.hasAgility(48, "You need to have an Agility level of 48.")) return@obstacle
             if (player.wrongGreegree()) return@obstacle
+            if (ApeAtollCourse.passes(player, 1)) {
+                asMonkey(player) {
+                    exactMove(player, Tile(2754, 2742), delay = 30, direction = Direction.WEST)
+                    wait(2)
+                    player.animate(ApeAtollCourse.ANIM_JUMP)
+                    wait(1)
+                    player.playSound(SFX_JUMP)
+                    exactMove(player, Tile(2753, 2742), direction = Direction.WEST)
+                }
+                ApeAtollCourse.finished(player, 1)
+                return@obstacle
+            }
             player.message("The rock is covered in slime and you slip into the water...")
             player.animate(ANIM_STEPPING_STONE_JUMP)
             player.playSound(SFX_JUMP)
@@ -122,7 +134,7 @@ on_world_init {
             player.playSound(SFX_WATER_SPLASH)
             wait(1)
             walkOverTile(player, SHORE, Render.SWIM)
-            player.message(NOT_MONKEY)
+            player.message(if (ApeAtollCourse.isNinja(player)) "Something in the water bites you..." else NOT_MONKEY)
             player.courseDamage()
             player.resetRenderAnimation()
         }
@@ -134,11 +146,21 @@ on_world_init {
             player.faceTile(target.tile)
             wait(1)
             if (player.wrongGreegree()) return@obstacle
+            if (ApeAtollCourse.passes(player, 2)) {
+                asMonkey(player) {
+                    player.animate(ApeAtollCourse.ANIM_CLIMB_TREE)
+                    wait(3)
+                    player.moveTo(Tile(2753, 2742, 2))
+                    player.animate(-1)
+                }
+                ApeAtollCourse.finished(player, 2)
+                return@obstacle
+            }
             player.message("You reach for the tree trunk and lose your footing...")
             player.animate(ANIM_CLIMB_UP)
             player.playSound(SFX_LAND_FLATTER, delay = 20)
             wait(1)
-            player.message(NOT_MONKEY)
+            player.message(if (ApeAtollCourse.isNinja(player)) "Something in the water bites you..." else NOT_MONKEY)
             player.animate(ANIM_HUMAN_DEATH)
             wait(1)
             player.damageSound()
@@ -157,6 +179,18 @@ on_world_init {
             face(player, Direction.WEST)
             wait(1)
             if (player.wrongGreegree()) return@obstacle
+            if (ApeAtollCourse.passes(player, 3)) {
+                asMonkey(player) {
+                    player.animate(ApeAtollCourse.ANIM_BARS_JUMP)
+                    player.playSound(SFX_MONKEYBARS_ON)
+                    player.playSound(SFX_MONKEYBARS_LOOP, loops = 5)
+                    walkOverTile(player, Tile(2747, 2741, 2), ApeAtollCourse.RENDER_BARS)
+                    player.animate(ApeAtollCourse.ANIM_JUMP_OFF)
+                    player.moveTo(Tile(2747, 2741, 0))
+                }
+                ApeAtollCourse.finished(player, 3)
+                return@obstacle
+            }
             player.animate(ANIM_JUMP_ONTO_MONKEY_BARS)
             player.setRenderAnimation(Render.MONKEY_BARS)
             player.playSound(SFX_MONKEYBARS_ON)
@@ -165,7 +199,7 @@ on_world_init {
             player.animate(ANIM_ROPE_WALK_FALL_DOWN)
             wait(1)
             player.message("Your hands slip from the rung...")
-            player.message(NOT_MONKEY)
+            player.message(if (ApeAtollCourse.isNinja(player)) "Something in the water bites you..." else NOT_MONKEY)
             // Void tele(2750, 2742, 0): the fall into the river below the bars; he swims to the shore in the same task.
             player.moveTo(Tile(2750, 2742, 0))
             player.animate(-1)
@@ -183,6 +217,15 @@ on_world_init {
             player.faceTile(target.tile)
             wait(1)
             if (player.wrongGreegree()) return@obstacle
+            if (ApeAtollCourse.passes(player, 4)) {
+                asMonkey(player) {
+                    player.playSound(SFX_CLIMB_WALL, loops = 4)
+                    walkOverTile(player, Tile(2743, 2741), ApeAtollCourse.RENDER_CLIMB)
+                    walkOverTile(player, Tile(2742, 2741), ApeAtollCourse.RENDER_CLIMB)
+                }
+                ApeAtollCourse.finished(player, 4)
+                return@obstacle
+            }
             player.setRenderAnimation(Render.CLIMBING)
             player.playSound(SFX_CLIMB_WALL, loops = 2)
             walkOverTile(player, Tile(2745, 2741), Render.CLIMBING)
@@ -191,7 +234,7 @@ on_world_init {
             player.playSound(SFX_STUMBLE_LOOP, loops = 15)
             exactMove(player, Tile(2750, 2741), delay = 90, direction = Direction.EAST)
             player.playSound(SFX_MALE_DEFEND_3, delay = 20)
-            player.message(NOT_MONKEY)
+            player.message(if (ApeAtollCourse.isNinja(player)) "Something in the water bites you..." else NOT_MONKEY)
             player.animate(-1)
             player.setRenderAnimation(Render.SWIM)
             splash(target.tile)
@@ -207,6 +250,16 @@ on_world_init {
             walkToTile(player, Tile(2751, 2731))
             face(player, Direction.EAST)
             if (player.wrongGreegree()) return@obstacle
+            if (ApeAtollCourse.passes(player, 5)) {
+                asMonkey(player) {
+                    player.animate(ApeAtollCourse.ANIM_SWING)
+                    animateLoc(world, target, LOC_ANIM_ROPE_SWING)
+                    exactMove(player, Tile(2756, 2731), delay = 40, direction = Direction.EAST)
+                    player.animate(-1)
+                }
+                ApeAtollCourse.finished(player, 5)
+                return@obstacle
+            }
             player.message("You lose your grip on the vine!")
             player.animate(ANIM_FAIL_ROPE_SWING)
             animateLoc(world, target, LOC_ANIM_ROPE_SWING)
@@ -214,7 +267,7 @@ on_world_init {
             exactMove(player, Tile(2754, 2731), delay = 45, direction = Direction.EAST)
             splash(Tile(2754, 2731))
             wait(1)
-            player.message(NOT_MONKEY)
+            player.message(if (ApeAtollCourse.isNinja(player)) "Something in the water bites you..." else NOT_MONKEY)
             player.setRenderAnimation(Render.DROWNING)
             face(player, Direction.NORTH)
             player.playSound(SFX_WATER_SPLASH)
@@ -234,6 +287,21 @@ on_world_init {
             walkToTile(player, Tile(2758, 2734))
             // Void refuses after its first slide; here before it, so a refused player is never left on the clipped vine tile.
             if (player.wrongGreegree()) return@obstacle
+            if (ApeAtollCourse.passes(player, 6)) {
+                asMonkey(player) {
+                    exactMove(player, Tile(2758, 2735), delay = 25, direction = Direction.NORTH_EAST)
+                    wait(1)
+                    player.moveTo(Tile(2759, 2736, 1))
+                    walkOverTile(player, Tile(2764, 2741, 1), ApeAtollCourse.RENDER_SWING)
+                    walkOverTile(player, Tile(2770, 2747, 1), ApeAtollCourse.RENDER_SWING)
+                    player.animate(ApeAtollCourse.ANIM_JUMP_OFF)
+                    player.moveTo(Tile(2770, 2747, 0))
+                    player.playSound(SFX_LAND_FLAT)
+                    wait(1)
+                }
+                ApeAtollCourse.finished(player, 6)
+                return@obstacle
+            }
             exactMove(player, Tile(2758, 2735), delay = 25, direction = Direction.NORTH_EAST)
             wait(1)
             player.message("You jump up to seize the vine...")

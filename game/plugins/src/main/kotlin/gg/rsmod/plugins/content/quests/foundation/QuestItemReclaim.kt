@@ -37,6 +37,8 @@ object QuestItemReclaim {
             Offer(Npcs.KING_BOLREN, Items.GNOME_AMULET, "Tree Gnome Village"),
             Offer(Npcs.ZOOKNOCK, Items.MSPEAK_AMULET, "Monkey Madness"),
             Offer(Npcs.ZOOKNOCK, Items.MONKEY_GREEGREE, "Monkey Madness"),
+            // AUDIT-2612: the greegree of the agility course; OSRS has Zooknock make it from ninja monkey bones, which nobody drops here (ADAPTED).
+            Offer(Npcs.ZOOKNOCK, Items.NINJA_MONKEY_GREEGREE, "Monkey Madness", variants = setOf(Items.NINJA_MONKEY_GREEGREE_4025)),
             Offer(Npcs.KING_NARNODE_SHAREEN, DmmItems.ROYAL_SEED_POD, "Monkey Madness II"),
             Offer(Npcs.LAZIM, Items.CAMULET, "Enakhra's Lament"),
             Offer(Npcs.SPHINX, Items.CATSPEAK_AMULET, "Icthlarin's Little Helper"),
