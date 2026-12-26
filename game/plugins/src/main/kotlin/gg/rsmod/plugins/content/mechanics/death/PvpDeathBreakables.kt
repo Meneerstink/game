@@ -502,7 +502,7 @@ object PvpDeathBreakables {
      * Night run 26-12: what is left after the kit or the recolour comes off can itself be untradeable (a god book, Iban's staff, a Keris
      * partisan, a corrupted Bow of Faerdhinen). The killer then gets what that plain item gives on a death, its coins - never the item.
      */
-    private val UNTRADEABLE_BASES =
+    internal val UNTRADEABLE_BASES =
         setOf(
             Items.HOLY_BOOK, Items.UNHOLY_BOOK, Items.BOOK_OF_BALANCE, Items.BOOK_OF_LAW, Items.BOOK_OF_WAR, Items.BOOK_OF_DARKNESS,
             Items.IBANS_STAFF, 24649 /* Keris partisan */, Items.BOW_OF_FAERDHINEN_C,
