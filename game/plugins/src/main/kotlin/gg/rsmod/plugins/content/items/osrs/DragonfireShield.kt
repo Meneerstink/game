@@ -21,8 +21,11 @@ import gg.rsmod.plugins.api.ext.getEquipment
  * Both native 667 Dragonfire shield forms retain their current id when their charge counter changes.
  * Charges live in [ItemAttribute.CHARGES]; neither native form assumes a full counter by id alone.
  *
- * SOURCE_GAP / not built yet (recorded in OSRS_IMPORT_MASTER.yml): the +1 melee/ranged defence per charge, the Operate breath attack
- * of the ward and the wyvern shield, the wyvern shield's fossil / numulite Recharge, the trade lock while charged.
+ * Night run 26-12: a ward or wyvern shield gives +1 stab/slash/crush/ranged defence per charge ([bonusCorrection]; it had the full +50 at
+ * one charge) and the ward's Activate works ([DragonfireBlast]). The native Dragonfire shield keeps its fixed 667 stats (owner's choice).
+ *
+ * SOURCE_GAP / not built yet (recorded in OSRS_IMPORT_MASTER.yml): the Operate breath attack of the wyvern shield and its fossil /
+ * numulite Recharge, the trade lock while charged.
  */
 object DragonfireShield {
     const val MAX_CHARGES = 50
@@ -88,6 +91,12 @@ object DragonfireShield {
         return Item(id, item.amount).copyAttr(item).also {
             if (clamped > 0) it.attr[ItemAttribute.CHARGES] = clamped else it.attr.remove(ItemAttribute.CHARGES)
         }
+    }
+
+    /** The charged id carries the stats of 50 charges: what a worn [item] with fewer charges lacks on each melee and ranged defence. */
+    fun bonusCorrection(item: Item): Int {
+        val family = familyOf(item.id) ?: return 0
+        return if (family.changesForm && item.id == family.charged) charges(item) - MAX_CHARGES else 0
     }
 
     fun inspectMessage(item: Item): String = "The ${familyOf(item.id)?.noun ?: "shield"} has ${charges(item)} charges."

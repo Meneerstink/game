@@ -22,6 +22,15 @@ import kotlin.test.assertEquals
  */
 class DragonfireBlastTests {
     @Test
+    fun `a ward's defence follows its charges and the native shield keeps its stats`() {
+        val ward = Item(Items.DRAGONFIRE_WARD)
+        assertEquals(0, DragonfireShield.bonusCorrection(ward), "no counter = a full one")
+        assertEquals(-49, DragonfireShield.bonusCorrection(DragonfireShield.withCharges(ward, 1)))
+        assertEquals(0, DragonfireShield.bonusCorrection(DragonfireShield.withCharges(ward, 0)), "the uncharged id has its own stats")
+        assertEquals(0, DragonfireShield.bonusCorrection(Item(Items.DRAGONFIRE_SHIELD)))
+    }
+
+    @Test
     fun `the blast hits up to 25 and a target's dragonfire protection lowers it, Protect from Magic does not`() {
         assertEquals(25, DragonfireBlast.maxHit(target()))
         assertEquals(25, DragonfireBlast.maxHit(target(prayer = true)), "\"Protect from Magic does not help\"")
