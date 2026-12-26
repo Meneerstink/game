@@ -123,12 +123,14 @@ rawIds.forEach {
             player.message("You need to ask the Cook his permission to use this stove.")
             return@on_item_on_obj
         }
-        if (player.inventory.getItemCount(item) == 1 && item != Items.RAW_KARAMBWAN) {
+        // AUDIT-2612: one piece of raw meat on a range skipped the choice between cooking it and drying it into sinew.
+        val sinewToo = !usingFire && cookingDefinitions[item]?.secondaryCooked == Items.SINEW
+        if (player.inventory.getItemCount(item) == 1 && item != Items.RAW_KARAMBWAN && !sinewToo) {
             cookItem(player, item, 1)
             return@on_item_on_obj
         }
         player.queue {
-            if (!usingFire && (item == Items.RAW_BEEF || item == Items.RAW_BEAR_MEAT || item == gg.rsmod.plugins.content.areas.kourend.KourendItems.RAW_BOAR_MEAT)) {
+            if (sinewToo) {
                 val itemsToCook = arrayOf(item, Items.SINEW)
 
                 produceItemBox(
@@ -173,4 +175,53 @@ fun cookItem(
             else -> cookingDefinitions[chosenItem] to false
         }
     cookingDef?.let { def -> player.queue { CookingAction.cook(this, def, amount, cookSecondary) } }
+}
+
+// AUDIT-2612: seaweed only burned on the plain "Cooking range" and "Stove" objects (objs/cookingrange, now here), not on the ranges of
+// Catherby, Varrock and Al Kharid or on a fire; swamp weed and edible seaweed not at all. OSRS Wiki "Soda ash".
+val seaweeds = intArrayOf(Items.SEAWEED, Items.EDIBLE_SEAWEED, Items.SWAMP_WEED)
+val ashObjects = (cookingObjects.toSet() + setOf(Objs.COOKING_RANGE_2859, Objs.STOVE_42476, Objs.STOVE_43071, Objs.STOVE_45316)).toIntArray()
+
+seaweeds.forEach { weed ->
+    ashObjects.forEach { obj ->
+        on_item_on_obj(obj = obj, item = weed) {
+            val fire = player.world.definitions.get(ObjectDef::class.java, obj).name.contains("Fire")
+            val count = player.inventory.getItemCount(weed)
+            if (count <= 1) {
+                burnSeaweed(player, weed, 1, fire)
+            } else {
+                player.queue {
+                    produceItemBox(
+                        weed,
+                        title = "Choose how many you wish to cook,<br>then click on the item to begin.",
+                        maxItems = count,
+                        logic = { item, amount -> burnSeaweed(this, item, amount, fire) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+fun burnSeaweed(
+    player: Player,
+    weed: Int,
+    amount: Int,
+    fire: Boolean,
+) {
+    val inventory = player.inventory
+    player.lockingQueue {
+        repeat(amount) {
+            if (!inventory.remove(weed, assureFullRemoval = true).hasSucceeded()) {
+                player.animate(Anims.RESET)
+                return@lockingQueue
+            }
+            player.animate(if (fire) Anims.COOK_FIRE else Anims.COOK_RANGE)
+            player.playSound(Sfx.FRY)
+            inventory.add(Items.SODA_ASH, assureFullInsertion = true)
+            player.filterableMessage("You burn the seaweed to soda ash.")
+            player.addXp(Skills.COOKING, xp = 1.0)
+            wait(3)
+        }
+    }
 }

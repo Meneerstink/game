@@ -19,7 +19,7 @@ if (GoldJewelleryUi.ported && GOLD_UI != null) {
  * @author Kevin Senez <ksenez94@gmail.com>
  */
 JewelleryData.values.forEach { data ->
-    data.products.forEach { product ->
+    data.products.filter { it.optionComponent != JewelleryData.NO_COMPONENT }.forEach { product ->
         on_button(interfaceId = 446, component = product.optionComponent) {
             val jewelleryItem = JewelleryData.getJewelleryItemFromOption(player.getInteractingButton())!!
             val inventory = player.inventory

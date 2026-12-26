@@ -272,6 +272,48 @@ enum class JewelleryData(
                 ),
             ),
     ),
+    /**
+     * AUDIT-2612: a zenyte could be cut but not made into jewellery, so the shard of the demonic gorillas led nowhere. OSRS Wiki "Zenyte
+     * ring/necklace/bracelet/amulet" (level, xp). ADAPTED: there is no unstrung zenyte amulet in this cache, so the furnace gives the finished one.
+     */
+    ZENYTE(
+        gemRequired = Items.ZENYTE,
+        products =
+            listOf(
+                JewelleryItem(
+                    mould = MouldItems.RING,
+                    resultItem = 25694,
+                    levelRequired = 89,
+                    experience = 150.0,
+                    modelComponent = -1,
+                    optionComponent = -1,
+                ),
+                JewelleryItem(
+                    mould = MouldItems.NECKLACE,
+                    resultItem = 25692,
+                    levelRequired = 92,
+                    experience = 165.0,
+                    modelComponent = -1,
+                    optionComponent = -1,
+                ),
+                JewelleryItem(
+                    mould = MouldItems.BRACELET,
+                    resultItem = 25690,
+                    levelRequired = 95,
+                    experience = 180.0,
+                    modelComponent = -1,
+                    optionComponent = -1,
+                ),
+                JewelleryItem(
+                    mould = MouldItems.AMULET,
+                    resultItem = 25696,
+                    levelRequired = 98,
+                    experience = 200.0,
+                    modelComponent = -1,
+                    optionComponent = -1,
+                ),
+            ),
+    ),
     SLAYER_RING(
         gemRequired = Items.ENCHANTED_GEM,
         products =
@@ -289,6 +331,9 @@ enum class JewelleryData(
     ;
 
     companion object {
+        /** Only in the OSRS window (GoldJewelleryUi); the old 667 window 446 has no place for it. */
+        const val NO_COMPONENT = -1
+
         val values = enumValues<JewelleryData>()
 
         fun getJewelleryItemFromOption(option: Int): JewelleryItem? {

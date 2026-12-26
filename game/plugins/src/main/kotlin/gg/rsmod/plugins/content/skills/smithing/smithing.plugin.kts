@@ -15,7 +15,7 @@ val smithingAction = SmithingAction(world.definitions)
 // INTERFACES-OSRS-GROOTTE/27: the OSRS window smithing 312 (ported id from data/cfg/osrsui/interfaces.tsv).
 val SMITH_UI = SmithingUi.iface
 if (SmithingUi.ported && SMITH_UI != null) {
-    (SmithingUi.SLOT_TYPES.keys + SmithingUi.BUTTON_QUANTITY.keys + SmithingUi.MAKE_SOME +
+    (SmithingUi.CLICK_SLOTS + SmithingUi.BUTTON_QUANTITY.keys + SmithingUi.MAKE_SOME +
         gg.rsmod.game.tools.importer.OsrsUiWindowsPort.SMITH_CLOSE).forEach { c ->
         on_button(interfaceId = SMITH_UI, component = c) { SmithingUi.button(player, c, smithingAction) }
     }

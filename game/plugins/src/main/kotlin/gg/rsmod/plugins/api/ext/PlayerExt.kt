@@ -1775,7 +1775,7 @@ fun Player.openJewelleryCraftingInterfaceLegacy() {
      */
     if (inventory.contains(Items.GOLD_BAR)) {
         JewelleryData.values.forEach { data ->
-            data.products.forEach product@{ product ->
+            data.products.filter { it.modelComponent != JewelleryData.NO_COMPONENT }.forEach product@{ product ->
                 if (data != JewelleryData.GOLD) {
                     if (inventory.contains(data.gemRequired)) {
                         if (data == JewelleryData.SLAYER_RING &&

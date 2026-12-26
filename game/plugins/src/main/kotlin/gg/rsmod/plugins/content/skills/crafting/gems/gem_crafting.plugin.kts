@@ -33,19 +33,20 @@ fun cutItem(
 }
 
 // DONORS-HERCONTROLE-ALLES-1712: zenyte shard + uncut onyx -> uncut zenyte (ZenyteInfusion, donor Zenyte).
-on_item_on_item(item1 = ZenyteInfusion.SHARD, item2 = ZenyteInfusion.ONYX) {
+// AUDIT-2612: OSRS (Wiki "Uncut zenyte") takes the cut onyx; the uncut one of the donor stays possible.
+listOf(ZenyteInfusion.ONYX, Items.ONYX).forEach { onyx -> on_item_on_item(item1 = ZenyteInfusion.SHARD, item2 = onyx) {
     if (!player.inventory.contains(Items.CHISEL)) {
         player.message(ZenyteInfusion.NO_CHISEL)
         return@on_item_on_item
     }
     player.queue {
         if (!confirmItemAction(ZenyteInfusion.SHARD, ZenyteInfusion.QUESTION, ZenyteInfusion.DETAIL)) return@queue
-        if (!player.inventory.contains(ZenyteInfusion.SHARD) || !player.inventory.contains(ZenyteInfusion.ONYX)) return@queue
-        player.inventory.remove(ZenyteInfusion.ONYX)
+        if (!player.inventory.contains(ZenyteInfusion.SHARD) || !player.inventory.contains(onyx)) return@queue
+        player.inventory.remove(onyx)
         player.inventory.remove(ZenyteInfusion.SHARD)
         player.inventory.add(ZenyteInfusion.RESULT)
         player.animate(GemData.ZENYTE.animation)
         player.addXp(Skills.CRAFTING, ZenyteInfusion.EXPERIENCE)
         player.message(ZenyteInfusion.DONE)
     }
-}
+} }

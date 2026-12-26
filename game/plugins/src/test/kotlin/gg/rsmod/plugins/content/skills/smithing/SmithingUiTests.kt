@@ -57,11 +57,19 @@ class SmithingUiTests {
         for ((index, bar) in bars.withIndex()) {
             val slot = if (index < 4) 33 else 32
             val product = requireNotNull(SmithingUi.productAt(bar, slot))
+            assertTrue(slot in SmithingUi.CLICK_SLOTS, "slot $slot can be clicked")
             assertEquals(items[index], product.result)
             assertEquals(levels[index], product.level)
             assertEquals(1, product.smithingType.barRequirement)
             assertEquals(5, product.smithingType.producedAmount)
             assertEquals(experience[index], product.barType.experience)
+        }
+    }
+
+    @Test
+    fun `every slot that shows a product can be clicked`() {
+        for (bar in BarType.values) {
+            for (slot in (9..38).filter { SmithingUi.productAt(bar, it) != null }) assertTrue(slot in SmithingUi.CLICK_SLOTS, "$bar slot $slot")
         }
     }
 
