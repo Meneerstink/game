@@ -60,7 +60,7 @@ Combat effects apply against players and monsters where the effect lists no targ
 | Sigil of Deception | 25582 | 25581 | 1 | Skilling | Passive | — | Automatically re-pickpocket NPCs until you're otherwise unable to do so. You'll still have a chance to fail pickpockets. |
 | Sigil of Litheness | 25584 | 25583 | 1 | Skilling | Passive | — | Grants 2x your Agility level as Agility XP while running, approximately every 10 ticks. Does not grant XP while in a safe zone. |
 | Sigil of Binding | 25588 | 25587 | 2 | Combat | Activate | 12 s (20 ticks) duration, 30 s (50 ticks) cooldown | Activate to gain +25% Magic accuracy on your next binding spell within 12 seconds. The sigil has a 30-second cooldown. |
-| Sigil of Onslaught | 25592 | 25591 | 2 | Combat | Passive | — | In multiway combat, Chinchompas and Ancient Magicks can hit up to 11 monsters or 9 players within the 3-by-3 area around the main target. |
+| Sigil of Onslaught | 25592 | 25591 | 2 | Combat | Passive | — | In multiway combat, Chinchompas and Ancient Magicks can hit up to 11 monsters within the 3-by-3 area around the main target. No extra targets against players. |
 | Sigil of the Augmented Thrall | 25598 | 25597 | 2 | Combat | Passive | — | The max hits of your thralls are multiplied by 1.5 (rounded down). |
 | Sigil of the Formidable Fighter | 25602 | 25601 | 2 | Combat | Passive | — | Gain +10 melee accuracy. A successful regular melee hit has a 15% chance to give your next hit +2 damage against a player or +4 against a monster. Special attacks cannot use or trigger this bonus. |
 | Sigil of the Menacing Mage | 25604 | 25603 | 2 | Combat | Passive | — | A damaging Magic hit has a 10% chance to curse the target for 4 damage against players or 8 against monsters over 6 seconds. Heals you for the damage dealt. Only one curse can affect a target at a time. |
@@ -131,7 +131,7 @@ OSRS values below refer to Deadman: Armageddon. Player and monster values are gi
 | Titanium | 60% monster damage reduction | 15% |
 | Rampart | +100 defence | +50 |
 | Binding | +75% accuracy, 15-second cooldown | +25%, 30-second cooldown |
-| Onslaught | Up to 11 targets | 9 players or 11 monsters |
+| Onslaught | 2 extra targets, players too | Up to 11 monsters, nothing extra against players |
 | Augmented Thrall | 5x thrall max hit | 1.5x, rounded down |
 | Formidable Fighter | +30 melee accuracy and 30% chance of +10 damage | +10 and 15% chance of +2 / +4 |
 | Menacing Mage | 18 curse damage, 12 in the lowest bracket | 4 / 8 |

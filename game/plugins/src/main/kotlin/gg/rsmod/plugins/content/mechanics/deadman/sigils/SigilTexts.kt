@@ -154,7 +154,7 @@ object SigilTexts {
                 Sigils.REMOVED_MESSAGE,
             // Sigil of Onslaught
             46 to
-                "In multiway combat, Chinchompas and Ancient Magicks can hit up to ${B.ONSLAUGHT_TARGETS.monster} monsters or ${B.ONSLAUGHT_TARGETS.player} players within the 3-by-3 area around the main target.",
+                "In multiway combat, Chinchompas and Ancient Magicks can hit up to ${B.ONSLAUGHT_MONSTERS} monsters within the 3-by-3 area around the main target. No extra targets against players.",
             // Sigil of Specialised Strikes
             47 to
                 Sigils.REMOVED_MESSAGE,

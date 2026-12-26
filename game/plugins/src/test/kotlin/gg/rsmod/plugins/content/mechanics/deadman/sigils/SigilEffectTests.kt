@@ -120,8 +120,9 @@ class SigilEffectTests {
     fun `onslaught limits player and monster targets for both splash caps`() {
         val player = with(Sigil.ONSLAUGHT)
         val targets = listOf<Pawn>(newPlayer(), mockk<Npc>(relaxed = true))
-        for (normalCap in listOf(9, 12)) {
-            assertEquals(listOf(9, 11), targets.map { SigilCombat.onslaughtCap(player, it, normalCap) })
+        // Ancient Magicks, chinchompas on players, chinchompas on monsters, black chinchompas on players and on monsters.
+        for ((normalCap, monsters) in listOf(9 to 11, 11 to 11, 10 to 11, 12 to 12)) {
+            assertEquals(listOf(normalCap, monsters), targets.map { SigilCombat.onslaughtCap(player, it, normalCap) })
             assertEquals(listOf(normalCap, normalCap), targets.map { SigilCombat.onslaughtCap(newPlayer(), it, normalCap) })
         }
     }
@@ -130,7 +131,9 @@ class SigilEffectTests {
     fun `resilience gives fivefold regeneration and sustenance saves at 25 percent`() {
         val player = with(Sigil.RESILIENCE, Sigil.SUSTENANCE)
         assertEquals(20, RestorationRates.lifeCycle(player))
-        assertEquals(100, RestorationRates.lifeCycle(newPlayer()))
+        val plain = newPlayer()
+        every { plain.world.definitions.get(gg.rsmod.game.fs.def.VarbitDef::class.java, any()) } answers { gg.rsmod.game.fs.def.VarbitDef(secondArg()) }
+        assertEquals(100, RestorationRates.lifeCycle(plain))
         every { player.world.randomDouble() } returnsMany listOf(0.2499, 0.25)
         assertTrue(SigilConsumables.keepsSecondary(player))
         assertFalse(SigilConsumables.keepsSecondary(player))
@@ -529,10 +532,12 @@ class SigilEffectTests {
             every { it.skills.getMaxLevel(any()) } returns 90
         }
 
+        // The skill set itself: a chained verify would count every read of `player.skills` too.
+        val keptSkills = kept.skills
         repeat(199) { boosted.tick(kept) }
-        verify(exactly = 0) { kept.skills.alterCurrentLevel(any(), any()) }
+        verify(exactly = 0) { keptSkills.alterCurrentLevel(any(), any()) }
         boosted.tick(kept)
-        verify(exactly = 1) { kept.skills.alterCurrentLevel(gg.rsmod.plugins.api.Skills.ATTACK, -1) }
+        verify(exactly = 1) { keptSkills.alterCurrentLevel(gg.rsmod.plugins.api.Skills.ATTACK, -1) }
         val rates = gg.rsmod.plugins.content.mechanics.restoration.RestorationRates
         repeat(19) { assertEquals(0, rates.boostedDue(kept)) }
         assertEquals(1, rates.boostedDue(kept))
@@ -552,7 +557,7 @@ class SigilEffectTests {
         val player = with(Sigil.REVOKED_LIMITATION)
         var tile = gg.rsmod.game.model.Tile(3222, 3218, 0)
         every { player.tile } answers { tile }
-        player.equipment[weaponSlot] = Item(gg.rsmod.plugins.api.cfg.Items.CRAWS_BOW)
+        player.equipment[weaponSlot] = Item(gg.rsmod.plugins.api.cfg.Items.VIGGORAS_CHAINMACE)
         assertEquals(1.0, weapons.damageAndAccuracyFactor(player, npc), "requires charges")
         player.equipment[weaponSlot] = weapons.withEther(player.equipment[weaponSlot]!!, 100)
         assertEquals(1.2, weapons.damageAndAccuracyFactor(player, npc))
@@ -564,6 +569,17 @@ class SigilEffectTests {
         assertEquals(1.5, weapons.damageAndAccuracyFactor(player, npc))
         tile = gg.rsmod.game.model.Tile(3222, 3218, 0)
         assertEquals(1.0, weapons.damageAndAccuracyFactor(player, npc))
+
+        // The revenant bows go by the same rule, through their own object.
+        val bows = gg.rsmod.plugins.content.items.osrs.RevenantBows
+        val archer = with(Sigil.REVOKED_LIMITATION)
+        every { archer.tile } answers { tile }
+        archer.equipment[weaponSlot] = Item(gg.rsmod.plugins.api.cfg.Items.CRAWS_BOW)
+        assertEquals(1.0, bows.damageAndAccuracyFactor(archer, npc), "requires charges")
+        archer.equipment[weaponSlot] = weapons.withEther(archer.equipment[weaponSlot]!!, 100)
+        assertEquals(1.2, bows.damageAndAccuracyFactor(archer, npc))
+        tile = gg.rsmod.game.model.Tile(3200, 3600, 0)
+        assertEquals(1.5, bows.damageAndAccuracyFactor(archer, npc))
     }
 
     @Test

@@ -71,8 +71,8 @@ object SigilBalance {
     const val SERPENT_COOLDOWN_SECONDS = 600
     // owner 2026-12-26: OSRS Revoked Limitation extends the Wilderness +50% bonus outside the Wilderness.
     const val REVOKED_LIMITATION_BONUS = 20
-    // owner 2026-12-26: OSRS Onslaught adds 2 targets.
-    val ONSLAUGHT_TARGETS = Matchup(9, 11)
+    // owner 2026-12-26: OSRS Onslaught adds 2 targets, against players too.
+    const val ONSLAUGHT_MONSTERS = 11
     // owner 2026-12-26: OSRS Enhanced Harvest 3x and Forager 2x (previously 2x and a 50% chance of one extra here).
     const val ENHANCED_HARVEST_CHANCE = 0.50
     const val FORAGER_CHANCE = 0.25

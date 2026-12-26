@@ -510,8 +510,9 @@ object SigilCombat {
         pawn.attr[FERAL_CHARGES] = charges - 1
     }
 
+    /** Onslaught: up to 11 monsters, nothing extra against players; never fewer than the attack hits without it (black chinchompas: 12). */
     fun onslaughtCap(player: Player, target: Pawn, normalCap: Int): Int =
-        if (Sigils.effective(player, Sigil.ONSLAUGHT)) SigilBalance.ONSLAUGHT_TARGETS.against(target) else normalCap
+        if (target !is Player && Sigils.effective(player, Sigil.ONSLAUGHT)) maxOf(normalCap, SigilBalance.ONSLAUGHT_MONSTERS) else normalCap
 
     /** True when [pawn] is an npc (sigils such as Deft Strikes only work against non-player enemies). */
     fun isNpc(pawn: Pawn): Boolean = pawn is Npc
