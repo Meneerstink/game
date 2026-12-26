@@ -104,15 +104,18 @@ object FamiliarPerks {
         player.message(SHIFTED)
     }
 
-    /** Void familiarDefenceMultiplier: iron titan 10% and steel titan 15% harder to hit in melee, wolpertinger 5% with magic. */
+    /**
+     * Void familiarDefenceMultiplier: iron titan 10% and steel titan 15% harder to hit in melee, wolpertinger 5% with magic.
+     * NERF-2612 (owner 2026-12-26 "overal de helft"): 5%, 7.5% and 2.5%, against monsters and players alike.
+     */
     fun defenceMultiplier(
         pouch: SummoningPouchData?,
         magic: Boolean,
     ): Double =
         when (pouch) {
-            SummoningPouchData.IRON_TITAN -> if (magic) 1.0 else 1.10
-            SummoningPouchData.STEEL_TITAN -> if (magic) 1.0 else 1.15
-            SummoningPouchData.WOLPERTINGER -> if (magic) 1.05 else 1.0
+            SummoningPouchData.IRON_TITAN -> if (magic) 1.0 else 1.05
+            SummoningPouchData.STEEL_TITAN -> if (magic) 1.0 else 1.075
+            SummoningPouchData.WOLPERTINGER -> if (magic) 1.025 else 1.0
             else -> 1.0
         }
 

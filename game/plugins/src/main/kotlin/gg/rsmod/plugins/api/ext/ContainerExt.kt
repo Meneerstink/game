@@ -107,6 +107,8 @@ fun ItemContainer.moveEach(
     itemId: Int,
     amount: Int,
     startSlot: Int = 0,
+    /** The most slots of [to] that may be in use: a container that may hold less than its size (a beast of burden, NERF-2612). */
+    slotLimit: Int = Int.MAX_VALUE,
 ): MoveResult {
     val emptied = mutableListOf<Int>()
     if (amount <= 0 || capacity <= 0) return MoveResult(0, emptied)
@@ -117,6 +119,7 @@ fun ItemContainer.moveEach(
         val held = this[slot] ?: continue
         if (held.id != itemId || held.amount <= 0) continue
         val take = minOf(left, held.amount)
+        if (!to.hasRoomWithin(held, slotLimit)) break
         if (!to.addPreservingAttr(Item(held, take), assureFullInsertion = true).hasSucceeded()) break
         if (take >= held.amount) {
             this[slot] = null
@@ -128,6 +131,14 @@ fun ItemContainer.moveEach(
     }
     return MoveResult(amount - left, emptied)
 }
+
+/** Whether [item] can go in without using more than [slotLimit] slots: a free one is left, or it joins a stack that is there already. */
+private fun ItemContainer.hasRoomWithin(
+    item: Item,
+    slotLimit: Int,
+): Boolean =
+    slotLimit >= capacity || (0 until capacity).count { this[it] != null } < slotLimit ||
+        (!item.hasAnyAttr() && stacks(item.id) && getItemCount(item.id) > 0)
 
 /** What [moveEach] moved: the amount, and the source slots it emptied. */
 data class MoveResult(

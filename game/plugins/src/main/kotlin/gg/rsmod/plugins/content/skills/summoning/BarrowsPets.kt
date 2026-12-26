@@ -61,8 +61,8 @@ import java.lang.ref.WeakReference
  * BARROWS-PETS-2 (owner 2026-12-26, replaces "monsters only" and "a carrying pet does not fight"):
  *  - they fight npcs AND players "gewoon net als summoning familiars" ([FamiliarCombat.mayFightHere]: players in multi only) and can be
  *    fought back wherever their owner can ([mayBeAttackedBy]); Protect from Summoning stops them.
- *  - 300 hitpoints (owner, the same evening; before that 600) and their own fixed low hits: "max hits zo laten". Not tied to the Steel
- *    titan any more, so the Summoning nerf leaves them as they are.
+ *  - 300 hitpoints (owner, the same evening; before that 600) and their own max hits, one for monsters and one for players (his "de
+ *    barrows pets ook nerfen", brother by brother; before that 10-17 on everybody). Not tied to the Steel titan any more.
  *  - the real brothers' combat levels; an attack every 6 ticks, all six of them (owner, the same evening: "en de barrows pets mogen naar
  *    6 ticks"; the familiars go to 7).
  *  - with a burden trinket they carry AND fight; defeated, what they carry falls to the ground, as a familiar's does.
@@ -82,8 +82,8 @@ object BarrowsPets {
 
     fun petHeight(height: Int): Int = height * PET_SCALE / 128
 
-    /** Dharok: his lowest possible hit rises to this as his hitpoints run out. */
-    const val DHAROK_MIN_HIT = 6
+    /** Dharok: his lowest possible hit rises to this as his hitpoints run out (a third of his maximum, as it was with 6 of 17). */
+    const val DHAROK_MIN_HIT = 3
     const val EFFECT_DRAIN = 5
 
     /** The special move: every 200 cycles (2 minutes). */
@@ -91,7 +91,9 @@ object BarrowsPets {
     const val SPECIAL_DRAIN = 10
     const val SPECIAL_RUN_ENERGY = 10.0
     const val SPECIAL_OWNER_HEAL = 10
-    const val SPECIAL_SELF_HEAL = 60
+
+    /** A tenth of his hitpoints. */
+    const val SPECIAL_SELF_HEAL = HITPOINTS / 10
 
     /** Dharok's special: this much on top of his maximum when he is almost gone. */
     const val SPECIAL_DHAROK_EXTRA = 5
@@ -113,8 +115,9 @@ object BarrowsPets {
         val speed: Int,
         /** The real brother's combat level (OSRS Wiki; checked against npc 2025-2030 in the cache by BarrowsPetsTests). */
         val combatLevel: Int,
-        /** His maximum hit (owner 2026-12-26: stays as it is while the familiars go down). */
+        /** His maximum hit on a monster and on a player (owner 2026-12-26, NERF-2612). */
         val maxHit: Int,
+        val maxHitPlayers: Int,
         val range: Int,
         val attackAnimation: Int,
         val blockAnimation: Int,
@@ -136,28 +139,28 @@ object BarrowsPets {
         val impactSound: Int = -1,
     ) {
         AHRIM(
-            "Lil' Ahrim", Npcs.AHRIM_THE_BLIGHTED, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 6, 98, 14, 8, OsrsSeq.HUMAN_CAST_SURGE, 2079, 10338,
+            "Lil' Ahrim", Npcs.AHRIM_THE_BLIGHTED, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 6, 98, 8, 6, 8, OsrsSeq.HUMAN_CAST_SURGE, 2079, 10338,
             Sfx.FOOT_TRAMP_1, Sfx.BIGGHOST_APPEAR, Effect.DRAIN, drains = Skills.STRENGTH, graphic = OsrsGfx.FIRE_SURGE_CASTING, graphicHeight = 96,
             projectile = OsrsGfx.FIRE_SURGE_TRAVEL, projectileType = ProjectileType.MAGIC, impactGraphic = OsrsGfx.FIRE_SURGE_IMPACT, impactSound = 10337,
         ),
         DHAROK(
-            "Lil' Dharok", Npcs.DHAROK_THE_WRETCHED, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 6, 115, 17, 1, 2067, 2063, Sfx.DHAROK_ATTACK,
+            "Lil' Dharok", Npcs.DHAROK_THE_WRETCHED, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 6, 115, 10, 9, 1, 2067, 2063, Sfx.DHAROK_ATTACK,
             Sfx.DAGGANOTH_PLATE_BODY, Sfx.VANSTROM_LAUGHS, Effect.WRETCHED_STRENGTH,
         ),
         GUTHAN(
-            "Lil' Guthan", Npcs.GUTHAN_THE_INFESTED, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 6, 115, 12, 1, 2080, 2063, Sfx.GUTHAN_ATTACK,
+            "Lil' Guthan", Npcs.GUTHAN_THE_INFESTED, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 6, 115, 7, 5, 1, 2080, 2063, Sfx.GUTHAN_ATTACK,
             Sfx.GUTHAN_BREASTPLATE, Sfx.ZOMBIE_MOAN, Effect.INFESTATION,
         ),
         KARIL(
-            "Lil' Karil", Npcs.KARIL_THE_TAINTED, StyleType.RANGED, FamiliarSkillFocus.RANGED, 6, 98, 10, 8, 2075, 424, 2695, Sfx.KARIL_SPIKEBODY,
+            "Lil' Karil", Npcs.KARIL_THE_TAINTED, StyleType.RANGED, FamiliarSkillFocus.RANGED, 6, 98, 6, 4, 8, 2075, 424, 2695, Sfx.KARIL_SPIKEBODY,
             Sfx.SKELETONS_HISS, Effect.DRAIN, drains = Skills.RANGED, projectile = 27, projectileType = ProjectileType.BOLT,
         ),
         TORAG(
-            "Lil' Torag", Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 6, 115, 12, 1, 2068, 2063, Sfx.TORAG_ATTACK,
+            "Lil' Torag", Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 6, 115, 7, 5, 1, 2068, 2063, Sfx.TORAG_ATTACK,
             Sfx.TORAG_BREASTPLATE, Sfx.GHOST_ATTACK2, Effect.DRAIN, drains = Skills.DEFENCE,
         ),
         VERAC(
-            "Lil' Verac", Npcs.VERAC_THE_DEFILED, StyleType.STAB, FamiliarSkillFocus.ATTACK, 6, 115, 12, 1, 2062, 2063, Sfx.VERAC_ATTACK,
+            "Lil' Verac", Npcs.VERAC_THE_DEFILED, StyleType.STAB, FamiliarSkillFocus.ATTACK, 6, 115, 7, 5, 1, 2062, 2063, Sfx.VERAC_ATTACK,
             Sfx.VERAC_BRASSARD, Sfx.BIGGHOST_LAUGH, Effect.DEFILER,
         ),
         ;
@@ -425,26 +428,29 @@ object BarrowsPets {
         max: Int,
     ): Int = if (max <= 0) 0 else (DHAROK_MIN_HIT * (max - current).coerceIn(0, max) + max / 2) / max
 
-    /** The highest hit of [brother] now: Dharok's special adds up to [SPECIAL_DHAROK_EXTRA] as his hitpoints run out. */
+    /** The highest hit of [brother] on [target] now: Dharok's special adds up to [SPECIAL_DHAROK_EXTRA] as his hitpoints run out. */
     fun maxHit(
         pet: Npc,
         brother: Brother,
+        target: Pawn,
         special: Boolean,
     ): Int {
-        if (!special || brother != Brother.DHAROK) return brother.maxHit
+        val normal = if (target is Player) brother.maxHitPlayers else brother.maxHit
+        if (!special || brother != Brother.DHAROK) return normal
         val max = pet.getMaximumLifepoints()
         val missing = if (max <= 0) 0 else (max - pet.getCurrentLifepoints()).coerceIn(0, max)
-        return brother.maxHit + if (max <= 0) 0 else (SPECIAL_DHAROK_EXTRA * missing + max / 2) / max
+        return normal + if (max <= 0) 0 else (SPECIAL_DHAROK_EXTRA * missing + max / 2) / max
     }
 
     /** The rolled damage of a hit that lands, 0..[maxHit]; a special that lands always hurts. */
     fun roll(
         pet: Npc,
         brother: Brother,
+        target: Pawn,
         special: Boolean = false,
     ): Int {
         val low = if (brother.effect == Effect.WRETCHED_STRENGTH) dharokMinHit(pet.getCurrentLifepoints(), pet.getMaximumLifepoints()) else 0
-        val high = maxHit(pet, brother, special)
+        val high = maxHit(pet, brother, target, special)
         return pet.world.random(minOf(if (special) maxOf(low, 1) else low, high)..high)
     }
 
@@ -527,7 +533,7 @@ object BarrowsPets {
      * in [ICE_CHANCE] of his casts, by pure chance, is an Ice Blitz or an Ice Barrage instead of Fire Surge - as often the one as the
      * other. Animation and graphics are the spell's own ([CombatSpell]), the sounds too ([SpellSounds]).
      * Weakened on purpose (owner, the same evening: "generfd", then "de freeze nerfen naar 5 seconden"): one target, his ordinary damage
-     * (14 at most; the real spells 26 and 30) and a freeze of [ICE_FREEZE_TICKS] that never adds to another freeze and never stands in
+     * (8 at most, 6 on a player; the real spells 26 and 30) and a freeze of [ICE_FREEZE_TICKS] that never adds to another freeze and never stands in
      * the way of one (Pawn.petFreeze; the real spells hold 24 and 32 ticks).
      */
     const val ICE_CHANCE = 8
@@ -601,7 +607,7 @@ object BarrowsPets {
         val defiled = brother.effect == Effect.DEFILER && BarrowsSetEffects.rolls(pet.world, effectChance(brother))
         val lands = (special && brother == Brother.VERAC) ||
             (!blocked && (defiled || brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()))
-        val damage = if (lands) roll(pet, brother, special) else 0
+        val damage = if (lands) roll(pet, brother, target, special) else 0
         // A special that misses stays ready.
         val specialLands = special && damage > 0
         if (specialLands) owner.attr[SPECIAL_AT] = owner.world.currentCycle + SPECIAL_CYCLES

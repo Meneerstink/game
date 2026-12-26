@@ -140,6 +140,14 @@ object CurseTooltipCacheTool {
                 listOf("Increases Attack and Defence by 15%, plus 15% of enemy's level, and Strength by 23%, plus 10% of enemy's level."),
                 "Increases Attack and Defence by 15%, plus 10% of enemy's level, and Strength by 23%, plus 4% of enemy's level.",
             ),
+            // NERF-2612 (owner 2026-12-26): AncientCurses.SOUL_SPLIT_HEAL_PCT 20 on monsters, SOUL_SPLIT_HEAL_PLAYER_PCT 5 on players; the
+            // Prayer drain (players only) stays a fifth.
+            Tooltip(
+                906,
+                listOf("You gain 1 life point for every 5 damage you do to your opponent, and they lose 10 prayer points for every 50 damage."),
+                "Heals you for 20% of the damage you do to monsters and 5% of the damage you do to players. Players also lose 1 Prayer point " +
+                    "for every 5 damage.",
+            ),
             // N496 Ruinous Powers (structs RuinousPowersCacheTool.STRUCT_BASE 2762 + slot; RuinousPowers multipliers): Decimate 2777,
             // Annihilate 2778, Vaporise 2779, Wrath 2784, Intensify 2785. The OSRS wording, the new numbers.
             Tooltip(2777, listOf("Increases your Attack by 30% and Strength by 27%."), "Increases your Attack by 30% and Strength by 28%."),
