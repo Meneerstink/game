@@ -530,7 +530,9 @@ object MeleeCombatFormula : CombatFormula {
      * DONORS-HERCONTROLE-ALLES-1712 (18-12): the monsters with the 'kalphite' attribute in the OSRS Wiki DPS calculator data
      * (weirdgloop osrs-dps-calc cdn/json/monsters.json) whose combat definition here carries no KALPHITE/SCARAB species.
      */
-    private val KALPHITE_NAMES = setOf("kalphite soldier", "locust rider", "giant scarab", "small scarab")
+    private val KALPHITE_NAMES = setOf("kalphite soldier", "locust rider", "giant scarab", "small scarab",
+        // AUDIT-2612: both fighting forms of the Queen (1158, 1160) carry no tag either, so the Keris did nothing extra against her.
+        "kalphite queen", "kalphite worker", "kalphite guardian", "scarab mage")
 
     fun isKalphiteName(name: String?): Boolean = name != null && name.trim().lowercase() in KALPHITE_NAMES
 

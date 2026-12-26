@@ -20,10 +20,10 @@ import gg.rsmod.plugins.api.ext.hasEquipped
 import gg.rsmod.plugins.api.ext.heal
 import gg.rsmod.plugins.api.ext.hit
 import gg.rsmod.plugins.api.ext.isProtectedFrom
-import gg.rsmod.plugins.api.ext.isSpecies
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.restorePrayer
 import gg.rsmod.plugins.content.combat.DEFAULT_MIN_HIT
+import gg.rsmod.plugins.content.combat.formula.Draconic
 import gg.rsmod.plugins.content.mechanics.poison.Poison
 import kotlin.math.floor
 
@@ -109,6 +109,9 @@ object EnchantedBolts {
 
     /** The water staves that negate Sea Curse (Pearl page: "a water staff"; combination staves unsourced, not included). */
     private val WATER_STAVES = intArrayOf(Items.STAFF_OF_WATER, Items.WATER_BATTLESTAFF, Items.MYSTIC_WATER_STAFF)
+
+    /** OSRS Wiki "Staff of fire": "When equipped, players are granted the fiery attribute" (AUDIT-2612). */
+    private val FIRE_STAVES = intArrayOf(Items.STAFF_OF_FIRE, Items.FIRE_BATTLESTAFF, Items.MYSTIC_FIRE_STAFF)
 
     fun boltFor(ammoId: Int?): Bolt? {
         if (ammoId == null) return null
@@ -300,8 +303,8 @@ object EnchantedBolts {
      */
     private fun isFiery(target: Pawn): Boolean =
         when (target) {
-            is Npc -> target.isSpecies(NpcSpecies.FIERY)
-            is Player -> target.hasEquipped(EquipmentType.CAPE, Items.FIRE_CAPE)
+            is Npc -> Draconic.isFiery(target)
+            is Player -> target.hasEquipped(EquipmentType.CAPE, Items.FIRE_CAPE) || target.hasEquipped(EquipmentType.WEAPON, *FIRE_STAVES)
             else -> false
         }
 
@@ -314,7 +317,7 @@ object EnchantedBolts {
      */
     private fun immuneToDragonfire(target: Pawn): Boolean =
         when (target) {
-            is Npc -> target.isSpecies(NpcSpecies.DRAGON)
+            is Npc -> Draconic.immuneToDragonfire(target)
             is Player ->
                 target.isProtectedFrom(CombatClass.MAGIC) ||
                     target.attr[DRAGONFIRE_IMMUNITY_ATTR] == true ||

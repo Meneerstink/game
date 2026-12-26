@@ -135,7 +135,7 @@ object TargetModifiers {
         "slash bash", "sorebones", "summoned zombie", "tarn", "the draugen", "tormented soul", "tortured soul", "trapped soul",
         "tree spirit", "treus dayth", "twisted banshee", "ulfric", "undead binder", "undead chicken", "undead cow", "undead druid",
         "undead lumberjack", "undead one", "urium shade", "vet'ion", "vorkath", "zogre", "zombie", "zombie pirate", "zombie rat",
-        "zombie swab", "zombified spawn",
+        "zombie swab", "zombified spawn", "loar shadow", "phrin shadow", "fiyr shadow", "urium shadow",
         )
 
     /**
