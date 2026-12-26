@@ -1,13 +1,8 @@
 package gg.rsmod.plugins.content.areas.wilderness
 
-import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeMap
-import gg.rsmod.game.model.container.ItemContainer
-import gg.rsmod.game.model.container.key.BANK_KEY
-import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
-import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.EquipmentType
@@ -15,6 +10,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.areas.wilderness.bosses.*
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.content.quests.tab.DropSources
 import io.mockk.*
 import java.security.SecureRandom
@@ -29,11 +25,6 @@ class WildernessSharedLootTests {
             every { other.world } returns f.world
             every { other.attr } returns AttributeMap()
             every { other.combatLevel } returns 126
-            // The drop filters (Champion's scrolls, herb gloves) look at what he owns.
-            every { other.inventory } returns ItemContainer(DefinitionSet(), INVENTORY_KEY)
-            every { other.equipment } returns ItemContainer(DefinitionSet(), EQUIPMENT_KEY)
-            every { other.bank } returns ItemContainer(DefinitionSet(), BANK_KEY)
-            every { other.containers } returns hashMapOf()
             f.players.entries[1] = f.player
             f.players.entries[2] = other
             val npc = f.npc(id)
@@ -43,6 +34,9 @@ class WildernessSharedLootTests {
             val received = mutableMapOf<Player, List<Item>>()
             val previous = DropTableFactory.prng
             mockkObject(DropTableFactory)
+            // Every roll is 0, so Vet'ion also rolls a Champion's scroll; that filter reads the quests of the player.
+            mockkObject(QuestStatus)
+            every { QuestStatus.points(any()) } returns 0
             try {
                 DropTableFactory.prng = mockk<SecureRandom>().also { rng ->
                     every { rng.nextInt(any<Int>()) } returns 0
@@ -61,7 +55,7 @@ class WildernessSharedLootTests {
                 assertTrue(received.getValue(f.player).any { it.id == Items.BIG_BONES })
                 assertTrue(received.getValue(other).any { it.id == Items.BONES })
                 assertTrue(received.getValue(f.player).any { it.id != Items.BIG_BONES }, "non-unique owner retains its main roll")
-            } finally { DropTableFactory.prng = previous; unmockkObject(DropTableFactory) }
+            } finally { DropTableFactory.prng = previous; unmockkObject(DropTableFactory, QuestStatus) }
         }
         assertNull(WildernessBossLoot.contract(OldWildernessBosses.VETION), "intermediate form gives no group reward")
     }
