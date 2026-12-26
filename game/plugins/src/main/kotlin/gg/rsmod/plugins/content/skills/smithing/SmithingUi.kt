@@ -46,6 +46,12 @@ object SmithingUi {
         34 to listOf(SmithingType.TYPE_CROSSBOW_BOLTS), 35 to listOf(SmithingType.TYPE_CROSSBOW_LIMBS),
     )
 
+    /**
+     * Every slot a player may click: SLOT_TYPES and 33 (other_3), the javelin tips of bronze to mithril ([productAt]).
+     * AUDIT-2612: 33 was drawn, but no button was bound to it, so those tips could not be made.
+     */
+    val CLICK_SLOTS: Set<Int> = SLOT_TYPES.keys + 33
+
     /** The OSRS slot labels ([proc,smithing_setup] 430). */
     val LABELS: Map<SmithingType, String> = mapOf(
         SmithingType.TYPE_DAGGER to "Dagger", SmithingType.TYPE_SWORD to "Sword", SmithingType.TYPE_SCIMITAR to "Scimitar",
@@ -96,7 +102,7 @@ object SmithingUi {
         }
         p.attr[BAR_TYPE] = bar.item
         p.openInterface(i, InterfaceDestination.MAIN_SCREEN)
-        SLOT_TYPES.keys.forEach { p.setInterfaceEvents(i, it, -1..-1, 0x2) }
+        CLICK_SLOTS.forEach { p.setInterfaceEvents(i, it, -1..-1, 0x2) }
         (BUTTON_QUANTITY.keys + MAKE_SOME + W.SMITH_CLOSE).forEach { p.setInterfaceEvents(i, it, -1..-1, 0x2) }
         refresh(p)
     }

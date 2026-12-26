@@ -44,7 +44,7 @@ object GoldJewelleryUi {
     /** Gem order of every row (OSRS 446): gold, sapphire, emerald, ruby, diamond, dragonstone, onyx, zenyte, (rings) slayer. */
     private val GEM_ORDER = listOf(
         JewelleryData.GOLD, JewelleryData.SAPPHIRE, JewelleryData.EMERALD, JewelleryData.RUBY, JewelleryData.DIAMOND,
-        JewelleryData.DRAGONSTONE, JewelleryData.ONYX, null, JewelleryData.SLAYER_RING,
+        JewelleryData.DRAGONSTONE, JewelleryData.ONYX, JewelleryData.ZENYTE, JewelleryData.SLAYER_RING,
     )
 
     val ROWS = listOf(
@@ -54,7 +54,7 @@ object GoldJewelleryUi {
         Row(MouldItems.BRACELET, 46, 51, 47, BLACK_BRACELET, listOf(50) + (52..58).toList()),
     )
 
-    /** OSRS slot -> what it makes (null = zenyte, not in this cache). */
+    /** OSRS slot -> what it makes. */
     val SLOTS: Map<Int, JewelleryItem?> = ROWS.flatMap { row ->
         row.slots.mapIndexed { k, slot -> slot to GEM_ORDER[k]?.products?.firstOrNull { it.mould == row.mould } }
     }.toMap()

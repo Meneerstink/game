@@ -76,18 +76,21 @@ fun singArmour(
 fun singBow(
     player: Player,
     viaReese: Boolean,
+    blade: Boolean = false,
 ): Boolean {
+    // AUDIT-2612, OSRS Wiki "Blade of Saeldor": the same seed, 100 shards, levels and experience as the bow.
+    val weapon = if (blade) "blade of Saeldor" else "bow of Faerdhinen"
     if (!QuestStubs.songOfTheElvesCompleted(player)) {
         player.message("You need to have completed Song of the Elves to do that.")
         return false
     }
     if (player.inventory.getItemCount(Items.ENHANCED_CRYSTAL_WEAPON_SEED) < 1) {
-        player.message("You need an enhanced crystal weapon seed to sing a bow of Faerdhinen.")
+        player.message("You need an enhanced crystal weapon seed to sing a $weapon.")
         return false
     }
     val shardsNeeded = CrystalEquipment.BowfaCreation.SHARDS + if (viaReese) CrystalEquipment.BowfaCreation.NPC_FEE_SHARDS else 0
     if (player.inventory.getItemCount(Items.CRYSTAL_SHARD) < shardsNeeded) {
-        player.message("You need $shardsNeeded crystal shards to sing a bow of Faerdhinen${if (viaReese) " (Reese's fee included)" else ""}.")
+        player.message("You need $shardsNeeded crystal shards to sing a $weapon${if (viaReese) " (Reese's fee included)" else ""}.")
         return false
     }
     if (!viaReese &&
@@ -103,12 +106,12 @@ fun singBow(
     }
     player.inventory.remove(Items.ENHANCED_CRYSTAL_WEAPON_SEED, 1)
     player.inventory.remove(Items.CRYSTAL_SHARD, shardsNeeded)
-    player.inventory.add(CrystalEquipment.withCharges(Item(Items.BOW_OF_FAERDHINEN), CrystalEquipment.BowfaCreation.START_CHARGES))
+    if (blade) player.inventory.add(OsrsMeleeWeapons.BLADE_OF_SAELDOR, 1) else player.inventory.add(CrystalEquipment.withCharges(Item(Items.BOW_OF_FAERDHINEN), CrystalEquipment.BowfaCreation.START_CHARGES))
     if (!viaReese) {
         player.addXp(Skills.SMITHING, CrystalEquipment.BowfaCreation.XP)
         player.addXp(Skills.CRAFTING, CrystalEquipment.BowfaCreation.XP)
     }
-    player.message("You sing the crystal into a bow of Faerdhinen.")
+    player.message("You sing the crystal into a $weapon.")
     return true
 }
 
@@ -217,7 +220,12 @@ singingBowls.forEach { bowl ->
     }
 
     on_item_on_obj(item = Items.ENHANCED_CRYSTAL_WEAPON_SEED, obj = bowl) {
-        singBow(player, viaReese = false)
+        player.queue {
+            when (options("Bow of Faerdhinen.", "Blade of Saeldor.", title = "What would you like to sing?")) {
+                1 -> singBow(player, viaReese = false)
+                2 -> singBow(player, viaReese = false, blade = true)
+            }
+        }
     }
 
     on_item_on_obj(item = Items.BOW_OF_FAERDHINEN, obj = bowl) {
@@ -249,11 +257,12 @@ singingBowls.forEach { bowl ->
     // Bare object options (cache text, used verbatim): a guided menu for players who click the bowl directly.
     on_obj_option(obj = bowl, option = "Sing-glass") {
         player.queue {
-            when (options("Crystal helm.", "Crystal legs.", "Crystal body.", "Bow of Faerdhinen.", title = "What would you like to sing?")) {
+            when (options("Crystal helm.", "Crystal legs.", "Crystal body.", "Bow of Faerdhinen.", "Blade of Saeldor.", title = "What would you like to sing?")) {
                 1 -> singArmour(player, CrystalEquipment.ARMOUR_CREATION.getValue(Items.CRYSTAL_HELM), viaReese = false)
                 2 -> singArmour(player, CrystalEquipment.ARMOUR_CREATION.getValue(Items.CRYSTAL_LEGS), viaReese = false)
                 3 -> singArmour(player, CrystalEquipment.ARMOUR_CREATION.getValue(Items.CRYSTAL_BODY), viaReese = false)
                 4 -> singBow(player, viaReese = false)
+                5 -> singBow(player, viaReese = false, blade = true)
             }
         }
     }

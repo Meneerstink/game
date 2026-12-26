@@ -12,6 +12,8 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.util.Misc
 
 object CookingAction {
+    const val SINEW_XP = 3.0
+
     suspend fun cook(
         task: QueueTask,
         data: CookingData,
@@ -20,6 +22,8 @@ object CookingAction {
     ) {
         val player = task.player
         val inventory = player.inventory
+        // AUDIT-2612, OSRS Wiki "Sinew": drying meat gives 3 experience (it gave the 30 of cooking it) and there is nothing to burn.
+        val dried = cookSecondary && data.secondaryCooked == Items.SINEW
         val itemToCook = if (cookSecondary && data.secondaryCooked != null) data.secondaryCooked else data.cooked
         val usingFire =
             player.world.definitions
@@ -49,12 +53,13 @@ object CookingAction {
 
             // OSRS Wiki "Cooking cape": "When worn, food will never be burned while cooking" (the max cape carries it too).
             val success =
+                dried ||
                 gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.Skillcapes.COOKING) ||
                     interpolate(low, high, player.skills.getCurrentLevel(Skills.COOKING)) > RANDOM.nextInt(256)
 
             if (success) {
                 inventory.add(itemToCook)
-                player.addXp(Skills.COOKING, data.experience, checkBrawlingGloves = true)
+                player.addXp(Skills.COOKING, if (dried) SINEW_XP else data.experience, checkBrawlingGloves = true)
             } else {
                 inventory.add(data.burnt)
             }
