@@ -8,7 +8,8 @@ All figures are this server's own, in hitpoints as you see them in the game (one
 - Every familiar has two max hits: one against monsters and one against players. A hit that lands does at least 1.
 - Familiars fight players in **multi-way combat only**. Protect from Summoning stops their attacks.
 - A **beast of burden never attacks** and never hits back. It only carries.
-- The **unicorn stallion, bunyip and void spinner** only fight back when they are attacked themselves; you can't order them to attack.
+- The **unicorn stallion, bunyip and void spinner** only fight what attacks you; you can't order them to attack.
+- Every other fighting familiar joins your fight by itself, and you can order it to attack.
 - Special moves that do damage work on **monsters only**. Famine works on players.
 - Special moves always hit, except **Steel of Legends** and **Iron Within**, which can miss like a normal attack.
 - A familiar has 60 special-move points and gets 15 back every 30 seconds. Every special move uses one scroll and the points in the table.
