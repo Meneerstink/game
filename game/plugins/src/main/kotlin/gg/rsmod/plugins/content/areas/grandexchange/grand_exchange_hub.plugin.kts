@@ -73,7 +73,7 @@ on_npc_option(npc = Npcs.PERDU, option = "talk-to") {
             }
             PERDU_MEMBER_PETS -> {
                 chatPlayer(PERDU_MEMBER_PETS)
-                chatNpc("The Barrows brothers, smaller than you remember them. They follow you, and they fight monsters at your side.", wrap = true)
+                chatNpc("The Barrows brothers, smaller than you remember them. They follow you, and they fight at your side - monsters and players.", wrap = true)
                 // More than five lines page by themselves ("More...").
                 val choice = optionText(memberPets.map { it.petName } + PERDU_NOTHING, title = "Which brother would you like?") ?: return@queue
                 val brother = memberPets.firstOrNull { it.petName == choice } ?: return@queue
