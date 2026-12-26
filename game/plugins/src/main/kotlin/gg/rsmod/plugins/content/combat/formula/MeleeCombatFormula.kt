@@ -247,6 +247,7 @@ object MeleeCombatFormula : CombatFormula {
         hit = TargetModifiers.addPercent(hit, TargetModifiers.meleeDemonbanePercent(player, target))
         // Dragon hunter lance: multiplicative with the target-specific gear bonus, its own floored step.
         hit = floor(hit * TargetModifiers.meleeDragonbaneDamage(player, target))
+        hit = WeaponBanes.apply(hit, WeaponBanes.damageFactor(player, target)) // Granite hammer, Leaf-bladed battleaxe, vampyrebane
         // Revenant chainmaces: "an additional 50% melee accuracy and damage boost ... when attacking any NPC in the Wilderness".
         if (gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(player, target)) hit = floor(hit * 3 / 2)
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
@@ -283,6 +284,7 @@ object MeleeCombatFormula : CombatFormula {
         hit = floor(hit * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.accuracyFactor(player, target)) // Efaritay's aid
         hit = TargetModifiers.addPercent(hit, TargetModifiers.meleeDemonbanePercent(player, target))
         hit = floor(hit * TargetModifiers.meleeDragonbaneAccuracy(player, target))
+        hit = WeaponBanes.apply(hit, WeaponBanes.accuracyFactor(player, target))
         if (wieldsPartisan(player, BREACHING) && (isKalphite(target) || isScarab(target))) hit = floor(hit * 1.33)
         if (gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(player, target)) hit = floor(hit * 3 / 2)
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
@@ -348,6 +350,7 @@ object MeleeCombatFormula : CombatFormula {
 
     private fun getEffectiveStrengthLevel(player: Player, opponent: Pawn? = null): Double {
         var effectiveLevel = levelFloor(player.skills.getCurrentLevel(Skills.STRENGTH) * getPrayerStrengthMultiplier(player, opponent) * AncientCurses.drainMultiplier(player, Skills.STRENGTH))
+        effectiveLevel += gg.rsmod.plugins.content.items.osrs.SoulreaperAxe.strengthBonus(player, player.skills.getCurrentLevel(Skills.STRENGTH))
 
         effectiveLevel +=
             when (CombatConfigs.getAttackStyle(player)) {
@@ -541,11 +544,7 @@ object MeleeCombatFormula : CombatFormula {
     }
 
     private fun isKalphite(pawn: Pawn): Boolean {
-        if (pawn.entityType.isNpc) {
-            val npc = pawn as Npc
-            return npc.isSpecies(NpcSpecies.KALPHITE) || isKalphiteName(npc.def.name)
-        }
-        return false
+        return pawn is Npc && (pawn.isSpecies(NpcSpecies.KALPHITE) || isKalphiteName(pawn.def.name))
     }
 
     /**
@@ -559,10 +558,7 @@ object MeleeCombatFormula : CombatFormula {
     fun isKalphiteName(name: String?): Boolean = name != null && name.trim().lowercase() in KALPHITE_NAMES
 
     private fun isScarab(pawn: Pawn): Boolean {
-        if (pawn.entityType.isNpc) {
-            return (pawn as Npc).isSpecies(NpcSpecies.SCARAB)
-        }
-        return false
+        return pawn is Npc && pawn.isSpecies(NpcSpecies.SCARAB)
     }
 
     private fun isWearingDharok(pawn: Pawn): Boolean {

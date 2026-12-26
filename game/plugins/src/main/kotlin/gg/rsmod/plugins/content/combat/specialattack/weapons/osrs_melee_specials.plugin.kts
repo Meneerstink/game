@@ -10,10 +10,12 @@ import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.meleeH
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 import gg.rsmod.plugins.content.inter.attack.AttackTab
 import gg.rsmod.plugins.content.items.osrs.Burns
+import gg.rsmod.plugins.content.items.osrs.OsmumtensFang
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.items.osrs.OsrsSfx
+import gg.rsmod.plugins.content.items.osrs.SoulreaperAxe
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
 
 /*
@@ -21,7 +23,7 @@ import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
  * OSRS Wiki special-attack table (reference/weapons/osrs_weapons.json); looks: the imported OSRS sequences/spotanims (punt01-fx);
  * handlers ported from the Near-Reality donor SpecialAttack.java (PENANCE, WILD_STAB, UNLEASH, HAMMER_BLOW, SARADOMINS_LIGHTNING).
  * Zamorakian hasta (Shove) and Crystal halberd (Sweep) share the 667 handlers in melee_specials; Vesta's blighted longsword shares
- * Feint in vestas_longsword. Not ported (stack mechanics, not a special bar): Soulreaper axe Behead, Sunlight spear Sol Slam.
+ * Feint in vestas_longsword. Not ported (stack mechanics, not a special bar): Sunlight spear Sol Slam.
  */
 
 /* Saradomin's blessed sword - Saradomin's Blessed Lightning: 65 %, slash attack bonus against magic defence, +25 % damage, magic hit. */
@@ -92,6 +94,24 @@ SpecialAttacks.register(60, OsrsMeleeWeapons.GRANITE_HAMMER) {
     player.dealHit(target = victim, maxHit = maxHit, landHit = true, delay = 1, hitType = HitType.MELEE, bonusDamage = 5)
 }
 
+/* Soulreaper axe - Behead: no energy; takes every Soul Stack for +12 % accuracy, +6 % max hit and a minimum hit of 6 % each (SoulreaperAxe). */
+SpecialAttacks.register(0, OsrsMeleeWeapons.SOULREAPER_AXE) {
+    val victim = target
+    val stacks = SoulreaperAxe.takeStacks(player)
+    if (stacks == 0) {
+        player.message("You have no soul stacks to use.") // ADAPTED text
+        specialFailed()
+        return@register
+    }
+    player.animate(OsrsSeq.HUMAN_2H_AXE_ATTACK) // ADAPTED: the Behead sequence is not imported; the axe's own swing
+    val minimum = kotlin.math.floor(MeleeCombatFormula.getMaxHit(player, victim) * SoulreaperAxe.BEHEAD_DAMAGE_PERCENT * stacks / 100.0).toInt()
+    val maxHit = MeleeCombatFormula.getMaxHit(player, victim, specialAttackMultiplier = 1.0 + SoulreaperAxe.BEHEAD_DAMAGE_PERCENT * stacks / 100.0)
+    val accuracy = MeleeCombatFormula.getAccuracy(player, victim, specialAttackMultiplier = 1.0 + SoulreaperAxe.BEHEAD_ACCURACY_PERCENT * stacks / 100.0)
+    val landHit = accuracy >= world.randomDouble()
+    GearTrace.event("ACCURACY_ROLL", player, victim) { "special=behead stacks=$stacks accuracy=$accuracy landed=$landHit minHit=$minimum maxHit=$maxHit" }
+    player.dealHit(target = victim, minHit = OsmumtensFang.minHitArgument(minimum), maxHit = maxHit, landHit = landHit, delay = 1, hitType = HitType.MELEE)
+}
+
 /* Arkan blade - Flames of Ralos: 30 %, +50 % accuracy and damage against slash defence; a landed hit burns 10 damage over 40 ticks. */
 SpecialAttacks.register(30, OsrsMeleeWeapons.ARKAN_BLADE) {
     val victim = target
@@ -103,12 +123,16 @@ SpecialAttacks.register(30, OsrsMeleeWeapons.ARKAN_BLADE) {
     }
 }
 
-/* Infernal tecpatl - Brand: 50 %, four hits in quick succession, each +25 % accuracy and damage. */
+/*
+ * Infernal tecpatl - Brand: 50 %, four hits in quick succession, +25 % accuracy and max hit. AUDIT-2612: each of the four had the whole
+ * max hit (five times a normal attack); a hit of this weapon has half of it, so 62.5 % each. ADAPTED: the wiki only says "damage is split
+ * depending on which hits pass accuracy", without the shares.
+ */
 SpecialAttacks.register(50, OsrsMeleeWeapons.INFERNAL_TECPATL) {
     val victim = target
     player.animate(OsrsSeq.HUMAN_INFERNAL_TECPATL_SPEC)
     player.playSound(OsrsSfx.MACUAHUITL_SPECIAL) // ADAPTED: Varlamore weapon special sound
-    repeat(4) { i -> meleeHit(player, victim, accuracy = 1.25, damage = 1.25, delay = 1 + i / 2, traceSpecial = "brand") }
+    repeat(4) { i -> meleeHit(player, victim, accuracy = 1.25, damage = 0.625, delay = 1 + i / 2, traceSpecial = "brand") }
 }
 
 /*

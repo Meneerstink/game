@@ -114,6 +114,19 @@ object MeleeCombatStrategy : CombatStrategy {
             if (total > 0) addCombatXp(pawn, target, total)
             return
         }
+        // AUDIT-2612: Torag's hammers and the nagua weapons land two independently rolled hits that share the max hit (OsrsMeleeWeapons).
+        if (pawn is Player && pawn.equipment[gg.rsmod.plugins.api.EquipmentType.WEAPON.id]?.id in gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.TWO_HIT_WEAPONS) {
+            val (firstMax, secondMax) = gg.rsmod.plugins.content.items.osrs.MoonSets.macuahuitlSplit(formula.getMaxHit(pawn, target).toInt())
+            val accuracy = formula.getAccuracy(pawn, target)
+            val total = listOf(firstMax, secondMax).sumOf { maximum ->
+                val land = accuracy >= world.randomDouble()
+                val dealt = pawn.dealHit(target = target, maxHit = maximum.toDouble(), landHit = land, delay = 1, hitType = HitType.MELEE)
+                if (land) dealt.hit.addAction { gg.rsmod.plugins.content.items.osrs.SerpentineHelm.rollVenom(pawn, target) }
+                dealt.hit.hitmarks.sumOf { it.damage }
+            }
+            if (total > 0) addCombatXp(pawn, target, total)
+            return
+        }
         val accuracy = formula.getAccuracy(pawn, target)
         val maxHit = formula.getMaxHit(pawn, target)
         // OSRS Wiki Verac the Defiled's equipment ("Defiler"): 25 % chance of a guaranteed hit ignoring accuracy,
@@ -166,6 +179,8 @@ object MeleeCombatStrategy : CombatStrategy {
         if (pawn is Player) gg.rsmod.plugins.content.items.osrs.RevenantWeapons.afterAttack(pawn)
         // Abyssal tentacle: "the weapon will degrade after 10,000 attacks, including misses".
         if (pawn is Player) gg.rsmod.plugins.content.items.osrs.AbyssalTentacle.afterAttack(pawn)
+        // Soulreaper axe: a Soul Stack per attack, misses too, after its damage.
+        if (pawn is Player) gg.rsmod.plugins.content.items.osrs.SoulreaperAxe.afterAttack(pawn)
 
         if (damage > 0 && pawn.entityType.isPlayer) {
             addCombatXp(pawn as Player, target, damage)
