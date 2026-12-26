@@ -38,7 +38,10 @@ object MemberBenefits {
                 "Member: burden trinkets",
                 "All five burden trinkets. Bind one to a pet and it carries 6, 9, 12, 18 or 30 items for you. Get them from Perdu at the Grand Exchange.",
             ),
-            Reward("Member: 10 skin colours", "Ten skin colours that only members can wear. Choose yours with the character customization on the Account Management tab."),
+            Reward(
+                "Member: bank and colours",
+                "800 bank spaces instead of 516, and ten skin colours that only members can wear. Choose yours with the character customization on the Account Management tab.",
+            ),
             BARROWS_PETS,
             Reward("Legendary: 900 tokens", "Every month 900 tokens for the 78 Store. A 78 Legendary Member also gets everything a 78 Member gets."),
         )

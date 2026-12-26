@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.membership
 
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Appearance
 import gg.rsmod.game.model.Gender
 import gg.rsmod.game.model.LegendaryLooks
@@ -14,6 +15,7 @@ import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.game.model.social.ChatCrown
 import gg.rsmod.game.model.social.SocialHooks
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.inter.bank.Bank
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import gg.rsmod.plugins.content.mechanics.vote.VoteCasket
@@ -195,6 +197,35 @@ class MembershipTests {
         full.inventory[5] = Item(VoteCasket.ITEM, 1)
         assertTrue(VoteCasket.open(full, 5), "the last casket makes room for its own coins")
         assertEquals(500_000, full.inventory.getItemCount(Items.COINS_995))
+    }
+
+    @Test
+    fun `the bank holds 516 items, 800 with a membership, and nobody loses an item when it ends`() {
+        val p = player()
+        val stackable = SummoningTestCache.definitions
+        val ids = generateSequence(1000) { it + 1 }.filter { id ->
+            stackable.getNullable(ItemDef::class.java, id)?.let { !it.noted && it.placeholderTemplate <= 0 && it.name.isNotBlank() && it.name != "null" } == true
+        }.take(810).toList()
+        fun fill() = ids.count { p.bank.add(it, 1, applyCreationRedirect = false).hasSucceeded() }
+        on("2027-01-10")
+        Bank.applySize(p)
+        fill()
+        assertEquals(516, p.bank.occupiedSlotCount)
+        assertFalse(p.bank.hasSpace)
+        assertEquals(-1, Bank.determineDepositSlot(p, Item(ids.last(), 1)), "bank full")
+        assertEquals(0, Bank.determineDepositSlot(p, Item(ids.first(), 1)), "a stack he already has still grows")
+        assertTrue(p.bank.add(ids.first(), 5).hasSucceeded())
+
+        Membership.giveLegendary(p, 1)
+        fill()
+        assertEquals(800, p.bank.occupiedSlotCount)
+        on("2027-03-10")
+        Membership.onLogin(p)
+        assertEquals(516, p.bank.slotLimit)
+        assertEquals(800, p.bank.occupiedSlotCount, "nothing is lost")
+        assertFalse(p.bank.hasSpace)
+        repeat(300) { p.bank[799 - it] = null }
+        assertTrue(p.bank.add(ids.last(), 1).hasSucceeded(), "room again below 516")
     }
 
     @Test

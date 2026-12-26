@@ -24,6 +24,7 @@ class ItemContainer(
             val item = if (other[i] != null) Item(other[i]!!) else null
             set(i, item)
         }
+        slotLimit = other.slotLimit
     }
 
     /**
@@ -32,6 +33,15 @@ class ItemContainer(
     val capacity = key.capacity
 
     private val stackType = key.stackType
+
+    /**
+     * How many slots may be filled by adding, at most [capacity]: the bank of a player without a membership takes fewer items than the
+     * container can hold. Items beyond it stay; a slot past it can still be read, moved and emptied.
+     */
+    var slotLimit: Int = key.capacity
+        set(value) {
+            field = value.coerceIn(0, capacity)
+        }
 
     val items = Array<Item?>(capacity) { null }
 
@@ -143,7 +153,7 @@ class ItemContainer(
     /**
      * Calculates the amount of available slots in this container.
      */
-    val freeSlotCount: Int get() = items.count { it == null }
+    val freeSlotCount: Int get() = (slotLimit - occupiedSlotCount).coerceAtLeast(0)
 
     /**
      * Calculates the amount of slots that are occupied in this container.
@@ -153,7 +163,7 @@ class ItemContainer(
     /**
      * Check if the container is full.
      */
-    val isFull: Boolean get() = items.all { it != null }
+    val isFull: Boolean get() = freeSlotCount == 0
 
     /**
      * Check if the container is completely empty.
@@ -170,7 +180,7 @@ class ItemContainer(
      * @return
      * true if the container has any free slot available.
      */
-    val hasSpace: Boolean get() = nextFreeSlot != -1
+    val hasSpace: Boolean get() = freeSlotCount > 0
 
     /**
      * Calculate the total amount of items in this container who's [Item.id]
@@ -404,7 +414,7 @@ class ItemContainer(
                 val add = Item(item)
                 set(i, add)
                 added.add(SlotItem(i, add))
-                if (++completed >= amount) {
+                if (++completed >= amount || completed >= freeSlotCount) {
                     break
                 }
             }

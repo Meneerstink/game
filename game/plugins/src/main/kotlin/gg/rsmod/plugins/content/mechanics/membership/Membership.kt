@@ -11,6 +11,7 @@ import gg.rsmod.game.model.social.ChatCrown
 import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.persistNow
+import gg.rsmod.plugins.content.inter.bank.Bank
 import gg.rsmod.plugins.content.inter.gameframe.AccountManagement
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
@@ -22,7 +23,8 @@ import java.time.ZoneOffset
 
 /**
  * TIERS-2612 (owner 2026-12-26, chosen question by question): the two tiers and the Starter Pack.
- *  - 78 Member: once, for good ([CharacterCreatorRules.MEMBER78]). The 10 member skins, Pet goblin + Pet sheep and all five burden trinkets.
+ *  - 78 Member: once, for good ([CharacterCreatorRules.MEMBER78]). The 10 member skins, Pet goblin + Pet sheep, all five burden
+ *    trinkets, 800 bank spaces and the white crown.
  *  - 78 Legendary: per month ([LEGENDARY_UNTIL]). Everything of a Member, the six Barrows pets, the nine looks and
  *    [LEGENDARY_TOKENS] tokens for every month paid. [CharacterCreatorRules.LEGENDARY78] stays the staff switch without an end date.
  *  - Starter Pack: once per account, [STARTER_TOKENS] tokens (its outfit is chosen later).
@@ -124,6 +126,7 @@ object Membership {
     fun onLogin(player: Player) {
         if (payTokens(player) > 0) player.persistNow()
         takeOffLook(player)
+        Bank.applySize(player)
     }
 
     /** The Legendary looks are for as long as he is Legendary: afterwards he wears the default look of his gender. */
@@ -179,6 +182,7 @@ object Membership {
         what: String,
     ) {
         AccountManagement.refreshMembership(player)
+        Bank.applySize(player)
         player.persistNow()
         Trace.log(Trace.Cat.PLUGIN) { "membership: $what given to ${player.username}" }
     }
