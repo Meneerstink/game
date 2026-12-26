@@ -1,0 +1,2223 @@
+# local_id	name	type	stance	max - OSRS max hit at 99, no prayer, no other gear, rune arrows / runite bolts, against a Goblin (weirdgloop osrs-dps-calc, 17-12-2026)
+751	Gnomeball	crush	Accurate	11
+751	Gnomeball	crush	Aggressive	11
+751	Gnomeball	crush	Defensive	11
+800	Bronze thrownaxe	ranged	Accurate	12
+800	Bronze thrownaxe	ranged	Rapid	12
+800	Bronze thrownaxe	ranged	Longrange	12
+801	Iron thrownaxe	ranged	Accurate	12
+801	Iron thrownaxe	ranged	Rapid	12
+801	Iron thrownaxe	ranged	Longrange	12
+802	Steel thrownaxe	ranged	Accurate	13
+802	Steel thrownaxe	ranged	Rapid	13
+802	Steel thrownaxe	ranged	Longrange	13
+803	Mithril thrownaxe	ranged	Accurate	14
+803	Mithril thrownaxe	ranged	Rapid	13
+803	Mithril thrownaxe	ranged	Longrange	13
+804	Adamant thrownaxe	ranged	Accurate	15
+804	Adamant thrownaxe	ranged	Rapid	15
+804	Adamant thrownaxe	ranged	Longrange	15
+805	Rune thrownaxe	ranged	Accurate	17
+805	Rune thrownaxe	ranged	Rapid	17
+805	Rune thrownaxe	ranged	Longrange	17
+806	Bronze dart	ranged	Accurate	11
+806	Bronze dart	ranged	Rapid	11
+806	Bronze dart	ranged	Longrange	11
+807	Iron dart	ranged	Accurate	11
+807	Iron dart	ranged	Rapid	11
+807	Iron dart	ranged	Longrange	11
+808	Steel dart	ranged	Accurate	12
+808	Steel dart	ranged	Rapid	11
+808	Steel dart	ranged	Longrange	11
+809	Mithril dart	ranged	Accurate	13
+809	Mithril dart	ranged	Rapid	12
+809	Mithril dart	ranged	Longrange	12
+810	Adamant dart	ranged	Accurate	14
+810	Adamant dart	ranged	Rapid	14
+810	Adamant dart	ranged	Longrange	14
+811	Rune dart	ranged	Accurate	15
+811	Rune dart	ranged	Rapid	15
+811	Rune dart	ranged	Longrange	15
+812	Bronze dart	ranged	Accurate	11
+812	Bronze dart	ranged	Rapid	11
+812	Bronze dart	ranged	Longrange	11
+813	Iron dart	ranged	Accurate	11
+813	Iron dart	ranged	Rapid	11
+813	Iron dart	ranged	Longrange	11
+814	Steel dart	ranged	Accurate	12
+814	Steel dart	ranged	Rapid	11
+814	Steel dart	ranged	Longrange	11
+815	Mithril dart	ranged	Accurate	13
+815	Mithril dart	ranged	Rapid	12
+815	Mithril dart	ranged	Longrange	12
+816	Adamant dart	ranged	Accurate	14
+816	Adamant dart	ranged	Rapid	14
+816	Adamant dart	ranged	Longrange	14
+817	Rune dart	ranged	Accurate	15
+817	Rune dart	ranged	Rapid	15
+817	Rune dart	ranged	Longrange	15
+837	Crossbow	ranged	Accurate	0
+837	Crossbow	ranged	Rapid	0
+837	Crossbow	ranged	Longrange	0
+839	Longbow	ranged	Accurate	0
+839	Longbow	ranged	Rapid	0
+839	Longbow	ranged	Longrange	0
+841	Shortbow	ranged	Accurate	0
+841	Shortbow	ranged	Rapid	0
+841	Shortbow	ranged	Longrange	0
+843	Oak shortbow	ranged	Accurate	0
+843	Oak shortbow	ranged	Rapid	0
+843	Oak shortbow	ranged	Longrange	0
+845	Oak longbow	ranged	Accurate	0
+845	Oak longbow	ranged	Rapid	0
+845	Oak longbow	ranged	Longrange	0
+847	Willow longbow	ranged	Accurate	0
+847	Willow longbow	ranged	Rapid	0
+847	Willow longbow	ranged	Longrange	0
+849	Willow shortbow	ranged	Accurate	0
+849	Willow shortbow	ranged	Rapid	0
+849	Willow shortbow	ranged	Longrange	0
+851	Maple longbow	ranged	Accurate	0
+851	Maple longbow	ranged	Rapid	0
+851	Maple longbow	ranged	Longrange	0
+853	Maple shortbow	ranged	Accurate	0
+853	Maple shortbow	ranged	Rapid	0
+853	Maple shortbow	ranged	Longrange	0
+855	Yew longbow	ranged	Accurate	19
+855	Yew longbow	ranged	Rapid	19
+855	Yew longbow	ranged	Longrange	19
+857	Yew shortbow	ranged	Accurate	19
+857	Yew shortbow	ranged	Rapid	19
+857	Yew shortbow	ranged	Longrange	19
+859	Magic longbow	ranged	Accurate	19
+859	Magic longbow	ranged	Rapid	19
+859	Magic longbow	ranged	Longrange	19
+861	Magic shortbow	ranged	Accurate	19
+861	Magic shortbow	ranged	Rapid	19
+861	Magic shortbow	ranged	Longrange	19
+863	Iron knife	ranged	Accurate	12
+863	Iron knife	ranged	Rapid	11
+863	Iron knife	ranged	Longrange	11
+864	Bronze knife	ranged	Accurate	12
+864	Bronze knife	ranged	Rapid	11
+864	Bronze knife	ranged	Longrange	11
+865	Steel knife	ranged	Accurate	12
+865	Steel knife	ranged	Rapid	12
+865	Steel knife	ranged	Longrange	12
+866	Mithril knife	ranged	Accurate	13
+866	Mithril knife	ranged	Rapid	12
+866	Mithril knife	ranged	Longrange	12
+867	Adamant knife	ranged	Accurate	13
+867	Adamant knife	ranged	Rapid	13
+867	Adamant knife	ranged	Longrange	13
+868	Rune knife	ranged	Accurate	15
+868	Rune knife	ranged	Rapid	15
+868	Rune knife	ranged	Longrange	15
+869	Black knife	ranged	Accurate	12
+869	Black knife	ranged	Rapid	12
+869	Black knife	ranged	Longrange	12
+870	Bronze knife	ranged	Accurate	12
+870	Bronze knife	ranged	Rapid	11
+870	Bronze knife	ranged	Longrange	11
+871	Iron knife	ranged	Accurate	12
+871	Iron knife	ranged	Rapid	11
+871	Iron knife	ranged	Longrange	11
+872	Steel knife	ranged	Accurate	12
+872	Steel knife	ranged	Rapid	12
+872	Steel knife	ranged	Longrange	12
+873	Mithril knife	ranged	Accurate	13
+873	Mithril knife	ranged	Rapid	12
+873	Mithril knife	ranged	Longrange	12
+874	Black knife	ranged	Accurate	12
+874	Black knife	ranged	Rapid	12
+874	Black knife	ranged	Longrange	12
+875	Adamant knife	ranged	Accurate	13
+875	Adamant knife	ranged	Rapid	13
+875	Adamant knife	ranged	Longrange	13
+876	Rune knife	ranged	Accurate	15
+876	Rune knife	ranged	Rapid	15
+876	Rune knife	ranged	Longrange	15
+975	Machete	slash	Accurate	12
+975	Machete	slash	Aggressive	12
+975	Machete	stab	Controlled	12
+975	Machete	slash	Defensive	12
+1203	Iron dagger	stab	Accurate	11
+1203	Iron dagger	stab	Aggressive	12
+1203	Iron dagger	slash	Aggressive	12
+1203	Iron dagger	stab	Defensive	11
+1205	Bronze dagger	stab	Accurate	11
+1205	Bronze dagger	stab	Aggressive	12
+1205	Bronze dagger	slash	Aggressive	12
+1205	Bronze dagger	stab	Defensive	11
+1207	Steel dagger	stab	Accurate	12
+1207	Steel dagger	stab	Aggressive	12
+1207	Steel dagger	slash	Aggressive	12
+1207	Steel dagger	stab	Defensive	12
+1209	Mithril dagger	stab	Accurate	12
+1209	Mithril dagger	stab	Aggressive	13
+1209	Mithril dagger	slash	Aggressive	13
+1209	Mithril dagger	stab	Defensive	12
+1211	Adamant dagger	stab	Accurate	13
+1211	Adamant dagger	stab	Aggressive	13
+1211	Adamant dagger	slash	Aggressive	13
+1211	Adamant dagger	stab	Defensive	13
+1213	Rune dagger	stab	Accurate	15
+1213	Rune dagger	stab	Aggressive	15
+1213	Rune dagger	slash	Aggressive	15
+1213	Rune dagger	stab	Defensive	15
+1215	Dragon dagger	stab	Accurate	17
+1215	Dragon dagger	stab	Aggressive	18
+1215	Dragon dagger	slash	Aggressive	18
+1215	Dragon dagger	stab	Defensive	17
+1217	Black dagger	stab	Accurate	12
+1217	Black dagger	stab	Aggressive	12
+1217	Black dagger	slash	Aggressive	12
+1217	Black dagger	stab	Defensive	12
+1219	Iron dagger	stab	Accurate	11
+1219	Iron dagger	stab	Aggressive	12
+1219	Iron dagger	slash	Aggressive	12
+1219	Iron dagger	stab	Defensive	11
+1221	Bronze dagger	stab	Accurate	11
+1221	Bronze dagger	stab	Aggressive	12
+1221	Bronze dagger	slash	Aggressive	12
+1221	Bronze dagger	stab	Defensive	11
+1223	Steel dagger	stab	Accurate	12
+1223	Steel dagger	stab	Aggressive	12
+1223	Steel dagger	slash	Aggressive	12
+1223	Steel dagger	stab	Defensive	12
+1225	Mithril dagger	stab	Accurate	12
+1225	Mithril dagger	stab	Aggressive	13
+1225	Mithril dagger	slash	Aggressive	13
+1225	Mithril dagger	stab	Defensive	12
+1227	Adamant dagger	stab	Accurate	13
+1227	Adamant dagger	stab	Aggressive	13
+1227	Adamant dagger	slash	Aggressive	13
+1227	Adamant dagger	stab	Defensive	13
+1229	Rune dagger	stab	Accurate	15
+1229	Rune dagger	stab	Aggressive	15
+1229	Rune dagger	slash	Aggressive	15
+1229	Rune dagger	stab	Defensive	15
+1231	Dragon dagger	stab	Accurate	17
+1231	Dragon dagger	stab	Aggressive	18
+1231	Dragon dagger	slash	Aggressive	18
+1231	Dragon dagger	stab	Defensive	17
+1233	Black dagger	stab	Accurate	12
+1233	Black dagger	stab	Aggressive	12
+1233	Black dagger	slash	Aggressive	12
+1233	Black dagger	stab	Defensive	12
+1237	Bronze spear	stab	Controlled	12
+1237	Bronze spear	slash	Controlled	12
+1237	Bronze spear	crush	Controlled	12
+1237	Bronze spear	stab	Defensive	12
+1239	Iron spear	stab	Controlled	12
+1239	Iron spear	slash	Controlled	12
+1239	Iron spear	crush	Controlled	12
+1239	Iron spear	stab	Defensive	12
+1241	Steel spear	stab	Controlled	13
+1241	Steel spear	slash	Controlled	13
+1241	Steel spear	crush	Controlled	13
+1241	Steel spear	stab	Defensive	13
+1243	Mithril spear	stab	Controlled	14
+1243	Mithril spear	slash	Controlled	14
+1243	Mithril spear	crush	Controlled	14
+1243	Mithril spear	stab	Defensive	14
+1245	Adamant spear	stab	Controlled	16
+1245	Adamant spear	slash	Controlled	16
+1245	Adamant spear	crush	Controlled	16
+1245	Adamant spear	stab	Defensive	15
+1247	Rune spear	stab	Controlled	18
+1247	Rune spear	slash	Controlled	18
+1247	Rune spear	crush	Controlled	18
+1247	Rune spear	stab	Defensive	18
+1249	Dragon spear	stab	Controlled	21
+1249	Dragon spear	slash	Controlled	21
+1249	Dragon spear	crush	Controlled	21
+1249	Dragon spear	stab	Defensive	21
+1251	Bronze spear	stab	Controlled	12
+1251	Bronze spear	slash	Controlled	12
+1251	Bronze spear	crush	Controlled	12
+1251	Bronze spear	stab	Defensive	12
+1253	Iron spear	stab	Controlled	12
+1253	Iron spear	slash	Controlled	12
+1253	Iron spear	crush	Controlled	12
+1253	Iron spear	stab	Defensive	12
+1255	Steel spear	stab	Controlled	13
+1255	Steel spear	slash	Controlled	13
+1255	Steel spear	crush	Controlled	13
+1255	Steel spear	stab	Defensive	13
+1257	Mithril spear	stab	Controlled	14
+1257	Mithril spear	slash	Controlled	14
+1257	Mithril spear	crush	Controlled	14
+1257	Mithril spear	stab	Defensive	14
+1259	Adamant spear	stab	Controlled	16
+1259	Adamant spear	slash	Controlled	16
+1259	Adamant spear	crush	Controlled	16
+1259	Adamant spear	stab	Defensive	15
+1261	Rune spear	stab	Controlled	18
+1261	Rune spear	slash	Controlled	18
+1261	Rune spear	crush	Controlled	18
+1261	Rune spear	stab	Defensive	18
+1263	Dragon spear	stab	Controlled	21
+1263	Dragon spear	slash	Controlled	21
+1263	Dragon spear	crush	Controlled	21
+1263	Dragon spear	stab	Defensive	21
+1265	Bronze pickaxe	stab	Accurate	12
+1265	Bronze pickaxe	stab	Aggressive	12
+1265	Bronze pickaxe	crush	Aggressive	12
+1265	Bronze pickaxe	stab	Defensive	12
+1267	Iron pickaxe	stab	Accurate	12
+1267	Iron pickaxe	stab	Aggressive	12
+1267	Iron pickaxe	crush	Aggressive	12
+1267	Iron pickaxe	stab	Defensive	12
+1269	Steel pickaxe	stab	Accurate	12
+1269	Steel pickaxe	stab	Aggressive	13
+1269	Steel pickaxe	crush	Aggressive	13
+1269	Steel pickaxe	stab	Defensive	12
+1271	Adamant pickaxe	stab	Accurate	14
+1271	Adamant pickaxe	stab	Aggressive	14
+1271	Adamant pickaxe	crush	Aggressive	14
+1271	Adamant pickaxe	stab	Defensive	14
+1273	Mithril pickaxe	stab	Accurate	13
+1273	Mithril pickaxe	stab	Aggressive	13
+1273	Mithril pickaxe	crush	Aggressive	13
+1273	Mithril pickaxe	stab	Defensive	13
+1275	Rune pickaxe	stab	Accurate	16
+1275	Rune pickaxe	stab	Aggressive	16
+1275	Rune pickaxe	crush	Aggressive	16
+1275	Rune pickaxe	stab	Defensive	16
+1277	Bronze shortsword	stab	Accurate	12
+1277	Bronze shortsword	stab	Aggressive	12
+1277	Bronze shortsword	slash	Aggressive	12
+1277	Bronze shortsword	stab	Defensive	12
+1279	Iron shortsword	stab	Accurate	12
+1279	Iron shortsword	stab	Aggressive	12
+1279	Iron shortsword	slash	Aggressive	12
+1279	Iron shortsword	stab	Defensive	12
+1281	Steel shortsword	stab	Accurate	13
+1281	Steel shortsword	stab	Aggressive	13
+1281	Steel shortsword	slash	Aggressive	13
+1281	Steel shortsword	stab	Defensive	13
+1283	Black shortsword	stab	Accurate	13
+1283	Black shortsword	stab	Aggressive	13
+1283	Black shortsword	slash	Aggressive	13
+1283	Black shortsword	stab	Defensive	13
+1285	Mithril shortsword	stab	Accurate	14
+1285	Mithril shortsword	stab	Aggressive	14
+1285	Mithril shortsword	slash	Aggressive	14
+1285	Mithril shortsword	stab	Defensive	14
+1287	Adamant shortsword	stab	Accurate	15
+1287	Adamant shortsword	stab	Aggressive	15
+1287	Adamant shortsword	slash	Aggressive	15
+1287	Adamant shortsword	stab	Defensive	15
+1289	Rune shortsword	stab	Accurate	17
+1289	Rune shortsword	stab	Aggressive	18
+1289	Rune shortsword	slash	Aggressive	18
+1289	Rune shortsword	stab	Defensive	17
+1291	Bronze longsword	slash	Accurate	12
+1291	Bronze longsword	slash	Aggressive	12
+1291	Bronze longsword	stab	Controlled	12
+1291	Bronze longsword	slash	Defensive	12
+1293	Iron longsword	slash	Accurate	12
+1293	Iron longsword	slash	Aggressive	13
+1293	Iron longsword	stab	Controlled	12
+1293	Iron longsword	slash	Defensive	12
+1295	Steel longsword	slash	Accurate	13
+1295	Steel longsword	slash	Aggressive	14
+1295	Steel longsword	stab	Controlled	14
+1295	Steel longsword	slash	Defensive	13
+1297	Black longsword	slash	Accurate	13
+1297	Black longsword	slash	Aggressive	14
+1297	Black longsword	stab	Controlled	14
+1297	Black longsword	slash	Defensive	13
+1299	Mithril longsword	slash	Accurate	14
+1299	Mithril longsword	slash	Aggressive	15
+1299	Mithril longsword	stab	Controlled	15
+1299	Mithril longsword	slash	Defensive	14
+1301	Adamant longsword	slash	Accurate	16
+1301	Adamant longsword	slash	Aggressive	16
+1301	Adamant longsword	stab	Controlled	16
+1301	Adamant longsword	slash	Defensive	16
+1303	Rune longsword	slash	Accurate	19
+1303	Rune longsword	slash	Aggressive	19
+1303	Rune longsword	stab	Controlled	19
+1303	Rune longsword	slash	Defensive	19
+1305	Dragon longsword	slash	Accurate	23
+1305	Dragon longsword	slash	Aggressive	23
+1305	Dragon longsword	stab	Controlled	23
+1305	Dragon longsword	slash	Defensive	23
+1307	Bronze 2h sword	slash	Accurate	12
+1307	Bronze 2h sword	slash	Aggressive	13
+1307	Bronze 2h sword	crush	Aggressive	13
+1307	Bronze 2h sword	slash	Defensive	12
+1309	Iron 2h sword	slash	Accurate	13
+1309	Iron 2h sword	slash	Aggressive	13
+1309	Iron 2h sword	crush	Aggressive	13
+1309	Iron 2h sword	slash	Defensive	13
+1311	Steel 2h sword	slash	Accurate	14
+1311	Steel 2h sword	slash	Aggressive	15
+1311	Steel 2h sword	crush	Aggressive	15
+1311	Steel 2h sword	slash	Defensive	14
+1313	Black 2h sword	slash	Accurate	15
+1313	Black 2h sword	slash	Aggressive	15
+1313	Black 2h sword	crush	Aggressive	15
+1313	Black 2h sword	slash	Defensive	15
+1315	Mithril 2h sword	slash	Accurate	16
+1315	Mithril 2h sword	slash	Aggressive	16
+1315	Mithril 2h sword	crush	Aggressive	16
+1315	Mithril 2h sword	slash	Defensive	16
+1317	Adamant 2h sword	slash	Accurate	18
+1317	Adamant 2h sword	slash	Aggressive	19
+1317	Adamant 2h sword	crush	Aggressive	19
+1317	Adamant 2h sword	slash	Defensive	18
+1319	Rune 2h sword	slash	Accurate	22
+1319	Rune 2h sword	slash	Aggressive	23
+1319	Rune 2h sword	crush	Aggressive	23
+1319	Rune 2h sword	slash	Defensive	22
+1321	Bronze scimitar	slash	Accurate	12
+1321	Bronze scimitar	slash	Aggressive	12
+1321	Bronze scimitar	stab	Controlled	12
+1321	Bronze scimitar	slash	Defensive	12
+1323	Iron scimitar	slash	Accurate	12
+1323	Iron scimitar	slash	Aggressive	13
+1323	Iron scimitar	stab	Controlled	12
+1323	Iron scimitar	slash	Defensive	12
+1325	Steel scimitar	slash	Accurate	13
+1325	Steel scimitar	slash	Aggressive	13
+1325	Steel scimitar	stab	Controlled	13
+1325	Steel scimitar	slash	Defensive	13
+1327	Black scimitar	slash	Accurate	13
+1327	Black scimitar	slash	Aggressive	13
+1327	Black scimitar	stab	Controlled	13
+1327	Black scimitar	slash	Defensive	13
+1329	Mithril scimitar	slash	Accurate	14
+1329	Mithril scimitar	slash	Aggressive	14
+1329	Mithril scimitar	stab	Controlled	14
+1329	Mithril scimitar	slash	Defensive	14
+1331	Adamant scimitar	slash	Accurate	15
+1331	Adamant scimitar	slash	Aggressive	16
+1331	Adamant scimitar	stab	Controlled	16
+1331	Adamant scimitar	slash	Defensive	15
+1333	Rune scimitar	slash	Accurate	18
+1333	Rune scimitar	slash	Aggressive	19
+1333	Rune scimitar	stab	Controlled	18
+1333	Rune scimitar	slash	Defensive	18
+1335	Iron warhammer	crush	Accurate	13
+1335	Iron warhammer	crush	Aggressive	13
+1335	Iron warhammer	crush	Defensive	13
+1337	Bronze warhammer	crush	Accurate	12
+1337	Bronze warhammer	crush	Aggressive	12
+1337	Bronze warhammer	crush	Defensive	12
+1339	Steel warhammer	crush	Accurate	14
+1339	Steel warhammer	crush	Aggressive	14
+1339	Steel warhammer	crush	Defensive	14
+1341	Black warhammer	crush	Accurate	14
+1341	Black warhammer	crush	Aggressive	15
+1341	Black warhammer	crush	Defensive	14
+1343	Mithril warhammer	crush	Accurate	15
+1343	Mithril warhammer	crush	Aggressive	16
+1343	Mithril warhammer	crush	Defensive	15
+1345	Adamant warhammer	crush	Accurate	17
+1345	Adamant warhammer	crush	Aggressive	18
+1345	Adamant warhammer	crush	Defensive	17
+1347	Rune warhammer	crush	Accurate	21
+1347	Rune warhammer	crush	Aggressive	22
+1347	Rune warhammer	crush	Defensive	21
+1349	Iron axe	slash	Accurate	12
+1349	Iron axe	slash	Aggressive	12
+1349	Iron axe	crush	Aggressive	12
+1349	Iron axe	slash	Defensive	12
+1351	Bronze axe	slash	Accurate	12
+1351	Bronze axe	slash	Aggressive	12
+1351	Bronze axe	crush	Aggressive	12
+1351	Bronze axe	slash	Defensive	12
+1353	Steel axe	slash	Accurate	12
+1353	Steel axe	slash	Aggressive	13
+1353	Steel axe	crush	Aggressive	13
+1353	Steel axe	slash	Defensive	12
+1355	Mithril axe	slash	Accurate	13
+1355	Mithril axe	slash	Aggressive	13
+1355	Mithril axe	crush	Aggressive	13
+1355	Mithril axe	slash	Defensive	13
+1357	Adamant axe	slash	Accurate	14
+1357	Adamant axe	slash	Aggressive	14
+1357	Adamant axe	crush	Aggressive	14
+1357	Adamant axe	slash	Defensive	14
+1359	Rune axe	slash	Accurate	16
+1359	Rune axe	slash	Aggressive	16
+1359	Rune axe	crush	Aggressive	16
+1359	Rune axe	slash	Defensive	16
+1361	Black axe	slash	Accurate	13
+1361	Black axe	slash	Aggressive	13
+1361	Black axe	crush	Aggressive	13
+1361	Black axe	slash	Defensive	13
+1363	Iron battleaxe	slash	Accurate	13
+1363	Iron battleaxe	slash	Aggressive	13
+1363	Iron battleaxe	crush	Aggressive	13
+1363	Iron battleaxe	slash	Defensive	13
+1365	Steel battleaxe	slash	Accurate	14
+1365	Steel battleaxe	slash	Aggressive	14
+1365	Steel battleaxe	crush	Aggressive	14
+1365	Steel battleaxe	slash	Defensive	14
+1367	Black battleaxe	slash	Accurate	15
+1367	Black battleaxe	slash	Aggressive	15
+1367	Black battleaxe	crush	Aggressive	15
+1367	Black battleaxe	slash	Defensive	15
+1369	Mithril battleaxe	slash	Accurate	16
+1369	Mithril battleaxe	slash	Aggressive	16
+1369	Mithril battleaxe	crush	Aggressive	16
+1369	Mithril battleaxe	slash	Defensive	16
+1371	Adamant battleaxe	slash	Accurate	18
+1371	Adamant battleaxe	slash	Aggressive	18
+1371	Adamant battleaxe	crush	Aggressive	18
+1371	Adamant battleaxe	slash	Defensive	18
+1373	Rune battleaxe	slash	Accurate	21
+1373	Rune battleaxe	slash	Aggressive	22
+1373	Rune battleaxe	crush	Aggressive	22
+1373	Rune battleaxe	slash	Defensive	21
+1375	Bronze battleaxe	slash	Accurate	12
+1375	Bronze battleaxe	slash	Aggressive	13
+1375	Bronze battleaxe	crush	Aggressive	13
+1375	Bronze battleaxe	slash	Defensive	12
+1377	Dragon battleaxe	slash	Accurate	25
+1377	Dragon battleaxe	slash	Aggressive	26
+1377	Dragon battleaxe	crush	Aggressive	26
+1377	Dragon battleaxe	slash	Defensive	25
+1379	Staff	crush	Accurate	11
+1379	Staff	crush	Aggressive	12
+1379	Staff	crush	Defensive	11
+1381	Staff of air	crush	Accurate	11
+1381	Staff of air	crush	Aggressive	12
+1381	Staff of air	crush	Defensive	11
+1383	Staff of water	crush	Accurate	11
+1383	Staff of water	crush	Aggressive	12
+1383	Staff of water	crush	Defensive	11
+1385	Staff of earth	crush	Accurate	12
+1385	Staff of earth	crush	Aggressive	12
+1385	Staff of earth	crush	Defensive	12
+1387	Staff of fire	crush	Accurate	12
+1387	Staff of fire	crush	Aggressive	12
+1387	Staff of fire	crush	Defensive	12
+1389	Magic staff	crush	Accurate	12
+1389	Magic staff	crush	Aggressive	12
+1389	Magic staff	crush	Defensive	12
+1391	Battlestaff	crush	Accurate	16
+1391	Battlestaff	crush	Aggressive	17
+1391	Battlestaff	crush	Defensive	16
+1393	Fire battlestaff	crush	Accurate	17
+1393	Fire battlestaff	crush	Aggressive	17
+1393	Fire battlestaff	crush	Defensive	17
+1395	Water battlestaff	crush	Accurate	17
+1395	Water battlestaff	crush	Aggressive	17
+1395	Water battlestaff	crush	Defensive	17
+1397	Air battlestaff	crush	Accurate	17
+1397	Air battlestaff	crush	Aggressive	17
+1397	Air battlestaff	crush	Defensive	17
+1399	Earth battlestaff	crush	Accurate	17
+1399	Earth battlestaff	crush	Aggressive	17
+1399	Earth battlestaff	crush	Defensive	17
+1401	Mystic fire staff	crush	Accurate	19
+1401	Mystic fire staff	crush	Aggressive	20
+1401	Mystic fire staff	crush	Defensive	19
+1403	Mystic water staff	crush	Accurate	19
+1403	Mystic water staff	crush	Aggressive	20
+1403	Mystic water staff	crush	Defensive	19
+1405	Mystic air staff	crush	Accurate	19
+1405	Mystic air staff	crush	Aggressive	20
+1405	Mystic air staff	crush	Defensive	19
+1407	Mystic earth staff	crush	Accurate	19
+1407	Mystic earth staff	crush	Aggressive	20
+1407	Mystic earth staff	crush	Defensive	19
+1420	Iron mace	crush	Accurate	12
+1420	Iron mace	crush	Aggressive	12
+1420	Iron mace	stab	Controlled	12
+1420	Iron mace	crush	Defensive	12
+1422	Bronze mace	crush	Accurate	12
+1422	Bronze mace	crush	Aggressive	12
+1422	Bronze mace	stab	Controlled	12
+1422	Bronze mace	crush	Defensive	12
+1424	Steel mace	crush	Accurate	13
+1424	Steel mace	crush	Aggressive	13
+1424	Steel mace	stab	Controlled	13
+1424	Steel mace	crush	Defensive	13
+1426	Black mace	crush	Accurate	13
+1426	Black mace	crush	Aggressive	13
+1426	Black mace	stab	Controlled	13
+1426	Black mace	crush	Defensive	13
+1428	Mithril mace	crush	Accurate	13
+1428	Mithril mace	crush	Aggressive	14
+1428	Mithril mace	stab	Controlled	14
+1428	Mithril mace	crush	Defensive	13
+1430	Adamant mace	crush	Accurate	15
+1430	Adamant mace	crush	Aggressive	15
+1430	Adamant mace	stab	Controlled	15
+1430	Adamant mace	crush	Defensive	15
+1432	Rune mace	crush	Accurate	17
+1432	Rune mace	crush	Aggressive	17
+1432	Rune mace	stab	Controlled	17
+1432	Rune mace	crush	Defensive	17
+1434	Dragon mace	crush	Accurate	20
+1434	Dragon mace	crush	Aggressive	20
+1434	Dragon mace	stab	Controlled	20
+1434	Dragon mace	crush	Defensive	20
+2460	Assorted flowers	crush	Accurate	9
+2460	Assorted flowers	crush	Aggressive	9
+2460	Assorted flowers	crush	Defensive	9
+2462	Red flowers	crush	Accurate	9
+2462	Red flowers	crush	Aggressive	9
+2462	Red flowers	crush	Defensive	9
+2464	Blue flowers	crush	Accurate	9
+2464	Blue flowers	crush	Aggressive	9
+2464	Blue flowers	crush	Defensive	9
+2466	Yellow flowers	crush	Accurate	9
+2466	Yellow flowers	crush	Aggressive	9
+2466	Yellow flowers	crush	Defensive	9
+2468	Purple flowers	crush	Accurate	9
+2468	Purple flowers	crush	Aggressive	9
+2468	Purple flowers	crush	Defensive	9
+2470	Orange flowers	crush	Accurate	9
+2470	Orange flowers	crush	Aggressive	9
+2470	Orange flowers	crush	Defensive	9
+2472	Mixed flowers	crush	Accurate	9
+2472	Mixed flowers	crush	Aggressive	9
+2472	Mixed flowers	crush	Defensive	9
+2474	White flowers	crush	Accurate	9
+2474	White flowers	crush	Aggressive	9
+2474	White flowers	crush	Defensive	9
+2476	Black flowers	crush	Accurate	9
+2476	Black flowers	crush	Aggressive	9
+2476	Black flowers	crush	Defensive	9
+2961	Silver sickle	slash	Accurate	11
+2961	Silver sickle	slash	Aggressive	11
+2961	Silver sickle	stab	Controlled	11
+2961	Silver sickle	slash	Defensive	11
+3053	Lava battlestaff	crush	Accurate	17
+3053	Lava battlestaff	crush	Aggressive	17
+3053	Lava battlestaff	crush	Defensive	17
+3054	Mystic lava staff	crush	Accurate	19
+3054	Mystic lava staff	crush	Aggressive	20
+3054	Mystic lava staff	crush	Defensive	19
+3093	Black dart	ranged	Accurate	12
+3093	Black dart	ranged	Rapid	12
+3093	Black dart	ranged	Longrange	12
+3094	Black dart	ranged	Accurate	12
+3094	Black dart	ranged	Rapid	12
+3094	Black dart	ranged	Longrange	12
+3095	Bronze claws	slash	Accurate	12
+3095	Bronze claws	slash	Aggressive	12
+3095	Bronze claws	stab	Controlled	12
+3095	Bronze claws	slash	Defensive	12
+3096	Iron claws	slash	Accurate	12
+3096	Iron claws	slash	Aggressive	12
+3096	Iron claws	stab	Controlled	12
+3096	Iron claws	slash	Defensive	12
+3097	Steel claws	slash	Accurate	13
+3097	Steel claws	slash	Aggressive	13
+3097	Steel claws	stab	Controlled	13
+3097	Steel claws	slash	Defensive	13
+3098	Black claws	slash	Accurate	13
+3098	Black claws	slash	Aggressive	13
+3098	Black claws	stab	Controlled	13
+3098	Black claws	slash	Defensive	13
+3099	Mithril claws	slash	Accurate	14
+3099	Mithril claws	slash	Aggressive	14
+3099	Mithril claws	stab	Controlled	14
+3099	Mithril claws	slash	Defensive	14
+3100	Adamant claws	slash	Accurate	15
+3100	Adamant claws	slash	Aggressive	15
+3100	Adamant claws	stab	Controlled	15
+3100	Adamant claws	slash	Defensive	15
+3101	Rune claws	slash	Accurate	17
+3101	Rune claws	slash	Aggressive	18
+3101	Rune claws	stab	Controlled	17
+3101	Rune claws	slash	Defensive	17
+3190	Bronze halberd	stab	Controlled	12
+3190	Bronze halberd	slash	Aggressive	12
+3190	Bronze halberd	stab	Defensive	12
+3192	Iron halberd	stab	Controlled	13
+3192	Iron halberd	slash	Aggressive	13
+3192	Iron halberd	stab	Defensive	13
+3194	Steel halberd	stab	Controlled	14
+3194	Steel halberd	slash	Aggressive	14
+3194	Steel halberd	stab	Defensive	14
+3196	Black halberd	stab	Controlled	14
+3196	Black halberd	slash	Aggressive	14
+3196	Black halberd	stab	Defensive	14
+3198	Mithril halberd	stab	Controlled	16
+3198	Mithril halberd	slash	Aggressive	16
+3198	Mithril halberd	stab	Defensive	16
+3200	Adamant halberd	stab	Controlled	18
+3200	Adamant halberd	slash	Aggressive	18
+3200	Adamant halberd	stab	Defensive	18
+3202	Rune halberd	stab	Controlled	22
+3202	Rune halberd	slash	Aggressive	23
+3202	Rune halberd	stab	Defensive	22
+3204	Dragon halberd	stab	Controlled	26
+3204	Dragon halberd	slash	Aggressive	26
+3204	Dragon halberd	stab	Defensive	26
+4023	Monkey talisman	crush	Accurate	11
+4023	Monkey talisman	crush	Aggressive	11
+4023	Monkey talisman	crush	Defensive	11
+4151	Abyssal whip	slash	Accurate	24
+4151	Abyssal whip	slash	Controlled	25
+4151	Abyssal whip	slash	Defensive	24
+4153	Granite maul	crush	Accurate	24
+4153	Granite maul	crush	Aggressive	25
+4153	Granite maul	crush	Defensive	24
+4170	Slayer's staff	crush	Accurate	17
+4170	Slayer's staff	crush	Aggressive	17
+4170	Slayer's staff	crush	Defensive	17
+4580	Black spear	stab	Controlled	14
+4580	Black spear	slash	Controlled	14
+4580	Black spear	crush	Controlled	14
+4580	Black spear	stab	Defensive	13
+4582	Black spear	stab	Controlled	14
+4582	Black spear	slash	Controlled	14
+4582	Black spear	crush	Controlled	14
+4582	Black spear	stab	Defensive	13
+4587	Dragon scimitar	slash	Accurate	22
+4587	Dragon scimitar	slash	Aggressive	22
+4587	Dragon scimitar	stab	Controlled	22
+4587	Dragon scimitar	slash	Defensive	22
+4600	Willow blackjack	crush	Accurate	12
+4600	Willow blackjack	crush	Aggressive	12
+4600	Willow blackjack	crush	Defensive	12
+4675	Ancient staff	crush	Accurate	19
+4675	Ancient staff	crush	Aggressive	20
+4675	Ancient staff	crush	Defensive	19
+4710	Ahrim's staff	crush	Accurate	22
+4710	Ahrim's staff	crush	Aggressive	23
+4710	Ahrim's staff	crush	Defensive	22
+4718	Dharok's greataxe	slash	Accurate	28
+4718	Dharok's greataxe	slash	Aggressive	29
+4718	Dharok's greataxe	crush	Aggressive	29
+4718	Dharok's greataxe	slash	Defensive	28
+4726	Guthan's warspear	stab	Controlled	23
+4726	Guthan's warspear	slash	Controlled	23
+4726	Guthan's warspear	crush	Controlled	23
+4726	Guthan's warspear	stab	Defensive	23
+4734	Karil's crossbow	ranged	Accurate	0
+4734	Karil's crossbow	ranged	Rapid	0
+4734	Karil's crossbow	ranged	Longrange	0
+4747	Torag's hammers	crush	Accurate	23
+4747	Torag's hammers	crush	Aggressive	23
+4747	Torag's hammers	crush	Defensive	23
+4755	Verac's flail	crush	Accurate	23
+4755	Verac's flail	crush	Aggressive	23
+4755	Verac's flail	stab	Controlled	23
+4755	Verac's flail	crush	Defensive	23
+4827	Comp ogre bow	ranged	Accurate	0
+4827	Comp ogre bow	ranged	Rapid	0
+4827	Comp ogre bow	ranged	Longrange	0
+4866	Ahrim's staff	crush	Accurate	22
+4866	Ahrim's staff	crush	Aggressive	23
+4866	Ahrim's staff	crush	Defensive	22
+4890	Dharok's greataxe	slash	Accurate	28
+4890	Dharok's greataxe	slash	Aggressive	29
+4890	Dharok's greataxe	crush	Aggressive	29
+4890	Dharok's greataxe	slash	Defensive	28
+4914	Guthan's warspear	stab	Controlled	23
+4914	Guthan's warspear	slash	Controlled	23
+4914	Guthan's warspear	crush	Controlled	23
+4914	Guthan's warspear	stab	Defensive	23
+4938	Karil's crossbow	ranged	Accurate	0
+4938	Karil's crossbow	ranged	Rapid	0
+4938	Karil's crossbow	ranged	Longrange	0
+4962	Torag's hammers	crush	Accurate	23
+4962	Torag's hammers	crush	Aggressive	23
+4962	Torag's hammers	crush	Defensive	23
+4986	Verac's flail	crush	Accurate	23
+4986	Verac's flail	crush	Aggressive	23
+4986	Verac's flail	stab	Controlled	23
+4986	Verac's flail	crush	Defensive	23
+5016	Bone spear	stab	Controlled	13
+5016	Bone spear	slash	Controlled	13
+5016	Bone spear	crush	Controlled	13
+5016	Bone spear	stab	Defensive	13
+5018	Bone club	crush	Accurate	13
+5018	Bone club	crush	Aggressive	14
+5018	Bone club	crush	Defensive	13
+5628	Bronze dart	ranged	Accurate	11
+5628	Bronze dart	ranged	Rapid	11
+5628	Bronze dart	ranged	Longrange	11
+5629	Iron dart	ranged	Accurate	11
+5629	Iron dart	ranged	Rapid	11
+5629	Iron dart	ranged	Longrange	11
+5630	Steel dart	ranged	Accurate	12
+5630	Steel dart	ranged	Rapid	11
+5630	Steel dart	ranged	Longrange	11
+5631	Black dart	ranged	Accurate	12
+5631	Black dart	ranged	Rapid	12
+5631	Black dart	ranged	Longrange	12
+5632	Mithril dart	ranged	Accurate	13
+5632	Mithril dart	ranged	Rapid	12
+5632	Mithril dart	ranged	Longrange	12
+5633	Adamant dart	ranged	Accurate	14
+5633	Adamant dart	ranged	Rapid	14
+5633	Adamant dart	ranged	Longrange	14
+5634	Rune dart	ranged	Accurate	15
+5634	Rune dart	ranged	Rapid	15
+5634	Rune dart	ranged	Longrange	15
+5635	Bronze dart	ranged	Accurate	11
+5635	Bronze dart	ranged	Rapid	11
+5635	Bronze dart	ranged	Longrange	11
+5636	Iron dart	ranged	Accurate	11
+5636	Iron dart	ranged	Rapid	11
+5636	Iron dart	ranged	Longrange	11
+5637	Steel dart	ranged	Accurate	12
+5637	Steel dart	ranged	Rapid	11
+5637	Steel dart	ranged	Longrange	11
+5638	Black dart	ranged	Accurate	12
+5638	Black dart	ranged	Rapid	12
+5638	Black dart	ranged	Longrange	12
+5639	Mithril dart	ranged	Accurate	13
+5639	Mithril dart	ranged	Rapid	12
+5639	Mithril dart	ranged	Longrange	12
+5640	Adamant dart	ranged	Accurate	14
+5640	Adamant dart	ranged	Rapid	14
+5640	Adamant dart	ranged	Longrange	14
+5641	Rune dart	ranged	Accurate	15
+5641	Rune dart	ranged	Rapid	15
+5641	Rune dart	ranged	Longrange	15
+5654	Bronze knife	ranged	Accurate	12
+5654	Bronze knife	ranged	Rapid	11
+5654	Bronze knife	ranged	Longrange	11
+5655	Iron knife	ranged	Accurate	12
+5655	Iron knife	ranged	Rapid	11
+5655	Iron knife	ranged	Longrange	11
+5656	Steel knife	ranged	Accurate	12
+5656	Steel knife	ranged	Rapid	12
+5656	Steel knife	ranged	Longrange	12
+5657	Mithril knife	ranged	Accurate	13
+5657	Mithril knife	ranged	Rapid	12
+5657	Mithril knife	ranged	Longrange	12
+5658	Black knife	ranged	Accurate	12
+5658	Black knife	ranged	Rapid	12
+5658	Black knife	ranged	Longrange	12
+5659	Adamant knife	ranged	Accurate	13
+5659	Adamant knife	ranged	Rapid	13
+5659	Adamant knife	ranged	Longrange	13
+5660	Rune knife	ranged	Accurate	15
+5660	Rune knife	ranged	Rapid	15
+5660	Rune knife	ranged	Longrange	15
+5661	Bronze knife	ranged	Accurate	12
+5661	Bronze knife	ranged	Rapid	11
+5661	Bronze knife	ranged	Longrange	11
+5662	Iron knife	ranged	Accurate	12
+5662	Iron knife	ranged	Rapid	11
+5662	Iron knife	ranged	Longrange	11
+5663	Steel knife	ranged	Accurate	12
+5663	Steel knife	ranged	Rapid	12
+5663	Steel knife	ranged	Longrange	12
+5664	Mithril knife	ranged	Accurate	13
+5664	Mithril knife	ranged	Rapid	12
+5664	Mithril knife	ranged	Longrange	12
+5665	Black knife	ranged	Accurate	12
+5665	Black knife	ranged	Rapid	12
+5665	Black knife	ranged	Longrange	12
+5666	Adamant knife	ranged	Accurate	13
+5666	Adamant knife	ranged	Rapid	13
+5666	Adamant knife	ranged	Longrange	13
+5667	Rune knife	ranged	Accurate	15
+5667	Rune knife	ranged	Rapid	15
+5667	Rune knife	ranged	Longrange	15
+5668	Iron dagger	stab	Accurate	11
+5668	Iron dagger	stab	Aggressive	12
+5668	Iron dagger	slash	Aggressive	12
+5668	Iron dagger	stab	Defensive	11
+5670	Bronze dagger	stab	Accurate	11
+5670	Bronze dagger	stab	Aggressive	12
+5670	Bronze dagger	slash	Aggressive	12
+5670	Bronze dagger	stab	Defensive	11
+5672	Steel dagger	stab	Accurate	12
+5672	Steel dagger	stab	Aggressive	12
+5672	Steel dagger	slash	Aggressive	12
+5672	Steel dagger	stab	Defensive	12
+5674	Mithril dagger	stab	Accurate	12
+5674	Mithril dagger	stab	Aggressive	13
+5674	Mithril dagger	slash	Aggressive	13
+5674	Mithril dagger	stab	Defensive	12
+5676	Adamant dagger	stab	Accurate	13
+5676	Adamant dagger	stab	Aggressive	13
+5676	Adamant dagger	slash	Aggressive	13
+5676	Adamant dagger	stab	Defensive	13
+5678	Rune dagger	stab	Accurate	15
+5678	Rune dagger	stab	Aggressive	15
+5678	Rune dagger	slash	Aggressive	15
+5678	Rune dagger	stab	Defensive	15
+5680	Dragon dagger	stab	Accurate	17
+5680	Dragon dagger	stab	Aggressive	18
+5680	Dragon dagger	slash	Aggressive	18
+5680	Dragon dagger	stab	Defensive	17
+5682	Black dagger	stab	Accurate	12
+5682	Black dagger	stab	Aggressive	12
+5682	Black dagger	slash	Aggressive	12
+5682	Black dagger	stab	Defensive	12
+5686	Iron dagger	stab	Accurate	11
+5686	Iron dagger	stab	Aggressive	12
+5686	Iron dagger	slash	Aggressive	12
+5686	Iron dagger	stab	Defensive	11
+5688	Bronze dagger	stab	Accurate	11
+5688	Bronze dagger	stab	Aggressive	12
+5688	Bronze dagger	slash	Aggressive	12
+5688	Bronze dagger	stab	Defensive	11
+5690	Steel dagger	stab	Accurate	12
+5690	Steel dagger	stab	Aggressive	12
+5690	Steel dagger	slash	Aggressive	12
+5690	Steel dagger	stab	Defensive	12
+5692	Mithril dagger	stab	Accurate	12
+5692	Mithril dagger	stab	Aggressive	13
+5692	Mithril dagger	slash	Aggressive	13
+5692	Mithril dagger	stab	Defensive	12
+5694	Adamant dagger	stab	Accurate	13
+5694	Adamant dagger	stab	Aggressive	13
+5694	Adamant dagger	slash	Aggressive	13
+5694	Adamant dagger	stab	Defensive	13
+5696	Rune dagger	stab	Accurate	15
+5696	Rune dagger	stab	Aggressive	15
+5696	Rune dagger	slash	Aggressive	15
+5696	Rune dagger	stab	Defensive	15
+5698	Dragon dagger	stab	Accurate	17
+5698	Dragon dagger	stab	Aggressive	18
+5698	Dragon dagger	slash	Aggressive	18
+5698	Dragon dagger	stab	Defensive	17
+5700	Black dagger	stab	Accurate	12
+5700	Black dagger	stab	Aggressive	12
+5700	Black dagger	slash	Aggressive	12
+5700	Black dagger	stab	Defensive	12
+5704	Bronze spear	stab	Controlled	12
+5704	Bronze spear	slash	Controlled	12
+5704	Bronze spear	crush	Controlled	12
+5704	Bronze spear	stab	Defensive	12
+5706	Iron spear	stab	Controlled	12
+5706	Iron spear	slash	Controlled	12
+5706	Iron spear	crush	Controlled	12
+5706	Iron spear	stab	Defensive	12
+5708	Steel spear	stab	Controlled	13
+5708	Steel spear	slash	Controlled	13
+5708	Steel spear	crush	Controlled	13
+5708	Steel spear	stab	Defensive	13
+5710	Mithril spear	stab	Controlled	14
+5710	Mithril spear	slash	Controlled	14
+5710	Mithril spear	crush	Controlled	14
+5710	Mithril spear	stab	Defensive	14
+5712	Adamant spear	stab	Controlled	16
+5712	Adamant spear	slash	Controlled	16
+5712	Adamant spear	crush	Controlled	16
+5712	Adamant spear	stab	Defensive	15
+5714	Rune spear	stab	Controlled	18
+5714	Rune spear	slash	Controlled	18
+5714	Rune spear	crush	Controlled	18
+5714	Rune spear	stab	Defensive	18
+5716	Dragon spear	stab	Controlled	21
+5716	Dragon spear	slash	Controlled	21
+5716	Dragon spear	crush	Controlled	21
+5716	Dragon spear	stab	Defensive	21
+5718	Bronze spear	stab	Controlled	12
+5718	Bronze spear	slash	Controlled	12
+5718	Bronze spear	crush	Controlled	12
+5718	Bronze spear	stab	Defensive	12
+5720	Iron spear	stab	Controlled	12
+5720	Iron spear	slash	Controlled	12
+5720	Iron spear	crush	Controlled	12
+5720	Iron spear	stab	Defensive	12
+5722	Steel spear	stab	Controlled	13
+5722	Steel spear	slash	Controlled	13
+5722	Steel spear	crush	Controlled	13
+5722	Steel spear	stab	Defensive	13
+5724	Mithril spear	stab	Controlled	14
+5724	Mithril spear	slash	Controlled	14
+5724	Mithril spear	crush	Controlled	14
+5724	Mithril spear	stab	Defensive	14
+5726	Adamant spear	stab	Controlled	16
+5726	Adamant spear	slash	Controlled	16
+5726	Adamant spear	crush	Controlled	16
+5726	Adamant spear	stab	Defensive	15
+5728	Rune spear	stab	Controlled	18
+5728	Rune spear	slash	Controlled	18
+5728	Rune spear	crush	Controlled	18
+5728	Rune spear	stab	Defensive	18
+5730	Dragon spear	stab	Controlled	21
+5730	Dragon spear	slash	Controlled	21
+5730	Dragon spear	crush	Controlled	21
+5730	Dragon spear	stab	Defensive	21
+5734	Black spear	stab	Controlled	14
+5734	Black spear	slash	Controlled	14
+5734	Black spear	crush	Controlled	14
+5734	Black spear	stab	Defensive	13
+5736	Black spear	stab	Controlled	14
+5736	Black spear	slash	Controlled	14
+5736	Black spear	crush	Controlled	14
+5736	Black spear	stab	Defensive	13
+6313	Opal machete	slash	Accurate	11
+6313	Opal machete	slash	Aggressive	12
+6313	Opal machete	stab	Controlled	11
+6313	Opal machete	slash	Defensive	11
+6315	Jade machete	slash	Accurate	12
+6315	Jade machete	slash	Aggressive	12
+6315	Jade machete	stab	Controlled	12
+6315	Jade machete	slash	Defensive	12
+6317	Red topaz machete	slash	Accurate	12
+6317	Red topaz machete	slash	Aggressive	13
+6317	Red topaz machete	stab	Controlled	12
+6317	Red topaz machete	slash	Defensive	12
+6408	Oak blackjack(o)	crush	Accurate	11
+6408	Oak blackjack(o)	crush	Aggressive	12
+6408	Oak blackjack(o)	crush	Defensive	11
+6410	Oak blackjack(d)	crush	Accurate	11
+6410	Oak blackjack(d)	crush	Aggressive	12
+6410	Oak blackjack(d)	crush	Defensive	11
+6412	Willow blackjack(o)	crush	Accurate	12
+6412	Willow blackjack(o)	crush	Aggressive	12
+6412	Willow blackjack(o)	crush	Defensive	12
+6414	Willow blackjack(d)	crush	Accurate	12
+6414	Willow blackjack(d)	crush	Aggressive	12
+6414	Willow blackjack(d)	crush	Defensive	12
+6416	Maple blackjack	crush	Accurate	14
+6416	Maple blackjack	crush	Aggressive	14
+6416	Maple blackjack	crush	Defensive	14
+6418	Maple blackjack(o)	crush	Accurate	14
+6418	Maple blackjack(o)	crush	Aggressive	14
+6418	Maple blackjack(o)	crush	Defensive	14
+6420	Maple blackjack(d)	crush	Accurate	14
+6420	Maple blackjack(d)	crush	Aggressive	14
+6420	Maple blackjack(d)	crush	Defensive	14
+6522	Toktz-xil-ul	ranged	Accurate	19
+6522	Toktz-xil-ul	ranged	Rapid	19
+6522	Toktz-xil-ul	ranged	Longrange	19
+6523	Toktz-xil-ak	stab	Accurate	19
+6523	Toktz-xil-ak	stab	Aggressive	19
+6523	Toktz-xil-ak	slash	Aggressive	19
+6523	Toktz-xil-ak	stab	Defensive	19
+6525	Toktz-xil-ek	slash	Accurate	17
+6525	Toktz-xil-ek	slash	Aggressive	18
+6525	Toktz-xil-ek	stab	Controlled	17
+6525	Toktz-xil-ek	slash	Defensive	17
+6526	Toktz-mej-tal	crush	Accurate	20
+6526	Toktz-mej-tal	crush	Aggressive	20
+6526	Toktz-mej-tal	crush	Defensive	20
+6527	Tzhaar-ket-em	crush	Accurate	20
+6527	Tzhaar-ket-em	crush	Aggressive	21
+6527	Tzhaar-ket-em	crush	Defensive	20
+6528	Tzhaar-ket-om	crush	Accurate	25
+6528	Tzhaar-ket-om	crush	Aggressive	26
+6528	Tzhaar-ket-om	crush	Defensive	25
+6562	Mud battlestaff	crush	Accurate	17
+6562	Mud battlestaff	crush	Aggressive	17
+6562	Mud battlestaff	crush	Defensive	17
+6563	Mystic mud staff	crush	Accurate	19
+6563	Mystic mud staff	crush	Aggressive	20
+6563	Mystic mud staff	crush	Defensive	19
+6587	White claws	slash	Accurate	13
+6587	White claws	slash	Aggressive	13
+6587	White claws	stab	Controlled	13
+6587	White claws	slash	Defensive	13
+6589	White battleaxe	slash	Accurate	15
+6589	White battleaxe	slash	Aggressive	15
+6589	White battleaxe	crush	Aggressive	15
+6589	White battleaxe	slash	Defensive	15
+6591	White dagger	stab	Accurate	12
+6591	White dagger	stab	Aggressive	12
+6591	White dagger	slash	Aggressive	12
+6591	White dagger	stab	Defensive	12
+6593	White dagger	stab	Accurate	12
+6593	White dagger	stab	Aggressive	12
+6593	White dagger	slash	Aggressive	12
+6593	White dagger	stab	Defensive	12
+6595	White dagger	stab	Accurate	12
+6595	White dagger	stab	Aggressive	12
+6595	White dagger	slash	Aggressive	12
+6595	White dagger	stab	Defensive	12
+6597	White dagger	stab	Accurate	12
+6597	White dagger	stab	Aggressive	12
+6597	White dagger	slash	Aggressive	12
+6597	White dagger	stab	Defensive	12
+6599	White halberd	stab	Controlled	14
+6599	White halberd	slash	Aggressive	14
+6599	White halberd	stab	Defensive	14
+6601	White mace	crush	Accurate	13
+6601	White mace	crush	Aggressive	13
+6601	White mace	stab	Controlled	13
+6601	White mace	crush	Defensive	13
+6603	White magic staff	crush	Accurate	12
+6603	White magic staff	crush	Aggressive	12
+6603	White magic staff	crush	Defensive	12
+6605	White shortsword	stab	Accurate	13
+6605	White shortsword	stab	Aggressive	13
+6605	White shortsword	slash	Aggressive	13
+6605	White shortsword	stab	Defensive	13
+6607	White longsword	slash	Accurate	13
+6607	White longsword	slash	Aggressive	14
+6607	White longsword	stab	Controlled	14
+6607	White longsword	slash	Defensive	13
+6609	White 2h sword	slash	Accurate	15
+6609	White 2h sword	slash	Aggressive	15
+6609	White 2h sword	crush	Aggressive	15
+6609	White 2h sword	slash	Defensive	15
+6611	White scimitar	slash	Accurate	13
+6611	White scimitar	slash	Aggressive	13
+6611	White scimitar	stab	Controlled	13
+6611	White scimitar	slash	Defensive	13
+6613	White warhammer	crush	Accurate	14
+6613	White warhammer	crush	Aggressive	15
+6613	White warhammer	crush	Defensive	14
+6724	Seercull	ranged	Accurate	19
+6724	Seercull	ranged	Rapid	19
+6724	Seercull	ranged	Longrange	19
+6739	Dragon axe	slash	Accurate	18
+6739	Dragon axe	slash	Aggressive	18
+6739	Dragon axe	crush	Aggressive	18
+6739	Dragon axe	slash	Defensive	18
+6760	Guthix mjolnir	crush	Accurate	13
+6760	Guthix mjolnir	crush	Aggressive	13
+6760	Guthix mjolnir	crush	Defensive	13
+6762	Saradomin mjolnir	crush	Accurate	13
+6762	Saradomin mjolnir	crush	Aggressive	13
+6762	Saradomin mjolnir	crush	Defensive	13
+6764	Zamorak mjolnir	crush	Accurate	13
+6764	Zamorak mjolnir	crush	Aggressive	13
+6764	Zamorak mjolnir	crush	Defensive	13
+6908	Beginner wand	crush	Accurate	11
+6908	Beginner wand	crush	Aggressive	11
+6908	Beginner wand	crush	Defensive	11
+6910	Apprentice wand	crush	Accurate	11
+6910	Apprentice wand	crush	Aggressive	11
+6910	Apprentice wand	crush	Defensive	11
+6912	Teacher wand	crush	Accurate	11
+6912	Teacher wand	crush	Aggressive	11
+6912	Teacher wand	crush	Defensive	11
+6914	Master wand	crush	Accurate	11
+6914	Master wand	crush	Aggressive	11
+6914	Master wand	crush	Defensive	11
+7158	Dragon 2h sword	slash	Accurate	26
+7158	Dragon 2h sword	slash	Aggressive	27
+7158	Dragon 2h sword	crush	Aggressive	27
+7158	Dragon 2h sword	slash	Defensive	26
+7170	Mud pie	ranged	Accurate	11
+7170	Mud pie	ranged	Rapid	11
+7170	Mud pie	ranged	Longrange	11
+7433	Wooden spoon	slash	Accurate	12
+7433	Wooden spoon	slash	Aggressive	12
+7433	Wooden spoon	stab	Controlled	12
+7433	Wooden spoon	slash	Defensive	12
+7435	Egg whisk	stab	Accurate	11
+7435	Egg whisk	stab	Aggressive	12
+7435	Egg whisk	slash	Aggressive	12
+7435	Egg whisk	stab	Defensive	11
+7437	Spork	stab	Accurate	13
+7437	Spork	stab	Aggressive	13
+7437	Spork	slash	Aggressive	13
+7437	Spork	stab	Defensive	13
+7439	Spatula	slash	Accurate	15
+7439	Spatula	slash	Aggressive	15
+7439	Spatula	crush	Aggressive	15
+7439	Spatula	slash	Defensive	15
+7441	Frying pan	crush	Accurate	14
+7441	Frying pan	crush	Aggressive	14
+7441	Frying pan	crush	Defensive	14
+7443	Skewer	slash	Accurate	16
+7443	Skewer	slash	Aggressive	16
+7443	Skewer	stab	Controlled	16
+7443	Skewer	slash	Defensive	16
+7445	Rolling pin	crush	Accurate	17
+7445	Rolling pin	crush	Aggressive	17
+7445	Rolling pin	crush	Defensive	17
+7447	Kitchen knife	stab	Accurate	15
+7447	Kitchen knife	stab	Aggressive	15
+7447	Kitchen knife	slash	Aggressive	15
+7447	Kitchen knife	stab	Defensive	15
+7449	Meat tenderiser	crush	Accurate	19
+7449	Meat tenderiser	crush	Aggressive	19
+7449	Meat tenderiser	crush	Defensive	19
+7451	Cleaver	slash	Accurate	18
+7451	Cleaver	slash	Aggressive	19
+7451	Cleaver	stab	Controlled	18
+7451	Cleaver	slash	Defensive	18
+7668	Gadderhammer	crush	Accurate	17
+7668	Gadderhammer	crush	Aggressive	17
+7668	Gadderhammer	crush	Defensive	17
+8872	Bone dagger	stab	Accurate	11
+8872	Bone dagger	stab	Aggressive	12
+8872	Bone dagger	slash	Aggressive	12
+8872	Bone dagger	stab	Defensive	11
+8874	Bone dagger	stab	Accurate	11
+8874	Bone dagger	stab	Aggressive	12
+8874	Bone dagger	slash	Aggressive	12
+8874	Bone dagger	stab	Defensive	11
+8876	Bone dagger	stab	Accurate	11
+8876	Bone dagger	stab	Aggressive	12
+8876	Bone dagger	slash	Aggressive	12
+8876	Bone dagger	stab	Defensive	11
+8878	Bone dagger	stab	Accurate	11
+8878	Bone dagger	stab	Aggressive	12
+8878	Bone dagger	slash	Aggressive	12
+8878	Bone dagger	stab	Defensive	11
+8880	Dorgeshuun crossbow	ranged	Accurate	0
+8880	Dorgeshuun crossbow	ranged	Rapid	0
+8880	Dorgeshuun crossbow	ranged	Longrange	0
+9174	Bronze crossbow	ranged	Accurate	0
+9174	Bronze crossbow	ranged	Rapid	0
+9174	Bronze crossbow	ranged	Longrange	0
+9177	Iron crossbow	ranged	Accurate	0
+9177	Iron crossbow	ranged	Rapid	0
+9177	Iron crossbow	ranged	Longrange	0
+9179	Steel crossbow	ranged	Accurate	0
+9179	Steel crossbow	ranged	Rapid	0
+9179	Steel crossbow	ranged	Longrange	0
+9181	Mithril crossbow	ranged	Accurate	0
+9181	Mithril crossbow	ranged	Rapid	0
+9181	Mithril crossbow	ranged	Longrange	0
+9183	Adamant crossbow	ranged	Accurate	0
+9183	Adamant crossbow	ranged	Rapid	0
+9183	Adamant crossbow	ranged	Longrange	0
+9185	Rune crossbow	ranged	Accurate	31
+9185	Rune crossbow	ranged	Rapid	30
+9185	Rune crossbow	ranged	Longrange	30
+10010	Butterfly net	stab	Controlled	11
+10010	Butterfly net	slash	Controlled	11
+10010	Butterfly net	crush	Controlled	11
+10010	Butterfly net	stab	Defensive	11
+10033	Chinchompa	ranged	Accurate	11
+10033	Chinchompa	ranged	Rapid	11
+10033	Chinchompa	ranged	Longrange	11
+10034	Red chinchompa	ranged	Accurate	14
+10034	Red chinchompa	ranged	Rapid	13
+10034	Red chinchompa	ranged	Longrange	13
+10129	Barb-tail harpoon	stab	Accurate	12
+10129	Barb-tail harpoon	stab	Aggressive	12
+10129	Barb-tail harpoon	slash	Aggressive	12
+10129	Barb-tail harpoon	stab	Defensive	12
+10146	Orange salamander	slash	Aggressive	0
+10146	Orange salamander	ranged	Rapid	0
+10147	Red salamander	slash	Aggressive	0
+10147	Red salamander	ranged	Rapid	0
+10148	Black salamander	slash	Aggressive	0
+10148	Black salamander	ranged	Rapid	0
+10149	Swamp lizard	slash	Aggressive	0
+10149	Swamp lizard	ranged	Rapid	0
+10150	Noose wand	stab	Controlled	11
+10150	Noose wand	slash	Controlled	11
+10150	Noose wand	crush	Controlled	11
+10150	Noose wand	stab	Defensive	11
+10156	Hunters' crossbow	ranged	Accurate	0
+10156	Hunters' crossbow	ranged	Rapid	0
+10156	Hunters' crossbow	ranged	Longrange	0
+10280	Willow comp bow	ranged	Accurate	0
+10280	Willow comp bow	ranged	Rapid	0
+10280	Willow comp bow	ranged	Longrange	0
+10282	Yew comp bow	ranged	Accurate	19
+10282	Yew comp bow	ranged	Rapid	19
+10282	Yew comp bow	ranged	Longrange	19
+10284	Magic comp bow	ranged	Accurate	19
+10284	Magic comp bow	ranged	Rapid	19
+10284	Magic comp bow	ranged	Longrange	19
+10440	Saradomin crozier	crush	Accurate	16
+10440	Saradomin crozier	crush	Aggressive	17
+10440	Saradomin crozier	crush	Defensive	16
+10442	Guthix crozier	crush	Accurate	16
+10442	Guthix crozier	crush	Aggressive	17
+10442	Guthix crozier	crush	Defensive	16
+10444	Zamorak crozier	crush	Accurate	16
+10444	Zamorak crozier	crush	Aggressive	17
+10444	Zamorak crozier	crush	Defensive	16
+11037	Brine sabre	slash	Accurate	18
+11037	Brine sabre	slash	Aggressive	19
+11037	Brine sabre	stab	Controlled	19
+11037	Brine sabre	slash	Defensive	18
+11061	Ancient mace	crush	Accurate	13
+11061	Ancient mace	crush	Aggressive	13
+11061	Ancient mace	stab	Controlled	13
+11061	Ancient mace	crush	Defensive	13
+11230	Dragon dart	ranged	Accurate	17
+11230	Dragon dart	ranged	Rapid	17
+11230	Dragon dart	ranged	Longrange	17
+11231	Dragon dart	ranged	Accurate	17
+11231	Dragon dart	ranged	Rapid	17
+11231	Dragon dart	ranged	Longrange	17
+11233	Dragon dart	ranged	Accurate	17
+11233	Dragon dart	ranged	Rapid	17
+11233	Dragon dart	ranged	Longrange	17
+11234	Dragon dart	ranged	Accurate	17
+11234	Dragon dart	ranged	Rapid	17
+11234	Dragon dart	ranged	Longrange	17
+11235	Dark bow	ranged	Accurate	38
+11235	Dark bow	ranged	Rapid	38
+11235	Dark bow	ranged	Longrange	38
+11367	Bronze hasta	stab	Controlled	12
+11367	Bronze hasta	slash	Controlled	12
+11367	Bronze hasta	crush	Controlled	12
+11367	Bronze hasta	stab	Defensive	12
+11369	Iron hasta	stab	Controlled	12
+11369	Iron hasta	slash	Controlled	12
+11369	Iron hasta	crush	Controlled	12
+11369	Iron hasta	stab	Defensive	12
+11371	Steel hasta	stab	Controlled	13
+11371	Steel hasta	slash	Controlled	13
+11371	Steel hasta	crush	Controlled	13
+11371	Steel hasta	stab	Defensive	13
+11373	Mithril hasta	stab	Controlled	14
+11373	Mithril hasta	slash	Controlled	14
+11373	Mithril hasta	crush	Controlled	14
+11373	Mithril hasta	stab	Defensive	14
+11375	Adamant hasta	stab	Controlled	16
+11375	Adamant hasta	slash	Controlled	16
+11375	Adamant hasta	crush	Controlled	16
+11375	Adamant hasta	stab	Defensive	15
+11377	Rune hasta	stab	Controlled	18
+11377	Rune hasta	slash	Controlled	18
+11377	Rune hasta	crush	Controlled	18
+11377	Rune hasta	stab	Defensive	18
+11379	Bronze hasta	stab	Controlled	12
+11379	Bronze hasta	slash	Controlled	12
+11379	Bronze hasta	crush	Controlled	12
+11379	Bronze hasta	stab	Defensive	12
+11382	Bronze hasta	stab	Controlled	12
+11382	Bronze hasta	slash	Controlled	12
+11382	Bronze hasta	crush	Controlled	12
+11382	Bronze hasta	stab	Defensive	12
+11384	Bronze hasta	stab	Controlled	12
+11384	Bronze hasta	slash	Controlled	12
+11384	Bronze hasta	crush	Controlled	12
+11384	Bronze hasta	stab	Defensive	12
+11386	Iron hasta	stab	Controlled	12
+11386	Iron hasta	slash	Controlled	12
+11386	Iron hasta	crush	Controlled	12
+11386	Iron hasta	stab	Defensive	12
+11389	Iron hasta	stab	Controlled	12
+11389	Iron hasta	slash	Controlled	12
+11389	Iron hasta	crush	Controlled	12
+11389	Iron hasta	stab	Defensive	12
+11391	Iron hasta	stab	Controlled	12
+11391	Iron hasta	slash	Controlled	12
+11391	Iron hasta	crush	Controlled	12
+11391	Iron hasta	stab	Defensive	12
+11393	Steel hasta	stab	Controlled	13
+11393	Steel hasta	slash	Controlled	13
+11393	Steel hasta	crush	Controlled	13
+11393	Steel hasta	stab	Defensive	13
+11396	Steel hasta	stab	Controlled	13
+11396	Steel hasta	slash	Controlled	13
+11396	Steel hasta	crush	Controlled	13
+11396	Steel hasta	stab	Defensive	13
+11398	Steel hasta	stab	Controlled	13
+11398	Steel hasta	slash	Controlled	13
+11398	Steel hasta	crush	Controlled	13
+11398	Steel hasta	stab	Defensive	13
+11400	Mithril hasta	stab	Controlled	14
+11400	Mithril hasta	slash	Controlled	14
+11400	Mithril hasta	crush	Controlled	14
+11400	Mithril hasta	stab	Defensive	14
+11403	Mithril hasta	stab	Controlled	14
+11403	Mithril hasta	slash	Controlled	14
+11403	Mithril hasta	crush	Controlled	14
+11403	Mithril hasta	stab	Defensive	14
+11405	Mithril hasta	stab	Controlled	14
+11405	Mithril hasta	slash	Controlled	14
+11405	Mithril hasta	crush	Controlled	14
+11405	Mithril hasta	stab	Defensive	14
+11407	Adamant hasta	stab	Controlled	16
+11407	Adamant hasta	slash	Controlled	16
+11407	Adamant hasta	crush	Controlled	16
+11407	Adamant hasta	stab	Defensive	15
+11410	Adamant hasta	stab	Controlled	16
+11410	Adamant hasta	slash	Controlled	16
+11410	Adamant hasta	crush	Controlled	16
+11410	Adamant hasta	stab	Defensive	15
+11412	Adamant hasta	stab	Controlled	16
+11412	Adamant hasta	slash	Controlled	16
+11412	Adamant hasta	crush	Controlled	16
+11412	Adamant hasta	stab	Defensive	15
+11414	Rune hasta	stab	Controlled	18
+11414	Rune hasta	slash	Controlled	18
+11414	Rune hasta	crush	Controlled	18
+11414	Rune hasta	stab	Defensive	18
+11417	Rune hasta	stab	Controlled	18
+11417	Rune hasta	slash	Controlled	18
+11417	Rune hasta	crush	Controlled	18
+11417	Rune hasta	stab	Defensive	18
+11419	Rune hasta	stab	Controlled	18
+11419	Rune hasta	slash	Controlled	18
+11419	Rune hasta	crush	Controlled	18
+11419	Rune hasta	stab	Defensive	18
+22326	Twisted bow	ranged	Accurate	12
+22326	Twisted bow	ranged	Rapid	11
+22326	Twisted bow	ranged	Longrange	11
+22337	Belle's folly	stab	Accurate	28
+22337	Belle's folly	stab	Aggressive	29
+22337	Belle's folly	slash	Aggressive	29
+22337	Belle's folly	stab	Defensive	28
+22411	Armadyl crossbow	ranged	Accurate	31
+22411	Armadyl crossbow	ranged	Rapid	30
+22411	Armadyl crossbow	ranged	Longrange	30
+22413	Zaryte crossbow	ranged	Accurate	31
+22413	Zaryte crossbow	ranged	Rapid	30
+22413	Zaryte crossbow	ranged	Longrange	30
+22415	Dragon crossbow	ranged	Accurate	31
+22415	Dragon crossbow	ranged	Rapid	30
+22415	Dragon crossbow	ranged	Longrange	30
+22536	Heavy ballista	ranged	Accurate	0
+22536	Heavy ballista	ranged	Rapid	0
+22536	Heavy ballista	ranged	Longrange	0
+22623	Toxic blowpipe	ranged	Accurate	14
+22623	Toxic blowpipe	ranged	Rapid	14
+22623	Toxic blowpipe	ranged	Longrange	14
+22624	Toxic blowpipe	ranged	Accurate	11
+22624	Toxic blowpipe	ranged	Rapid	11
+22624	Toxic blowpipe	ranged	Longrange	11
+22633	Amethyst dart	ranged	Accurate	16
+22633	Amethyst dart	ranged	Rapid	15
+22633	Amethyst dart	ranged	Longrange	15
+22634	Dragon hunter crossbow	ranged	Accurate	31
+22634	Dragon hunter crossbow	ranged	Rapid	30
+22634	Dragon hunter crossbow	ranged	Longrange	30
+22636	Dragon hunter lance	stab	Controlled	23
+22636	Dragon hunter lance	slash	Controlled	23
+22636	Dragon hunter lance	crush	Controlled	23
+22636	Dragon hunter lance	stab	Defensive	22
+22638	Dragon warhammer	crush	Accurate	25
+22638	Dragon warhammer	crush	Aggressive	26
+22638	Dragon warhammer	crush	Defensive	25
+22640	Hunters' sunlight crossbow	ranged	Accurate	0
+22640	Hunters' sunlight crossbow	ranged	Rapid	0
+22640	Hunters' sunlight crossbow	ranged	Longrange	0
+22670	Osmumten's fang	stab	Accurate	24
+22670	Osmumten's fang	stab	Aggressive	25
+22670	Osmumten's fang	slash	Aggressive	25
+22670	Osmumten's fang	stab	Defensive	24
+22672	Voidwaker	slash	Accurate	24
+22672	Voidwaker	slash	Aggressive	25
+22672	Voidwaker	stab	Controlled	24
+22672	Voidwaker	slash	Defensive	24
+22680	Noxious halberd	stab	Controlled	35
+22680	Noxious halberd	slash	Aggressive	35
+22680	Noxious halberd	stab	Defensive	34
+22685	Ancient godsword	slash	Accurate	33
+22685	Ancient godsword	slash	Aggressive	34
+22685	Ancient godsword	crush	Aggressive	34
+22685	Ancient godsword	slash	Defensive	33
+22689	Abyssal dagger	stab	Accurate	23
+22689	Abyssal dagger	stab	Aggressive	24
+22689	Abyssal dagger	slash	Aggressive	24
+22689	Abyssal dagger	stab	Defensive	23
+22691	Abyssal dagger	stab	Accurate	23
+22691	Abyssal dagger	stab	Aggressive	24
+22691	Abyssal dagger	slash	Aggressive	24
+22691	Abyssal dagger	stab	Defensive	23
+22693	Abyssal dagger	stab	Accurate	23
+22693	Abyssal dagger	stab	Aggressive	24
+22693	Abyssal dagger	slash	Aggressive	24
+22693	Abyssal dagger	stab	Defensive	23
+22695	Abyssal dagger	stab	Accurate	23
+22695	Abyssal dagger	stab	Aggressive	24
+22695	Abyssal dagger	slash	Aggressive	24
+22695	Abyssal dagger	stab	Defensive	23
+22697	Trident of the Seas	magic	Accurate	28
+22698	Trident of the Seas	magic	Accurate	28
+22700	Trident of the Seas	magic	Accurate	28
+22702	Trident of the Swamp	magic	Accurate	31
+22703	Trident of the Swamp	magic	Accurate	31
+22707	Trident of the Seas (e)	magic	Accurate	28
+22708	Trident of the Seas (e)	magic	Accurate	28
+22710	Trident of the Swamp (e)	magic	Accurate	31
+22711	Trident of the Swamp (e)	magic	Accurate	31
+22713	Sanguinesti staff	magic	Accurate	41
+22714	Sanguinesti staff	magic	Accurate	41
+22720	Granite maul (ornate handle)	crush	Accurate	24
+22720	Granite maul (ornate handle)	crush	Aggressive	25
+22720	Granite maul (ornate handle)	crush	Defensive	24
+22731	Mystic smoke staff	crush	Accurate	19
+22731	Mystic smoke staff	crush	Aggressive	20
+22731	Mystic smoke staff	crush	Defensive	19
+22733	Bow of Faerdhinen	ranged	Accurate	29
+22733	Bow of Faerdhinen	ranged	Rapid	28
+22733	Bow of Faerdhinen	ranged	Longrange	28
+22734	Bow of Faerdhinen	ranged	Accurate	11
+22734	Bow of Faerdhinen	ranged	Rapid	11
+22734	Bow of Faerdhinen	ranged	Longrange	11
+22736	Bow of Faerdhinen (c)	ranged	Accurate	29
+22736	Bow of Faerdhinen (c)	ranged	Rapid	28
+22736	Bow of Faerdhinen (c)	ranged	Longrange	28
+22753	Magic shortbow (i)	ranged	Accurate	19
+22753	Magic shortbow (i)	ranged	Rapid	19
+22753	Magic shortbow (i)	ranged	Longrange	19
+22759	Staff of the Dead	stab	Accurate	23
+22759	Staff of the Dead	slash	Aggressive	23
+22759	Staff of the Dead	crush	Defensive	23
+22761	Toxic Staff of the Dead	stab	Accurate	23
+22761	Toxic Staff of the Dead	slash	Aggressive	23
+22761	Toxic Staff of the Dead	crush	Defensive	23
+22763	Toxic Staff of the Dead	stab	Accurate	23
+22763	Toxic Staff of the Dead	slash	Aggressive	23
+22763	Toxic Staff of the Dead	crush	Defensive	23
+22798	Dragon knife	ranged	Accurate	16
+22798	Dragon knife	ranged	Rapid	16
+22798	Dragon knife	ranged	Longrange	16
+22799	Dragon knife	ranged	Accurate	16
+22799	Dragon knife	ranged	Rapid	16
+22799	Dragon knife	ranged	Longrange	16
+22800	Dragon knife	ranged	Accurate	16
+22800	Dragon knife	ranged	Rapid	16
+22800	Dragon knife	ranged	Longrange	16
+22801	Dragon knife	ranged	Accurate	16
+22801	Dragon knife	ranged	Rapid	16
+22801	Dragon knife	ranged	Longrange	16
+22802	Dragon thrownaxe	ranged	Accurate	19
+22802	Dragon thrownaxe	ranged	Rapid	19
+22802	Dragon thrownaxe	ranged	Longrange	19
+22803	Black chinchompa	ranged	Accurate	16
+22803	Black chinchompa	ranged	Rapid	16
+22803	Black chinchompa	ranged	Longrange	16
+22804	Amethyst dart	ranged	Accurate	16
+22804	Amethyst dart	ranged	Rapid	15
+22804	Amethyst dart	ranged	Longrange	15
+22805	Amethyst dart	ranged	Accurate	16
+22805	Amethyst dart	ranged	Rapid	15
+22805	Amethyst dart	ranged	Longrange	15
+22806	Amethyst dart	ranged	Accurate	16
+22806	Amethyst dart	ranged	Rapid	15
+22806	Amethyst dart	ranged	Longrange	15
+22929	Kodai wand	crush	Accurate	11
+22929	Kodai wand	crush	Aggressive	11
+22929	Kodai wand	crush	Defensive	11
+22950	Staff of Balance	stab	Accurate	23
+22950	Staff of Balance	slash	Aggressive	23
+22950	Staff of Balance	crush	Defensive	23
+22971	Ancient sceptre	crush	Accurate	21
+22971	Ancient sceptre	crush	Aggressive	21
+22971	Ancient sceptre	crush	Defensive	21
+22972	Ancient sceptre	crush	Accurate	21
+22972	Ancient sceptre	crush	Aggressive	21
+22972	Ancient sceptre	crush	Defensive	21
+22974	Blood ancient sceptre	crush	Accurate	21
+22974	Blood ancient sceptre	crush	Aggressive	21
+22974	Blood ancient sceptre	crush	Defensive	21
+22975	Ice ancient sceptre	crush	Accurate	21
+22975	Ice ancient sceptre	crush	Aggressive	21
+22975	Ice ancient sceptre	crush	Defensive	21
+22976	Smoke ancient sceptre	crush	Accurate	21
+22976	Smoke ancient sceptre	crush	Aggressive	21
+22976	Smoke ancient sceptre	crush	Defensive	21
+22977	Shadow ancient sceptre	crush	Accurate	21
+22977	Shadow ancient sceptre	crush	Aggressive	21
+22977	Shadow ancient sceptre	crush	Defensive	21
+22978	Blood ancient sceptre	crush	Accurate	21
+22978	Blood ancient sceptre	crush	Aggressive	21
+22978	Blood ancient sceptre	crush	Defensive	21
+22979	Ice ancient sceptre	crush	Accurate	21
+22979	Ice ancient sceptre	crush	Aggressive	21
+22979	Ice ancient sceptre	crush	Defensive	21
+22980	Smoke ancient sceptre	crush	Accurate	21
+22980	Smoke ancient sceptre	crush	Aggressive	21
+22980	Smoke ancient sceptre	crush	Defensive	21
+22981	Shadow ancient sceptre	crush	Accurate	21
+22981	Shadow ancient sceptre	crush	Aggressive	21
+22981	Shadow ancient sceptre	crush	Defensive	21
+22986	Blood ancient sceptre	crush	Accurate	21
+22986	Blood ancient sceptre	crush	Aggressive	21
+22986	Blood ancient sceptre	crush	Defensive	21
+22987	Smoke ancient sceptre	crush	Accurate	21
+22987	Smoke ancient sceptre	crush	Aggressive	21
+22987	Smoke ancient sceptre	crush	Defensive	21
+22988	Ice ancient sceptre	crush	Accurate	21
+22988	Ice ancient sceptre	crush	Aggressive	21
+22988	Ice ancient sceptre	crush	Defensive	21
+22989	Shadow ancient sceptre	crush	Accurate	21
+22989	Shadow ancient sceptre	crush	Aggressive	21
+22989	Shadow ancient sceptre	crush	Defensive	21
+23000	Dragon hunter wand	crush	Accurate	11
+23000	Dragon hunter wand	crush	Aggressive	11
+23000	Dragon hunter wand	crush	Defensive	11
+23002	Purging staff	crush	Accurate	21
+23002	Purging staff	crush	Aggressive	22
+23002	Purging staff	crush	Defensive	21
+23003	Crystal bow	ranged	Accurate	24
+23003	Crystal bow	ranged	Rapid	24
+23003	Crystal bow	ranged	Longrange	24
+23005	Craw's bow	ranged	Accurate	21
+23005	Craw's bow	ranged	Rapid	21
+23005	Craw's bow	ranged	Longrange	21
+23007	Craw's bow	ranged	Accurate	21
+23007	Craw's bow	ranged	Rapid	21
+23007	Craw's bow	ranged	Longrange	21
+23008	Webweaver bow	ranged	Accurate	22
+23008	Webweaver bow	ranged	Rapid	22
+23008	Webweaver bow	ranged	Longrange	22
+23010	Webweaver bow	ranged	Accurate	22
+23010	Webweaver bow	ranged	Rapid	22
+23010	Webweaver bow	ranged	Longrange	22
+23018	Venator bow	ranged	Accurate	24
+23018	Venator bow	ranged	Rapid	23
+23018	Venator bow	ranged	Longrange	23
+23019	Venator bow	ranged	Accurate	24
+23019	Venator bow	ranged	Rapid	23
+23019	Venator bow	ranged	Longrange	23
+23027	Scorching bow	ranged	Accurate	26
+23027	Scorching bow	ranged	Rapid	26
+23027	Scorching bow	ranged	Longrange	26
+23030	Tonalztics of Ralos	ranged	Accurate	15
+23030	Tonalztics of Ralos	ranged	Rapid	15
+23030	Tonalztics of Ralos	ranged	Longrange	15
+23032	Tonalztics of Ralos	ranged	Accurate	30
+23032	Tonalztics of Ralos	ranged	Rapid	30
+23032	Tonalztics of Ralos	ranged	Longrange	30
+23034	Heavy ballista (or)	ranged	Accurate	0
+23034	Heavy ballista (or)	ranged	Rapid	0
+23034	Heavy ballista (or)	ranged	Longrange	0
+23035	Blazing blowpipe	ranged	Accurate	14
+23035	Blazing blowpipe	ranged	Rapid	14
+23035	Blazing blowpipe	ranged	Longrange	14
+23036	Blazing blowpipe	ranged	Accurate	11
+23036	Blazing blowpipe	ranged	Rapid	11
+23036	Blazing blowpipe	ranged	Longrange	11
+23039	Camphor blowpipe	ranged	Accurate	11
+23039	Camphor blowpipe	ranged	Rapid	11
+23039	Camphor blowpipe	ranged	Longrange	11
+23040	Camphor blowpipe	ranged	Accurate	11
+23040	Camphor blowpipe	ranged	Rapid	11
+23040	Camphor blowpipe	ranged	Longrange	11
+23042	Ironwood blowpipe	ranged	Accurate	12
+23042	Ironwood blowpipe	ranged	Rapid	11
+23042	Ironwood blowpipe	ranged	Longrange	11
+23043	Ironwood blowpipe	ranged	Accurate	12
+23043	Ironwood blowpipe	ranged	Rapid	11
+23043	Ironwood blowpipe	ranged	Longrange	11
+23045	Rosewood blowpipe	ranged	Accurate	12
+23045	Rosewood blowpipe	ranged	Rapid	12
+23045	Rosewood blowpipe	ranged	Longrange	12
+23046	Rosewood blowpipe	ranged	Accurate	12
+23046	Rosewood blowpipe	ranged	Rapid	12
+23046	Rosewood blowpipe	ranged	Longrange	12
+23081	Nightmare staff	crush	Accurate	11
+23081	Nightmare staff	crush	Aggressive	11
+23081	Nightmare staff	crush	Defensive	11
+23083	Harmonised Nightmare staff	crush	Accurate	11
+23083	Harmonised Nightmare staff	crush	Aggressive	11
+23083	Harmonised Nightmare staff	crush	Defensive	11
+23084	Volatile Nightmare staff	crush	Accurate	11
+23084	Volatile Nightmare staff	crush	Aggressive	11
+23084	Volatile Nightmare staff	crush	Defensive	11
+23085	Eldritch Nightmare staff	crush	Accurate	11
+23085	Eldritch Nightmare staff	crush	Aggressive	11
+23085	Eldritch Nightmare staff	crush	Defensive	11
+23128	Eclipse atlatl	ranged	Accurate	0
+23128	Eclipse atlatl	ranged	Rapid	0
+23128	Eclipse atlatl	ranged	Longrange	0
+23135	Dual macuahuitl	crush	Accurate	24
+23135	Dual macuahuitl	crush	Aggressive	25
+23135	Dual macuahuitl	stab	Controlled	24
+23135	Dual macuahuitl	crush	Defensive	24
+23137	Blue Moon spear	stab	Accurate	23
+23137	Blue Moon spear	slash	Aggressive	23
+23137	Blue Moon spear	crush	Defensive	23
+23612	3rd Age bow	ranged	Accurate	19
+23612	3rd Age bow	ranged	Rapid	19
+23612	3rd Age bow	ranged	Longrange	19
+23614	3rd Age longsword	slash	Accurate	23
+23614	3rd Age longsword	slash	Aggressive	24
+23614	3rd Age longsword	crush	Aggressive	24
+23614	3rd Age longsword	slash	Defensive	23
+23616	3rd Age wand	crush	Accurate	11
+23616	3rd Age wand	crush	Aggressive	11
+23616	3rd Age wand	crush	Defensive	11
+23618	3rd Age axe	slash	Accurate	18
+23618	3rd Age axe	slash	Aggressive	18
+23618	3rd Age axe	crush	Aggressive	18
+23618	3rd Age axe	slash	Defensive	18
+23620	3rd Age pickaxe	stab	Accurate	18
+23620	3rd Age pickaxe	stab	Aggressive	18
+23620	3rd Age pickaxe	crush	Aggressive	18
+23620	3rd Age pickaxe	stab	Defensive	18
+23622	Gilded scimitar	slash	Accurate	18
+23622	Gilded scimitar	slash	Aggressive	19
+23622	Gilded scimitar	stab	Controlled	18
+23622	Gilded scimitar	slash	Defensive	18
+23624	Gilded 2h sword	slash	Accurate	22
+23624	Gilded 2h sword	slash	Aggressive	23
+23624	Gilded 2h sword	crush	Aggressive	23
+23624	Gilded 2h sword	slash	Defensive	22
+23626	Gilded spear	stab	Controlled	18
+23626	Gilded spear	slash	Controlled	18
+23626	Gilded spear	crush	Controlled	18
+23626	Gilded spear	stab	Defensive	18
+23628	Gilded hasta	stab	Controlled	18
+23628	Gilded hasta	slash	Controlled	18
+23628	Gilded hasta	crush	Controlled	18
+23628	Gilded hasta	stab	Defensive	18
+23630	Gilded axe	slash	Accurate	16
+23630	Gilded axe	slash	Aggressive	16
+23630	Gilded axe	crush	Aggressive	16
+23630	Gilded axe	slash	Defensive	16
+23632	Gilded pickaxe	stab	Accurate	16
+23632	Gilded pickaxe	stab	Aggressive	16
+23632	Gilded pickaxe	crush	Aggressive	16
+23632	Gilded pickaxe	stab	Defensive	16
+23634	Gilded spade	crush	Accurate	9
+23634	Gilded spade	crush	Aggressive	9
+23634	Gilded spade	crush	Defensive	9
+23636	Katana	slash	Accurate	17
+23636	Katana	slash	Aggressive	18
+23636	Katana	stab	Controlled	18
+23636	Katana	slash	Defensive	17
+23638	Dragon cane	crush	Accurate	20
+23638	Dragon cane	crush	Aggressive	20
+23638	Dragon cane	crush	Defensive	20
+23666	Armadyl godsword (or)	slash	Accurate	33
+23666	Armadyl godsword (or)	slash	Aggressive	34
+23666	Armadyl godsword (or)	crush	Aggressive	34
+23666	Armadyl godsword (or)	slash	Defensive	33
+23667	Bandos godsword (or)	slash	Accurate	33
+23667	Bandos godsword (or)	slash	Aggressive	34
+23667	Bandos godsword (or)	crush	Aggressive	34
+23667	Bandos godsword (or)	slash	Defensive	33
+23668	Saradomin godsword (or)	slash	Accurate	33
+23668	Saradomin godsword (or)	slash	Aggressive	34
+23668	Saradomin godsword (or)	crush	Aggressive	34
+23668	Saradomin godsword (or)	slash	Defensive	33
+23669	Zamorak godsword (or)	slash	Accurate	33
+23669	Zamorak godsword (or)	slash	Aggressive	34
+23669	Zamorak godsword (or)	crush	Aggressive	34
+23669	Zamorak godsword (or)	slash	Defensive	33
+23670	Dragon scimitar (or)	slash	Accurate	22
+23670	Dragon scimitar (or)	slash	Aggressive	22
+23670	Dragon scimitar (or)	stab	Controlled	22
+23670	Dragon scimitar (or)	slash	Defensive	22
+23690	Ale of the gods	crush	Accurate	11
+23690	Ale of the gods	crush	Aggressive	11
+23690	Ale of the gods	crush	Defensive	11
+23735	Arclight	slash	Accurate	12
+23735	Arclight	slash	Aggressive	12
+23735	Arclight	stab	Controlled	12
+23735	Arclight	slash	Defensive	12
+23736	Arclight	slash	Accurate	13
+23736	Arclight	slash	Aggressive	13
+23736	Arclight	stab	Controlled	13
+23736	Arclight	slash	Defensive	13
+23738	Emberlight	slash	Accurate	13
+23738	Emberlight	slash	Aggressive	13
+23738	Emberlight	stab	Controlled	13
+23738	Emberlight	slash	Defensive	13
+23739	Burning claws	slash	Accurate	16
+23739	Burning claws	slash	Aggressive	17
+23739	Burning claws	stab	Controlled	16
+23739	Burning claws	slash	Defensive	16
+23749	Smoke battlestaff	crush	Accurate	17
+23749	Smoke battlestaff	crush	Aggressive	17
+23749	Smoke battlestaff	crush	Defensive	17
+23751	Mist battlestaff	crush	Accurate	17
+23751	Mist battlestaff	crush	Aggressive	17
+23751	Mist battlestaff	crush	Defensive	17
+23753	Mystic mist staff	crush	Accurate	19
+23753	Mystic mist staff	crush	Aggressive	20
+23753	Mystic mist staff	crush	Defensive	19
+23755	Dust battlestaff	crush	Accurate	17
+23755	Dust battlestaff	crush	Aggressive	17
+23755	Dust battlestaff	crush	Defensive	17
+23757	Mystic dust staff	crush	Accurate	19
+23757	Mystic dust staff	crush	Aggressive	20
+23757	Mystic dust staff	crush	Defensive	19
+23770	Tzhaar-ket-om (t)	crush	Accurate	25
+23770	Tzhaar-ket-om (t)	crush	Aggressive	26
+23770	Tzhaar-ket-om (t)	crush	Defensive	25
+23777	Rune scimitar (guthix)	slash	Accurate	18
+23777	Rune scimitar (guthix)	slash	Aggressive	19
+23777	Rune scimitar (guthix)	stab	Controlled	18
+23777	Rune scimitar (guthix)	slash	Defensive	18
+23778	Rune scimitar (saradomin)	slash	Accurate	18
+23778	Rune scimitar (saradomin)	slash	Aggressive	19
+23778	Rune scimitar (saradomin)	stab	Controlled	18
+23778	Rune scimitar (saradomin)	slash	Defensive	18
+23779	Rune scimitar (zamorak)	slash	Accurate	18
+23779	Rune scimitar (zamorak)	slash	Aggressive	19
+23779	Rune scimitar (zamorak)	stab	Controlled	18
+23779	Rune scimitar (zamorak)	slash	Defensive	18
+23784	Frozen abyssal whip	slash	Accurate	24
+23784	Frozen abyssal whip	slash	Controlled	25
+23784	Frozen abyssal whip	slash	Defensive	24
+23785	Volcanic abyssal whip	slash	Accurate	24
+23785	Volcanic abyssal whip	slash	Controlled	25
+23785	Volcanic abyssal whip	slash	Defensive	24
+23788	Lava battlestaff (or)	crush	Accurate	17
+23788	Lava battlestaff (or)	crush	Aggressive	17
+23788	Lava battlestaff (or)	crush	Defensive	17
+23791	Steam battlestaff (or)	crush	Accurate	17
+23791	Steam battlestaff (or)	crush	Aggressive	17
+23791	Steam battlestaff (or)	crush	Defensive	17
+23792	Mystic steam staff (or)	crush	Accurate	19
+23792	Mystic steam staff (or)	crush	Aggressive	20
+23792	Mystic steam staff (or)	crush	Defensive	19
+23801	Dark bow	ranged	Accurate	38
+23801	Dark bow	ranged	Rapid	38
+23801	Dark bow	ranged	Longrange	38
+23802	Dark bow	ranged	Accurate	38
+23802	Dark bow	ranged	Rapid	38
+23802	Dark bow	ranged	Longrange	38
+23803	Dark bow	ranged	Accurate	38
+23803	Dark bow	ranged	Rapid	38
+23803	Dark bow	ranged	Longrange	38
+23804	Dark bow	ranged	Accurate	38
+23804	Dark bow	ranged	Rapid	38
+23804	Dark bow	ranged	Longrange	38
+23807	Dragon pickaxe (upgraded)	stab	Accurate	18
+23807	Dragon pickaxe (upgraded)	stab	Aggressive	18
+23807	Dragon pickaxe (upgraded)	crush	Aggressive	18
+23807	Dragon pickaxe (upgraded)	stab	Defensive	18
+23810	Dragon pickaxe (or)	stab	Accurate	18
+23810	Dragon pickaxe (or)	stab	Aggressive	18
+23810	Dragon pickaxe (or)	crush	Aggressive	18
+23810	Dragon pickaxe (or)	stab	Defensive	18
+23891	Colossal blade	slash	Accurate	29
+23891	Colossal blade	slash	Aggressive	30
+23891	Colossal blade	crush	Aggressive	30
+23891	Colossal blade	slash	Defensive	29
+23916	Viggora's chainmace	crush	Accurate	22
+23916	Viggora's chainmace	crush	Aggressive	22
+23916	Viggora's chainmace	stab	Controlled	22
+23916	Viggora's chainmace	crush	Defensive	22
+23918	Viggora's chainmace	crush	Accurate	22
+23918	Viggora's chainmace	crush	Aggressive	22
+23918	Viggora's chainmace	stab	Controlled	22
+23918	Viggora's chainmace	crush	Defensive	22
+23919	Ursine chainmace	crush	Accurate	23
+23919	Ursine chainmace	crush	Aggressive	24
+23919	Ursine chainmace	stab	Controlled	23
+23919	Ursine chainmace	crush	Defensive	23
+23921	Ursine chainmace	crush	Accurate	23
+23921	Ursine chainmace	crush	Aggressive	24
+23921	Ursine chainmace	stab	Controlled	23
+23921	Ursine chainmace	crush	Defensive	23
+23922	Thammaron's sceptre	magic	Accurate	25
+23924	Thammaron's sceptre	magic	Accurate	25
+23925	Thammaron's sceptre (a)	crush	Accurate	11
+23925	Thammaron's sceptre (a)	crush	Aggressive	11
+23925	Thammaron's sceptre (a)	crush	Defensive	11
+23926	Thammaron's sceptre (a)	crush	Accurate	11
+23926	Thammaron's sceptre (a)	crush	Aggressive	11
+23926	Thammaron's sceptre (a)	crush	Defensive	11
+23927	Accursed sceptre	magic	Accurate	27
+23929	Accursed sceptre	magic	Accurate	27
+23930	Accursed sceptre (a)	crush	Accurate	11
+23930	Accursed sceptre (a)	crush	Aggressive	11
+23930	Accursed sceptre (a)	crush	Defensive	11
+23931	Accursed sceptre (a)	crush	Accurate	11
+23931	Accursed sceptre (a)	crush	Aggressive	11
+23931	Accursed sceptre (a)	crush	Defensive	11
+24640	Slayer's staff (e)	crush	Accurate	17
+24640	Slayer's staff (e)	crush	Aggressive	17
+24640	Slayer's staff (e)	crush	Defensive	17
+24649	Keris partisan	stab	Accurate	18
+24649	Keris partisan	stab	Aggressive	19
+24649	Keris partisan	crush	Aggressive	19
+24649	Keris partisan	stab	Defensive	18
+24650	Keris partisan of breaching	stab	Accurate	18
+24650	Keris partisan of breaching	stab	Aggressive	19
+24650	Keris partisan of breaching	crush	Aggressive	19
+24650	Keris partisan of breaching	stab	Defensive	18
+24651	Keris partisan of corruption	stab	Accurate	18
+24651	Keris partisan of corruption	stab	Aggressive	19
+24651	Keris partisan of corruption	crush	Aggressive	19
+24651	Keris partisan of corruption	stab	Defensive	18
+24652	Keris partisan of the sun	stab	Accurate	18
+24652	Keris partisan of the sun	stab	Aggressive	19
+24652	Keris partisan of the sun	crush	Aggressive	19
+24652	Keris partisan of the sun	stab	Defensive	18
+24653	Keris partisan of amascut	stab	Accurate	18
+24653	Keris partisan of amascut	stab	Aggressive	19
+24653	Keris partisan of amascut	crush	Aggressive	19
+24653	Keris partisan of amascut	stab	Defensive	18
+24658	Tumeken's shadow	magic	Accurate	34
+24659	Tumeken's shadow	magic	Accurate	34
+24661	Osmumten's fang (or)	stab	Accurate	24
+24661	Osmumten's fang (or)	stab	Aggressive	25
+24661	Osmumten's fang (or)	slash	Aggressive	25
+24661	Osmumten's fang (or)	stab	Defensive	24
+24936	Elder maul	crush	Accurate	35
+24936	Elder maul	crush	Aggressive	36
+24936	Elder maul	crush	Defensive	35
+24938	Dinh's bulwark	crush	Accurate	17
+24954	Starter sword	slash	Accurate	14
+24954	Starter sword	slash	Aggressive	14
+24954	Starter sword	stab	Controlled	14
+24954	Starter sword	slash	Defensive	14
+24955	Starter bow	ranged	Accurate	12
+24955	Starter bow	ranged	Rapid	12
+24955	Starter bow	ranged	Longrange	12
+24956	Starter staff	magic	Accurate	8
+24980	Armadyl godsword (Deadman)	slash	Accurate	33
+24980	Armadyl godsword (Deadman)	slash	Aggressive	34
+24980	Armadyl godsword (Deadman)	crush	Aggressive	34
+24980	Armadyl godsword (Deadman)	slash	Defensive	33
+24981	Voidwaker (Deadman)	slash	Accurate	24
+24981	Voidwaker (Deadman)	slash	Aggressive	25
+24981	Voidwaker (Deadman)	stab	Controlled	24
+24981	Voidwaker (Deadman)	slash	Defensive	24
+24982	Volatile Nightmare staff (Deadman)	crush	Accurate	11
+24982	Volatile Nightmare staff (Deadman)	crush	Aggressive	11
+24982	Volatile Nightmare staff (Deadman)	crush	Defensive	11
+24983	Dark bow (Deadman)	ranged	Accurate	11
+24983	Dark bow (Deadman)	ranged	Rapid	11
+24983	Dark bow (Deadman)	ranged	Longrange	11
+25001	Bow of Faerdhinen (c) (deadman)	ranged	Accurate	29
+25001	Bow of Faerdhinen (c) (deadman)	ranged	Rapid	28
+25001	Bow of Faerdhinen (c) (deadman)	ranged	Longrange	28
+25008	Toxic staff (Deadman)	stab	Accurate	23
+25008	Toxic staff (Deadman)	slash	Aggressive	23
+25008	Toxic staff (Deadman)	crush	Defensive	23
+25009	Toxic staff (Deadman)	stab	Accurate	23
+25009	Toxic staff (Deadman)	slash	Aggressive	23
+25009	Toxic staff (Deadman)	crush	Defensive	23
+25150	Black pickaxe	stab	Accurate	13
+25150	Black pickaxe	stab	Aggressive	13
+25150	Black pickaxe	crush	Aggressive	13
+25150	Black pickaxe	stab	Defensive	13
+25212	Black cane	crush	Accurate	13
+25212	Black cane	crush	Aggressive	13
+25212	Black cane	stab	Controlled	13
+25212	Black cane	crush	Defensive	13
+25214	Adamant cane	crush	Accurate	15
+25214	Adamant cane	crush	Aggressive	15
+25214	Adamant cane	stab	Controlled	15
+25214	Adamant cane	crush	Defensive	15
+25216	Rune cane	crush	Accurate	17
+25216	Rune cane	crush	Aggressive	17
+25216	Rune cane	stab	Controlled	17
+25216	Rune cane	crush	Defensive	17
+25280	Zombie head (Treasure Trails)	crush	Accurate	12
+25280	Zombie head (Treasure Trails)	crush	Aggressive	12
+25280	Zombie head (Treasure Trails)	crush	Defensive	12
+25284	Nunchaku	crush	Accurate	13
+25284	Nunchaku	crush	Aggressive	13
+25284	Nunchaku	crush	Defensive	13
+25299	Heavy casket	crush	Accurate	12
+25299	Heavy casket	crush	Aggressive	13
+25299	Heavy casket	crush	Defensive	12
+25300	Large spade	crush	Accurate	9
+25300	Large spade	crush	Aggressive	9
+25300	Large spade	crush	Defensive	9
+25340	Crier bell	crush	Accurate	9
+25340	Crier bell	crush	Aggressive	9
+25340	Crier bell	crush	Defensive	9
+25344	Clueless scroll	crush	Accurate	9
+25344	Clueless scroll	crush	Aggressive	9
+25344	Clueless scroll	crush	Defensive	9
+25345	Arceuus banner	crush	Accurate	13
+25345	Arceuus banner	crush	Aggressive	13
+25345	Arceuus banner	crush	Defensive	13
+25347	Hosidius banner	crush	Accurate	13
+25347	Hosidius banner	crush	Aggressive	13
+25347	Hosidius banner	crush	Defensive	13
+25349	Lovakengj banner	crush	Accurate	13
+25349	Lovakengj banner	crush	Aggressive	13
+25349	Lovakengj banner	crush	Defensive	13
+25351	Piscarilius banner	crush	Accurate	13
+25351	Piscarilius banner	crush	Aggressive	13
+25351	Piscarilius banner	crush	Defensive	13
+25353	Shayzien banner	crush	Accurate	13
+25353	Shayzien banner	crush	Aggressive	13
+25353	Shayzien banner	crush	Defensive	13
+25394	Dual sai	stab	Accurate	13
+25394	Dual sai	stab	Aggressive	13
+25394	Dual sai	slash	Aggressive	13
+25394	Dual sai	stab	Defensive	13
+25412	Rain bow	ranged	Accurate	0
+25412	Rain bow	ranged	Rapid	0
+25412	Rain bow	ranged	Longrange	0
+25414	Ham joint	crush	Accurate	11
+25414	Ham joint	crush	Aggressive	11
+25414	Ham joint	crush	Defensive	11
+25416	Staff of Bob the Cat	crush	Accurate	12
+25416	Staff of Bob the Cat	crush	Aggressive	12
+25416	Staff of Bob the Cat	crush	Defensive	12
+25480	Wilderness sword 1	stab	Accurate	12
+25480	Wilderness sword 1	stab	Aggressive	12
+25480	Wilderness sword 1	slash	Aggressive	12
+25480	Wilderness sword 1	stab	Defensive	12
+25481	Wilderness sword 2	stab	Accurate	13
+25481	Wilderness sword 2	stab	Aggressive	13
+25481	Wilderness sword 2	slash	Aggressive	13
+25481	Wilderness sword 2	stab	Defensive	13
+25482	Wilderness sword 3	stab	Accurate	14
+25482	Wilderness sword 3	stab	Aggressive	14
+25482	Wilderness sword 3	slash	Aggressive	14
+25482	Wilderness sword 3	stab	Defensive	14
+25483	Wilderness sword 4	stab	Accurate	15
+25483	Wilderness sword 4	stab	Aggressive	15
+25483	Wilderness sword 4	slash	Aggressive	15
+25483	Wilderness sword 4	stab	Defensive	15
+25493	Soulflame horn	crush	Accurate	15
+25493	Soulflame horn	crush	Aggressive	15
+25493	Soulflame horn	stab	Controlled	15
+25493	Soulflame horn	crush	Defensive	15
+25494	Twinflame staff	crush	Accurate	14
+25494	Twinflame staff	crush	Aggressive	15
+25494	Twinflame staff	crush	Defensive	14
+25647	Zorya's tome	magic	Accurate	26
+25648	Zorya's tome	magic	Accurate	26
+25651	Ascension crossbows	ranged	Accurate	0
+25651	Ascension crossbows	ranged	Rapid	0
+25651	Ascension crossbows	ranged	Longrange	0
+25702	Amy's saw	slash	Accurate	12
+25702	Amy's saw	slash	Aggressive	12
+25702	Amy's saw	stab	Controlled	12
+25702	Amy's saw	slash	Defensive	12
+25709	Western banner 1	crush	Accurate	13
+25709	Western banner 1	crush	Aggressive	13
+25709	Western banner 1	crush	Defensive	13
+25710	Western banner 2	crush	Accurate	13
+25710	Western banner 2	crush	Aggressive	14
+25710	Western banner 2	crush	Defensive	13
+25711	Western banner 3	crush	Accurate	14
+25711	Western banner 3	crush	Aggressive	14
+25711	Western banner 3	crush	Defensive	14
+25712	Western banner 4	crush	Accurate	15
+25712	Western banner 4	crush	Aggressive	16
+25712	Western banner 4	crush	Defensive	15
+25755	Saradomin banner	stab	Accurate	11
+25755	Saradomin banner	slash	Aggressive	11
+25755	Saradomin banner	crush	Controlled	11
+25755	Saradomin banner	stab	Defensive	11
+25756	Zamorak banner	stab	Accurate	11
+25756	Zamorak banner	slash	Aggressive	11
+25756	Zamorak banner	crush	Controlled	11
+25756	Zamorak banner	stab	Defensive	11
+25787	Bow of Faerdhinen (c) (Ithell)	ranged	Accurate	29
+25787	Bow of Faerdhinen (c) (Ithell)	ranged	Rapid	28
+25787	Bow of Faerdhinen (c) (Ithell)	ranged	Longrange	28
+25788	Bow of Faerdhinen (c) (Iorwerth)	ranged	Accurate	29
+25788	Bow of Faerdhinen (c) (Iorwerth)	ranged	Rapid	28
+25788	Bow of Faerdhinen (c) (Iorwerth)	ranged	Longrange	28
+25789	Bow of Faerdhinen (c) (Trahaearn)	ranged	Accurate	29
+25789	Bow of Faerdhinen (c) (Trahaearn)	ranged	Rapid	28
+25789	Bow of Faerdhinen (c) (Trahaearn)	ranged	Longrange	28
+25790	Bow of Faerdhinen (c) (Cadarn)	ranged	Accurate	29
+25790	Bow of Faerdhinen (c) (Cadarn)	ranged	Rapid	28
+25790	Bow of Faerdhinen (c) (Cadarn)	ranged	Longrange	28
+25791	Bow of Faerdhinen (c) (Crwys)	ranged	Accurate	29
+25791	Bow of Faerdhinen (c) (Crwys)	ranged	Rapid	28
+25791	Bow of Faerdhinen (c) (Crwys)	ranged	Longrange	28
+25792	Bow of Faerdhinen (c) (Meilyr)	ranged	Accurate	29
+25792	Bow of Faerdhinen (c) (Meilyr)	ranged	Rapid	28
+25792	Bow of Faerdhinen (c) (Meilyr)	ranged	Longrange	28
+25793	Bow of Faerdhinen (c) (Amlodd)	ranged	Accurate	29
+25793	Bow of Faerdhinen (c) (Amlodd)	ranged	Rapid	28
+25793	Bow of Faerdhinen (c) (Amlodd)	ranged	Longrange	28
+25840	Light ballista	ranged	Accurate	0
+25840	Light ballista	ranged	Rapid	0
+25840	Light ballista	ranged	Longrange	0
+26021	Eye of Ayak	magic	Accurate	27
+26022	Eye of Ayak	magic	Accurate	27
+26023	Holy sanguinesti staff	magic	Accurate	41
+26024	Holy sanguinesti staff	magic	Accurate	41
+26025	Dinh's blazing bulwark	crush	Accurate	17
+26038	Saradomin's blessed sword	slash	Accurate	25
+26038	Saradomin's blessed sword	slash	Aggressive	26
+26038	Saradomin's blessed sword	crush	Aggressive	26
+26038	Saradomin's blessed sword	slash	Defensive	25
+26039	Saradomin's blessed sword	slash	Accurate	25
+26039	Saradomin's blessed sword	slash	Aggressive	26
+26039	Saradomin's blessed sword	crush	Aggressive	26
+26039	Saradomin's blessed sword	slash	Defensive	25
+26040	Ghrazi rapier	stab	Accurate	26
+26040	Ghrazi rapier	stab	Aggressive	27
+26040	Ghrazi rapier	slash	Aggressive	27
+26040	Ghrazi rapier	stab	Defensive	26
+26041	Holy ghrazi rapier	stab	Accurate	26
+26041	Holy ghrazi rapier	stab	Aggressive	27
+26041	Holy ghrazi rapier	slash	Aggressive	27
+26041	Holy ghrazi rapier	stab	Defensive	26
+26042	Scythe of Vitur	slash	Accurate	23
+26042	Scythe of Vitur	slash	Aggressive	24
+26042	Scythe of Vitur	crush	Aggressive	24
+26042	Scythe of Vitur	slash	Defensive	23
+26043	Scythe of Vitur	slash	Accurate	19
+26043	Scythe of Vitur	slash	Aggressive	20
+26043	Scythe of Vitur	crush	Aggressive	20
+26043	Scythe of Vitur	slash	Defensive	19
+26044	Holy Scythe of Vitur	slash	Accurate	23
+26044	Holy Scythe of Vitur	slash	Aggressive	24
+26044	Holy Scythe of Vitur	crush	Aggressive	24
+26044	Holy Scythe of Vitur	slash	Defensive	23
+26045	Holy Scythe of Vitur	slash	Accurate	19
+26045	Holy Scythe of Vitur	slash	Aggressive	20
+26045	Holy Scythe of Vitur	crush	Aggressive	20
+26045	Holy Scythe of Vitur	slash	Defensive	19
+26046	Sanguine Scythe of Vitur	slash	Accurate	23
+26046	Sanguine Scythe of Vitur	slash	Aggressive	24
+26046	Sanguine Scythe of Vitur	crush	Aggressive	24
+26046	Sanguine Scythe of Vitur	slash	Defensive	23
+26047	Sanguine Scythe of Vitur	slash	Accurate	19
+26047	Sanguine Scythe of Vitur	slash	Aggressive	20
+26047	Sanguine Scythe of Vitur	crush	Aggressive	20
+26047	Sanguine Scythe of Vitur	slash	Defensive	19
+26048	Blade of Saeldor	slash	Accurate	26
+26048	Blade of Saeldor	slash	Aggressive	27
+26048	Blade of Saeldor	stab	Controlled	26
+26048	Blade of Saeldor	slash	Defensive	26
+26049	Blade of Saeldor	slash	Accurate	11
+26049	Blade of Saeldor	slash	Aggressive	11
+26049	Blade of Saeldor	stab	Controlled	11
+26049	Blade of Saeldor	slash	Defensive	11
+26050	Blade of Saeldor (c)	slash	Accurate	26
+26050	Blade of Saeldor (c)	slash	Aggressive	27
+26050	Blade of Saeldor (c)	stab	Controlled	26
+26050	Blade of Saeldor (c)	slash	Defensive	26
+26051	Blade of Saeldor (c) (Ithell)	slash	Accurate	26
+26051	Blade of Saeldor (c) (Ithell)	slash	Aggressive	27
+26051	Blade of Saeldor (c) (Ithell)	stab	Controlled	26
+26051	Blade of Saeldor (c) (Ithell)	slash	Defensive	26
+26052	Blade of Saeldor (c) (Iorwerth)	slash	Accurate	26
+26052	Blade of Saeldor (c) (Iorwerth)	slash	Aggressive	27
+26052	Blade of Saeldor (c) (Iorwerth)	stab	Controlled	26
+26052	Blade of Saeldor (c) (Iorwerth)	slash	Defensive	26
+26053	Blade of Saeldor (c) (Trahaearn)	slash	Accurate	26
+26053	Blade of Saeldor (c) (Trahaearn)	slash	Aggressive	27
+26053	Blade of Saeldor (c) (Trahaearn)	stab	Controlled	26
+26053	Blade of Saeldor (c) (Trahaearn)	slash	Defensive	26
+26054	Blade of Saeldor (c) (Cadarn)	slash	Accurate	26
+26054	Blade of Saeldor (c) (Cadarn)	slash	Aggressive	27
+26054	Blade of Saeldor (c) (Cadarn)	stab	Controlled	26
+26054	Blade of Saeldor (c) (Cadarn)	slash	Defensive	26
+26055	Blade of Saeldor (c) (Crwys)	slash	Accurate	26
+26055	Blade of Saeldor (c) (Crwys)	slash	Aggressive	27
+26055	Blade of Saeldor (c) (Crwys)	stab	Controlled	26
+26055	Blade of Saeldor (c) (Crwys)	slash	Defensive	26
+26056	Blade of Saeldor (c) (Meilyr)	slash	Accurate	26
+26056	Blade of Saeldor (c) (Meilyr)	slash	Aggressive	27
+26056	Blade of Saeldor (c) (Meilyr)	stab	Controlled	26
+26056	Blade of Saeldor (c) (Meilyr)	slash	Defensive	26
+26057	Blade of Saeldor (c) (Amlodd)	slash	Accurate	26
+26057	Blade of Saeldor (c) (Amlodd)	slash	Aggressive	27
+26057	Blade of Saeldor (c) (Amlodd)	stab	Controlled	26
+26057	Blade of Saeldor (c) (Amlodd)	slash	Defensive	26
+26058	Abyssal bludgeon	crush	Aggressive	26
+26059	Zamorakian hasta	stab	Controlled	23
+26059	Zamorakian hasta	slash	Controlled	23
+26059	Zamorakian hasta	crush	Controlled	23
+26059	Zamorakian hasta	stab	Defensive	23
+26060	Dragon hasta	stab	Controlled	21
+26060	Dragon hasta	slash	Controlled	21
+26060	Dragon hasta	crush	Controlled	21
+26060	Dragon hasta	stab	Defensive	21
+26061	Dragon hasta	stab	Controlled	21
+26061	Dragon hasta	slash	Controlled	21
+26061	Dragon hasta	crush	Controlled	21
+26061	Dragon hasta	stab	Defensive	21
+26062	Dragon hasta	stab	Controlled	21
+26062	Dragon hasta	slash	Controlled	21
+26062	Dragon hasta	crush	Controlled	21
+26062	Dragon hasta	stab	Defensive	21
+26063	Dragon hasta	stab	Controlled	21
+26063	Dragon hasta	slash	Controlled	21
+26063	Dragon hasta	crush	Controlled	21
+26063	Dragon hasta	stab	Defensive	21
+26064	Dragon hasta	stab	Controlled	21
+26064	Dragon hasta	slash	Controlled	21
+26064	Dragon hasta	crush	Controlled	21
+26064	Dragon hasta	stab	Defensive	21
+26065	Dragon shortsword	stab	Accurate	21
+26065	Dragon shortsword	stab	Aggressive	22
+26065	Dragon shortsword	slash	Aggressive	22
+26065	Dragon shortsword	stab	Defensive	21
+26066	Granite hammer	crush	Accurate	20
+26066	Granite hammer	crush	Aggressive	21
+26066	Granite hammer	crush	Defensive	20
+26067	Granite longsword	slash	Accurate	21
+26067	Granite longsword	slash	Aggressive	22
+26067	Granite longsword	stab	Controlled	21
+26067	Granite longsword	slash	Defensive	21
+26068	Crystal halberd	stab	Controlled	31
+26068	Crystal halberd	slash	Aggressive	31
+26068	Crystal halberd	stab	Defensive	30
+26070	Soulreaper axe	slash	Accurate	40
+26070	Soulreaper axe	slash	Aggressive	41
+26070	Soulreaper axe	crush	Aggressive	41
+26070	Soulreaper axe	slash	Defensive	40
+26071	Vesta's blighted longsword	slash	Accurate	30
+26071	Vesta's blighted longsword	slash	Aggressive	31
+26071	Vesta's blighted longsword	stab	Controlled	31
+26071	Vesta's blighted longsword	slash	Defensive	30
+26072	Leaf-bladed battleaxe	slash	Accurate	26
+26072	Leaf-bladed battleaxe	slash	Aggressive	27
+26072	Leaf-bladed battleaxe	crush	Aggressive	27
+26072	Leaf-bladed battleaxe	slash	Defensive	26
+26073	Arkan blade	slash	Accurate	21
+26073	Arkan blade	slash	Aggressive	22
+26073	Arkan blade	stab	Controlled	22
+26073	Arkan blade	slash	Defensive	21
+26074	Earthbound tecpatl	stab	Accurate	21
+26074	Earthbound tecpatl	stab	Aggressive	22
+26074	Earthbound tecpatl	slash	Aggressive	22
+26074	Earthbound tecpatl	stab	Defensive	21
+26075	Infernal tecpatl	stab	Accurate	22
+26075	Infernal tecpatl	slash	Aggressive	23
+26075	Infernal tecpatl	crush	Aggressive	23
+26075	Infernal tecpatl	slash	Defensive	22
+26076	Glacial temotli	crush	Accurate	21
+26076	Glacial temotli	crush	Aggressive	22
+26076	Glacial temotli	crush	Defensive	21
+26077	Sulphur blades	slash	Accurate	21
+26077	Sulphur blades	slash	Aggressive	22
+26077	Sulphur blades	stab	Controlled	22
+26077	Sulphur blades	slash	Defensive	21
+26079	Sunspear	stab	Controlled	23
+26079	Sunspear	slash	Controlled	23
+26079	Sunspear	crush	Controlled	23
+26079	Sunspear	stab	Defensive	22
+26122	Abyssal whip (or)	slash	Accurate	24
+26122	Abyssal whip (or)	slash	Controlled	25
+26122	Abyssal whip (or)	slash	Defensive	24
+26123	Abyssal tentacle (or)	slash	Accurate	25
+26123	Abyssal tentacle (or)	slash	Controlled	25
+26123	Abyssal tentacle (or)	slash	Defensive	25
+26124	Rune crossbow (or)	ranged	Accurate	31
+26124	Rune crossbow (or)	ranged	Rapid	30
+26124	Rune crossbow (or)	ranged	Longrange	30
+26136	Dragon claws (or)	slash	Accurate	20
+26136	Dragon claws (or)	slash	Aggressive	21
+26136	Dragon claws (or)	stab	Controlled	20
+26136	Dragon claws (or)	slash	Defensive	20
+26144	Elder maul (or)	crush	Accurate	35
+26144	Elder maul (or)	crush	Aggressive	36
+26144	Elder maul (or)	crush	Defensive	35
+26148	Iban's staff (o)	crush	Accurate	19
+26148	Iban's staff (o)	crush	Aggressive	20
+26148	Iban's staff (o)	crush	Defensive	19
+26149	Trident of the Swamp (o)	magic	Accurate	31
+26150	Trident of the Swamp (o)	magic	Accurate	31
+26151	Trident of the Swamp (e) (o)	magic	Accurate	31
+26152	Trident of the Swamp (e) (o)	magic	Accurate	31
+26153	Trident of the Seas (o)	magic	Accurate	28
+26154	Trident of the Seas (o)	magic	Accurate	0
+26155	Trident of the Seas (e) (o)	magic	Accurate	28
+26156	Trident of the Seas (e) (o)	magic	Accurate	28
+26206	Dragon harpoon	stab	Accurate	18
+26206	Dragon harpoon	stab	Aggressive	18
+26206	Dragon harpoon	slash	Aggressive	18
+26206	Dragon harpoon	stab	Defensive	18
+26215	Sarachnis cudgel	crush	Accurate	22
+26215	Sarachnis cudgel	crush	Aggressive	23
+26215	Sarachnis cudgel	stab	Controlled	23
+26215	Sarachnis cudgel	crush	Defensive	22
+26284	Hill giant club	crush	Accurate	22
+26284	Hill giant club	crush	Aggressive	23
+26284	Hill giant club	crush	Defensive	22
+26288	Bryophyta's staff	crush	Accurate	19
+26288	Bryophyta's staff	crush	Aggressive	20
+26288	Bryophyta's staff	crush	Defensive	19
+26292	Bryophyta's staff	crush	Accurate	19
+26292	Bryophyta's staff	crush	Aggressive	20
+26292	Bryophyta's staff	crush	Defensive	19
+26341	Crystal harpoon	stab	Accurate	18
+26341	Crystal harpoon	stab	Aggressive	18
+26341	Crystal harpoon	slash	Aggressive	18
+26341	Crystal harpoon	stab	Defensive	18
+26342	Crystal harpoon	stab	Accurate	18
+26342	Crystal harpoon	stab	Aggressive	18
+26342	Crystal harpoon	slash	Aggressive	18
+26342	Crystal harpoon	stab	Defensive	18
+26343	Infernal harpoon	stab	Accurate	18
+26343	Infernal harpoon	stab	Aggressive	18
+26343	Infernal harpoon	slash	Aggressive	18
+26343	Infernal harpoon	stab	Defensive	18
+26344	Infernal harpoon	stab	Accurate	18
+26344	Infernal harpoon	stab	Aggressive	18
+26344	Infernal harpoon	slash	Aggressive	18
+26344	Infernal harpoon	stab	Defensive	18

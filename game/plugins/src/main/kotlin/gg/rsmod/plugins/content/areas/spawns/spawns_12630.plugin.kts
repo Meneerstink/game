@@ -371,15 +371,6 @@ spawn_npc(
 ) // Turoth
 spawn_npc(
     npc = Npcs.TUROTH_1628,
-    x = 3164,
-    z = 5540,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Turoth
-spawn_npc(
-    npc = Npcs.TUROTH_1628,
     x = 3162,
     z = 5541,
     height = 0,
@@ -450,15 +441,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Infernal Mage
-spawn_npc(
-    npc = Npcs.GIANT_CRYPT_RAT,
-    x = 3187,
-    z = 5510,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Giant crypt rat
 spawn_npc(
     npc = Npcs.GIANT_CRYPT_RAT,
     x = 3187,

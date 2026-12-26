@@ -11,15 +11,6 @@ spawn_npc(
 ) // Jiggling crate
 spawn_npc(
     npc = Npcs.JIGGLING_CRATE,
-    x = 3298,
-    z = 3514,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Jiggling crate
-spawn_npc(
-    npc = Npcs.JIGGLING_CRATE,
     x = 3304,
     z = 3506,
     height = 0,

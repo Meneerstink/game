@@ -8,6 +8,7 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.filterableMessage
 import gg.rsmod.plugins.api.ext.hasEquipped
+import gg.rsmod.plugins.api.ext.hit
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.skills.farming.data.Patch
 import gg.rsmod.plugins.content.skills.farming.data.Seed
@@ -43,12 +44,15 @@ class HarvestingHandler(
                 wait(harvestWaitTime)
                 if (canHarvest()) {
                     player.addXp(Skills.FARMING, state.seed!!.harvest.harvestXp * gg.rsmod.plugins.content.diaries.DiaryItems.faladorFarmFactor(player, state.patch))
-                    if (state.seed!! == Seed.Limpwurt) {
+                    if (state.seed!! == Seed.Limpwurt || state.seed!! == Seed.Belladonna) {
                         val extra = (player.world.random(player.skills.getCurrentLevel(Skills.FARMING) - 1) - 1) / 10
+                        // OSRS Wiki "Belladonna": always six, more with the level, eighteen at most at 99. ADAPTED: the Wiki gives no formula.
+                        val produced =
+                            if (state.seed!! == Seed.Belladonna) 6 + player.world.random(player.skills.getCurrentLevel(Skills.FARMING).coerceAtMost(99)) / 8 else 3 + extra
                         val transaction =
                             player.inventory.add(
                                 state.seed!!.produce.id,
-                                amount = 3 + extra,
+                                amount = produced,
                                 assureFullInsertion = false,
                             )
                         for (i in 0 until transaction.getLeftOver()) {
@@ -96,6 +100,13 @@ class HarvestingHandler(
 
         if (player.inventory.freeSlotCount < state.seed!!.produce.amount) {
             player.message("You don't have enough inventory space for that.")
+            return false
+        }
+
+        // OSRS Wiki "Belladonna": without gloves the plant hits for 2 (poison hitsplat) instead of giving nightshade.
+        if (state.seed!! == Seed.Belladonna && player.equipment[EquipmentType.GLOVES.id] == null) {
+            player.message("The belladonna stings you! You should wear gloves to pick it.")
+            player.hit(damage = 2, type = gg.rsmod.plugins.api.HitType.POISON)
             return false
         }
 

@@ -21,6 +21,10 @@ if (file.exists()) {
 val importedSounds = File(NpcCombatAudio.IMPORTED_PATH)
 if (importedSounds.exists()) logger.info("Npc combat audio: {} imported OSRS npc rows.", NpcCombatAudio.loadImported(importedSounds))
 
+// Night run 26-12: sounds for the live npcs that no table above covers.
+val soundGaps = File(NpcCombatAudio.GAPS_PATH)
+if (soundGaps.exists()) logger.info("Npc combat audio: {} npcs with an empty sound slot filled.", NpcCombatAudio.loadGaps(soundGaps))
+
 val deathScripts = File("./data/cfg/npcs/death-sound-scripts.json")
 if (deathScripts.exists()) NpcCombatAudio.loadDeathByScript(deathScripts)
 

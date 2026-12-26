@@ -20,8 +20,8 @@ spawn_npc(
 ) // Purple Pewter Secretary
 spawn_npc(
     npc = Npcs.YELLOW_FORTUNE_SECRETARY,
-    x = 2840,
-    z = 10176,
+    x = 2870,
+    z = 10209,
     height = 1,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -214,8 +214,8 @@ spawn_npc(
 ) // Wemund
 spawn_npc(
     npc = Npcs.RANDIVOR,
-    x = 2840,
-    z = 10176,
+    x = 2892,
+    z = 10212,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -223,8 +223,8 @@ spawn_npc(
 ) // Randivor
 spawn_npc(
     npc = Npcs.HERVI,
-    x = 2840,
-    z = 10176,
+    x = 2888,
+    z = 10212,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -266,8 +266,8 @@ spawn_npc(
 ) // Librarian
 spawn_npc(
     npc = Npcs.ASSISTANT,
-    x = 2840,
-    z = 10176,
+    x = 2860,
+    z = 10226,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -275,8 +275,8 @@ spawn_npc(
 ) // Assistant
 spawn_npc(
     npc = Npcs.CUSTOMER,
-    x = 2840,
-    z = 10176,
+    x = 2862,
+    z = 10225,
     height = 1,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -338,14 +338,14 @@ spawn_npc(
 ) // Haera
 spawn_npc(
     npc = Npcs.ULIFED,
-    x = 2840,
-    z = 10176,
+    x = 2899,
+    z = 10218,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
     static = false,
 ) // Ulifed
-spawn_npc(npc = Npcs.KARL, x = 2840, z = 10176, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Karl
+spawn_npc(npc = Npcs.KARL, x = 2900, z = 10227, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Karl
 spawn_npc(
     npc = Npcs.GAUSS,
     x = 2836,
@@ -357,14 +357,14 @@ spawn_npc(
 ) // Gauss
 spawn_npc(
     npc = Npcs.MYNDILL,
-    x = 2840,
-    z = 10176,
+    x = 2855,
+    z = 10224,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
     static = false,
 ) // Myndill
-spawn_npc(npc = Npcs.KJUT, x = 2840, z = 10176, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Kjut
+spawn_npc(npc = Npcs.KJUT, x = 2906, z = 10216, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Kjut
 spawn_npc(
     npc = Npcs.TOMBAR,
     x = 2854,
@@ -394,8 +394,8 @@ spawn_npc(
 ) // Audmann
 spawn_npc(
     npc = Npcs.DWARVEN_BOATMAN_2206,
-    x = 2840,
-    z = 10176,
+    x = 2888,
+    z = 10227,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -479,15 +479,6 @@ spawn_npc(
     npc = Npcs.LAVAFLOW_MINER_13403,
     x = 2848,
     z = 10210,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Lava-flow miner
-spawn_npc(
-    npc = Npcs.LAVAFLOW_MINER_13406,
-    x = 2840,
-    z = 10176,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,

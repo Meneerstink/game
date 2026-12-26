@@ -161,7 +161,9 @@ on_obj_option(obj = Objs.CRUMBLING_WALL, option = "Climb-over") {
 on_obj_option(obj = 43533, option = "Run-up") {
     if (!player.barbarianLevel(90)) return@on_obj_option
     obstacle {
-        walkToTile(player, Tile(2538, 3540))
+        // Night run 26-12: the wall is used from inside the yard (its access mask only leaves the north open); 3540 lies outside the
+        // building, so the advanced course stopped here with "I can't reach that!" for everybody.
+        walkToTile(player, Tile(2538, 3542))
         face(player, Direction.NORTH)
         player.animate(10492)
         wait(6)

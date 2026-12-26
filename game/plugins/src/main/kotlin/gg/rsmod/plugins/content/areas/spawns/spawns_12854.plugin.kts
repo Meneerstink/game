@@ -16,7 +16,7 @@ spawn_npc(npc = Npcs.CAPTAIN_ROVIN, x = 3204, z = 3495, height = 2, walkRadius =
 spawn_npc(npc = Npcs.MONK_OF_ZAMORAK_1045, x = 3213, z = 3476, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.GRIZZLY_BEAR_1195, x = 3228, z = 3501, walkRadius = 5, direction = Direction.SOUTH_WEST)
 spawn_npc(npc = Npcs.TREZNOR, x = 3229, z = 3456, walkRadius = 5, direction = Direction.NORTH_WEST)
-spawn_npc(npc = Npcs.RELDO, x = 3208, z = 3496, walkRadius = 5, direction = Direction.WEST)
+spawn_npc(npc = Npcs.RELDO, x = 3209, z = 3495, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.TOOL_LEPRECHAUN, x = 3232, z = 3459, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.ESTATE_AGENT, x = 3240, z = 3474, walkRadius = 3, direction = Direction.NORTH_WEST)
 spawn_npc(npc = Npcs.AEONISIG_RAISPHER, x = 3222, z = 3475, direction = Direction.SOUTH_WEST)

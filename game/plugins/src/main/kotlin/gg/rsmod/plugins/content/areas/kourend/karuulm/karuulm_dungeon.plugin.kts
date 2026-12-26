@@ -89,6 +89,8 @@ shortcut(ROCKS, "climb") {
 }
 
 // Into the wyrm and hydra halls that need a task.
+// Night run 26-12: a wall piece and the lava lie between him and the object on both sides ("I can't reach that!" for everyone).
+world.plugins.setObjApproachDistance(LAVA_GAP, 4)
 shortcut(LAVA_GAP, "jump") {
     val gap = player.getInteractingGameObj().tile
     cross(true, gap.z - 1, gap.z + 4, gap.x..gap.x + 3, JUMP, 45)

@@ -20,7 +20,38 @@ import gg.rsmod.plugins.api.ext.playSound
 object Potions {
     private const val TICK_DELAY = 3
 
-    private fun canDrink(player: Player): Boolean = !player.timers.has(POTION_DELAY)
+    internal fun canDrink(player: Player): Boolean = !player.timers.has(POTION_DELAY)
+
+    /** True when a rule here, or the potion itself, refuses this drink (it says so); the potion delay is checked apart. */
+    internal fun refuses(player: Player, potion: Potion): Boolean =
+        gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(
+            player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.DRINK,
+        ) ||
+            (potion.heals && gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(
+                player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.EAT,
+            )) ||
+            (potion.heals && gg.rsmod.plugins.content.activity.toa.ToaConsumables.refusesHealingDrink(player)) ||
+            !potion.potionType.canDrink(player)
+
+    /** What one dose does; also used by the Chugging barrel ([ChuggingBarrel]). The mix heal is the caller's. */
+    internal fun effect(player: Player, potion: Potion) {
+        // Owner live report 2026-09-17c ("super combat if u drink it doesnt give stats"): the path reads correct, so the levels around
+        // the effect are traced - the next live sip shows whether the boost is applied and something undoes it, or it never applies.
+        val combat = intArrayOf(0, 1, 2, 4, 6)
+        val before = combat.map { player.skills.getCurrentLevel(it) }
+        try {
+            potion.potionType.apply(player)
+            SkillPotions.shareMix(player, potion.potionType)
+        } finally {
+            // Audit C-01: the dose is already consumed, so the delays must hold even when an effect throws;
+            // otherwise a failing effect allowed several drinks in the same tick.
+            player.timers[POTION_DELAY] = TICK_DELAY
+            player.timers[FOOD_DELAY] = TICK_DELAY
+        }
+        gg.rsmod.game.model.AvTrace.log {
+            "potion drink item=${potion.item} type=${potion.potionType} att/def/str/rng/mag before=$before after=${combat.map { player.skills.getCurrentLevel(it) }}"
+        }
+    }
 
     fun drink(
         player: Player,
@@ -37,18 +68,7 @@ object Potions {
     ) {
         // A stale click must not remove the same id from another slot (ItemContainer.remove scans forward).
         if (player.inventory[slot]?.id != potion.item) return
-        if (!canDrink(player) ||
-            gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(
-                player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.DRINK,
-            ) ||
-            (potion.heals && gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(
-                player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.EAT,
-            )) ||
-            (potion.heals && gg.rsmod.plugins.content.activity.toa.ToaConsumables.refusesHealingDrink(player)) ||
-            !potion.potionType.canDrink(player)
-        ) {
-            return
-        }
+        if (!canDrink(player) || refuses(player, potion)) return
         if (player.inventory.remove(item = potion.item, beginSlot = slot).hasSucceeded()) {
             // PROJECT48 S16 Potion Master: a saved dose stays in the vial.
             if (gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilConsumables.keepsPotionDose(player)) {
@@ -73,22 +93,7 @@ object Potions {
                 }
             player.animate(anim)
             player.playSound(Sfx.LIQUID)
-            // Owner live report 2026-09-17c ("super combat if u drink it doesnt give stats"): the path reads correct, so the levels around
-            // the effect are traced - the next live sip shows whether the boost is applied and something undoes it, or it never applies.
-            val combat = intArrayOf(0, 1, 2, 4, 6)
-            val before = combat.map { player.skills.getCurrentLevel(it) }
-            try {
-                potion.potionType.apply(player)
-                SkillPotions.shareMix(player, potion.potionType)
-            } finally {
-                // Audit C-01: the dose is already consumed, so the delays must hold even when an effect throws;
-                // otherwise a failing effect allowed several drinks in the same tick.
-                player.timers[POTION_DELAY] = TICK_DELAY
-                player.timers[FOOD_DELAY] = TICK_DELAY
-            }
-            gg.rsmod.game.model.AvTrace.log {
-                "potion drink item=${potion.item} type=${potion.potionType} att/def/str/rng/mag before=$before after=${combat.map { player.skills.getCurrentLevel(it) }}"
-            }
+            effect(player, potion)
             // 667 barbarian mixes: the base potion's effect, then the mix heal and the OSRS mix message (BarbarianMixes).
             if (potion.mixHeal > 0) {
                 player.heal(potion.mixHeal)

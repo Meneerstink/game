@@ -4,7 +4,6 @@ import gg.rsmod.game.fs.def.ObjectDef
 import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
-import gg.rsmod.game.model.collision.CollisionManager
 import gg.rsmod.game.model.entity.GameObject
 
 /**
@@ -40,7 +39,7 @@ object GenericStairs {
         val counterpartTile = Tile(stair.tile.x, stair.tile.z, floor)
         val counterpart = stairAt(world, counterpartTile, opposite) ?: return null
         val preferred = Tile(from.x, from.z, floor)
-        return standTile(world, preferred, counterpart.tile)
+        return gg.rsmod.plugins.content.mechanics.ladders.GenericLadders.standTile(world, preferred, counterpart.tile, counterpart)
     }
 
     private fun stairAt(world: World, tile: Tile, direction: Direction): GameObject? {
@@ -50,14 +49,5 @@ object GenericStairs {
                 val def = obj.getDef(world.definitions)
                 isStair(def) && def.options.any { optionDirection(it) == direction }
             }
-    }
-
-    private fun standTile(world: World, preferred: Tile, counterpart: Tile): Tile? {
-        if (preferred.isWithinRadius(counterpart, 1) && !world.collision.isClipped(preferred)) {
-            return preferred
-        }
-        return listOf(0 to -1, 0 to 1, -1 to 0, 1 to 0, -1 to -1, 1 to -1, -1 to 1, 1 to 1)
-            .map { (dx, dz) -> Tile(counterpart.x + dx, counterpart.z + dz, counterpart.height) }
-            .firstOrNull { !world.collision.isClipped(it) }
     }
 }

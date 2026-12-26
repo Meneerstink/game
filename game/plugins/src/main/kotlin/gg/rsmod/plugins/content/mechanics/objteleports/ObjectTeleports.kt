@@ -52,6 +52,10 @@ object ObjectTeleports {
         val delta: Point? = null,
         val near: Area? = null,
         val source: String? = null,
+        /** Where the player stands to use it: an obstacle crossed both ways has one entry per side, the nearest side wins. */
+        val from: Point? = null,
+        val skill: Int? = null,
+        val level: Int = 1,
     )
 
     private class Table(
@@ -139,9 +143,15 @@ object ObjectTeleports {
         tile: Tile,
         ids: Collection<Int>,
         option: String?,
+        player: Tile? = null,
     ): Entry? {
         val wanted = normalise(option)
-        return entriesAt(tile).firstOrNull { it.id in ids && normalise(it.option) == wanted }
+        val matches = entriesAt(tile).filter { it.id in ids && normalise(it.option) == wanted }
+        if (player == null) return matches.firstOrNull()
+        return matches.minByOrNull { e ->
+            val f = e.from ?: return@minByOrNull 0
+            (if (f.height != player.height) 1000 else 0) + maxOf(Math.abs(f.x - player.x), Math.abs(f.z - player.z))
+        }
     }
 
     fun destination(
@@ -185,7 +195,12 @@ object ObjectTeleports {
         val def = defs.get(ObjectDef::class.java, transformed)
         val option = def.options.getOrNull(opt - 1) ?: return false
         val ids = setOf(transformed, obj.id)
-        find(obj.tile, ids, option)?.let {
+        find(obj.tile, ids, option, player.tile)?.let {
+            if (it.skill != null && player.skills.getCurrentLevel(it.skill) < it.level) {
+                val name = gg.rsmod.plugins.api.Skills.getSkillName(player.world, it.skill)
+                player.message("You need a $name level of ${it.level} to do that.")
+                return true
+            }
             travel(player, def.name, it)
             return true
         }
@@ -216,6 +231,32 @@ object ObjectTeleports {
         return true
     }
 
+    /** A size-1 pawn can leave [tile] in at least one direction. */
+    private fun standable(
+        world: gg.rsmod.game.model.World,
+        tile: Tile,
+    ): Boolean = gg.rsmod.game.model.Direction.NESW.any { world.collision.canTraverse(tile = tile, direction = it, projectile = false, water = false) }
+
+    /**
+     * Night run 26-12: 27 sourced landings lie on a tile the 667 map blocks (scan + bots: both Port Sarim ladders, Waterbirth), so the
+     * player was stuck there. Such a landing becomes the nearest free tile, first of all the one right above/below the player: that one
+     * is inside the same building.
+     */
+    internal fun landing(
+        to: Tile,
+        from: Tile,
+        radius: Int = 3,
+        free: (Tile) -> Boolean,
+    ): Tile {
+        if (free(to)) return to
+        val under = Tile(from.x, from.z, to.height)
+        val near =
+            (-radius..radius).flatMap { dx -> (-radius..radius).map { dz -> to.transform(dx, dz) } }
+                .sortedWith(compareBy({ maxOf(Math.abs(it.x - to.x), Math.abs(it.z - to.z)) }, { Math.abs(it.x - from.x) + Math.abs(it.z - from.z) }))
+        val inside = under.takeIf { maxOf(Math.abs(it.x - to.x), Math.abs(it.z - to.z)) <= radius && free(it) }
+        return inside ?: near.firstOrNull(free) ?: to
+    }
+
     /**
      * For hand-written handlers bound to an object id that only implement some of that id's tiles:
      * the remaining tiles fall through to the table instead of silently doing nothing.
@@ -244,7 +285,10 @@ object ObjectTeleports {
             } else {
                 wait(1)
             }
-            player.moveTo(destination(entry, player.tile))
+            val from = player.tile
+            val to = destination(entry, from)
+            player.world.chunks.get(to) // collision of a floor nobody visited yet
+            player.moveTo(landing(to, from) { standable(player.world, it) })
         }
     }
 

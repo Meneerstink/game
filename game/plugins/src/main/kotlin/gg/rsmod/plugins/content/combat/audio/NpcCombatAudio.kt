@@ -135,7 +135,40 @@ object NpcCombatAudio {
 
     fun hasScriptedDeathSound(npcId: Int): Boolean = npcId in deathByScript
 
-    fun rowFor(npcId: Int): Row? = familiars[npcId] ?: creatureRows[npcId] ?: baseRow(npcId)
+    fun rowFor(npcId: Int): Row? = withGaps(npcId, familiars[npcId] ?: creatureRows[npcId] ?: baseRow(npcId))
+
+    /**
+     * Night run 26-12 (world scan + 800 bot fights): 208 live npcs still attacked, blocked or died in silence. `combat-sound-gaps.json`
+     * fills only the slots every other row leaves empty: Void's sound of the same npc, else the RuneLite SoundEffectID of that creature
+     * (troll, ram, terror dog, ...), else the human weapon / hit / death sound. It never replaces a sound that exists.
+     */
+    const val GAPS_PATH = "./data/cfg/npcs/combat-sound-gaps.json"
+
+    @Volatile
+    private var gaps: Map<Int, Row> = emptyMap()
+
+    fun loadGaps(file: File = File(GAPS_PATH)): Int {
+        gaps = FileReader(file).use { Gson().fromJson(it, Array<Row>::class.java) }.associateBy { it.id }
+        return gaps.size
+    }
+
+    private fun withGaps(
+        npcId: Int,
+        base: Row?,
+    ): Row? {
+        val gap = gaps[npcId] ?: return base
+        if (base == null) return gap
+        return Row(
+            id = base.id,
+            name = base.name,
+            voidKey = base.voidKey,
+            combatDef = base.combatDef,
+            attack = if (base.attack.isEmpty() && base.attackBlocked == null) gap.attack else base.attack,
+            attackBlocked = base.attackBlocked,
+            defend = if (base.defend > 0) base.defend else gap.defend,
+            death = if (base.death > 0 || hasScriptedDeathSound(npcId)) base.death else gap.death,
+        )
+    }
 
     private fun baseRow(npcId: Int): Row? = rows[npcId] ?: registered[npcId] ?: imported[npcId] ?: aliases[npcId]?.let { rows[it] } ?: families[npcId]
 

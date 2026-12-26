@@ -760,6 +760,7 @@ gg.rsmod.game.CommandServerCommands.handlers["opheld"] = { w, a ->
             p.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM] = java.lang.ref.WeakReference(inv)
             p.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_ID] = inv.id
             p.attr[gg.rsmod.game.model.attr.INTERACTING_ITEM_SLOT] = slot
+            p.attr[gg.rsmod.game.model.attr.INTERACTING_SLOT_ATTR] = slot // IfButton1Handler sets both; some plugins read this one
             p.fullInterruption(movement = false, interactions = true, animations = false, queue = true)
             if (!w.plugins.executeItem(p, inv.id, option)) gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "opheld: no handler for item ${inv.id} option $option" }
         }

@@ -105,6 +105,12 @@ object PrayerScrolls {
         return null
     }
 
+    /** True when the prayer of [scroll] (Dexterous or Arcane) was learned before. */
+    fun knows(
+        player: Player,
+        scroll: Int,
+    ): Boolean = player.attr[if (scroll == Items.DEXTEROUS_PRAYER_SCROLL) RIGOUR_UNLOCKED else AUGURY_UNLOCKED] == true
+
     /** "Read": learns the prayer for good and uses the scroll; false when it was already learned (the scroll stays). */
     fun read(
         player: Player,

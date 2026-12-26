@@ -539,6 +539,14 @@ object NonTransmittedVarbitDefinitionProvider {
                     it.endBit = bits.last
                 }
             }
+        } + NonTransmittedVarpDefinitionProvider.SPECIAL_PATCHES.flatMap { patch ->
+            listOf(20_000 to 0..0, 30_000 to 7..8, 40_000 to 2..6).map { (base, bits) ->
+                VarbitDef(base + patch).also {
+                    it.varp = 10_000 + patch
+                    it.startBit = bits.first
+                    it.endBit = bits.last
+                }
+            }
         }
 
     init {

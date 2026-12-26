@@ -47,15 +47,6 @@ spawn_npc(
 ) // Shadow spider
 spawn_npc(
     npc = Npcs.SHADOW_SPIDER,
-    x = 3288,
-    z = 5480,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow spider
-spawn_npc(
-    npc = Npcs.SHADOW_SPIDER,
     x = 3293,
     z = 5475,
     height = 0,
@@ -397,15 +388,6 @@ spawn_npc(
     static = false,
 ) // Poison spider
 spawn_npc(
-    npc = Npcs.BIG_WOLF,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Big Wolf
-spawn_npc(
     npc = Npcs.GREEN_DRAGON,
     x = 3307,
     z = 5462,
@@ -432,15 +414,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Green dragon
-spawn_npc(
-    npc = Npcs.DIRE_WOLF,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Dire Wolf
 spawn_npc(npc = Npcs.LEECH, x = 3290, z = 5456, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Leech
 spawn_npc(npc = Npcs.LEECH, x = 3292, z = 5453, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Leech
 spawn_npc(npc = Npcs.LEECH, x = 3287, z = 5449, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Leech
@@ -588,87 +561,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Jelly
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
-spawn_npc(
-    npc = Npcs.SHADOW_HOUND,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Shadow Hound
 spawn_npc(
     npc = Npcs.BLOODWORM,
     x = 3291,
@@ -923,15 +815,6 @@ spawn_npc(
 ) // Crypt spider
 spawn_npc(
     npc = Npcs.CRYPT_SPIDER,
-    x = 3288,
-    z = 5480,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Crypt spider
-spawn_npc(
-    npc = Npcs.CRYPT_SPIDER,
     x = 3294,
     z = 5469,
     height = 0,
@@ -1137,24 +1020,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Giant crypt rat
-spawn_npc(
-    npc = Npcs.BIG_WOLF_6046,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Big Wolf
-spawn_npc(
-    npc = Npcs.BIG_WOLF_6046,
-    x = 3272,
-    z = 5464,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Big Wolf
 spawn_npc(
     npc = Npcs.GIANT_ANT_WORKER,
     x = 3302,

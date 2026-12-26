@@ -31,6 +31,11 @@ import kotlin.math.min
  * sourced facts - see each one's own comment.
  */
 object HandCannon {
+    /** SPELER-20261226-1: the cannon's own 667 fire sequence (its frame sound is the shot), muzzle flash and ball - Matrix 718 PlayerCombat, case 15241. */
+    const val FIRE_ANIMATION = 12174
+    const val FIRE_GRAPHIC = 2138
+    const val SHOT_GRAPHIC = 2143
+
     /**
      * Firemaking level -> raw per-shot explosion chance. Linearly interpolated between the
      * only two concrete data points the (EOC-era) RS3 wiki gives - "at Firemaking 61, raw

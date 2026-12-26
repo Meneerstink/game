@@ -66,6 +66,13 @@ enum class RangedProjectile(
                 // OSRS-IMPORT antler bolts: no 667 antler bolt graphic exists, the 667 bolt projectile is used (ADAPTED_TO_667).
                 arrayOf(Items.SUNLIGHT_ANTLER_BOLTS, Items.MOONLIGHT_ANTLER_BOLTS),
     ),
+    /** SPELER-20261226-1: muzzle flash 2138 and cannon ball 2143 (HandCannon), low from the hip. */
+    HAND_CANNON_SHOT(
+        gfx = gg.rsmod.plugins.content.mechanics.weapons.HandCannon.SHOT_GRAPHIC,
+        drawback = Graphic(gg.rsmod.plugins.content.mechanics.weapons.HandCannon.FIRE_GRAPHIC, 0),
+        type = ProjectileType.HAND_CANNON,
+        items = arrayOf(Items.HAND_CANNON_SHOT),
+    ),
     TRAINING_ARROW(
         gfx = Gfx.TRAINING_ARROW_IN_FLIGHT,
         drawback = Graphic(Gfx.TRAINING_ARROW_DRAWBACK, 96),

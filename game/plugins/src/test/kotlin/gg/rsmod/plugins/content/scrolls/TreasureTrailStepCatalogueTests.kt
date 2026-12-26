@@ -10,6 +10,19 @@ class TreasureTrailStepCatalogueTests {
     private val raw get() = File(RspsPaths.data("cfg/clue/steps.json")).readText()
     private val rows get() = TreasureTrailStepCatalogue.parse(raw).rows
 
+    @Test
+    fun `a source tile that is blocked in our map is solved from the tile next to it and every other one only on the spot`() {
+        val rows = TreasureTrailStepCatalogue.current.rows
+        val blocked = rows.filter { row -> row.points.any { it in TreasureTrailStepCatalogue.BLOCKED } }
+        assertEquals(4, blocked.size)
+        blocked.forEach { row ->
+            assertTrue(row.at(row.points.single().transform(1, 1)), row.key)
+            assertTrue(!row.at(row.points.single().transform(2, 0)), row.key)
+        }
+        val other = rows.first { it.points.size == 1 && it !in blocked }
+        assertTrue(other.at(other.points.single()) && !other.at(other.points.single().transform(1, 0)))
+    }
+
     @Test fun `all emote scrolls show the source instruction without the Wiki editorial prefix`() {
         assertEquals(23,rows.count { it.action==TreasureTrailStepCatalogue.Action.EMOTE })
         assertTrue(rows.none { "The emote reveals" in it.hint })

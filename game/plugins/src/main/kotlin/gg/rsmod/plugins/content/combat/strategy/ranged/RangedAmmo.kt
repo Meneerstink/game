@@ -62,6 +62,9 @@ object RangedAmmo {
         if (gg.rsmod.plugins.content.starter.DeadmanStarterPack.isBow(player.getEquipment(EquipmentType.WEAPON)?.id)) return null
         // Crystal bows and the Bow of Faerdhinen generate their own arrows: worn ammo is never fired or used.
         if (gg.rsmod.plugins.content.items.osrs.CrystalEquipment.isCrystalBow(player.getEquipment(EquipmentType.WEAPON)?.id)) return null
+        // Craw's bow and the Webweaver bow run on revenant ether (OSRS Wiki "does not require ammunition"): worn arrows are neither fired
+        // nor counted. Without this a dragon arrow in the slot added +60 ranged strength.
+        if (player.getEquipment(EquipmentType.WEAPON)?.id in gg.rsmod.plugins.content.items.osrs.RevenantBows.ALL) return null
         val slot = player.getEquipment(EquipmentType.AMMO)
         // A duel with the ammunition slot disabled also disables the quiver's own ammunition.
         val stored =

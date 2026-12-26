@@ -10,6 +10,7 @@ on_item_option(item = Items.BUCKET_OF_WATER, option = "empty") {
             ).hasSucceeded()
     if (itemHasBeenRemoved) {
         player.inventory[itemSlot] = Item(Items.BUCKET)
+        player.playSound(Sfx.LIQUID)
         player.message("You empty the contents of the bucket on the floor.")
     }
 }

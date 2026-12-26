@@ -2,52 +2,59 @@ package gg.rsmod.plugins.content.items.osrs
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.plugins.api.EquipmentType
-import gg.rsmod.plugins.api.ext.hasEquipped
-import gg.rsmod.plugins.api.ext.message
-import kotlin.math.floor
+import gg.rsmod.plugins.api.ext.getEquipment
 
 /**
- * AUDIT-2612: the Soulreaper axe had its stats and a special bar, but no Soul Stacks and no special. OSRS Wiki "Soulreaper axe" (26-12-2026):
- * every attack with it, a miss too, gives a stack (at most 5) after the damage of that attack; a stack raises Strength 6 %, additive with
- * prayers; a stack is lost for every 50 ticks without an attack with the axe; the stacks stay when the weapon is switched. Since the change
- * of 22 July 2026 a stack costs no hitpoints, so losing them heals nothing either. The special, Behead, takes every stack: +12 % accuracy
- * and +6 % minimum and maximum hit each, without special attack energy.
+ * Soulreaper axe (OSRS Wiki "Soulreaper axe" and the wiki DPS calculator, 26-12-2026; SPELER-20261225-20: its max hit missed both rules):
+ * - Soul Stacks: every swing, also a miss, adds one after its own damage is calculated, up to five; each gives +6% Strength level,
+ *   additive with the prayers and only for the axe itself; "one stack decaying every 50 ticks" without a swing. Stacks cost no health.
+ * - Behead: no special attack energy; consumes all stacks (their Strength boost first) for +12% accuracy, +6% max hit and a minimum hit
+ *   of 6% of the max hit per stack.
  */
 object SoulreaperAxe {
     const val MAX_STACKS = 5
     const val DECAY_TICKS = 50
-    const val STRENGTH_PERCENT = 6
-    const val BEHEAD_ACCURACY_PERCENT = 12
-    const val BEHEAD_DAMAGE_PERCENT = 6
 
-    private val STACKS = AttributeKey<Int>()
-    private val LAST_ATTACK = AttributeKey<Int>()
+    val STACKS = AttributeKey<Int>(resetOnDeath = true)
+    val DECAY_TIMER = TimerKey(resetOnDeath = true)
 
-    fun isWielding(player: Player): Boolean = player.hasEquipped(EquipmentType.WEAPON, OsrsMeleeWeapons.SOULREAPER_AXE)
+    fun isWielding(player: Player): Boolean = player.getEquipment(EquipmentType.WEAPON)?.id == OsrsMeleeWeapons.SOULREAPER_AXE
 
-    /** What is left of [stacks] after [idleTicks] without an attack with the axe. */
-    fun decayed(stacks: Int, idleTicks: Int): Int = (stacks - idleTicks.coerceAtLeast(0) / DECAY_TICKS).coerceIn(0, MAX_STACKS)
+    fun stacks(player: Player): Int = player.attr[STACKS] ?: 0
 
-    fun stacks(player: Player): Int {
-        val stacks = player.attr[STACKS] ?: return 0
-        return decayed(stacks, player.world.currentCycle - (player.attr[LAST_ATTACK] ?: 0))
-    }
+    /** Strength levels on top of the prayer boost, from the current (visible) Strength [level]. */
+    fun strengthBonus(player: Player, level: Int): Int = if (isWielding(player)) level * stacks(player) * 6 / 100 else 0
 
-    /** After a normal attack with the axe. */
-    fun afterAttack(player: Player) {
+    fun afterSwing(player: Player) {
         if (!isWielding(player)) return
-        val before = stacks(player)
-        val now = minOf(before + 1, MAX_STACKS)
-        player.attr[STACKS] = now
-        player.attr[LAST_ATTACK] = player.world.currentCycle
-        // ADAPTED: OSRS shows the number on the buff bar, which this client has no box for.
-        if (now != before) player.message(if (now == MAX_STACKS) "You have $now soul stacks, the most your axe can hold." else "You have $now soul stack${if (now == 1) "" else "s"}.")
+        player.attr[STACKS] = minOf(MAX_STACKS, stacks(player) + 1)
+        player.timers[DECAY_TIMER] = DECAY_TICKS
     }
 
-    /** Behead: all stacks are used up. */
-    fun takeStacks(player: Player): Int = stacks(player).also { player.attr.remove(STACKS) }
+    fun decay(player: Player) {
+        val left = stacks(player) - 1
+        if (left <= 0) {
+            player.attr.remove(STACKS)
+        } else {
+            player.attr[STACKS] = left
+            player.timers[DECAY_TIMER] = DECAY_TICKS
+        }
+    }
 
-    /** The levels the stacks add: a share of the visible Strength [level], next to the prayer bonus and not on top of it. */
-    fun strengthBonus(player: Player, level: Int): Double = if (isWielding(player)) floor(level * stacks(player) * STRENGTH_PERCENT / 100.0) else 0.0
+    /** Behead: the stacks it was fired with; they are gone before its damage is calculated. */
+    fun consume(player: Player): Int {
+        val used = stacks(player)
+        player.attr.remove(STACKS)
+        player.timers.remove(DECAY_TIMER)
+        return used
+    }
+
+    fun beheadAccuracy(stacks: Int): Double = (100 + 12 * stacks) / 100.0
+
+    fun beheadDamage(stacks: Int): Double = (100 + 6 * stacks) / 100.0
+
+    /** The minimum hit (6% of the plain max hit per stack) as a fraction of Behead's own max hit. */
+    fun beheadMinimum(stacks: Int): Double = 6.0 * stacks / (100 + 6 * stacks)
 }

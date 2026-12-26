@@ -107,7 +107,7 @@ object RangedCombatStrategy : CombatStrategy {
                     // dark bow variant (base, 667 recolours 15701-15704, OSRS painted green/blue/yellow/white).
                     (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.DARK_BOW.local ?: Int.MIN_VALUE) -> 6
                     (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.TWISTED_BOW.local ?: Int.MIN_VALUE) -> 10
-                    Items.TWISTED_BOW, in Bows.CRYSTAL_BOWS, in Bows.DARK_BOWS -> 10
+                    Items.TWISTED_BOW, in Bows.CRYSTAL_BOWS, in Bows.GOD_BOWS, in Bows.DARK_BOWS -> 10
                     // Combat run 2026-09-29, OSRS Wiki infobox attack ranges (reference\weapons\osrs_weapons.json): these fell back
                     // to the default 7, so a blowpipe fired from 7 tiles instead of 5 and the 8-tile crossbows came one tile short.
                     in BLOWPIPES -> 5

@@ -65,15 +65,6 @@ spawn_npc(
 ) // Monk of Zamorak
 spawn_npc(
     npc = Npcs.MONK_OF_ZAMORAK_190,
-    x = 3160,
-    z = 5495,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Monk of Zamorak
-spawn_npc(
-    npc = Npcs.MONK_OF_ZAMORAK_190,
     x = 3156,
     z = 5496,
     height = 0,

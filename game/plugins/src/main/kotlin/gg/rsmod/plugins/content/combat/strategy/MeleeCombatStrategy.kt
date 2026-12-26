@@ -129,6 +129,8 @@ object MeleeCombatStrategy : CombatStrategy {
         }
         val accuracy = formula.getAccuracy(pawn, target)
         val maxHit = formula.getMaxHit(pawn, target)
+        // The stack of this swing counts from the next one on (SoulreaperAxe).
+        if (pawn is Player) gg.rsmod.plugins.content.items.osrs.SoulreaperAxe.afterSwing(pawn)
         // OSRS Wiki Verac the Defiled's equipment ("Defiler"): 25 % chance of a guaranteed hit ignoring accuracy,
         // and against monsters that attack does 1 extra damage.
         val defiler = pawn is Player && MeleeCombatFormula.isWearingVerac(pawn) && world.chance(1, 4)
@@ -179,8 +181,6 @@ object MeleeCombatStrategy : CombatStrategy {
         if (pawn is Player) gg.rsmod.plugins.content.items.osrs.RevenantWeapons.afterAttack(pawn)
         // Abyssal tentacle: "the weapon will degrade after 10,000 attacks, including misses".
         if (pawn is Player) gg.rsmod.plugins.content.items.osrs.AbyssalTentacle.afterAttack(pawn)
-        // Soulreaper axe: a Soul Stack per attack, misses too, after its damage.
-        if (pawn is Player) gg.rsmod.plugins.content.items.osrs.SoulreaperAxe.afterAttack(pawn)
 
         if (damage > 0 && pawn.entityType.isPlayer) {
             addCombatXp(pawn as Player, target, damage)

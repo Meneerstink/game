@@ -42,6 +42,3 @@ spawn_npc(npc = Npcs.STUDENT_7157, x = 3077, z = 3453, direction = Direction.EAS
 
 // Students sitting the Player Safety exam (donor Void-634, barbarian_village.npc-spawns.toml).
 spawn_npc(npc = 7152, x = 3081, z = 3455, direction = Direction.EAST, static = true)
-spawn_npc(npc = 7153, x = 3081, z = 3453, direction = Direction.EAST, static = true)
-spawn_npc(npc = 7155, x = 3079, z = 3455, direction = Direction.EAST, static = true)
-spawn_npc(npc = 7157, x = 3077, z = 3453, direction = Direction.EAST, static = true)

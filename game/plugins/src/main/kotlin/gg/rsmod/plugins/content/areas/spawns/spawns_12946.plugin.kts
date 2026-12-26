@@ -344,8 +344,8 @@ spawn_npc(
 ) // Pyrefiend
 spawn_npc(
     npc = Npcs.PYREFIEND,
-    x = 3208,
-    z = 9344,
+    x = 3253,
+    z = 9363,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -362,8 +362,8 @@ spawn_npc(
 ) // Pyrefiend
 spawn_npc(
     npc = Npcs.PYREFIEND_1634,
-    x = 3208,
-    z = 9344,
+    x = 3280,
+    z = 9368,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,

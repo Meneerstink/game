@@ -162,6 +162,13 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
         }
     }
 
+    /** Photo Studio's Olm scene: [p] stands inside the chamber and the Olm rises, as after 'Quick-pass'. */
+    fun photoStart(p: Player) {
+        if (dead) return
+        p.teleportTo(CoxMap.olmTile(raid.map, Tile(CoxMap.OLM_CENTRE_SOURCE.x, CoxMap.OLM_CENTRE_SOURCE.z - 7)))
+        if (!risen) { risen = true; raid.progress = maxOf(raid.progress, 4); later(2) { rise() } }
+    }
+
     private fun rise() {
         if (closed) return
         risen = true

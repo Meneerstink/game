@@ -20,6 +20,7 @@ Food.values.forEach { food ->
             Foods.eat(player, food)
             gg.rsmod.plugins.content.diaries.Diaries.event(player, "eat:${world.definitions.get(ItemDef::class.java, food.item).name.lowercase()}") // DIARIES-OSRS Karamja hard 3
             if (food == Food.CABBAGE) gg.rsmod.plugins.content.scrolls.TreasureTrailGuardianDialogue.ateCabbage(player)
+            if (food == Food.CABBAGE_DRAYNOR) GeDrinks.boost(player, Skills.DEFENCE, 1 + player.skills.getMaxLevel(Skills.DEFENCE) * 2 / 100)
             if (food.replacement != -1) {
                 player.inventory.add(item = food.replacement, beginSlot = inventorySlot)
             }

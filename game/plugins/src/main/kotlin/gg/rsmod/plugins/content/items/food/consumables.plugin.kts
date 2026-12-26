@@ -96,6 +96,7 @@ fun effect(player: Player, itemName: String) {
     val mature = name.endsWith("(m)") || name.startsWith("mature ")
     val base = name.replace(Regex(""" \((m|\d)\)$"""), "").removePrefix("mature ")
     when (base) {
+        "jug of bad wine" -> drain(player, Skills.ATTACK, 3) // OSRS Wiki: Attack -3, no healing, it stacks
         "beer" -> { boost(player, Skills.STRENGTH, 1, 0.02); drain(player, Skills.ATTACK, 1, 0.06) }
         "keg of beer" -> { boost(player, Skills.STRENGTH, 2, 0.10); drain(player, Skills.ATTACK, 5, 0.50) }
         "grog" -> { boost(player, Skills.STRENGTH, 3); drain(player, Skills.ATTACK, 6) }

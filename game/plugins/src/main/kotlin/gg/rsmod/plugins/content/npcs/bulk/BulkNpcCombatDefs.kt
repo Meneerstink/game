@@ -120,11 +120,11 @@ object BulkNpcCombatDefs {
         var skipped = 0
         var droppedAnims = 0
         val bySource = HashMap<String, Int>()
-        val animCount = definitions.getCount(AnimDef::class.java)
 
         fun anim(id: Int): Int {
             if (id < 0) return -1
-            if (id >= animCount || definitions.getNullable(AnimDef::class.java, id) == null) {
+            // Not "id >= getCount": the sequences have gaps, so the newest imported ids (boar, lynx, swamp frog) lie above the count.
+            if (definitions.getNullable(AnimDef::class.java, id) == null) {
                 droppedAnims++
                 return -1
             }

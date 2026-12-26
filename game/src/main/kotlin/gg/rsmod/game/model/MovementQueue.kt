@@ -225,7 +225,7 @@ class MovementQueue(
         // Leaving tiles and the entered tile (clipLink) both: solid scenery flags only its own tiles, so testing the tile being
         // left alone let npcs walk into trees, rocks and tables (owner 2026-09-27, breach monsters noclipping). N169: the same
         // body rule as BFSPathFindingStrategy, so a large npc's planned diagonal past a pillar is not refused here.
-        return collision.canBodyStep(from, size, size, direction, water = water)
+        return collision.canBodyStep(from, size, size, direction, water = water, leaveSolid = pawn is Player)
     }
 
     /**

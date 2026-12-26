@@ -33,6 +33,16 @@ import kotlin.test.assertTrue
  */
 class ObjectTeleportsTests {
     @Test
+    fun `a landing on a blocked tile becomes the free tile under the player, else the nearest free one`() {
+        val to = Tile(3049, 3208, 0)
+        val from = Tile(3048, 3207, 1)
+        assertEquals(to, ObjectTeleports.landing(to, from) { true }, "a good landing never moves")
+        assertEquals(Tile(3048, 3207, 0), ObjectTeleports.landing(to, from) { it != to })
+        assertEquals(Tile(3050, 3208, 0), ObjectTeleports.landing(to, from) { it == Tile(3050, 3208, 0) })
+        assertEquals(to, ObjectTeleports.landing(to, from) { false }, "nothing free: unchanged")
+    }
+
+    @Test
     fun `shared 32015 ladders return to their own surface entrances`() {
         val world = worldWithLandscapeKeys()
         val monastery = Tile(2621, 9661)
@@ -509,5 +519,21 @@ class ObjectTeleportsTests {
             definitions.loadAll(store)
             assertNotEquals(0, definitions.getCount(ObjectDef::class.java))
         }
+    }
+
+    @Test
+    fun `an obstacle crossed both ways sends the player to the other side`() {
+        val point = { x: Int, z: Int -> ObjectTeleports.Point(x, z, 1) }
+        ObjectTeleports.load(
+            listOf(
+                ObjectTeleports.Entry(id = 18070, option = "Jump-to", tile = point(3598, 3201), from = point(3598, 3203), to = point(3598, 3201)),
+                ObjectTeleports.Entry(id = 18070, option = "Jump-to", tile = point(3598, 3201), from = point(3598, 3201), to = point(3598, 3203)),
+            ),
+        )
+        val clicked = gg.rsmod.game.model.Tile(3598, 3201, 1)
+        val southward = ObjectTeleports.find(clicked, setOf(18070), "Jump-to", gg.rsmod.game.model.Tile(3598, 3204, 1))
+        val northward = ObjectTeleports.find(clicked, setOf(18070), "Jump-to", gg.rsmod.game.model.Tile(3598, 3200, 1))
+        kotlin.test.assertEquals(3201, southward?.to?.z)
+        kotlin.test.assertEquals(3203, northward?.to?.z)
     }
 }

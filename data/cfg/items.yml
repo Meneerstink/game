@@ -233263,7 +233263,7 @@
     attack_slash: 0
     attack_crush: 0
     attack_magic: 0
-    attack_ranged: 80
+    attack_ranged: 128
     defence_stab: 0
     defence_slash: 0
     defence_crush: 0
@@ -233274,18 +233274,19 @@
     absorb_magic: 0
     absorb_ranged: 0
     melee_strength: 0
-    ranged_strength: 0
+    ranged_strength: 106
     prayer: 4
     magic_damage: 0
     appearance_id: 4783
     equip_slot: 3
     equip_type: 5
     weapon_type: 16
+    attack_speed: 5
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 55}]
+    attack_audio: 1352
+    skill_reqs: [{'skill': 4, 'level': 80}]
 - id: 19144
   name: "Saradomin bow"
   examine: "Swap this note at any bank for the equivalent item."
@@ -233334,7 +233335,7 @@
     attack_slash: 0
     attack_crush: 0
     attack_magic: 0
-    attack_ranged: 80
+    attack_ranged: 128
     defence_stab: 0
     defence_slash: 0
     defence_crush: 0
@@ -233345,18 +233346,19 @@
     absorb_magic: 0
     absorb_ranged: 0
     melee_strength: 0
-    ranged_strength: 0
+    ranged_strength: 106
     prayer: 4
     magic_damage: 0
     appearance_id: 4785
     equip_slot: 3
     equip_type: 5
     weapon_type: 16
+    attack_speed: 5
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 55}]
+    attack_audio: 1352
+    skill_reqs: [{'skill': 4, 'level': 80}]
 - id: 19147
   name: "Guthix bow"
   examine: "Swap this note at any bank for the equivalent item."
@@ -233405,7 +233407,7 @@
     attack_slash: 0
     attack_crush: 0
     attack_magic: 0
-    attack_ranged: 80
+    attack_ranged: 128
     defence_stab: 0
     defence_slash: 0
     defence_crush: 0
@@ -233416,18 +233418,19 @@
     absorb_magic: 0
     absorb_ranged: 0
     melee_strength: 0
-    ranged_strength: 0
+    ranged_strength: 106
     prayer: 4
     magic_damage: 0
     appearance_id: 4787
     equip_slot: 3
     equip_type: 5
     weapon_type: 16
+    attack_speed: 5
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
-    skill_reqs: [{'skill': 4, 'level': 55}]
+    attack_audio: 1352
+    skill_reqs: [{'skill': 4, 'level': 80}]
 - id: 19150
   name: "Zamorak bow"
   examine: "Swap this note at any bank for the equivalent item."
@@ -279744,7 +279747,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: 1
+    weapon_type: 26
     attack_speed: 5
     attack_stab: 70
     attack_slash: 62
@@ -320576,3 +320579,21 @@
   examine: "Minerals from an unstable area, very rich in sulphur."
   tradeable: false
   weight: 0.056
+
+- id: 26426
+  name: "Chugging barrel (disassembled)"
+  examine: "Can be assembled to consume multiple potions."
+  tradeable: true
+  weight: 0.453
+
+- id: 26427
+  name: "Chugging barrel (disassembled)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+
+- id: 26428
+  name: "Chugging barrel"
+  examine: "Used to store and drink multiple potions."
+  tradeable: false
+  weight: 0.453

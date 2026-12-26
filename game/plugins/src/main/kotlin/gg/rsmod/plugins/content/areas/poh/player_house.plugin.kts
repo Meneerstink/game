@@ -141,6 +141,12 @@ fun drinkFromPool(player: Player) {
     if (!player.lock.canItemInteract()) {
         return
     }
+    // SPELER-20261225-18, OSRS Wiki "Ornate rejuvenation pool": no drink in PvP combat, and one step between two drinks.
+    PoolDrink.refusal(player)?.let {
+        if (it.isNotEmpty()) player.message(it)
+        return
+    }
+    PoolDrink.drank(player)
     // Same drink animation and liquid sound as potions (Potions.kt); the OSRS pool animation is not in the 667 cache.
     player.animate(Anims.EAT_FOOD)
     player.playSound(Sfx.LIQUID)

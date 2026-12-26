@@ -26,6 +26,7 @@ enum class TreeType(
         lowChance = 64,
         highChance = 200,
         arrayOf(
+            42893, // Dead tree covered in snow (26 of them on Trollweiss; dead until 26-12)
             Objs.TREE_1276,
             Objs.TREE_1277,
             Objs.TREE_1278,
@@ -83,6 +84,7 @@ enum class TreeType(
             Objs.DEAD_TREE_47598,
             Objs.DEAD_TREE_47600,
             Objs.SWAMP_TREE,
+            Objs.SWAMP_TREE_3293,
             Objs.SWAMP_TREE_3300,
             Objs.SWAMP_TREE_9354,
             Objs.SWAMP_TREE_9355,
@@ -208,6 +210,17 @@ enum class TreeType(
         lowChance = 8,
         highChance = 25,
         arrayOf(Objs.MAHOGANY, Objs.MAHOGANY_46274),
+    ),
+    // Night run 26-12: the three trees south of Oo'glog could not be cut. Values: Void data/skill/woodcutting/log.tables.toml.
+    EUCALYPTUS(
+        level = 58,
+        xp = 165.0,
+        log = Items.EUCALYPTUS_LOGS,
+        depleteChance = 8,
+        respawnTime = 90,
+        lowChance = 5,
+        highChance = 16,
+        arrayOf(Objs.EUCALYPTUS_TREE, Objs.EUCALYPTUS_TREE_28952, Objs.EUCALYPTUS_TREE_28953),
     ),
     YEW(
         level = 60,

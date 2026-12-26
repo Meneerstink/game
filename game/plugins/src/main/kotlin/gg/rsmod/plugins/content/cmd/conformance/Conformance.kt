@@ -229,7 +229,7 @@ object Conformance {
         fun bot(
             tile: Tile,
             name: String,
-        ): Client = Bots.create(world, tile, name).also { bots += it; recording.track(it, name) }
+        ): Client = Bots.create(world, tile, name).also { bots += it; recording.track(it, name); it.attr[gg.rsmod.plugins.content.mechanics.pvp.AttackRisk.CONFORMANCE_BOT_ATTR] = true }
 
         private var retiredBots = 0
         private val retiredDesyncs = ArrayList<String>()

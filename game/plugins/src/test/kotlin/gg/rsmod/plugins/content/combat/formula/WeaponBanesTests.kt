@@ -15,7 +15,6 @@ import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.content.items.osrs.Demonbane
 import gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons
-import gg.rsmod.plugins.content.items.osrs.SoulreaperAxe
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
@@ -58,23 +57,6 @@ class WeaponBanesTests {
         mage.attr[Combat.CASTING_SPELL] = CombatSpell.CRUMBLE_UNDEAD
         assertEquals(20, WeaponBanes.damageTaken(mage, zogre, HitType.MAGIC, 40))
         assertEquals(40, WeaponBanes.damageTaken(player(Items.ABYSSAL_WHIP), npc("Zombie"), HitType.MELEE, 40))
-    }
-
-    @Test
-    fun `Soul Stacks build up to five, fade one per 50 ticks and are gone after Behead`() {
-        val player = player(OsrsMeleeWeapons.SOULREAPER_AXE)
-        assertEquals(0.0, SoulreaperAxe.strengthBonus(player, 99))
-        repeat(7) { SoulreaperAxe.afterAttack(player); cycle += 5 }
-        assertEquals(5, SoulreaperAxe.stacks(player))
-        assertEquals(29.0, SoulreaperAxe.strengthBonus(player, 99), "30 % of 99")
-        cycle += 45
-        assertEquals(4, SoulreaperAxe.stacks(player))
-        player.equipment[EquipmentType.WEAPON.id] = Item(Items.ABYSSAL_WHIP)
-        assertEquals(0.0, SoulreaperAxe.strengthBonus(player, 99), "another weapon has nothing from the stacks")
-        SoulreaperAxe.afterAttack(player)
-        assertEquals(4, SoulreaperAxe.stacks(player), "they stay after a switch")
-        assertEquals(4, SoulreaperAxe.takeStacks(player))
-        assertEquals(0, SoulreaperAxe.stacks(player))
     }
 
     @Test

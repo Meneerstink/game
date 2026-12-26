@@ -177,6 +177,9 @@ object PvpDeathBreakables {
     val PVP_BASE: Map<Int, List<Int>> =
         mapOf(
             Items.RING_OF_THE_GODS_I to listOf(Items.RING_OF_THE_GODS),
+            // OSRS Wiki "Chugging barrel": lost in PvP it "will revert to its tradeable, disassembled state, dropping as loot to the PKer,
+            // and the potions inside will be deleted" - also below level 20 Wilderness.
+            gg.rsmod.plugins.content.items.potion.ChuggingBarrel.ASSEMBLED to listOf(gg.rsmod.plugins.content.items.potion.ChuggingBarrel.LOOSE),
             Items.TYRANNICAL_RING_I to listOf(Items.TYRANNICAL_RING),
             Items.TREASONOUS_RING_I to listOf(Items.TREASONOUS_RING),
             Items.RING_OF_SUFFERING_I to listOf(Items.RING_OF_SUFFERING),
@@ -433,6 +436,7 @@ object PvpDeathBreakables {
             container[slotItem.slot] = null
             if (slotItem.source == DeathContainerSource.EQUIPMENT) equipmentChanged = true
             loot.forEach(drop)
+            if (current.id == gg.rsmod.plugins.content.items.potion.ChuggingBarrel.ASSEMBLED) gg.rsmod.plugins.content.items.potion.ChuggingBarrel.clear(victim)
             if (storedScrolls(victim, current) != null) {
                 victim.attr.remove(gg.rsmod.plugins.content.skills.summoning.EnchantedHeadgear.SCROLL_ATTR)
                 victim.attr.remove(gg.rsmod.plugins.content.skills.summoning.EnchantedHeadgear.COUNT_ATTR)

@@ -43,6 +43,8 @@ val OBJ_CATHERBY_CROSSBOW_TREE_GRAPPLE = 17063
 val OBJ_CATHERBY_ROCKS_ROPE = 17065
 val OBJ_CATHERBY_GRAPPLE_ROPE = 17067
 
+val STRONG_TREE_KARAMJA = 244
+
 val GROUND_DECOR = 22
 
 /** Void `water_obselisk_island` polygon. */
@@ -265,7 +267,39 @@ on_world_init {
         }
     }
 
+    // ---- River south of the Karamja volcano ----
+    // Night run 26-12: the two strong trees 244 (2872,3138 north bank, 2872,3128 south bank) had no code. OSRS Wiki: 53 Agility, 42 Ranged,
+    // 21 Strength, a mithril grapple and a crossbow. ADAPTED: the raft halfway does not lie on the 667 map, so one swim crosses the river.
+    world.plugins.setObjApproachDistance(STRONG_TREE_KARAMJA, 3)
+    shortcut(STRONG_TREE_KARAMJA, "Grapple") {
+        obstacle {
+            val fromNorth = player.tile.z >= 3134
+            val start = Tile(2874, if (fromNorth) 3138 else 3130)
+            val end = Tile(2874, if (fromNorth) 3130 else 3138)
+            if (player.tile.getDistance(start) > 6) {
+                player.message("I can't do that from here.")
+                return@obstacle
+            }
+            if (!hasGrappleRequirements(player, ranged = 42, agility = 53, strength = 21)) return@obstacle
+            val direction = if (fromNorth) Direction.SOUTH else Direction.NORTH
+            walkToTile(player, start)
+            face(player, direction)
+            wait(1)
+            player.animate(ANIM_CROSSBOW_ACCURATE)
+            player.playSound(SOUND_GRAPPLE_SHOOT)
+            wait(3)
+            player.filterableMessage("You successfully grapple the tree on the opposite bank.")
+            for (z in 3131..3137) temporaryObject(OBJ_GRAPPLE_ROPE, Tile(2874, z), 1, 8)
+            wait(1)
+            player.animate(ANIM_WATER_OBELISK_SWIM)
+            player.playSound(SOUND_GRAPPLE_SPLASH_WATER)
+            exactMove(player, end, 160, direction)
+        }
+    }
+
     // ---- Catherby cliff ----
+    // Night run 26-12: the rocks lie three tiles from the ledge he shoots from, so no route ever reached them.
+    world.plugins.setObjApproachDistance(17042, 4)
     shortcut(17042, "Grapple") {
         obstacle {
             if (!hasGrappleRequirements(player, ranged = 35, agility = 32, strength = 35)) return@obstacle

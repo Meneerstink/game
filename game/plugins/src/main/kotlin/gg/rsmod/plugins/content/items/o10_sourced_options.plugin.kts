@@ -101,3 +101,7 @@ listOf(Items.OGRE_BOW, Items.COMP_OGRE_BOW).forEach { bow ->
         on_equipment_option(item = bow, option = "check kills") { gg.rsmod.plugins.content.activity.chompy.ChompyHunting.checkKills(player) }
     }
 }
+
+// Night run 26-12: the two clue weapons answered nothing (OSRS Wiki "Heavy casket" and "Large spade", the lines verbatim).
+on_item_option(item = 25299, option = "Open") { player.message("You try with all your might to open it, but you cannot.") }
+on_item_option(item = 25300, option = "Dig") { player.message("Due to its sheer size, you just cannot angle it right to dig with it.") }

@@ -181,6 +181,9 @@ on_obj_option(obj = Objs.SIGNPOST_43581, option = "Run-across") {
 // (0/30), t2 11785 glide 3421 -> 3425 (0/30), t3 anim 11789, t6 glide to 3429 (20/60), t11 glide 3429 -> 3432 (20/60), t15 xp 25.
 // Darkan sends those glides packet-only (forceMoveVisually) and teleports the tile at the start of the next leg; there is no
 // packet-only forced move here, so each leg moves the tile when its glide starts - the client sees the same glides at Darkan's ticks.
+// Night run 26-12: the poles hang six tiles away over the gap, so no route ever ended beside one and the advanced lap stopped here with
+// "I can't reach that!". Darkan does not walk to the pole either (ObjectClickHandler checkDistance = false).
+world.plugins.setObjApproachDistance(Objs.POLE_43529, 8)
 on_obj_option(obj = Objs.POLE_43529, option = "Swing-to") {
     if (!player.gnomeLevel(85)) return@on_obj_option
     obstacle { target ->

@@ -80,6 +80,23 @@ class OsrsPlayerRouteTests {
     }
 
     @Test
+    fun `a player who was put on solid scenery walks off it, a wall still stops him`() {
+        // Night run 26-12: the last stepping stone of the Werewolf course (3540,9881) is solid; every click after it was refused.
+        val stone = Tile(3540, 9881)
+        block(stone, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)
+        val target = Tile(3540, 9885)
+        val route = player().calculateRoute(walk(stone, target))
+        assertTrue(route.success)
+        assertEquals(4, route.path.size)
+        // The way back onto the stone stays shut, and a wall north of it is walked around.
+        assertFalse(player().calculateRoute(walk(target, stone)).success)
+        block(stone.step(Direction.NORTH), Direction.SOUTH)
+        val around = player().calculateRoute(walk(stone, target))
+        assertTrue(around.success)
+        assertFalse(around.path.first() == stone.step(Direction.NORTH))
+    }
+
+    @Test
     fun `a route stops at its 25th waypoint`() {
         val start = Tile(3500, 3500)
         // A zigzag of 30 straight runs: E, N, E, N ...

@@ -237,7 +237,7 @@ object RangedCombatFormula : CombatFormula {
         hit = floor(hit * getDamageDealMultiplier(player))
         hit = floor(hit * getDamageTakeMultiplier(target))
 
-        return hit
+        return gg.rsmod.plugins.content.items.osrs.CrystalEquipment.godBowMaxHit(player, hit)
     }
 
     private fun applyAttackSpecials(

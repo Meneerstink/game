@@ -607,8 +607,9 @@ object DiaryTasks {
         t(L, Tier.MEDIUM, 8, "Chop some willow logs in Draynor Village.", Gain(s("Willow logs"), DRAYNOR, skill = sk.WOODCUTTING), "Woodcutting 30")
         t(L, Tier.MEDIUM, 9, "Pickpocket Martin the Master Gardener.", Ev("pickpocket:martin the master gardener"), "Thieving 38")
         t(L, Tier.MEDIUM, 10, "Get a slayer task from Chaeldar.", Ev("slayer_task:chaeldar"), "Combat 70")
-        t(L, Tier.MEDIUM, 11, "Catch an Essence or Eclectic impling in Puro-Puro.",
-            Gain(s("Essence impling jar", "Eclectic impling jar"), PURO_PURO, skill = sk.HUNTER), "Hunter 42")
+        t(L, Tier.MEDIUM, 11, "Catch an Essence or Eclectic impling in a jar.",
+            Gain(s("Essence impling jar", "Eclectic impling jar"), skill = sk.HUNTER), "Hunter 42",
+            osrs = "Catch an Essence or Eclectic impling in Puro-Puro.")
         t(L, Tier.MEDIUM, 12, "Craft some Lava runes at the fire altar in Al Kharid.", Gain(s("Lava rune"), FIRE_ALTAR, skill = sk.RUNECRAFTING), "Runecrafting 23")
         t(L, Tier.HARD, 1, "Cast Bones to Peaches in Al Kharid palace.", Ev("spell:bones to peaches", AL_KHARID_PALACE), "Magic 60")
         t(L, Tier.HARD, 2, "Squeeze past the jutting wall on your way to the cosmic altar.", Trigger.Xp(Skills.AGILITY, ZANARIS), "Agility 46")

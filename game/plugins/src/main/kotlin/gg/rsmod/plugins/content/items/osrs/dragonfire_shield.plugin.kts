@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.items.osrs
 
+import gg.rsmod.plugins.api.BonusSlot
 import gg.rsmod.game.fs.def.ItemDef
 
 /**
@@ -55,11 +56,33 @@ DragonfireShield.FAMILIES.forEach { family ->
     }
 }
 
+// The summed bonuses of a worn ward / wyvern shield follow its charges (stab, slash, crush, ranged defence).
+gg.rsmod.game.model.entity.Player.wornBonuses = { item, bonuses ->
+    val less = DragonfireShield.bonusCorrection(item)
+    if (less != 0) listOf(BonusSlot.DEFENCE_STAB, BonusSlot.DEFENCE_SLASH, BonusSlot.DEFENCE_CRUSH, BonusSlot.DEFENCE_RANGED).forEach { bonuses[it.id] += less }
+}
+
 // K12 N11: the worn shield's "Activate" was a dead option (census 2026-10-30) - the dragonfire blast ([DragonfireBlast]).
 DragonfireBlast.SHIELDS.forEach { id ->
     if (shieldHasOption(id, "Activate", worn = true)) {
         on_equipment_option(item = id, option = "Activate") {
             DragonfireBlast.activate(player)
+        }
+    }
+}
+
+// Night run 26-12 (a player tried it on live, nothing happened). OSRS Wiki "Bottled dragonbreath": powered, it charges a dragonfire shield
+// or ward "to full, consuming the item"; "the ancient wyvern shield cannot be charged with" it.
+DragonfireShield.FAMILIES.filter { it.breathCharged }.flatMap { it.ids }.forEach { id ->
+    on_item_on_item(item1 = Items.BOTTLED_DRAGONBREATH, item2 = id) {
+        val slot = player.inventory.rawItems.indexOfFirst { it?.id == id && DragonfireShield.charges(it) < DragonfireShield.MAX_CHARGES }
+        if (slot < 0) {
+            player.message("The shield is already fully charged.")
+            return@on_item_on_item
+        }
+        if (player.inventory.remove(Items.BOTTLED_DRAGONBREATH, 1).hasSucceeded()) {
+            player.inventory[slot] = DragonfireShield.withCharges(player.inventory[slot]!!, DragonfireShield.MAX_CHARGES)
+            player.message("You use the dragonbreath to charge the shield to full.")
         }
     }
 }
