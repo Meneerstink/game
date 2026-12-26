@@ -282,7 +282,7 @@ object Impling {
         player.filterableMessage("You swing your net...")
         player.queue {
             wait(2)
-            val chance = interpolate(90, 220, player.skills.getCurrentLevel(Skills.HUNTER))
+            val chance = interpolate(90, 220, gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.HUNTER))
             if (chance <= RANDOM.nextInt(255)) {
                 player.filterableMessage("...you stumble and miss the ${npc.name.lowercase()}.")
                 return@queue

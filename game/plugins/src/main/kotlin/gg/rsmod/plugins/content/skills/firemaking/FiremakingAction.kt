@@ -57,7 +57,7 @@ object FiremakingAction {
                 interpolate(
                     low = 65,
                     high = 513,
-                    level = player.skills.getCurrentLevel(Skills.FIREMAKING),
+                    level = gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.FIREMAKING),
                 ) > RANDOM.nextInt(255)
 
             if (quickLight) {

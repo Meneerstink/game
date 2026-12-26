@@ -34,7 +34,7 @@ fun pickCoffin(player: Player) {
         wait(2)
         if (!world.isSpawned(coffin)) return@queue
         val lockpick = player.inventory.contains(Items.LOCKPICK)
-        if (OgreCoffins.picks(player.skills.getCurrentLevel(Skills.THIEVING), lockpick, world.random(255))) {
+        if (OgreCoffins.picks(gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.THIEVING), lockpick, world.random(255))) {
             player.message("You manage to pick the lock.")
             player.addXp(Skills.THIEVING, OgreCoffins.XP, checkBrawlingGloves = true)
             lootCoffin(player, coffin)

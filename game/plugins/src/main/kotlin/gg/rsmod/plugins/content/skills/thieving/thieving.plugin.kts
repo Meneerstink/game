@@ -108,7 +108,7 @@ on_obj_option(obj = Objs.WALL_SAFE, option = "crack") {
             interpolate(
                 target.lowChance,
                 target.highChance,
-                player.skills.getCurrentLevel(Skills.THIEVING),
+                gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.THIEVING),
             ) > RANDOM.nextInt(255)
 
         // Play the safe-cracking animation

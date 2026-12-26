@@ -6,6 +6,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.diaries.Diaries
 import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling
+import gg.rsmod.plugins.content.skills.summoning.BeastOfBurden
 import gg.rsmod.plugins.content.skills.summoning.SkillingPets
 
 /**
@@ -61,7 +62,8 @@ object OuraniaAltar {
 
     fun craft(player: Player) {
         val essence = player.inventory.getItemCount(Items.PURE_ESSENCE)
-        val taken = if (essence > 0) player.inventory.remove(item = Items.PURE_ESSENCE, amount = essence).completed else 0
+        val carried = if (essence > 0) player.inventory.remove(item = Items.PURE_ESSENCE, amount = essence).completed else 0
+        val taken = carried + BeastOfBurden.takeEssence(player, listOf(Items.PURE_ESSENCE))
         if (taken <= 0) return
         val level = player.skills.getCurrentLevel(Skills.RUNECRAFTING)
         val diary = Diaries.claimed(player, Diaries.Diary.ARDOUGNE) >= 2
@@ -78,7 +80,7 @@ object OuraniaAltar {
     }
 
     fun canCraft(player: Player): Boolean {
-        if (player.inventory.contains(Items.PURE_ESSENCE)) return true
+        if (player.inventory.contains(Items.PURE_ESSENCE) || BeastOfBurden.essenceHeld(player, listOf(Items.PURE_ESSENCE)) > 0) return true
         player.message("You do not have any pure essence to bind.")
         return false
     }

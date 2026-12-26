@@ -11,6 +11,7 @@ import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Gfx
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.skills.summoning.BeastOfBurden
 import kotlin.math.min
 
 /**
@@ -133,17 +134,18 @@ object RunecraftAction {
         preCraft(it)
 
         val inventory = player.inventory
-        val essence = inventory.filterNotNull().firstOrNull { it.id in rune.essence }?.id ?: return
-        val essAmount = inventory.getItemCount(essence)
-        val transaction = inventory.remove(item = essence, amount = essAmount)
+        val essence = inventory.filterNotNull().firstOrNull { it.id in rune.essence }?.id
+        val carried = if (essence != null) inventory.remove(item = essence, amount = inventory.getItemCount(essence)).completed else 0
+        // Owner 2026-12-26 "ja bouw alle 5": an abyssal familiar's essence is crafted along (Darkan takeFamiliarEssence).
+        val essAmount = carried + BeastOfBurden.takeEssence(player, rune.essence.toList())
 
         // Sigil of the Abyss doubles the rune yield after the level multiplier.
-        val count = rune.getAmount(player.skills.getCurrentLevel(Skills.RUNECRAFTING), player, transaction.items.size) *
+        val count = rune.getAmount(player.skills.getCurrentLevel(Skills.RUNECRAFTING), player, essAmount) *
             gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling.runecraftMultiplier(player)
 
-        if (transaction.hasSucceeded()) {
+        if (essAmount > 0) {
             val made = player.inventory.add(rune.id, count)
-            if (made.hasSucceeded() && rune == Rune.BLOOD) BloodEssence.grantBonus(player, transaction.completed)
+            if (made.hasSucceeded() && rune == Rune.BLOOD) BloodEssence.grantBonus(player, essAmount)
             if (made.hasSucceeded() && rune == Rune.NATURE) ClueTasks.succeeded(player, ClueTasks.Action.NATURE_RUNE)
             player.addXp(Skills.RUNECRAFTING, rune.xp * essAmount)
             gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.runecrafted(player, rune.id, rune.xp, essAmount)
@@ -180,8 +182,15 @@ object RunecraftAction {
         val essenceDef = player.world.definitions.get(ItemDef::class.java, essence.first())
 
         if (!player.inventory.filter { it != null && essence.contains(it.id) }.any()) {
-            it.messageBox("You do not have any ${essenceDef.name.lowercase()} to bind.")
-            return false
+            if (BeastOfBurden.essenceHeld(player, essence.toList()) == 0) {
+                it.messageBox("You do not have any ${essenceDef.name.lowercase()} to bind.")
+                return false
+            }
+            // Only the familiar carries essence: no slot comes free, so the runes need one.
+            if (player.inventory.isFull && !player.inventory.contains(rune.id)) {
+                player.message("You don't have enough inventory space.")
+                return false
+            }
         }
 
         return true

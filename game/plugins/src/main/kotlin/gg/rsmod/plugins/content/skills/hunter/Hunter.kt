@@ -195,7 +195,7 @@ object Hunter {
                         npc.walkTo(trap.tile)
                         continue
                     }
-                    val chance = interpolate(creature.low, creature.high, trap.owner.skills.getCurrentLevel(Skills.HUNTER))
+                    val chance = interpolate(creature.low, creature.high, gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(trap.owner, Skills.HUNTER))
                     if (chance > RANDOM.nextInt(256)) {
                         catch(world, trap, npc, creature)
                         ticks = 0 // a full trap stays COLLAPSE_TICKS from the catch
@@ -350,7 +350,7 @@ object Hunter {
         player.queue {
             wait(2)
             if (npc.invisible) return@queue
-            val chance = if (magic) interpolate(40, 316, player.skills.getCurrentLevel(Skills.HUNTER)) else interpolate(20, 296, player.skills.getCurrentLevel(Skills.HUNTER))
+            val chance = if (magic) interpolate(40, 316, gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.HUNTER)) else interpolate(20, 296, gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.HUNTER))
             if (chance <= RANDOM.nextInt(256)) {
                 player.filterableMessage("You fail to catch the butterfly.")
                 return@queue

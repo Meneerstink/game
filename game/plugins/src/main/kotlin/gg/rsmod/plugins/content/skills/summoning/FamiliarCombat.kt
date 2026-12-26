@@ -109,6 +109,7 @@ object FamiliarCombat {
         SummoningPouchData.SPIRIT_DAGANNOTH to NormalAttackSounds(4299),
         SummoningPouchData.LAVA_TITAN to NormalAttackSounds(4654),
         SummoningPouchData.SWAMP_TITAN to NormalAttackSounds(4624),
+        // Official names (RuneLite SoundEffectID, byte-equal synths): 4196 lore_unicorn_attack, 4135 lore_unicorn_hit; 2009scape swaps them.
         SummoningPouchData.UNICORN_STALLION to NormalAttackSounds(4196),
         SummoningPouchData.GEYSER_TITAN to NormalAttackSounds(4602, ranged = 4713, impact = 4698),
         SummoningPouchData.ABYSSAL_TITAN to NormalAttackSounds(4644),
@@ -181,6 +182,18 @@ object FamiliarCombat {
             if (!silent) player.message("Your familiar cannot fight that target.")
             return false
         }
+        if (!mayAttack(player, familiar, target, silent)) return false
+        familiar.attack(target)
+        return familiar.getCombatTarget() === target
+    }
+
+    /** Every rule on whom the familiar may attack, for a command and for an ability of its own ([strike]). */
+    private fun mayAttack(
+        player: Player,
+        familiar: Npc,
+        target: Pawn,
+        silent: Boolean,
+    ): Boolean {
         if (target === player || target === familiar || !target.isAlive()) {
             if (!silent) player.message("Your familiar cannot attack that target.")
             return false
@@ -192,9 +205,119 @@ object FamiliarCombat {
             if (!silent) player.message("You cannot order your familiar to attack that target.")
             return false
         }
-        familiar.attack(target)
-        return familiar.getCombatTarget() === target
+        return true
     }
+
+    /**
+     * A stronger attack of the familiar's own, without a scroll ([FamiliarAbilities]). It takes the place of a normal attack: the
+     * familiar must be ready to attack and waits its usual delay afterwards. Void familiarSpecialHit then keeps it on the target.
+     */
+    fun strike(
+        player: Player,
+        familiar: Npc,
+        target: Pawn,
+        ledgerMaxHit: Double,
+        animation: Int,
+        graphic: Int,
+        projectile: Int,
+        hitType: HitType,
+        sound: Int,
+        impactSound: Int? = null,
+    ): Boolean {
+        if (!mayAttack(player, familiar, target, silent = false)) return false
+        if (target.tile.height != familiar.tile.height || familiar.tile.getDistance(target.tile) > MAX_STRIKE_DISTANCE) {
+            player.message("Your familiar is too far away from its target.")
+            return false
+        }
+        if (!familiar.isAttackDelayReady()) {
+            player.message("Your familiar is not ready to attack again yet.")
+            return false
+        }
+        familiar.facePawn(target)
+        FamiliarAudio.play(player, sound)
+        familiar.animate(animation, priority = true)
+        if (graphic >= 0) familiar.graphic(graphic)
+        familiar.world.spawn(familiar.createProjectile(target, projectile, if (hitType == HitType.RANGE) ProjectileType.ARROW else ProjectileType.MAGIC))
+        val delay = MagicCombatStrategy.getHitDelay(familiar.getCentreTile(), target.getCentreTile())
+        dealLedgerHit(familiar, target, ledgerMaxHit, !blockedBySummoningProtection(target), delay, hitType) { hit ->
+            attachOwnerExperience(hit, familiar, player, target)
+            impactSound?.let { FamiliarAudio.play(player, it) }
+        }
+        familiar.postAttackLogic(target)
+        if (familiar.getCombatTarget() !== target) commandAttack(player, target, silent = true)
+        return true
+    }
+
+    private const val MAX_STRIKE_DISTANCE = 16
+
+    /** One attack in [oneIn] lands [hits] times; [animation] / [graphic] is its own look, -1 = the normal attack's. */
+    data class ExtraHits(val oneIn: Int, val hits: Int, val animation: Int = -1, val graphic: Int = -1)
+
+    /**
+     * 2011 Knowledge Base "Ferocious - chance of attacking again without delay" (honey badger, spirit dagannoth; chances and looks of
+     * Darkan, and Void's one in five for the dagannoth). The talon beast claws three times in Darkan, always - which would beat every
+     * titan, so it does as often as the honey badger.
+     */
+    val EXTRA_HITS =
+        mapOf(
+            SummoningPouchData.HONEY_BADGER to ExtraHits(oneIn = 3, hits = 2, animation = 7930, graphic = 1397),
+            SummoningPouchData.TALON_BEAST to ExtraHits(oneIn = 3, hits = 3),
+            SummoningPouchData.SPIRIT_DAGANNOTH to ExtraHits(oneIn = 5, hits = 2, animation = 7791, graphic = 1427),
+        )
+
+    /** How many times a normal attack lands on a [roll] of 0 until the familiar's own chance. */
+    fun hitsPerAttack(
+        pouch: SummoningPouchData,
+        roll: Int,
+    ): Int = if (roll == 0) EXTRA_HITS[pouch]?.hits ?: 1 else 1
+
+    /** Knowledge Base, graahk: "if the graahk has to move to get into combat, it will strike twice". */
+    fun tramples(
+        pouch: SummoningPouchData,
+        moved: Boolean,
+    ): Boolean = moved && pouch == SummoningPouchData.SPIRIT_GRAAHK
+
+    /** Knowledge Base, kyatt: "if summoned or called directly into combat, its first attack can deal up to triple normal damage". */
+    const val POUNCE = 3
+
+    /** "Directly into combat": its first attack comes within this many cycles of appearing. */
+    const val POUNCE_CYCLES = 10
+
+    private val ARRIVED = AttributeKey<Int>()
+    private val POUNCED_ON = AttributeKey<java.lang.ref.WeakReference<Pawn>>()
+
+    /** The familiar was just summoned or called to its owner. */
+    fun arrived(familiar: Npc) {
+        familiar.attr[ARRIVED] = familiar.world.currentCycle
+    }
+
+    /** Once per target, so that calling the kyatt again and again is not a triple hit every time. */
+    private fun pounces(
+        familiar: Npc,
+        target: Pawn,
+        pouch: SummoningPouchData,
+    ): Boolean {
+        if (pouch != SummoningPouchData.SPIRIT_KYATT) return false
+        val arrived = familiar.attr[ARRIVED] ?: return false
+        if (familiar.world.currentCycle - arrived > POUNCE_CYCLES || familiar.attr[POUNCED_ON]?.get() === target) return false
+        familiar.attr[POUNCED_ON] = java.lang.ref.WeakReference(target)
+        return true
+    }
+
+    /** Knowledge Base, lava titan: "Chance of inflicting 50 extra damage with every attack" (life points; one in ten, Darkan). */
+    private const val LAVA_EXTRA_ONE_IN = 10
+    private const val LAVA_EXTRA_HIT = 50.0
+
+    /**
+     * The familiars that take a player's Prayer instead of his hitpoints: the Tz-Kih the whole hit (Knowledge Base "Despair"), the
+     * abyssal titan half of it (Darkan's half; Lunagang: "verlaagt in plaats van de life points van spelers prayer points").
+     */
+    fun prayerDrainShare(pouch: SummoningPouchData): Double =
+        when (pouch) {
+            SummoningPouchData.SPIRIT_TZ_KIH -> 1.0
+            SummoningPouchData.ABYSSAL_TITAN -> 0.5
+            else -> 0.0
+        }
 
     /**
      * Where a familiar may fight [target] (owner A9 2026-10-11, dossier 4a "alleen tegen NPC's; tegen spelers alleen in multi",
@@ -278,7 +401,16 @@ object FamiliarCombat {
         }
         var target = familiar.getCombatTarget() ?: return
         // Owner A9 2026-10-11: re-checked every attack (an npc someone else took meanwhile, a player stepping out of multi).
+        // The first attack on a target: whether the familiar had to walk to it (graahk) or was just called into the fight (kyatt).
+        var engaged = target
+        var start = familiar.tile
+        var opening = true
         while (Familiar.current(owner) === familiar && familiar.canEngageCombat(target) && mayFightHere(owner, familiar, target, silent = true)) {
+            if (target !== engaged) {
+                engaged = target
+                start = familiar.tile
+                opening = true
+            }
             if (!familiar.isAttackDelayReady()) {
                 task.wait(1)
                 target = familiar.getCombatTarget() ?: break
@@ -295,8 +427,13 @@ object FamiliarCombat {
             if (queuedSpecial != null && target is Npc) {
                 SummoningSpecialMoves.executeNextAttack(owner, familiar, target, queuedSpecial)
             } else {
-                attack(familiar, owner, target, definition)
+                attack(
+                    familiar, owner, target, definition,
+                    tramples = opening && tramples(definition.pouch, moved = familiar.tile != start),
+                    pounces = opening && pounces(familiar, target, definition.pouch),
+                )
             }
+            opening = false
             familiar.postAttackLogic(target)
             task.wait(definition.attackSpeed)
             target = familiar.getCombatTarget() ?: break
@@ -319,6 +456,8 @@ object FamiliarCombat {
         owner: Player,
         target: Pawn,
         definition: SummoningCombatDefinition,
+        tramples: Boolean = false,
+        pounces: Boolean = false,
     ) {
         val (combatClass, styleType, weaponStyle, formula, hitType, projectileType) =
             when (definition.style) {
@@ -342,13 +481,25 @@ object FamiliarCombat {
         // Other source-backed dedicated cues use the same event boundaries here; sequence-attached
         // sounds remain client-owned and are not replaced with base-creature candidates.
         val sourcedSounds = NORMAL_ATTACK_SOUNDS[definition.pouch]
+        // Owner 2026-12-26 "vermoedelijk staan er veel summoning sounds bij ons custom steel titan": lore_steel_titan_attack is the punch
+        // and lore_steel_titan_range the shot (Darkan / 2009scape SteelTitan have both attacks). A shot played both at once; the same
+        // for the geyser titan, the hydra and the Tz-Kih. A shot now has its own sound only.
+        val shoots = definition.projectile >= 0
         if (definition.pouch == SummoningPouchData.STEEL_TITAN) {
-            FamiliarAudio.play(owner, STEEL_TITAN_ATTACK_SOUND)
+            if (!shoots) FamiliarAudio.play(owner, STEEL_TITAN_ATTACK_SOUND)
         } else {
-            sourcedSounds?.let { FamiliarAudio.play(owner, it.attack) }
+            sourcedSounds?.let { if (!shoots || it.ranged == null) FamiliarAudio.play(owner, it.attack) }
         }
-        familiar.animate(definition.attackAnimation, priority = true)
-        if (definition.attackGraphic >= 0) familiar.graphic(definition.attackGraphic)
+        val extraHits = EXTRA_HITS[definition.pouch]
+        val hits = if (tramples) 2 else extraHits?.let { hitsPerAttack(definition.pouch, familiar.world.random(it.oneIn - 1)) } ?: 1
+        val maxHit = definition.maxHit.toDouble() * (if (pounces) POUNCE else 1)
+        if (hits > 1 && extraHits != null && extraHits.animation >= 0) {
+            familiar.animate(extraHits.animation, priority = true)
+            familiar.graphic(extraHits.graphic)
+        } else {
+            familiar.animate(definition.attackAnimation, priority = true)
+            if (definition.attackGraphic >= 0) familiar.graphic(definition.attackGraphic)
+        }
         // Void Block.anims runs on every npc combat attack too: the target plays its block animation when the swing starts.
         // A familiar's melee swing never went through MeleeCombatStrategy (which does this for every other melee attacker), so
         // the dummy stood still under a titan's punches; ranged and magic hits get theirs from dealHit when they land.
@@ -386,15 +537,42 @@ object FamiliarCombat {
          */
         val summoningProtected = target is Player && target.isProtectedFromSummoning()
         val accuracy = formula.getAccuracy(familiar, target)
+        // 2011 Knowledge Base, spirit Tz-Kih: "when fighting other players, the Tz-Kih will drain your opponent's Prayer instead of
+        // inflicting damage". The drain is what the hit would have done; its hitsplat is a 0.
+        val drainShare = prayerDrainShare(definition.pouch)
+        if (drainShare > 0.0 && target is Player) {
+            val lands = !summoningProtected && accuracy >= familiar.world.randomDouble()
+            val drain = if (lands) (familiar.world.random(ledgerToHitpoints(maxHit).toInt()) * drainShare).toInt() else 0
+            dealLedgerHit(familiar, target, definition.maxHit.toDouble(), false, hitDelay, hitType) { hit ->
+                if (drain > 0) hit.hit.addAction { target.alterPrayerPoints(-drain) }
+            }
+            return
+        }
+        for (extra in 1 until hits) {
+            dealLedgerHit(
+                familiar, target, maxHit, !summoningProtected && accuracy >= familiar.world.randomDouble(), hitDelay + extra, hitType,
+            ) { hit -> attachOwnerExperience(hit, familiar, owner, target) }
+        }
+        if (definition.pouch == SummoningPouchData.LAVA_TITAN && !summoningProtected && familiar.world.random(LAVA_EXTRA_ONE_IN - 1) == 0) {
+            dealLedgerHit(familiar, target, LAVA_EXTRA_HIT, true, hitDelay, hitType) { hit -> attachOwnerExperience(hit, familiar, owner, target) }
+        }
         dealLedgerHit(
             familiar,
             target,
-            definition.maxHit.toDouble(),
+            maxHit,
             !summoningProtected && accuracy >= familiar.world.randomDouble(),
             hitDelay,
             hitType,
         ) { hit ->
             attachOwnerExperience(hit, familiar, owner, target)
+            if (definition.pouch == SummoningPouchData.EVIL_TURNIP) {
+                // Knowledge Base "Can heal itself slightly"; no source has the amount: one hitpoint per attack that hurts.
+                hit.hit.addAction {
+                    if (hit.hit.hitmarks.any { it.damage > 0 } && familiar.isAlive() && familiar.getCurrentLifepoints() < familiar.getMaximumLifepoints()) {
+                        familiar.setCurrentLifepoints(familiar.getCurrentLifepoints() + 1)
+                    }
+                }
+            }
             if (definition.pouch == SummoningPouchData.STEEL_TITAN && definition.projectile >= 0) {
                 FamiliarAudio.play(owner, STEEL_TITAN_RANGED_IMPACT_SOUND)
             } else if (definition.projectile >= 0) {

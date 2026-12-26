@@ -89,7 +89,7 @@ fun attemptPickableDoor(player: Player) {
         }
         player.message("You attempt to pick the lock.")
         wait(2)
-        if (!PickLock.succeeds(player.skills.getCurrentLevel(Skills.THIEVING), player.world.random(255))) {
+        if (!PickLock.succeeds(gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.THIEVING), player.world.random(255))) {
             player.message("You fail to pick the lock.")
             return@queue
         }

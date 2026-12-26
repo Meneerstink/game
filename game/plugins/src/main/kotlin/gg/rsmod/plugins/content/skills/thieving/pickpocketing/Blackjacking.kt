@@ -71,7 +71,7 @@ object Blackjacking {
         player.playSound(Sfx.BLACKJACK_CRUSH)
         task.wait(1)
         if (npc.isDead()) return
-        if (player.world.randomDouble() >= chance(player.skills.getCurrentLevel(Skills.THIEVING))) {
+        if (player.world.randomDouble() >= chance(gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.THIEVING))) {
             player.filterableMessage("Your blow only glances off the $name's head.")
             npc.forceChat("I'll kill you for that!")
             npc.attack(player)

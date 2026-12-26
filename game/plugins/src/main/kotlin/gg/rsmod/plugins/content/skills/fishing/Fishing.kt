@@ -97,6 +97,7 @@ object Fishing {
         player.message(introMessage(tool))
         player.playSound(Sfx.FISHING_CAST, delay = 25)
         while (canFish(player, tool, fishingSpot)) {
+            gg.rsmod.plugins.content.skills.summoning.FamiliarUpkeep.fishing(player)
             val harpoon = betterHarpoon(player, tool)
             player.animate(if (harpoon != null) DRAGON_HARPOON_ANIM else tool.animation)
             val lure = if (tool.fish.any(SharkLure::isShark)) SharkLure.of(player) else null
@@ -163,7 +164,9 @@ object Fishing {
             }
         }
 
-        if (!hasItem(player, tool.id) && !dragonHarpoon(player, tool) && !barbTailHarpoon(player, tool)) {
+        if (!hasItem(player, tool.id) && !dragonHarpoon(player, tool) && !barbTailHarpoon(player, tool) &&
+            !(tool.option == "harpoon" && gg.rsmod.plugins.content.skills.summoning.FamiliarPerks.actsAsHarpoon(player))
+        ) {
             player.queue {
                 messageBox("You need a ${tool.identifier.lowercase()} to catch these fish.")
             }

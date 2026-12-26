@@ -103,6 +103,7 @@ fun Pawn.hit(
     if (this is Player && source is gg.rsmod.game.model.entity.Npc) gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate.markNpcHit(this)
     if (this is Player) hit.addAction { gg.rsmod.plugins.content.mechanics.combatresponse.PhoenixNecklace.onHitTaken(this@hit) }
     if (this is Player) hit.addAction { gg.rsmod.plugins.content.items.jewellery.SilverJewellery.onHitTaken(this@hit) } // Necklace of faith, the same slot
+    if (this is Player) hit.addAction { gg.rsmod.plugins.content.skills.summoning.FamiliarPerks.onHitTaken(this@hit) } // void shifter
 
     addHit(hit)
     return hit
@@ -130,6 +131,7 @@ fun Pawn.hit(
     // The first action of every hit on a player: the Phoenix necklace goes before Redemption and the other responses.
     if (this is Player) hit.addAction { gg.rsmod.plugins.content.mechanics.combatresponse.PhoenixNecklace.onHitTaken(this@hit) }
     if (this is Player) hit.addAction { gg.rsmod.plugins.content.items.jewellery.SilverJewellery.onHitTaken(this@hit) } // Necklace of faith, the same slot
+    if (this is Player) hit.addAction { gg.rsmod.plugins.content.skills.summoning.FamiliarPerks.onHitTaken(this@hit) } // void shifter
 
     addHit(hit)
     return hit

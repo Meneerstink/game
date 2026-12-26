@@ -228,6 +228,7 @@ object MeleeCombatFormula : CombatFormula {
 
         var maxRoll = a * (b + 64.0)
         maxRoll = applyDefenceSpecials(target, maxRoll)
+        if (target is Player) maxRoll *= gg.rsmod.plugins.content.skills.summoning.FamiliarPerks.defenceMultiplier(target, magic = false)
         return maxRoll.toInt()
     }
 

@@ -183,6 +183,20 @@ object Familiar {
         player.skills.setCurrentLevel(Skills.SUMMONING, value.coerceIn(0, maxPoints(player)))
     }
 
+    /** Void: "You do not have enough summoning points to do that." */
+    const val NOT_ENOUGH_POINTS = "You do not have enough summoning points to do that."
+
+    /** Pays [amount] summoning points for an ability of the familiar; tells the player and pays nothing when he is short. */
+    fun spendPoints(player: Player, amount: Int): Boolean {
+        val points = currentPoints(player)
+        if (points < amount) {
+            player.message(NOT_ENOUGH_POINTS)
+            return false
+        }
+        setPoints(player, points - amount)
+        return true
+    }
+
     private fun setSpecialPoints(player: Player, value: Int) {
         player.attr[FAMILIAR_SPECIAL_POINTS_ATTR] = value.coerceIn(0, MAX_SPECIAL_POINTS)
         player.setVarp(SPECIAL_POINTS_VARP, currentSpecialPoints(player))
@@ -260,6 +274,8 @@ object Familiar {
         val points = currentPoints(player)
         if (points > 0) {
             setPoints(player, points - 1)
+            // Owner 2026-12-26 (donor round, point 2): Void says this too, but there the familiar leaves; here it stays (see above).
+            if (points == 1) player.message("You have run out of summoning points.")
         }
     }
 
@@ -743,6 +759,7 @@ object Familiar {
         summoned: Boolean = true,
     ) {
         playAppearanceGraphic(npc)
+        FamiliarCombat.arrived(npc)
         SummoningSpawnDespawnAnimations.spawnAnim(data).takeIf { it != -1 }?.let { npc.animate(it) }
         arrivalSoundIds(data, summoned).forEach { FamiliarAudio.play(player, it) }
     }
@@ -905,7 +922,10 @@ object Familiar {
         flushAppearanceGraphic(npc)
         regenerateSpecialPoints(player)
         applyPassiveHealing(player, npc)
-        SummoningPouchData.values.firstOrNull { it.npc == npc.id }?.let { drainPoints(player, it) }
+        SummoningPouchData.values.firstOrNull { it.npc == npc.id }?.let {
+            drainPoints(player, it)
+            FamiliarUpkeep.tick(player, npc, it, if (player.timers.has(FAMILIAR_LIFETIME_TIMER)) player.timers[FAMILIAR_LIFETIME_TIMER] else 0)
+        }
         FamiliarCombat.assist(player)
         if (!player.timers.has(FAMILIAR_LIFETIME_TIMER)) {
             // Lifetime ran out - real RS despawns the familiar, it doesn't just sit there inert.

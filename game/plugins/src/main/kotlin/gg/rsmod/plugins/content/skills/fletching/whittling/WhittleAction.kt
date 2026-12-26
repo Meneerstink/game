@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.skills.fletching.whittling
 
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.plugins.content.skills.summoning.FamiliarPerks
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.Skills
@@ -43,7 +44,7 @@ class WhittleAction(
                 player.animate(Anims.RESET)
                 return
             }
-            player.animate(Anims.CUT_LOGS)
+            if (inventory.contains(Items.KNIFE)) player.animate(Anims.CUT_LOGS) else FamiliarPerks.gnaw(player)
             task.wait(2)
             if (!inventory.remove(raw, assureFullRemoval = true).hasSucceeded()) {
                 return
@@ -67,7 +68,7 @@ class WhittleAction(
     ): Boolean {
         val player = task.player
         val inventory = player.inventory
-        if (!inventory.contains(Items.KNIFE)) {
+        if (!inventory.contains(Items.KNIFE) && !FamiliarPerks.actsAsKnife(player)) {
             return false
         }
         if (!inventory.contains(raw)) {

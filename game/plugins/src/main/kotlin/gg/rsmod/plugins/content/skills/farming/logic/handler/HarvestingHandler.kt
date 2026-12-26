@@ -43,7 +43,10 @@ class HarvestingHandler(
                 farmingTimerDelayer.delayIfNeeded(harvestWaitTime)
                 wait(harvestWaitTime)
                 if (canHarvest()) {
-                    player.addXp(Skills.FARMING, state.seed!!.harvest.harvestXp * gg.rsmod.plugins.content.diaries.DiaryItems.faladorFarmFactor(player, state.patch))
+                    // Owner 2026-12-26 "ja 1 tot 9 ook erbij": the giant ent's and the wolpertinger's extra harvest.
+                    val extraHarvest = gg.rsmod.plugins.content.skills.summoning.FamiliarPerks.extraHarvest(player, state.seed!!.seedType)
+                    val familiarXp = if (extraHarvest >= 100) 2 else 1
+                    player.addXp(Skills.FARMING, familiarXp * state.seed!!.harvest.harvestXp * gg.rsmod.plugins.content.diaries.DiaryItems.faladorFarmFactor(player, state.patch))
                     if (state.seed!! == Seed.Limpwurt || state.seed!! == Seed.Belladonna) {
                         val extra = (player.world.random(player.skills.getCurrentLevel(Skills.FARMING) - 1) - 1) / 10
                         // OSRS Wiki "Belladonna": always six, more with the level, eighteen at most at 99. ADAPTED: the Wiki gives no formula.
@@ -52,7 +55,7 @@ class HarvestingHandler(
                         val transaction =
                             player.inventory.add(
                                 state.seed!!.produce.id,
-                                amount = produced,
+                                amount = produced + produced * extraHarvest / 100,
                                 assureFullInsertion = false,
                             )
                         for (i in 0 until transaction.getLeftOver()) {
@@ -63,6 +66,7 @@ class HarvestingHandler(
                     } else {
                         // PROJECT48 S03 / S14 / S43 / S58: the harvest sigils (3x / 2x, to the bank).
                         gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling.give(player, state.seed!!.produce.id, state.seed!!.produce.amount)
+                        if (extraHarvest > player.world.random(99)) giveExtra(state.seed!!.produce.id, state.seed!!.produce.amount)
                         if (rollRemoveLive()) {
                             state.removeLife()
                             if (state.livesLeft == 0 &&
@@ -85,6 +89,15 @@ class HarvestingHandler(
                 player.filterableMessage("The ${patch.patchName} is now empty.")
             }
         }
+    }
+
+    /** The familiar's share: into the inventory, else on the ground. */
+    private fun giveExtra(
+        item: Int,
+        amount: Int,
+    ) {
+        val left = amount - player.inventory.add(item, amount, assureFullInsertion = false).completed
+        if (left > 0) player.world.spawn(GroundItem(item, left, player.tile, player))
     }
 
     /** OSRS Wiki Tangleroot: a patch without a check-health stage rolls the pet "during the final harvest". */

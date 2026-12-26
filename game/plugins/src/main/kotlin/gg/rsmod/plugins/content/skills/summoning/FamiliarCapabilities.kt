@@ -37,11 +37,13 @@ enum class FamiliarAction(
     /** Whether this action participates in the orb right-click/left-click selector. */
     val orbAction: Boolean = true,
 ) {
+    // Declared in the order of the cache's own left-click window 880 (varbit 6454 values 0..6), which every list here follows
+    // (owner 2026-12-26: "voor de orb moet de juiste volgorde gecontroleerd worden").
+    FOLLOWER_DETAILS(intArrayOf(9, 18), 0, "Follower Details"),
     /** 747:16 -> 24 -> 25 is the baked "Spell/Cast" twin; 747:17 is the dynamic button. */
     SPECIAL_MOVE(intArrayOf(16, 17, 24, 25), 1, "Special move"),
     /** Owner A41 2026-10-11: on the orb (and the left-click selector) for a commandable combat familiar. */
     ATTACK(intArrayOf(14, 23), 2, "Attack"),
-    FOLLOWER_DETAILS(intArrayOf(9, 18), 0, "Follower Details"),
     CALL(intArrayOf(10, 19), 3, "Call Follower"),
     DISMISS(intArrayOf(11, 20), 4, "Dismiss"),
     TAKE_BOB(intArrayOf(12, 21), 5, "Take BoB"),
@@ -49,7 +51,7 @@ enum class FamiliarAction(
     ;
 
     companion object {
-        /** In the order the orb menu and the selection dialogue list them. */
+        /** In the order the selection dialogue lists them (window 880). The orb menu's order is the client's: 747's own components. */
         val ORDERED = values().filter { it.orbAction }
 
         fun byLeftClickValue(value: Int): FamiliarAction? = ORDERED.firstOrNull { it.leftClickValue == value }
