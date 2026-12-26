@@ -247,6 +247,9 @@ object SpecialAttackSupport {
         if (other.isDead() || other.invisible || !other.tile.isMulti(attacker.world)) return false
         if (other is Npc && other.attr[Combat.OWNER_ONLY_TARGET_ATTR] == true &&
             other.owner != null && other.owner !== attacker) return false
+        // BARROWS-PETS-2: a fighting pet has an Attack option, so an area attack must not catch the attacker's own pet or one whose owner is safe.
+        if (other is Npc && attacker is Player && gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(other.id) &&
+            !gg.rsmod.plugins.content.skills.summoning.BarrowsPets.mayBeAttackedBy(other, attacker)) return false
         return when (other) {
             is Npc -> other.isSpawned() &&
                 // N24: a player's splash reads the definition his client shows (an awake strykewyrm's transmog), like Combat.canEngage.

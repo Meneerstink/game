@@ -660,6 +660,7 @@ object SummoningUi {
                 follower == null -> "You don't have a follower."
                 button == 67 -> "Your follower isn't carrying anything."
                 button == 69 -> "You can't renew a pet."
+                button == PANEL_SPECIAL && BarrowsPets.canFight(follower.id) -> "Your pet uses its special move by itself, every two minutes."
                 button == PANEL_SPECIAL -> "Your follower doesn't have a special move."
                 button == 65 -> "Your follower can't fight."
                 else -> "Your follower can't do that."

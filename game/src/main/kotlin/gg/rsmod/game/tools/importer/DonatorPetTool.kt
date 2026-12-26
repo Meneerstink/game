@@ -12,7 +12,9 @@ import java.io.File
  * Verbs:
  *  - `build [--apply]`  - items (+ merged meshes) through [ImportBatchOrchestrator], then the 16 npcs on free ids at the end of the
  *    cache, then the rows in pets_667.tsv / pet_upgrades.tsv / pet_item_upgrades.tsv. Safe to run again: what exists is kept.
- *  - `icon [--apply]` - rewrites the merged icon meshes of the items (same model ids) from the npc models as [merge] makes them now.
+ *  - `icon [--apply] [--see-through]` - rewrites the merged icon meshes of the items (same model ids) from the npc models, textures and
+ *    all ([TexturedMesh667]); run it after `build`, whose own [merge] has no textures.
+ *  - `options [--apply]` - rewrites the menu options of the pet npcs that exist (nothing else of them).
  *  - `camera [--apply]` - rewrites the icon camera (item ops 4-8) of the 16 items from [PETS] (tuning after a screenshot).
  *
  * NOTE: these rows sit AFTER the range [BurdenTrinketTool] numbers by index (npcs 14672.., items 24237..); that tool's `npcs` /
@@ -39,32 +41,38 @@ object DonatorPetTool {
          */
         val headModel: Int = -1,
         val headRecolours: Map<Int, Int> = emptyMap(),
-    )
+    ) {
+        /**
+         * BARROWS-PETS-2 (owner 2026-12-26: they fight players, so players fight them back): the brothers have an Attack option - without
+         * it another player could only reach them with a spell. The server refuses it on your own pet and where the owners may not fight.
+         */
+        val fights: Boolean get() = sourceNpc in 2025..2030
+    }
 
     val PETS =
         listOf(
             Pet(
-                "ahrim", "Lil' Ahrim", 2025, 80, 2800, ambient = 80, headModel = 38094,
+                "ahrim", "Lil' Ahrim", 2025, 80, 3450, ambient = 80, headModel = 38094,
                 headRecolours = mapOf(0x2225 to 0x2910),
             ),
             Pet(
-                "dharok", "Lil' Dharok", 2026, 80, 2800, ambient = 80, headModel = 39969,
+                "dharok", "Lil' Dharok", 2026, 80, 3600, ambient = 80, headModel = 39969,
                 headRecolours = mapOf(0x289A to 0x2894, 0x2894 to 0x290C),
             ),
             Pet(
-                "guthan", "Lil' Guthan", 2027, 80, 2800, ambient = 80, headModel = 39782,
+                "guthan", "Lil' Guthan", 2027, 80, 3450, ambient = 80, headModel = 39782,
                 headRecolours = mapOf(0x289A to 0x2894, 0x1784 to 0x2B84),
             ),
             Pet(
-                "karil", "Lil' Karil", 2028, 80, 2800, ambient = 80, headModel = 39872,
+                "karil", "Lil' Karil", 2028, 80, 3550, ambient = 80, headModel = 39872,
                 headRecolours = mapOf(0x289A to 0x2894, 0x2894 to 0x2910, 0x2912 to 0x290C, 0x298E to 0x2A08, 0x2A0A to 0x2B84),
             ),
             Pet(
-                "torag", "Lil' Torag", 2029, 80, 2800, ambient = 80, headModel = 39896,
+                "torag", "Lil' Torag", 2029, 80, 3450, ambient = 80, headModel = 39896,
                 headRecolours = mapOf(0x289A to 0x2894, 0x1784 to 0x2B84),
             ),
             Pet(
-                "verac", "Lil' Verac", 2030, 80, 2800, ambient = 80, headModel = 39735,
+                "verac", "Lil' Verac", 2030, 80, 3650, ambient = 80, headModel = 39735,
                 headRecolours = mapOf(0x28AB to 0x2894, 0x28A3 to 0x2910, 0x289A to 0x290C, 0x2916 to 0x2A08, 0x2912 to 0x2B84, 0x298E to 0x2B82),
             ),
             Pet("goblin", "Pet goblin", 4261, 100, 2200),
@@ -174,6 +182,7 @@ object DonatorPetTool {
     ): ByteArray {
         val ownHead = pet.headModel >= 0 && !hasChathead(source)
         val options = if (ownHead) arrayOf("Talk-to", null, "Pick-up", null, null) else baseOptions(source)
+        if (pet.fights) options[1] = "Attack"
         val renamed = NpcRenameTool.rename(NpcOptionsTool.withOptions(source, options), pet.name, newLevel = 0).renamed
         val out = ByteArrayOutputStream(renamed.size + 8)
         for (s in segments(renamed)) {
@@ -215,6 +224,11 @@ object DonatorPetTool {
         pet: Pet,
     ): ByteArray {
         val options = BurdenTrinketTool.upgradedOptions(baseOptions(petNpc).toList())
+        // The server attacks on option 2 only (OpNpc2Handler), so Store moves to the free place after Pick-up.
+        if (pet.fights) {
+            options[1] = "Attack"
+            options[3] = "Store"
+        }
         return NpcRenameTool.rename(NpcOptionsTool.withOptions(petNpc, options), "Upgraded ${pet.name}").renamed
     }
 
@@ -489,6 +503,35 @@ object DonatorPetTool {
         println("TABLES written: $CLASSIC_PETS_TABLE, $UPGRADES_TABLE, $ITEM_UPGRADES_TABLE")
     }
 
+    /** Rewrites the options of the fighting pets' npcs in place: Attack for the brothers ([Pet.fights]). */
+    private fun options(apply: Boolean) {
+        val classicRows = rows(CLASSIC_PETS_TABLE)
+        val upgradeRows = rows(UPGRADES_TABLE)
+        val mutations = ArrayList<CacheMutation>()
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        try {
+            for (pet in PETS.filter { it.fights }) {
+                val npc = classicRows.first { it[0] == pet.name }[2].trim().toInt()
+                val upgraded = upgradeRows.first { it[0].trim().toInt() == npc }[1].trim().toInt()
+                for ((id, options) in listOf(npc to arrayOf("Talk-to", "Attack", "Pick-up", null, null), upgraded to arrayOf("Talk-to", "Attack", "Pick-up", "Store", null))) {
+                    val current = requireNotNull(library.data(INDEX_NPC, id ushr 7, id and 0x7F)) { "npc $id missing" }
+                    val before = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(current)) }
+                    check(before.name.endsWith(pet.name)) { "npc $id is '${before.name}', not ${pet.name}" }
+                    val next = NpcOptionsTool.withOptions(current, options)
+                    val after = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(next)) }
+                    check(after.name == before.name && after.size == before.size) { "npc $id does not decode back" }
+                    println("PLAN npc $id '${before.name}' ${before.options.toList().take(5)} -> ${after.options.toList().take(5)}")
+                    if (!next.contentEquals(current)) {
+                        mutations += CacheMutation(INDEX_NPC, id ushr 7, id and 0x7F, next, "BARROWS-PETS-2 npc $id options", CacheItemProbeTool.sha1(current))
+                    }
+                }
+            }
+        } finally {
+            library.close()
+        }
+        commit(mutations, apply, "OPTIONS")
+    }
+
     /** Rewrites the icon camera of the 16 items from [PETS]. */
     private fun camera(apply: Boolean) {
         val mapped = ImportBatchOrchestrator.readExistingMapping(File(OsrsItemImportTool.ASSET_MAP)).itemLocalIdBySourceIdentity
@@ -521,12 +564,15 @@ object DonatorPetTool {
     }
 
     /** Rewrites the merged icon meshes in place (the model id comes from the item's wide model opcode). */
-    private fun icon(apply: Boolean) {
+    private fun icon(
+        apply: Boolean,
+        seeThrough: Boolean,
+    ) {
         val mapped = ImportBatchOrchestrator.readExistingMapping(File(OsrsItemImportTool.ASSET_MAP)).itemLocalIdBySourceIdentity
         val mutations = ArrayList<CacheMutation>()
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
         try {
-            for (pet in PETS) {
+            for (pet in PETS.filter { it.fights }) {
                 val npc = requireNotNull(library.data(INDEX_NPC, pet.sourceNpc ushr 7, pet.sourceNpc and 0x7F)) { "npc ${pet.sourceNpc} missing" }
                 val ids = models(npc)
                 val recol = recolours(npc)
@@ -536,11 +582,19 @@ object DonatorPetTool {
                 check((def[0].toInt() and 0xFF) == ModelArchive.OBJ_WIDE_MODEL && def[1].toInt() == 1) { "item $item does not start with a wide model" }
                 val model = (1..4).fold(0) { acc, i -> (acc shl 8) or (def[1 + i].toInt() and 0xFF) }
                 val current = requireNotNull(ModelArchive.read(library, model)) { "model $model missing" }
-                val parts = ids.map { Rev667ModelDecoder.decode(requireNotNull(ModelArchive.read(library, it)) { "model $it missing" }, geometryOnly = true) }
-                val merged = merge(parts, recol)
-                val bytes = Rev667ModelEncoder.encode(merged)
-                val differences = ModelConvertTool.compare(merged, Rev667ModelDecoder.decode(bytes))
-                check(differences.isEmpty()) { "${pet.name}: the merged mesh does not decode back: $differences" }
+                // BARROWS-PETS-2 (owner 2026-12-26: "de originele maar hogere kwaliteit"): with the npc's own textures; see-through only on request.
+                check(recol.isEmpty()) { "${pet.name}: a textured merge keeps the model's own colours" }
+                val parts =
+                    ids.map { id ->
+                        val source = requireNotNull(ModelArchive.read(library, id)) { "model $id missing" }
+                        TexturedMesh667.decode(source).also { part ->
+                            check(TexturedMesh667.decode(part.encode()).sameAs(part)) { "model $id does not survive a round trip" }
+                        }
+                    }
+                val merged = TexturedMesh667.merge(parts, opaque = !seeThrough)
+                val bytes = merged.encode()
+                check(TexturedMesh667.decode(bytes).sameAs(merged)) { "${pet.name}: the merged mesh does not decode back" }
+                println("MESH ${pet.name}: ${merged.vertices.size} vertices, ${merged.faces.size} faces, ${merged.spaces.size} texture spaces")
                 if (bytes.contentEquals(current)) continue
                 println("PLAN model $model (${pet.name}, item $item) ${current.size} -> ${bytes.size} bytes")
                 mutations += CacheMutation(ModelArchive.MODELS, model, 0, bytes, "DONATOR-DINGEN icon mesh $model (${pet.name})", CacheItemProbeTool.sha1(current))
@@ -555,9 +609,10 @@ object DonatorPetTool {
     fun main(args: Array<String>) {
         when (args.getOrNull(0)) {
             "build" -> build("--apply" in args)
+            "options" -> options("--apply" in args)
             "camera" -> camera("--apply" in args)
-            "icon" -> icon("--apply" in args)
-            else -> error("Usage: build [--apply] | camera [--apply] | icon [--apply]")
+            "icon" -> icon("--apply" in args, "--see-through" in args)
+            else -> error("Usage: build [--apply] | options [--apply] | camera [--apply] | icon [--apply] [--see-through]")
         }
     }
 }

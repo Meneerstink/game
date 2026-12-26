@@ -106,7 +106,9 @@ object Pets {
     /** The orb / left-click actions [player]'s pet answers right now. */
     fun orbActions(player: Player): Set<FamiliarAction> =
         when {
-            BeastOfBurden.isUpgradedPetOut(player) -> UPGRADED_ORB_ACTIONS
+            BeastOfBurden.isUpgradedPetOut(player) ->
+                // BARROWS-PETS-2 (owner 2026-12-26): a brother with a trinket carries and fights.
+                if (current(player)?.let { BarrowsPets.canFight(it.id) } == true) UPGRADED_ORB_ACTIONS + FIGHTER_ORB_ACTIONS else UPGRADED_ORB_ACTIONS
             current(player)?.let { BarrowsPets.canFight(it.id) } == true -> FIGHTER_ORB_ACTIONS
             else -> ORB_ACTIONS
         }
@@ -368,6 +370,11 @@ object Pets {
         npc.respawnOverride = false
         BarrowsPets.onSpawn(player, npc)
         player.world.spawn(npc)
+        if (BarrowsPets.canFight(npc.id)) {
+            // BARROWS-PETS-2 (owner 2026-12-26: "juiste blauwe gloed bij spawn"): a familiar's arrival, and he gets up like a suit of armour.
+            Familiar.playAppearanceGraphic(npc)
+            npc.animate(BarrowsPets.RISE_ANIMATION)
+        }
         BarrowsPets.onOut(player, npc)
         npc.facePawn(player)
         player.attr[PET_ATTR] = WeakReference(npc)
@@ -377,12 +384,24 @@ object Pets {
         return npc
     }
 
-    private fun clear(player: Player) {
+    /** [visibly]: a Barrows brother says something and falls apart before he is gone, as a dismissed familiar does. */
+    private fun clear(
+        player: Player,
+        visibly: Boolean = false,
+        farewell: BarrowsPetTalk.Moment = BarrowsPetTalk.Moment.PUT_AWAY,
+    ) {
         // N423: an upgraded pet's Store window goes with the pet (as a familiar's does on dismiss).
         FamiliarInventory.close(player)
         current(player)?.let {
             BarrowsPets.onStow(player, it)
-            player.world.remove(it)
+            val brother = BarrowsPets.fighter(it.id)
+            if (visibly && brother != null) {
+                it.stopMovement()
+                BarrowsPetTalk.shout(it, brother, farewell)
+                Familiar.despawnWithAnimation(it, BarrowsPets.FALL_ANIMATION)
+            } else {
+                player.world.remove(it)
+            }
         }
         player.attr.remove(PET_ATTR)
         player.attr.remove(PET_ITEM_ATTR)
@@ -449,6 +468,7 @@ object Pets {
             player.message("This isn't your pet.")
             return
         }
+        if (BarrowsPets.refusePutAway(player, npc)) return
         // N436: back into the backpack as the version its binding asks for ("Upgraded <name>" while a trinket is bound).
         val item = (itemOf(player) ?: variantOfNpc(npc.id)?.item)?.let { i -> variantOfItem(i)?.let { shownItem(player, it) } ?: i } ?: return
         if (!player.inventory.hasSpace) {
@@ -459,7 +479,7 @@ object Pets {
         player.animate(DROP_ANIMATION)
         val at = npc.tile
         val coffin = BarrowsPets.Brother.of(npc.id) != null
-        clear(player)
+        clear(player, visibly = true)
         player.inventory.add(item, 1, assureFullInsertion = true)
         sound(player, if (coffin) gg.rsmod.plugins.api.cfg.Sfx.COFFIN_CLOSE else PICK_UP_SOUND, at)
     }
@@ -474,7 +494,8 @@ object Pets {
         player.attr.remove(PET_ATTR)
         player.attr.remove(PET_ITEM_ATTR)
         variantOfItem(item)?.let { recordOwned(player, listOf(it.pet)) }
-        val back = player.inventory.hasSpace && player.inventory.add(item, 1, assureFullInsertion = true).hasSucceeded()
+        val shown = variantOfItem(item)?.let { shownItem(player, it) } ?: item
+        val back = player.inventory.hasSpace && player.inventory.add(shown, 1, assureFullInsertion = true).hasSucceeded()
         Familiar.updateHud(player)
         return back
     }
@@ -510,20 +531,21 @@ object Pets {
 
     /** Dismiss from the Summoning tab / orb: the pet goes to the inventory, else the bank; it is never lost. */
     fun dismiss(player: Player) {
-        current(player) ?: return
+        val out = current(player) ?: return
+        if (BarrowsPets.refusePutAway(player, out)) return
         val item = itemOf(player)?.let { i -> variantOfItem(i)?.let { shownItem(player, it) } ?: i } ?: return
         if (player.inventory.hasSpace || player.bank.hasSpace) keepCargo(player)
         when {
             player.inventory.hasSpace -> {
                 val at = current(player)?.tile
-                clear(player)
+                clear(player, visibly = true)
                 player.inventory.add(item, 1, assureFullInsertion = true)
                 sound(player, PICK_UP_SOUND, at)
                 player.message("Your pet is now in your backpack.")
             }
             player.bank.add(item, 1, assureFullInsertion = true).hasSucceeded() -> {
                 val at = current(player)?.tile
-                clear(player)
+                clear(player, visibly = true)
                 sound(player, PICK_UP_SOUND, at)
                 player.message("Your pet has been sent to your bank.")
             }
@@ -576,6 +598,8 @@ object Pets {
         val npc = current(player) ?: return
         if (npc.id == followerNpc(player, variant)) return
         val tile = npc.tile
+        // BARROWS-PETS-2: binding or unbinding a trinket is no free healing.
+        BarrowsPets.onStow(player, npc)
         player.world.remove(npc)
         spawn(player, variant, tile)
         // No sound: OSRS documents none for Metamorphosis (wiki "Metamorphosis", re-checked 2026-10-05). The summoning-arrival cue
@@ -815,12 +839,16 @@ object Pets {
     /** Once per cycle (familiar tick): follow like a familiar, without a familiar's arrival effect on a recovery teleport. */
     fun tick(player: Player) {
         val npc = current(player) ?: return
+        // BARROWS-PETS-2: a called pet is hidden for one sync, so its blue glow waits for the next tick - only [Familiar.tick] sent
+        // it on, for familiars; a pet's never came.
+        Familiar.flushAppearanceGraphic(npc)
         // A pet brought along after its owner TELEPORTED is heard arriving (N298) - not on the catch-up a walking pet gets every
         // dozen tiles behind a running owner, which would make it sound every few seconds.
         val teleported = npc.tile.height != player.tile.height || !npc.tile.isWithinRadius(player.tile, TELEPORT_DISTANCE)
         BarrowsPets.assist(player)
         Familiar.follow(player, npc, recovered = { p, n ->
             n.facePawn(p)
+            if (BarrowsPets.canFight(n.id)) Familiar.playAppearanceGraphic(n)
             if (teleported) PetVoices.appear(p, n)
         }, runs = variantOfNpc(npc.id)?.name in FAST_PETS)
         Familiar.updateHud(player)
@@ -866,7 +894,7 @@ object Pets {
         val item = itemOf(player) ?: return null
         val shown = variantOfItem(item)?.let { shownItem(player, it) } ?: item
         BeastOfBurden.stowPetCargo(player, item)
-        clear(player)
+        clear(player, visibly = true, farewell = BarrowsPetMoments.deathMoment(player))
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.SUMMON) { "pet $shown goes to the gravestone of ${player.username}" }
         return Item(shown, 1)
     }

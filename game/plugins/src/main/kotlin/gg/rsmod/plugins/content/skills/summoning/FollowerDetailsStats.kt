@@ -89,7 +89,12 @@ internal object FollowerDetailsStats {
                 follower.getCurrentLifepoints().coerceIn(0, maxHp),
                 maxHp,
                 combatLevel(follower),
-                if (familiar != null) Familiar.currentSpecialPoints(player) else 0,
+                when {
+                    familiar != null -> Familiar.currentSpecialPoints(player)
+                    // BARROWS-PETS-2: a brother uses his special by himself; the bar fills up to the next one.
+                    BarrowsPets.canFight(follower.id) -> BarrowsPets.specialPoints(player)
+                    else -> 0
+                },
                 if (familiar != null) (cycles.coerceAtLeast(0).toLong() * player.world.gameContext.cycleTime + 999) / 1000 else null,
             )
         }
