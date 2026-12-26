@@ -33,6 +33,15 @@ class AnvilForgingTests {
         assertEquals(11692, AnvilForging.recipeFor(Items.GODSWORD_SHARD_2, carrying(Items.GODSWORD_SHARD_2, Items.GODSWORD_SHARD_3))!!.product)
     }
 
+    @Test fun `an aquanite tendon and a mithril bar make a hopper, and a bar alone stays ordinary smithing`() {
+        val r = assertNotNull(AnvilForging.recipeFor(Items.AQUANITE_TENDON, carrying(Items.AQUANITE_TENDON, Items.MITHRIL_BAR)))
+        assertEquals(Items.AQUANITE_HOPPER, r.product)
+        assertEquals(350.0, r.xp)
+        assertNotNull(AnvilForging.refusal(r, smithing = 59, prayer = 1, hasHammer = true))
+        assertNull(AnvilForging.refusal(r, smithing = 60, prayer = 1, hasHammer = true))
+        assertTrue(Items.MITHRIL_BAR !in AnvilForging.INPUTS)
+    }
+
     @Test fun `a single shard has nothing to join`() {
         assertNull(AnvilForging.recipeFor(Items.GODSWORD_SHARD_1, carrying(Items.GODSWORD_SHARD_1)))
     }

@@ -58,7 +58,7 @@ ids.forEach {
             respawnDelay = 30
         }
         stats {
-            hitpoints = 50
+            hitpoints = if (it == Npcs.GIANT_SPIDER_60) 320 else 50 // AUDIT-2612: OSRS Wiki, level 27 has 32
             attack = 1
             strength = 1
             defence = 1
@@ -85,7 +85,7 @@ ids.forEach {
         slayer {
             assignment = SlayerAssignment.SPIDER
             level = 1
-            experience = 5.0
+            experience = if (it == Npcs.GIANT_SPIDER_60) 33.0 else 5.0
         }
     }
 }

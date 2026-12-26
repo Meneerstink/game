@@ -31,7 +31,7 @@ ids.forEach {
             respawnDelay = 30
         }
         stats {
-            hitpoints = 50
+            hitpoints = if (it == Npcs.GIANT_RAT_87 || it == Npcs.GIANT_RAT_4926) 100 else 50 // AUDIT-2612: OSRS Wiki, level 6 has 10
             attack = 2
             strength = 3
             defence = 2

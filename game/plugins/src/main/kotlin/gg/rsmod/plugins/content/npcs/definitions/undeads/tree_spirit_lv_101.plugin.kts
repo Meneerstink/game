@@ -35,7 +35,7 @@ set_combat_def(treeSpirit) {
         attackStyle = StyleType.CRUSH
     }
     stats {
-        hitpoints = 220
+        hitpoints = 850 // AUDIT-2612: OSRS Wiki
         attack = 90
         strength = 95
         defence = 80

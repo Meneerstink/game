@@ -52,7 +52,9 @@ class ZombieSwabTests {
     @Test
     fun `Fycie Thora and the Mercenary Captain bind their 667 option labels`() {
         val source = File("src/main/kotlin/gg/rsmod/plugins/content/npcs/legacy_npc_options.plugin.kts").readText()
-        assertTrue("""on_npc_option(Npcs.FYCIE, "Talk")""" in source)
+        // Big Chompy Bird Hunting (097744d74) moved Fycie's option to the chompy plugin.
+        val chompy = File("src/main/kotlin/gg/rsmod/plugins/content/activity/chompy/chompy.plugin.kts").readText()
+        assertTrue("""on_npc_option(Npcs.FYCIE, "Talk")""" in chompy)
         assertTrue("""on_npc_option(Npcs.THORA_THE_BARKEEP, "Talk to")""" in source)
         assertTrue("""on_npc_option(Npcs.MERCENARY_CAPTAIN, "Watch")""" in source)
     }

@@ -45,10 +45,13 @@ object AnvilForging {
         Recipe(Items.ELYSIAN_SIGIL, Items.BLESSED_SPIRIT_SHIELD, Items.ELYSIAN_SPIRIT_SHIELD, 85, 90, 1800.0, SIGIL),
         // OSRS Wiki "Dragonfire ward" (Vorkath): 90 Smithing, 2,000 xp, comes out uncharged.
         Recipe(Items.SKELETAL_VISAGE, Items.ANTIDRAGON_SHIELD, Items.DRAGONFIRE_WARD_UNCHARGED, 90, 0, 2000.0, VISAGE),
+        // AUDIT-2612, OSRS Wiki "Aquanite hopper": tendon and mithril bar at an anvil, 60 Smithing, 350 xp. Message ADAPTED.
+        Recipe(Items.AQUANITE_TENDON, Items.MITHRIL_BAR, Items.AQUANITE_HOPPER, 60, 0, 350.0, "You hammer the bar and the tendon into a hopper."),
     )
 
     /** Every item that can be used on an anvil for a recipe. */
-    val INPUTS: Set<Int> = RECIPES.flatMap { listOf(it.first, it.second) }.toSet()
+    // A mithril bar on an anvil is ordinary smithing: that recipe starts with the tendon.
+    val INPUTS: Set<Int> = RECIPES.flatMap { listOf(it.first, it.second) }.toSet() - Items.MITHRIL_BAR
 
     /** The first recipe that uses [used] and whose other half is also carried. */
     fun recipeFor(used: Int, carries: (Int) -> Boolean): Recipe? =

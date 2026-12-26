@@ -56,22 +56,24 @@ for (cape in intArrayOf(OsrsBootsCapes.MYTHICAL_CAPE, OsrsBootsCapes.MYTHICAL_MA
     onBoth(cape, "Teleport") { it.message("The Myths' Guild can't be reached from this world.") }
 }
 
-// Ghommal's avernic defender 5 and 6: unlimited to the God Wars Dungeon entrance (by the large boulder), five a day to the TzHaar city.
-val GOD_WARS_BOULDER = Tile(2898, 3710)
+// Ghommal's avernic defender 5 and 6: unlimited to the God Wars Dungeon entrance (by the large boulder). OSRS Wiki "Ghommal's hilt 5":
+// "Five daily teleports to Mor Ul Rek"; hilt 6: "Unlimited teleports". The tile is the entrance side of the boulder, as its crack uses.
+val GOD_WARS_BOULDER = Tile(2904, 3720)
 val TZHAAR_CITY = Tile(2446, 5176)
 for (defender in intArrayOf(OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_5, OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_6)) {
+    val tzhaarUses = SkillcapePerks.DailyUse.GHOMMAL_TZHAAR.takeIf { defender == OsrsRaidUpgrades.GHOMMALS_AVERNIC_DEFENDER_5 }
     if (menuHas(defender, "Destinations", worn = false)) {
         on_item_option(defender, "Destinations") {
             player.queue {
                 when (options("Trollheim.", "Mor Ul Rek.", "Nowhere.", title = "Where would you like to teleport to?")) {
                     1 -> capeTeleport(player, GOD_WARS_BOULDER)
-                    2 -> capeTeleport(player, TZHAAR_CITY, SkillcapePerks.DailyUse.GHOMMAL_TZHAAR)
+                    2 -> capeTeleport(player, TZHAAR_CITY, tzhaarUses)
                 }
             }
         }
     }
     if (menuHas(defender, "Trollheim", worn = true)) on_equipment_option(defender, "Trollheim") { capeTeleport(player, GOD_WARS_BOULDER) }
     if (menuHas(defender, "Mor Ul Rek", worn = true)) {
-        on_equipment_option(defender, "Mor Ul Rek") { capeTeleport(player, TZHAAR_CITY, SkillcapePerks.DailyUse.GHOMMAL_TZHAAR) }
+        on_equipment_option(defender, "Mor Ul Rek") { capeTeleport(player, TZHAAR_CITY, tzhaarUses) }
     }
 }

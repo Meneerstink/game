@@ -78,7 +78,7 @@ ids.forEach {
             attackStyle = StyleType.MAGIC_MELEE
         }
         stats {
-            hitpoints = 1200
+            hitpoints = if (it == Npcs.BLOODVELD_6215) 1340 else 1200 // AUDIT-2612: OSRS Wiki, God Wars Dungeon
             attack = 75
             strength = 45
             defence = 30
@@ -95,7 +95,7 @@ ids.forEach {
         slayer {
             assignment = SlayerAssignment.BLOODVELD
             level = 50
-            experience = 120.0
+            experience = if (it == Npcs.BLOODVELD_6215) 134.0 else 120.0
         }
     }
 }
