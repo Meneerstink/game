@@ -296,7 +296,8 @@ object DiaryTasks {
         t(K, Tier.MEDIUM, 6, "Teleport to Camelot.", Tele(CAMELOT_TELE), "Magic 45")
         t(K, Tier.MEDIUM, 7, "String a Maple shortbow in Seers' Village bank.", Gain(s("Maple shortbow"), SEERS_BANK), "Fletching 50")
         t(K, Tier.MEDIUM, 8, "Pick some Limpwurt root from the farming patch in Catherby.", Gain(s("Limpwurt root"), CATHERBY), "Farming 26")
-        t(K, Tier.MEDIUM, 9, "Create a Mind helmet.", Gain(s("Mind helmet")))
+        t(K, Tier.MEDIUM, 9, "Smith a Steel med helm in Seers' Village.", Gain(s("Steel med helm"), SEERS, skill = Skills.SMITHING), "Smithing 33",
+            osrs = "Create a Mind helmet.") // AUDIT-2612: Elemental Workshop II is not here
         t(K, Tier.MEDIUM, 10, "Kill a Fire Giant inside Baxtorian Waterfall.", Kill(s("Fire giant"), WATERFALL))
         t(K, Tier.MEDIUM, 11, "Catch a Leaping trout at Otto's Grotto.", Gain(s("Leaping trout"), OTTO), "Fishing 48, Agility 15, Strength 15", osrs = "Complete a wave of Barbarian Assault.")
         t(K, Tier.MEDIUM, 12, "Steal from the chest in Hemenster.", Xp(Skills.THIEVING, HEMENSTER), "Thieving 47")
