@@ -31,8 +31,10 @@ class Token78CacheToolTests {
         assertEquals(6, tool.STACKS.size)
         assertEquals(tool.STACKS.sorted(), tool.STACKS)
         assertEquals(listOf(0, 1, 1, 2, 3, 4, 5, 5), listOf(1, 2, 250, 550, 900, 1200, 3250, 2_000_000_000).map(::picture))
-        // 1, 2, 4, 5, 7 and 9 tokens lie on the website's pictures; a token is 42 faces.
-        assertEquals(listOf(1, 2, 4, 5, 7, 9), tool.pictures.map { it.model.faceCount / 42 })
+        // 1, 2, 4, 5, 7 and 9 tokens lie on the website's pictures; a token is 42 faces, the dark line around one that lies on others 16.
+        val tokens = listOf(1, 2, 4, 5, 7, 9)
+        val lines = listOf(0, 1, 3, 2, 3, 6)
+        assertEquals(tokens.zip(lines) { token, line -> token * 42 + line * 16 }, tool.pictures.map { it.model.faceCount })
     }
 
     @Test

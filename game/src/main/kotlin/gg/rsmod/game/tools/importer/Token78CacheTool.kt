@@ -34,7 +34,7 @@ object Token78CacheTool {
     private const val CONTRAST = 100
     private const val ITEMS = 19
 
-    class Picture(val zoom: Int, val model: ModelData)
+    class Picture(val zoom: Int, val xOffset: Int, val model: ModelData)
 
     private val lines by lazy {
         Token78CacheTool::class.java.getResourceAsStream("/importer/token78.txt")!!.bufferedReader().readLines().filterNot { it.startsWith("#") }.map { it.split(' ') }
@@ -60,7 +60,7 @@ object Token78CacheTool {
                 model.faceC[f] = line[3].toInt()
                 model.faceColour[f] = line[4].toInt().toShort()
             }
-            Picture(lines[start][1].toInt(), model)
+            Picture(lines[start][1].toInt(), lines[start][2].toInt(), model)
         }
     }
 
@@ -88,6 +88,7 @@ object Token78CacheTool {
         }
         u8(4); u16(pictures[picture].zoom)
         u8(5); u16(XAN)
+        u8(7); u16(pictures[picture].xOffset)
         u8(11)
         u8(12); u16(0); u16(0) // no value in coins
         if (picture == 0) {
