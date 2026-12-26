@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
 import gg.rsmod.plugins.content.combat.CombatConfigs
+import gg.rsmod.plugins.content.combat.createProjectile
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
