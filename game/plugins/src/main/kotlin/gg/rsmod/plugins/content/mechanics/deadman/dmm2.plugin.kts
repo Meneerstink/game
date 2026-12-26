@@ -503,6 +503,22 @@ Dmm2Ids.ItemId.ADVANCED_WEAPONRY.local?.let { id -> itemOption(id, "Open") {
         }
     }
 } }
+fun chargeScytheFromRunes(player: Player, slot: Int, id: Int) {
+    val held = player.inventory.rawItems.getOrNull(slot) ?: return
+    val batches = minOf(player.inventory.getItemCount(Items.BLOOD_RUNE) / 300, (CorruptedWeapons.SCYTHE_CAPACITY - CorruptedWeapons.scytheCharges(held)) / 100)
+    // ITEMONITEM-STIL 29-11: every outcome answers the player (fewer than 300 runes or a full scythe was silent).
+    when (CorruptedWeapons.chargeScythe(player, slot, id, batches)) {
+        CorruptedWeapons.Result.OK -> player.message("You add ${batches * 100} charges to your scythe.")
+        CorruptedWeapons.Result.INVALID_AMOUNT ->
+            player.message(
+                if (CorruptedWeapons.scytheCharges(held) + 100 > CorruptedWeapons.SCYTHE_CAPACITY) "Your scythe can't hold any more charges."
+                else "You need 300 blood runes for every 100 charges.",
+            )
+        CorruptedWeapons.Result.NO_RUNES -> player.message("You need 300 blood runes for every 100 charges.")
+        else -> player.message("Nothing interesting happens.")
+    }
+}
+
 // OSRS-ONTBREKEND-2012/01: every scythe pair (DMM corrupted + OSRS Scythe of Vitur / holy / sanguine), CorruptedWeapons.SCYTHE_PAIRS.
 CorruptedWeapons.SCYTHE_PAIRS.forEach { (charged, empty) -> run {
     listOf(empty, charged).filter { world.definitions.getNullable(ItemDef::class.java, it) != null }.forEach { id ->
@@ -510,20 +526,10 @@ CorruptedWeapons.SCYTHE_PAIRS.forEach { (charged, empty) -> run {
             val first = player.attr[INTERACTING_ITEM_SLOT] ?: return@on_item_on_item
             val second = player.attr[OTHER_ITEM_SLOT_ATTR] ?: return@on_item_on_item
             val slot = if (player.inventory[first]?.id == id) first else second
-            val held = player.inventory.rawItems.getOrNull(slot) ?: return@on_item_on_item
-            val batches = minOf(player.inventory.getItemCount(Items.BLOOD_RUNE) / 300, (CorruptedWeapons.SCYTHE_CAPACITY - CorruptedWeapons.scytheCharges(held)) / 100)
-            // ITEMONITEM-STIL 29-11: every outcome answers the player (fewer than 300 runes or a full scythe was silent).
-            when (CorruptedWeapons.chargeScythe(player, slot, id, batches)) {
-                CorruptedWeapons.Result.OK -> player.message("You add ${batches * 100} charges to your scythe.")
-                CorruptedWeapons.Result.INVALID_AMOUNT ->
-                    player.message(
-                        if (CorruptedWeapons.scytheCharges(held) + 100 > CorruptedWeapons.SCYTHE_CAPACITY) "Your scythe can't hold any more charges."
-                        else "You need 300 blood runes for every 100 charges.",
-                    )
-                CorruptedWeapons.Result.NO_RUNES -> player.message("You need 300 blood runes for every 100 charges.")
-                else -> player.message("Nothing interesting happens.")
-            }
+            chargeScytheFromRunes(player, slot, id)
         }
+        // AUDIT-2612: the uncharged scythe's own "Charge" did nothing.
+        itemOption(id, "Charge") { on_item_option(id, "Charge") { chargeScytheFromRunes(player, player.getInteractingItemSlot(), id) } }
         itemOption(id, "Uncharge") { on_item_option(id, "Uncharge") {
             val slot = player.getInteractingItemSlot()
             player.queue { if (options("Yes.", "No.", title = "This will destroy the remaining charges.") == 1) CorruptedWeapons.unchargeScythe(player, slot, id) }
