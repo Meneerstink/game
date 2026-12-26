@@ -76,6 +76,10 @@ class StoreWebhook(
             when (event.path("type").asText()) {
                 "checkout.session.completed", "checkout.session.async_payment_succeeded" -> paid(data)
                 "invoice.paid" -> renewed(data)
+                "invoice_payment.paid" -> {
+                    ledger.invoicePayment(data.text("invoice"), data.path("payment").text("payment_intent"))
+                    "payment of ${data.text("invoice")} noted"
+                }
                 "charge.refunded" -> if (data.path("refunded").asBoolean(false)) reversed(data) else "partly paid back: nothing taken"
                 "charge.dispute.created" -> reversed(data)
                 else -> "not used"
@@ -92,11 +96,11 @@ class StoreWebhook(
         val product = session.path("metadata").text("product")
         if (product.isEmpty() || account.isEmpty()) {
             // Paid without a name or product: kept under a name nobody has, so staff see it in ::orders and can move it.
-            ledger.record(id, account.ifEmpty { UNKNOWN }, product.ifEmpty { UNKNOWN }, session.text("payment_intent"), session.text("subscription"))
+            ledger.record(id, account.ifEmpty { UNKNOWN }, product.ifEmpty { UNKNOWN }, session.text("payment_intent"), session.text("subscription"), session.text("invoice"))
             logger.error { "Store: PROBLEM - order $id was paid without an account name or product. Use ::moveorder." }
             return "paid without a name or product"
         }
-        if (!ledger.record(id, account, product, session.text("payment_intent"), session.text("subscription"))) return "already known"
+        if (!ledger.record(id, account, product, session.text("payment_intent"), session.text("subscription"), session.text("invoice"))) return "already known"
         if (!accountExists(account.replace('_', ' '))) logger.error { "Store: PROBLEM - order $id is for '$account', an account that does not exist. Use ::moveorder." }
         changed(account)
         return "order for $account: $product"
@@ -105,14 +109,12 @@ class StoreWebhook(
     /** The next months of a subscription; its first month is the checkout itself. */
     private fun renewed(invoice: JsonNode): String {
         val subscription = invoice.text("subscription").ifEmpty { invoice.path("parent").path("subscription_details").text("subscription") }
-        // Older API versions name the payment on the invoice, newer ones list it under payments.
-        val payment = invoice.text("payment_intent").ifEmpty { invoice.path("payments").path("data").path(0).path("payment").text("payment_intent") }
-        if (invoice.path("billing_reason").asText() != "subscription_cycle") {
-            ledger.firstPayment(subscription, payment)
-            return "first invoice, counted by the checkout"
-        }
+        val id = invoice.path("id").asText()
+        // Older API versions name the payment on the invoice, newer ones report it as invoice_payment.paid.
+        ledger.invoicePayment(id, invoice.text("payment_intent"))
+        if (invoice.path("billing_reason").asText() != "subscription_cycle") return "first invoice, counted by the checkout"
         val (account, product) = ledger.subscription(subscription) ?: error("renewal of unknown subscription '$subscription'")
-        if (!ledger.record(invoice.path("id").asText(), account, product, payment)) return "already known"
+        if (!ledger.record(id, account, product, invoice = id)) return "already known"
         changed(account)
         return "renewal for $account: $product"
     }

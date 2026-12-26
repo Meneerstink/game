@@ -56,9 +56,10 @@ class StoreWebhookTests {
         status: String = "paid",
         payment: String = "\"pi_$id\"",
         subscription: String = "null",
+        invoice: String = "null",
         type: String = "checkout.session.completed",
     ) = """{"type":"$type","data":{"object":{"id":"$id","client_reference_id":$name,"payment_status":"$status",
-        "payment_intent":$payment,"subscription":$subscription,"metadata":{"product":"$product"}}}}"""
+        "payment_intent":$payment,"subscription":$subscription,"invoice":$invoice,"metadata":{"product":"$product"}}}}"""
 
     @Test
     fun `a paid checkout is one order, however often it is reported, and survives a restart`() {
@@ -96,14 +97,15 @@ class StoreWebhookTests {
             reason: String,
             old: Boolean,
         ) = """{"type":"invoice.paid","data":{"object":{"id":"$id","billing_reason":"$reason",""" +
-            (if (old) """"subscription":"sub_1","payment_intent":"pi_$id"""" else """"parent":{"subscription_details":{"subscription":"sub_1"}},"payments":{"data":[{"payment":{"payment_intent":"pi_$id"}}]}""") + "}}}"
+            (if (old) """"subscription":"sub_1","payment_intent":"pi_$id"""" else """"parent":{"subscription_details":{"subscription":"sub_1"}}""") + "}}}"
         post(invoice("in_1", "subscription_create", old = false))
-        post(checkout("cs_1", name = "\"anna\"", product = "legendary", payment = "null", subscription = "\"sub_1\""))
+        post(checkout("cs_1", name = "\"anna\"", product = "legendary", payment = "null", subscription = "\"sub_1\"", invoice = "\"in_1\""))
         post(invoice("in_2", "subscription_cycle", old = true))
         post(invoice("in_3", "subscription_cycle", old = false))
         post(invoice("in_3", "subscription_cycle", old = false))
         assertEquals(listOf("legendary", "legendary", "legendary"), ledger.waiting("Anna").map { it.product })
-        assertEquals(listOf("pi_in_1", "pi_in_2", "pi_in_3"), ledger.orders("anna").map { it.payment })
+        listOf("in_1", "in_3").forEach { post("""{"type":"invoice_payment.paid","data":{"object":{"id":"inpay_$it","invoice":"$it","payment":{"type":"payment_intent","payment_intent":"pi_$it"}}}}""") }
+        assertEquals(listOf("cs_1", "in_2", "in_3"), listOf("in_1", "in_2", "in_3").map { ledger.reverse("pi_$it")?.id }, "money back finds the right month")
         assertEquals(500, post("""{"type":"invoice.paid","data":{"object":{"id":"in_9","billing_reason":"subscription_cycle","subscription":"sub_9"}}}"""), "unknown: reported again later")
     }
 

@@ -32,7 +32,9 @@ class PurchaseLedger(
         var account: String = "",
         val product: String = "",
         /** The provider's payment id, for a refund or a dispute. */
-        var payment: String = "",
+        val payment: String = "",
+        /** The invoice of a subscription month; its payment is in [State.invoicePayments]. */
+        val invoice: String = "",
         val subscription: String = "",
         val at: Long = 0,
         var status: Status = Status.PENDING,
@@ -42,8 +44,8 @@ class PurchaseLedger(
         val orders: MutableList<Order> = ArrayList(),
         /** subscription id -> [account, product], for the monthly renewals. */
         val subscriptions: MutableMap<String, List<String>> = HashMap(),
-        /** subscription id -> payment of its first month, when that report came before the order itself. */
-        val firstPayments: MutableMap<String, String> = HashMap(),
+        /** invoice id -> the payment it was paid with. */
+        val invoicePayments: MutableMap<String, String> = HashMap(),
     )
 
     private val state: State = load()
@@ -59,24 +61,23 @@ class PurchaseLedger(
         product: String,
         payment: String = "",
         subscription: String = "",
+        invoice: String = "",
         now: Long = System.currentTimeMillis(),
     ): Boolean {
         if (id.isBlank() || state.orders.any { it.id == id }) return false
-        state.orders += Order(id, key(username), product, payment.ifEmpty { state.firstPayments.remove(subscription).orEmpty() }, subscription, now)
+        state.orders += Order(id, key(username), product, payment, invoice, subscription, now)
         if (subscription.isNotBlank()) state.subscriptions[subscription] = listOf(key(username), product)
         save()
         return true
     }
 
-    /** The first month of [subscription] was paid with [payment] (Stripe reports that apart from the order, before or after it). */
+    /** Invoice [invoice] was paid with [payment]; Stripe reports that apart from the order, before or after it. */
     @Synchronized
-    fun firstPayment(
-        subscription: String,
+    fun invoicePayment(
+        invoice: String,
         payment: String,
     ) {
-        if (subscription.isBlank() || payment.isBlank()) return
-        val order = state.orders.firstOrNull { it.subscription == subscription }
-        if (order == null) state.firstPayments[subscription] = payment else if (order.payment.isBlank()) order.payment = payment
+        if (invoice.isBlank() || payment.isBlank() || state.invoicePayments.put(invoice, payment) == payment) return
         save()
     }
 
@@ -107,7 +108,7 @@ class PurchaseLedger(
     /** The money of [payment] went back: an order not handed out yet is cancelled, a delivered one is taken back. Null = not ours. */
     @Synchronized
     fun reverse(payment: String): Order? {
-        val order = state.orders.firstOrNull { payment.isNotBlank() && it.payment == payment } ?: return null
+        val order = state.orders.firstOrNull { payment.isNotBlank() && (it.payment == payment || state.invoicePayments[it.invoice] == payment) } ?: return null
         order.status =
             when (order.status) {
                 Status.DELIVERED -> Status.TAKE_BACK
