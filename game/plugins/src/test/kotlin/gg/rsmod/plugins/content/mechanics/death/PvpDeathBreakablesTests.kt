@@ -147,7 +147,14 @@ class PvpDeathBreakablesTests {
             // The killer gets what the plain item gives (OSRS-ONTBREKEND-2012/11: tentacle (or) -> kraken tentacle, an uncharged
             // trident (o) -> the uncharged trident).
             val killerGets = PvpDeathBreakables.killerItems(Item(ornament.base, 1))?.firstOrNull()?.id ?: ornament.base
-            verify(exactly = 1) { world.spawn(match<GroundItem> { it.item == killerGets && it.amount == 1 }) }
+            // Night run 26-12: a plain item that is itself untradeable (god book, Iban's staff, ...) gives the killer its coins.
+            val coins = if (killerGets in PvpDeathBreakables.UNTRADEABLE_BASES) UntradeableDeathProtection.lostCoins(DEFINITIONS, Item(killerGets, 1)) else 0L
+            if (coins > 0) {
+                verify(exactly = 1) { world.spawn(match<GroundItem> { it.item == Items.COINS_995 && it.amount.toLong() == coins }) }
+                verify(exactly = 0) { world.spawn(match<GroundItem> { it.item == killerGets }) }
+            } else {
+                verify(exactly = 1) { world.spawn(match<GroundItem> { it.item == killerGets && it.amount == 1 }) }
+            }
             verify(exactly = 0) { world.spawn(match<GroundItem> { it.item == ornament.ornamented }) }
             if (ornament.kit in kits) {
                 verify(exactly = 0) { world.spawn(match<GroundItem> { it.item == ornament.kit }) }

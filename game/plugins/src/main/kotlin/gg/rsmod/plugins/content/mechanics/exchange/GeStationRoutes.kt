@@ -1,7 +1,12 @@
 package gg.rsmod.plugins.content.mechanics.exchange
 
+import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.barbarianoutpost.OttoHastae
+import gg.rsmod.plugins.content.areas.mosleharmless.Patchy
+import gg.rsmod.plugins.content.areas.poh.PohWorkshop
 import gg.rsmod.plugins.content.areas.wilderness.FountainOfRune
 import gg.rsmod.plugins.content.areas.wilderness.bosses.VolcanicForge
 import gg.rsmod.plugins.content.items.armor.BarrowsRepair
@@ -11,8 +16,11 @@ import gg.rsmod.plugins.content.items.osrs.BarkArmour
 import gg.rsmod.plugins.content.items.pestle_and_mortar.PestleAndMortarData
 import gg.rsmod.plugins.content.magic.BonesToFruit
 import gg.rsmod.plugins.content.magic.jewelleryenchanting.EnchantmentData
+import gg.rsmod.plugins.content.mechanics.deadman.items.DmmItems
+import gg.rsmod.plugins.content.mechanics.poison.WeaponPoisoning
 import gg.rsmod.plugins.content.objs.watersource.WaterContainerData
 import gg.rsmod.plugins.content.quests.foundation.extra.ScorpionCatcher
+import gg.rsmod.plugins.content.skills.crafting.other.SnelmData
 
 /**
  * GE-HUIS-OPLADEN (2026-12-12): goods made better at a place in the world (a fountain, an anvil, an altar, a tap) or with a pestle, outside
@@ -46,7 +54,28 @@ object GeStationRoutes {
         for (water in WaterContainerData.values) make(water.resultItem, water.startItem to 1)
         for (grind in PestleAndMortarData.values) make(grind.result, grind.source to 1)
         for ((staff, mystic) in ScorpionCatcher.STAVES) {
-            make(mystic, staff to 1, Items.COINS_995 to ScorpionCatcher.ENCHANT_COST)
+            make(mystic, staff to 1, Items.COINS_995 to ScorpionCatcher.enchantCost(hard = true, elite = true))
+        }
+        // Night run 26-12: what players can make since the last audits, and what the house still paid more for than the parts cost.
+        // Otto turns a Zamorakian spear into a hasta (150,000 coins at the least) and back again for free.
+        make(OttoHastae.HASTA, OttoHastae.SPEAR to 1, Items.COINS_995 to OttoHastae.ELITE_PRICE)
+        out += GeHouseLoops.Route(OttoHastae.HASTA, mapOf(OttoHastae.SPEAR to 1), breaks = true, makes = false, kind = "station")
+        for (r in Patchy.ALL) {
+            make(r.product, r.first to 1, r.second to 1, Items.COINS_995 to Patchy.SEW_PRICE)
+            val apart = mapOf(r.first to 1, r.second to 1, Items.COINS_995 to -Patchy.SEPARATE_PRICE)
+            out += GeHouseLoops.Route(r.product, apart, breaks = true, makes = false, kind = "station")
+        }
+        for ((shell, snelm) in SnelmData.SHELL_TO_SNELM) make(snelm, shell to 1)
+        make(DmmItems.SATURATED_HEART, DmmItems.IMBUED_HEART to 1, Items.ANCIENT_ESSENCE to DmmItems.SATURATE_ESSENCE)
+        // The flatpacks of the workbench (an oak bed for 27,500 gp out of 3,317 gp of planks). Nails are left out, the safe side; the
+        // stonemason sells gold leaf, marble and magic stone below the house price, so those also count in coins.
+        for ((deco, pack) in PohWorkshop.PACKS) {
+            val parts = deco.materials.filter { it.first > 0 }.toTypedArray()
+            if (parts.isEmpty()) continue
+            make(pack, *parts)
+            if (parts.any { it.first in STONEMASON }) {
+                make(pack, *parts.map { (id, n) -> STONEMASON[id]?.let { Items.COINS_995 to it * n } ?: (id to n) }.toTypedArray())
+            }
         }
         // These repeatable dialogue sales are outside the shop registry. Karim charges 1 gp and
         // Captain Shanks can charge as little as 20 gp, below Seravel's fixed price of 25 gp.
@@ -119,6 +148,20 @@ object GeStationRoutes {
             }.toList()
         }
     }
+
+    /** Stock prices of the Keldagrim Stonemason. */
+    private val STONEMASON = mapOf(Items.GOLD_LEAF_8784 to 130_000, Items.MARBLE_BLOCK to 325_000, Items.MAGIC_STONE_8788 to 975_000)
+
+    /** A vial of weapon poison over one weapon or five of a stack, and the cleaning cloth (kept) that wipes it off again. */
+    fun poisons(definitions: DefinitionSet): List<GeHouseLoops.Route> =
+        WeaponPoisoning.pairs(WeaponPoisoning.names(definitions)).flatMap { (clean, mark, poisoned) ->
+            val vial = WeaponPoisoning.VIALS.entries.first { it.value == mark }.key
+            val count = if (definitions.get(ItemDef::class.java, clean).stackable) WeaponPoisoning.PER_VIAL else 1
+            listOf(
+                GeHouseLoops.Route(poisoned, mapOf(clean to count, vial to 1), breaks = false, makes = true, amount = count, kind = "poison"),
+                GeHouseLoops.Route(poisoned, mapOf(clean to 1), breaks = true, makes = false, kind = "poison"),
+            )
+        }
 
     private val STRING_JEWELLERY =
         listOf(

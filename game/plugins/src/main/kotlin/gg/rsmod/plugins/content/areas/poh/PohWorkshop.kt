@@ -41,6 +41,24 @@ object PohWorkshop {
             "Clocks" to "CLOCK",
         )
 
+    /**
+     * The flatpack item of every piece a workbench makes (night run 26-12): the cache has a tradeable flatpack per piece, two ids apart in the
+     * order of its hotspot, first the ones below. The bench gave [PohFurniture.Deco.flatpack] instead, the untradeable icon of the building
+     * screen, and a flatpack bought on the Grand Exchange could not be built. OSRS Wiki "Flatpack": "tradeable items".
+     */
+    internal val PACKS: Map<PohFurniture.Deco, Int> =
+        mapOf(
+            "CHAIRS_1" to 8496, "BOOKCASE" to 8510, "BARRELS" to 8516, "KITCHEN_TABLE" to 8528, "DINING_TABLE" to 8548, "DINING_BENCH_1" to 8562,
+            "BED" to 8576, "CLOCK" to 8590, "DRESSER" to 8596, "DRAWERS" to 8610,
+        ).flatMap { (key, first) ->
+            val decos = PohFurniture.HOTSPOTS.first { it.key == key }.decos
+            decos.mapIndexedNotNull { index, deco -> deco?.takeIf { it.flatpack > 0 }?.let { it to first + 2 * index } }
+        }.toMap()
+
+    /** The flatpack of [deco] that [player] carries: the real item, or the icon an older bench gave; null = none. */
+    fun carriedPack(player: Player, deco: PohFurniture.Deco): Int? =
+        listOfNotNull(PACKS[deco], deco.flatpack.takeIf { it > 0 }).firstOrNull { player.inventory.contains(it) }
+
     private val RINGS = (13126..13145).toSet()
     private val CHESTS = setOf(13283, 13285, 13287, 13289, 13291, 13385, 13387, 13389)
     private val GAMES = setOf(13379, 13390, 13392, 13393, 13394, 13395, 13396, 13397, 13398, 13400, 13402, 13404)
@@ -145,7 +163,7 @@ object PohWorkshop {
         // the animation interrupts this task and used to keep the materials without a flatpack.
         if (!PohBuild.hasMaterials(player, choice)) return
         PohBuild.takeMaterials(player, choice)
-        player.inventory.add(deco.flatpack, 1)
+        player.inventory.add(PACKS[deco] ?: deco.flatpack, 1)
         player.addXp(Skills.CONSTRUCTION, deco.xp, checkBrawlingGloves = true)
         player.message("You make a flatpack of the ${deco.name.lowercase()}.")
     }

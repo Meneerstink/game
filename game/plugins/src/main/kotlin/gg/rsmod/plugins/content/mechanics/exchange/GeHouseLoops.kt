@@ -64,7 +64,7 @@ object GeHouseLoops {
     /** Dose families and note links come from the item definitions; [GrandExchangeService] calls this before its first quote. */
     fun useDefinitions(definitions: DefinitionSet) {
         val known = fixedRoutes.mapTo(HashSet()) { it.copy(kind = "") }
-        repacks = (GeRepackRoutes.routes(definitions) + GeLootRoutes.routes(definitions)).filter { known.add(it.copy(kind = "")) }
+        repacks = (GeRepackRoutes.routes(definitions) + GeLootRoutes.routes(definitions) + GeStationRoutes.poisons(definitions)).filter { known.add(it.copy(kind = "")) }
         byWhole = null
     }
 

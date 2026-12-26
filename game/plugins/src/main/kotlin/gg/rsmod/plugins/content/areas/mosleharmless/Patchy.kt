@@ -39,6 +39,7 @@ object Patchy {
         Recipe(23446, Items.EYE_PATCH, PIRATE_HAT_AND_PATCH) to "Pirate hat & patch",
         Recipe(Items.TOP_HAT, 23538, TOP_HAT_AND_MONOCLE) to "Top hat & monocle",
     )
+    val ALL: List<Recipe> get() = RECIPES + imported.map { it.first }
     fun catalogue(definitions: DefinitionSet): List<Recipe> = RECIPES + imported.mapNotNull { (recipe, name) ->
         val definition = definitions.getNullable(ItemDef::class.java, recipe.product)
         recipe.takeIf { definition != null && !definition.noted && definition.name == name &&

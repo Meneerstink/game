@@ -455,7 +455,8 @@ object PohConstruct {
         val world = player.world
         // [cost]: an upgrade with its own OSRS row (a pet house: the "(Upgrade)" materials and experience, [PohMenagerie.UPGRADES]).
         val picked = cost ?: pieceOf(deco)
-        val flatpack = cost == null && deco.flatpack > 0 && player.inventory.contains(deco.flatpack)
+        val pack = if (cost == null) PohWorkshop.carriedPack(player, deco) else null
+        val flatpack = pack != null
         if (flatpack) {
             if (player.skills.getCurrentLevel(Skills.CONSTRUCTION) < deco.level) {
                 player.message(PohBuild.levelMessage(deco.level))
@@ -494,8 +495,8 @@ object PohConstruct {
         // CON-XLOG-MATERIALEN (T4-test BOUWKAMER-GUI 01-12): pay in the tick the piece is placed (SmeltingAction: wait, then swap).
         // Paying before the wait lost the materials when the player logged out during the animation (the task is interrupted).
         val paid =
-            if (flatpack) {
-                player.inventory.remove(deco.flatpack, 1).hasSucceeded()
+            if (pack != null) {
+                player.inventory.remove(pack, 1).hasSucceeded()
             } else {
                 PohBuild.hasMaterials(player, picked).also { if (it) PohBuild.takeMaterials(player, picked) }
             }

@@ -12,6 +12,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.test.assertNull
 
 /**
@@ -61,6 +62,30 @@ class DragonfireShieldTests {
         val player = newPlayerWithShield(Items.DRAGONFIRE_SHIELD, charges = DragonfireShield.MAX_CHARGES)
         DragonfireShield.gainChargeFromDragonfire(player)
         assertEquals(DragonfireShield.MAX_CHARGES, DragonfireShield.charges(player.equipment[EquipmentType.SHIELD.id]!!))
+    }
+
+    @Test
+    fun `a player killer gets the shield itself, uncharged`() {
+        for (family in DragonfireShield.FAMILIES) {
+            val loot = gg.rsmod.plugins.content.mechanics.death.PvpDeathBreakables.killerItems(Item(family.charged))
+            assertEquals(listOf(family.uncharged), loot?.map { it.id }, family.noun)
+        }
+    }
+
+    @Test
+    fun `a player killer gets the plain rapier or scythe of a holy or sanguine one`() {
+        val death = gg.rsmod.plugins.content.mechanics.death.PvpDeathBreakables
+        val scythe = OsrsMeleeWeapons.SCYTHE_OF_VITUR_UNCHARGED
+        for ((item, plain) in listOf(
+            OsrsMeleeWeapons.HOLY_GHRAZI_RAPIER to OsrsMeleeWeapons.GHRAZI_RAPIER,
+            OsrsMeleeWeapons.HOLY_SCYTHE_OF_VITUR to scythe,
+            OsrsMeleeWeapons.HOLY_SCYTHE_OF_VITUR_UNCHARGED to scythe,
+            OsrsMeleeWeapons.SANGUINE_SCYTHE_OF_VITUR to scythe,
+            OsrsMeleeWeapons.SANGUINE_SCYTHE_OF_VITUR_UNCHARGED to scythe,
+        )) {
+            assertTrue(death.converts(item), "$item")
+            assertEquals(listOf(plain), death.killerItems(Item(item))?.map { it.id }, "$item")
+        }
     }
 
     private fun newPlayerWithShield(
