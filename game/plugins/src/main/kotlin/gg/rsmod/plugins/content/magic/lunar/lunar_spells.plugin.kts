@@ -606,7 +606,10 @@ on_spell_on_item(430, SpellbookData.SPIRITUALISE_FOOD.component) {
         player.message("You can only spiritualise ordinary food.")
         return@on_spell_on_item
     }
-    val familiar = Familiar.current(player)
+    // BARROWS-PETS-2: a fighting pet is healed too; it has no timer to extend.
+    val familiar =
+        Familiar.current(player) ?: gg.rsmod.plugins.content.skills.summoning.Pets.current(player)
+            ?.takeIf { gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(it.id) && !it.isDead() }
     if (familiar == null) {
         player.message("You need a familiar to cast this spell.")
         return@on_spell_on_item
@@ -615,11 +618,12 @@ on_spell_on_item(430, SpellbookData.SPIRITUALISE_FOOD.component) {
         if (player.inventory.remove(item.id, 1).hasSucceeded()) {
             val heal = food.hitpoints // Food.heal is the x10 ledger; familiar lifepoints are 1:1
             familiar.setCurrentLifepoints(minOf(familiar.getCurrentLifepoints() + heal, familiar.getMaximumLifepoints()))
-            if (player.timers.has(FAMILIAR_LIFETIME_TIMER)) {
+            val timed = player.timers.has(FAMILIAR_LIFETIME_TIMER)
+            if (timed) {
                 player.timers[FAMILIAR_LIFETIME_TIMER] = player.timers[FAMILIAR_LIFETIME_TIMER] + 100
             }
             Familiar.updateHud(player)
-            player.message("Your familiar looks healthier and its duration is extended.")
+            player.message(if (timed) "Your familiar looks healthier and its duration is extended." else "Your pet looks healthier.")
         }
     }
 }

@@ -653,9 +653,12 @@ object Combat {
                 return false
             }
             val publicFamiliar = target.owner != null && target.publicOwner && !ownerOnly
-            // BARROWS-PETS-2512 (owner: "alleen monsters"): a fighting pet never fights players, so neither they nor their followers
-            // can attack it.
-            if (publicFamiliar && actingFor(pawn) != null && gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(target.id)) {
+            // BARROWS-PETS-2 (owner 2026-12-26: they fight players "gewoon net als summoning familiars", so players and their followers
+            // can fight them back): only where their owners may fight each other - a pet is no free target inside a safe zone.
+            val fightsFor = actingFor(pawn)
+            if (publicFamiliar && fightsFor != null && gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(target.id) &&
+                !gg.rsmod.plugins.content.skills.summoning.BarrowsPets.mayBeAttackedBy(target, fightsFor)
+            ) {
                 if (pawn is Player && pawn.world.plugins.notifyAttackRefusal) pawn.message("You can't attack this npc.")
                 return false
             }

@@ -207,6 +207,8 @@ object BeastOfBurden {
     fun dropAtFamiliar(
         player: Player,
         tile: gg.rsmod.game.model.Tile,
+        /** Whose items: "Your familiar", or a fighting pet's name (BARROWS-PETS-2). */
+        carrier: String = "Your familiar",
     ): Int {
         val key = activeKey(player) ?: return 0
         val held = container(player, key)
@@ -218,7 +220,7 @@ object BeastOfBurden {
             dropped++
         }
         if (dropped > 0) {
-            player.message("$RECOVERY_RED Your familiar's items have fallen to the ground where it died.")
+            player.message("$RECOVERY_RED ${carrier}'s items have fallen to the ground where ${if (carrier == "Your familiar") "it" else "he"} died.")
             synchronise(player)
         }
         return dropped

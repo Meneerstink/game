@@ -429,6 +429,7 @@ fun Pawn.dealHit(
         }
     }
     val pawnHit = PawnHit(hit, executeHit)
+    gg.rsmod.plugins.content.skills.summoning.BarrowsPetMoments.onHit(this, target, hit)
 
     // Debug toolkit (C:\RSPS\TRACES.md): every hit of every fight, with what changed the rolled damage.
     gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.COMBAT) {

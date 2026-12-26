@@ -9,7 +9,10 @@ if (Pets.variants.isEmpty()) Pets.load()
 
 val barrowsPetNpcs = BarrowsPets.Brother.values().mapNotNull { brother -> brother.variant?.let { brother to it.npc } }
 
-barrowsPetNpcs.forEach { (brother, npcId) ->
+// BARROWS-PETS-2 (owner 2026-12-26): with a burden trinket he carries and fights, so the Upgraded copy has the same combat definition.
+val barrowsFighterNpcs = barrowsPetNpcs.flatMap { (brother, npcId) -> listOfNotNull(npcId, Pets.upgradedNpc(npcId)).map { brother to it } }
+
+barrowsFighterNpcs.forEach { (brother, npcId) ->
     set_combat_def(npcId) {
         configs {
             attackSpeed = brother.speed
@@ -42,6 +45,9 @@ barrowsPetNpcs.forEach { (brother, npcId) ->
     }
     on_npc_combat(npc = npcId) { npc.queue { BarrowsPets.handleCombat(this) } }
     on_npc_pre_death(npcId) { BarrowsPets.onDeath(npc) }
+}
+
+barrowsPetNpcs.forEach { (brother, npcId) ->
     // A spade or his own weapon used on him (the carrying copy stores whatever is used on it).
     for ((item, weapon) in listOf(Items.SPADE to false, brother.weapon to true)) {
         on_item_on_npc(item = item, npc = npcId) {
@@ -52,8 +58,12 @@ barrowsPetNpcs.forEach { (brother, npcId) ->
 }
 
 on_world_init {
+    // BARROWS-PETS-2 (owner 2026-12-26: "ook missen ze examine teksten"): the npcs had none.
+    barrowsFighterNpcs.forEach { (brother, npcId) ->
+        world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npcId)?.examine = BarrowsPetLines.EXAMINES.getValue(brother)
+    }
     // Hit and killed they sound like the brother himself; the attack cue is BarrowsPets' own.
-    barrowsPetNpcs.forEach { (brother, npcId) ->
+    barrowsFighterNpcs.forEach { (brother, npcId) ->
         NpcCombatAudio.rowFor(brother.source)?.let { row ->
             NpcCombatAudio.register(NpcCombatAudio.Row(id = npcId, name = brother.petName, defend = row.defend, death = row.death))
         }

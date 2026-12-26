@@ -192,6 +192,7 @@ object DropTableFactory {
             }
             // DROP-MELDINGEN: OSRS 'Valuable drop' / 'Untradeable drop' chat lines, to each owner for his own share.
             received.forEach { (owner, loot) -> loot.forEach { DropNotifications.notify(owner, it) } }
+            received.forEach { (owner, loot) -> gg.rsmod.plugins.content.skills.summoning.BarrowsPetMoments.loot(owner, npcId, loot) }
             if (received.isEmpty()) received[player] = mutableListOf()
             received.forEach { (owner, loot) -> gg.rsmod.plugins.content.mechanics.hud.LootTracker.npcKill(owner, npcId, loot) }
             // N104: the Collection Log, with the kill count of the Drop Viewer entry this npc belongs to.

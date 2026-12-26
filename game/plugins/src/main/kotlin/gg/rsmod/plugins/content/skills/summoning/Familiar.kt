@@ -516,7 +516,7 @@ object Familiar {
      * `dissmissFamiliar` plays none either, so that absence is a real sourced silence, not a gap
      * (see [SummoningAudioTests]'s own note on this, now half-resolved rather than fully silent).
      */
-    private fun playAppearanceGraphic(npc: Npc) {
+    internal fun playAppearanceGraphic(npc: Npc) {
         // teleportNpc hides the NPC for one sync and that sync clears its update blocks.
         // Novite also schedules this effect: send it only when the NPC can reappear.
         if (npc.invisible) {
@@ -852,7 +852,15 @@ object Familiar {
             npc.world.remove(npc)
             return
         }
-        npc.animate(despawnAnim)
+        despawnWithAnimation(npc, despawnAnim)
+    }
+
+    /** [animation], and the npc is gone three ticks later. */
+    internal fun despawnWithAnimation(
+        npc: Npc,
+        animation: Int,
+    ) {
+        npc.animate(animation)
         val world = npc.world
         world.queue {
             wait(3)
