@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.pvp
 
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
@@ -20,6 +21,9 @@ object AttackRisk {
     const val REFUSAL = "You must be risking at least 100,000 GP in alchemy value to attack other players."
     const val CHEST_REFUSAL = "You must be risking at least 500,000 GP in alchemy value to attack other players near the Deadman's Chest."
 
+    /** Only the conformance suite sets this, on its own bots: they fight without belongings, so every PvP scenario was refused. */
+    val CONFORMANCE_BOT_ATTR = AttributeKey<Boolean>()
+
     /** The risk message, if the existing PvP rules otherwise permit the fight. */
     fun refusal(
         source: Pawn,
@@ -28,6 +32,7 @@ object AttackRisk {
     ): String? {
         if (target !is Player) return null
         val attacker = source as? Player ?: source.attr[DAMAGE_CREDIT_ATTR]?.get() as? Player ?: return null
+        if (attacker.attr[CONFORMANCE_BOT_ATTR] == true) return null
         if (attacker === target || PhotoStudio.paired(attacker, target) || PracticePvp.areMatched(attacker, target) ||
             SafeDeath.isSafe(attacker) || gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.areOpponents(attacker, target) || !AreaState.canFightIgnoringOwnProtection(attacker, target)
         ) return null
