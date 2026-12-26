@@ -142,4 +142,70 @@ class FollowerDetailsStatsTests {
         assertEquals(0, FollowerDetailsStats.specialFillX(60))
         assertEquals(0, FollowerDetailsStats.specialFillX(99))
     }
+
+    private val v4 = intArrayOf(FollowerDetailsWidgets.METRICS, FollowerDetailsWidgets.LAST, FollowerDetailsWidgets.V4)
+    private val hpFill = (panel shl 16) or FollowerDetailsWidgets.HP_FILL
+    private val combatFill = (panel shl 16) or FollowerDetailsWidgets.COMBAT_FILL
+
+    /** FOLLOWER-DETAILS-TAB-2612 (owner 26-12: 'zeker de hp balk die moet bewegen'): the bar follows every hit and every heal. */
+    @Test
+    fun `v4 hp bar drops with damage and rises with healing`() {
+        mount(*v4)
+        every { familiar.getMaximumLifepoints() } returns 348
+        every { familiar.getCurrentLifepoints() } returns 348
+        FollowerDetailsStats.refresh(player, familiar, force = false)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.HP, "348") in messages)
+        assertTrue(IfSetPositionMessage(hpFill, 0, 0) in messages)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.COMBAT_LEVEL, "86") in messages)
+        assertTrue(IfSetPositionMessage(combatFill, 0, 33) in messages)
+
+        for ((hp, y) in listOf(174 to 26, 1 to 51, 0 to 52, 261 to 13, 348 to 0)) {
+            messages.clear()
+            every { familiar.getCurrentLifepoints() } returns hp
+            FollowerDetailsStats.refresh(player, familiar, force = false)
+            assertEquals(listOf(IfSetTextMessage(panel, FollowerDetailsWidgets.HP, "$hp"), IfSetPositionMessage(hpFill, 0, y)), messages)
+        }
+        messages.clear()
+        FollowerDetailsStats.refresh(player, familiar, force = false)
+        assertTrue(messages.isEmpty(), "nothing changed, nothing sent")
+    }
+
+    @Test
+    fun `v4 shows the time as the original tab writes it`() {
+        mount(*v4)
+        player.timers[FAMILIAR_LIFETIME_TIMER] = 161
+        FollowerDetailsStats.refresh(player, familiar, force = false)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.TIME, "1.37") in messages)
+    }
+
+    @Test
+    fun `v4 without a follower and with a pet without combat level says N A`() {
+        mount(*v4)
+        FollowerDetailsStats.refresh(player, null, force = true)
+        for (id in listOf(FollowerDetailsWidgets.HP, FollowerDetailsWidgets.COMBAT_LEVEL, FollowerDetailsWidgets.TIME)) {
+            assertTrue(IfSetTextMessage(panel, id, "N/A") in messages, "$id")
+        }
+        assertTrue(IfSetPositionMessage(hpFill, 0, 52) in messages)
+        assertTrue(IfSetPositionMessage(combatFill, 0, 52) in messages)
+
+        messages.clear()
+        val pet = mockk<Npc>()
+        every { pet.id } returns 1
+        every { pet.getMaximumLifepoints() } returns 100
+        every { pet.getCurrentLifepoints() } returns 100
+        every { pet.def.combatLevel } returns 0
+        FollowerDetailsStats.refresh(player, null, force = false, pet = pet)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.HP, "100") in messages)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.COMBAT_LEVEL, "N/A") in messages)
+        assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.TIME, "N/A") in messages)
+    }
+
+    @Test
+    fun `v4 combat bar is full at the strongest familiar`() {
+        assertEquals(230, SummoningCombatLevels.levels.values.max())
+        assertEquals(0, FollowerDetailsStats.combatFillY(230))
+        assertEquals(0, FollowerDetailsStats.combatFillY(400))
+        assertEquals(46, FollowerDetailsStats.combatFillY(26))
+        assertEquals(52, FollowerDetailsStats.combatFillY(null))
+    }
 }

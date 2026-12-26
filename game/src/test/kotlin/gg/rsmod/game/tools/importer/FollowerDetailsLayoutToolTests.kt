@@ -9,80 +9,72 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** FOLLOWER-DETAILS-TAB/08: layout v3 = the old 662 + design v4 (GOEDGEKEURDE-ONTWERPEN FOLLOWER-DETAILS-TAB A-E). */
+/** FOLLOWER-DETAILS-TAB-2612: layout v4 = the original 662 + two upright bars (GOEDGEKEURDE-ONTWERPEN A-D). */
 class FollowerDetailsLayoutToolTests {
+    private val original = mapOf(
+        13 to listOf(121, 169, 32, 47), 14 to listOf(121, 210, 32, 47),
+        49 to listOf(23, 216, 38, 38), 50 to listOf(29, 223, 25, 25), 51 to listOf(76, 216, 38, 38), 52 to listOf(83, 223, 25, 25),
+        67 to listOf(23, 170, 38, 38), 68 to listOf(28, 179, 29, 21), 69 to listOf(76, 170, 38, 38), 70 to listOf(82, 177, 25, 25),
+    )
+    private val moved = mapOf(13 to 8, 14 to 8, 49 to -10, 50 to -10, 67 to -10, 68 to -10, 51 to -21, 52 to -21, 69 to -21, 70 to -21)
+
     @Test
-    fun `the buttons keep their options and hooks and sit where the design puts them`() {
+    fun `only the buttons and the divider move, sideways, and keep their options and hooks`() {
         withCache { cache ->
-            val current = current(cache)
-            val changed = FollowerDetailsLayoutTool.components(current)
-            val bounds = mapOf(
-                49 to listOf(8, 114, 32, 25),
-                67 to listOf(147, 114, 32, 25),
-                51 to listOf(116, 228, 31, 31),
-                69 to listOf(151, 228, 31, 31),
-                52 to listOf(119, 231, 25, 25),
-                70 to listOf(154, 231, 25, 25),
-                42 to listOf(28, 233, 16, 20),
-                66 to listOf(7, 59, 32, 15),
-            )
-            for ((id, box) in bounds) {
+            val changed = FollowerDetailsLayoutTool.components(current(cache))
+            for ((id, box) in original) {
+                val old = assertNotNull(FollowerDetailsLayoutTool.old(id), "original $id ships with the tool")
+                assertEquals(box, InterfaceGeometryTool.read(old).toList(), "original $id")
                 val after = changed.getValue(id)
-                val old = FollowerDetailsLayoutTool.old(id) ?: current.getValue(id)
-                assertEquals(box, InterfaceGeometryTool.read(after).toList(), "component $id")
-                if (id !in setOf(52, 70)) {
-                    assertEquals(InterfaceHookProbeTool.componentOps(old), InterfaceHookProbeTool.componentOps(after), "ops $id")
-                    assertEquals(InterfaceHookProbeTool.componentHooks(old), InterfaceHookProbeTool.componentHooks(after), "hooks $id")
-                }
+                assertEquals(listOf(box[0] + moved.getValue(id)) + box.drop(1), InterfaceGeometryTool.read(after).toList(), "component $id")
+                assertEquals(InterfaceHookProbeTool.componentOps(old), InterfaceHookProbeTool.componentOps(after), "ops $id")
+                assertEquals(InterfaceHookProbeTool.componentHooks(old), InterfaceHookProbeTool.componentHooks(after), "hooks $id")
             }
         }
     }
 
     @Test
-    fun `the old tab comes back where the design keeps it`() {
+    fun `everything else is the original tab byte for byte`() {
         withCache { cache ->
             val current = current(cache)
-            val changed = FollowerDetailsLayoutTool.components(current)
-            fun box(id: Int) = InterfaceGeometryTool.read(changed[id] ?: current.getValue(id)).toList()
-            // SPECIAL MOVE bar, model box, name bar, special and attack corners = the 10-12 tab
-            assertEquals(listOf(21, 5, 146, 14), box(17))
-            assertEquals(listOf(5, 26, 178, 114), box(4))
-            assertEquals(listOf(13, 145, 166, 20), box(53))
-            assertEquals(listOf(15, 145, 165, 20), box(54))
-            assertEquals(listOf(6, 26, 32, 36), box(74))
-            assertEquals(listOf(113, 0, 75, 93), box(60))
-            assertNotNull(FollowerDetailsLayoutTool.old(10), "old box border 10 ships with the tool")
+            val after = current + FollowerDetailsLayoutTool.components(current)
+            for (id in (0..75) - original.keys - setOf(W.TIME, 44, 47)) {
+                val old = FollowerDetailsLayoutTool.old(id) ?: continue
+                assertEquals(old.toList(), after.getValue(id).toList(), "component $id")
+            }
+            assertEquals(listOf(146, 196, 32, 15), InterfaceGeometryTool.read(after.getValue(W.TIME)).toList())
+            assertEquals(InterfaceGeometryTool.read(FollowerDetailsLayoutTool.old(W.TIME)!!).toList(), InterfaceGeometryTool.read(after.getValue(W.TIME)).toList())
         }
     }
 
     @Test
-    fun `v3 adds the corners, the values and a hidden dark layer per button`() {
+    fun `two upright bars stand where the design puts them and start empty`() {
+        withCache { cache ->
+            val changed = FollowerDetailsLayoutTool.components(current(cache))
+            fun box(id: Int) = InterfaceGeometryTool.read(changed.getValue(id)).toList()
+            assertEquals(listOf(103, 185, 8, 56), box(82))
+            assertEquals(listOf(105, 187, 4, W.BAR_HEIGHT), box(83))
+            assertEquals(listOf(125, 185, 8, 56), box(84))
+            assertEquals(listOf(127, 187, 4, W.BAR_HEIGHT), box(85))
+            for (fill in listOf(W.HP_FILL, W.COMBAT_FILL)) assertEquals(listOf(0, W.BAR_HEIGHT, 4, W.BAR_HEIGHT), box(fill))
+            assertEquals(listOf(98, 167, 20, 20), box(80))
+            assertEquals(listOf(121, 169, 15, 15), box(81))
+            // The numbers stand on the line of the original Summoning points (662:41).
+            val points = InterfaceGeometryTool.read(FollowerDetailsLayoutTool.old(41)!!).toList()
+            assertEquals(listOf(87, points[1], 40, points[3]), box(W.HP))
+            assertEquals(listOf(109, points[1], 40, points[3]), box(W.COMBAT_LEVEL))
+        }
+    }
+
+    @Test
+    fun `the parts of v3 are hidden and the marker exists`() {
         withCache { cache ->
             val changed = FollowerDetailsLayoutTool.components(current(cache))
             fun hidden(id: Int) = changed.getValue(id).let { it[InterfaceGeometryTool.geometryOffset(it) + 14].toInt() and 1 == 1 }
-            assertEquals((76..W.LAST).toList(), (76..W.LAST).filter { it in changed })
-            for (id in listOf(W.DARK_SPECIAL, W.DARK_ATTACK, W.DARK_CALL, W.DARK_BOB, W.DARK_DISMISS, W.DARK_RENEW)) {
-                assertTrue(hidden(id), "dark $id starts hidden")
-                assertEquals(3, changed.getValue(id)[1].toInt(), "dark $id is a rectangle")
-            }
-            assertEquals(0, changed.getValue(W.CALL_CORNER)[1].toInt(), "50 is the call corner layer")
-            assertEquals(0, changed.getValue(W.BOB_CORNER)[1].toInt(), "68 is the BoB corner layer")
-            assertTrue(hidden(44) && hidden(47), "pet growth/hunger icons")
-            for (id in listOf(13, 14, 18, 41)) assertTrue(hidden(id), "old right column $id")
-            assertFalse(hidden(W.HP))
-            assertEquals(listOf(-144, 0, 144, 4), InterfaceGeometryTool.read(changed.getValue(W.SPECIAL_FILL)).toList())
+            assertEquals((76..W.V4).toList(), (76..W.V4).filter { it in changed })
+            for (id in listOf(44, 47, W.SPECIAL_POINTS, 87) + (89..W.V4)) assertTrue(hidden(id), "component $id")
+            for (id in listOf(80, 81, 82, 83, 84, 85, W.HP, W.HP_FILL, W.COMBAT_LEVEL, W.COMBAT_FILL)) assertFalse(hidden(id), "component $id")
         }
-    }
-
-    @Test
-    fun `the scroll count is bold and orange with its hooks`() {
-        val old = requireNotNull(FollowerDetailsLayoutTool.old(66))
-        val bold = FollowerDetailsLayoutTool.text(old, 496, 0xffb746)
-        val o = InterfaceGeometryTool.geometryOffset(bold) + 15
-        assertEquals(496, ((bold[o].toInt() and 0xFF) shl 8) or (bold[o + 1].toInt() and 0xFF))
-        assertTrue(String(bold, Charsets.ISO_8859_1).contains("9999"))
-        assertEquals(old.size, bold.size)
-        assertEquals(InterfaceHookProbeTool.componentHooks(old), InterfaceHookProbeTool.componentHooks(bold))
     }
 
     @Test
