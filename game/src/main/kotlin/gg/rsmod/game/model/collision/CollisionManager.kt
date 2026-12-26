@@ -22,6 +22,9 @@ class CollisionManager(
         projectile: Boolean,
     ): Boolean = chunks.get(tile, createChunksIfNeeded)!!.isBlocked(tile, direction, projectile)
 
+    /** Whether [tile] is shut on all four sides, as a tile covered by solid scenery is. */
+    fun isClosedOff(tile: Tile): Boolean = Direction.NESW.all { isBlocked(tile, it, projectile = false) }
+
     fun canTraverse(
         tile: Tile,
         direction: Direction,
@@ -73,6 +76,9 @@ class CollisionManager(
      * the rest of the leading z edge one orthogonal z step. Testing the diagonal for EVERY footprint tile also tested the far
      * corners' side tiles - one tile outside the moved body - so Nex beside a pillar was refused a diagonal she fits through.
      * The route finder and the walking code must share this rule, or a planned diagonal is refused on the step itself.
+     *
+     * [leaveSolid] (players): OSRS asks only the tile being entered, so a player who was put ON solid scenery (the last stepping
+     * stone of the Werewolf course, 26-12) can walk off it. A wall flags the tiles on both sides, so it still stops him.
      */
     fun canBodyStep(
         tile: Tile,
@@ -82,7 +88,18 @@ class CollisionManager(
         water: Boolean,
         clipNode: Boolean = true,
         clipLink: Boolean = true,
+        leaveSolid: Boolean = false,
     ): Boolean {
+        if (leaveSolid && clipNode && clipLink && !water && width == 1 && length == 1 && isClosedOff(tile)) {
+            // A diagonal passes between the two tiles beside it: both must be open towards [tile], or he slips out of a walled cell.
+            if (direction.isDiagonal() &&
+                direction.getDiagonalComponents().any { isBlocked(tile.step(it), it.getOpposite(), projectile = false) }
+            ) {
+                return false
+            }
+            return canTraverse(tile.step(direction), direction.getOpposite(), projectile = false, water = false)
+        }
+
         fun blocked(
             from: Tile,
             dir: Direction,

@@ -253,7 +253,7 @@ class BFSPathFindingStrategy(
         }
 
         // N169: one shared rule with MovementQueue, so a diagonal planned here is not refused on the step itself.
-        return !collision.canBodyStep(node, width, length, direction, water = false, clipNode = clipNode, clipLink = clipLink)
+        return !collision.canBodyStep(node, width, length, direction, water = false, clipNode = clipNode, clipLink = clipLink, leaveSolid = osrsPlayerRules)
     }
 
     /**

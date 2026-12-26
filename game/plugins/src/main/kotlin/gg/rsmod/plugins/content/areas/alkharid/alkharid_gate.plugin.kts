@@ -1,16 +1,19 @@
 package gg.rsmod.plugins.content.areas.alkharid
 
+import gg.rsmod.plugins.content.quests.finishedQuest
+import gg.rsmod.plugins.content.quests.impl.PrinceAliRescue
 import gg.rsmod.plugins.content.skills.agility.ObstacleApproachFailed
 import gg.rsmod.plugins.content.skills.agility.Render
 import gg.rsmod.plugins.content.skills.agility.walkOverTile
 import gg.rsmod.plugins.content.skills.agility.walkToTile
 
-val PRINCE_ALI_RESCUE_VARBIT = 273
-val COMPLETED_QUEST = 110
-
-listOf(Objs.GATE_10565, Objs.GATE_10566).forEach {
+/**
+ * The two leaves this cache places at the toll gate. Until 26-12 the options hung on 10565 / 10566, which stand nowhere: "Pay-toll" did
+ * nothing and "Open" was served by the plain door code, so everybody walked through for free.
+ */
+listOf(35549, 35551).forEach {
     on_obj_option(obj = it, option = "open") {
-        if (player.getVarp(PRINCE_ALI_RESCUE_VARBIT) >= COMPLETED_QUEST) {
+        if (player.finishedQuest(PrinceAliRescue)) {
             handleKharidGate(player)
         } else {
             player.queue {
@@ -35,7 +38,7 @@ on_npc_option(Npcs.BORDER_GUARD, "talk-to") {
 
 suspend fun chat(it: QueueTask) {
     val player = it.player
-    if (player.getVarp(PRINCE_ALI_RESCUE_VARBIT) >= COMPLETED_QUEST) {
+    if (player.finishedQuest(PrinceAliRescue)) {
         it.chatPlayer("Can I come through this gate?")
         it.chatNpc("You may pass for free! You are a friend of Al Kharid.", npc = Npcs.BORDER_GUARD)
         handleKharidGate(player)
