@@ -73,7 +73,7 @@ class BarrowsPetsTests {
     fun `600 hitpoints and the agreed hits next to the Steel titan of today, less when he is nerfed`() {
         assertEquals(600, BarrowsPets.HITPOINTS)
         assertEquals(listOf(14, 17, 12, 10, 12, 12), BarrowsPets.Brother.values().map { it.maxHit })
-        assertEquals(listOf(7, 8, 6, 5, 6, 6), BarrowsPets.Brother.values().map { it.speed })
+        assertEquals(listOf(7, 8, 7, 7, 7, 7), BarrowsPets.Brother.values().map { it.speed })
         assertEquals(300, BarrowsPets.scaled(600, 7540, 3770))
         assertEquals(7, BarrowsPets.scaled(14, 244, 122))
     }

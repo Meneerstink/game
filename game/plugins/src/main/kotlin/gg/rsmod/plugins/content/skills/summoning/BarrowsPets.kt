@@ -62,7 +62,8 @@ import java.lang.ref.WeakReference
  *  - they fight npcs AND players "gewoon net als summoning familiars" ([FamiliarCombat.mayFightHere]: players in multi only) and can be
  *    fought back wherever their owner can ([mayBeAttackedBy]); Protect from Summoning stops them.
  *  - 600 hitpoints and low hits, tied to the Steel titan's ledger row ([scaled]), so a Summoning nerf takes them along.
- *  - the real brothers' combat levels; one tick slower than the real brothers.
+ *  - the real brothers' combat levels; an attack every 7 ticks (owner, the same evening: "nerfen naar 7 ticks"; before that one tick
+ *    slower than the real brothers), only Dharok still 8 - 7 would have made him faster.
  *  - with a burden trinket they carry AND fight; defeated, what they carry falls to the ground, as a familiar's does.
  *  - a special move by itself, every [SPECIAL_CYCLES] ([specialDue]); no picking up in the middle of a fight ([inFight]).
  *
@@ -156,19 +157,19 @@ object BarrowsPets {
             Sfx.DAGGANOTH_PLATE_BODY, Sfx.VANSTROM_LAUGHS, Effect.WRETCHED_STRENGTH,
         ),
         GUTHAN(
-            "Lil' Guthan", Npcs.GUTHAN_THE_INFESTED, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 6, 115, 12, 1, 2080, 2063, Sfx.GUTHAN_ATTACK,
+            "Lil' Guthan", Npcs.GUTHAN_THE_INFESTED, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 7, 115, 12, 1, 2080, 2063, Sfx.GUTHAN_ATTACK,
             Sfx.GUTHAN_BREASTPLATE, Sfx.ZOMBIE_MOAN, Effect.INFESTATION,
         ),
         KARIL(
-            "Lil' Karil", Npcs.KARIL_THE_TAINTED, StyleType.RANGED, FamiliarSkillFocus.RANGED, 5, 98, 10, 8, 2075, 424, 2695, Sfx.KARIL_SPIKEBODY,
+            "Lil' Karil", Npcs.KARIL_THE_TAINTED, StyleType.RANGED, FamiliarSkillFocus.RANGED, 7, 98, 10, 8, 2075, 424, 2695, Sfx.KARIL_SPIKEBODY,
             Sfx.SKELETONS_HISS, Effect.DRAIN, drains = Skills.RANGED, projectile = 27, projectileType = ProjectileType.BOLT,
         ),
         TORAG(
-            "Lil' Torag", Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 6, 115, 12, 1, 2068, 2063, Sfx.TORAG_ATTACK,
+            "Lil' Torag", Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 7, 115, 12, 1, 2068, 2063, Sfx.TORAG_ATTACK,
             Sfx.TORAG_BREASTPLATE, Sfx.GHOST_ATTACK2, Effect.DRAIN, drains = Skills.DEFENCE,
         ),
         VERAC(
-            "Lil' Verac", Npcs.VERAC_THE_DEFILED, StyleType.STAB, FamiliarSkillFocus.ATTACK, 6, 115, 12, 1, 2062, 2063, Sfx.VERAC_ATTACK,
+            "Lil' Verac", Npcs.VERAC_THE_DEFILED, StyleType.STAB, FamiliarSkillFocus.ATTACK, 7, 115, 12, 1, 2062, 2063, Sfx.VERAC_ATTACK,
             Sfx.VERAC_BRASSARD, Sfx.BIGGHOST_LAUGH, Effect.DEFILER,
         ),
         ;
