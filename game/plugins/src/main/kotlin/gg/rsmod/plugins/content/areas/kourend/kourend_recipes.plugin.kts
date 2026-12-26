@@ -28,6 +28,18 @@ on_item_on_item(KourendItems.DRAKES_CLAW, OsrsBootsCapes.BOOTS_OF_STONE) {
         player.filterableMessage("You combine the drake's claw with the boots of stone to make a pair of boots of brimstone.")
     }
 }
+// Guardian boots: the core of the Grotesque Guardians on Bandos boots, for good (OSRS Wiki 'Guardian boots', with its message).
+BossIds.item(21730)?.let { core ->
+    AttachConfirm.route(core, Items.BANDOS_BOOTS, OsrsBootsCapes.GUARDIAN_BOOTS)
+    on_item_on_item(core, Items.BANDOS_BOOTS) {
+        if (make(player, intArrayOf(core, Items.BANDOS_BOOTS), OsrsBootsCapes.GUARDIAN_BOOTS)) {
+            player.message(
+                "The second you hold your tourmaline core by the Bandos boots, the core is absorbed rapidly. Perhaps there is some " +
+                    "link between the metal in Bandos and tourmaline...",
+            )
+        }
+    }
+}
 AttachConfirm.route(KourendItems.DRAKES_TOOTH, HOLY_SANDALS, OsrsBootsCapes.DEVOUT_BOOTS)
 on_item_on_item(KourendItems.DRAKES_TOOTH, HOLY_SANDALS) {
     if (make(player, intArrayOf(KourendItems.DRAKES_TOOTH, HOLY_SANDALS), OsrsBootsCapes.DEVOUT_BOOTS)) {
