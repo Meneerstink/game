@@ -111,12 +111,7 @@ class MessagePublicHandler : MessageHandler<MessagePublicMessage> {
 
         if (unpacked.startsWith(".")) {
             val player = client as Player
-            val icon =
-                when (player.privilege.id) {
-                    1 -> "<img=0>"
-                    2 -> "<img=1>"
-                    else -> ""
-                }
+            val icon = gg.rsmod.game.model.social.ChatCrown.tag(player)
             world.players.forEach {
                 val color =
                     when (it.interfaces.displayMode) {
@@ -136,6 +131,7 @@ class MessagePublicHandler : MessageHandler<MessagePublicMessage> {
         }
 
         val shown = world.socialHooks.publicChatRewrite?.invoke(client as Player, unpacked) ?: formatSentence(unpacked)
+        val crown = gg.rsmod.game.model.social.ChatCrown.of(client)
         world.players.forEach {
             if (it.tile.isWithinRadius(client.tile, 30)) {
                 it.write(
@@ -143,7 +139,7 @@ class MessagePublicHandler : MessageHandler<MessagePublicMessage> {
                         world,
                         shown,
                         client.index,
-                        client.privilege.icon,
+                        crown,
                         message.effect,
                     ),
                 )

@@ -15,7 +15,6 @@ import gg.rsmod.game.model.social.PrivateMessagePolicy
 import gg.rsmod.net.packet.DataType
 import gg.rsmod.net.packet.GamePacketBuilder
 import gg.rsmod.util.Misc
-import kotlin.math.min
 
 /** Builds a packet body with [GamePacketBuilder] and returns its bytes. */
 internal inline fun packetBody(build: GamePacketBuilder.() -> Unit): ByteArray {
@@ -40,7 +39,7 @@ class MessageQuickChatPublicHandler : MessageHandler<MessageQuickChatPublicMessa
                     packetBody {
                         put(DataType.SHORT, client.index)
                         put(DataType.SHORT, QUICKCHAT_FLAG)
-                        put(DataType.BYTE, client.privilege.icon)
+                        put(DataType.BYTE, gg.rsmod.game.model.social.ChatCrown.of(client))
                         putBytes(message.payload)
                     }
                 world.players.forEach {
@@ -93,7 +92,7 @@ class MessageQuickChatPrivateHandler : MessageHandler<MessageQuickChatPrivateMes
                     putString(senderName)
                     put(DataType.SHORT, gg.rsmod.game.model.social.ChatMessageIds.high(id))
                     put(DataType.TRI_BYTE, gg.rsmod.game.model.social.ChatMessageIds.low(id))
-                    put(DataType.BYTE, min(fromPlayer.privilege.id, 2))
+                    put(DataType.BYTE, gg.rsmod.game.model.social.ChatCrown.of(fromPlayer))
                     putBytes(message.payload)
                 },
             ),

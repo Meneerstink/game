@@ -7,6 +7,7 @@ import gg.rsmod.game.model.Trace
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.PointBalance
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.social.ChatCrown
 import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.persistNow
@@ -58,6 +59,14 @@ object Membership {
 
     /** 78 Member, or 78 Legendary (which holds everything of a Member). */
     fun member(player: Player): Boolean = CharacterCreatorRules.rights(player).memberColours
+
+    /** The crown before his name in the chat: purple with gold for Legendary, white for Member (owner 2026-12-26, colours 16 and 13). */
+    fun crown(player: Player): Int =
+        when {
+            legendary(player) -> ChatCrown.LEGENDARY
+            member(player) -> ChatCrown.MEMBER
+            else -> ChatCrown.NONE
+        }
 
     fun endDate(player: Player): String? =
         player.attr[LEGENDARY_UNTIL]?.takeIf { it > now() }?.let { Instant.ofEpochSecond(it.toLong()).atOffset(ZoneOffset.UTC).toLocalDate().toString() }

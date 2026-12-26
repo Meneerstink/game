@@ -5,7 +5,6 @@ import gg.rsmod.game.message.impl.MessagePrivateReceivedMessage
 import gg.rsmod.game.model.social.ChatMessageIds
 import gg.rsmod.net.packet.GamePacketBuilder
 import gg.rsmod.util.Misc
-import kotlin.math.min
 
 class MessagePrivateReceivedEncoder : MessageEncoder<MessagePrivateReceivedMessage>() {
     override fun extract(
@@ -16,7 +15,7 @@ class MessagePrivateReceivedEncoder : MessageEncoder<MessagePrivateReceivedMessa
             "filtered" -> 1
             "id_hi" -> ChatMessageIds.high(message.messageId)
             "id_lo" -> ChatMessageIds.low(message.messageId)
-            "player_rank" -> min(message.privilege.id, 2)
+            "player_rank" -> message.crown
             else -> throw Exception("Unhandled value key.")
         }
 

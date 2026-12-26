@@ -10,6 +10,9 @@ import gg.rsmod.game.model.container.key.BANK_KEY
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.model.priv.Privilege
+import gg.rsmod.game.model.social.ChatCrown
+import gg.rsmod.game.model.social.SocialHooks
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
@@ -192,5 +195,27 @@ class MembershipTests {
         full.inventory[5] = Item(VoteCasket.ITEM, 1)
         assertTrue(VoteCasket.open(full, 5), "the last casket makes room for its own coins")
         assertEquals(500_000, full.inventory.getItemCount(Items.COINS_995))
+    }
+
+    @Test
+    fun `a Member has the white crown, a Legendary the purple one, staff keep their own`() {
+        val p = player()
+        on("2027-01-10")
+        assertEquals(ChatCrown.NONE, Membership.crown(p))
+        Membership.giveMember(p)
+        assertEquals(ChatCrown.MEMBER, Membership.crown(p))
+        Membership.giveLegendary(p, 1)
+        assertEquals(ChatCrown.LEGENDARY, Membership.crown(p))
+        on("2027-03-10")
+        assertEquals(ChatCrown.MEMBER, Membership.crown(p), "back to the Member crown when Legendary ends")
+
+        val hooks = SocialHooks().also { it.memberCrown = { m -> Membership.crown(m) } }
+        every { p.world.socialHooks } returns hooks
+        every { p.privilege } returns Privilege.DEFAULT
+        assertEquals(ChatCrown.MEMBER, ChatCrown.of(p))
+        assertEquals("<img=5>", ChatCrown.tag(p))
+        every { p.privilege } returns Privilege(3, 2, "Owner", emptySet())
+        assertEquals(ChatCrown.STAFF, ChatCrown.of(p))
+        assertEquals("<img=1>", ChatCrown.tag(p))
     }
 }

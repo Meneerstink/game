@@ -9,6 +9,8 @@ import gg.rsmod.game.model.priv.Privilege
 
 on_login { Membership.onLogin(player) }
 
+world.socialHooks.memberCrown = { p -> Membership.crown(p) }
+
 on_command("givemember", Privilege.ADMIN_POWER) {
     val target = world.getPlayerForName(player.getCommandArgs().joinToString(" "))
     if (target == null) {

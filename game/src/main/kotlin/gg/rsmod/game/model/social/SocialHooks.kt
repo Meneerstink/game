@@ -7,6 +7,9 @@ import gg.rsmod.game.model.entity.Player
  * clan plugin installs them.
  */
 class SocialHooks {
+    /** The [ChatCrown] of a player without a staff rank: 78 Member, 78 Legendary or none (content/mechanics/membership). */
+    var memberCrown: ((Player) -> Int)? = null
+
     /** A "//" chat line; true when it was handled (the sender is in a clan channel or was told why not). */
     var clanTalk: ((Player, String) -> Boolean)? = null
 

@@ -1410,18 +1410,17 @@ abstract class Player(
 
     /**
      * Write a [MessagePrivateReceivedMessage] to the client. The client will see a message in their
-     * private chat that starts with "From:". Depending on the privilege the username provided might also be
-     * preceded with a PMod or JMod crown.
+     * private chat that starts with "From:", with the sender's [gg.rsmod.game.model.social.ChatCrown] in front of the name.
      */
     internal fun receivePrivateMessage(
         message: String,
-        privilege: Privilege,
+        crown: Int,
         username: String,
     ) {
         write(
             MessagePrivateReceivedMessage(
                 username = username,
-                privilege = privilege,
+                crown = crown,
                 messageId = gg.rsmod.game.model.social.ChatMessageIds.next(),
                 message = message,
                 world = world,
