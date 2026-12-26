@@ -1,0 +1,25 @@
+{
+ "provenance": "Night run 26-12: ladders that answered nothing in the full transport round; both ends from the RuneLite plugin Shortest Path (OSRS).",
+ "teleports": [
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3286, "z": 9274, "height": 2}, "from": {"x": 3286, "z": 9275, "height": 2}, "to": {"x": 3286, "z": 9273, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3286, "z": 9274, "height": 1}, "from": {"x": 3286, "z": 9275, "height": 2}, "to": {"x": 3286, "z": 9273, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3323, "z": 9241, "height": 2}, "from": {"x": 3323, "z": 9242, "height": 2}, "to": {"x": 3323, "z": 9240, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3323, "z": 9241, "height": 1}, "from": {"x": 3323, "z": 9242, "height": 2}, "to": {"x": 3323, "z": 9240, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3317, "z": 9250, "height": 2}, "from": {"x": 3317, "z": 9249, "height": 2}, "to": {"x": 3317, "z": 9251, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3317, "z": 9250, "height": 1}, "from": {"x": 3317, "z": 9249, "height": 2}, "to": {"x": 3317, "z": 9251, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3317, "z": 9224, "height": 2}, "from": {"x": 3317, "z": 9225, "height": 2}, "to": {"x": 3317, "z": 9223, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3317, "z": 9224, "height": 1}, "from": {"x": 3317, "z": 9225, "height": 2}, "to": {"x": 3317, "z": 9223, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3267, "z": 9221, "height": 2}, "from": {"x": 3267, "z": 9220, "height": 2}, "to": {"x": 3267, "z": 9222, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3267, "z": 9221, "height": 1}, "from": {"x": 3267, "z": 9220, "height": 2}, "to": {"x": 3267, "z": 9222, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3271, "z": 9274, "height": 2}, "from": {"x": 3270, "z": 9274, "height": 2}, "to": {"x": 3272, "z": 9274, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3271, "z": 9274, "height": 1}, "from": {"x": 3270, "z": 9274, "height": 2}, "to": {"x": 3272, "z": 9274, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3271, "z": 9235, "height": 2}, "from": {"x": 3272, "z": 9235, "height": 2}, "to": {"x": 3270, "z": 9235, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3271, "z": 9235, "height": 1}, "from": {"x": 3272, "z": 9235, "height": 2}, "to": {"x": 3270, "z": 9235, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3280, "z": 9255, "height": 2}, "from": {"x": 3280, "z": 9256, "height": 2}, "to": {"x": 3280, "z": 9254, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 20285, "name": "Ladder", "option": "Climb-down", "tile": {"x": 3280, "z": 9255, "height": 1}, "from": {"x": 3280, "z": 9256, "height": 2}, "to": {"x": 3280, "z": 9254, "height": 0}, "source": "Shortest Path transports (OSRS 20285)"},
+  {"id": 5251, "name": "Ladder", "option": "Climb-up", "tile": {"x": 2597, "z": 4435, "height": 0}, "from": {"x": 2596, "z": 4435, "height": 0}, "to": {"x": 2533, "z": 3156, "height": 0}, "source": "Shortest Path transports (OSRS 5251)"},
+  {"id": 5251, "name": "Ladder", "option": "Climb-up", "tile": {"x": 2597, "z": 4435, "height": 0}, "from": {"x": 2597, "z": 4434, "height": 0}, "to": {"x": 2533, "z": 3156, "height": 0}, "source": "Shortest Path transports (OSRS 5251)"},
+  {"id": 5251, "name": "Ladder", "option": "Climb-up", "tile": {"x": 2597, "z": 4435, "height": 0}, "from": {"x": 2597, "z": 4436, "height": 0}, "to": {"x": 2533, "z": 3156, "height": 0}, "source": "Shortest Path transports (OSRS 5251)"},
+  {"id": 5251, "name": "Ladder", "option": "Climb-up", "tile": {"x": 2597, "z": 4435, "height": 0}, "from": {"x": 2598, "z": 4435, "height": 0}, "to": {"x": 2533, "z": 3156, "height": 0}, "source": "Shortest Path transports (OSRS 5251)"}
+ ]
+}

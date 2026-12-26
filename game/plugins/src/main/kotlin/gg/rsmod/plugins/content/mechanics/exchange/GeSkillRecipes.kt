@@ -22,6 +22,7 @@ import gg.rsmod.plugins.content.skills.fletching.tippedbolts.TippedBoltData
 import gg.rsmod.plugins.content.skills.fletching.whittling.LogData
 import gg.rsmod.plugins.content.skills.herblore.HerbData
 import gg.rsmod.plugins.content.skills.herblore.mixing.PotionData
+import gg.rsmod.plugins.content.skills.recipes.WikiRecipes
 import gg.rsmod.plugins.content.skills.smithing.data.BarProducts
 import gg.rsmod.plugins.content.skills.smithing.data.SmeltingData
 
@@ -146,6 +147,9 @@ object GeSkillRecipes {
 
         // Cooking.
         for (food in CookingData.values) recipe("cooking", food.cooked, 1, food.raw to 1)
+
+        // AUDIT-2612: the wiki recipes; water and returned containers cost nothing.
+        for (r in WikiRecipes.ALL) recipe("wiki", r.result, r.amount, *r.cost.map { it.key to it.value }.toTypedArray())
 
         scriptRecipes(::recipe)
         return out

@@ -83,6 +83,7 @@ enum class TreeType(
             Objs.DEAD_TREE_47598,
             Objs.DEAD_TREE_47600,
             Objs.SWAMP_TREE,
+            Objs.SWAMP_TREE_3293,
             Objs.SWAMP_TREE_3300,
             Objs.SWAMP_TREE_9354,
             Objs.SWAMP_TREE_9355,

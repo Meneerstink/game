@@ -83,8 +83,15 @@ on_obj_option(obj = Objs.STAIRCASE_24365, option = "climb-up") {
     }
 }
 
+// Night run 26-12: the tile the southern one (3187,3415) opens to is shut upstairs, so whoever climbed it could do nothing but go down
+// again and nobody in that room could use it. OSRS lands on 3186,3414 and climbs down from there.
+world.plugins.setObjApproachDistance(Objs.LADDER_24355, 1)
 on_obj_option(obj = Objs.LADDER_24354, option = "climb-up") {
-    player.handleLadder(height = 1)
+    if (player.getInteractingGameObj().tile.sameAs(Tile(3187, 3415, 0))) {
+        player.handleLadder(3186, 3414, 1)
+    } else {
+        player.handleLadder(height = 1)
+    }
 }
 
 on_obj_option(obj = Objs.LADDER_24355, option = "climb-down") {

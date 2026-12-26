@@ -2,11 +2,14 @@ package gg.rsmod.plugins.content.mechanics.exchange
 
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear
 import gg.rsmod.plugins.content.items.combine.CombinationData
 import gg.rsmod.plugins.content.items.osrs.Blowpipe
 import gg.rsmod.plugins.content.items.osrs.CrystalEquipment
 import gg.rsmod.plugins.content.items.osrs.Demonbane
+import gg.rsmod.plugins.content.items.osrs.OsrsBootsCapes
+import gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons
 import gg.rsmod.plugins.content.items.osrs.OsrsOrnamentKits
 import gg.rsmod.plugins.content.items.osrs.PoweredStaves
 import gg.rsmod.plugins.content.items.osrs.RevenantBows
@@ -162,6 +165,9 @@ object GeHouseLoops {
     /** Batch recipes give fractions of a coin per item; this keeps a whole number whole. */
     private const val ROUNDING = 1e-6
 
+    private const val HOLY_SANDALS = 25264
+    const val BLACK_TOURMALINE_CORE = 26252 // OSRS 21730
+
     private fun buildRoutes(): List<Route> {
         val routes = mutableListOf<Route>()
         // Powered staves with a "(full)" id: Uncharge gives the uncharged staff + the refunded runes of every charge; charging
@@ -233,6 +239,13 @@ object GeHouseLoops {
             }
             routes += Route(helm.charged, partsOf(helm.enchanted), breaks = true, makes = true)
         }
+        // AUDIT-2612: what the drops of Kourend and the Grotesque Guardians are made into (kourend_recipes); two of them come apart again.
+        routes += Route(OsrsBootsCapes.DEVOUT_BOOTS, partsOf(KourendItems.DRAKES_TOOTH, HOLY_SANDALS), breaks = true, makes = true)
+        routes += Route(Items.FEROCIOUS_GLOVES, partsOf(Items.HYDRA_LEATHER), breaks = true, makes = true)
+        routes += Route(OsrsBootsCapes.BOOTS_OF_BRIMSTONE, partsOf(KourendItems.DRAKES_CLAW, OsrsBootsCapes.BOOTS_OF_STONE), breaks = false, makes = true)
+        routes += Route(OsrsBootsCapes.GUARDIAN_BOOTS, partsOf(BLACK_TOURMALINE_CORE, Items.BANDOS_BOOTS), breaks = false, makes = true)
+        routes += Route(Items.DRAGON_HUNTER_LANCE, partsOf(KourendItems.HYDRAS_CLAW, OsrsMeleeWeapons.ZAMORAKIAN_HASTA), breaks = false, makes = true)
+        routes += Route(Items.BRIMSTONE_RING, partsOf(KourendItems.HYDRAS_EYE, KourendItems.HYDRAS_FANG, KourendItems.HYDRAS_HEART), breaks = false, makes = true)
         // Ornament kits: attach and Dismantle/Split both ways; consumed kits (paint, mixes) only give the base back.
         for (kit in OsrsOrnamentKits.ALL) {
             routes += Route(kit.ornamented, partsOf(kit.base, kit.kit), breaks = true, makes = true)

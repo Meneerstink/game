@@ -55,6 +55,9 @@ class GenericStairsTests {
             objects.filter { it.tile == tile }
         }
         every { collision.isClipped(any()) } returns false
+        every { collision.isBlocked(any(), any(), any()) } returns false
+        every { collision.canTraverse(any(), any(), any(), any()) } returns true
+        every { collision.canStep(any(), any()) } returns true
         return world
     }
 

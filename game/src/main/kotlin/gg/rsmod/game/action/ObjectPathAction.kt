@@ -420,6 +420,65 @@ object ObjectPathAction {
                 }
         }
 
+        val clipOverlap = !wall && (lineOfSightRange == null || lineOfSightRange > 0)
+        val route = pawn.createPathFindingStrategy().calculateRoute(
+            routeRequest(pawn, tile, width, length, lineOfSightRange, diagonal, blockDirections, clipOverlap),
+        )
+
+        /*
+         * Night run 26-12: OSRS counts a pawn that stands on the object itself as "reached" (rsmod-pathfinder DefaultReachStrategy: the
+         * bodies overlap, whatever the access mask says). Here that tile was never an end tile, so whoever stood on a staircase in a
+         * closed corner (Al Kharid 3284,3190,1: the stairs up end on it) could not use it: "I can't reach that!" and no way out.
+         * Only asked when no tile beside the object can be reached, so every other click walks as it did.
+         */
+        if (!route.success && clipOverlap && !wallDeco && width > 0 && length > 0) {
+            val onTop = pawn.createPathFindingStrategy().calculateRoute(
+                routeRequest(pawn, tile, width, length, lineOfSightRange, diagonal, blockDirections, clipOverlap = false),
+            )
+            if (onTop.success) return ObjectRoute(onTop, tile, wall, blockedWallDirections, width, length)
+
+            /*
+             * Night run 26-12: 15 placed ladders, chests and the like have an access mask that leaves only sides open where a wall or
+             * other scenery stands (the ladder down at 2946,3363,1 in Falador, the ghost ship ladder 3615,3545,1): nobody could ever
+             * use them and who climbed up could not leave. Such an object may be used from the sides that are free; walls still count.
+             */
+            if (blockDirections.isNotEmpty() && !hasFreeSide(pawn, tile, width, length, blockDirections)) {
+                val anySide = pawn.createPathFindingStrategy().calculateRoute(
+                    routeRequest(pawn, tile, width, length, lineOfSightRange, diagonal, emptySet(), clipOverlap),
+                )
+                if (anySide.success) return ObjectRoute(anySide, tile, wall, blockedWallDirections, width, length)
+            }
+        }
+
+        return ObjectRoute(route, tile, wall, blockedWallDirections, width, length)
+    }
+
+    /** Is there a tile beside the object, on a side its access mask leaves open, from which no wall or scenery is in the way? */
+    private fun hasFreeSide(
+        pawn: Pawn,
+        tile: Tile,
+        width: Int,
+        length: Int,
+        blockDirections: Set<Direction>,
+    ): Boolean {
+        val collision = pawn.world.collision
+        fun free(x: Int, z: Int, face: Direction) = !collision.isBlocked(tile.transform(x, z), face, projectile = false)
+        return (Direction.NORTH !in blockDirections && (0 until width).any { free(it, length, Direction.SOUTH) }) ||
+            (Direction.SOUTH !in blockDirections && (0 until width).any { free(it, -1, Direction.NORTH) }) ||
+            (Direction.EAST !in blockDirections && (0 until length).any { free(width, it, Direction.WEST) }) ||
+            (Direction.WEST !in blockDirections && (0 until length).any { free(-1, it, Direction.EAST) })
+    }
+
+    private fun routeRequest(
+        pawn: Pawn,
+        tile: Tile,
+        width: Int,
+        length: Int,
+        lineOfSightRange: Int?,
+        diagonal: Boolean,
+        blockDirections: Set<Direction>,
+        clipOverlap: Boolean,
+    ): PathRequest {
         val builder =
             PathRequest
                 .Builder()
@@ -451,13 +510,11 @@ object ObjectPathAction {
          * set for the object, then we shouldn't clip the tiles that overlap the
          * object; otherwise we do clip them.
          */
-        if (!wall && (lineOfSightRange == null || lineOfSightRange > 0)) {
+        if (clipOverlap) {
             builder.clipOverlapTiles()
         }
 
-        val route = pawn.createPathFindingStrategy().calculateRoute(builder.build())
-
-        return ObjectRoute(route, tile, wall, blockedWallDirections, width, length)
+        return builder.build()
     }
 
     private fun faceObj(
