@@ -893,8 +893,12 @@ on_world_init {
     // The two rocks are 9335@3425,3476 and 9336@3426,3477 (placements_667): each slid the player onto a rock's own tile (E17 noclip,
     // batch 16). The shared rock-pair crossing goes from beside the clicked rock to beside its partner (2009scape lands 3427,3478 /
     // 3424,3476 - the ends of the same lane).
-    shortcut(9335, "Climb") { obstacle { target -> climbPair(player, target, Tile(3426, 3477), ANIM_ROCKS_CLIMB_DOWN) } }
-    shortcut(9336, "Climb") { obstacle { target -> climbPair(player, target, Tile(3425, 3476), ANIM_ROCKS_CLIMB_DOWN) } }
+    // AUDIT-2612: 3424,3476 is blocked on this map, so nobody could climb ("I can't reach that!" from the west, "You can't climb the rocks
+    // from here." from the east). The free ends of the lane are 3423,3476 and 3427,3478.
+    val morytaniaRocks = Tile(3423, 3476) to Tile(3427, 3478)
+    intArrayOf(9335, 9336).forEach { world.plugins.setObjApproachDistance(it, 3) }
+    shortcut(9335, "Climb") { obstacle { target -> climbPair(player, target, Tile(3426, 3477), ANIM_ROCKS_CLIMB_DOWN, morytaniaRocks) } }
+    shortcut(9336, "Climb") { obstacle { target -> climbPair(player, target, Tile(3425, 3476), ANIM_ROCKS_CLIMB_DOWN, morytaniaRocks) } }
 
     // ---- Yanille Agility Dungeon monkey bars 2321 (667: 2598/2599 x 9489/9494, rotation 2, 1x1 each) ----
     // Darkan AgilityDungeon.java:107-119 (handleMonkeybars): level 57; on !skillSuccess(level, -15, 323): crossMonkeybars(objTile,
@@ -1207,6 +1211,8 @@ on_world_init {
     // / 2529,5835,1 / 2524,5833,2 / 2530,5833,2). Darkan AncientGuthixTemple.java:26-28: Climb-up walks to obj + (0, 1), then
     // useStairs(-1, player.transform(0, -1, +1), 1, 1); Jump-down useStairs(-1, player.transform(0, +1, -1), 1, 1) from the route tile.
     listOf(40261, 40262).forEach { id ->
+        // AUDIT-2612: a wall side lies between the wall and the tile in front of it ("I can't reach that!"): adjacent = act.
+        world.plugins.setObjApproachDistance(id, 1)
         shortcut(id, "Climb-up") {
             obstacle { target ->
                 walkToTile(player, target.tile.transform(0, 1))
@@ -1255,6 +1261,8 @@ on_world_init {
 
     // Brimhaven Dungeon hole 55342 (2681,9537, red dragons). Darkan BrimhavenDungeon.java:152-159 (checkDistance false): level 34;
     // walk to (2681,9540), forceMove((2681,9537), 14717, 0, 30), then anim 14718 + tele(2697,9524).
+    // AUDIT-2612: no tile borders on the hole (Darkan: checkDistance false), so every click said "I can't reach that!".
+    world.plugins.setObjApproachDistance(55342, 3)
     shortcut(55342, "Jump") {
         if (!player.hasAgility(34)) return@shortcut
         obstacle {

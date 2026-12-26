@@ -94,6 +94,7 @@ shortcut(38761, "Climb") {
 // two neighbours are the same wall: same rule - 86 Agility, the climb from (1633,5292) to (1633,5294) or back, rocks_pile_climb 839,
 // a 30-cycle slide. Here the start tile is reached by a normal walk.
 listOf(47234, 47235).forEach { id ->
+    world.plugins.setObjApproachDistance(id, 2) // AUDIT-2612: the free tile is diagonal to a side segment
     shortcut(id, "Climb-over") {
         if (!player.hasAgility(86)) return@shortcut
         obstacle { target ->
