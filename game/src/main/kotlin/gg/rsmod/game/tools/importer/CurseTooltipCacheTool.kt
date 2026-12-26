@@ -190,7 +190,7 @@ object CurseTooltipCacheTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val apply = args.firstOrNull() == "apply"
+        val apply = args.any { it == "apply" || it == "--apply" }   // zetlive.sh runs the plan first and then adds --apply
         val mutations = plan(GAME_CACHE)
         if (mutations.isEmpty()) {
             println("CURSE_TOOLTIPS already applied")
