@@ -787,6 +787,9 @@ on_obj_option(obj = Objs.CRADLE_OF_LIFE, option = "search") {
             }
         } else if (!inventoryHasSpace) {
             messageBox("You don't have enough free space in your inventory.")
+        } else {
+            // AUDIT-2612: a search before the rewards of the other floors did nothing at all.
+            messageBox("You have to claim the rewards of the first three floors before", "you can claim this one.")
         }
     }
 }

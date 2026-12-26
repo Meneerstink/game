@@ -224,7 +224,10 @@ gg.rsmod.plugins.content.activity.toa.ToaIds.loc(44296)?.let { obelisk ->
     on_obj_option(obj = obelisk, option = "commune") {
         // ONZEKER: the Wiki (Pharaoh's sceptre, Obelisk (Necropolis)) quotes no game message for communing - none is invented here.
         val sceptres = listOf(Items.PHARAOHS_SCEPTRE_3, Items.PHARAOHS_SCEPTRE_2, Items.PHARAOHS_SCEPTRE_1, Items.PHARAOHS_SCEPTRE)
-        if (sceptres.none { player.inventory.contains(it) }) return@on_obj_option
+        if (sceptres.none { player.inventory.contains(it) }) {
+            player.message(gg.rsmod.game.model.entity.Entity.NOTHING_INTERESTING_HAPPENS)
+            return@on_obj_option
+        }
         player.attr.put(JALTEVAS_UNLOCKED, true)
     }
     // OSRS Wiki Necropolis (Transportation): 'requires having used the sceptre on the obelisk north of the necropolis mine'.
