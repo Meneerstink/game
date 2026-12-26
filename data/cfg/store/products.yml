@@ -1,0 +1,21 @@
+# What the website sells (TIERS-2612, owner 2026-12-26). Read on every use - no rebuild needed.
+# id          = the "product" metadata on the Stripe payment link; the website uses the same ids (lib/store.ts).
+# member      = true: 78 Member, for good                legendary_months = months of 78 Legendary (900 tokens for each)
+# tokens      = 78 Tokens on the account                 items            = into the inventory, what does not fit into the bank
+# once        = at most once per account                 A line may combine everything above: that is a custom pack.
+products:
+  - id: member
+    name: 78 Member
+    member: true
+  - id: legendary
+    name: 78 Legendary
+    legendary_months: 1
+  - id: starter
+    name: Starter Pack
+    tokens: 500
+    once: true
+  # The pack of the month: the owner still chooses what is in it. Fill in items like this and give it its own payment link:
+  # - id: pack_2027_01
+  #   name: Pack of the month
+  #   items:
+  #     - { id: 11802, amount: 1 }

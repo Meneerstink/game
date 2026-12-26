@@ -29,7 +29,7 @@ import java.time.ZoneOffset
  *    [LEGENDARY_TOKENS] tokens for every month paid. [CharacterCreatorRules.LEGENDARY78] stays the staff switch without an end date.
  *  - Starter Pack: once per account, [STARTER_TOKENS] tokens (its outfit is chosen later).
  *
- * The website has no checkout yet, so staff hand them out (membership.plugin.kts).
+ * Bought on the website they come in through StoreDelivery; staff can hand them out as well (membership.plugin.kts).
  */
 object Membership {
     const val LEGENDARY_TOKENS = 900
@@ -98,6 +98,27 @@ object Membership {
         payTokens(player)
         done(player, "78 Legendary x$months month(s)")
         return true
+    }
+
+    /** The money of [months] went back: that time ends, and its tokens go - those still to come first, then what is left on his account. */
+    fun takeLegendary(
+        player: Player,
+        months: Int,
+    ) {
+        val until = player.attr[LEGENDARY_UNTIL] ?: return
+        player.attr[LEGENDARY_UNTIL] = plusMonths(until, -months)
+        val due = player.attr[TOKEN_MONTHS_DUE] ?: 0
+        player.attr[TOKEN_MONTHS_DUE] = (due - months).coerceAtLeast(0)
+        val key = StoreCatalogue.Currency.DONATOR.attr
+        val paid = (months - due).coerceAtLeast(0) * LEGENDARY_TOKENS
+        PointBalance.take(player.attr, key, paid.coerceAtMost(PointBalance.of(player.attr, key).coerceAtLeast(0)))
+    }
+
+    /** Shows the tier he has now: the membership line, the bank size and his look. */
+    fun refresh(player: Player) {
+        AccountManagement.refreshMembership(player)
+        Bank.applySize(player)
+        takeOffLook(player)
     }
 
     /** False when this account already had its Starter Pack. */
