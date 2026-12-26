@@ -15,10 +15,10 @@ spawn_npc(npc = 7041, x = 2562, z = 2863, height = 0, walkRadius = 5, direction 
 spawn_npc(npc = 7043, x = 2561, z = 2861, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Flying bugs
 spawn_npc(npc = 7055, x = 2560, z = 2852, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Chargurr
 spawn_npc(npc = 7056, x = 2560, z = 2851, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Chargurr
-spawn_npc(npc = 7065, x = 2621, z = 2857, height = 1, walkRadius = 5, direction = Direction.NORTH, static = false) // Trader Crewmember
-spawn_npc(npc = 7065, x = 2622, z = 2857, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Trader Crewmember
-spawn_npc(npc = 7066, x = 2619, z = 2856, height = 1, walkRadius = 5, direction = Direction.NORTH, static = false) // Trader Crewmember
-spawn_npc(npc = 7066, x = 2620, z = 2857, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Trader Crewmember
+spawn_npc(npc = Npcs.TRADER_CREWMEMBER_4654, x = 2621, z = 2857, height = 1, walkRadius = 5, direction = Direction.NORTH, static = false) // Trader Crewmember
+spawn_npc(npc = Npcs.TRADER_CREWMEMBER_4654, x = 2622, z = 2857, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Trader Crewmember
+spawn_npc(npc = Npcs.TRADER_CREWMEMBER, x = 2619, z = 2856, height = 1, walkRadius = 5, direction = Direction.NORTH, static = false) // Trader Crewmember
+spawn_npc(npc = Npcs.TRADER_CREWMEMBER, x = 2620, z = 2857, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Trader Crewmember
 spawn_npc(npc = 7095, x = 2609, z = 2863, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Patrick
 spawn_npc(npc = 7096, x = 2610, z = 2865, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Penelope
 spawn_npc(npc = 7097, x = 2611, z = 2862, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Peter

@@ -120,6 +120,11 @@ val ICE_GATE_NORTH = Tile(2838, 3739)
 val ICE_GATE_SOUTH = Tile(2838, 3736)
 
 on_world_init {
+    // AUDIT-2612: these 3x3 locs are not solid and close the sides the bank lies on, so a player beside the tree got "I can't reach that!"
+    // (bots, 26-12: Karamja from both banks, the Lum from the west bank, the column on the Obelisk island). A grapple is fired from some
+    // steps away; each crossing walks to its own start tile first.
+    listOf(Objs.STRONG_TREE, Objs.STRONG_TREE_244, Objs.STRONG_TREE_250, Objs.GRAPPLE_COLUMN).forEach { world.plugins.setObjApproachDistance(it, 4) }
+
     shortcut(Objs.STRONG_TREE_244, "Grapple") {
         val tree = player.getInteractingGameObj()
         if (tree.tile.height != 0 || tree.tile.x != 2872 || (tree.tile.z != 3128 && tree.tile.z != 3138)) {
@@ -147,6 +152,7 @@ on_world_init {
             player.animate(B12_ANIM_WATER_OBELISK_SWIM)
             player.playSound(B12_SOUND_GRAPPLE_SPLASH)
             exactMove(player, landing, delay = 320, direction = direction)
+            gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:karamja grapple") // AUDIT-2612: a grapple gives no xp (Karamja hard 7)
         }
     }
 
@@ -171,6 +177,7 @@ on_world_init {
             player.animate(B12_ANIM_WATER_OBELISK_SWIM)
             player.playSound(B12_SOUND_GRAPPLE_SPLASH)
             exactMove(player, Tile(2841, 3432), delay = 160, direction = Direction.NORTH)
+            gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:obelisk grapple") // AUDIT-2612: a grapple gives no xp (Kandarin medium 4)
         }
     }
 

@@ -207,7 +207,7 @@ suspend fun QueueTask.pay(from: Any, to: Any, npcId: Int, skip: Boolean = false)
     val p = player
     DeadmanTimerGate.requestRoute(p, SevenSecondAction.Kind.TRANSPORT) {
         // Paid when the countdown lets the ride start, so a refused (combat) ride costs nothing.
-        if (!p.inventory.remove(Items.COINS_995, price).hasSucceeded()) {
+        if (!p.inventory.remove(Items.COINS_995, price, assureFullRemoval = true).hasSucceeded()) {
             p.message("You don't have enough coins.")
             return@requestRoute
         }

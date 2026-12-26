@@ -79,5 +79,6 @@ object RiverLumGrapple {
         player.animate(ANIM_GRAPPLE_EXIT_WATER)
         player.playSound(SOUND_GRAPPLE_SPLASH)
         task.exactMove(player, landing, delay = 213, direction = direction)
+        gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:river lum grapple") // AUDIT-2612: a grapple gives no xp (Lumbridge medium 2)
     }
 }

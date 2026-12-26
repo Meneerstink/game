@@ -10,7 +10,7 @@ import gg.rsmod.plugins.content.skills.hunter.ImplingTier
 object ClueImplingView {
     fun view(player: Player, tier: ImplingTier): DropSources.View {
         val lines = mutableListOf<DropSources.Line>()
-        val rare = if (tier.rare.isEmpty()) 0.0 else 0.3
+        val rare = if (tier.rare.isEmpty()) 0.0 else ImplingData.RARE_PERCENT / 100.0
         fun append(pool: List<Pair<Int, IntRange>>, probability: Double, key: String) {
             if (pool.isEmpty() || probability == 0.0) return
             for ((index, entry) in pool.withIndex()) {
@@ -23,6 +23,11 @@ object ClueImplingView {
         append(ImplingData.mainLoot(player, tier), 1.0 - rare, "impling:common")
         append(tier.rare, rare, "impling:rare")
         lines += DropSources.Line("impling:jar", Items.IMPLING_JAR, DropSources.itemName(player.world, Items.IMPLING_JAR), "1", 0.9, 0.9)
+        if (ImplingData.grubbyKey(tier)) {
+            val key = gg.rsmod.plugins.content.areas.kourend.KourendItems.GRUBBY_KEY
+            val chance = 1.0 / ImplingData.GRUBBY_KEY_DENOMINATOR
+            lines += DropSources.Line("impling:grubby", key, DropSources.itemName(player.world, key), "1", chance, chance)
+        }
         ClueImplings.sources[tier.npcId]?.let { source ->
             ClueItems.local(ClueContainers.boxes.getValue(source.tier))?.let { box ->
                 val eligible = ClueContainers.count(player, source.tier) < ClueContainers.capacity(player, source.tier)

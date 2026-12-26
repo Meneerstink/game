@@ -365,11 +365,6 @@ enum class PickpocketTarget(
                 Npcs.GUARD_3241,
                 Npcs.GUARD_3407,
                 Npcs.GUARD_3408,
-                Npcs.GUARD_4307,
-                Npcs.GUARD_4308,
-                Npcs.GUARD_4309,
-                Npcs.GUARD_4310,
-                Npcs.GUARD_4311,
                 Npcs.GUARD_5919,
                 Npcs.GUARD_5920,
                 Npcs.GUARD_8173,
@@ -585,8 +580,10 @@ enum class PickpocketTarget(
         damage = 40..40,
         stunnedTicks = 10,
     ),
+    // Night run 26-12: 1710-1712 have no 'Pickpocket' in this cache, so this table was never rolled; the pickpocketable guards of the
+    // H.A.M. Storerooms are 4307-4311. OSRS Wiki "Guard (H.A.M. Storerooms)": 1/10 per key, the rest is the member table.
     HamGuard(
-        objectIds = listOf(Npcs.HAM_GUARD, Npcs.HAM_GUARD_1711, Npcs.HAM_GUARD_1712),
+        objectIds = listOf(Npcs.GUARD_4307, Npcs.GUARD_4308, Npcs.GUARD_4309, Npcs.GUARD_4310, Npcs.GUARD_4311),
         level = 20,
         minChance = 117,
         maxChance = 240,
@@ -594,53 +591,51 @@ enum class PickpocketTarget(
         drops =
             DropTableFactory.build {
                 main {
-                    // N614 (15-11): the H.A.M. member table + the four 667 store-room keys (4 slots each) fill 1116; no OSRS source for the keys
-                    // (OSRS H.A.M. guards are not pickpocketable), so the rates stay as they already rolled - only the declared total now matches.
-                    total(1116)
-                    obj(Items.BRONZE_ARROW, quantityRange = 1..13, slots = 33)
-                    obj(Items.BRONZE_HATCHET, slots = 33)
-                    obj(Items.BRONZE_DAGGER, slots = 33)
-                    obj(Items.BRONZE_PICKAXE, slots = 33)
-                    obj(Items.IRON_HATCHET, slots = 33)
-                    obj(Items.IRON_DAGGER, slots = 33)
-                    obj(Items.IRON_PICKAXE, slots = 33)
-                    obj(Items.LEATHER_BODY, slots = 33)
-                    obj(Items.STEEL_ARROW, quantityRange = 1..13, slots = 22)
-                    obj(Items.STEEL_HATCHET, slots = 22)
-                    obj(Items.STEEL_DAGGER, slots = 22)
-                    obj(Items.STEEL_PICKAXE, slots = 22)
-                    obj(Items.HAM_BOOTS, slots = 11)
-                    obj(Items.HAM_CLOAK, slots = 11)
-                    obj(Items.HAM_GLOVES, slots = 11)
-                    obj(Items.HAM_HOOD, slots = 11)
-                    obj(Items.HAM_LOGO, slots = 11)
-                    obj(Items.HAM_ROBE, slots = 11)
-                    obj(Items.HAM_SHIRT, slots = 11)
-                    obj(Items.COINS_995, quantityRange = 1..21, slots = 165)
-                    obj(Items.BUTTONS, slots = 44)
-                    obj(Items.DAMAGED_ARMOUR, slots = 44)
-                    obj(Items.RUSTY_SWORD, slots = 44)
-                    obj(Items.FEATHER, quantityRange = 1..7, slots = 33)
-                    obj(Items.LOGS, slots = 33)
-                    obj(Items.THREAD, quantityRange = 1..10, slots = 33)
-                    obj(Items.COWHIDE, slots = 33)
-                    obj(Items.KNIFE, slots = 22)
-                    obj(Items.NEEDLE, slots = 22)
-                    obj(Items.RAW_ANCHOVIES, slots = 22)
-                    obj(Items.RAW_CHICKEN, slots = 22)
-                    obj(Items.TINDERBOX_590, slots = 22)
-                    obj(Items.UNCUT_OPAL, slots = 22)
-                    obj(Items.CLUE_SCROLL_EASY, slots = 22)
-                    obj(Items.COAL, slots = 22)
-                    obj(Items.IRON_ORE, slots = 22)
-                    obj(Items.UNCUT_JADE, slots = 22)
-                    obj(Items.GRIMY_GUAM, slots = 12)
-                    obj(Items.GRIMY_MARRENTILL, slots = 6)
-                    obj(Items.GRIMY_TARROMIN, slots = 4)
-                    obj(Items.STEEL_KEY, slots = 4)
-                    obj(Items.BRONZE_KEY_8867, slots = 4)
-                    obj(Items.SILVER_KEY, slots = 4)
-                    obj(Items.IRON_KEY_8869, slots = 4)
+                    total(5500)
+                    obj(Items.BRONZE_KEY_8867, slots = 550)
+                    obj(Items.IRON_KEY_8869, slots = 550)
+                    obj(Items.SILVER_KEY, slots = 550)
+                    obj(Items.STEEL_KEY, slots = 550)
+                    obj(Items.BRONZE_ARROW, quantityRange = 1..13, slots = 99)
+                    obj(Items.BRONZE_HATCHET, slots = 99)
+                    obj(Items.BRONZE_DAGGER, slots = 99)
+                    obj(Items.BRONZE_PICKAXE, slots = 99)
+                    obj(Items.IRON_HATCHET, slots = 99)
+                    obj(Items.IRON_DAGGER, slots = 99)
+                    obj(Items.IRON_PICKAXE, slots = 99)
+                    obj(Items.LEATHER_BODY, slots = 99)
+                    obj(Items.HAM_BOOTS, slots = 33)
+                    obj(Items.HAM_CLOAK, slots = 33)
+                    obj(Items.HAM_GLOVES, slots = 33)
+                    obj(Items.HAM_HOOD, slots = 33)
+                    obj(Items.HAM_LOGO, slots = 33)
+                    obj(Items.HAM_ROBE, slots = 33)
+                    obj(Items.HAM_SHIRT, slots = 33)
+                    obj(Items.STEEL_ARROW, quantityRange = 1..13, slots = 66)
+                    obj(Items.STEEL_HATCHET, slots = 66)
+                    obj(Items.STEEL_DAGGER, slots = 66)
+                    obj(Items.STEEL_PICKAXE, slots = 66)
+                    obj(Items.BUTTONS, slots = 132)
+                    obj(Items.COINS_995, quantityRange = 1..21, slots = 495)
+                    obj(Items.FEATHER, quantityRange = 1..7, slots = 99)
+                    obj(Items.KNIFE, slots = 66)
+                    obj(Items.LOGS, slots = 99)
+                    obj(Items.NEEDLE, slots = 66)
+                    obj(Items.RAW_ANCHOVIES, slots = 66)
+                    obj(Items.RAW_CHICKEN, slots = 66)
+                    obj(Items.THREAD, quantityRange = 1..10, slots = 99)
+                    obj(Items.TINDERBOX_590, slots = 66)
+                    obj(Items.UNCUT_OPAL, slots = 66)
+                    obj(Items.CLUE_SCROLL_EASY, slots = 66)
+                    obj(Items.COAL, slots = 66)
+                    obj(Items.COWHIDE, slots = 99)
+                    obj(Items.DAMAGED_ARMOUR, slots = 132)
+                    obj(Items.GRIMY_GUAM, slots = 36)
+                    obj(Items.GRIMY_MARRENTILL, slots = 18)
+                    obj(Items.GRIMY_TARROMIN, slots = 12)
+                    obj(Items.IRON_ORE, slots = 66)
+                    obj(Items.RUSTY_SWORD, slots = 132)
+                    obj(Items.UNCUT_JADE, slots = 66)
                 }
             },
         damage = 10..30,
