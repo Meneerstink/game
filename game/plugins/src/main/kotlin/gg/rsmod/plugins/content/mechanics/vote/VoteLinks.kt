@@ -14,12 +14,12 @@ object VoteLinks {
             return
         }
         val ledger = VoteLedger.instance
-        player.message("<col=ff981f>Vote for 78Legacy and get 1,000,000 coins per site every 12 hours:</col>")
+        player.message("<col=ff981f>Vote for 78Legacy and get a vote casket per site every 12 hours:</col>")
         sites.forEach { site ->
             val wait = ledger?.waitMillis(site.id, player.username) ?: 0
             val status = if (wait > 0) "<col=ff0000>again in ${wait / 3_600_000}h ${wait / 60_000 % 60}m</col>" else "<col=00ff00>ready</col>"
             player.message("${site.name} ($status): ${site.link(player.username)}")
         }
-        player.message("The coins arrive in your bank by themselves a moment after you voted.")
+        player.message("The vote casket arrives in your bank by itself a moment after you voted.")
     }
 }

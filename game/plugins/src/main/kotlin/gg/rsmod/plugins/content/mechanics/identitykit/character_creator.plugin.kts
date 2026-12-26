@@ -130,6 +130,7 @@ on_command("setmember", Privilege.ADMIN_POWER) {
 on_command("setlegendary", Privilege.ADMIN_POWER) {
     val on = player.getCommandArgs().firstOrNull() != "off"
     player.attr[CharacterCreatorRules.LEGENDARY78] = on
+    if (!on) player.attr.remove(gg.rsmod.plugins.content.mechanics.membership.Membership.LEGENDARY_UNTIL)
     AccountManagement.refreshMembership(player)
     player.message("78 Legendary Member: ${if (on) "on" else "off"}")
 }

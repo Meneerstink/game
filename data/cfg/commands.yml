@@ -1419,7 +1419,7 @@
 - name: vote
   rank: player
   usage: "::vote"
-  description: "Show the toplists to vote on: 1,000,000 coins per site every 12 hours, straight into your bank."
+  description: "Show the toplists to vote on: a vote casket (500,000 coins) per site every 12 hours, straight into your bank."
   example: "::vote"
 - name: bots
   rank: moderator
@@ -1702,6 +1702,21 @@
   usage: "::setlegendary"
   description: "Toggle 78 Legendary Member on your own account (creator options)."
   example: "::setlegendary"
+- name: givemember
+  rank: admin
+  usage: "::givemember <name>"
+  description: "Make an online player a 78 Member, for good."
+  example: "::givemember some player"
+- name: givelegendary
+  rank: admin
+  usage: "::givelegendary <name> <months>"
+  description: "Give an online player 78 Legendary for 1-12 months (added to the time left), with 900 tokens per month."
+  example: "::givelegendary some player 1"
+- name: givestarter
+  rank: admin
+  usage: "::givestarter <name>"
+  description: "Give an online player the Starter Pack (500 tokens), once per account."
+  example: "::givestarter some player"
 - name: setunlockskins
   rank: admin
   usage: "::setunlockskins all|off|<mask>"

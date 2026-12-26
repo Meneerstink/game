@@ -30654,9 +30654,9 @@
   weight: 0.0
   equipment: null
 - id: 2748
-  name: "Casket (hard)"
-  examine: "I hope there's treasure in it."
-  tradeable: true
+  name: "Vote casket"
+  examine: "A thank you for voting for 78 Deadman."
+  tradeable: false
   weight: 5.0
   equipment: null
 - id: 2749

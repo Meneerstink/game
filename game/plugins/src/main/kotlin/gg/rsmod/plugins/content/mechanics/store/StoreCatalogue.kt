@@ -180,7 +180,7 @@ object StoreCatalogue {
     const val UNLIMITED = Int.MAX_VALUE
 
     /** Charged weapons the Donator shop sells in their empty/uncharged form on purpose (owner page 2026-09-29: no free charges). */
-    val SOLD_UNCHARGED: Set<Int> = setOf(Items.TOXIC_BLOWPIPE_EMPTY, Items.UNCHARGED_TOXIC_TRIDENT, Items.DIZANAS_QUIVER_UNCHARGED)
+    val SOLD_UNCHARGED: Set<Int> = setOf(Items.DIZANAS_QUIVER_UNCHARGED)
 
     /** PROVISIONAL prices per Donator tier (owner gave the tiers only). */
     val TIER_PRICE = mapOf(Tier.BASIC to 100, Tier.PREMIUM to 250, Tier.ELITE to 500, Tier.PRESTIGE to 1_000)
@@ -350,16 +350,12 @@ object StoreCatalogue {
             .forEach { list += kitEntry(d, it, "Jewellery and robe kits", Tier.ELITE) }
         listOf(Items.FURY_ORNAMENT_KIT, Items.TWISTED_ANCESTRAL_COLOUR_KIT, Items.BLOWPIPE_ORNAMENT_KIT)
             .forEach { list += kitEntry(d, it, "Prestige kits", Tier.PRESTIGE) }
-        // Donator gear (owner layout page 2026-09-29, prices approved 2026-09-29): the free PvM/GE route stays for all of it.
-        listOf(Items.AMULET_OF_TORTURE, Items.NECKLACE_OF_ANGUISH, Items.OCCULT_NECKLACE, Items.RING_OF_SUFFERING, Items.TORMENTED_BRACELET)
-            .forEach { list += itemEntry(d, it, 500, "Jewellery", tier = Tier.ELITE) }
-        listOf(Items.ETERNAL_BOOTS, Items.PEGASIAN_BOOTS, Items.PRIMORDIAL_BOOTS)
-            .forEach { list += itemEntry(d, it, 500, "Boots", tier = Tier.ELITE) }
+        // TIERS-2612 (owner 2026-12-25 'zoiezo'): the PvM gear left the store - torture, anguish, occult, suffering, tormented, primordial,
+        // pegasian, eternal, dragon hunter lance, blowpipe and toxic trident come from their monsters and the exchange only.
         listOf(Items.ANCESTRAL_HAT, Items.ANCESTRAL_ROBE_TOP, Items.ANCESTRAL_ROBE_BOTTOM)
             .filterNot { it in coxDropsOut() }
             .forEach { list += itemEntry(d, it, 750, "Armour", tier = Tier.ELITE) }
-        // Charged weapons are sold empty/uncharged: the player supplies scales, darts and charges (no free consumables with gear).
-        listOf(Items.DRAGON_HUNTER_CROSSBOW, Items.DRAGON_HUNTER_LANCE, Items.TOXIC_BLOWPIPE_EMPTY, Items.UNCHARGED_TOXIC_TRIDENT)
+        listOf(Items.DRAGON_HUNTER_CROSSBOW)
             .filterNot { it in coxDropsOut() }
             .forEach { list += itemEntry(d, it, 1_000, "Weapons", tier = Tier.PRESTIGE) }
         // Deadman Mode donator weapons (owner 2026-12-07 21:5x 'Allebei 500', DONATOR-WAPENS-CHECK/08): Thunder khopesh + The dogsword.
