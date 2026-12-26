@@ -175,7 +175,7 @@ object OsrsWeaponLooks {
             Items.SHADOW_ANCIENT_SCEPTRE, Items.BLOOD_ANCIENT_SCEPTRE_L, Items.ICE_ANCIENT_SCEPTRE_L, Items.SMOKE_ANCIENT_SCEPTRE_L,
             Items.SHADOW_ANCIENT_SCEPTRE_L, Items.PURGING_STAFF, Items.SMOKE_BATTLESTAFF, Items.MIST_BATTLESTAFF, Items.MYSTIC_MIST_STAFF,
             Items.DUST_BATTLESTAFF, Items.MYSTIC_DUST_STAFF, Items.LAVA_BATTLESTAFF_OR, Items.STEAM_BATTLESTAFF_OR, Items.MYSTIC_STEAM_STAFF_OR,
-            Items.SLAYERS_STAFF_E,
+            Items.SLAYERS_STAFF_E, 26288, 26292, // Bryophyta's staff (uncharged / charged): a battlestaff
         )
         // Wands: HUMAN_STAFF_PUMMEL 414 - combat-logger "Wand melee auto"; the Glabay per-item table agrees (21006 Kodai, 12422 3rd age wand).
         register(Look(all(OsrsSeq.HUMAN_STAFF_PUMMEL), block = OsrsSeq.OSRS_DEFEND_WAND), Items.KODAI_WAND, Items.THIRDAGE_WAND, Items.DRAGON_HUNTER_WAND)
@@ -206,7 +206,7 @@ object OsrsWeaponLooks {
             Items.THIRDAGE_PICKAXE, Items.GILDED_PICKAXE, Items.DRAGON_PICKAXE_OR, Items.DRAGON_PICKAXE_OR_UPGRADED,
         )
         // Blunt weapons (Pound / Pummel / Block, all crush): HUMAN_BLUNT_POUND 401 (combat-logger "Crush, DWH"; Glabay 13576 -> 401).
-        register(Look(all(OsrsSeq.HUMAN_BLUNT_POUND), block = OsrsSeq.OSRS_DEFEND_BLUNT), Items.DRAGON_WARHAMMER, Items.DRAGON_CANE)
+        register(Look(all(OsrsSeq.HUMAN_BLUNT_POUND), block = OsrsSeq.OSRS_DEFEND_BLUNT), Items.DRAGON_WARHAMMER, Items.DRAGON_CANE, 26284) // 26284 = Hill giant club (ADAPTED: blunt class)
         // Gilded spade: the RuneLite replacer sets put it with the 2h swords; the combat-logger / Glabay tables with the blunt weapons.
         // Kept blunt (the two observations disagree, see OsrsWeaponLooksObservedTests).
         register(Look(all(OsrsSeq.HUMAN_BLUNT_POUND)), Items.GILDED_SPADE)

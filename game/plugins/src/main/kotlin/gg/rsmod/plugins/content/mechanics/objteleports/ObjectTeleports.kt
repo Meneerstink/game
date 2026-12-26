@@ -216,6 +216,32 @@ object ObjectTeleports {
         return true
     }
 
+    /** A size-1 pawn can leave [tile] in at least one direction. */
+    private fun standable(
+        world: gg.rsmod.game.model.World,
+        tile: Tile,
+    ): Boolean = gg.rsmod.game.model.Direction.NESW.any { world.collision.canTraverse(tile = tile, direction = it, projectile = false, water = false) }
+
+    /**
+     * Night run 26-12: 27 sourced landings lie on a tile the 667 map blocks (scan + bots: both Port Sarim ladders, Waterbirth), so the
+     * player was stuck there. Such a landing becomes the nearest free tile, first of all the one right above/below the player: that one
+     * is inside the same building.
+     */
+    internal fun landing(
+        to: Tile,
+        from: Tile,
+        radius: Int = 3,
+        free: (Tile) -> Boolean,
+    ): Tile {
+        if (free(to)) return to
+        val under = Tile(from.x, from.z, to.height)
+        val near =
+            (-radius..radius).flatMap { dx -> (-radius..radius).map { dz -> to.transform(dx, dz) } }
+                .sortedWith(compareBy({ maxOf(Math.abs(it.x - to.x), Math.abs(it.z - to.z)) }, { Math.abs(it.x - from.x) + Math.abs(it.z - from.z) }))
+        val inside = under.takeIf { maxOf(Math.abs(it.x - to.x), Math.abs(it.z - to.z)) <= radius && free(it) }
+        return inside ?: near.firstOrNull(free) ?: to
+    }
+
     /**
      * For hand-written handlers bound to an object id that only implement some of that id's tiles:
      * the remaining tiles fall through to the table instead of silently doing nothing.
@@ -244,7 +270,10 @@ object ObjectTeleports {
             } else {
                 wait(1)
             }
-            player.moveTo(destination(entry, player.tile))
+            val from = player.tile
+            val to = destination(entry, from)
+            player.world.chunks.get(to) // collision of a floor nobody visited yet
+            player.moveTo(landing(to, from) { standable(player.world, it) })
         }
     }
 

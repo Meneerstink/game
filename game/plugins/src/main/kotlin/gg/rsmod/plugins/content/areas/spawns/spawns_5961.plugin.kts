@@ -11,15 +11,6 @@ spawn_npc(
 ) // Chaos dwogre
 spawn_npc(
     npc = Npcs.CHAOS_DWOGRE,
-    x = 1498,
-    z = 4704,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Chaos dwogre
-spawn_npc(
-    npc = Npcs.CHAOS_DWOGRE,
     x = 1503,
     z = 4703,
     height = 0,

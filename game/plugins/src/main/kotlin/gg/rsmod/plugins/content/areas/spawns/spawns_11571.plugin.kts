@@ -31,7 +31,6 @@ spawn_npc(npc = Npcs.TANNER, x = 2934, z = 3285, height = 1, walkRadius = 5, dir
 spawn_npc(npc = Npcs.MASTER_CRAFTER, x = 2936, z = 3288, walkRadius = 5, direction = Direction.EAST)
 spawn_npc(npc = Npcs.SHEEP_1765, x = 2923, z = 3320, walkRadius = 5, direction = Direction.SOUTH_EAST)
 spawn_npc(npc = Npcs.SHEEP_1765, x = 2921, z = 3320, walkRadius = 5, direction = Direction.EAST)
-spawn_npc(npc = Npcs.SHEEP_1765, x = 2923, z = 3320, walkRadius = 5, direction = Direction.SOUTH_WEST)
 spawn_npc(npc = Npcs.COW_1767, x = 2924, z = 3288, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.COW_1767, x = 2921, z = 3290, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.COW_1767, x = 2926, z = 3279, walkRadius = 5, direction = Direction.NORTH)

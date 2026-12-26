@@ -203,15 +203,6 @@ spawn_npc(
     static = false,
 ) // Sinco Doar
 spawn_npc(
-    npc = Npcs.TEA_SELLER,
-    x = 3271,
-    z = 3411,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Tea seller
-spawn_npc(
     npc = Npcs.TINSE_TORPE,
     x = 3267,
     z = 3444,

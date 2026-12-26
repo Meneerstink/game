@@ -65,15 +65,6 @@ spawn_npc(
 ) // Imp
 spawn_npc(
     npc = Npcs.IMP_6211,
-    x = 2898,
-    z = 5313,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Imp
-spawn_npc(
-    npc = Npcs.IMP_6211,
     x = 2899,
     z = 5359,
     height = 2,
@@ -129,15 +120,6 @@ spawn_npc(
 spawn_npc(
     npc = Npcs.WEREWOLF_6212,
     x = 2892,
-    z = 5321,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Werewolf
-spawn_npc(
-    npc = Npcs.WEREWOLF_6212,
-    x = 2880,
     z = 5321,
     height = 2,
     walkRadius = 5,
@@ -328,15 +310,6 @@ spawn_npc(
     npc = Npcs.VAMPYRE_6214,
     x = 2880,
     z = 5318,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Vampyre
-spawn_npc(
-    npc = Npcs.VAMPYRE_6214,
-    x = 2890,
-    z = 5316,
     height = 2,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -811,27 +784,9 @@ spawn_npc(
     static = false,
 ) // Hobgoblin
 spawn_npc(
-    npc = Npcs.GOBLIN_6279,
-    x = 2880,
-    z = 5328,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Goblin
-spawn_npc(
     npc = Npcs.GOBLIN_6280,
     x = 2880,
     z = 5330,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Goblin
-spawn_npc(
-    npc = Npcs.GOBLIN_6282,
-    x = 2880,
-    z = 5328,
     height = 2,
     walkRadius = 5,
     direction = Direction.NORTH,

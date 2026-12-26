@@ -279747,7 +279747,7 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: 1
+    weapon_type: 26
     attack_speed: 5
     attack_stab: 70
     attack_slash: 62

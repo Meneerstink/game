@@ -93,15 +93,6 @@ spawn_npc(
 spawn_npc(
     npc = Npcs.OTHERWORLDLY_BEING,
     x = 2385,
-    z = 4419,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Otherworldly being
-spawn_npc(
-    npc = Npcs.OTHERWORLDLY_BEING,
-    x = 2385,
     z = 4418,
     height = 0,
     walkRadius = 5,
@@ -139,15 +130,6 @@ spawn_npc(
     npc = Npcs.BUTTERFLY,
     x = 2426,
     z = 4431,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Butterfly
-spawn_npc(
-    npc = Npcs.BUTTERFLY,
-    x = 2400,
-    z = 4424,
     height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -226,7 +208,6 @@ spawn_npc(
     static = false,
 ) // Butterfly
 spawn_npc(npc = Npcs.BANKER_FAIRY_BLOND_498, x = 2379, z = 4457, height = 0, direction = Direction.EAST, static = true) // Banker
-spawn_npc(npc = Npcs.BANKER_FAIRY_BLOND_498, x = 2379, z = 4457, height = 0, direction = Direction.EAST, static = true) // Banker
 spawn_npc(
     npc = Npcs.FAIRY_SHOPKEEPER,
     x = 2376,
@@ -245,14 +226,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Fairy shop assistant
-spawn_npc(
-    npc = Npcs.BANKER_FAIRY_BRUNETTE_909,
-    x = 2379,
-    z = 4459,
-    height = 0,
-    direction = Direction.NORTH,
-    static = true,
-) // Banker
 spawn_npc(
     npc = Npcs.BANKER_FAIRY_BRUNETTE_909,
     x = 2379,
@@ -329,11 +302,7 @@ spawn_npc(npc = Npcs.FUNGI, x = 2414, z = 4467, height = 0, walkRadius = 5, dire
 spawn_npc(npc = Npcs.FUNGI, x = 2415, z = 4475, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fungi
 spawn_npc(npc = Npcs.FUNGI, x = 2419, z = 4467, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fungi
 spawn_npc(npc = Npcs.FUNGI, x = 2419, z = 4474, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fungi
-spawn_npc(npc = Npcs.FUNGI, x = 2419, z = 4467, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fungi
-spawn_npc(npc = Npcs.FUNGI, x = 2414, z = 4467, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fungi
-spawn_npc(npc = Npcs.FUNGI, x = 2412, z = 4470, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fungi
 spawn_npc(npc = Npcs.FUNGI, x = 2418, z = 4473, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fungi
-spawn_npc(npc = Npcs.FUNGI, x = 2415, z = 4475, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fungi
 spawn_npc(npc = 4422, x = 2377, z = 4450, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 4422, x = 2381, z = 4459, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy
 spawn_npc(npc = 4422, x = 2388, z = 4425, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Fairy

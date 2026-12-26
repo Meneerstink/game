@@ -524,15 +524,6 @@ spawn_npc(
 ) // Spiritual warrior
 spawn_npc(
     npc = Npcs.SPIRITUAL_WARRIOR_6255,
-    x = 2898,
-    z = 5308,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual warrior
-spawn_npc(
-    npc = Npcs.SPIRITUAL_WARRIOR_6255,
     x = 2899,
     z = 5308,
     height = 2,

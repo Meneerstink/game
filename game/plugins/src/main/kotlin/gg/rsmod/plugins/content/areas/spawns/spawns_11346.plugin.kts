@@ -1,63 +1,9 @@
 package gg.rsmod.plugins.content.areas.spawns
 
 spawn_npc(
-    npc = Npcs.HELLHOUND_6210,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Hellhound
-spawn_npc(
-    npc = Npcs.HELLHOUND_6210,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Hellhound
-spawn_npc(
-    npc = Npcs.IMP_6211,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Imp
-spawn_npc(
-    npc = Npcs.WEREWOLF_6212,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Werewolf
-spawn_npc(
-    npc = Npcs.WEREWOLF_6212,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Werewolf
-spawn_npc(
     npc = Npcs.WEREWOLF_6212,
     x = 2847,
     z = 5278,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Werewolf
-spawn_npc(
-    npc = Npcs.WEREWOLF_6213,
-    x = 2832,
-    z = 5256,
     height = 2,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -92,24 +38,6 @@ spawn_npc(
 ) // Werewolf
 spawn_npc(
     npc = Npcs.VAMPYRE_6214,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Vampyre
-spawn_npc(
-    npc = Npcs.VAMPYRE_6214,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Vampyre
-spawn_npc(
-    npc = Npcs.VAMPYRE_6214,
     x = 2879,
     z = 5284,
     height = 2,
@@ -126,33 +54,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Vampyre
-spawn_npc(
-    npc = Npcs.BLOODVELD_6215,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Bloodveld
-spawn_npc(
-    npc = Npcs.BLOODVELD_6215,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Bloodveld
-spawn_npc(
-    npc = Npcs.BLOODVELD_6215,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Bloodveld
 spawn_npc(
     npc = Npcs.BLOODVELD_6215,
     x = 2878,
@@ -333,24 +234,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Spiritual mage
-spawn_npc(
-    npc = Npcs.AVIANSIE,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Aviansie
-spawn_npc(
-    npc = Npcs.AVIANSIE,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Aviansie
 spawn_npc(
     npc = Npcs.AVIANSIE,
     x = 2873,
@@ -632,15 +515,6 @@ spawn_npc(
 ) // Aviansie
 spawn_npc(
     npc = Npcs.AVIANSIE_6243,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Aviansie
-spawn_npc(
-    npc = Npcs.AVIANSIE_6243,
     x = 2872,
     z = 5280,
     height = 2,
@@ -713,15 +587,6 @@ spawn_npc(
 ) // Aviansie
 spawn_npc(
     npc = Npcs.AVIANSIE_6246,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Aviansie
-spawn_npc(
-    npc = Npcs.AVIANSIE_6246,
     x = 2877,
     z = 5299,
     height = 2,
@@ -758,9 +623,9 @@ spawn_npc(
 ) // Aviansie
 spawn_npc(
     npc = Npcs.SARADOMIN_PRIEST,
-    x = 2832,
-    z = 5256,
-    height = 2,
+    x = 2881,
+    z = 5287,
+    height = 0,
     walkRadius = 5,
     direction = Direction.NORTH,
     static = false,
@@ -774,42 +639,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Saradomin priest
-spawn_npc(
-    npc = Npcs.SPIRITUAL_WARRIOR_6255,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual warrior
-spawn_npc(
-    npc = Npcs.SPIRITUAL_WARRIOR_6255,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual warrior
-spawn_npc(
-    npc = Npcs.SPIRITUAL_WARRIOR_6255,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual warrior
-spawn_npc(
-    npc = Npcs.SPIRITUAL_WARRIOR_6255,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual warrior
 spawn_npc(
     npc = Npcs.SPIRITUAL_WARRIOR_6255,
     x = 2877,
@@ -828,24 +657,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Spiritual warrior
-spawn_npc(
-    npc = Npcs.SPIRITUAL_RANGER_6256,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual ranger
-spawn_npc(
-    npc = Npcs.SPIRITUAL_RANGER_6256,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual ranger
 spawn_npc(
     npc = Npcs.SPIRITUAL_RANGER_6256,
     x = 2877,
@@ -875,33 +686,6 @@ spawn_npc(
 ) // Spiritual mage
 spawn_npc(
     npc = Npcs.SPIRITUAL_MAGE_6257,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual mage
-spawn_npc(
-    npc = Npcs.SPIRITUAL_MAGE_6257,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual mage
-spawn_npc(
-    npc = Npcs.SPIRITUAL_MAGE_6257,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual mage
-spawn_npc(
-    npc = Npcs.SPIRITUAL_MAGE_6257,
     x = 2877,
     z = 5294,
     height = 2,
@@ -919,91 +703,9 @@ spawn_npc(
     static = false,
 ) // Spiritual mage
 spawn_npc(
-    npc = Npcs.KNIGHT_OF_SARADOMIN_6259,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Knight of Saradomin
-spawn_npc(npc = Npcs.ORK, x = 2832, z = 5256, height = 2, walkRadius = 5, direction = Direction.NORTH, static = false) // Ork
-spawn_npc(
-    npc = Npcs.ORK_6272,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Ork
-spawn_npc(
-    npc = Npcs.ORK_6273,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Ork
-spawn_npc(
-    npc = Npcs.ORK_6274,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Ork
-spawn_npc(
-    npc = Npcs.ORK_6274,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Ork
-spawn_npc(
-    npc = Npcs.HOBGOBLIN_6275,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Hobgoblin
-spawn_npc(
-    npc = Npcs.HOBGOBLIN_6275,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Hobgoblin
-spawn_npc(
-    npc = Npcs.HOBGOBLIN_6275,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Hobgoblin
-spawn_npc(
-    npc = Npcs.HOBGOBLIN_6275,
-    x = 2832,
-    z = 5256,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Hobgoblin
-spawn_npc(
     npc = Npcs.OGRE_9184,
-    x = 2832,
-    z = 5256,
+    x = 2867,
+    z = 5313,
     height = 2,
     walkRadius = 5,
     direction = Direction.NORTH,

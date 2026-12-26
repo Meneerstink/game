@@ -54,7 +54,6 @@ spawn_npc(npc = Npcs.SPIDER_4401, x = 2166, z = 5257, walkRadius = 5, direction 
 spawn_npc(npc = Npcs.SPIDER_4401, x = 2170, z = 5255, walkRadius = 5, direction = Direction.NORTH_EAST)
 spawn_npc(npc = Npcs.SPIDER_4401, x = 2170, z = 5256, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.SPIDER_4401, x = 2171, z = 5255, walkRadius = 5, direction = Direction.NORTH_EAST)
-spawn_npc(npc = Npcs.SPIDER_4401, x = 2167, z = 5259, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.SPIDER_4401, x = 2168, z = 5255, walkRadius = 5, direction = Direction.NORTH_EAST)
 
 spawn_npc(npc = Npcs.SCORPION_4402, x = 2170, z = 5284, walkRadius = 5, direction = Direction.SOUTH)

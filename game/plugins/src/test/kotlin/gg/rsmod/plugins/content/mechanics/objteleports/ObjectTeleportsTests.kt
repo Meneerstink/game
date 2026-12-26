@@ -33,6 +33,16 @@ import kotlin.test.assertTrue
  */
 class ObjectTeleportsTests {
     @Test
+    fun `a landing on a blocked tile becomes the free tile under the player, else the nearest free one`() {
+        val to = Tile(3049, 3208, 0)
+        val from = Tile(3048, 3207, 1)
+        assertEquals(to, ObjectTeleports.landing(to, from) { true }, "a good landing never moves")
+        assertEquals(Tile(3048, 3207, 0), ObjectTeleports.landing(to, from) { it != to })
+        assertEquals(Tile(3050, 3208, 0), ObjectTeleports.landing(to, from) { it == Tile(3050, 3208, 0) })
+        assertEquals(to, ObjectTeleports.landing(to, from) { false }, "nothing free: unchanged")
+    }
+
+    @Test
     fun `shared 32015 ladders return to their own surface entrances`() {
         val world = worldWithLandscapeKeys()
         val monastery = Tile(2621, 9661)

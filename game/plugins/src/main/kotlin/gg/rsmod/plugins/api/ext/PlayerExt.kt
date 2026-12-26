@@ -1557,7 +1557,7 @@ fun Player.isPrivilegeEligible(to: String): Boolean = world.privileges.isEligibl
 
 fun Player.getSummoningBonus(): Int = equipmentBonuses[BonusSlot.SUMMONING_BONUS.id]
 
-fun Player.getStrengthBonus(): Int = equipmentBonuses[BonusSlot.STRENGTH_BONUS.id]
+fun Player.getStrengthBonus(): Int = equipmentBonuses[BonusSlot.STRENGTH_BONUS.id] - gg.rsmod.plugins.content.items.osrs.KerisOfAmascut.outsideToa(this)
 
 fun Player.getRangedStrengthBonus(): Int =
     when {

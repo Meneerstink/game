@@ -389,15 +389,6 @@ spawn_npc(
 ) // Cyclops
 spawn_npc(
     npc = Npcs.CYCLOPS_6269,
-    x = 2842,
-    z = 5322,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Cyclops
-spawn_npc(
-    npc = Npcs.CYCLOPS_6269,
     x = 2845,
     z = 5342,
     height = 2,
@@ -801,15 +792,6 @@ spawn_npc(
 ) // Hobgoblin
 spawn_npc(
     npc = Npcs.HOBGOBLIN_6275,
-    x = 2879,
-    z = 5321,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Hobgoblin
-spawn_npc(
-    npc = Npcs.HOBGOBLIN_6275,
     x = 2870,
     z = 5340,
     height = 2,
@@ -874,15 +856,6 @@ spawn_npc(
 spawn_npc(
     npc = Npcs.HOBGOBLIN_6275,
     x = 2878,
-    z = 5319,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Hobgoblin
-spawn_npc(
-    npc = Npcs.HOBGOBLIN_6275,
-    x = 2878,
     z = 5318,
     height = 2,
     walkRadius = 5,
@@ -893,15 +866,6 @@ spawn_npc(
     npc = Npcs.HOBGOBLIN_6275,
     x = 2879,
     z = 5318,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Hobgoblin
-spawn_npc(
-    npc = Npcs.HOBGOBLIN_6275,
-    x = 2879,
-    z = 5321,
     height = 2,
     walkRadius = 5,
     direction = Direction.NORTH,
@@ -1260,60 +1224,6 @@ spawn_npc(
 ) // Spiritual mage
 spawn_npc(
     npc = Npcs.SPIRITUAL_MAGE_6278,
-    x = 2843,
-    z = 5320,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual mage
-spawn_npc(
-    npc = Npcs.SPIRITUAL_MAGE_6278,
-    x = 2838,
-    z = 5329,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual mage
-spawn_npc(
-    npc = Npcs.SPIRITUAL_MAGE_6278,
-    x = 2846,
-    z = 5332,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual mage
-spawn_npc(
-    npc = Npcs.SPIRITUAL_MAGE_6278,
-    x = 2848,
-    z = 5342,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual mage
-spawn_npc(
-    npc = Npcs.SPIRITUAL_MAGE_6278,
-    x = 2855,
-    z = 5345,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual mage
-spawn_npc(
-    npc = Npcs.SPIRITUAL_MAGE_6278,
-    x = 2837,
-    z = 5342,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual mage
-spawn_npc(
-    npc = Npcs.SPIRITUAL_MAGE_6278,
     x = 2832,
     z = 5340,
     height = 2,
@@ -1361,15 +1271,6 @@ spawn_npc(
     npc = Npcs.SPIRITUAL_MAGE_6278,
     x = 2839,
     z = 5360,
-    height = 2,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Spiritual mage
-spawn_npc(
-    npc = Npcs.SPIRITUAL_MAGE_6278,
-    x = 2860,
-    z = 5353,
     height = 2,
     walkRadius = 5,
     direction = Direction.NORTH,

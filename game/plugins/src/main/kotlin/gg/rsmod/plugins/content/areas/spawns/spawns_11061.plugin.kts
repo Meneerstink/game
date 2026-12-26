@@ -24,7 +24,6 @@ spawn_npc(npc = Npcs.ERNEST, x = 2770, z = 3403, height = 2, walkRadius = 5, dir
 spawn_npc(npc = Npcs.BAT, x = 2760, z = 3402, walkRadius = 5, direction = Direction.EAST)
 spawn_npc(npc = Npcs.BAT, x = 2759, z = 3400, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.BAT, x = 2756, z = 3403, walkRadius = 5, direction = Direction.NORTH)
-spawn_npc(npc = Npcs.BAT, x = 2759, z = 3400, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.BAT, x = 2755, z = 3402, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.BANKER_CLASSIC_MALE_GREY_494, x = 2807, z = 3443, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.BANKER_CLASSIC_MALE_GREY_494, x = 2810, z = 3443, direction = Direction.SOUTH)

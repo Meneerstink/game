@@ -3,7 +3,6 @@ package gg.rsmod.plugins.content.areas.spawns
 spawn_npc(npc = Npcs.GUARD, x = 2964, z = 3392, walkRadius = 5, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.GUARD, x = 2967, z = 3393, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.GUARD, x = 2966, z = 3392, walkRadius = 5, direction = Direction.NORTH)
-spawn_npc(npc = Npcs.GUARD, x = 2964, z = 3392, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.BLACK_BEAR, x = 2959, z = 3445, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.HIGHWAYMAN, x = 2988, z = 3423, walkRadius = 5, direction = Direction.SOUTH_EAST)
 spawn_npc(npc = Npcs.DORIC, x = 2953, z = 3450, walkRadius = 2, direction = Direction.NORTH_WEST)
