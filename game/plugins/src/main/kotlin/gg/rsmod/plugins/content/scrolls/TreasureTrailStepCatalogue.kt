@@ -43,7 +43,8 @@ class TreasureTrailStepCatalogue private constructor(val rows: List<Step>) {
         /** An internal save key, not an allocated cache ID. */
         val id: Int get() = key.hashCode()
         val tornPart: Boolean get() = kind == "THREE_PART_COMPONENT"
-        fun at(tile: Tile): Boolean = points.any { it == tile }
+        /** The exact tile; where our map has something standing on it ([BLOCKED]) any tile right next to it counts. */
+        fun at(tile: Tile): Boolean = points.any { it == tile || it in BLOCKED && it.height == tile.height && maxOf(kotlin.math.abs(it.x - tile.x), kotlin.math.abs(it.z - tile.z)) == 1 }
 
         /** Missing alternatives never turn a required equipment group into an empty check. */
         fun acceptsEquipment(slots: List<Int?>, resolve: (Equipment) -> Int? = Equipment::local): Boolean {
@@ -80,6 +81,12 @@ class TreasureTrailStepCatalogue private constructor(val rows: List<Step>) {
     }
 
     companion object {
+        /**
+         * Clue run 26-12 (a bot solved every step): nobody can stand on these four source tiles in our 667 map, so their clue could not be
+         * finished: a jetty barrel at Port Sarim, undergrowth on Karamja, the BIP fairy ring and tall grass near Trollheim.
+         */
+        val BLOCKED = setOf(Tile(3047, 3237), Tile(2887, 3154), Tile(3410, 3324), Tile(2853, 3690))
+
         val current by lazy { parse(File(RspsPaths.data("cfg/clue/steps.json")).readText()) }
 
         fun parse(json: String): TreasureTrailStepCatalogue {

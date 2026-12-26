@@ -37,7 +37,7 @@ object WildernessHotspot {
     private const val ROTATION_CYCLES = 3000 // ~30 minutes
 
     @Volatile var current: Zone = ZONES[0]
-        private set
+        internal set
 
     fun isActive(tile: Tile): Boolean {
         val level = tile.getWildernessLevel()

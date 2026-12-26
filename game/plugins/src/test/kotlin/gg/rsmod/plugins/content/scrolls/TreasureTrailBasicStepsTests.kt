@@ -49,7 +49,7 @@ class TreasureTrailBasicStepsTests {
         for (row in catalogue.filter { it.action == TreasureTrailStepCatalogue.Action.DIG && it.kind != "MAP" &&
             !it.tornPart && it.challenge == TreasureTrailStepCatalogue.Challenge.NONE }) {
             val (p, _) = account(row); val tile = row.points.single()
-            every { p.tile } returns Tile(tile.x+1, tile.z, tile.height)
+            every { p.tile } returns Tile(tile.x + if (tile in TreasureTrailStepCatalogue.BLOCKED) 2 else 1, tile.z, tile.height)
             assertFalse(TreasureTrailBasicSteps.dig(p))
             every { p.tile } returns Tile(tile.x, tile.z, (tile.height+1)%4)
             assertFalse(TreasureTrailBasicSteps.dig(p))

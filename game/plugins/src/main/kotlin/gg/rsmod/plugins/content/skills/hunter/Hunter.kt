@@ -320,7 +320,7 @@ object Hunter {
             Items.CHINCHOMPA -> gg.rsmod.plugins.content.skills.summoning.SkillingPets.chinchompa(player, red = false)
             Items.RED_CHINCHOMPA -> gg.rsmod.plugins.content.skills.summoning.SkillingPets.chinchompa(player, red = true)
         }
-        player.filterableMessage("You've caught a ${creature.name.lowercase()}.")
+        player.filterableMessage("You've caught ${creature.name.lowercase().prefixAn()}.")
         gg.rsmod.plugins.content.diaries.Diaries.event(player, "hunt:${creature.name.lowercase()}")
         gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.rollGathering(player) // ONTBREKEND 25
     }
@@ -330,18 +330,19 @@ object Hunter {
         return if (chinchompa && Sigils.effective(player, Sigil.THE_HUNTER)) 3 else player.world.random(amounts)
     }
 
-    /** OSRS butterflies: a butterfly net in the hands; a butterfly jar keeps it, without a jar it is released. */
+    /** OSRS Wiki "Butterfly (Hunter)": with a net at the creature's level, barehanded ten levels higher. */
+    fun butterflyLevel(butterfly: Butterfly, net: Boolean): Int = if (net) butterfly.level else butterfly.level + 10
+
+    /** OSRS butterflies: a butterfly net in the hands or barehanded; a butterfly jar keeps it, without a jar it is released, which boosts at once. */
     fun catchButterfly(
         player: Player,
         npc: Npc,
     ) {
         val butterfly = Butterflies.byNpc(npc.id) ?: return
-        if (!player.hasEquipped(EquipmentType.WEAPON, Items.BUTTERFLY_NET, Items.MAGIC_BUTTERFLY_NET)) {
-            player.filterableMessage("You need to be wielding a butterfly net to catch butterflies.")
-            return
-        }
-        if (player.skills.getCurrentLevel(Skills.HUNTER) < butterfly.level) {
-            player.filterableMessage("You need a Hunter level of ${butterfly.level} to catch a ${butterfly.name.lowercase()}.")
+        val net = player.hasEquipped(EquipmentType.WEAPON, Items.BUTTERFLY_NET, Items.MAGIC_BUTTERFLY_NET)
+        val level = butterflyLevel(butterfly, net)
+        if (player.skills.getCurrentLevel(Skills.HUNTER) < level) {
+            player.filterableMessage("You need a Hunter level of $level to catch a ${butterfly.name.lowercase()}${if (net) "" else " barehanded"}.")
             return
         }
         val magic = player.hasEquipped(EquipmentType.WEAPON, Items.MAGIC_BUTTERFLY_NET)
@@ -365,6 +366,7 @@ object Hunter {
                 player.inventory.add(butterfly.jarred, 1)
                 player.filterableMessage("You manage to catch the butterfly.")
             } else {
+                HunterRelease.boost(player, butterfly.jarred)
                 player.filterableMessage("You catch the butterfly and release it, as you have no jar to keep it in.")
             }
             gg.rsmod.plugins.content.diaries.Diaries.event(player, "hunt:${butterfly.name.lowercase()}")

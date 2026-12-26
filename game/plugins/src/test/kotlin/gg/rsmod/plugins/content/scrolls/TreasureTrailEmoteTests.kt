@@ -57,7 +57,7 @@ class TreasureTrailEmoteTests {
             val spawn = { _: Player, _: TreasureTrailSourceStep -> spawned++; uri }
             val at = row.points.single()
             assertFalse(TreasureTrailEmotes.perform(p, -1, spawn))
-            every { p.tile } returns Tile(at.x+1,at.z,at.height)
+            every { p.tile } returns Tile(at.x + if (at in TreasureTrailStepCatalogue.BLOCKED) 2 else 1,at.z,at.height)
             assertFalse(TreasureTrailEmotes.perform(p, row.firstEmote!!, spawn))
             every { p.tile } returns Tile(at.x,at.z,(at.height+1)%4)
             assertFalse(TreasureTrailEmotes.perform(p, row.firstEmote!!, spawn))

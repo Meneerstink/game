@@ -21,6 +21,14 @@ object HunterRelease {
     private val salamanders = (10146..10149).toSet()
     val options = butterflies.keys.associateWith { 4 } + (chinchompas + salamanders).associateWith { 5 }
 
+    /** What a freed butterfly does, out of its jar or caught without one (OSRS Wiki "Butterfly (Hunter)"); [jarred]: its item. */
+    fun boost(player: Player, jarred: Int) {
+        val skill = butterflies[jarred]?.first ?: return
+        if (skill == Skills.CONSTITUTION) return player.heal(15)
+        val boost = 4 + player.skills.getMaxLevel(skill) * 15 / 100
+        player.skills.alterCurrentLevel(skill, boost, boost)
+    }
+
     fun release(player: Player, slot: Int, held: Item, amount: Int): Boolean {
         if (held.id !in options || player.inventory[slot] !== held || held.amount != amount || amount < 1) return false
         val butterfly = butterflies[held.id]
@@ -31,12 +39,7 @@ object HunterRelease {
             if (ActivityRestrictions.refuse(player, actions)) return false
             // Same slot replacement also works when the inventory is full; no item can be lost.
             player.inventory[slot] = Item(Items.BUTTERFLY_JAR)
-            if (butterfly.first == Skills.CONSTITUTION) {
-                player.heal(15)
-            } else {
-                val boost = 4 + player.skills.getMaxLevel(butterfly.first) * 15 / 100
-                player.skills.alterCurrentLevel(butterfly.first, boost, boost)
-            }
+            boost(player, held.id)
             player.animate(5213)
             player.graphic(butterfly.second)
             player.message("You release the ${butterfly.third} butterfly from the jar.")

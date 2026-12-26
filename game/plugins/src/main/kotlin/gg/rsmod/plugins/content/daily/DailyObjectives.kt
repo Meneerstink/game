@@ -23,11 +23,14 @@ import gg.rsmod.plugins.content.areas.wilderness.WildernessHotspot
 object DailyObjectives {
     data class Objective(
         val id: Int,
-        val label: String,
+        /** Asked for every time: the hotspot of the third one moves every half hour. */
+        val text: () -> String,
         val target: Int,
         val reward: Int,
         val counts: (Npc) -> Boolean,
-    )
+    ) {
+        val label: String get() = text()
+    }
 
     private val PROGRESS_ATTRS =
         listOf(
@@ -44,17 +47,17 @@ object DailyObjectives {
 
     val OBJECTIVES =
         listOf(
-            Objective(0, "Defeat 15 monsters", target = 15, reward = 150, counts = { true }),
+            Objective(0, { "Defeat 15 monsters" }, target = 15, reward = 150, counts = { true }),
             Objective(
                 1,
-                "Defeat 5 monsters in the Wilderness",
+                { "Defeat 5 monsters in the Wilderness" },
                 target = 5,
                 reward = 300,
                 counts = { npc -> npc.tile.getWildernessLevel() > 0 },
             ),
             Objective(
                 2,
-                "Defeat 3 monsters at today's Wilderness hotspot (${WildernessHotspot.current.label})",
+                { "Defeat 3 monsters at the current Wilderness hotspot (${WildernessHotspot.current.label})" },
                 target = 3,
                 reward = 450,
                 counts = { npc -> WildernessHotspot.isActive(npc.tile) },
