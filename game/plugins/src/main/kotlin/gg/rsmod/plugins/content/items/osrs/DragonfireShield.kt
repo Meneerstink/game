@@ -22,7 +22,7 @@ import gg.rsmod.plugins.api.ext.getEquipment
  * Charges live in [ItemAttribute.CHARGES]; neither native form assumes a full counter by id alone.
  *
  * Night run 26-12: a ward or wyvern shield gives +1 stab/slash/crush/ranged defence per charge ([bonusCorrection]; it had the full +50 at
- * one charge) and the ward's Activate works ([DragonfireBlast]). The native Dragonfire shield keeps its fixed 667 stats (owner's choice).
+ * one charge) and the ward's Activate works ([DragonfireBlast]). The native Dragonfire shield keeps its fixed 667 stats (OSRS: per charge too; a question for the owner).
  *
  * SOURCE_GAP / not built yet (recorded in OSRS_IMPORT_MASTER.yml): the Operate breath attack of the wyvern shield and its fossil /
  * numulite Recharge, the trade lock while charged.
