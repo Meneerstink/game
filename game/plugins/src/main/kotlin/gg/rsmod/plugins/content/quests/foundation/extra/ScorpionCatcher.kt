@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.quests.foundation.extra
 
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
@@ -7,6 +8,7 @@ import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.*
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.diaries.Diaries
 import gg.rsmod.plugins.content.quests.foundation.*
 
 /**
@@ -123,17 +125,31 @@ object ScorpionCatcher : ShortQuest(
     }
 
     const val ENCHANT_COST = 40_000
+
+    /** OSRS Wiki "Thormac": every battlestaff has a mystic form (AUDIT-2612: the six combination staves were missing). */
     val STAVES = listOf(Items.AIR_BATTLESTAFF to Items.MYSTIC_AIR_STAFF, Items.WATER_BATTLESTAFF to Items.MYSTIC_WATER_STAFF,
-        Items.EARTH_BATTLESTAFF to Items.MYSTIC_EARTH_STAFF, Items.FIRE_BATTLESTAFF to Items.MYSTIC_FIRE_STAFF)
+        Items.EARTH_BATTLESTAFF to Items.MYSTIC_EARTH_STAFF, Items.FIRE_BATTLESTAFF to Items.MYSTIC_FIRE_STAFF,
+        Items.LAVA_BATTLESTAFF to Items.MYSTIC_LAVA_STAFF, Items.MUD_BATTLESTAFF to Items.MYSTIC_MUD_STAFF,
+        Items.STEAM_BATTLESTAFF to Items.MYSTIC_STEAM_STAFF, Items.SMOKE_BATTLESTAFF to Items.MYSTIC_SMOKE_STAFF,
+        Items.MIST_BATTLESTAFF to Items.MYSTIC_MIST_STAFF, Items.DUST_BATTLESTAFF to Items.MYSTIC_DUST_STAFF)
+
+    /** OSRS Wiki "Mystic mist staff", products table: 40,000 coins, 30,000 with the hard and 20,000 with the elite Kandarin Diary. */
+    fun enchantCost(hard: Boolean, elite: Boolean): Int = if (elite) 20_000 else if (hard) 30_000 else ENCHANT_COST
 
     suspend fun enchant(task: QueueTask) {
         if (!isFinished(task.player)) return
-        val choice = task.options("Air battlestaff.", "Water battlestaff.", "Earth battlestaff.", "Fire battlestaff.", "No thanks.",
-            title = "Enchant a battlestaff for 40,000 coins?")
-        val pair = STAVES.getOrNull(choice - 1) ?: return
         val p = task.player
-        if (!p.inventory.contains(pair.first)) { p.message("Bring the elemental battlestaff you want enchanted."); return }
-        if (!ExtraQuests.take(p, Items.COINS_995, ENCHANT_COST)) return
+        val carried = STAVES.filter { p.inventory.contains(it.first) }
+        if (carried.isEmpty()) { p.message("Bring the elemental battlestaff you want enchanted."); return }
+        val cost = enchantCost(
+            hard = Diaries.hasClaimed(p, Diaries.Diary.KANDARIN, Diaries.Tier.HARD),
+            elite = Diaries.hasClaimed(p, Diaries.Diary.KANDARIN, Diaries.Tier.ELITE),
+        )
+        val names = carried.map { p.world.definitions.get(ItemDef::class.java, it.first).name + "." }
+        val choice = task.options(*names.toTypedArray(), "No thanks.", title = "Enchant a battlestaff for ${"%,d".format(java.util.Locale.US, cost)} coins?")
+        val pair = carried.getOrNull(choice - 1) ?: return
+        if (!p.inventory.contains(pair.first)) return
+        if (!ExtraQuests.take(p, Items.COINS_995, cost)) return
         p.inventory.remove(pair.first)
         p.inventory.add(pair.second, 1)
     }
