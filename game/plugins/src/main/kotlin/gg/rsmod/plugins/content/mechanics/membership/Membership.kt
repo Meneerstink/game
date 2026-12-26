@@ -120,7 +120,9 @@ object Membership {
         months: Int,
     ) {
         val until = player.attr[LEGENDARY_UNTIL] ?: return
-        player.attr[LEGENDARY_UNTIL] = plusMonths(until, -months)
+        val left = plusMonths(until, -months)
+        // Money back = over at once: the days to renew are only for a payment that is late.
+        if (left > now()) player.attr[LEGENDARY_UNTIL] = left else player.attr.remove(LEGENDARY_UNTIL)
         val due = player.attr[TOKEN_MONTHS_DUE] ?: 0
         player.attr[TOKEN_MONTHS_DUE] = (due - months).coerceAtLeast(0)
         val key = StoreCatalogue.Currency.DONATOR.attr
