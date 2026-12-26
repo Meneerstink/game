@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 
 /**
  * DROPS-ALLOTMENT-SEED-TABEL (18-12): the fixed OSRS allotment seed table = Zenyte AllotmentSeedTable.java (x/263:
- * potato 96, onion 72, cabbage 48 x4; tomato 24, sweetcorn 12 x3; strawberry 6, watermelon 3 x2; snape grass 2 = nothing here).
+ * potato 96, onion 72, cabbage 48 x4; tomato 24, sweetcorn 12 x3; strawberry 6, watermelon 3 x2; snape grass 2, AUDIT-2612).
  */
 class AllotmentSeedTableOsrsTests {
     private val factory = DropTableFactory
@@ -50,8 +50,9 @@ class AllotmentSeedTableOsrsTests {
         val corn = Items.SWEETCORN_SEED to 3
         val straw = Items.STRAWBERRY_SEED to 2
         val melon = Items.WATERMELON_SEED to 2
+        val snape = Seeds.SNAPE_GRASS_SEED to 2
         assertEquals(
-            listOf(potato, potato, onion, onion, cabbage, cabbage, tomato, tomato, corn, corn, straw, straw, melon, melon, null, null),
+            listOf(potato, potato, onion, onion, cabbage, cabbage, tomato, tomato, corn, corn, straw, straw, melon, melon, snape, snape),
             got,
         )
     }

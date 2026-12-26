@@ -1,5 +1,8 @@
 package gg.rsmod.plugins.content.npcs.definitions.undeads
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -7,55 +10,44 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * DROPS-OSRS-DIFF-REST2/25 (18-12): Ankou level 75 + 82 = OSRS 'Ankou#Regular' x/100, donor oldschooljs Ankou.ts (limit 100) +
- * OSRS Wiki dropsline 16-12 (Law rune 7/100, Left skull half 3/100). Clue scroll (hard) 1/512 = clue/npc-sources.json.
+ * AUDIT-2612: Ankou level 75, 82, 86 (4381-4383) and 95 (15450, Catacombs) share the OSRS Wiki table 'Ankou#Regular' (x/100, dropsline
+ * 26-12-2026), stored as data rows out of 100,000. The scripts only add the charms. Clue scroll (hard) 1/512 = clue/npc-sources.json.
  */
 class AnkouDropsOsrsTests {
-    private fun main(file: String) =
-        File("src/main/kotlin/gg/rsmod/plugins/content/npcs/definitions/undeads/$file").readText().replace("\r\n", "\n")
-            .substringAfter("        main {").substringBefore("\n        }")
+    private fun rows(file: String): JsonArray = JsonParser().parse(File("../../data/cfg/npcs/$file").readText()).asJsonArray
 
-    private fun slots(block: String) = Regex("""slots = (\d+)""").findAll(block).sumOf { it.groupValues[1].toInt() }
+    private fun row(file: String, npc: Int): JsonObject = rows(file).map { it.asJsonObject }.single { it["id"].asInt == npc }
 
     @Test
-    fun `level 75 and 82 are the OSRS regular table`() {
-        for (file in listOf("ankou_lvl_75.plugin.kts", "ankou_lvl_82.plugin.kts")) {
-            val m = main(file)
-            assertTrue("total(total = 100)" in m, file)
-            assertEquals(100, slots(m), file)
+    fun `every level rolls the OSRS regular table`() {
+        val tables = listOf(4381, 4382, 4383).map { row("drop-tables.json", it) } + row("osrs-drop-tables.json", 15450)
+        for (table in tables) {
+            val main = table["main"].asJsonArray.map { it.asJsonObject }
+            assertTrue(main.sumOf { it["slots"].asInt } in 90_000..100_000, "slots of ${table["id"]}")
+            val got = main.map { "${it["item"].asInt} ${it["min"].asInt}-${it["max"].asInt} ${it["slots"].asInt}" }.toSet()
             listOf(
-                "obj(Items.DEATH_RUNE, quantity = 10, slots = 10)",
-                "obj(Items.BLOOD_RUNE, quantity = 11, slots = 6)",
-                "obj(Items.LAW_RUNE, quantity = 2, slots = 7)",
-                "obj(Items.ADAMANT_ARROW, quantityRange = 5..14, slots = 4)",
-                "obj(Items.BLOOD_RUNE, quantity = 5, slots = 3)",
-                "table(Herbs.minorHerbTable, slots = 3)",
-                "table(Seeds.uncommonSeedTable, slots = 1)",
-                "obj(Items.PURE_ESSENCE_NOTED, quantity = 15, slots = 5)",
-                "obj(Items.MITHRIL_ORE_NOTED, quantityRange = 3..7, slots = 2)",
-                "obj(Items.LEFT_SKULL_HALF, quantity = 1, slots = 3)",
-                "obj(Items.COINS_995, quantity = 8, slots = 33)",
-                "obj(Items.COINS_995, quantityRange = 5..204, slots = 10)",
-                "table(Gems.gemTable, slots = 2)",
-                "nothing(slots = 4)",
-            ).forEach { assertTrue(it in m, "$file: $it") }
-            listOf("BATTLESTAFF", "WIZARD_HAT", "FIRE_RUNE", "FIRE_TALISMAN", "RUNE_ESSENCE", "STARVED_ANCIENT_EFFIGY", "CLUE_SCROLL")
-                .forEach { assertFalse(it in m, "$file: $it") }
+                "560 10-10 10000", // death rune
+                "565 11-11 6000", // blood rune
+                "565 5-5 3000",
+                "563 2-2 7000", // law rune
+                "890 5-14 4000", // adamant arrow
+                "7936 15-15 5000", // pure essence, noted
+                "447 3-7 2000", // mithril ore, noted
+                "995 8-8 33000",
+                "995 5-204 10000",
+                "9008 1-1 3000", // left skull half
+                "581 1-1 1000", // black robe
+            ).forEach { assertTrue(it in got, "${table["id"]}: $it") }
         }
     }
 
     @Test
-    fun `level 86 swaps coins, robe and skull half for dark fishing bait`() {
-        val m = main("ankou_lvl_86.plugin.kts").lines().filterNot { it.trim().startsWith("//") }.joinToString("\n")
-        assertTrue("total(total = 100)" in m)
-        assertEquals(100, slots(m))
-        listOf(
-            "obj(Items.DARK_FISHING_BAIT, quantity = 60, slots = 38)",
-            "obj(Items.LAW_RUNE, quantity = 2, slots = 3)",
-            "obj(Items.COINS_995, quantityRange = 5..204, slots = 10)",
-            "nothing(slots = 7)",
-        ).forEach { assertTrue(it in m, it) }
-        listOf("BATTLESTAFF", "WIZARD_HAT", "FIRE_RUNE", "RUNE_ESSENCE", "BLACK_ROBE", "LEFT_SKULL_HALF", "CLUE_SCROLL", "quantity = 8,")
-            .forEach { assertFalse(it in m, it) }
+    fun `the scripts only add charms`() {
+        for (file in listOf("ankou_lvl_75.plugin.kts", "ankou_lvl_82.plugin.kts", "ankou_lvl_86.plugin.kts")) {
+            val text = File("src/main/kotlin/gg/rsmod/plugins/content/npcs/definitions/undeads/$file").readText()
+            assertTrue("DropTableFactory.registerExtras(extras, *ids)" in text, file)
+            assertFalse("main {" in text, file)
+            assertEquals(4, Regex("""obj\(Items\.\w+_CHARM""").findAll(text).count(), file)
+        }
     }
 }
