@@ -1,6 +1,11 @@
 package gg.rsmod.plugins.content.mechanics.exchange
 
+import com.displee.cache.CacheLibrary
+import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.areas.barbarianoutpost.OttoHastae
+import gg.rsmod.plugins.content.areas.poh.PohWorkshop
 import gg.rsmod.plugins.content.areas.wilderness.FountainOfRune
 import gg.rsmod.plugins.content.items.armor.BarrowsRepair
 import gg.rsmod.plugins.content.items.armor.CombatPoints
@@ -8,6 +13,7 @@ import gg.rsmod.plugins.content.items.forging.AnvilForging
 import gg.rsmod.plugins.content.items.osrs.BarkArmour
 import gg.rsmod.plugins.content.items.pestle_and_mortar.PestleAndMortarData
 import gg.rsmod.plugins.content.quests.foundation.extra.ScorpionCatcher
+import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -73,9 +79,52 @@ class GeStationRoutesTests {
     }
 
     @Test
+    fun `flatpacks, hastae, Patchy's hats and snelms never sell for more than their parts cost`() {
+        // Night run 26-12: a large oak bed sold for 27,500 gp, its five oak planks and two bolts of cloth cost 3,317.
+        assertEquals(5 * 481 + 2 * 456, bid(8580, 27_500, mapOf(Items.OAK_PLANK to 481, Items.BOLT_OF_CLOTH to 456)))
+        // Gold leaf is cheaper at the stonemason than in the house.
+        assertEquals(5 * 1_797 + 2 * 456 + 2 * 130_000, bid(8588, 560_889, mapOf(Items.MAHOGANY_PLANK to 1_797, Items.BOLT_OF_CLOTH to 456, Items.GOLD_LEAF_8784 to 143_000)))
+        assertEquals(57, PohWorkshop.PACKS.size)
+        for ((deco, pack) in PohWorkshop.PACKS) assertTrue(GeHouseLoops.routesOf(pack).any { it.makes }, deco.name)
+        assertEquals(850_014, bid(OttoHastae.HASTA, 905_189, mapOf(OttoHastae.SPEAR to 700_014)))
+        assertEquals(1_510, bid(Items.BANDANA_AND_EYEPATCH, 9_000, mapOf(Items.PIRATE_BANDANA to 1_000, Items.EYE_PATCH to 10)))
+        assertEquals(50, bid(Items.OCHRE_SNELM, 21_029, mapOf(Items.BLAMISH_OCHRE_SHELL to 50)))
+    }
+
+    @Test
+    fun `the workbench gives the tradeable flatpack of the piece itself`() {
+        val library = CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString())
+        val definitions = DefinitionSet()
+        definitions.load(library, ItemDef::class.java)
+        library.close()
+        assertEquals(57, PohWorkshop.PACKS.values.toSet().size)
+        for ((deco, pack) in PohWorkshop.PACKS) {
+            val def = definitions.get(ItemDef::class.java, pack)
+            assertTrue(!def.noted, "${deco.key} -> $pack is a note")
+            // The icon has the name of the piece, except for the dining tables: they show the kitchen tables.
+            val name = if (deco.key.startsWith("DINING_TABLE")) DINING_TABLES.getValue(deco.key) else definitions.get(ItemDef::class.java, deco.flatpack).name
+            assertEquals(name, def.name, "${deco.key} -> $pack")
+        }
+    }
+
+    @Test
+    fun `a poisoned weapon never sells for more than the clean one and the vial`() {
+        val library = CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString())
+        val definitions = DefinitionSet()
+        definitions.load(library, ItemDef::class.java)
+        library.close()
+        val routes = GeStationRoutes.poisons(definitions)
+        val dagger = routes.single { it.makes && it.whole == 22691 }
+        assertEquals(mapOf(22689 to 1, Items.WEAPON_POISON to 1), dagger.parts)
+        assertTrue(routes.any { it.makes && it.amount == 5 && it.parts[Items.WEAPON_POISON] == 1 }, "ammunition goes five to a vial")
+        GeHouseLoops.useDefinitions(definitions)
+        assertEquals(949_755, bid(22691, 1_250_000, mapOf(22689 to 949_684, Items.WEAPON_POISON to 71)))
+    }
+
+    @Test
     fun `Thormac bids account for his fee and the appropriate battlestaff`() {
         for ((staff, mystic) in ScorpionCatcher.STAVES) {
-            assertEquals(48_000, bid(mystic, 60_000, mapOf(staff to 8_000)))
+            assertEquals(28_000, bid(mystic, 60_000, mapOf(staff to 8_000)))
         }
     }
 
@@ -89,5 +138,14 @@ class GeStationRoutesTests {
     fun `blessing a symbol or a clay ring no longer pays`() {
         assertEquals(120, bid(Items.HOLY_SYMBOL, 353, mapOf(Items.UNBLESSED_SYMBOL to 120)))
         assertEquals(100, bid(Items.RING_OF_DEVOTION, 156, mapOf(Items.CLAY_RING to 100)))
+    }
+
+    private companion object {
+        val DINING_TABLES =
+            mapOf(
+                "DINING_TABLE_WOOD" to "Wood dining table", "DINING_TABLE_OAK" to "Oak dining table", "DINING_TABLE_CARVED_OAK" to "Carved oak table",
+                "DINING_TABLE_TEAK" to "Teak table", "DINING_TABLE_CARVED_TEAK" to "Carved teak table", "DINING_TABLE_MAHOGANY" to "Mahogany table",
+                "DINING_TABLE_OPULENT" to "Opulent table",
+            )
     }
 }

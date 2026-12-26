@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.mechanics.poison
 
+import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.plugins.api.cfg.Items
 
@@ -40,6 +42,17 @@ object WeaponPoisoning {
             val clean = byName[base.lowercase()].orEmpty().filter { it < id && it !in DAEMONHEIM }.maxOrNull() ?: return@mapNotNull null
             Coated(clean, mark.groupValues[1], id)
         }.distinctBy { it.clean to it.mark }
+    }
+
+    /** The names [pairs] works on: no notes, placeholders, lent or recoloured copies. */
+    fun names(definitions: DefinitionSet): Map<Int, String> {
+        val names = HashMap<Int, String>()
+        for (id in 0 until definitions.getCount(ItemDef::class.java)) {
+            val def = definitions.getNullable(ItemDef::class.java, id) ?: continue
+            if (def.noted || def.isPlaceholder || def.lendTemplateId > 0 || def.recolourTemplateId > 0) continue
+            names[id] = def.name
+        }
+        return names
     }
 
     /** One vial over what lies in the bag: one melee weapon, or up to five of a stack. Returns how many were poisoned; 0 = no space. */

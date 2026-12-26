@@ -233,6 +233,12 @@ object PvpDeathBreakables {
             Items.LAVA_BATTLESTAFF_OR to listOf(Items.LAVA_BATTLESTAFF),
             Items.STEAM_BATTLESTAFF_OR to listOf(Items.STEAM_BATTLESTAFF),
             Items.MYSTIC_STEAM_STAFF_OR to listOf(Items.MYSTIC_STEAM_STAFF),
+            // Night run 26-12: the charged shield is untradeable since it works as in OSRS; the killer got 1,200,000 coins instead of the shield.
+            Items.DRAGONFIRE_SHIELD to listOf(Items.DRAGONFIRE_SHIELD_11284),
+            // The upgrades of Nigel's shop: the killer gets the plain weapon, as with the Holy sanguinesti staff; it was 2.4-3 million coins.
+            gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.HOLY_GHRAZI_RAPIER to listOf(gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.GHRAZI_RAPIER),
+            gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.HOLY_SCYTHE_OF_VITUR_UNCHARGED to listOf(gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.SCYTHE_OF_VITUR_UNCHARGED),
+            gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.SANGUINE_SCYTHE_OF_VITUR_UNCHARGED to listOf(gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.SCYTHE_OF_VITUR_UNCHARGED),
             Items.DRAGONFIRE_WARD to listOf(Items.DRAGONFIRE_WARD_UNCHARGED),
             Items.ANCIENT_WYVERN_SHIELD to listOf(Items.ANCIENT_WYVERN_SHIELD_UNCHARGED),
             // Owner Q14=A (2026-10-06), OSRS Wiki "Elidinis' ward (f)": "it can be dismantled to return the sigil and ward. However, the
@@ -490,15 +496,37 @@ object PvpDeathBreakables {
         item: Item,
         prices: ItemRiskValueProvider? = null,
         victim: gg.rsmod.game.model.entity.Player? = null,
+    ): List<Item>? = conversion(item, prices, victim)?.map { coinsForUntradeable(it, victim) }
+
+    /**
+     * Night run 26-12: what is left after the kit or the recolour comes off can itself be untradeable (a god book, Iban's staff, a Keris
+     * partisan, a corrupted Bow of Faerdhinen). The killer then gets what that plain item gives on a death, its coins - never the item.
+     */
+    private fun coinsForUntradeable(
+        item: Item,
+        victim: gg.rsmod.game.model.entity.Player?,
+    ): Item {
+        val definitions = victim?.world?.definitions ?: return item
+        if (item.id == Items.COINS_995 || item.id == gg.rsmod.plugins.content.items.potion.ChuggingBarrel.LOOSE) return item
+        val def = definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item.id) ?: return item
+        if (def.tradeable || def.noted) return item
+        val coins = UntradeableDeathProtection.lostCoins(definitions, item)
+        return if (coins > 0) Item(Items.COINS_995, coins.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) else item
+    }
+
+    private fun conversion(
+        item: Item,
+        prices: ItemRiskValueProvider?,
+        victim: gg.rsmod.game.model.entity.Player?,
     ): List<Item>? {
         val id = item.id
-        gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.baseItem(item)?.let { base -> return killerItems(base, prices, victim) ?: listOf(base) }
+        gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics.baseItem(item)?.let { base -> return conversion(base, prices, victim) ?: listOf(base) }
         // OSRS-ONTBREKEND-2012/11: an Abyssal tentacle (or) reaches here as its base: "If the abyssal tentacle is not protected upon
         // death, it will fully degrade into a kraken tentacle" (the plain one degrades before the split, AbyssalTentacle.degradeLost).
         if (id == Items.ABYSSAL_TENTACLE) return listOf(Item(Items.KRAKEN_TENTACLE, item.amount))
         if (gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY.matches(id)) return listOfNotNull(
             gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FORTUITY_EMPTY.local?.let { Item(it) }, Item(Items.COINS_995, gg.rsmod.plugins.content.mechanics.deadman.DeadmanTrinkets.FORTUITY_DEPOSIT))
-        gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.scytheEmptyOf(id)?.let { return listOf(Item(it)) }
+        gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.scytheEmptyOf(id)?.let { return conversion(Item(it), prices, victim) ?: listOf(Item(it)) }
         if (ClueDeathItems.contains(id)) return emptyList()
         PVP_BASE[id]?.let { parts -> return parts.map { Item(it, item.amount) } + listOfNotNull(victim?.let { storedScrolls(it, item) }) }
         RING_OF_WEALTH_I_PLAIN[id]?.let { plain ->

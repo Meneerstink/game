@@ -12,8 +12,9 @@ import gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons
 object OttoHastae {
     const val SPEAR = Items.ZAMORAKIAN_SPEAR
     const val HASTA = OsrsMeleeWeapons.ZAMORAKIAN_HASTA
+    const val ELITE_PRICE = 150_000
 
-    fun price(player: Player): Int = if (Diaries.hasClaimed(player, Diaries.Diary.KANDARIN, Diaries.Tier.ELITE)) 150_000 else 300_000
+    fun price(player: Player): Int = if (Diaries.hasClaimed(player, Diaries.Diary.KANDARIN, Diaries.Tier.ELITE)) ELITE_PRICE else 300_000
 
     /** Every carried spear becomes a hasta, all or nothing; the number made (0 = none carried or not enough coins). */
     fun toHasta(player: Player): Int {
