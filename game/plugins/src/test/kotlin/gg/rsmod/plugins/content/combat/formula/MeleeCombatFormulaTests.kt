@@ -11,6 +11,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.skill.SkillSet
+import gg.rsmod.plugins.api.ext.getStrengthBonus
 import gg.rsmod.plugins.api.BonusSlot
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.NpcSpecies
@@ -138,10 +139,11 @@ class MeleeCombatFormulaTests {
     fun `every Keris hits kalphites a third harder and nothing else, the partisan of amascut 15 percent`() {
         fun partisan(osrs: Int) = checkNotNull(gg.rsmod.plugins.content.activity.toa.ToaIds.item(osrs)) { "no local item for OSRS $osrs" }
         val kalphite = newNpc(species = setOf(NpcSpecies.KALPHITE))
-        val base = kotlin.math.floor(0.5 + 107.0 * 84.0 / 640.0)
         val third = listOf(Items.KERIS, Items.KERIS_P, Items.KERIS_P_10583, Items.KERIS_P_10584) + listOf(25979, 25981, 27287, 27291).map(::partisan)
         for ((weapon, factor) in third.map { it to 1.33 } + (partisan(30891) to 1.15) + (Items.DRAGON_DAGGER to 1.0)) {
             val player = newPlayer(strengthLevel = 99, strengthBonus = 20, weapon = weapon)
+            // The bonus the formula sees: the partisan of amascut loses 22 of it outside the Tombs.
+            val base = kotlin.math.floor(0.5 + 107.0 * (64.0 + player.getStrengthBonus()) / 640.0)
             assertEquals(kotlin.math.floor(base * factor), MeleeCombatFormula.getMaxHit(player, kalphite, 1.0, 1.0), 1e-9, "weapon $weapon")
             assertEquals(base, MeleeCombatFormula.getMaxHit(player, newNpc(), 1.0, 1.0), 1e-9, "weapon $weapon on another monster")
         }
