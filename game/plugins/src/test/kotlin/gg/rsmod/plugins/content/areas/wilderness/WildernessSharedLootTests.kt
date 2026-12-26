@@ -1,8 +1,13 @@
 package gg.rsmod.plugins.content.areas.wilderness
 
+import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.container.ItemContainer
+import gg.rsmod.game.model.container.key.BANK_KEY
+import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
+import gg.rsmod.game.model.container.key.INVENTORY_KEY
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.EquipmentType
@@ -24,6 +29,11 @@ class WildernessSharedLootTests {
             every { other.world } returns f.world
             every { other.attr } returns AttributeMap()
             every { other.combatLevel } returns 126
+            // The drop filters (Champion's scrolls, herb gloves) look at what he owns.
+            every { other.inventory } returns ItemContainer(DefinitionSet(), INVENTORY_KEY)
+            every { other.equipment } returns ItemContainer(DefinitionSet(), EQUIPMENT_KEY)
+            every { other.bank } returns ItemContainer(DefinitionSet(), BANK_KEY)
+            every { other.containers } returns hashMapOf()
             f.players.entries[1] = f.player
             f.players.entries[2] = other
             val npc = f.npc(id)
@@ -46,7 +56,7 @@ class WildernessSharedLootTests {
                 }
                 WildernessBossLoot.drop(npc)
                 assertEquals(2, received.size)
-                assertEquals(1, received.values.flatten().count { it.id == unique })
+                assertEquals(1, received.values.flatten().count { it.id == unique }, "boss $id: ${received.values.map { loot -> loot.map { it.id } }}")
                 assertTrue(received.getValue(other).any { it.id == unique && it.amount == 1 })
                 assertTrue(received.getValue(f.player).any { it.id == Items.BIG_BONES })
                 assertTrue(received.getValue(other).any { it.id == Items.BONES })

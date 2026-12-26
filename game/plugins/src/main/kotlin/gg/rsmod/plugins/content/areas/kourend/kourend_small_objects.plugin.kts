@@ -25,6 +25,7 @@ fun takes(id: Int, option: String, item: Int, already: String) =
         }
     }
 takes(68051, "take", Items.SPADE, "You already have a spade.")
+takes(65363, "take", Items.SPADE, "You already have a spade.") // AUDIT-2612
 takes(70606, "take-pickaxe", Items.BRONZE_PICKAXE, "You already have a pickaxe.")
 
 fun line(id: Int, option: String, text: String) = shortcut(id, option) { player.message(text) }
@@ -33,6 +34,8 @@ line(70775, "search", "You search the altar but find nothing of interest.") // A
 listOf(17668, 17669).forEach { line(it, "search", "You search the bunk bed but find nothing.") }
 listOf(69081, 69082).forEach { line(it, "use", "There are no polls open at the moment.") }
 line(68804, "enter", "The cave is blocked.")
+// AUDIT-2612: the stone chests of the lizardman lands and Mount Karuulm (ADAPTED: their loot table is not here).
+(listOf(71293, 72103) + (71277..71280) + (71815..71821)).forEach { line(it, "search", "You search the chest but find nothing.") }
 listOf(71273, 71274, 71275, 71276).forEach { line(it, "enter", "This place cannot be entered.") }
 line(68815, "travel", "There is nowhere to sail to from here.")
 listOf(68952, 68953).forEach { line(it, "read", "The notice board is empty.") }
@@ -68,6 +71,17 @@ shortcut(70607, "take-from") {
 
 fun fill(player: Player, empty: Int, full: Int) {
     if (player.inventory.remove(empty, 1, assureFullRemoval = true).hasSucceeded()) player.inventory.add(full, 1)
+}
+
+// AUDIT-2612: the sink of the Wilderness import.
+shortcut(63243, "fill-bucket") {
+    if (!player.inventory.contains(Items.BUCKET)) {
+        player.message("You need an empty bucket to fill.")
+    } else {
+        player.animate(832)
+        fill(player, Items.BUCKET, Items.BUCKET_OF_WATER)
+        player.message("You fill the bucket from the sink.")
+    }
 }
 
 fun chance(low: Int, high: Int, level: Int): Boolean = world.random(255) < low + (high - low) * (level - 1) / 98

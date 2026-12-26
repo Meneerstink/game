@@ -59,7 +59,8 @@ val PRAY_OPTIONS = setOf("pray", "pray-at")
 world.plugins.bindObjectFallback { player, obj, opt ->
     // LADDER-NPE: a multiloc can transform to -1 (nothing) for this player - then there is no definition and no fallback.
     val def = player.world.definitions.getNullable(ObjectDef::class.java, obj.getTransform(player)) ?: return@bindObjectFallback false
-    if (!def.name.lowercase().contains("altar")) return@bindObjectFallback false
+    // AUDIT-2612: also the shrine of the Woodcutting Guild ("Pray-at").
+    if (!def.name.lowercase().let { it.contains("altar") || it == "shrine" }) return@bindObjectFallback false
     if (def.options.getOrNull(opt - 1)?.lowercase() !in PRAY_OPTIONS) return@bindObjectFallback false
     player.queue {
         player.animate(Anims.ALTAR_PRAY)
