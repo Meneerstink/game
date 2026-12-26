@@ -54,6 +54,12 @@ object RunecraftAction {
         player.unlock()
     }
 
+    /** The Ourania Altar: the same pose, then [OuraniaAltar.craft]. */
+    suspend fun craftOurania(it: QueueTask) {
+        preCraft(it)
+        OuraniaAltar.craft(it.player)
+    }
+
     /**
      * Handles the crafting of a combination rune
      *

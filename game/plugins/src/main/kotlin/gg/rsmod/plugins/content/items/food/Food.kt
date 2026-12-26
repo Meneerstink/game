@@ -142,6 +142,8 @@ enum class Food(
      * Vegetables
      */
     CABBAGE(item = Items.CABBAGE, heal = 10, message = "You eat the cabbage. Yuck!"),
+    /** OSRS Wiki "Cabbage (Draynor Manor)": 1 Hitpoint and a Defence boost (eating.plugin.kts). */
+    CABBAGE_DRAYNOR(item = Items.CABBAGE_1967, heal = 10, message = "You eat the cabbage. It seems to taste nicer than normal."),
     ONION(item = Items.ONION, heal = 10, message = "It's always sad see a grown man/woman cry."),
     SPICY_SAUCE(item = Items.SPICY_SAUCE, heal = 20),
     BAKED_POTATO(item = Items.BAKED_POTATO, heal = 20),

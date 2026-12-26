@@ -26,9 +26,5 @@ on_obj_option(Objs.TRAPDOOR_6435, "Climb-down") {
     }
 }
 
-on_obj_option(Objs.LADDER_26518, "Climb-up") {
-    player.lockingQueue(lockState = LockState.FULL) {
-        wait(2)
-        player.moveTo(Tile(player.tile.x, player.tile.z - 6400))
-    }
-}
+// Night run 26-12: ladder 26518 also stands at six places outside the sewer (1931,4173 ...); the old handler here took 6400 off z there
+// too and threw the climber off the map (z 30541). The sourced table (this spot) and the generic ladder rule answer all seven now.

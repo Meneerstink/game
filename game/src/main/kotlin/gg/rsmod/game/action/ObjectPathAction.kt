@@ -436,9 +436,37 @@ object ObjectPathAction {
                 routeRequest(pawn, tile, width, length, lineOfSightRange, diagonal, blockDirections, clipOverlap = false),
             )
             if (onTop.success) return ObjectRoute(onTop, tile, wall, blockedWallDirections, width, length)
+
+            /*
+             * Night run 26-12: 15 placed ladders, chests and the like have an access mask that leaves only sides open where a wall or
+             * other scenery stands (the ladder down at 2946,3363,1 in Falador, the ghost ship ladder 3615,3545,1): nobody could ever
+             * use them and who climbed up could not leave. Such an object may be used from the sides that are free; walls still count.
+             */
+            if (blockDirections.isNotEmpty() && !hasFreeSide(pawn, tile, width, length, blockDirections)) {
+                val anySide = pawn.createPathFindingStrategy().calculateRoute(
+                    routeRequest(pawn, tile, width, length, lineOfSightRange, diagonal, emptySet(), clipOverlap),
+                )
+                if (anySide.success) return ObjectRoute(anySide, tile, wall, blockedWallDirections, width, length)
+            }
         }
 
         return ObjectRoute(route, tile, wall, blockedWallDirections, width, length)
+    }
+
+    /** Is there a tile beside the object, on a side its access mask leaves open, from which no wall or scenery is in the way? */
+    private fun hasFreeSide(
+        pawn: Pawn,
+        tile: Tile,
+        width: Int,
+        length: Int,
+        blockDirections: Set<Direction>,
+    ): Boolean {
+        val collision = pawn.world.collision
+        fun free(x: Int, z: Int, face: Direction) = !collision.isBlocked(tile.transform(x, z), face, projectile = false)
+        return (Direction.NORTH !in blockDirections && (0 until width).any { free(it, length, Direction.SOUTH) }) ||
+            (Direction.SOUTH !in blockDirections && (0 until width).any { free(it, -1, Direction.NORTH) }) ||
+            (Direction.EAST !in blockDirections && (0 until length).any { free(width, it, Direction.WEST) }) ||
+            (Direction.WEST !in blockDirections && (0 until length).any { free(-1, it, Direction.EAST) })
     }
 
     private fun routeRequest(

@@ -31,20 +31,59 @@ gg.rsmod.game.CommandServerCommands.handlers["reach"] = { w, a ->
                 val mask = def.clipMask and 0xF
                 val shut = ((mask shl obj.rot) and 0xF) or (mask shr (4 - obj.rot))
                 val t = obj.tile
-                val sides = ArrayList<Pair<Tile, Direction>>()
-                for (x in 0 until width) {
-                    if (shut and 1 == 0) sides += t.transform(x, length) to Direction.SOUTH
-                    if (shut and 4 == 0) sides += t.transform(x, -1) to Direction.NORTH
+                fun count(shut: Int): Int {
+                    val sides = ArrayList<Pair<Tile, Direction>>()
+                    for (x in 0 until width) {
+                        if (shut and 1 == 0) sides += t.transform(x, length) to Direction.SOUTH
+                        if (shut and 4 == 0) sides += t.transform(x, -1) to Direction.NORTH
+                    }
+                    for (z in 0 until length) {
+                        if (shut and 2 == 0) sides += t.transform(width, z) to Direction.WEST
+                        if (shut and 8 == 0) sides += t.transform(-1, z) to Direction.EAST
+                    }
+                    return sides.count { (tile, face) -> !w.collision.isBlocked(tile, face, projectile = false) }
                 }
-                for (z in 0 until length) {
-                    if (shut and 2 == 0) sides += t.transform(width, z) to Direction.WEST
-                    if (shut and 8 == 0) sides += t.transform(-1, z) to Direction.EAST
-                }
-                val open = sides.count { (tile, face) -> !w.collision.isBlocked(tile, face, projectile = false) && stand(tile) }
+                // A mask that leaves only walled sides open does not count (ObjectPathAction.hasFreeSide).
+                val open = count(shut).let { if (it == 0) count(0) else it }
                 val on = (0 until width).any { x -> (0 until length).any { z -> stand(t.transform(x, z)) } }
                 "$open${if (on) "o" else ""}"
             }
         }
         "$q=$answer"
     }
+}
+
+/*
+ * `laddercheck <id,x,z,h> ...` - every climb option of the generic ladder rule, from every side the loc can be used from: does the climber
+ * land where some ladder or staircase back can be reached on foot? Answer per bad one: `STUCK <id,x,z,h> <up|down> from <tile> to <tile>`.
+ */
+gg.rsmod.game.CommandServerCommands.handlers["laddercheck"] = { w, a ->
+    val out = ArrayList<String>()
+    a.forEach { q ->
+        val n = q.split(",").map { it.toInt() }
+        val t = Tile(n[1], n[2], n[3])
+        fun locs(tile: Tile) = w.chunks.get(tile, createIfNeeded = true)
+            ?.getEntities<GameObject>(tile, gg.rsmod.game.model.EntityType.STATIC_OBJECT, gg.rsmod.game.model.EntityType.DYNAMIC_OBJECT).orEmpty()
+        val ladders = gg.rsmod.plugins.content.mechanics.ladders.GenericLadders
+        val obj = locs(t).firstOrNull { it.id == n[0] } ?: return@forEach
+        val def = obj.getDef(w.definitions)
+        if (!ladders.isLadder(def)) return@forEach
+        val around = (-1..def.getRotatedWidth(obj)).flatMap { x -> (-1..def.getRotatedLength(obj)).map { z -> t.transform(x, z) } }
+        val sides = around.filter { ladders.usableFrom(w, it, obj) }
+        def.options.mapNotNull { ladders.optionDirection(it) }.distinct().forEach { dir ->
+            sides.forEach { from ->
+                val to = ladders.destination(w, obj, from, dir) ?: return@forEach
+                val room = gg.rsmod.game.model.collision.Landing.pocket(w.collision, to, limit = 300)
+                val back = room.size >= 300 && to.height == 0 || (-6..6).any { x -> (-6..6).any { z ->
+                    locs(to.transform(x, z)).any { o ->
+                        val d = o.getDef(w.definitions)
+                        ladders.isLadder(d) && d.options.any { ladders.optionDirection(it) != null || it?.lowercase() == "climb" } &&
+                            room.any { ladders.usableFrom(w, it, o) }
+                    }
+                } }
+                if (!back) out += "STUCK $q ${dir.name.lowercase()} from ${from.x},${from.z},${from.height} to ${to.x},${to.z},${to.height} room=${room.size}"
+            }
+        }
+    }
+    if (out.isEmpty()) "ok ${a.size}" else out.joinToString(" | ")
 }

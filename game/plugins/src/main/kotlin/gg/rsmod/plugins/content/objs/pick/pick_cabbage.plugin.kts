@@ -2,7 +2,9 @@ package gg.rsmod.plugins.content.objs.pick
 
 val RESPAWN_DELAY = 100
 
-on_obj_option(obj = Objs.CABBAGE_1161, option = "pick", lineOfSightDistance = 0) {
+// Night run 26-12: the cabbages of Harmony Island (22301) and Draynor Manor (11494) did nothing. OSRS Wiki "Cabbage (scenery)" and
+// "Cabbage (Draynor Manor)": the manor's seven plants give their own cabbage (1967, +Defence when eaten) and no seeds.
+listOf(Objs.CABBAGE_1161, 22301, 11494).forEach { cabbage -> on_obj_option(obj = cabbage, option = "pick", lineOfSightDistance = 0) {
     val obj = player.getInteractingGameObj()
 
     if (obj.isSpawned(world)) {
@@ -14,7 +16,7 @@ on_obj_option(obj = Objs.CABBAGE_1161, option = "pick", lineOfSightDistance = 0)
                     return@queue
                 }
                 player.animate(Anims.REACH_DOWN)
-                val item = if (world.percentChance(5.0)) Items.CABBAGE_SEED else Items.CABBAGE
+                val item = if (cabbage == 11494) Items.CABBAGE_1967 else if (world.percentChance(5.0)) Items.CABBAGE_SEED else Items.CABBAGE
                 wait(
                     player.world.definitions
                         .get(AnimDef::class.java, Anims.REACH_DOWN)
@@ -32,4 +34,4 @@ on_obj_option(obj = Objs.CABBAGE_1161, option = "pick", lineOfSightDistance = 0)
             }
         }
     }
-}
+} }

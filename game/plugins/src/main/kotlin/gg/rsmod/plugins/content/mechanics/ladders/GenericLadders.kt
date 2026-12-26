@@ -163,11 +163,39 @@ object GenericLadders {
     }
 
     /**
+     * Can [loc] be used by somebody standing on [tile]: straight beside its footprint, on a side the access mask leaves open and no wall
+     * between (the rule of ObjectPathAction for scenery). A tile inside scenery is blocked towards every side, so it never counts; a
+     * single free tile between two ladders (the middle floor of 21 Shayzien towers) does.
+     */
+    fun usableFrom(
+        world: World,
+        tile: Tile,
+        loc: GameObject,
+    ): Boolean {
+        val def = loc.getDef(world.definitions)
+        val dx = tile.x - loc.tile.x
+        val dz = tile.z - loc.tile.z
+        val width = def.getRotatedWidth(loc)
+        val length = def.getRotatedLength(loc)
+        val mask = def.clipMask and 0xF
+        val shut = ((mask shl loc.rot) and 0xF) or (mask shr (4 - loc.rot))
+        val (side, face) =
+            when {
+                dx in 0 until width && dz == length -> 1 to gg.rsmod.game.model.Direction.SOUTH
+                dz in 0 until length && dx == width -> 2 to gg.rsmod.game.model.Direction.WEST
+                dx in 0 until width && dz == -1 -> 4 to gg.rsmod.game.model.Direction.NORTH
+                dz in 0 until length && dx == -1 -> 8 to gg.rsmod.game.model.Direction.EAST
+                else -> return false
+            }
+        return shut and side == 0 && !world.collision.isBlocked(tile, face, projectile = false)
+    }
+
+    /**
      * Where the climber stands on the other floor: the mirror of his own tile when that is a usable tile right beside the
      * counterpart, else the usable tile beside the counterpart's whole footprint nearest to that mirror - never on the counterpart
      * itself (a staircase is 2x2 and more) and never in a walled-in pocket ([isUsableLanding]).
      */
-    private fun standTile(
+    internal fun standTile(
         world: World,
         preferred: Tile,
         counterpart: Tile,
@@ -180,7 +208,20 @@ object GenericLadders {
         val around =
             (counterpart.x - 1..counterpart.x + w).flatMap { x -> (counterpart.z - 1..counterpart.z + l).map { z -> Tile(x, z, counterpart.height) } }
                 .filter { !inside(it) }
-        if (around.any { it.sameAs(preferred) } && gg.rsmod.plugins.content.skills.agility.isUsableLanding(world, preferred)) return preferred
+        val roomy = around.any { it.sameAs(preferred) } && gg.rsmod.plugins.content.skills.agility.isUsableLanding(world, preferred)
+        // Night run 26-12: the watchtowers of Shayzien are 2x2 inside, so the "usable landing" was the air outside the wall: whoever
+        // climbed up stood there and got "I can't reach that!" on the ladder back. A side from which the counterpart can be used
+        // (access mask, no wall between) goes first, however small the room; the way back is that ladder.
+        val sides = if (loc == null) emptyList() else around.filter { usableFrom(world, it, loc) }
+        if (sides.isNotEmpty()) {
+            if (roomy && gg.rsmod.game.model.collision.Landing.pocket(world.collision, preferred).any { p -> sides.any { it.sameAs(p) } }) return preferred
+            sides.firstOrNull { it.sameAs(preferred) }?.let { return it }
+            val best = sides.filter { gg.rsmod.plugins.content.skills.agility.isUsableLanding(world, it) }
+                .ifEmpty { sides.filter { gg.rsmod.game.model.collision.Landing.pocket(world.collision, it, limit = 2).size >= 2 } }
+                .ifEmpty { sides }
+            return best.minByOrNull { (it.x - preferred.x) * (it.x - preferred.x) + (it.z - preferred.z) * (it.z - preferred.z) }
+        }
+        if (roomy) return preferred
         // A small floor (a ship's deck, a tower top) has no "usable landing" room anywhere; then any standable tile beside the
         // counterpart, the way back down being that ladder (batch 16: 245 at 2062,5516 / 2062,5518).
         val pool =

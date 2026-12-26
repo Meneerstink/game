@@ -61,6 +61,3 @@ shortcut(2634, "mine") {
         player.moveTo(landing)
     }
 }
-
-// The ladders down on the upper floor near Arceuus open to a side another object stands on; from the free side everyone was refused.
-world.plugins.setObjApproachDistance(71317, 1)

@@ -7,6 +7,7 @@ import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.collision.CollisionManager
+import gg.rsmod.game.model.collision.CollisionUpdate
 import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.StaticObject
 import gg.rsmod.game.model.region.Chunk
@@ -95,10 +96,9 @@ class GenericLaddersTests {
 
         val destination = GenericLadders.destination(world, ladder, from = Tile(3201, 3200, 0), direction = GenericLadders.Direction.UP)
 
-        // 998ebc9a6: the usable tile beside the counterpart nearest to the mirrored start (3201,3200 is clipped) - 3201,3199 or
-        // 3201,3201 (distance 1), never the clipped tile, never the counterpart itself.
-        assertNotEquals(Tile(3201, 3200, 1), destination)
-        kotlin.test.assertTrue(destination in setOf(Tile(3201, 3199, 1), Tile(3201, 3201, 1)), "landed on $destination")
+        // 998ebc9a6: never the clipped tile, never the counterpart itself. Night run 26-12: a tile straight beside the counterpart, so
+        // the ladder back can be used from it; of the two free sides (north, west) the one nearest to the mirrored start.
+        assertEquals(Tile(3200, 3201, 1), destination)
     }
 
     // OSRS-GEBIED-WERKING-2412: the flights of the Tower of Magic (Arceuus) only say "Climb", three tiles apart.
@@ -129,6 +129,28 @@ class GenericLaddersTests {
         assertEquals(2, GenericLadders.destination(world, nextFoot, Tile(1613, 3793, 1), GenericLadders.Direction.UP)?.height)
     }
 
+    @Test
+    fun `the ladder of a walled tower lands inside the tower, not on the air outside the wall`() {
+        // Night run 26-12: watchtower of Shayzien, 2x2 inside: walls 70703 (shape 2), ladder up 70718 and down 70717 at 1474,3673.
+        val ladder = StaticObject(70718, 10, 3, Tile(1474, 3673, 0))
+        val back = StaticObject(70717, 10, 3, Tile(1474, 3673, 1))
+        val next = StaticObject(70718, 10, 0, Tile(1473, 3672, 1))
+        val walls = listOf(StaticObject(70703, 2, 3, Tile(1473, 3672, 1)), StaticObject(70703, 2, 0, Tile(1473, 3673, 1)),
+            StaticObject(70703, 2, 2, Tile(1474, 3672, 1)), StaticObject(70703, 2, 1, Tile(1474, 3673, 1)))
+        val real = CollisionManager(ChunkSet(mockk<World>(relaxed = true)))
+        (walls + back + next).forEach { o ->
+            real.applyUpdate(CollisionUpdate.Builder().apply { setType(CollisionUpdate.Type.ADD); putObject(definitions, o) }.build())
+        }
+        val world = worldWith(ladder, back, next)
+        every { world.collision } returns real
+        val inside = setOf(Tile(1473, 3673, 1), Tile(1474, 3672, 1))
+        for (from in inside) {
+            val landing = GenericLadders.destination(world, ladder, Tile(from.x, from.z, 0), GenericLadders.Direction.UP)
+            assertTrue(landing in inside, "from $from landed on $landing")
+            assertTrue(GenericLadders.usableFrom(world, checkNotNull(landing), back), "the ladder back can be used from $landing")
+        }
+    }
+
     private fun obj(
         id: Int,
         tile: Tile,
@@ -154,6 +176,7 @@ class GenericLaddersTests {
         // Landings are judged by isUsableLanding (998ebc9a6): open ground unless the tile itself is clipped.
         every { collision.isBlocked(any(), any(), any()) } answers { firstArg<Tile>() in clipped }
         every { collision.canTraverse(any(), any(), any(), any()) } answers { firstArg<Tile>() !in clipped }
+        every { collision.canStep(any(), any()) } answers { firstArg<Tile>() !in clipped && firstArg<Tile>().step(secondArg()) !in clipped }
         return world
     }
 
