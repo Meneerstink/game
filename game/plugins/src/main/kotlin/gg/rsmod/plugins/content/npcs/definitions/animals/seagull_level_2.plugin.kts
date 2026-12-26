@@ -31,7 +31,7 @@ ids.forEach {
             respawnDelay = 25
         }
         stats {
-            hitpoints = 60
+            hitpoints = if (it == Npcs.SEAGULL_6116) 100 else 60 // AUDIT-2612: OSRS Wiki, level 3 has 10
             attack = 1
             strength = 1
             defence = 1
@@ -54,7 +54,7 @@ ids.forEach {
         }
         slayer {
             level = 1
-            experience = 5.0
+            experience = if (it == Npcs.SEAGULL_6116) 10.0 else 6.0
             assignment = SlayerAssignment.BIRD
         }
     }

@@ -74,7 +74,7 @@ ids.forEach {
             respawnDelay = 35
         }
         stats {
-            hitpoints = 120
+            hitpoints = 160 // AUDIT-2612: OSRS Wiki
             attack = 12
             defence = 7
             strength = 13

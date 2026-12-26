@@ -26,11 +26,11 @@ on_npc_pre_death(*ids) {
 ids.forEach {
     set_combat_def(it) {
         configs {
-            attackSpeed = 6
+            attackSpeed = 4 // AUDIT-2612: OSRS Wiki
             respawnDelay = 30
         }
         stats {
-            hitpoints = 490
+            hitpoints = 290 // AUDIT-2612: OSRS Wiki
             attack = 33
             strength = 31
             defence = 36

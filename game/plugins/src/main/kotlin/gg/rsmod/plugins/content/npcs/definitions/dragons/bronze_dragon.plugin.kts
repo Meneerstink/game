@@ -66,24 +66,24 @@ on_npc_death(BRONZE_DRAGON) {
 
 set_combat_def(npc = BRONZE_DRAGON) {
     configs {
-        attackSpeed = 5
+        attackSpeed = 4
         attackStyle = StyleType.STAB
         respawnDelay = 30
     }
     stats {
-        hitpoints = 60
-        attack = 25
-        strength = 25
-        defence = 30
-        magic = 1
+        hitpoints = 1220 // AUDIT-2612: OSRS Wiki "Bronze dragon": it had 6 hitpoints and level 25 stats
+        attack = 112
+        strength = 112
+        defence = 112
+        magic = 100
         ranged = 1
     }
     bonuses {
-        defenceStab = 10
-        defenceSlash = 15
-        defenceCrush = 15
-        defenceMagic = 10
-        defenceRanged = 10
+        defenceStab = 0
+        defenceSlash = 70
+        defenceCrush = 70
+        defenceMagic = 30
+        defenceRanged = 90
     }
     anims {
         // metal dragon melee 13158. Matrix 718 NPCCombatDefinitions / combat script ids; each id verified present in the 667 cache AnimDefs.
