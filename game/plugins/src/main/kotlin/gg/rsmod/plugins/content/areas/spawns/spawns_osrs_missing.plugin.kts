@@ -374,6 +374,3 @@ osrs(
     2539, 9566, 0, 2542, 9840, 0, 2546, 9842, 0, 2583, 9493, 0, 2584, 9491, 0, 2587, 9492, 0,
     2590, 9491, 0, 2590, 9493, 0, 2591, 9492, 0, 2593, 9491, 0, 2593, 9492, 0,
 )
-
-// The gnome bankers of the Grand Tree and the Tree Gnome Stronghold had no "Bank" (they stood nowhere).
-on_npc_option(npc = Npcs.GNOME_BANKER, option = "Bank", lineOfSightDistance = 2) { player.openBank() }
