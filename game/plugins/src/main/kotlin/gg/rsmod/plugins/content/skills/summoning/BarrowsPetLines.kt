@@ -166,7 +166,7 @@ WEAK | Too close! TOO CLOSE! | Master! They're touching me!
 DEFEATED | I ran... out of... excuses... | Lag! That was LAG!
 KILL_PLAYER | My kill. You helped. | One bolt, one noob. Fine, forty bolts.
 WINS | One bolt too many. | Called it.
-OWNER_DIES | I would have dodged that.
+OWNER_DIES | "Dodge." It's ONE word, master.
 OWNER_DIES_PLAYER | Nice shot, noob. Looking for a REAL marksman?
 OWNER_DIES_WEAK | It walked up to you. SLOWLY. And you died.
 TELEPORT | I had him! I HAD him! ...I didn't have him.
