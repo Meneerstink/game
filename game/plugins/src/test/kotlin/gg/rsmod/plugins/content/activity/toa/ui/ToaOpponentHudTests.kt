@@ -8,6 +8,8 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.hud.ClientHud
+import gg.rsmod.game.model.social.ChatCrown
+import gg.rsmod.game.model.social.SocialHooks
 import gg.rsmod.plugins.content.mechanics.hud.ClientHudSync
 import gg.rsmod.plugins.content.mechanics.restoration.BoostedCombatStats
 import gg.rsmod.plugins.content.mechanics.restoration.RestorationRates
@@ -58,12 +60,27 @@ class ToaOpponentHudTests {
         every { RestorationRates.ticksUntilBoostedRestore(any()) } returns -1
         try {
             val f = Fixture()
-            ClientHud.observer = { player, payload -> if (player === f.player && payload.startsWith("opp|")) f.sent += payload }
+            ClientHud.observer = { player, payload -> if (player === f.player && (payload.startsWith("opp|") || payload.startsWith("crown|"))) f.sent += payload }
             block(f)
         } finally {
             ClientHud.observer = previous
             unmockkObject(BoostedCombatStats, RestorationRates, gg.rsmod.plugins.content.mechanics.prayer.ProtectItemDisabled)
         }
+    }
+
+    @Test fun `the crown on the typing line follows the tier and is sent on change only`() = checkHud { f ->
+        var crown = ChatCrown.NONE
+        every { f.world.socialHooks } returns SocialHooks().also { it.memberCrown = { crown } }
+        f.tick(); f.sent.clear()
+        f.tick()
+        assertEquals(emptyList(), f.sent, "nobody without a tier gets a line")
+        crown = ChatCrown.MEMBER; f.tick(); f.tick()
+        crown = ChatCrown.LEGENDARY; f.tick(); f.tick()
+        crown = ChatCrown.NONE; f.tick(); f.tick()
+        assertEquals(listOf("crown|4", "crown|5", "crown|0"), f.sent)
+        crown = ChatCrown.MEMBER; f.tick(); f.sent.clear()
+        ClientHudSync.reset(f.player); f.tick()
+        assertTrue("crown|4" in f.sent, "a new login gets it again")
     }
 
     @Test fun `new NPC in a reused slot sends a new binding even with identical health`() = checkHud { f ->
