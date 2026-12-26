@@ -38,6 +38,7 @@ object TutorQuestItems {
             Claim(9, Items.GNOME_AMULET, "Tree Gnome Village"),
             Claim(10, Items.MSPEAK_AMULET, "Monkey Madness"),
             Claim(11, Items.MONKEY_GREEGREE, "Monkey Madness"),
+            Claim(25, Items.NINJA_MONKEY_GREEGREE, "Monkey Madness", variants = setOf(Items.NINJA_MONKEY_GREEGREE_4025)),
             Claim(12, Items.CRYSTAL_SAW, "The Eyes of Glouphrie"),
             Claim(13, DmmItems.ROYAL_SEED_POD, "Monkey Madness II"),
             Claim(14, Items.CAMULET, "Enakhra's Lament"),

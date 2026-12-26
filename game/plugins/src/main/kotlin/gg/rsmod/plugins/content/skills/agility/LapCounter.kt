@@ -21,6 +21,7 @@ object LapCounter {
             "lap:34666" to "Wilderness Agility",
             "lap:32597" to "Werewolf Agility",
             "lap:9901" to "Agility Pyramid",
+            "lap:ape atoll" to "Ape Atoll Agility",
             "lap:varrock" to "Varrock Rooftop",
             "lap:seers" to "Seers' Village Rooftop",
             "lap:pollnivneach" to "Pollnivneach Rooftop",
