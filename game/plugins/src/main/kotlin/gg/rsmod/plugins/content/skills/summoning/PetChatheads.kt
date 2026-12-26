@@ -47,7 +47,12 @@ object PetChatheads {
     /** The head animation of OSRS pet [npcId]: its own OSRS chathead sequence, else [STILL]; null for any other npc and the [HUMAN_POSE] pets. */
     fun animation(npcId: Int): Int? = if (isOsrsPet(npcId) && !humanPose(npcId)) talk[Pets.baseNpc(npcId)] ?: STILL else null
 
-    /** Follower Details: the same head movement as in the chat ([HUMAN_POSE] pets the plain talking pose); null = still. */
-    fun panelAnimation(npcId: Int): Int? =
-        if (humanPose(npcId)) gg.rsmod.plugins.api.cfg.FacialExpression.NORMAL.classic else animation(npcId)?.takeIf { it != STILL }
+    /**
+     * Follower Details: the same head movement as in the chat ([HUMAN_POSE] pets the plain talking pose of the OSRS head rig, a Lil'
+     * brother his own on the 667 rig: [BarrowsPetFaces]); null = still.
+     */
+    fun panelAnimation(npcId: Int): Int? {
+        BarrowsPets.Brother.of(npcId)?.let { return BarrowsPetFaces.calm(it) }
+        return if (humanPose(npcId)) gg.rsmod.plugins.api.cfg.FacialExpression.NORMAL.classic else animation(npcId)?.takeIf { it != STILL }
+    }
 }

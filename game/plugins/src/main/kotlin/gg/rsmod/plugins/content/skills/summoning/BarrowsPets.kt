@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR
 import gg.rsmod.game.model.combat.CombatClass
@@ -18,6 +19,7 @@ import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.heal
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.npc
+import gg.rsmod.plugins.api.ext.petFreeze
 import gg.rsmod.plugins.api.ext.prepareAttack
 import gg.rsmod.plugins.api.ext.sendRunEnergy
 import gg.rsmod.plugins.content.combat.Combat
@@ -37,6 +39,8 @@ import gg.rsmod.plugins.content.combat.postAttackLogic
 import gg.rsmod.plugins.content.combat.removeCombatTarget
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport
 import gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
+import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
+import gg.rsmod.plugins.content.combat.strategy.magic.SpellSounds
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
@@ -63,7 +67,7 @@ import java.lang.ref.WeakReference
  *  - a special move by itself, every [SPECIAL_CYCLES] ([specialDue]); no picking up in the middle of a fight ([inFight]).
  *
  * The attack animations, projectiles and sounds are the real brothers' (npc-attacks.json 2025-2030, brothers.plugin.kts); Ahrim casts
- * Fire Surge (CombatSpell.FIRE_SURGE's animation, graphics and sounds).
+ * Fire Surge (CombatSpell.FIRE_SURGE's animation, graphics and sounds) and now and then ice ([iceSpell]).
  * ADAPTED: the levels and hitpoints below, and Torag and Karil: their effects drain a player's run energy and Agility, which an npc
  * does not have, so they lower the monster's Defence and Ranged. A drain never stacks (only an undrained level is lowered).
  */
@@ -529,29 +533,77 @@ object BarrowsPets {
     private fun effectChance(brother: Brother): Int =
         if (brother == Brother.AHRIM) BarrowsSetEffects.AHRIM_CHANCE_PERCENT else BarrowsSetEffects.SET_EFFECT_CHANCE_PERCENT
 
+    // ---- Ahrim's ice ------------------------------------------------------------------------------------------------
+
+    /**
+     * Lil' Ahrim's ice (owner 2026-12-26: "laat ahrims pet ook om de zoveel momenten ice barrage casten en ice blitz puur random"): one
+     * in [ICE_CHANCE] of his casts, by pure chance, is an Ice Blitz or an Ice Barrage instead of Fire Surge - as often the one as the
+     * other. Animation and graphics are the spell's own ([CombatSpell]), the sounds too ([SpellSounds]).
+     * Weakened on purpose (owner, the same evening: "generfd", then "de freeze nerfen naar 5 seconden"): one target, his ordinary damage
+     * (14 at most; the real spells 26 and 30) and a freeze of [ICE_FREEZE_TICKS] that never adds to another freeze and never stands in
+     * the way of one (Pawn.petFreeze; the real spells hold 24 and 32 ticks).
+     */
+    const val ICE_CHANCE = 8
+
+    /** 8 ticks = 4.8 seconds. */
+    const val ICE_FREEZE_TICKS = 8
+    val ICE_SPELLS = listOf(CombatSpell.ICE_BLITZ, CombatSpell.ICE_BARRAGE)
+
+    /** The ice spell of this cast, null = [brother]'s ordinary attack. */
+    fun iceSpell(
+        world: World,
+        brother: Brother,
+    ): CombatSpell? =
+        if (brother != Brother.AHRIM || world.random(ICE_CHANCE - 1) != 0) null else ICE_SPELLS[world.random(ICE_SPELLS.size - 1)]
+
+    /** An ice cast that hits: its graphic and sound on [target], and the short freeze when nothing else holds it. */
+    fun iceLands(
+        owner: Player,
+        target: Pawn,
+        spell: CombatSpell,
+    ) {
+        spell.impactGfx?.let { target.graphic(it) }
+        SpellSounds.of(spell)?.let { FamiliarAudio.play(owner, it.impact, at = target.tile) }
+        if (!target.isDead() && target.petFreeze(ICE_FREEZE_TICKS, owner) && target is Player) {
+            // Client Timers & Buffs: the freeze box shows this spell.
+            target.attr[gg.rsmod.plugins.content.mechanics.hud.BuffTimers.FREEZE_SPELL] = spell.uniqueId
+        }
+    }
+
     private fun attack(
         pet: Npc,
         owner: Player,
         target: Pawn,
         brother: Brother,
     ) {
+        val ice = iceSpell(pet.world, brother)
+        val animation = ice?.castAnimation?.first() ?: brother.attackAnimation
+        val attackSound = ice?.let { SpellSounds.of(it)?.cast } ?: brother.attackSound
+        val projectile = ice?.projectile ?: brother.projectile
         pet.prepareAttack(brother.combatClass, brother.style, if (brother.combatClass == CombatClass.MELEE) WeaponStyle.CONTROLLED else WeaponStyle.ACCURATE)
-        pet.animate(brother.attackAnimation, priority = true)
-        if (brother.graphic >= 0) pet.graphic(brother.graphic, petHeight(brother.graphicHeight))
+        pet.animate(animation, priority = true)
+        if (ice != null) {
+            ice.castGfx?.let { pet.graphic(it.id, petHeight(it.height)) }
+        } else if (brother.graphic >= 0) {
+            pet.graphic(brother.graphic, petHeight(brother.graphicHeight))
+        }
         // One source per sound: an animation with its own audible frame sound is already heard by everyone near it.
-        if (!NpcCombatAudio.hasAudibleFrameSounds(pet, brother.attackAnimation)) FamiliarAudio.play(owner, brother.attackSound, at = pet.tile)
+        if (!NpcCombatAudio.hasAudibleFrameSounds(pet, animation)) FamiliarAudio.play(owner, attackSound, at = pet.tile)
         if (brother.combatClass == CombatClass.MELEE) target.animate(CombatConfigs.getBlockAnimation(target), priority = false)
 
         var delay = 1
-        if (brother.projectile >= 0 && brother.projectileType != null) {
+        if (brother.projectileType != null) {
             // The owner 2026-12-26: "de pijl van ahrims pet wordt te hoog afgevuurd", Karil's too - a man's height, for a small pet.
             val type = brother.projectileType
-            pet.world.spawn(
-                pet.createProjectile(
-                    target, brother.projectile, startHeight = petHeight(type.startHeight), endHeight = type.endHeight, angle = type.angle,
-                    steepness = type.steepness, delay = type.delay, lifespan = type.delay + Combat.getProjectileLifespan(pet, target.tile, type),
-                ),
-            )
+            // Ice Blitz has no projectile of its own.
+            if (projectile >= 0) {
+                pet.world.spawn(
+                    pet.createProjectile(
+                        target, projectile, startHeight = petHeight(type.startHeight), endHeight = type.endHeight, angle = type.angle,
+                        steepness = type.steepness, delay = type.delay, lifespan = type.delay + Combat.getProjectileLifespan(pet, target.tile, type),
+                    ),
+                )
+            }
             delay = MagicCombatStrategy.getHitDelay(pet.getCentreTile(), target.getCentreTile())
         }
         if (BarrowsPetTalk.hurt(pet.getCurrentLifepoints(), pet.getMaximumLifepoints())) BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.WEAK)
@@ -578,8 +630,12 @@ object BarrowsPets {
                     val dealt = hit.hit.hitmarks.sumOf { it.damage }.coerceAtMost(target.getMaximumLifepoints())
                     if (target is Npc) FamiliarAudio.playTargetDefend(owner, target)
                     if (dealt > 0) {
-                        if (brother.impactGraphic >= 0) target.graphic(brother.impactGraphic, IMPACT_HEIGHT)
-                        if (brother.impactSound >= 0) FamiliarAudio.play(owner, brother.impactSound, at = target.tile)
+                        if (ice != null) {
+                            iceLands(owner, target, ice)
+                        } else {
+                            if (brother.impactGraphic >= 0) target.graphic(brother.impactGraphic, IMPACT_HEIGHT)
+                            if (brother.impactSound >= 0) FamiliarAudio.play(owner, brother.impactSound, at = target.tile)
+                        }
                         FamiliarCombat.creditExperience(owner, brother.focus, dealt)
                         if (specialLands) applySpecial(owner, pet, target, brother) else applyEffect(owner, pet, target, brother, dealt)
                     }

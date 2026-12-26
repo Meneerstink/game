@@ -74,8 +74,58 @@ class PawnExtFreezeTests {
         assertTrue(freezeCallbackRan)
     }
 
+    // ---- a pet's short freeze (Lil' Ahrim) -----------------------------------------------------------------------------
+
+    private val petOwner = mockk<Player>(relaxed = true)
+
+    @Test
+    fun `a pet adds nothing to a freeze that is already there, nor to its immunity`() {
+        val frozen = newPlayer()
+        assertTrue(frozen.freeze(cycles = 32) {})
+        assertFalse(frozen.petFreeze(8, petOwner))
+        assertEquals(32, frozen.timers[FROZEN_TIMER])
+        assertEquals(37, frozen.timers[FREEZE_IMMUNITY_TIMER])
+
+        val nearlyFree = newPlayer()
+        nearlyFree.timers[FROZEN_TIMER] = 2
+        nearlyFree.timers[FREEZE_IMMUNITY_TIMER] = 7
+        assertFalse(nearlyFree.petFreeze(8, petOwner))
+        assertEquals(2, nearlyFree.timers[FROZEN_TIMER], "not back to 8")
+
+        val immune = newPlayer()
+        immune.timers[FREEZE_IMMUNITY_TIMER] = 3
+        assertFalse(immune.petFreeze(8, petOwner))
+        assertFalse(immune.timers.has(FROZEN_TIMER))
+    }
+
+    @Test
+    fun `a real freeze takes the place of a pet's, for its own time only`() {
+        val player = newPlayer()
+        assertTrue(player.petFreeze(8, petOwner))
+        assertTrue(player.petFrozen())
+        assertFalse(player.timers.has(FREEZE_IMMUNITY_TIMER), "a pet's freeze makes nobody immune")
+
+        assertTrue(player.freeze(cycles = 32) {})
+        assertEquals(32, player.timers[FROZEN_TIMER], "32, not 40")
+        assertFalse(player.petFrozen())
+        assertFalse(player.freeze(cycles = 32) {}, "and is a normal freeze from then on")
+        assertFalse(player.petFreeze(8, petOwner))
+    }
+
+    @Test
+    fun `pets cannot hold somebody in turns`() {
+        val player = newPlayer()
+        assertTrue(player.petFreeze(8, petOwner))
+        player.timers.remove(FROZEN_TIMER)
+        player.timers.remove(PET_FROZEN_TIMER)
+        assertFalse(player.petFreeze(8, petOwner))
+        player.timers.remove(PET_FREEZE_REST_TIMER)
+        assertTrue(player.petFreeze(8, petOwner))
+    }
+
     private fun newPlayer(): Player {
         val player = mockk<Player>(relaxed = true)
+        every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         every { player.timers } returns TimerMap()
         return player
     }

@@ -130,7 +130,8 @@ object MagicCombatStrategy : CombatStrategy {
     /** OSRS Wiki Snare: the refusal text for a bind on [target], or null when the bind can land. */
     fun bindRefusal(target: Pawn): String? =
         when {
-            target.timers.has(gg.rsmod.game.model.timer.FROZEN_TIMER) -> "Your target is already held by a magical force."
+            // A bind replaces a pet's short freeze (Pawn.petFreeze).
+            target.timers.has(gg.rsmod.game.model.timer.FROZEN_TIMER) && !target.petFrozen() -> "Your target is already held by a magical force."
             target.timers.has(gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER) -> "The target is currently immune to that spell."
             else -> null
         }

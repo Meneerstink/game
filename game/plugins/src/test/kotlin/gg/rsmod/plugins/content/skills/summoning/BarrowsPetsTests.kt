@@ -6,6 +6,7 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.api.NpcSkills
 import gg.rsmod.plugins.content.mechanics.pvp.AreaState
 import io.mockk.every
@@ -203,6 +204,33 @@ class BarrowsPetsTests {
         verify(exactly = 1) { target.graphic(BarrowsPets.AHRIM_GRAPHIC, any()) }
         BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.VERAC, 5)
         assertEquals(45, stats.getCurrentLevel(NpcSkills.STRENGTH))
+    }
+
+    @Test
+    fun `Ahrim now and then casts Ice Blitz or Ice Barrage, nobody else does`() {
+        val world = mockk<World>(relaxed = true)
+        every { world.random(BarrowsPets.ICE_CHANCE - 1) } returns 0
+        every { world.random(1) } returnsMany listOf(0, 1)
+        assertEquals(listOf(CombatSpell.ICE_BLITZ, CombatSpell.ICE_BARRAGE), List(2) { BarrowsPets.iceSpell(world, BarrowsPets.Brother.AHRIM) })
+        BarrowsPets.Brother.values().filter { it != BarrowsPets.Brother.AHRIM }.forEach { assertEquals(null, BarrowsPets.iceSpell(world, it), it.petName) }
+        every { world.random(BarrowsPets.ICE_CHANCE - 1) } returns 1
+        assertEquals(null, BarrowsPets.iceSpell(world, BarrowsPets.Brother.AHRIM), "most casts are Fire Surge")
+    }
+
+    @Test
+    fun `his ice freezes for five seconds, a monster and a player`() {
+        val world = mockk<World>(relaxed = true)
+        for (spell in BarrowsPets.ICE_SPELLS) {
+            for (target in listOf(npc(world), mockk<Player>(relaxed = true))) {
+                val timers = gg.rsmod.game.model.timer.TimerMap()
+                every { target.timers } returns timers
+                every { target.attr } returns AttributeMap()
+                every { target.isDead() } returns false
+                BarrowsPets.iceLands(mockk(relaxed = true), target, spell)
+                assertEquals(8, timers[gg.rsmod.game.model.timer.FROZEN_TIMER], "$spell")
+                verify(exactly = 1) { target.graphic(spell.impactGfx!!) }
+            }
+        }
     }
 
     @Test
