@@ -39,7 +39,6 @@ import gg.rsmod.plugins.content.skills.smithing.data.SmithingType
 import gg.rsmod.util.BitManipulation
 import gg.rsmod.util.Misc
 import java.lang.ref.WeakReference
-import java.util.Arrays
 import kotlin.math.roundToInt
 import kotlin.math.max
 
@@ -1911,13 +1910,7 @@ fun Player.refreshBonuses() {
     // EquipAction mutates the container before the next Player.cycle() marks the cached array
     // clean. Recalculate here as well so the equipment interface cannot display one cycle of
     // stale values after an equip, unequip, death cleanup, or OSRS weapon ammo swap.
-    Arrays.fill(equipmentBonuses, 0)
-    equipment.filterNotNull().forEach { item ->
-        item.getDef(world.definitions).bonuses.forEachIndexed { index, bonus ->
-            equipmentBonuses[index] += bonus
-        }
-    }
-    calculateBonuses = false
+    calculateBonuses()
 
     val names =
         listOf(

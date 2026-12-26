@@ -1050,7 +1050,7 @@ abstract class Player(
      * The calculated bonuses are stored in the `equipmentBonuses` array.
      * This method should be called when there's a change in the player's equipment.
      */
-    private fun calculateBonuses() {
+    fun calculateBonuses() {
         Arrays.fill(equipmentBonuses, 0)
         for (i in 0 until equipment.capacity) {
             val item = equipment[i] ?: continue
