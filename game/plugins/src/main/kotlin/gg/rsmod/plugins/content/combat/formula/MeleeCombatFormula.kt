@@ -250,7 +250,7 @@ object MeleeCombatFormula : CombatFormula {
         hit = floor(hit * TargetModifiers.meleeDragonbaneDamage(player, target))
         hit = WeaponBanes.apply(hit, WeaponBanes.damageFactor(player, target)) // Granite hammer, Leaf-bladed battleaxe, vampyrebane
         // Revenant chainmaces: "an additional 50% melee accuracy and damage boost ... when attacking any NPC in the Wilderness".
-        if (gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(player, target)) hit = floor(hit * 3 / 2)
+        gg.rsmod.plugins.content.items.osrs.RevenantWeapons.damageAndAccuracyFactor(player, target).let { if (it != 1.0) hit = floor(hit * it) }
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.avariceBoost(player, target)) hit = floor(hit * 6 / 5)
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.surgeBoost(player, target)) hit = floor(hit * 23 / 20)
@@ -287,7 +287,7 @@ object MeleeCombatFormula : CombatFormula {
         hit = floor(hit * TargetModifiers.meleeDragonbaneAccuracy(player, target))
         hit = WeaponBanes.apply(hit, WeaponBanes.accuracyFactor(player, target))
         if (wieldsPartisan(player, BREACHING) && (isKalphite(target) || isScarab(target))) hit = floor(hit * 1.33)
-        if (gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(player, target)) hit = floor(hit * 3 / 2)
+        gg.rsmod.plugins.content.items.osrs.RevenantWeapons.damageAndAccuracyFactor(player, target).let { if (it != 1.0) hit = floor(hit * it) }
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.avariceBoost(player, target)) hit = floor(hit * 6 / 5)
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.surgeBoost(player, target)) hit = floor(hit * 23 / 20)

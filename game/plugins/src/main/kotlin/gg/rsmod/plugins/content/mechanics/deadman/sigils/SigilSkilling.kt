@@ -7,17 +7,12 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.addXp
 import gg.rsmod.plugins.api.ext.filterableMessage
 
-/**
- * PROJECT48 SIGILS - the gathering sigils (OSRS Wiki Deadman: Armageddon/Sigils): S03 Enhanced Harvest (2x resources), S14 the Forager
- * (50% chance of an extra resource; no stacking with Enhanced Harvest), S43 Storage (90% of new resources go straight to the bank) and S58 Remote Storage (all of them).
- * Mining, Fishing, Woodcutting and Farming give their resource through [give] instead of `inventory.add`.
- */
 object SigilSkilling {
-    /** Owner 23-11: Enhanced Harvest x2; Forager has a 50% chance of one extra per resource, without stacking. */
+    /** Each resource can expected one extra. Enhanced Harvest takes precedence over Forager. */
     fun multiplier(player: Player): Int =
         when {
-            Sigils.effective(player, Sigil.ENHANCED_HARVEST) -> 2
-            Sigils.effective(player, Sigil.THE_FORAGER) -> if (player.world.randomDouble() < 0.5) 2 else 1
+            Sigils.effective(player, Sigil.ENHANCED_HARVEST) -> if (player.world.randomDouble() < SigilBalance.ENHANCED_HARVEST_CHANCE) 2 else 1
+            Sigils.effective(player, Sigil.THE_FORAGER) -> if (player.world.randomDouble() < SigilBalance.FORAGER_CHANCE) 2 else 1
             else -> 1
         }
 
@@ -73,7 +68,9 @@ object SigilSkilling {
             val bar =
                 gg.rsmod.plugins.content.skills.smithing.data.SmeltingData.values
                     .firstOrNull { it.primaryOre == item && it.secondaryCount == 0 }
-            if (bar != null && player.world.randomDouble() < 0.20) {
+            if (bar != null && player.skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.SMITHING) >= bar.levelRequired &&
+                player.world.randomDouble() < SigilBalance.INFERNAL_SMITH_CHANCE
+            ) {
                 player.addXp(gg.rsmod.plugins.api.Skills.SMITHING, bar.experience)
                 return bar.product
             }
@@ -81,39 +78,26 @@ object SigilSkilling {
         return item
     }
 
-    /** Owner 23-11 S61: floor(1.5 x the base award), once, including odd amounts. */
     fun hoardingReward(player: Player, amount: Int): Int =
-        if (Sigils.effective(player, Sigil.HOARDING)) (amount.toLong() * 3 / 2).toInt() else amount
+        if (Sigils.effective(player, Sigil.HOARDING)) (amount * SigilBalance.HOARDING_FACTOR).toInt() else amount
 
-    /** Owner 23-11 S10: 2x as many runes when Runecrafting. */
-    fun runecraftMultiplier(player: Player): Int = if (Sigils.effective(player, Sigil.THE_ABYSS)) 2 else 1
+    /** Round odd 1.5x yields up or down with equal probability. */
+    fun runecraftYield(player: Player, amount: Int): Int {
+        if (amount <= 0 || !Sigils.effective(player, Sigil.THE_ABYSS)) return amount
+        val expected = amount * SigilBalance.ABYSS_YIELD
+        val whole = expected.toInt()
+        return whole + if (expected > whole && player.world.randomDouble() < expected - whole) 1 else 0
+    }
 
-    /** Whether this gathered resource goes to the bank (S58 always, S43 in 90% of the cases). */
-    fun toBank(player: Player): Boolean =
-        Sigils.effective(player, Sigil.REMOTE_STORAGE) ||
-            (Sigils.effective(player, Sigil.STORAGE) && player.world.randomDouble() < 0.90)
-
-    /**
-     * Gives [amount] of [itemId] as the gathered resource of the player: multiplied by the harvest sigils, then sent to the bank or the
-     * inventory. Returns the inventory transaction (a bank delivery counts as a complete one); when the bank cannot take it the
-     * inventory is used.
-     */
+    /** Give the gathered resource with any harvest bonus or conversion. */
     fun give(
         player: Player,
         gathered: Int,
         amount: Int = 1,
     ): ItemTransaction {
         if (player.attuned().isEmpty()) return gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, gathered, amount)
-        val total = if (Sigils.effective(player, Sigil.ENHANCED_HARVEST)) amount * 2 else
-            (0 until amount).sumOf { multiplier(player) }
+        val total = (0 until amount).sumOf { multiplier(player) }
         val itemId = infernal(player, woodcraft(player, gathered, total))
-        if (toBank(player)) {
-            val banked = player.bank.add(itemId, total)
-            if (banked.hasSucceeded()) {
-                player.filterableMessage("Your sigil sends the resources to your bank.")
-                return ItemTransaction(total, total, emptyList())
-            }
-        }
         return gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, itemId, total)
     }
 
