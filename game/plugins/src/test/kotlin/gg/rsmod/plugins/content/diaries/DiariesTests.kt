@@ -172,6 +172,16 @@ class DiariesTests {
     }
 
     @Test
+    fun `AUDIT-2612 the ore of a mining task lies in the area of the task`() {
+        // Rocks as they stand in our map (audit 26-12): the Uzer mine, the mine under Jatizso, the mithril of the Mining Guild.
+        assertTrue(DiaryTasks.NE_DESERT.has(Tile(3421, 3168)) && DiaryTasks.NE_DESERT.has(Tile(3400, 3153)))
+        assertTrue(DiaryTasks.JATIZSO.has(Tile(2380, 10214)))
+        assertTrue(DiaryTasks.MINING_GUILD.has(Tile(3046, 9733)))
+        assertTrue(DiaryTasks.PORT_SARIM_CHURCH.has(Tile(2996, 3178)), "the altar of Port Sarim")
+        assertTrue(Diaries.TASKS.none { it.id == "FAL_HA6" && it.text.contains("Runite") })
+    }
+
+    @Test
     fun `a task needs its OSRS requirement - boosted counts, it completes once the level is there`() {
         val task = Diaries.TASKS.first { it.req == "Agility 35" && it.trigger is Diaries.Trigger.Ev }
         val key = (task.trigger as Diaries.Trigger.Ev).key

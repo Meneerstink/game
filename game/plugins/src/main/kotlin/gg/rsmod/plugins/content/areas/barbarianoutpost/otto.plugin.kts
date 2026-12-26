@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.areas.barbarianoutpost
 
 import gg.rsmod.game.model.attr.*
+import gg.rsmod.plugins.content.skills.smithing.BarbarianSmithing
 
 val ottoGodblessed = Npcs.OTTO_GODBLESSED
 
@@ -327,9 +328,10 @@ suspend fun iHaveNoMoreQuestionsAtThisTime(it: QueueTask) {
 }
 
 suspend fun iSeekMoreAnswers(it: QueueTask) {
-    // DIARIES-OSRS 86: OSRS asks for his fishing (and smithing, which is not taught here) lessons first, and for a spear or hasta in the pack.
+    // DIARIES-OSRS 86: OSRS asks for his fishing and smithing lessons first (here only fishing), and for a spear or hasta in the pack.
     val hastae = it.player.attr.has(learnedBarbarianRod) && (it.player.inventory.contains(OttoHastae.SPEAR) || it.player.inventory.contains(OttoHastae.HASTA))
-    if (!hastae &&
+    val smithing = it.player.attr.has(learnedBarbarianRod) && BarbarianSmithing.stage(it.player) < BarbarianSmithing.HASTA_MADE
+    if (!hastae && !smithing &&
         it.player.attr.has(learnedBarbarianHarpooning) &&
         it.player.attr.has(learnedBarbarianFiremaking) &&
         (
@@ -365,6 +367,17 @@ suspend fun iSeekMoreAnswers(it: QueueTask) {
             optionsFunc.add(::firemakingWisdom)
         }
 
+        // AUDIT-2612: OSRS Wiki "Transcript:Barbarian Training" (26-12-2026).
+        if (smithing) {
+            if (BarbarianSmithing.stage(it.player) < BarbarianSmithing.SPEAR_MADE) {
+                optionsText.add("Tell me more about the use of spears.")
+                optionsFunc.add(::useOfSpears)
+            } else {
+                optionsText.add("What of the one-handed spears of which you spoke?")
+                optionsFunc.add(::oneHandedSpears)
+            }
+        }
+
         if (hastae) {
             optionsText.add("Can you help me with hastae?")
             optionsFunc.add(::hastae)
@@ -378,6 +391,56 @@ suspend fun iSeekMoreAnswers(it: QueueTask) {
         // CRASH-DIARY-TASKMASTER (29-11): options() = -1 when the menu is closed.
         optionsFunc.getOrNull(selectedOption - 1)?.invoke(it)
     }
+}
+
+suspend fun moreKnowledge(it: QueueTask) {
+    when (it.options("I seek more answers.", "I have no more questions at this time.")) {
+        1 -> iSeekMoreAnswers(it)
+        2 -> iHaveNoMoreQuestionsAtThisTime(it)
+    }
+}
+
+suspend fun useOfSpears(it: QueueTask) {
+    it.chatPlayer("Tell me more about the use of spears.")
+    if (BarbarianSmithing.stage(it.player) >= BarbarianSmithing.SPEARS_TAUGHT) {
+        it.chatNpc("You do not exude the presence of one who has poured his soul into manufacturing spears.")
+        it.chatPlayer("The spirits told you?")
+        it.chatNpc("Indeed they did. There are no secrets from those who live eternally.")
+    } else {
+        it.chatNpc("Many warriors complain that spears are difficult to find, we barbarians thus forge our own.")
+        it.chatPlayer("Can I just use some metal on an anvil, or is there something else involved?")
+        it.chatNpc(
+            "If you use our special barbarian anvil here, you will find it ideal. Other anvils are not sturdy enough or shaped " +
+                "appropriately for the forging work involved. Make any of our spears and return.",
+        )
+        it.chatNpc("Note well that you will require wood for the spear shafts; the quality of wood must be similar to that of the metal involved.")
+        it.player.attr[BarbarianSmithing.STAGE] = BarbarianSmithing.SPEARS_TAUGHT
+    }
+    moreKnowledge(it)
+}
+
+suspend fun oneHandedSpears(it: QueueTask) {
+    it.chatPlayer("What of the one-handed spears of which you spoke?")
+    if (BarbarianSmithing.stage(it.player) >= BarbarianSmithing.HASTAE_TAUGHT) {
+        it.chatNpc("You do not exude the presence of one who has poured his soul into manufacturing hastae.")
+        it.chatPlayer("The spirits told you?")
+        it.chatNpc("Indeed they did. There are no secrets from those who live eternally.")
+    } else {
+        it.chatNpc("The next step is to manufacture a one-handed version of a spear, suitable for combat. Such a spear is known to us as a hasta.")
+        it.chatPlayer("Can't I just pick one up and use it in one hand?")
+        it.chatNpc(
+            "As you might suspect, our ways require greater understanding than is gained by simply looking at a weapon. It is also the case " +
+                "that the process involves a differently balanced spear.",
+        )
+        it.chatNpc("Before you may use such a weapon in anger, you must make an example. Only then will you fully understand the poise and techniques involved.")
+        it.chatPlayer("So I must manufacture one? I see. This makes sense.")
+        it.chatNpc(
+            "Indeed. You may use our special anvil for this spear type too. The ways of black and dragon spears are beyond our " +
+                "knowledge, however; these spears may not be created.",
+        )
+        it.player.attr[BarbarianSmithing.STAGE] = BarbarianSmithing.HASTAE_TAUGHT
+    }
+    moreKnowledge(it)
 }
 
 suspend fun whoAreYou(it: QueueTask) {
