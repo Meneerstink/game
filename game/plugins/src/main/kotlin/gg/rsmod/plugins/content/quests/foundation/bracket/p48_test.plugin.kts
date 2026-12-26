@@ -72,6 +72,19 @@ on_command("p48", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
             }
             player.message("p48 ${quest.name}: step set to $n (now ${quest.stage(player)}).")
         }
+        "next" -> {
+            // AUDIT-2612: what the open stage asks for, in one readable line (the quest bots walk every quest with it).
+            val stage = quest.stage(player)
+            val s = quest.helperStep(player, stage)
+            fun at(tile: gg.rsmod.game.model.Tile?) = tile?.let { "${it.x},${it.z},${it.height}" } ?: "-"
+            fun items(list: List<Pair<Int, Int>>?) = list.orEmpty().joinToString("+") { "${it.first}x${it.second}" }.ifEmpty { "-" }
+            player.message(
+                "p48 next slot=$slot stage=$stage/${quest.steps.size} state=${QuestStatus.state(player, quest)} start=${quest.startNpc}@${at(quest.startLocation)} " +
+                    "npc=${s?.npc ?: "-"} loc=${at(s?.location)} travel=${at(s?.travel)} search=${at(s?.search?.tile)} needs=${items(s?.search?.needs)} tools=${items(s?.search?.tools)} " +
+                    "gives=${items(s?.gives)} fight=${s?.fight?.npc ?: "-"}@${at(s?.fight?.tile)} trigger=${s?.fight?.trigger?.let { "${it.item}>${it.obj}" } ?: "-"} " +
+                    "challenge=${s?.fight?.challenge ?: false} line=${s?.journal?.joinToString(" ")}",
+            )
+        }
         "reset" -> {
             player.attr.remove(FoundationRewards.rewardedKey(quest))
             // Open for play even when the bracket / legacy account would have it completed (this session only).
