@@ -572,7 +572,7 @@ object DonatorPetTool {
         val mutations = ArrayList<CacheMutation>()
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
         try {
-            for (pet in PETS) {
+            for (pet in PETS.filter { it.fights }) {
                 val npc = requireNotNull(library.data(INDEX_NPC, pet.sourceNpc ushr 7, pet.sourceNpc and 0x7F)) { "npc ${pet.sourceNpc} missing" }
                 val ids = models(npc)
                 val recol = recolours(npc)
