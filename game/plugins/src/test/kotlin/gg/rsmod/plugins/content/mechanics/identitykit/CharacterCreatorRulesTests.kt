@@ -133,4 +133,32 @@ class CharacterCreatorRulesTests {
             }
         }
     }
+
+    @Test
+    fun `randomise only picks skins and looks the player may keep`() {
+        val free = (0 until 12).toList() + listOf(28, 29)
+        val none = CharacterCreatorRules.Rights(member = false, legendary = false, unlockedMask = 0)
+        assertEquals(free, CharacterCreatorRules.randomSkins(free, none))
+        assertEquals(emptyList<Int>(), CharacterCreatorRules.randomLooks(none))
+        val some = CharacterCreatorRules.Rights(member = true, legendary = false, unlockedMask = 0b010010)
+        assertEquals(free + (12..21) + listOf(23, 26), CharacterCreatorRules.randomSkins(free, some))
+        assertEquals(emptyList<Int>(), CharacterCreatorRules.randomLooks(some))
+        val legendary = CharacterCreatorRules.Rights(member = false, legendary = true, unlockedMask = 0)
+        assertEquals(free + (12..21), CharacterCreatorRules.randomSkins(free, legendary))
+        assertTrue(CharacterCreatorRules.randomLooks(legendary).isNotEmpty())
+    }
+
+    @Test
+    fun `only a new player reads Enter 78 Deadman`() {
+        assertEquals("Enter 78 Deadman", CharacterCreatorRules.playText(firstLogin = true))
+        assertEquals("Save", CharacterCreatorRules.playText(firstLogin = false))
+    }
+
+    @Test
+    fun `the Deadman unlocks counter follows the real unlocks`() {
+        fun progress(mask: Int) = CharacterCreatorRules.unlockProgress(CharacterCreatorRules.Rights(member = true, legendary = true, unlockedMask = mask))
+        assertEquals("0/6", progress(0))
+        assertEquals("2/6", progress(0b010010))
+        assertEquals("6/6", progress(0b111111))
+    }
 }

@@ -4,7 +4,6 @@ import gg.rsmod.game.fs.def.EnumDef
 import gg.rsmod.game.fs.def.StructDef
 import gg.rsmod.game.message.impl.IfSetAngleMessage
 import gg.rsmod.game.message.impl.IfSetPlayerModelSelfMessage
-import gg.rsmod.game.message.impl.IfSetScrollVerticalMessage
 import gg.rsmod.game.model.Appearance
 import gg.rsmod.game.model.Gender
 import gg.rsmod.game.model.LegendaryLooks
@@ -12,6 +11,7 @@ import gg.rsmod.game.model.SkinColours
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER
 import gg.rsmod.game.model.timer.TimerKey
@@ -30,6 +30,7 @@ import gg.rsmod.plugins.api.ext.setComponentSprite
 import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.topParam
 import gg.rsmod.plugins.api.ext.wristParam
+import gg.rsmod.plugins.content.inter.gameframe.AccountManagement
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorUi as Ui
 
 /**
@@ -37,6 +38,8 @@ import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorUi as Ui
  * (modal/CharacterCreation.kt): every choice lives in a [State] attribute (not saved) and is shown on the player's own model
  * through [Player.creatorPreview] (only his own client sees it); [play] decides what he keeps (CharacterCreatorRules.finalize)
  * and is the only place that changes and saves the appearance. Interface [Ui.INTERFACE] uses the main gameframe modal.
+ * Since 26-12-2026 the client draws it as the approved design "OPTIE B" (client: CharacterCreatorView/-Painter/-Layout); the
+ * components here still carry the state and the clicks, the client gives them their place and look.
  *
  * Choices of the agent (owner to review, INTRO-NIEUW punten): Beard/Arms/Hands use the Top/Hair layout (list + colours);
  * a full-body top keeps its own sleeves (Arms/Hands rows do nothing, info line says so); women have no beard; Randomise
@@ -108,9 +111,6 @@ object CharacterCreator {
         /** INTRO-NIEUW/45: the last free skin he clicked here (-1 = none) and the skin he had when it opened */
         var lastFreeSkin = -1
         val ownSkin = colours.getOrElse(CharacterCreatorRules.SKIN_COLOUR) { -1 }
-
-        /** a row click by the player: that row is in view already, the list must not jump under his mouse */
-        var clickedRow = false
 
         /** per list key: the row shown yellow + radio on (client state since the window opened) */
         val highlighted = HashMap<String, Int>()
@@ -290,7 +290,7 @@ object CharacterCreator {
         }
         player.attr[STATE] = state
         // INTRO-NIEUW/61 (eigenaar 12-12): opening later starts random too; the X keeps the player's real look.
-        randomise(player, state, memberSkinStart = true)
+        randomise(player, state, refresh = false)
         mount(player, state)
         player.timers[POSITION_CHECK] = 1
     }
@@ -362,6 +362,13 @@ object CharacterCreator {
         } else {
             closeWithoutSaving(player)
         }
+    }
+
+    /** The Store button in the title bar opens the store page of the website (owner 2026-12-26); this window stays open. */
+    fun openStore(player: Player) {
+        if (!isOpen(player)) return
+        AccountManagement.link(player, "Store", AccountManagement.STORE)
+        ClientHud.send(player, "openstore")
     }
 
     fun onClosed(player: Player) {
@@ -441,7 +448,6 @@ object CharacterCreator {
         if ((part == PART_ARMS || part == PART_HANDS) && fullBodyStyle(s.looks[2], gender(s))) return
         remember(s)
         s.looks[lookSlot(part)] = kitOf(player, list, row)
-        s.clickedRow = true
         if (part == PART_TOP) fixSleeves(player, s)
         s.legendaryLook = -1
         s.random = false
@@ -492,20 +498,13 @@ object CharacterCreator {
         refreshAll(player, s)
     }
 
-    fun selectTab(
-        player: Player,
-        memberTab: Boolean,
-    ) {
-        val s = state(player) ?: return
-        if (s.memberTab == memberTab) return
-        s.memberTab = memberTab
-        refreshAll(player, s)
-    }
-
+    /** A random look out of [skins] and (1 in 5) [looks]: in the window only what this player may really keep. */
     fun randomise(
         player: Player,
         s: State = state(player)!!,
-        memberSkinStart: Boolean = false,
+        skins: List<Int> = CharacterCreatorRules.randomSkins(freeSkins(player).toList(), CharacterCreatorRules.rights(player)),
+        looks: List<Int> = CharacterCreatorRules.randomLooks(CharacterCreatorRules.rights(player)),
+        refresh: Boolean = true,
     ) {
         val rnd = java.util.concurrent.ThreadLocalRandom.current()
         remember(s)
@@ -523,14 +522,12 @@ object CharacterCreator {
         }
         fixSleeves(player, s)
         for (set in listOf("hair", "top", "legs")) s.colours[colourSlot(set)] = colourValues(player, set).random()
-        val skins = if (memberSkinStart) memberSkins else freeSkins(player).toList().drop(12) + memberSkins + unlockSkins
         s.colours[CharacterCreatorRules.SKIN_COLOUR] = skins.filter { it != oldSkin }.random()
-        s.legendaryLook =
-            if (!memberSkinStart && rnd.nextInt(5) == 0) LegendaryLooks.LOOKS.indices.filter { it != oldLook }.random() else -1
+        s.legendaryLook = if (rnd.nextInt(5) == 0) looks.filter { it != oldLook }.randomOrNull() ?: -1 else -1
         // A random avatar replaces the whole draft. Show its skin or Ankou selection even if the previous part had no options for this gender.
         s.part = PART_SKIN
         s.random = true
-        if (player.attr[STATE] === s && !memberSkinStart) refreshAll(player, s)
+        if (player.attr[STATE] === s && refresh) refreshAll(player, s)
     }
 
     /**
@@ -662,16 +659,19 @@ object CharacterCreator {
             skinPanel -> drawSkin(player, s)
             else -> drawList(player, s)
         }
-        drawPlay(player)
+        drawPlay(player, s)
         text(player, Ui.UNDO_TEXT, col(if (s.history.isEmpty()) UNDO_EMPTY else NORMAL_TEXT, "Undo"))
     }
 
-    /** The approved design has one fixed button text; the status box says whether the tried look is available. */
-    private fun drawPlay(player: Player) {
+    /** A new player enters the game with this button; everybody else only saves a look (owner 2026-12-26). */
+    private fun drawPlay(
+        player: Player,
+        s: State,
+    ) {
         hide(player, Ui.PLAY_SINGLE, false)
         hide(player, Ui.PLAY_LINE_1, true)
         hide(player, Ui.PLAY_LINE_2, true)
-        text(player, Ui.PLAY_SINGLE, "Enter 78 Deadman")
+        text(player, Ui.PLAY_SINGLE, CharacterCreatorRules.playText(s.firstLogin))
     }
 
     private fun listStatus(
@@ -697,6 +697,10 @@ object CharacterCreator {
         memberSkins.forEachIndexed { i, idx -> hide(player, Ui.SKIN_MEMBER_SEL[i], idx != selectedSkin) }
         unlockSkins.forEachIndexed { i, idx -> hide(player, Ui.SKIN_UNLOCK_SEL[i], idx != selectedSkin) }
         val rights = CharacterCreatorRules.rights(player)
+        // The client draws a tick or a lock from these: the (empty) layer of each unlock skin is visible when it is his.
+        unlockSkins.forEach { hide(player, Ui.PODIUM_SKIN.getValue(it), !CharacterCreatorRules.skinAllowed(it, rights)) }
+        hide(player, Ui.ICON_LOCK_MEMBER, rights.memberColours)
+        text(player, Ui.UNLOCK_COUNT, CharacterCreatorRules.unlockProgress(rights))
         val name = skinName(player, skin)
         when {
             s.legendaryLook >= 0 -> skinStatus(player, LegendaryLooks.LOOKS[s.legendaryLook].name, "Legendary look", NORMAL_TEXT)
@@ -779,17 +783,12 @@ object CharacterCreator {
                 player.setComponentSprite(Ui.INTERFACE, list.radio[old], Ui.RADIO_OFF)
             }
             if (row >= 0) {
+                // the client scrolls the chosen row into view (CharacterCreatorView): it knows how tall its rows are
                 text(player, list.text[row], col(SELECTED_TEXT, list.names[row]))
                 player.setComponentSprite(Ui.INTERFACE, list.radio[row], Ui.RADIO_ON)
-                if (!s.clickedRow) {
-                    // design v3.1 (panel_style first = chosen - 6): the chosen row is the lowest of the 7 rows in view
-                    val max = (list.names.size - 7).coerceAtLeast(0) * Ui.ROW_H
-                    player.write(IfSetScrollVerticalMessage(hash(list.layer), ((row - 6) * Ui.ROW_H).coerceIn(0, max)))
-                }
             }
             s.highlighted[key] = row
         }
-        s.clickedRow = false
         val sleeves = (part == PART_ARMS || part == PART_HANDS) && fullBodyStyle(s.looks[2], gender(s))
         listStatus(player, if (row >= 0) list.names[row] else "-", if (sleeves) "This top has its own sleeves" else "Available now")
     }

@@ -19,8 +19,7 @@ on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_GENDER_MALE) { Charac
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_GENDER_FEMALE) { CharacterCreator.selectGender(player, female = true) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_RANDOMISE) { if (CharacterCreator.isOpen(player)) CharacterCreator.randomise(player) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_UNDO) { CharacterCreator.undo(player) }
-on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_APPEARANCE_TAB) { CharacterCreator.selectTab(player, memberTab = false) }
-on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_MEMBER_TAB) { CharacterCreator.selectTab(player, memberTab = true) }
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_STORE) { CharacterCreator.openStore(player) }
 
 Ui.SKIN_FREE_CLICK.forEachIndexed { i, component ->
     on_button(interfaceId = Ui.INTERFACE, component = component) {

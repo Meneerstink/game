@@ -24,6 +24,7 @@ object AccountManagement {
     private const val OP1 = 0x2
     const val WEBSITE = "https://78legacy.com"
     const val COMMUNITY = "https://78legacy.com/community"
+    const val STORE = "https://78legacy.com/store"
     const val DISCORD = "https://discord.gg/geKjvmycCv"
     private val PAGE = AttributeKey<Int>()
 
