@@ -585,11 +585,12 @@ on_world_init {
         }
         obstacle {
             walkToTile(player, Tile(2486, 3515))
-            walkToTile(player, Tile(2487, 3515))
+            // AUDIT-2612: 2487,3515 is the rock itself (solid): a normal step onto or off it is refused, so nobody ever came down (bots, 26-12).
+            walkOverTile(player, Tile(2487, 3515), Render.NONE)
             player.animate(ANIM_HUMAN_CLIMBING_DOWN)
             exactMove(player, Tile(2488, 3516), delay = 80, direction = Direction.SOUTH, startDelay = 20)
             wait(1)
-            walkToTile(player, Tile(2489, 3517))
+            walkOverTile(player, Tile(2489, 3517), Render.CLIMBING)
             climbDownRocks(player, ANIM_HUMAN_CLIMBING_DOWN, Tile(2489, 3521), 120, Direction.SOUTH)
             gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:grand tree rocks") // AUDIT-2612: no xp here (Western medium 1)
         }
@@ -611,7 +612,7 @@ on_world_init {
             walkOverTile(player, Tile(2488, 3516), Render.CLIMBING)
             walkOverTile(player, Tile(2487, 3515), Render.CLIMBING)
             player.resetRenderAnimation()
-            walkToTile(player, Tile(2486, 3515))
+            walkOverTile(player, Tile(2486, 3515), Render.NONE)
             gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:grand tree rocks")
         }
     }
