@@ -59,7 +59,7 @@ object BossDeadmanPoints {
             "vet'ion" to 5,
             "scorpia" to 5,
             "king black dragon" to 5,
-            "nex" to 5,
+            "nex" to 35, // eigenaar 26-12-2026: "akkoord" (was 5), gelijk aan de Corporeal Beast
             "chaos fanatic" to 4,
             "crazy archaeologist" to 4,
             // Our bosses outside the OSRS table (owner-approved proposal 20-11).
