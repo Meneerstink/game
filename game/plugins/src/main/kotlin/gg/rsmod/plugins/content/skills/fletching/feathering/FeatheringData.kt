@@ -55,6 +55,8 @@ enum class FeatheringData(
         experience = 7.0,
     ),
     RUNITE_BOLTS(product = Items.RUNITE_BOLTS, raw = Items.RUNITE_BOLTS_UNF, levelRequirement = 69, experience = 10.0),
+    // OSRS Wiki "Dragon bolts": 84 Fletching, 120 xp for ten (the unfinished bolts drop from Vorkath, Nex and the dragons of Lithkren).
+    DRAGON_BOLTS(product = Items.OSRS_DRAGON_BOLTS, raw = Items.OSRS_DRAGON_BOLTS_UNF, levelRequirement = 84, experience = 12.0),
 
     BRONZE_DART(product = Items.BRONZE_DART, raw = Items.BRONZE_DART_TIP, levelRequirement = 10, experience = 1.8),
     IRON_DART(product = Items.IRON_DART, raw = Items.IRON_DART_TIP, levelRequirement = 22, experience = 3.8),
