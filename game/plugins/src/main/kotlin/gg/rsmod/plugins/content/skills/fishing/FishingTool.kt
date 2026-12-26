@@ -194,7 +194,7 @@ enum class FishingTool(
         baitId = listOf(Items.RAW_KARAMBWANJI), // Wiki Raw karambwan: every catch uses one raw karambwanji
         option = "fish",
         fish = listOf(Fish.RAW_KARAMBWAN),
-        identifier = "Fish",
+        identifier = "Karambwan vessel",
     ),
 
     OILY_FISHING_ROD(

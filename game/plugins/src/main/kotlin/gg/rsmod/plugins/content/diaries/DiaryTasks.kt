@@ -388,7 +388,7 @@ object DiaryTasks {
         t(D, Tier.MEDIUM, 11, "Open the Muddy Chest in the lava maze.", Ev("chest:muddy"))
         t(D, Tier.HARD, 1, "Cast any of the 3 God spells against another player in the Wilderness.", Ev("god_spell:player", WILDERNESS), "Magic 60")
         t(D, Tier.HARD, 2, "Charge an Air Orb.", Gain(s("Air orb")), "Magic 66")
-        t(D, Tier.HARD, 3, "Catch a Black warlock.", Ev("hunt:black warlock"), "Hunter 54", osrs = "Catch a Black Salamander in the Wilderness.")
+        t(D, Tier.HARD, 3, "Catch a Black Salamander in the Wilderness.", Ev("hunt:black salamander"), "Hunter 67")
         t(D, Tier.HARD, 4, "Mine some Adamantite ore in the Wilderness.", Gain(s("Adamantite ore"), WILDERNESS), "Mining 70", osrs = "Smith an Adamant scimitar in the Resource Area.")
         t(D, Tier.HARD, 5, "Kill a Lava Dragon.", Kill(s("Lava dragon"), WILDERNESS))
         t(D, Tier.HARD, 6, "Kill the Chaos Elemental.", Kill(s("Chaos Elemental")))

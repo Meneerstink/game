@@ -128,4 +128,21 @@ class HunterCreaturesTests {
         assertEquals(Items.BLACK_WARLOCK, Butterflies.byNpc(gg.rsmod.plugins.api.cfg.Npcs.BLACK_WARLOCK)!!.jarred)
         assertTrue(Butterflies.ALL.all { Butterflies.byNpc(it.npc) == it })
     }
+
+    @Test
+    fun `a butterfly is caught barehanded ten levels higher`() {
+        val levels = Butterflies.ALL.associate { it.name to Hunter.butterflyLevel(it, net = false) }
+        assertEquals(mapOf("Ruby harvest" to 25, "Sapphire glacialis" to 35, "Snowy knight" to 45, "Black warlock" to 55), levels)
+        Butterflies.ALL.forEach { assertEquals(it.level, Hunter.butterflyLevel(it, net = true)) }
+    }
+
+    @Test
+    fun `a freed black warlock boosts Strength by 4 plus 15 percent`() {
+        val player = mockk<Player>(relaxed = true)
+        val skills = mockk<gg.rsmod.game.model.skill.SkillSet>(relaxed = true)
+        every { player.skills } returns skills
+        every { skills.getMaxLevel(gg.rsmod.plugins.api.Skills.STRENGTH) } returns 99
+        HunterRelease.boost(player, Items.BLACK_WARLOCK)
+        io.mockk.verify(exactly = 1) { skills.alterCurrentLevel(gg.rsmod.plugins.api.Skills.STRENGTH, 18, 18) }
+    }
 }
