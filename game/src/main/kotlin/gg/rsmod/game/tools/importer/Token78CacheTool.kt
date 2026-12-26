@@ -89,7 +89,7 @@ object Token78CacheTool {
         u8(4); u16(pictures[picture].zoom)
         u8(5); u16(XAN)
         u8(11)
-        u8(12); u16(0); u16(1)
+        u8(12); u16(0); u16(0) // no value in coins
         if (picture == 0) {
             for (i in 1 until STACKS.size) {
                 u8(100 + i - 1); u16(TOKEN + i); u16(STACKS[i])

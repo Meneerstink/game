@@ -20,6 +20,7 @@ class Token78CacheToolTests {
         val def = ItemDef(tool.TOKEN).also { it.decode(Unpooled.wrappedBuffer(tool.item(0))) }
         assertEquals("78 Token", def.name)
         assertTrue(def.stackable)
+        assertEquals("no value in coins", 0, def.cost)
         val opcodes = ItemDefCodec.describeOpcodes(tool.item(0)).joinToString(" ")
         assertFalse("no Grand Exchange flag: $opcodes", Regex("(^| )65(=| |$)").containsMatchIn(opcodes))
     }
