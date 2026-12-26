@@ -7,7 +7,8 @@ All figures are this server's own, in hitpoints as you see them in the game (one
 - A familiar attacks once every **7 ticks** (4.2 seconds) and has **400 hitpoints** at most.
 - Every familiar has two max hits: one against monsters and one against players. A hit that lands does at least 1.
 - Familiars fight players in **multi-way combat only**. Protect from Summoning stops their attacks.
-- A **beast of burden never attacks** and never hits back. It only carries. The albino rat does not attack either.
+- A **beast of burden never attacks** and never hits back. It only carries.
+- The **unicorn stallion, bunyip and void spinner** only fight back when they are attacked themselves; you can't order them to attack.
 - Special moves that do damage work on **monsters only**. Famine works on players.
 - Special moves always hit, except **Steel of Legends** and **Iron Within**, which can miss like a normal attack.
 - A familiar has 60 special-move points and gets 15 back every 30 seconds. Every special move uses one scroll and the points in the table.
@@ -27,7 +28,7 @@ All figures are this server's own, in hitpoints as you see them in the game (one
 | Desert wyrm | 18 | 1 | 47 | Melee | 3 | 1 | 19 |
 | Spirit scorpion | 19 | 2 | 67 | Melee | 4 | 2 | 17 |
 | Spirit Tz-Kih | 22 | 3 | 63 | Magic | 4 | 2 Prayer | 18 |
-| Albino rat | 23 | 3 | 68 | Melee | never attacks | never attacks | 22 |
+| Albino rat | 23 | 3 | 68 | Melee | 4 | 2 | 22 |
 | Spirit kalphite | 25 | 3 | 77 | Melee | never attacks | never attacks | 22 |
 | Compost mound | 28 | 6 | 93 | Melee | 3 | 1 | 24 |
 | Giant chinchompa | 29 | 1 | 97 | Melee | 3 | 1 | 31 |
@@ -36,7 +37,7 @@ All figures are this server's own, in hitpoints as you see them in the game (one
 | Beaver | 33 | 4 | - | Does not fight | - | - | 27 |
 | Void ravager | 34 | 4 | 121 | Melee | 3 | 1 | 27 |
 | Void shifter | 34 | 4 | 121 | Melee | 3 | 1 | 94 |
-| Void spinner | 34 | 4 | 59 | Melee | 3 | 1 | 27 |
+| Void spinner | 34 | 4 | 121 | Melee | 3 | 1 | 27 |
 | Void torcher | 34 | 4 | 121 | Melee | 3 | 1 | 94 |
 | Bronze minotaur | 36 | 9 | 133 | Melee | 4 | 2 | 30 |
 | Bull ant | 40 | 5 | 154 | Melee | never attacks | never attacks | 30 |
@@ -69,7 +70,7 @@ All figures are this server's own, in hitpoints as you see them in the game (one
 | Barker toad | 66 | 7 | 340 | Melee | 5 | 3 | 8 |
 | Mithril minotaur | 66 | 9 | 340 | Melee | 5 | 3 | 55 |
 | War tortoise | 67 | 7 | 348 | Melee | never attacks | never attacks | 43 |
-| Bunyip | 68 | 7 | 40 | Melee | 5 | 3 | 44 |
+| Bunyip | 68 | 7 | 355 | Melee | 5 | 3 | 44 |
 | Fruit bat | 69 | 7 | - | Does not fight | - | - | 45 |
 | Ravenous locust | 70 | 4 | 370 | Melee | 5 | 3 | 24 |
 | Arctic bear | 71 | 8 | 381 | Melee | 5 | 3 | 28 |

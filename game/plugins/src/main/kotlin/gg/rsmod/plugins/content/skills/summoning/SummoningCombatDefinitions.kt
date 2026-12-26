@@ -7,7 +7,8 @@ package gg.rsmod.plugins.content.skills.summoning
  * NERF-2612 (owner 2026-12-26, familiar by familiar): attack speed, both max hits and the hitpoints below are his, no longer the
  * 2011 ones (Void: every 4 ticks, 3-24.4 on everybody, up to 754 hitpoints). Every attack takes [FAMILIAR_ATTACK_SPEED] ticks, no
  * familiar has more than [FAMILIAR_MAX_HITPOINTS] and players are hit less hard than monsters. The levels, styles and animations
- * are unchanged. Guide: docs/guides/SUMMONING.md (FamiliarNerfTests keeps the two equal).
+ * are unchanged. The bunyip (every donor: 40 hitpoints at level 68) and the void spinner (59, its three sisters 121) follow the line of
+ * the others since the same evening ("fix alles"): 355 and 121. Guide: docs/guides/SUMMONING.md (FamiliarNerfTests keeps the two equal).
  */
 /** Every familiar attacks once in this many ticks (owner 2026-12-26: "alle summoning familiars naar 7 ticks dat staat vast"). */
 const val FAMILIAR_ATTACK_SPEED = 7
@@ -105,7 +106,9 @@ object SummoningCombatDefinitions {
             SummoningPouchData.ALBINO_RAT, 6848, 680, 22, 22,
             22, 22, 22, FamiliarAttackStyle.MELEE,
             FamiliarAssistMode.ASSIST, 1, FAMILIAR_ATTACK_SPEED, 40, 20,
-            -1, 14861, -1, -1, -1,
+            // The rat of its own skeleton (3023, as its walk 14862): Void giant_rat attack / defend / death. Darkan's 15514 / 15518 are
+            // an imported weapon animation in this cache.
+            14859, 14861, 14860, -1, -1,
         ),
         SummoningCombatDefinition(
             SummoningPouchData.SPIRIT_KALPHITE, 6995, 770, 25, 25,
@@ -156,7 +159,7 @@ object SummoningCombatDefinitions {
             8131, 8132, 8133, -1, -1,
         ),
         SummoningCombatDefinition(
-            SummoningPouchData.VOID_SPINNER, 7334, 590, 31, 30,
+            SummoningPouchData.VOID_SPINNER, 7334, 1210, 31, 30,
             28, 31, 31, FamiliarAttackStyle.MELEE,
             FamiliarAssistMode.DEFENSIVE_ONLY, 1, FAMILIAR_ATTACK_SPEED, 30, 10,
             8172, 8173, 8176, -1, -1,
@@ -354,7 +357,7 @@ object SummoningCombatDefinitions {
             8286, 8287, 8285, -1, -1,
         ),
         SummoningCombatDefinition(
-            SummoningPouchData.BUNYIP, 6814, 400, 72, 35,
+            SummoningPouchData.BUNYIP, 6814, 3550, 72, 35,
             64, 72, 72, FamiliarAttackStyle.MELEE,
             FamiliarAssistMode.DEFENSIVE_ONLY, 1, FAMILIAR_ATTACK_SPEED, 50, 30,
             7741, 7739, 7740, -1, -1,
@@ -535,8 +538,8 @@ object SummoningCombatDefinitions {
         check(definitions.size == 78) { "Expected 78 familiar combat ledger rows, found ${definitions.size}." }
         check(byBaseNpc.size == 78) { "Duplicate base familiar NPC in combat ledger." }
         check(combatValues.size == 73) { "Expected 73 fighting familiars, found ${combatValues.size}." }
-        check(executableCombatValues.size == 72) { "Expected 72 fully sourced executable combat rows, found ${executableCombatValues.size}." }
-        check(blockedCombatValues.singleOrNull()?.pouch == SummoningPouchData.ALBINO_RAT) { "Only Albino Rat may remain animation-blocked." }
+        check(executableCombatValues.size == 73) { "Expected 73 fully sourced executable combat rows, found ${executableCombatValues.size}." }
+        check(blockedCombatValues.isEmpty()) { "${blockedCombatValues.map { it.pouch.name }} fight without an attack or death animation." }
         executableCombatValues.forEach { definition ->
             check(definition.hitpoints in 1..FAMILIAR_MAX_HITPOINTS && definition.maxHit > 0)
             check(definition.maxHitPlayers in 1..definition.maxHit) { "${definition.pouch.name} hits players harder than monsters." }

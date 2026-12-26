@@ -12,8 +12,8 @@ class SummoningCombatDefinitionTests {
         assertEquals(78, SummoningCombatDefinitions.values.size)
         assertEquals(73, SummoningCombatDefinitions.combatValues.size)
         assertEquals(5, SummoningCombatDefinitions.values.count { !it.canFight })
-        assertEquals(72, SummoningCombatDefinitions.executableCombatValues.size)
-        assertEquals(SummoningPouchData.ALBINO_RAT, SummoningCombatDefinitions.blockedCombatValues.single().pouch)
+        assertEquals(73, SummoningCombatDefinitions.executableCombatValues.size)
+        assertEquals(emptyList(), SummoningCombatDefinitions.blockedCombatValues.map { it.pouch })
         assertTrue(SummoningCombatDefinitions.executableCombatValues.all { it.maxHit > 0 && it.attackAnimation >= 0 })
     }
 

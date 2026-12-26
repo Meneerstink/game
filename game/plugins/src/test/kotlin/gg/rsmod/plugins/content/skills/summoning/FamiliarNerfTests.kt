@@ -51,8 +51,7 @@ class FamiliarNerfTests {
             )
         }
 
-    /** The albino rat has his figures too, but no attack animation: it never attacks ([SummoningCombatDefinition.isExecutable]). */
-    private val fighters get() = SummoningCombatDefinitions.combatValues
+    private val fighters get() = SummoningCombatDefinitions.executableCombatValues
 
     private fun definition(pouch: SummoningPouchData) = SummoningCombatDefinitions.getByNpc(pouch.npc)!!
 
@@ -71,6 +70,9 @@ class FamiliarNerfTests {
     fun `every familiar attacks once in seven ticks and has four hundred hitpoints at most`() {
         assertEquals(setOf(7), fighters.map { it.attackSpeed }.toSet())
         assertEquals(4000, fighters.maxOf { it.hitpoints })
+        // The two that had a tenth and a half of their neighbours, on his "fix alles".
+        assertEquals(3550, definition(SummoningPouchData.BUNYIP).hitpoints)
+        assertEquals(definition(SummoningPouchData.VOID_RAVAGER).hitpoints, definition(SummoningPouchData.VOID_SPINNER).hitpoints)
         // Lower ones stayed as they were.
         assertEquals(150, definition(SummoningPouchData.SPIRIT_WOLF).hitpoints)
         assertEquals(4000, definition(SummoningPouchData.STEEL_TITAN).hitpoints)
@@ -173,7 +175,7 @@ class FamiliarNerfTests {
         fighters.forEach {
             val row = rows[name(it.pouch)]?.first() ?: error("${it.pouch} is not in the guide")
             val players = if (FamiliarCombat.drainsPrayer(it.pouch)) "${it.maxHitPlayers / 10} Prayer" else "${it.maxHitPlayers / 10}"
-            val hits = if (!it.isExecutable || BeastOfBurden.storageFor(it.pouch)?.withdrawOnly == false) listOf("never attacks", "never attacks") else listOf("${it.maxHit / 10}", players)
+            val hits = if (BeastOfBurden.storageFor(it.pouch)?.withdrawOnly == false) listOf("never attacks", "never attacks") else listOf("${it.maxHit / 10}", players)
             assertEquals(listOf("${it.pouch.level}", "${it.hitpoints / 10}") + hits, listOf(row[1], row[3], row[5], row[6]), it.pouch.name)
         }
         SummoningScrollData.values().forEach { scroll ->

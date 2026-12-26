@@ -69,6 +69,8 @@ object FamiliarCombat {
         SummoningPouchData.DESERT_WYRM to NormalAttackSounds(4309),
         SummoningPouchData.SPIRIT_SCORPION to NormalAttackSounds(4280),
         SummoningPouchData.SPIRIT_TZ_KIH to NormalAttackSounds(4627, ranged = 4630),
+        // lore_giant_rat (667 synth 4266 = OSRS 4588 byte for byte); its hit 4188 and death 4230 are the same creature's.
+        SummoningPouchData.ALBINO_RAT to NormalAttackSounds(4266),
         SummoningPouchData.COMPOST_MOUND to NormalAttackSounds(4233),
         SummoningPouchData.GIANT_CHINCHOMPA to NormalAttackSounds(4675),
         SummoningPouchData.HONEY_BADGER to NormalAttackSounds(4160),
