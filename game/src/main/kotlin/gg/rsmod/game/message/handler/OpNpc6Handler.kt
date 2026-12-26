@@ -25,7 +25,9 @@ class OpNpc6Handler : MessageHandler<OpNpc6Message> {
         log(client, "Npc option 6: index=%d, npc=%s", message.index, npc)
 
         val override = npc.attr[gg.rsmod.game.model.attr.EXAMINE_OVERRIDE_ATTR]
-        if (override != null) client.writeMessage(override) else world.sendExamine(client, npc.id, ExamineEntityType.NPC)
+        // A multi npc has no name or examine of its own: the player examines the shape he sees (night run 26-12: it answered nothing).
+        val shape = if (npc.def.examine == null) npc.getTransform(client).takeIf { it != -1 } ?: npc.id else npc.id
+        if (override != null) client.writeMessage(override) else world.sendExamine(client, shape, ExamineEntityType.NPC)
         world.npcExamineExtra?.invoke(npc)?.let { client.writeMessage(it) }
     }
 }
