@@ -33,7 +33,7 @@ products:
     legendary_months: 3
   # Packs of kits: every kit is one of the 78 Token store, all of them looks.
   - id: pack_dragon
-    name: Gilded dragon pack
+    name: Dragon pack
     items:
       - { id: 23654, amount: 1 } # full helm (g)
       - { id: 23660, amount: 1 } # platebody (g)
@@ -57,12 +57,12 @@ products:
       - { id: 22348, amount: 1 } # torture
       - { id: 22353, amount: 1 } # tormented
   - id: pack_whip
-    name: Fire and ice whip pack
+    name: Whip pack
     items:
       - { id: 23780, amount: 1 }
       - { id: 23782, amount: 1 }
   - id: pack_darkbow
-    name: Dark bow paint pack
+    name: Dark bow pack
     items:
       - { id: 23793, amount: 1 }
       - { id: 23795, amount: 1 }
