@@ -75,6 +75,8 @@ fun attemptPickableDoor(player: Player) {
         // Clicked from the tile beside the door (reach allows that): step in front of it first instead of "The door is blocked" (26-12).
         if (gg.rsmod.plugins.content.mechanics.doors.DoorCrossing.destination(player.tile, obj) == null) {
             gg.rsmod.plugins.content.mechanics.doors.DoorCrossing.nearSide(player.tile, obj)?.let { player.walkTo(this, it) }
+            var waited = 0
+            while (player.movementQueue.hasDestination() && waited++ < 10) wait(1)
         }
         // One shared crossing rule for every door script (DoorCrossing, owner priority #1 2026-10-03).
         if (gg.rsmod.plugins.content.mechanics.doors.DoorCrossing.destination(player.tile, obj) == null) {
