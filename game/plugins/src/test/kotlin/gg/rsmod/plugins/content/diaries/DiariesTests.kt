@@ -302,6 +302,21 @@ class DiariesTests {
     }
 
     @Test
+    fun `AUDIT-2612 a shortcut that gives no experience tells the diary itself`() {
+        val sources = java.io.File("src/main/kotlin/gg/rsmod/plugins/content").walk().filter { it.isFile && it.name != "DiaryTasks.kt" && it.path.contains(Regex("traversal|agility|diaries|objs|areas")) }
+            .joinToString("\n") { it.readText() }
+        fun keys(t: Diaries.Trigger): List<String> = when (t) {
+            is Diaries.Trigger.Ev -> listOf(t.key)
+            is Diaries.Trigger.Steps -> t.steps.flatMap(::keys)
+            is Diaries.Trigger.All -> t.parts.flatMap(::keys)
+            else -> emptyList()
+        }
+        val shortcuts = Diaries.TASKS.flatMap { keys(it.trigger) }.filter { it.startsWith("shortcut:") }.toSet()
+        assertTrue("shortcut:obelisk grapple" in shortcuts && "shortcut:karamja grapple" in shortcuts)
+        assertEquals(emptyList(), shortcuts.filter { "\"$it\"" !in sources })
+    }
+
+    @Test
     fun `AUDIT-2612 the Lletya elves count as an elf for the elite Western task`() {
         assertEquals("elf", Pickpocketing.diaryName(PickpocketTarget.Elf, "Goreu"))
         assertEquals("hero", Pickpocketing.diaryName(PickpocketTarget.Hero, "Hero"))
@@ -309,8 +324,8 @@ class DiariesTests {
 
     @Test
     fun `a steps task finished without its requirement starts over and completes when done again with the levels`() {
-        // Falador medium 7: grapple up + jump off the north wall (Agility xp on the wall, then at its foot); needs Strength 37 + Ranged 19,
-        // which the agility xp itself does not enforce. Before D7 27-11 the full progress stayed and the task could never complete.
+        // Falador medium 7: grapple up + jump off the north wall (the wall's own events, a grapple gives no xp); needs Strength 37 + Ranged 19,
+        // which the events themselves do not enforce. Before D7 27-11 the full progress stayed and the task could never complete.
         val task = Diaries.TASKS.first { it.diary == Diary.FALADOR && it.tier == Tier.MEDIUM && it.text.startsWith("Grapple up") }
         val skills = mockk<gg.rsmod.game.model.skill.SkillSet>()
         val xp = DoubleArray(25)
@@ -320,16 +335,13 @@ class DiariesTests {
         every { skills.getCurrentXp(any()) } answers { xp[firstArg()] }
         every { skills.getMaxLevel(any()) } answers { if (firstArg<Int>() == 2) str else 99 }
         every { skills.getCurrentLevel(any()) } answers { if (firstArg<Int>() == 2) str else 99 }
-        val top = gg.rsmod.game.model.Tile(3005, 3394, 1)
-        val foot = gg.rsmod.game.model.Tile(3005, 3394, 0)
-        var at = top
-        every { player.tile } answers { at }
-        fun agility(tile: gg.rsmod.game.model.Tile) { at = tile; xp[16] += 100.0; Diaries.tick(player) }
+        every { player.tile } returns gg.rsmod.game.model.Tile(3005, 3394, 1)
+        fun wall() { Diaries.event(player, "shortcut:falador wall grapple"); Diaries.event(player, "shortcut:falador wall jump") }
         Diaries.tick(player) // first snapshot
-        agility(top); agility(foot)
+        wall()
         assertFalse(Diaries.isDone(player, task.id), "Strength 30 < 37: the task must not count")
         str = 37
-        agility(top); agility(foot)
+        wall()
         assertTrue(Diaries.isDone(player, task.id), "done again with the levels: the task completes")
     }
 

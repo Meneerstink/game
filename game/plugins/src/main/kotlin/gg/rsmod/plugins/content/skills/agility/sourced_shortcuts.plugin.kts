@@ -592,6 +592,7 @@ on_world_init {
             wait(1)
             walkOverTile(player, Tile(2489, 3517), Render.NONE)
             climbDownRocks(player, ANIM_HUMAN_CLIMBING_DOWN, Tile(2489, 3521), 120, Direction.SOUTH)
+            gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:grand tree rocks") // AUDIT-2612: no xp here (Western medium 1)
         }
     }
     shortcut(9317, "Climb") {
@@ -611,7 +612,8 @@ on_world_init {
             walkOverTile(player, Tile(2488, 3516), Render.CLIMBING)
             walkOverTile(player, Tile(2487, 3515), Render.CLIMBING)
             player.resetRenderAnimation()
-            walkToTile(player, Tile(2486, 3515))
+            walkOverTile(player, Tile(2486, 3515), Render.NONE)
+            gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:grand tree rocks")
         }
     }
 
