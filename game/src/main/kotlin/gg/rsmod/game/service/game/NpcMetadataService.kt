@@ -71,6 +71,22 @@ class NpcMetadataService : Service {
                 def.examine = metadata.examine
             }
         }
+        fillMissingExamines(definitions.getAll(NpcDef::class.java).values.filterIsInstance<NpcDef>())
+    }
+
+    companion object {
+        /**
+         * Night run 26-12: a named npc without a line of its own (copies, imports, multi npcs) answered an examine with nothing at all.
+         * It takes the most common examine among the npcs of the same name, like the locs (ObjectMetadataService).
+         */
+        fun fillMissingExamines(all: Collection<NpcDef>) {
+            fun named(def: NpcDef) = def.name.isNotBlank() && !def.name.equals("null", ignoreCase = true)
+            val byName =
+                all.filter { named(it) && it.examine != null }
+                    .groupBy { it.name.lowercase() }
+                    .mapValues { (_, defs) -> defs.groupingBy { it.examine!! }.eachCount().maxByOrNull { it.value }!!.key }
+            all.filter { named(it) && it.examine == null }.forEach { it.examine = byName[it.name.lowercase()] }
+        }
     }
 
     private data class Metadata(

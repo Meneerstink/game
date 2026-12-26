@@ -340,6 +340,6 @@ listOf(58, 2013, 2989, 2990, 2991, 2992, 2993, 2994).filter { if_obj_has_option(
             if (!player.inventory.contains(Items.SPADE)) player.message("You need a spade to dig for red vine worms.")
             else if (FishingContest.stage(player) == 1) FoundationQuests.trySearch(player, FishingContest, 1)
             else ExtraQuests.reclaim(player, Items.RED_VINE_WORM)
-        }
+        } else player.message(gg.rsmod.game.model.entity.Entity.NOTHING_INTERESTING_HAPPENS)
     }
 }

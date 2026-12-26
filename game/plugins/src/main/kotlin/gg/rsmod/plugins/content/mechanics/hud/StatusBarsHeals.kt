@@ -19,9 +19,7 @@ object StatusBarsHeals {
         Food.values.mapNotNull { food ->
             val heal = when (food) {
                 Food.KEBAB -> 0
-                Food.ANGLERFISH, Food.BLIGHTED_ANGLERFISH -> Foods.anglerfishHeal(hitpointsLevel)
-                Food.SWEETCORN_BOWL, Food.COOKED_SWEETCORN -> Foods.sweetcornHeal(hitpointsLevel)
-                else -> food.hitpoints
+                else -> Foods.levelHeal(food, hitpointsLevel) ?: food.hitpoints
             }
             if (heal > 0 && food.item > 0) "${food.item}:$heal" else null
         }.distinct()

@@ -19108,3 +19108,2896 @@
   examine: "An experienced treasure hunter."
 - id: 16067
   examine: "An experienced treasure hunter."
+# Night run 26-12: examines the file never had (2009scape npc_configs.json by id and name, Darkan npc examines.json); without a line the click answered nothing.
+- id: 3293
+  examine: "She'll store my items for me."
+- id: 3409
+  examine: "A sentient plant - ready, willing and able to kill."
+- id: 3411
+  examine: "A sentient plant - ready, willing and able to kill."
+- id: 3450
+  examine: "An aggressive humanoid."
+- id: 3509
+  examine: "Chronicler and regaler of your piratical exploits."
+- id: 3579
+  examine: "Is it a sheep?"
+- id: 3584
+  examine: "A pet Troll."
+- id: 3591
+  examine: "A darkened horror from the ocean depths."
+- id: 3611
+  examine: "It looks like the original musician died long ago."
+- id: 3614
+  examine: "Don't move. Maybe she won't be able to see you."
+- id: 3622
+  examine: "I wonder if he'd let me borrow his hatchet?"
+- id: 3634
+  examine: "A high-ranking Vyrewatch, in charge of blood collection and quality."
+- id: 3658
+  examine: "Is that really Tolna?"
+- id: 3670
+  examine: "You seem like a decent fellow. He'd hate to kill you."
+- id: 3705
+  examine: "He's mastered the many skills of RuneScape."
+- id: 3709
+  examine: "A Wilderness fighter of massive repute."
+- id: 3711
+  examine: "It's a pretty big bat."
+- id: 3726
+  examine: "An ugly green creature."
+- id: 3790
+  examine: "A squire of balance."
+- id: 3791
+  examine: "A squire of balance."
+- id: 3792
+  examine: "A squire of balance."
+- id: 3793
+  examine: "A squire of balance."
+- id: 3794
+  examine: "A squire of balance."
+- id: 3795
+  examine: "A squire of balance."
+- id: 3796
+  examine: "A squire of balance."
+- id: 3797
+  examine: "A squire of balance."
+- id: 3798
+  examine: "A squire of balance."
+- id: 3799
+  examine: "A squire of balance."
+- id: 3800
+  examine: "A squire of balance."
+- id: 3805
+  examine: "Posts things."
+- id: 3809
+  examine: "Tally Ho!"
+- id: 3810
+  examine: "Huzzah!"
+- id: 3811
+  examine: "Up up and away!"
+- id: 3812
+  examine: "Up up and away!"
+- id: 3921
+  examine: "She owns the clothes shop."
+- id: 3929
+  examine: "A Fremennik teenager."
+- id: 3936
+  examine: "A dwarf miner. He's digging holes in the walls."
+- id: 4229
+  examine: "Large, heavy, with sharp things attached to its head."
+- id: 4239
+  examine: "I hope she can find all the ingredients!"
+- id: 4241
+  examine: "He knows how to buttle."
+- id: 4248
+  examine: "Someone has to get rid of all the stone they dug Keldagrim out of."
+- id: 4307
+  examine: "A guard for the humans against monster group."
+- id: 4373
+  examine: "A colourful bird."
+- id: 4388
+  examine: "Eeek! A ghost!"
+- id: 4405
+  examine: "He seems to have been hired to guard just this one display!"
+- id: 4434
+  examine: "A healing fairy."
+- id: 4437
+  examine: "Looks otherworldy..."
+- id: 4438
+  examine: "Horseplay."
+- id: 4439
+  examine: "Half horse, half woman."
+- id: 4443
+  examine: "A delicate creature from this strange realm."
+- id: 4455
+  examine: "Fairy ring maintenance division."
+- id: 4472
+  examine: "Ugly and bad-tempered."
+- id: 4478
+  examine: "That's a strange hat for a local."
+- id: 4481
+  examine: "An ugly goblin... bleurgh!"
+- id: 4486
+  examine: "An ugly green creature."
+- id: 4487
+  examine: "An ugly green creature."
+- id: 4490
+  examine: "An ugly green creature."
+- id: 4499
+  examine: "An ugly goblin... bleurgh!"
+- id: 4501
+  examine: "Is he real or is it just my imagination?"
+- id: 4502
+  examine: "Does she really exist?"
+- id: 4521
+  examine: "How does it see where to sweep?"
+- id: 4534
+  examine: "She looks weary."
+- id: 4579
+  examine: "He makes pots."
+- id: 4633
+  examine: "An ugly green creature."
+- id: 4634
+  examine: "An ugly green creature."
+- id: 4635
+  examine: "An ugly green creature."
+- id: 4636
+  examine: "An ugly green creature."
+- id: 4637
+  examine: "An ugly green creature."
+- id: 4717
+  examine: "A flea-infested, pale-looking excuse for a man."
+- id: 4718
+  examine: "A flea-infested, pale-looking excuse for a man."
+- id: 4719
+  examine: "This citizen looks pale, tired and old!"
+- id: 4720
+  examine: "This citizen looks pale, tired and old!"
+- id: 4721
+  examine: "This citizen looks pale, tired and old!"
+- id: 4722
+  examine: "This citizen looks pale, tired and old!"
+- id: 4723
+  examine: "This citizen looks pale, tired and old!"
+- id: 4724
+  examine: "This citizen looks pale, tired and old!"
+- id: 4725
+  examine: "This citizen looks pale, tired and old!"
+- id: 4726
+  examine: "This citizen looks pale, tired and old!"
+- id: 4733
+  examine: "Cowardly mage."
+- id: 4734
+  examine: "This citizen looks pale, tired and old!"
+- id: 4735
+  examine: "This citizen looks pale, tired and old!"
+- id: 4736
+  examine: "This citizen looks pale, tired and old!"
+- id: 4737
+  examine: "This citizen looks pale, tired and old!"
+- id: 4738
+  examine: "This citizen looks pale, tired and old!"
+- id: 4739
+  examine: "This citizen looks pale, tired and old!"
+- id: 4740
+  examine: "This citizen looks pale, tired and old!"
+- id: 4741
+  examine: "This citizen looks pale, tired and old!"
+- id: 4745
+  examine: "This citizen looks pale, tired and old!"
+- id: 4746
+  examine: "A poor street urchin!"
+- id: 4747
+  examine: "A poor street urchin!"
+- id: 4748
+  examine: "A poor street urchin!"
+- id: 4749
+  examine: "A poor street urchin!"
+- id: 4750
+  examine: "A poor street urchin!"
+- id: 4751
+  examine: "A poor street urchin!"
+- id: 4752
+  examine: "A poor street urchin!"
+- id: 4753
+  examine: "A poor street urchin!"
+- id: 4754
+  examine: "A poor street urchin!"
+- id: 4755
+  examine: "A poor street urchin!"
+- id: 4766
+  examine: "Looks like it's got fleas!"
+- id: 4772
+  examine: "An initiate juvenile vampyre; a guard for the mining area."
+- id: 4773
+  examine: "An initiate juvenile vampyre; a guard for the mining area."
+- id: 4776
+  examine: "An initiate juvenile vampyre; seems to be a servant."
+- id: 4777
+  examine: "An initiate juvenile vampyre."
+- id: 4778
+  examine: "A juvenile vampyre."
+- id: 4779
+  examine: "A juvenile vampyre."
+- id: 4780
+  examine: "An initiate juvenile vampyre; seems to be a servant."
+- id: 4796
+  examine: "Not as strong as Thok."
+- id: 4805
+  examine: "An evil, bloodsucking vampyre."
+- id: 4806
+  examine: "An evil, bloodsucking vampyre."
+- id: 4807
+  examine: "An evil, bloodsucking vampyre."
+- id: 4808
+  examine: "An evil, bloodsucking vampyre."
+- id: 4813
+  examine: "A thirsty-looking, airborne bloodsucker!"
+- id: 4814
+  examine: "A thirsty-looking, airborne bloodsucker!"
+- id: 4815
+  examine: "A thirsty-looking, airborne bloodsucker!"
+- id: 4816
+  examine: "A thirsty-looking, airborne bloodsucker!"
+- id: 4817
+  examine: "An evil, bloodsucking vampyre."
+- id: 4818
+  examine: "An evil, bloodsucking vampyre."
+- id: 4819
+  examine: "An evil, bloodsucking vampyre."
+- id: 4820
+  examine: "An evil, bloodsucking vampyre."
+- id: 4825
+  examine: "A thirsty-looking, airborne bloodsucker!"
+- id: 4826
+  examine: "A thirsty-looking, airborne bloodsucker!"
+- id: 4827
+  examine: "A thirsty-looking, airborne bloodsucker!"
+- id: 4828
+  examine: "A thirsty-looking, airborne bloodsucker!"
+- id: 4868
+  examine: "Her knives tickle Thok."
+- id: 4870
+  examine: "Not Thok's pretty lass."
+- id: 4883
+  examine: "A down on his luck fisherman."
+- id: 4885
+  examine: "A down on her luck fisherman."
+- id: 4887
+  examine: "A down on his luck fisherman."
+- id: 4947
+  examine: "Trollish."
+- id: 4965
+  examine: "It's a leprechaun sunbathing on a mountain."
+- id: 4993
+  examine: "He looks a bit aggressive."
+- id: 4994
+  examine: "He looks a bit aggressive."
+- id: 4995
+  examine: "He looks a bit aggressive."
+- id: 4996
+  examine: "He looks a bit aggressive."
+- id: 4997
+  examine: "He looks a bit aggressive."
+- id: 4998
+  examine: "He looks a bit aggressive."
+- id: 5017
+  examine: "A sweaty gublinch."
+- id: 5018
+  examine: "A chilled, smelly gublinch."
+- id: 5019
+  examine: "A freezing cold gublinch."
+- id: 5026
+  examine: "An apprentice."
+- id: 5027
+  examine: "A tired old wizard."
+- id: 5028
+  examine: "An egg launcher."
+- id: 5048
+  examine: "Not as strong as Thok."
+- id: 5049
+  examine: "Balloonist extraordinaire."
+- id: 5097
+  examine: "Ha! Thok much stronger."
+- id: 5112
+  examine: "He must be good at hunting; even his hair blends in with the surroundings."
+- id: 5113
+  examine: "With all the furs, I almost mistook her for a wild animal."
+- id: 5133
+  examine: "It seems to be protecting the nest."
+- id: 5138
+  examine: "One of the zookeepers; enjoys locking up animals in small pens."
+- id: 5162
+  examine: "White and shaggy."
+- id: 5163
+  examine: "White and shaggy."
+- id: 5164
+  examine: "White and fluffy"
+- id: 5166
+  examine: "This goat belongs to the mountain camp people."
+- id: 5167
+  examine: "This goat belongs to the mountain camp people."
+- id: 5171
+  examine: "This beast doesn't need climbing boots."
+- id: 5204
+  examine: "She needs to work out before facing Thok."
+- id: 5249
+  examine: "He looks embarrassed"
+- id: 5258
+  examine: "He can look after my money."
+- id: 5260
+  examine: "She can look after my money."
+- id: 5277
+  examine: "A guard of Menaphos."
+- id: 5285
+  examine: "Flings annoying splinters at Thok."
+- id: 5293
+  examine: "Dead man walking."
+- id: 5294
+  examine: "Dead man walking."
+- id: 5295
+  examine: "Brains!"
+- id: 5296
+  examine: "Dead man walking."
+- id: 5297
+  examine: "Dead man walking."
+- id: 5298
+  examine: "Dead man walking."
+- id: 5299
+  examine: "Dead man walking."
+- id: 5300
+  examine: "Dead man walking."
+- id: 5301
+  examine: "Dead woman walking."
+- id: 5302
+  examine: "Dead woman walking."
+- id: 5303
+  examine: "Dead woman walking."
+- id: 5304
+  examine: "Dead man walking."
+- id: 5305
+  examine: "Dead man walking."
+- id: 5306
+  examine: "Dead woman walking."
+- id: 5307
+  examine: "Dead man walking."
+- id: 5308
+  examine: "Dead man walking."
+- id: 5309
+  examine: "Dead man walking."
+- id: 5310
+  examine: "Dead man walking."
+- id: 5311
+  examine: "Dead man walking."
+- id: 5312
+  examine: "Dead woman walking."
+- id: 5313
+  examine: "Dead woman walking."
+- id: 5314
+  examine: "The walking dead."
+- id: 5315
+  examine: "The walking dead."
+- id: 5316
+  examine: "The walking dead."
+- id: 5317
+  examine: "The walking dead."
+- id: 5318
+  examine: "The walking dead."
+- id: 5319
+  examine: "The walking dead."
+- id: 5320
+  examine: "The walking dead."
+- id: 5321
+  examine: "The walking dead."
+- id: 5322
+  examine: "Dead man walking."
+- id: 5323
+  examine: "The walking dead."
+- id: 5324
+  examine: "The walking dead."
+- id: 5325
+  examine: "The walking dead."
+- id: 5326
+  examine: "The walking dead."
+- id: 5327
+  examine: "The walking dead."
+- id: 5328
+  examine: "The walking dead."
+- id: 5329
+  examine: "The walking dead."
+- id: 5330
+  examine: "The walking dead."
+- id: 5331
+  examine: "The walking dead."
+- id: 5342
+  examine: "Eeek! A ghost!"
+- id: 5343
+  examine: "Eeek! A ghost!"
+- id: 5344
+  examine: "Eeek! A ghost!"
+- id: 5345
+  examine: "Eeek! A ghost!"
+- id: 5346
+  examine: "Eeek! A ghost!"
+- id: 5347
+  examine: "Eeek! A ghost!"
+- id: 5348
+  examine: "Eeek! A ghost!"
+- id: 5361
+  examine: "A fiendish embodiment of water."
+- id: 5372
+  examine: "Why does it attack with twigs? Swords and axes much better."
+- id: 5373
+  examine: "Are these twigs meant to hurt Thok?"
+- id: 5374
+  examine: "It thinks it scary. Thok show it scary."
+- id: 5393
+  examine: "Could his name be 'Lurch'?"
+- id: 5394
+  examine: "Could his name be 'Lurch'?"
+- id: 5395
+  examine: "Has anybody told him he's dead?"
+- id: 5396
+  examine: "Dave? Is that you?"
+- id: 5397
+  examine: "Why don't zombies ever wash?"
+- id: 5398
+  examine: "A shambling pile of rotten flesh."
+- id: 5399
+  examine: "He needs lessons on walking."
+- id: 5400
+  examine: "He needs lessons on walking."
+- id: 5401
+  examine: "One of the undead."
+- id: 5402
+  examine: "A disgusting zombie."
+- id: 5403
+  examine: "A disgusting zombie."
+- id: 5404
+  examine: "Can't a body get any rest around here?"
+- id: 5405
+  examine: "Can't a body get any rest around here?"
+- id: 5406
+  examine: "Brains..."
+- id: 5407
+  examine: "All skin and bones."
+- id: 5408
+  examine: "Why zombies? Why now?"
+- id: 5409
+  examine: "Why zombies? Why now?"
+- id: 5410
+  examine: "Brains..."
+- id: 5424
+  examine: "A naturalist."
+- id: 5439
+  examine: "What restful music!"
+- id: 5442
+  examine: "What restful music!"
+- id: 5467
+  examine: "Like an icecube's big, fat uncle."
+- id: 5468
+  examine: "A floating chunk of ice."
+- id: 5493
+  examine: "One of Jatizso's many citizens."
+- id: 5494
+  examine: "One of Jatizso's many citizens."
+- id: 5496
+  examine: "One of Jatizso's many citizens."
+- id: 5497
+  examine: "A miner at work."
+- id: 5499
+  examine: "A bedraggled-looking tramp."
+- id: 5561
+  examine: "It dare attack Pretty Lass? Thok crush its puny skull!"
+- id: 5572
+  examine: "A Shadow Realm guardian."
+- id: 5581
+  examine: "Is it male or female?"
+- id: 5584
+  examine: "Strong, but not as strong as Thok."
+- id: 5589
+  examine: "Famous for his fights."
+- id: 5590
+  examine: "Count them pinkies!"
+- id: 5591
+  examine: "He wishes he had teeth."
+- id: 5614
+  examine: "I'd prefer it if it were a muffin..."
+- id: 5627
+  examine: "Bedside manner is a little lacking, I think."
+- id: 5628
+  examine: "I hope his hands don't shake."
+- id: 5776
+  examine: "Looks after cave goblin money."
+- id: 5777
+  examine: "Looks after cave goblin money."
+- id: 5799
+  examine: "He's the head of the Dorgeshuun Council."
+- id: 5800
+  examine: "He keeps order in the city."
+- id: 5801
+  examine: "He keeps order in the city."
+- id: 5807
+  examine: "A goblin child."
+- id: 5809
+  examine: "A goblin child."
+- id: 5811
+  examine: "A goblin child."
+- id: 5813
+  examine: "A goblin child."
+- id: 5815
+  examine: "A goblin child."
+- id: 5817
+  examine: "A goblin child."
+- id: 5819
+  examine: "A goblin child."
+- id: 5821
+  examine: "A goblin child."
+- id: 5833
+  examine: "A travelling trader."
+- id: 5834
+  examine: "A powerful wizard."
+- id: 5837
+  examine: "An archeologist."
+- id: 5852
+  examine: "Weird eyeball thing. Reminds Thok of breakfast."
+- id: 5861
+  examine: "No match for Thok. Silly demon."
+- id: 5864
+  examine: "A worker on the train link."
+- id: 5865
+  examine: "A worker on the train link."
+- id: 5866
+  examine: "A worker on the train link."
+- id: 5867
+  examine: "A worker on the train link."
+- id: 5880
+  examine: "A dwarf from Keldagrim."
+- id: 5881
+  examine: "A dwarf from Keldagrim."
+- id: 5882
+  examine: "A dwarf from Keldagrim."
+- id: 5883
+  examine: "A dwarf from Keldagrim."
+- id: 5884
+  examine: "A dwarf from Keldagrim."
+- id: 5885
+  examine: "A dwarf from Keldagrim."
+- id: 5911
+  examine: "He's suspiciously talented with a meat-cleaver."
+- id: 5914
+  examine: "This grizzled soldier is here to distribute Rated Clan Wars badges."
+- id: 5915
+  examine: "This prim-looking fellow is a useful contact for anyone interested in clans."
+- id: 5918
+  examine: "A mangy mutt."
+- id: 5919
+  examine: "He tries to keep order around here. His bizarre uniform isn't helping."
+- id: 5920
+  examine: "He tries to keep order around here. His bizarre uniform isn't helping."
+- id: 5921
+  examine: "He's studying to be a guard."
+- id: 5944
+  examine: "A teacher and one of his pupils."
+- id: 5945
+  examine: "Looks kind of familiar."
+- id: 5952
+  examine: "Looks hard at work."
+- id: 5954
+  examine: "Could there be something exciting in his wheelbarrow?"
+- id: 5986
+  examine: "It hides in stone, cowardly beast. Thok hit through armour."
+- id: 6048
+  examine: "Now it has no armour, Thok squish it good."
+- id: 6049
+  examine: "A big coward. Thok mocks scaredy man."
+- id: 6053
+  examine: "A very stealthy impling."
+- id: 6054
+  examine: "An impling who likes the word \"dragon\"."
+- id: 6064
+  examine: "An impling who likes the word \"dragon.\""
+- id: 6071
+  examine: "An impling."
+- id: 6073
+  examine: "He looks a little lost."
+- id: 6125
+  examine: "An ugly green creature."
+- id: 6131
+  examine: "Brains!"
+- id: 6132
+  examine: "The studious one."
+- id: 6133
+  examine: "He looks bored."
+- id: 6134
+  examine: "This imp is clearly the class clown."
+- id: 6142
+  examine: "Not somewhere I want to go..."
+- id: 6143
+  examine: "Not somewhere I want to go..."
+- id: 6144
+  examine: "Not somewhere I want to go..."
+- id: 6145
+  examine: "Not somewhere I want to go..."
+- id: 6146
+  examine: "The Void Knight will soon weaken the shield."
+- id: 6147
+  examine: "The Void Knight will soon weaken the shield."
+- id: 6148
+  examine: "The Void Knight will soon weaken the shield."
+- id: 6149
+  examine: "The Void Knight will soon weaken the shield."
+- id: 6150
+  examine: "Not somewhere I want to go..."
+- id: 6151
+  examine: "Not somewhere I want to go..."
+- id: 6152
+  examine: "Not somewhere I want to go..."
+- id: 6153
+  examine: "Not somewhere I want to go..."
+- id: 6154
+  examine: "The Void Knight will soon weaken the shield."
+- id: 6155
+  examine: "The Void Knight will soon weaken the shield."
+- id: 6156
+  examine: "The Void Knight will soon weaken the shield."
+- id: 6157
+  examine: "The Void Knight will soon weaken the shield."
+- id: 6159
+  examine: "It is cold and solid. Thok will strap it to Marmaros's leg."
+- id: 6169
+  examine: "Squire to the Knights of the Round Table."
+- id: 6174
+  examine: "Tough-looking."
+- id: 6183
+  examine: "An officer of the law."
+- id: 6184
+  examine: "An officer of the law."
+- id: 6198
+  examine: "The name isn't just for show."
+- id: 6211
+  examine: "Have you checked your pockets lately?"
+- id: 6214
+  examine: "It looks really hungry."
+- id: 6218
+  examine: "Those horns look pretty sharp..."
+- id: 6268
+  examine: "Green and aggressive."
+- id: 6275
+  examine: "An ugly, smelly creature."
+- id: 6279
+  examine: "An ancient goblin."
+- id: 6280
+  examine: "A warrior for Bandos."
+- id: 6281
+  examine: "A soldier to the death."
+- id: 6282
+  examine: "Cannon fodder, so to speak."
+- id: 6283
+  examine: "Footsoldier for Bandos."
+- id: 6306
+  examine: "Annoyingly easy to squish."
+- id: 6314
+  examine: "She looks bored."
+- id: 6315
+  examine: "He looks even more bored."
+- id: 6334
+  examine: "A child of West Ardougne."
+- id: 6335
+  examine: "A child of West Ardougne."
+- id: 6336
+  examine: "A child of West Ardougne."
+- id: 6337
+  examine: "A child of West Ardougne."
+- id: 6338
+  examine: "A child of West Ardougne."
+- id: 6339
+  examine: "A child of West Ardougne."
+- id: 6340
+  examine: "A child of West Ardougne."
+- id: 6341
+  examine: "A child of West Ardougne."
+- id: 6342
+  examine: "A child of West Ardougne."
+- id: 6343
+  examine: "A child of West Ardougne."
+- id: 6345
+  examine: "A child of West Ardougne."
+- id: 6351
+  examine: "This one's had too much to drink!"
+- id: 6352
+  examine: "This one's had too much to drink!"
+- id: 6353
+  examine: "This one's had too much to drink!"
+- id: 6354
+  examine: "This one's had too much to drink!"
+- id: 6356
+  examine: "This one's had too much to drink!"
+- id: 6370
+  examine: "A representative of the Z.M.I."
+- id: 6385
+  examine: "A very large, very dangerous-looking birdy."
+- id: 6390
+  examine: "I wish I could tell where he was looking."
+- id: 6397
+  examine: "The Chosen Commander?"
+- id: 6405
+  examine: "An ugly green creature."
+- id: 6416
+  examine: "An ugly green creature."
+- id: 6427
+  examine: "An ugly green creature."
+- id: 6438
+  examine: "An ugly green creature."
+- id: 6449
+  examine: "An ugly green creature."
+- id: 6458
+  examine: "An ugly green creature."
+- id: 6482
+  examine: "Priest of the Ekeleshuun tribe."
+- id: 6490
+  examine: "An ugly green creature."
+- id: 6491
+  examine: "An ugly green creature."
+- id: 6492
+  examine: "An ugly green creature."
+- id: 6493
+  examine: "An ugly green creature."
+- id: 6494
+  examine: "An ugly green creature."
+- id: 6495
+  examine: "An ugly green creature."
+- id: 6496
+  examine: "He doesn't look very welcoming."
+- id: 6497
+  examine: "He doesn't look very welcoming."
+- id: 6498
+  examine: "A guard wearing blue armour."
+- id: 6499
+  examine: "A guard wearing orange armour."
+- id: 6500
+  examine: "A guard wearing black armour."
+- id: 6501
+  examine: "A guard wearing white armour."
+- id: 6502
+  examine: "A guard wearing purple armour."
+- id: 6503
+  examine: "A guard wearing yellow armour."
+- id: 6507
+  examine: "A very noble spider and attendant to the Queen."
+- id: 6508
+  examine: "The highest ranking of the Spider Queen's servants."
+- id: 6509
+  examine: "The head of the Spider Queen's army."
+- id: 6525
+  examine: "You can never miss a pirate in disguise."
+- id: 6527
+  examine: "He's travelled a long way."
+- id: 6536
+  examine: "Chief architect of the Spider Realm."
+- id: 6558
+  examine: "Tapping his feet and looking very bored."
+- id: 6613
+  examine: "A large tortoise digging at the wall."
+- id: 6652
+  examine: "A slightly lazy dwarf."
+- id: 6653
+  examine: "A pen-pushing sort of fellow."
+- id: 6654
+  examine: "A dwarf of some substance."
+- id: 6655
+  examine: "A tough looking dwarf."
+- id: 6656
+  examine: "A tough looking dwarf."
+- id: 6663
+  examine: "An excited dwarf."
+- id: 6667
+  examine: "Pirate and discerning music critic."
+- id: 6668
+  examine: "The most piratical penguin you ever did see."
+- id: 6706
+  examine: "He's not from around here."
+- id: 6707
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 6731
+  examine: "Her lack of body heat is unsettling."
+- id: 6739
+  examine: "It looks right at home here."
+- id: 6742
+  examine: "A helmetted, barbarian snowman."
+- id: 6743
+  examine: "A snowman in fake dragon armour."
+- id: 6744
+  examine: "A snow dwarf."
+- id: 6746
+  examine: "A traditional snowman."
+- id: 6769
+  examine: "A guard."
+- id: 6786
+  examine: "She looks a bit dirty from digging."
+- id: 6787
+  examine: "He looks a bit dusty from troweling."
+- id: 6795
+  examine: "A bird. Literally terrifying."
+- id: 6797
+  examine: "Is it a stone? Is it a crab? No! it's Granite Crab!"
+- id: 6801
+  examine: "He ent such a bad guy."
+- id: 6803
+  examine: "Serpentine."
+- id: 6805
+  examine: "Face the thing that should not be!"
+- id: 6807
+  examine: "A hermit slug!"
+- id: 6810
+  examine: "Kneel before squid!"
+- id: 6814
+  examine: "Smells worse than he looks."
+- id: 6816
+  examine: "Definitely not teenaged, although the jury is out on its ninja skills."
+- id: 6819
+  examine: "It's an extra-planar little blood hoover."
+- id: 6821
+  examine: "Lurking like only a lurker can."
+- id: 6823
+  examine: "The pointiest horse on the planet."
+- id: 6826
+  examine: "Southern fried please!"
+- id: 6828
+  examine: "It's mean and green!"
+- id: 6830
+  examine: "Man's significantly less domesticated friend."
+- id: 6832
+  examine: "Surprisingly slime-free."
+- id: 6836
+  examine: "It vants to suck my blood!"
+- id: 6838
+  examine: "Salt and vinegaroon."
+- id: 6840
+  examine: "Crikey! Look at the size of those teeth!"
+- id: 6842
+  examine: "Would scare anyone off their tuffet."
+- id: 6844
+  examine: "It's like a little suction pump with eyes."
+- id: 6846
+  examine: "Violent little so-and-so."
+- id: 6848
+  examine: "The big cheese."
+- id: 6850
+  examine: "Puts the 'crust' in 'crustacean'."
+- id: 6854
+  examine: "He's just a big bully."
+- id: 6856
+  examine: "He's just a big bully."
+- id: 6858
+  examine: "He's just a big bully."
+- id: 6860
+  examine: "He's just a big bully."
+- id: 6862
+  examine: "He's just a big bully."
+- id: 6864
+  examine: "He's just a big bully."
+- id: 6866
+  examine: "Well, there's something you don't see every day."
+- id: 6868
+  examine: "Putting all three of its best feet forward."
+- id: 6870
+  examine: "It's just a harmless wee rabbit."
+- id: 6872
+  examine: "I suppose it could smell worse, I just can't think how."
+- id: 6874
+  examine: "Bulk haulage never smelled so bad."
+- id: 6876
+  examine: "If looks could kill... Wait, they do!"
+- id: 6878
+  examine: "If looks could kill... Wait, they do!"
+- id: 6880
+  examine: "If looks could kill... Wait, they do!"
+- id: 6882
+  examine: "If looks could kill... Wait, they do!"
+- id: 6884
+  examine: "If looks could kill... Wait, they do!"
+- id: 6886
+  examine: "If looks could kill... Wait, they do!"
+- id: 6888
+  examine: "If looks could kill... Wait, they do!"
+- id: 6890
+  examine: "The only creature with a mouth big enough to fit a cannon ball into."
+- id: 6891
+  examine: "He looks like the type of guy who would keep penguins."
+- id: 6892
+  examine: "The lady of the pet shop."
+- id: 6913
+  examine: "A stripy little baby raccoon."
+- id: 6914
+  examine: "He can run with us."
+- id: 6915
+  examine: "It's so adorably tiny!"
+- id: 6916
+  examine: "How cute!"
+- id: 6917
+  examine: "It's so adorably tiny!"
+- id: 6918
+  examine: "How cute!"
+- id: 6919
+  examine: "A tiny nut-thief."
+- id: 6920
+  examine: "An experienced nut-thief."
+- id: 6942
+  examine: "It's a tiny, cheeky monkey."
+- id: 6943
+  examine: "Hide the bananas!"
+- id: 6944
+  examine: "It's a tiny, cheeky monkey!"
+- id: 6958
+  examine: "It's lively and energetic."
+- id: 6959
+  examine: "It's lively and energetic."
+- id: 6960
+  examine: "This is one fast little pooch."
+- id: 6961
+  examine: "An aerodynamic doggy."
+- id: 6962
+  examine: "Soft but strong... and cute."
+- id: 6963
+  examine: "My most faithful friend."
+- id: 6964
+  examine: "Now, if only I could find another hundred..."
+- id: 6965
+  examine: "A purebred doggy."
+- id: 6968
+  examine: "Looks like it's chewing a wasp."
+- id: 6971
+  examine: "He's a very important druid."
+- id: 6987
+  examine: "A nature lover."
+- id: 6993
+  examine: "On RuneScape, acid gets indigestion from YOU!"
+- id: 6995
+  examine: "Hail to the Queen, baby."
+- id: 7010
+  examine: "A spiny creature."
+- id: 7011
+  examine: "A hiding spiny creature."
+- id: 7013
+  examine: "Dug by a Pawya."
+- id: 7014
+  examine: "What a strange little creature."
+- id: 7031
+  examine: "An ogre snack with wings."
+- id: 7039
+  examine: "A shy creature with a toxic bite."
+- id: 7047
+  examine: "She looks like she means business."
+- id: 7048
+  examine: "I'm surprised she can use a needle with those big hands."
+- id: 7049
+  examine: "Fit to wear the uniform?"
+- id: 7052
+  examine: "An ogress shaman."
+- id: 7057
+  examine: "Rather unconvincing as a hotelier."
+- id: 7062
+  examine: "Up to her arms in mud."
+- id: 7069
+  examine: "Snappish, snippy and snide."
+- id: 7072
+  examine: "A strapping young ogre child."
+- id: 7073
+  examine: "A surly-looking little whippersnapper."
+- id: 7074
+  examine: "A little nipper."
+- id: 7077
+  examine: "Does his mother know where he is?"
+- id: 7084
+  examine: "Dead stone defending a dead throne room."
+- id: 7104
+  examine: "Ferocious larupia with a dainty collar."
+- id: 7131
+  examine: "The head farmer, apparently."
+- id: 7132
+  examine: "Owner of this homestead."
+- id: 7137
+  examine: "A powerful wizard."
+- id: 7141
+  examine: "He seems to have gone mad."
+- id: 7143
+  examine: "A buttoned-down examiner."
+- id: 7144
+  examine: "An imprisoned gublinch."
+- id: 7145
+  examine: "An imprisoned gublinch."
+- id: 7146
+  examine: "An imprisoned gublinch."
+- id: 7147
+  examine: "An imprisoned gublinch."
+- id: 7148
+  examine: "An imprisoned gublinch."
+- id: 7149
+  examine: "An imprisoned gublinch."
+- id: 7150
+  examine: "An imprisoned gublinch."
+- id: 7168
+  examine: "A little girl. She looks terrified."
+- id: 7207
+  examine: "It's searching for crumbs of chocolate."
+- id: 7209
+  examine: "It seems to have eaten a lot of chocolate."
+- id: 7210
+  examine: "It's a tiny, cheeky monkey."
+- id: 7211
+  examine: "Hide the bananas!"
+- id: 7212
+  examine: "It's a tiny, cheeky monkey."
+- id: 7213
+  examine: "Hide the bananas!"
+- id: 7214
+  examine: "It's a tiny, cheeky monkey."
+- id: 7215
+  examine: "Hide the bananas!"
+- id: 7216
+  examine: "It's a tiny, cheeky monkey."
+- id: 7217
+  examine: "Hide the bananas!"
+- id: 7218
+  examine: "It's a tiny, cheeky monkey."
+- id: 7219
+  examine: "Hide the bananas!"
+- id: 7220
+  examine: "It's a tiny, cheeky monkey."
+- id: 7221
+  examine: "Hide the bananas!"
+- id: 7222
+  examine: "It's a tiny, cheeky monkey."
+- id: 7223
+  examine: "Hide the bananas!"
+- id: 7224
+  examine: "It's a tiny, cheeky monkey."
+- id: 7225
+  examine: "Hide the bananas!"
+- id: 7226
+  examine: "It's a tiny, cheeky monkey."
+- id: 7227
+  examine: "Hide the bananas!"
+- id: 7228
+  examine: "It's a tiny, cheeky monkey!"
+- id: 7229
+  examine: "It's a tiny, cheeky monkey!"
+- id: 7230
+  examine: "It's a tiny, cheeky monkey!"
+- id: 7231
+  examine: "It's a tiny, cheeky monkey!"
+- id: 7233
+  examine: "It's a tiny, cheeky monkey!"
+- id: 7234
+  examine: "It's a tiny, cheeky monkey."
+- id: 7235
+  examine: "It's a tiny, cheeky monkey."
+- id: 7236
+  examine: "It's a tiny, cheeky monkey."
+- id: 7238
+  examine: "A hyperactive little pup."
+- id: 7239
+  examine: "Such a brave doggy."
+- id: 7240
+  examine: "Such a brave doggy."
+- id: 7241
+  examine: "This is one fast little pooch."
+- id: 7242
+  examine: "An aerodynamic doggy."
+- id: 7243
+  examine: "This is one fast little pooch."
+- id: 7244
+  examine: "An aerodynamic doggy."
+- id: 7245
+  examine: "Soft but strong... and cute."
+- id: 7246
+  examine: "My most faithful friend."
+- id: 7247
+  examine: "Soft but strong... and cute."
+- id: 7248
+  examine: "My most faithful friend."
+- id: 7249
+  examine: "Now, if only I could find another hundred..."
+- id: 7250
+  examine: "A purebred doggy."
+- id: 7251
+  examine: "Now, if only I could find another hundred..."
+- id: 7252
+  examine: "A purebred doggy."
+- id: 7253
+  examine: "This little puppy is very quiet."
+- id: 7255
+  examine: "This little puppy is very quiet."
+- id: 7257
+  examine: "Looks like it's chewing a wasp."
+- id: 7258
+  examine: "Looks like it's chewing a wasp."
+- id: 7259
+  examine: "One proud little puppy."
+- id: 7260
+  examine: "One proud little puppy."
+- id: 7271
+  examine: "A stripy little baby raccoon."
+- id: 7272
+  examine: "He can run with us."
+- id: 7273
+  examine: "A stripy little baby raccoon."
+- id: 7274
+  examine: "He can run with us."
+- id: 7275
+  examine: "A stripy little baby raccoon."
+- id: 7277
+  examine: "It's so adorably tiny!"
+- id: 7278
+  examine: "It's so adorably tiny!"
+- id: 7279
+  examine: "It's so adorably tiny!"
+- id: 7280
+  examine: "It's so adorably tiny!"
+- id: 7281
+  examine: "How cute!"
+- id: 7282
+  examine: "How cute!"
+- id: 7283
+  examine: "How cute!"
+- id: 7284
+  examine: "How cute!"
+- id: 7285
+  examine: "It's so adorably tiny!"
+- id: 7286
+  examine: "It's so adorably tiny!"
+- id: 7287
+  examine: "It's so adorably tiny!"
+- id: 7288
+  examine: "It's so adorably tiny!"
+- id: 7289
+  examine: "How cute!"
+- id: 7290
+  examine: "How cute!"
+- id: 7292
+  examine: "How cute!"
+- id: 7301
+  examine: "A tiny nut-thief."
+- id: 7302
+  examine: "An experienced nut-thief."
+- id: 7303
+  examine: "A tiny nut-thief."
+- id: 7304
+  examine: "An experienced nut-thief."
+- id: 7305
+  examine: "A tiny nut-thief."
+- id: 7306
+  examine: "An experienced nut-thief."
+- id: 7307
+  examine: "A tiny nut-thief."
+- id: 7308
+  examine: "An experienced nut-thief."
+- id: 7311
+  examine: "A tiny nut-thief."
+- id: 7312
+  examine: "A tiny nut-thief."
+- id: 7330
+  examine: "Do you hear duelling banjos?"
+- id: 7332
+  examine: "It buzzes and bites. Nasty."
+- id: 7334
+  examine: "It spins."
+- id: 7336
+  examine: "This one will burn right through the net!"
+- id: 7338
+  examine: "Fast cat is fast."
+- id: 7340
+  examine: "It'll kill your enemies, and makes a great cup of tea."
+- id: 7342
+  examine: "Made of lava."
+- id: 7344
+  examine: "The King of the Titans!"
+- id: 7346
+  examine: "Four fists can make quite an impression IN someone..."
+- id: 7348
+  examine: "If a normal black cat is bad luck, what happens if this crosses your path?"
+- id: 7350
+  examine: "Big, mean, ugly, and from a different dimension."
+- id: 7352
+  examine: "It torches."
+- id: 7354
+  examine: "Looks a little...volatile."
+- id: 7356
+  examine: "Scorching!"
+- id: 7358
+  examine: "Gathers rolling stones to bash people with."
+- id: 7360
+  examine: "Frosty the highly violent snowman."
+- id: 7362
+  examine: "This bat burned down the belfry."
+- id: 7364
+  examine: "Those spikes are pretty big!"
+- id: 7366
+  examine: "Those teeth are pretty big!"
+- id: 7368
+  examine: "It shifts."
+- id: 7371
+  examine: "It ravages."
+- id: 7373
+  examine: "It's like a little stomach on wings."
+- id: 7374
+  examine: "It's like a little stomach on wings."
+- id: 7376
+  examine: "He is an iron man!"
+- id: 7398
+  examine: "The vengeful spirit of one who died within Daemonheim."
+- id: 7399
+  examine: "One of Carn's followers."
+- id: 7413
+  examine: "A cute, cuddly, little squirrel - with teeth."
+- id: 7414
+  examine: "A cute, cuddly, little squirrel - with teeth."
+- id: 7415
+  examine: "A cute, cuddly, little squirrel - with teeth."
+- id: 7416
+  examine: "A cute, cuddly, little squirrel - with teeth."
+- id: 7425
+  examine: "An impling manager: what a terrifying thought!"
+- id: 7426
+  examine: "This worker looks after the incubator."
+- id: 7427
+  examine: "One of Carn's followers."
+- id: 7554
+  examine: "He's snoring."
+- id: 7557
+  examine: "Looks after your Farming tools."
+- id: 7558
+  examine: "Looks after your Farming tools."
+- id: 7559
+  examine: "Looks after your Farming tools."
+- id: 7560
+  examine: "Looks after your Farming tools."
+- id: 7561
+  examine: "Looks after your Farming tools."
+- id: 7562
+  examine: "Looks after your Farming tools."
+- id: 7563
+  examine: "Looks after your Farming tools."
+- id: 7564
+  examine: "Looks after your Farming tools."
+- id: 7565
+  examine: "Looks after your Farming tools."
+- id: 7569
+  examine: "Looks after your Farming tools."
+- id: 7570
+  examine: "Enjoys locking up animals in small pens."
+- id: 7571
+  examine: "Enjoys locking up animals in small pens."
+- id: 7582
+  examine: "He likes inflicting pain."
+- id: 7583
+  examine: "The Don of penguins."
+- id: 7585
+  examine: "A penguin pushing paper, periodically."
+- id: 7586
+  examine: "A penguin pushing paper, periodically."
+- id: 7593
+  examine: "He's a little rough around the edges."
+- id: 7601
+  examine: "The shopkeeper."
+- id: 7602
+  examine: "A druid of Guthix."
+- id: 7603
+  examine: "A druid of Guthix."
+- id: 7604
+  examine: "A druid of Guthix."
+- id: 7605
+  examine: "He has unbelievable strength!"
+- id: 7739
+  examine: "He works at the Lumber Yard."
+- id: 7740
+  examine: "Is it full of rats?"
+- id: 7741
+  examine: "A warrior who has been long forgotten."
+- id: 7746
+  examine: "It looks concerned."
+- id: 7747
+  examine: "It looks upset."
+- id: 7748
+  examine: "It looks worried."
+- id: 7749
+  examine: "It is guarding a crack in the wall."
+- id: 7750
+  examine: "It guards the mine entrance."
+- id: 7751
+  examine: "It guards the miners."
+- id: 7752
+  examine: "A TzHaar librarian."
+- id: 7756
+  examine: "A TzHaar-Hur stamping stone tablets."
+- id: 7757
+  examine: "A senior citizen TzHaar-Hur."
+- id: 7759
+  examine: "A senior citizen TzHaar-Ket."
+- id: 7761
+  examine: "A senior citizen TzHaar-Xil."
+- id: 7763
+  examine: "A senior citizen TzHaar-Mej."
+- id: 7765
+  examine: "A senior citizen TzHaar-Hur."
+- id: 7766
+  examine: "A senior citizen TzHaar-Hur."
+- id: 7770
+  examine: "A big, angry, stone armadillo."
+- id: 7771
+  examine: "A big, angry, stone armadillo."
+- id: 7772
+  examine: "A monster made of magma."
+- id: 7795
+  examine: "It's not so passive now."
+- id: 7825
+  examine: "How novel - a pirate with a leg injury that does not involve a wooden peg."
+- id: 7842
+  examine: "He looks after all of the files."
+- id: 7861
+  examine: "It's Rabid Jack!"
+- id: 7867
+  examine: "A pirate impling. Aarrrr!"
+- id: 7870
+  examine: "He has the aura of a lazy-bones about him."
+- id: 7872
+  examine: "She seems to be stressed."
+- id: 7909
+  examine: "A helpful soul who loves dispensing advice."
+- id: 7910
+  examine: "Death's faithful companion."
+- id: 7939
+  examine: "A White Knight from Falador."
+- id: 7940
+  examine: "A bandit leader and beastmaster."
+- id: 7942
+  examine: "A White Knight from Falador."
+- id: 7959
+  examine: "Sani, a master smith."
+- id: 8004
+  examine: "A hard-working mother."
+- id: 8009
+  examine: "He looks and smells like he's been in the wild for some time."
+- id: 8015
+  examine: "He's probably a handful for his parents."
+- id: 8029
+  examine: "A Runecrafting wizard."
+- id: 8030
+  examine: "A Runecrafting wizard."
+- id: 8031
+  examine: "A Runecrafting wizard."
+- id: 8032
+  examine: "She is in charge of the Runecrafting Guild."
+- id: 8078
+  examine: "A young witch."
+- id: 8079
+  examine: "Doesn't actually bark."
+- id: 8080
+  examine: "Doesn't actually bark."
+- id: 8081
+  examine: "Doesn't actually bark."
+- id: 8082
+  examine: "Here to help."
+- id: 8083
+  examine: "Here to help."
+- id: 8084
+  examine: "Here to help."
+- id: 8085
+  examine: "The master of the big top."
+- id: 8088
+  examine: "Gives out tickets for the circus."
+- id: 8105
+  examine: "What's black and white and down to earth?"
+- id: 8107
+  examine: "What's black and white and covered in spines?"
+- id: 8109
+  examine: "What's black and white and looks like a rock hopper?"
+- id: 8110
+  examine: "What's black and white and covered in mushroom?"
+- id: 8111
+  examine: "Master of the Clan Wars arena."
+- id: 8121
+  examine: "The ghost of a monk."
+- id: 8149
+  examine: "It hasn't quite got round to dying."
+- id: 8150
+  examine: "This is a rotten one."
+- id: 8151
+  examine: "This is a rotten one."
+- id: 8152
+  examine: "This is a rotten one."
+- id: 8174
+  examine: "Rather dense and soppy-looking."
+- id: 8176
+  examine: "It seems to be travelling upstream."
+- id: 8201
+  examine: "A young witch."
+- id: 8202
+  examine: "A feisty cat."
+- id: 8206
+  examine: "A witch-in-training."
+- id: 8227
+  examine: "He has blindfolded himself in order to better see into the spirit world."
+- id: 8228
+  examine: "A little more worldly than the other mystics."
+- id: 8229
+  examine: "He worships the spirits of the Wilderness."
+- id: 8231
+  examine: "He worships the spirits of the Wilderness."
+- id: 8233
+  examine: "He worships the spirits of the Wilderness."
+- id: 8241
+  examine: "A sacred familiar made of very low quality clay."
+- id: 8243
+  examine: "A sacred familiar made of low quality clay."
+- id: 8245
+  examine: "A sacred familiar made of medium quality clay."
+- id: 8247
+  examine: "A sacred familiar made of high quality clay."
+- id: 8249
+  examine: "A sacred familiar made of very high quality clay."
+- id: 8304
+  examine: "He's a meleer - prepared to go face-to-face."
+- id: 8306
+  examine: "The big doorman of the Warriors' Guild."
+- id: 8348
+  examine: "A dedicated servant of a dark and powerful lord."
+- id: 8422
+  examine: "An assassin, failing to be disguised as a druid."
+- id: 8443
+  examine: "A Mahjarrat of incomprehensible power."
+- id: 8485
+  examine: "An ancient-looking gnome."
+- id: 8502
+  examine: "Are those spines or feathers? Either way, it looks delicious."
+- id: 8503
+  examine: "Prickly, but strangely tasty-looking..."
+- id: 8504
+  examine: "It rustles deliciously."
+- id: 8505
+  examine: "A horrible fungus, but there is something strangely tasty about it."
+- id: 8507
+  examine: "Who would have thought that leaves could smell so edible?"
+- id: 8509
+  examine: "You feel a strange urge to pour gravy on that bush."
+- id: 8510
+  examine: "Now that's a rock I'd try to make into soup!"
+- id: 8511
+  examine: "Did that bush just pour sauce on itself?"
+- id: 8545
+  examine: "He worships the spirits of the Wilderness for unusual reasons."
+- id: 8580
+  examine: "Party Pete's pet."
+- id: 8590
+  examine: "He collects flax."
+- id: 8637
+  examine: "An ugly, green creature."
+- id: 8638
+  examine: "An ugly, green creature."
+- id: 8645
+  examine: "Dead, but not gone."
+- id: 8698
+  examine: "Fiddle de dee!"
+- id: 8699
+  examine: "Fiddle de dee!"
+- id: 8700
+  examine: "Fiddle de dee!"
+- id: 8701
+  examine: "Fiddle de dee!"
+- id: 8703
+  examine: "What restful music!"
+- id: 8704
+  examine: "Fiddle de dee!"
+- id: 8705
+  examine: "What restful music!"
+- id: 8706
+  examine: "Fiddle de dee!"
+- id: 8707
+  examine: "He plays charming music."
+- id: 8708
+  examine: "She plays charming music."
+- id: 8712
+  examine: "Bang-bang good!"
+- id: 8713
+  examine: "A call to arms for warriors past."
+- id: 8715
+  examine: "You've heard better lute-playing."
+- id: 8716
+  examine: "He's better than Prince Brand."
+- id: 8717
+  examine: "What restful music!"
+- id: 8718
+  examine: "What restful music!"
+- id: 8719
+  examine: "She bangs the drums."
+- id: 8720
+  examine: "She bangs the drums."
+- id: 8721
+  examine: "What restful music."
+- id: 8722
+  examine: "He looks lovelorn."
+- id: 8723
+  examine: "She's beautiful."
+- id: 8763
+  examine: "A warrior who has been long forgotten."
+- id: 8786
+  examine: "A private dwarven guard."
+- id: 8818
+  examine: "A colonel in the dwarven Black Guard."
+- id: 8840
+  examine: "What are these things?"
+- id: 8842
+  examine: "It looks like there are fish swimming in the water."
+- id: 8879
+  examine: "A wizard who specialises in magical picture-taking processes."
+- id: 8894
+  examine: "An elven scribe."
+- id: 8904
+  examine: "It's Jill, the Lumber Yard overseer."
+- id: 8906
+  examine: "He guards things."
+- id: 8948
+  examine: "Happy to store your precious things."
+- id: 8949
+  examine: "There to ensure everyone gets to battle."
+- id: 8954
+  examine: "There to ensure everyone gets to battle."
+- id: 8959
+  examine: "There to ensure everyone gets to battle."
+- id: 8964
+  examine: "There to ensure everyone gets to battle."
+- id: 8969
+  examine: "She knows what's going on."
+- id: 8972
+  examine: "A member of the Spider Queen's court."
+- id: 8973
+  examine: "The head of the Queen's dining chamber."
+- id: 8974
+  examine: "A personal servant of the Spider Queen."
+- id: 8975
+  examine: "Would scare anyone off their tuffet."
+- id: 8976
+  examine: "A large, flamboyant subject of the Spider Queen."
+- id: 8977
+  examine: "What could be beneath that hood?"
+- id: 9051
+  examine: "A warrior who has been long forgotten."
+- id: 9062
+  examine: "She seems to be roleplaying as an elf."
+- id: 9074
+  examine: "Has difficulty talking."
+- id: 9095
+  examine: "Apparently, he keeps a lighthouse."
+- id: 9103
+  examine: "A darkened horror from the ocean depths..."
+- id: 9123
+  examine: "A hardy defender of Rellekka."
+- id: 9159
+  examine: "A lively vendor of games and trinkets."
+- id: 9166
+  examine: "She'll serve you a drink as quick as a shot!"
+- id: 9170
+  examine: "With his arrow crutch, Sparky's nut thievery days are sadly over."
+- id: 9310
+  examine: "A warrior with violence on her mind."
+- id: 9318
+  examine: "She has a certain otherworldly quality."
+- id: 9380
+  examine: "A powerful heroine."
+- id: 9406
+  examine: "A camel who likes to complain."
+- id: 9433
+  examine: "He's a bit uptight."
+- id: 9434
+  examine: "He's working hard on something."
+- id: 9468
+  examine: "Man's significantly less domesticated friend."
+- id: 9469
+  examine: "A hermit slug!"
+- id: 9470
+  examine: "Surprisingly slime-free."
+- id: 9471
+  examine: "This bat burned down the belfry."
+- id: 9472
+  examine: "The big cheese."
+- id: 9473
+  examine: "I suppose it could smell worse, I just can't think how."
+- id: 9474
+  examine: "It vants to suck my blood!"
+- id: 9476
+  examine: "It ravages."
+- id: 9477
+  examine: "Where did I put the marshmallows?"
+- id: 9478
+  examine: "Those teeth are pretty big!"
+- id: 9479
+  examine: "Fast cat is fast."
+- id: 9480
+  examine: "Kneel before squid!"
+- id: 9481
+  examine: "Serpentine."
+- id: 9482
+  examine: "The only creature with a mouth big enough to fit a cannon ball into."
+- id: 9483
+  examine: "Definitely not teenaged, although the jury is out on its ninja skills."
+- id: 9484
+  examine: "It's like a little stomach on wings."
+- id: 9485
+  examine: "Four fists can make quite an impression IN someone..."
+- id: 9486
+  examine: "This one will burn right through the net!"
+- id: 9487
+  examine: "Scorching!"
+- id: 9489
+  examine: "Made of lava."
+- id: 9490
+  examine: "It'll kill your enemies, and makes a great cup of tea."
+- id: 9491
+  examine: "Bulk haulage never smelled so bad."
+- id: 9492
+  examine: "Pikkupstix's apprentice."
+- id: 9687
+  examine: "The loveable protector of Easter."
+- id: 9696
+  examine: "The bird looks awake and alert."
+- id: 9700
+  examine: "Don't look her in the eyes!"
+- id: 9703
+  examine: "Looks like she'd gladly beat anyone to a pulp."
+- id: 9707
+  examine: "He looks at home in this climate."
+- id: 9709
+  examine: "He's not from around here."
+- id: 9710
+  examine: "Protects the items that are forbidden from Daemonheim."
+- id: 9711
+  examine: "He is trembling and is covered in cuts and scrapes."
+- id: 9712
+  examine: "Your contact for forming parties in Daemonheim."
+- id: 9714
+  examine: "She is finding it hard to hide her boredom."
+- id: 9715
+  examine: "I wouldn't pick a fight with her."
+- id: 9716
+  examine: "He's cooking up a storm."
+- id: 9719
+  examine: "You're being watched."
+- id: 9753
+  examine: "A skilled mage and ranger."
+- id: 9767
+  examine: "He's big, and he's not pleased to see you."
+- id: 9898
+  examine: "A magical and powerful demon."
+- id: 9905
+  examine: "A magical and powerful demon."
+- id: 9912
+  examine: "A large and powerful ice creature."
+- id: 10058
+  examine: "An immensely powerful healer of the gorajo."
+- id: 10073
+  examine: "Its armour is made of a hard stone."
+- id: 10074
+  examine: "Its armour is made of a hard stone."
+- id: 10143
+  examine: "It's hanging over a deep chasm with four fleshy tentacles."
+- id: 10196
+  examine: "A seemingly crazy necromancer."
+- id: 10246
+  examine: "A warrior who has been long forgotten."
+- id: 10247
+  examine: "A warrior who has been long forgotten."
+- id: 10248
+  examine: "A warrior who has been long forgotten."
+- id: 10249
+  examine: "A warrior who has been long forgotten."
+- id: 10250
+  examine: "A warrior who has been long forgotten."
+- id: 10251
+  examine: "A warrior who has been long forgotten."
+- id: 10252
+  examine: "A warrior who has been long forgotten."
+- id: 10253
+  examine: "A warrior who has been long forgotten."
+- id: 10254
+  examine: "A warrior who has been long forgotten."
+- id: 10255
+  examine: "A warrior who has been long forgotten."
+- id: 10256
+  examine: "A warrior who has been long forgotten."
+- id: 10257
+  examine: "A warrior who has been long forgotten."
+- id: 10258
+  examine: "A warrior who has been long forgotten."
+- id: 10259
+  examine: "A warrior who has been long forgotten."
+- id: 10261
+  examine: "A warrior who has been long forgotten."
+- id: 10262
+  examine: "A warrior who has been long forgotten."
+- id: 10264
+  examine: "A warrior who has been long forgotten."
+- id: 10265
+  examine: "A warrior who has been long forgotten."
+- id: 10266
+  examine: "A warrior who has been long forgotten."
+- id: 10268
+  examine: "A warrior who has been long forgotten."
+- id: 10269
+  examine: "A warrior who has been long forgotten."
+- id: 10270
+  examine: "A warrior who has been long forgotten."
+- id: 10271
+  examine: "A warrior who has been long forgotten."
+- id: 10272
+  examine: "A warrior who has been long forgotten."
+- id: 10273
+  examine: "A warrior who has been long forgotten."
+- id: 10274
+  examine: "A warrior who has been long forgotten."
+- id: 10275
+  examine: "A warrior who has been long forgotten."
+- id: 10276
+  examine: "A warrior who has been long forgotten."
+- id: 10278
+  examine: "A warrior who has been long forgotten."
+- id: 10279
+  examine: "A warrior who has been long forgotten."
+- id: 10280
+  examine: "A warrior who has been long forgotten."
+- id: 10283
+  examine: "A warrior who has been long forgotten."
+- id: 10284
+  examine: "A warrior who has been long forgotten."
+- id: 10285
+  examine: "A warrior who has been long forgotten."
+- id: 10286
+  examine: "A warrior who has been long forgotten."
+- id: 10287
+  examine: "A warrior who has been long forgotten."
+- id: 10288
+  examine: "A warrior who has been long forgotten."
+- id: 10289
+  examine: "A warrior who has been long forgotten."
+- id: 10290
+  examine: "A warrior who has been long forgotten."
+- id: 10291
+  examine: "A warrior who has been long forgotten."
+- id: 10292
+  examine: "A warrior who has been long forgotten."
+- id: 10293
+  examine: "A warrior who has been long forgotten."
+- id: 10294
+  examine: "A warrior who has been long forgotten."
+- id: 10295
+  examine: "A warrior who has been long forgotten."
+- id: 10296
+  examine: "A warrior who has been long forgotten."
+- id: 10297
+  examine: "A warrior who has been long forgotten."
+- id: 10298
+  examine: "A warrior who has been long forgotten."
+- id: 10299
+  examine: "A warrior who has been long forgotten."
+- id: 10300
+  examine: "A warrior who has been long forgotten."
+- id: 10301
+  examine: "A warrior who has been long forgotten."
+- id: 10302
+  examine: "A warrior who has been long forgotten."
+- id: 10303
+  examine: "A warrior who has been long forgotten."
+- id: 10304
+  examine: "A warrior who has been long forgotten."
+- id: 10305
+  examine: "A warrior who has been long forgotten."
+- id: 10306
+  examine: "A warrior who has been long forgotten."
+- id: 10307
+  examine: "A warrior who has been long forgotten."
+- id: 10308
+  examine: "A warrior who has been long forgotten."
+- id: 10320
+  examine: "He seems to have gone mad."
+- id: 10324
+  examine: "He seems to have gone mad."
+- id: 10332
+  examine: "He seems to have gone mad."
+- id: 10336
+  examine: "He seems to have gone mad."
+- id: 10340
+  examine: "He seems to have gone mad."
+- id: 10344
+  examine: "He seems to have gone mad."
+- id: 10348
+  examine: "He seems to have gone mad."
+- id: 10352
+  examine: "He seems to have gone mad."
+- id: 10356
+  examine: "He seems to have gone mad."
+- id: 10360
+  examine: "He seems to have gone mad."
+- id: 10367
+  examine: "A walking, rotten corpse."
+- id: 10368
+  examine: "A walking, rotten corpse."
+- id: 10370
+  examine: "A walking, rotten corpse."
+- id: 10371
+  examine: "A walking, rotten corpse."
+- id: 10372
+  examine: "A walking, rotten corpse."
+- id: 10374
+  examine: "A walking, rotten corpse."
+- id: 10375
+  examine: "A walking, rotten corpse."
+- id: 10397
+  examine: "A warrior who has been long forgotten."
+- id: 10400
+  examine: "A warrior who has been long forgotten."
+- id: 10401
+  examine: "A warrior who has been long forgotten."
+- id: 10402
+  examine: "A warrior who has been long forgotten."
+- id: 10403
+  examine: "A warrior who has been long forgotten."
+- id: 10404
+  examine: "A warrior who has been long forgotten."
+- id: 10405
+  examine: "A warrior who has been long forgotten."
+- id: 10406
+  examine: "A warrior who has been long forgotten."
+- id: 10408
+  examine: "A warrior who has been long forgotten."
+- id: 10409
+  examine: "A warrior who has been long forgotten."
+- id: 10410
+  examine: "A warrior who has been long forgotten."
+- id: 10411
+  examine: "A warrior who has been long forgotten."
+- id: 10412
+  examine: "A warrior who has been long forgotten."
+- id: 10413
+  examine: "A warrior who has been long forgotten."
+- id: 10414
+  examine: "A warrior who has been long forgotten."
+- id: 10415
+  examine: "A warrior who has been long forgotten."
+- id: 10416
+  examine: "A warrior who has been long forgotten."
+- id: 10417
+  examine: "A warrior who has been long forgotten."
+- id: 10418
+  examine: "A warrior who has been long forgotten."
+- id: 10419
+  examine: "A warrior who has been long forgotten."
+- id: 10420
+  examine: "A warrior who has been long forgotten."
+- id: 10421
+  examine: "A warrior who has been long forgotten."
+- id: 10422
+  examine: "A warrior who has been long forgotten."
+- id: 10423
+  examine: "A warrior who has been long forgotten."
+- id: 10424
+  examine: "A warrior who has been long forgotten."
+- id: 10425
+  examine: "A warrior who has been long forgotten."
+- id: 10426
+  examine: "A warrior who has been long forgotten."
+- id: 10427
+  examine: "A warrior who has been long forgotten."
+- id: 10430
+  examine: "A warrior who has been long forgotten."
+- id: 10431
+  examine: "A warrior who has been long forgotten."
+- id: 10432
+  examine: "A warrior who has been long forgotten."
+- id: 10433
+  examine: "A warrior who has been long forgotten."
+- id: 10434
+  examine: "A warrior who has been long forgotten."
+- id: 10435
+  examine: "A warrior who has been long forgotten."
+- id: 10436
+  examine: "A warrior who has been long forgotten."
+- id: 10438
+  examine: "A warrior who has been long forgotten."
+- id: 10439
+  examine: "A warrior who has been long forgotten."
+- id: 10440
+  examine: "A warrior who has been long forgotten."
+- id: 10441
+  examine: "A warrior who has been long forgotten."
+- id: 10442
+  examine: "A warrior who has been long forgotten."
+- id: 10443
+  examine: "A warrior who has been long forgotten."
+- id: 10444
+  examine: "A warrior who has been long forgotten."
+- id: 10445
+  examine: "A warrior who has been long forgotten."
+- id: 10446
+  examine: "A warrior who has been long forgotten."
+- id: 10447
+  examine: "A warrior who has been long forgotten."
+- id: 10448
+  examine: "A warrior who has been long forgotten."
+- id: 10449
+  examine: "A warrior who has been long forgotten."
+- id: 10450
+  examine: "A warrior who has been long forgotten."
+- id: 10451
+  examine: "A warrior who has been long forgotten."
+- id: 10452
+  examine: "A warrior who has been long forgotten."
+- id: 10453
+  examine: "A warrior who has been long forgotten."
+- id: 10454
+  examine: "A warrior who has been long forgotten."
+- id: 10455
+  examine: "A warrior who has been long forgotten."
+- id: 10456
+  examine: "A warrior who has been long forgotten."
+- id: 10458
+  examine: "A warrior who has been long forgotten."
+- id: 10459
+  examine: "A warrior who has been long forgotten."
+- id: 10507
+  examine: "A warrior who has been long forgotten."
+- id: 10508
+  examine: "A warrior who has been long forgotten."
+- id: 10509
+  examine: "A warrior who has been long forgotten."
+- id: 10510
+  examine: "A warrior who has been long forgotten."
+- id: 10511
+  examine: "A warrior who has been long forgotten."
+- id: 10512
+  examine: "A warrior who has been long forgotten."
+- id: 10513
+  examine: "A warrior who has been long forgotten."
+- id: 10514
+  examine: "A warrior who has been long forgotten."
+- id: 10515
+  examine: "A warrior who has been long forgotten."
+- id: 10516
+  examine: "A warrior who has been long forgotten."
+- id: 10517
+  examine: "A warrior who has been long forgotten."
+- id: 10518
+  examine: "A warrior who has been long forgotten."
+- id: 10519
+  examine: "A warrior who has been long forgotten."
+- id: 10520
+  examine: "A warrior who has been long forgotten."
+- id: 10521
+  examine: "A warrior who has been long forgotten."
+- id: 10522
+  examine: "A warrior who has been long forgotten."
+- id: 10523
+  examine: "A warrior who has been long forgotten."
+- id: 10524
+  examine: "A warrior who has been long forgotten."
+- id: 10526
+  examine: "A warrior who has been long forgotten."
+- id: 10527
+  examine: "A warrior who has been long forgotten."
+- id: 10528
+  examine: "A warrior who has been long forgotten."
+- id: 10529
+  examine: "A warrior who has been long forgotten."
+- id: 10530
+  examine: "A warrior who has been long forgotten."
+- id: 10531
+  examine: "A warrior who has been long forgotten."
+- id: 10532
+  examine: "A warrior who has been long forgotten."
+- id: 10533
+  examine: "A warrior who has been long forgotten."
+- id: 10534
+  examine: "A warrior who has been long forgotten."
+- id: 10535
+  examine: "A warrior who has been long forgotten."
+- id: 10536
+  examine: "A warrior who has been long forgotten."
+- id: 10537
+  examine: "A warrior who has been long forgotten."
+- id: 10538
+  examine: "A warrior who has been long forgotten."
+- id: 10539
+  examine: "A warrior who has been long forgotten."
+- id: 10540
+  examine: "A warrior who has been long forgotten."
+- id: 10541
+  examine: "A warrior who has been long forgotten."
+- id: 10543
+  examine: "A warrior who has been long forgotten."
+- id: 10544
+  examine: "A warrior who has been long forgotten."
+- id: 10545
+  examine: "A warrior who has been long forgotten."
+- id: 10547
+  examine: "A warrior who has been long forgotten."
+- id: 10548
+  examine: "A warrior who has been long forgotten."
+- id: 10560
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10562
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10564
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10566
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10568
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10570
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10572
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10574
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10576
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10578
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10580
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10582
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10584
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10586
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10588
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10590
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10592
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10594
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10596
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10598
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10600
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10602
+  examine: "One of many dark mages inhabiting the dungeons."
+- id: 10843
+  examine: "A warrior who has been long forgotten."
+- id: 10844
+  examine: "A warrior who has been long forgotten."
+- id: 10845
+  examine: "A warrior who has been long forgotten."
+- id: 10846
+  examine: "A warrior who has been long forgotten."
+- id: 10847
+  examine: "A warrior who has been long forgotten."
+- id: 10848
+  examine: "A warrior who has been long forgotten."
+- id: 10849
+  examine: "A warrior who has been long forgotten."
+- id: 10850
+  examine: "A warrior who has been long forgotten."
+- id: 10851
+  examine: "A warrior who has been long forgotten."
+- id: 10852
+  examine: "A warrior who has been long forgotten."
+- id: 10853
+  examine: "A warrior who has been long forgotten."
+- id: 10854
+  examine: "A warrior who has been long forgotten."
+- id: 10855
+  examine: "A warrior who has been long forgotten."
+- id: 10856
+  examine: "A warrior who has been long forgotten."
+- id: 10857
+  examine: "A warrior who has been long forgotten."
+- id: 10858
+  examine: "A warrior who has been long forgotten."
+- id: 10859
+  examine: "A warrior who has been long forgotten."
+- id: 10860
+  examine: "A warrior who has been long forgotten."
+- id: 10861
+  examine: "A warrior who has been long forgotten."
+- id: 10862
+  examine: "A warrior who has been long forgotten."
+- id: 10863
+  examine: "A warrior who has been long forgotten."
+- id: 10864
+  examine: "A warrior who has been long forgotten."
+- id: 10865
+  examine: "A warrior who has been long forgotten."
+- id: 10866
+  examine: "A warrior who has been long forgotten."
+- id: 10867
+  examine: "A warrior who has been long forgotten."
+- id: 10868
+  examine: "A warrior who has been long forgotten."
+- id: 10869
+  examine: "A warrior who has been long forgotten."
+- id: 10870
+  examine: "A warrior who has been long forgotten."
+- id: 10871
+  examine: "A warrior who has been long forgotten."
+- id: 10873
+  examine: "A warrior who has been long forgotten."
+- id: 10875
+  examine: "A warrior who has been long forgotten."
+- id: 10876
+  examine: "A warrior who has been long forgotten."
+- id: 10877
+  examine: "A warrior who has been long forgotten."
+- id: 10878
+  examine: "A warrior who has been long forgotten."
+- id: 10879
+  examine: "A warrior who has been long forgotten."
+- id: 10880
+  examine: "A warrior who has been long forgotten."
+- id: 10881
+  examine: "A warrior who has been long forgotten."
+- id: 10882
+  examine: "A warrior who has been long forgotten."
+- id: 10883
+  examine: "A warrior who has been long forgotten."
+- id: 10884
+  examine: "A warrior who has been long forgotten."
+- id: 10885
+  examine: "A warrior who has been long forgotten."
+- id: 10886
+  examine: "A warrior who has been long forgotten."
+- id: 10887
+  examine: "A warrior who has been long forgotten."
+- id: 10888
+  examine: "A warrior who has been long forgotten."
+- id: 10889
+  examine: "A warrior who has been long forgotten."
+- id: 10890
+  examine: "A warrior who has been long forgotten."
+- id: 10891
+  examine: "A warrior who has been long forgotten."
+- id: 10892
+  examine: "A warrior who has been long forgotten."
+- id: 10893
+  examine: "A warrior who has been long forgotten."
+- id: 10894
+  examine: "A warrior who has been long forgotten."
+- id: 10895
+  examine: "A warrior who has been long forgotten."
+- id: 10897
+  examine: "A warrior who has been long forgotten."
+- id: 10898
+  examine: "A warrior who has been long forgotten."
+- id: 10899
+  examine: "A warrior who has been long forgotten."
+- id: 10900
+  examine: "A warrior who has been long forgotten."
+- id: 10901
+  examine: "A warrior who has been long forgotten."
+- id: 10903
+  examine: "A warrior who has been long forgotten."
+- id: 10904
+  examine: "A warrior who has been long forgotten."
+- id: 10905
+  examine: "A warrior who has been long forgotten."
+- id: 11006
+  examine: "Created to perform menial tasks."
+- id: 11009
+  examine: "A sphere of dangerous portal energy."
+- id: 11107
+  examine: "Trained from birth to tear and rend. (Tier 1)"
+- id: 11109
+  examine: "Trained from birth to tear and rend. (Tier 2)"
+- id: 11113
+  examine: "Trained from birth to tear and rend. (Tier 4)"
+- id: 11115
+  examine: "Trained from birth to tear and rend. (Tier 5)"
+- id: 11117
+  examine: "Trained from birth to tear and rend. (Tier 6)"
+- id: 11119
+  examine: "Trained from birth to tear and rend. (Tier 7)"
+- id: 11121
+  examine: "Trained from birth to tear and rend. (Tier 8)"
+- id: 11123
+  examine: "Trained from birth to tear and rend. (Tier 9)"
+- id: 11125
+  examine: "Trained from birth to tear and rend. (Tier 10)"
+- id: 11127
+  examine: "Trained from birth to light the skies with magic. (Tier 1)"
+- id: 11129
+  examine: "Trained from birth to light the skies with magic. (Tier 2)"
+- id: 11133
+  examine: "Trained from birth to light the skies with magic. (Tier 4)"
+- id: 11135
+  examine: "Trained from birth to light the skies with magic. (Tier 5)"
+- id: 11137
+  examine: "Trained from birth to light the skies with magic. (Tier 6)"
+- id: 11139
+  examine: "Trained from birth to light the skies with magic. (Tier 7)"
+- id: 11141
+  examine: "Trained from birth to light the skies with magic. (Tier 8)"
+- id: 11143
+  examine: "Trained from birth to light the skies with magic. (Tier 9)"
+- id: 11145
+  examine: "Trained from birth to light the skies with magic. (Tier 10)"
+- id: 11147
+  examine: "Trained from birth to provide for the camp. (Tier 1)"
+- id: 11149
+  examine: "Trained from birth to provide for the camp. (Tier 2)"
+- id: 11153
+  examine: "Trained from birth to provide for the camp. (Tier 4)"
+- id: 11155
+  examine: "Trained from birth to provide for the camp. (Tier 5)"
+- id: 11157
+  examine: "Trained from birth to provide for the camp. (Tier 6)"
+- id: 11159
+  examine: "Trained from birth to provide for the camp. (Tier 7)"
+- id: 11161
+  examine: "Trained from birth to provide for the camp. (Tier 8)"
+- id: 11163
+  examine: "Trained from birth to provide for the camp. (Tier 9)"
+- id: 11165
+  examine: "Trained from birth to provide for the camp. (Tier 10)"
+- id: 11167
+  examine: "Trained from birth to bind wounds and heal. (Tier 1)"
+- id: 11169
+  examine: "Trained from birth to bind wounds and heal. (Tier 2)"
+- id: 11173
+  examine: "Trained from birth to bind wounds and heal. (Tier 4)"
+- id: 11175
+  examine: "Trained from birth to bind wounds and heal. (Tier 5)"
+- id: 11177
+  examine: "Trained from birth to bind wounds and heal. (Tier 6)"
+- id: 11179
+  examine: "Trained from birth to bind wounds and heal. (Tier 7)"
+- id: 11181
+  examine: "Trained from birth to bind wounds and heal. (Tier 8)"
+- id: 11183
+  examine: "Trained from birth to bind wounds and heal. (Tier 9)"
+- id: 11185
+  examine: "Trained from birth to bind wounds and heal. (Tier 10)"
+- id: 11187
+  examine: "Trained from birth to relieve you of your burdens. (Tier 1)"
+- id: 11189
+  examine: "Trained from birth to relieve you of your burdens. (Tier 2)"
+- id: 11193
+  examine: "Trained from birth to relieve you of your burdens. (Tier 4)"
+- id: 11195
+  examine: "Trained from birth to relieve you of your burdens. (Tier 5)"
+- id: 11197
+  examine: "Trained from birth to relieve you of your burdens. (Tier 6)"
+- id: 11199
+  examine: "Trained from birth to relieve you of your burdens. (Tier 7)"
+- id: 11201
+  examine: "Trained from birth to relieve you of your burdens. (Tier 8)"
+- id: 11203
+  examine: "Trained from birth to relieve you of your burdens. (Tier 9)"
+- id: 11205
+  examine: "Trained from birth to relieve you of your burdens. (Tier 10)"
+- id: 11207
+  examine: "Trained from birth to lead the hunt. (Tier 1)"
+- id: 11209
+  examine: "Trained from birth to lead the hunt. (Tier 2)"
+- id: 11213
+  examine: "Trained from birth to lead the hunt. (Tier 4)"
+- id: 11215
+  examine: "Trained from birth to lead the hunt. (Tier 5)"
+- id: 11217
+  examine: "Trained from birth to lead the hunt. (Tier 6)"
+- id: 11219
+  examine: "Trained from birth to lead the hunt. (Tier 7)"
+- id: 11221
+  examine: "Trained from birth to lead the hunt. (Tier 8)"
+- id: 11223
+  examine: "Trained from birth to lead the hunt. (Tier 9)"
+- id: 11225
+  examine: "Trained from birth to lead the hunt. (Tier 10)"
+- id: 11226
+  examine: "Our contact on the inside."
+- id: 11233
+  examine: "An ugly, green creature."
+- id: 11235
+  examine: "An ugly, green creature."
+- id: 11237
+  examine: "An ugly, green creature."
+- id: 11239
+  examine: "An ugly, green creature."
+- id: 11241
+  examine: "An ugly, green creature."
+- id: 11245
+  examine: "Pretty active for a dead guy."
+- id: 11267
+  examine: "Exchanges lobsters, tuna and swordfish for banknotes."
+- id: 11270
+  examine: "A crafter at the pinnacle of his art."
+- id: 11271
+  examine: "The key to the vault lever hangs from his belt."
+- id: 11272
+  examine: "The Registrar of Guilds."
+- id: 11281
+  examine: "A Thieves' Guild trainer."
+- id: 11294
+  examine: "A Thieves' Guild trainer."
+- id: 11295
+  examine: "A Thieves' Guild trainer."
+- id: 11298
+  examine: "A shady dealer."
+- id: 11299
+  examine: "Our man on the inside."
+- id: 11301
+  examine: "He's a shape-shifter."
+- id: 11302
+  examine: "He's a shape-shifter."
+- id: 11461
+  examine: "The courthouse clerk."
+- id: 11475
+  examine: "A shrewd-looking monkey salesman."
+- id: 11547
+  examine: "She sells milk."
+- id: 11674
+  examine: "He clearly takes pride in his appearance."
+- id: 11693
+  examine: "The hours are long, but the pay is good: one family not killed per day."
+- id: 12089
+  examine: "One of these things has the key. Could it be this one?"
+- id: 12091
+  examine: "One of these things has the key. Could it be this one?"
+- id: 12195
+  examine: "In charge of Conquest training."
+- id: 12196
+  examine: "Deals with Conquest squad recruitment and formations."
+- id: 12237
+  examine: "One of RuneScape's many citizens."
+- id: 12285
+  examine: "The fabled Valluta?"
+- id: 12337
+  examine: "A gnome mage and hunter with a somewhat enthusiastic swagger."
+- id: 12354
+  examine: "An ugly, green creature."
+- id: 12356
+  examine: "An ugly, green creature."
+- id: 12375
+  examine: "He is in high spirits."
+- id: 12376
+  examine: "He is in high spirits."
+- id: 12377
+  examine: "He seems to enjoy Halloween a little too much."
+- id: 12379
+  examine: "What could be beneath that hood?"
+- id: 12380
+  examine: "He'll Poe-n you."
+- id: 12381
+  examine: "He'll Poe-n you."
+- id: 12385
+  examine: "A lycanthropic backing singer."
+- id: 12393
+  examine: "A lycanthropic backing singer."
+- id: 12394
+  examine: "She looks familiar."
+- id: 12396
+  examine: "He seems to be enjoying the party."
+- id: 12397
+  examine: "He seems to be enjoying the party."
+- id: 12398
+  examine: "She seems to be enjoying the party."
+- id: 12399
+  examine: "He seems to be enjoying the party."
+- id: 12400
+  examine: "She seems to be enjoying the party."
+- id: 12448
+  examine: "An open eye of World-gorger."
+- id: 12463
+  examine: "An open eye of World-gorger."
+- id: 12737
+  examine: "A monster from the Gorajo plane, warped by Daemonheim's taint."
+- id: 12903
+  examine: "A mage who died and was reborn thanks to the strange power."
+- id: 12941
+  examine: "A warrior who died and was reborn thanks to the strange power."
+- id: 12973
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 12974
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 12975
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 12976
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 12977
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 12978
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 12979
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 12980
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 12981
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 12982
+  examine: "The leader of a long-forgotten band of mercenaries."
+- id: 13095
+  examine: "An ugly, green creature."
+- id: 13097
+  examine: "These goblins have grown strong."
+- id: 13098
+  examine: "An ugly, green creature."
+- id: 13099
+  examine: "An ugly, green creature."
+- id: 13101
+  examine: "Papa Mambo's undead minion."
+- id: 13104
+  examine: "He'll never give up and he'll never let you down."
+- id: 13106
+  examine: "A botanist in training."
+- id: 13107
+  examine: "He seems a little out of place."
+- id: 13247
+  examine: "An ugly, green creature."
+- id: 13248
+  examine: "An ugly, green creature."
+- id: 13249
+  examine: "An ugly, green creature."
+- id: 13250
+  examine: "An ugly, green creature."
+- id: 13255
+  examine: "Arf arf."
+- id: 13256
+  examine: "Arf arf."
+- id: 13257
+  examine: "Arf arf."
+- id: 13258
+  examine: "Arf arf."
+- id: 13259
+  examine: "Arf arf."
+- id: 13260
+  examine: "Arf arf."
+- id: 13280
+  examine: "The self-proclaimed master of festivities."
+- id: 13281
+  examine: "He is trembling, covered in cuts and scrapes, and wearing a festive hat."
+- id: 13316
+  examine: "Trollish."
+- id: 13317
+  examine: "Trollish."
+- id: 13318
+  examine: "Trollish."
+- id: 13319
+  examine: "Trollish."
+- id: 13320
+  examine: "Trollish."
+- id: 13321
+  examine: "Trollish."
+- id: 13322
+  examine: "Trollish."
+- id: 13323
+  examine: "Trollish."
+- id: 13325
+  examine: "A mighty troll warlord."
+- id: 13326
+  examine: "A big troll."
+- id: 13328
+  examine: "Sparkly Crystal, son of Pretty Flower, and maybe someday a mighty troll warlord."
+- id: 13395
+  examine: "He oversees the Lava Flow Mine."
+- id: 13396
+  examine: "A dwarf miner in heat-resistant overalls."
+- id: 13397
+  examine: "A dwarf miner in heat-resistant overalls."
+- id: 13398
+  examine: "A dwarf miner in heat-resistant overalls."
+- id: 13399
+  examine: "A dwarf miner in heat-resistant overalls."
+- id: 13400
+  examine: "A dwarf miner in heat-resistant overalls."
+- id: 13401
+  examine: "A dwarf miner in heat-resistant overalls."
+- id: 13402
+  examine: "A dwarf miner in heat-resistant overalls."
+- id: 13463
+  examine: "A Fremennik guard."
+- id: 13464
+  examine: "A Fremennik guard."
+- id: 13632
+  examine: "An expert runecrafter."
+- id: 13633
+  examine: "This perky officer seems to be on clan cloak duty."
+- id: 13637
+  examine: "A traditional snowman."
+- id: 13641
+  examine: "He looks like he's come a long way to be here."
+- id: 13642
+  examine: "Her lack of body heat is unsettling."
+- id: 13643
+  examine: "Her skin glows and shimmers with yellow light."
+- id: 13645
+  examine: "Her lack of body heat is unsettling."
+- id: 13647
+  examine: "It emanates a sense of solidity and mass."
+- id: 13648
+  examine: "The water is in constant motion."
+- id: 13649
+  examine: "It looks like it should disperse at any moment."
+- id: 13655
+  examine: "What's he doing here?"
+- id: 13656
+  examine: "Small, blue and mischievous - it's a snow imp alright."
+- id: 13696
+  examine: "A sergeant of the Imperial Guard."
+- id: 13697
+  examine: "Captain of the Imperial Guard."
+- id: 13727
+  examine: "The most loyal person you'll ever know."
+- id: 13736
+  examine: "An unlikely saviour."
+- id: 13738
+  examine: "She's the reason for the phrase 'Beaten by a girl'."
+- id: 13741
+  examine: "He seems to have gone mad."
+- id: 13762
+  examine: "The venomous spawn of the Seeker of Truth."
+- id: 13764
+  examine: "Ready to raise the alarm."
+- id: 13765
+  examine: "Ready to raise the alarm."
+- id: 13770
+  examine: "A down-on-his-luck fisherman."
+- id: 13771
+  examine: "A down-on-her-luck villager."
+- id: 13772
+  examine: "A down-on-his-luck villager."
+- id: 13775
+  examine: "An unspeakable horror from the beginnings of time."
+- id: 13816
+  examine: "How cute!"
+- id: 13818
+  examine: "Protector of the Queen and her subjects."
+- id: 13819
+  examine: "With his flamboyant colours, his only job is to please the Queen."
+- id: 13823
+  examine: "He seems to suffer from pins and needles."
+- id: 13824
+  examine: "Everything you'd expect from a seasoned, hardened, mercenary adventurer."
+- id: 13827
+  examine: "Almost working..."
+- id: 13835
+  examine: "A mage with no alignment."
+- id: 13850
+  examine: "A warrior with no alignment."
+- id: 13865
+  examine: "A ranger with no alignment."
+- id: 13937
+  examine: "She seems to be enjoying herself."
+- id: 13938
+  examine: "He looks at you with mild disapproval."
+- id: 13939
+  examine: "He clearly loves his job."
+- id: 14044
+  examine: "A juvinate vampyre, held in a powerful spell."
+- id: 14054
+  examine: "The shadowy remains of a long-departed soul."
+- id: 14078
+  examine: "A middle-ranking vyre."
+- id: 14079
+  examine: "A middle-ranking vyre."
+- id: 14080
+  examine: "A middle-ranking vyre."
+- id: 14081
+  examine: "A middle-ranking vyre, keeping an eye on Darkmeyer."
+- id: 14082
+  examine: "A middle-ranking vyre, keeping an eye on Darkmeyer."
+- id: 14083
+  examine: "A middle-ranking vyre, keeping an eye on Darkmeyer."
+- id: 14085
+  examine: "A middle-ranking vyre, held in a powerful spell."
+- id: 14087
+  examine: "A middle-ranking vyre, held in a powerful spell."
+- id: 14089
+  examine: "A middle-ranking vyre, held in a powerful spell."
+- id: 14091
+  examine: "A middle-ranking vyre, held in a powerful spell."
+- id: 14093
+  examine: "A middle-ranking vyre, held in a powerful spell."
+- id: 14095
+  examine: "A middle-ranking vyre, held in a powerful spell."
+- id: 14097
+  examine: "A middle-ranking vyre, held in a powerful spell."
+- id: 14099
+  examine: "A middle-ranking vyre, held in a powerful spell."
+- id: 14100
+  examine: "A Vyrewatch guarding Maria's cage."
+- id: 14101
+  examine: "A Vyrewatch, held in a powerful spell."
+- id: 14112
+  examine: "Keeping an eye on Darkmeyer."
+- id: 14113
+  examine: "Keeping an eye on Darkmeyer."
+- id: 14114
+  examine: "Keeping an eye on Darkmeyer."
+- id: 14115
+  examine: "It doesn't look like he's doing much guarding."
+- id: 14116
+  examine: "It doesn't look like she's doing much guarding."
+- id: 14117
+  examine: "She is guarding the Arboretum doors."
+- id: 14118
+  examine: "He is guarding the Arboretum doors."
+- id: 14119
+  examine: "A bored vyrelord."
+- id: 14163
+  examine: "How large do the Fremennik intend to make this fire?"
+- id: 14164
+  examine: "There's something a bit wolfish about her."
+- id: 14165
+  examine: "He looks very well fed."
+- id: 14166
+  examine: "Canifis settlers: werewolves in disguise!"
+- id: 14167
+  examine: "Canifis settlers: werewolves in disguise!"
+- id: 14331
+  examine: "An evil, horrific pig."
+- id: 14362
+  examine: "He's on the lookout for top athletes, but why?"
+- id: 14363
+  examine: "He's on the lookout for top athletes, but why?"
+- id: 14364
+  examine: "He's on the lookout for top athletes, but why?"
+- id: 14365
+  examine: "He's on the lookout for top athletes, but why?"
+- id: 14681
+  examine: "A rogue gorajo who can manipulate living matter."
+- id: 14685
+  examine: "Looks pretty angry!"
+- id: 14688
+  examine: "A prickly creature covered in grifolic fungus."
+- id: 14689
+  examine: "This grifolapine has been weakened slightly."
+- id: 14690
+  examine: "A creature of animated earth, infested with fungus."
+- id: 14691
+  examine: "This fungal mage has been weakened slightly."
+- id: 14692
+  examine: "A savage rodent, infested with fungus."
+- id: 14693
+  examine: "This fungal rodent has been weakened slightly."
+- id: 14694
+  examine: "A cloud of spores in control of an axe."
+- id: 14695
+  examine: "This infested axe has been weakened slightly."
+- id: 14696
+  examine: "A hideous creature covered in ganodermic fungus."
+- id: 14697
+  examine: "This ganodermic beast has been weakened slightly."
+- id: 14698
+  examine: "An undersized creature covered in ganodermic fungus."
+- id: 14699
+  examine: "This ganodermic runt has been weakened slightly."
+- id: 14700
+  examine: "A bouncy creature covered in grifolic fungus."
+- id: 14701
+  examine: "This grifolaroo has been weakened slightly."
+- id: 14706
+  examine: "Head of the maze."
+- id: 14707
+  examine: "A rich banker man... Some say too rich."
+- id: 14711
+  examine: "Timmy, the pet lesser demon."
+- id: 14718
+  examine: "An old wizard."
+- id: 14719
+  examine: "Fairy magical."
+- id: 14722
+  examine: "An old wizard."
+- id: 14723
+  examine: "Head wizard of the Wizard's Tower."
+- id: 14731
+  examine: "Thinks with portals."
+- id: 14733
+  examine: "The Grand Secretary of the Wizards' Guild."
+- id: 14734
+  examine: "Head of the Magic Guild."
+- id: 14741
+  examine: "A cheeky little imp."
+- id: 14747
+  examine: "Haven't seen a scorpion around here have you?"
+- id: 14754
+  examine: "Dressed up for the occasion."
+- id: 14757
+  examine: "An old druid."
+- id: 14759
+  examine: "An old wizard."
+- id: 14765
+  examine: "Snow imps are a must at such a cool party."
+- id: 14766
+  examine: "What's black and white and covered in snow?"
+- id: 14816
+  examine: "Her entire form burns with rage!"
+- id: 14837
+  examine: "A bitter and angry Fremennik woman with a look of anticipation."
+- id: 14850
+  examine: "Expert combatant and tactician."
+- id: 14852
+  examine: "Keeps soldiers fit and agile."
+- id: 14854
+  examine: "Master of herbs and potions."
+- id: 14856
+  examine: "She'll lighten your pockets."
+- id: 14858
+  examine: "A bowyer of extraordinary skill."
+- id: 14860
+  examine: "Cultivation is his speciality."
+- id: 14862
+  examine: "Keeping a roof over Burthorpe's head."
+- id: 14864
+  examine: "Nothing can hide from her."
+- id: 14866
+  examine: "Has unmatched affinity with the spirits."
+- id: 14868
+  examine: "An expert at slaying difficult opponents."
+- id: 14870
+  examine: "There is more than one way to move a mountain!"
+- id: 14872
+  examine: "An expert at creating runes."
+- id: 14874
+  examine: "Works metal as though it were but air."
+- id: 14877
+  examine: "Adept at many crafting disciplines."
+- id: 14879
+  examine: "The fish just fling themselves at him."
+- id: 14881
+  examine: "An accomplished chef; well-mannered too."
+- id: 14883
+  examine: "Keeps the fires burning."
+- id: 14885
+  examine: "A master lumberjack."
+- id: 14887
+  examine: "A devout worshipper of Saradomin."
+- id: 14889
+  examine: "A Fremennik, requesting aid at the dungeons of Daemonheim."
+- id: 14906
+  examine: "A runecrafting scholar in training."
+- id: 14920
+  examine: "Maintaining order in the market"
+- id: 14921
+  examine: "Provides personal combat gear."
+- id: 14922
+  examine: "Provides personal combat gear."
+- id: 14925
+  examine: "She'll store my items for me."
+- id: 14926
+  examine: "Shh! He's sneakin'."
+- id: 14927
+  examine: "Shh! He's using superior ranger skills to sneak about."
+- id: 14928
+  examine: "Shh! He's using magic to blend in."
+- id: 14980
+  examine: "Gets up close and personal."
+- id: 14981
+  examine: "Assails you from afar."
+- id: 14982
+  examine: "Brings fire and brimstone upon you."
+- id: 14992
+  examine: "A huge and powerful troll leading the attack."
+- id: 14998
+  examine: "Beefy."
+- id: 15000
+  examine: "Looks like a fan of J R Hartley."
+- id: 15001
+  examine: "He's a cider drinker."
+- id: 15002
+  examine: "Completely ignoring the hosepipe ban."
+- id: 15003
+  examine: "May well answer to the name 'Knuckles'."
+- id: 15004
+  examine: "Probably not a very nice person."
+- id: 15005
+  examine: "They may have their face on a poster somewhere."
+- id: 15011
+  examine: "An opportunistic merchant trying to cash in on the war"
+- id: 15012
+  examine: "An opportunistic merchant trying to cash in on the war"
+- id: 15013
+  examine: "An opportunistic merchant trying to cash in on the war"
+- id: 15014
+  examine: "A man at one with his herbs."
+- id: 15015
+  examine: "Smells very strongly of guam."
+- id: 15017
+  examine: "I wonder if they will look at my tonsils?"
+- id: 15018
+  examine: "Patrolling the town of Burthorpe."
+- id: 15020
+  examine: "It looks like there might be eels swimming in the lava."
+- id: 15022
+  examine: "He doesn't look too good."
+- id: 15023
+  examine: "Maybe grapes will help."
+- id: 15024
+  examine: "Nurse! 50 leeches...stat!"
+- id: 15028
+  examine: "Nurse! 50 leeches...stat!"
+- id: 15029
+  examine: "Nurse! 50 leeches...stat!"
+- id: 15030
+  examine: "Nurse! 50 leeches...stat!"
+- id: 15031
+  examine: "Nurse! 50 leeches...stat!"
+- id: 15033
+  examine: "Seems okay, but better check his chart."
+- id: 15034
+  examine: "Probably has a good excuse for missing training."
+- id: 15036
+  examine: "He's a man, but not The Man, so that makes him cool."
+- id: 15037
+  examine: "Out looking for a bargain."
+- id: 15039
+  examine: "Checking for a good deal."
+- id: 15040
+  examine: "Chatting happily."
+- id: 15042
+  examine: "Must be on a tea break."
+- id: 15043
+  examine: "He builds things. Just not right now."
+- id: 15048
+  examine: "A holy roller."
+- id: 15049
+  examine: "A holy roller."
+- id: 15184
+  examine: "Its razor-sharp obsidian edges will slice through the flesh of its foes."
+- id: 15362
+  examine: "My disguise is nothing to this creature. It must die - quickly."
+- id: 15406
+  examine: "An essling imbued with earth energy."
+- id: 15410
+  examine: "An esshound imbued with chaos energy."
+- id: 15413
+  examine: "An esshound imbued with law energy."
+- id: 15425
+  examine: "A mage of Zamorak."
+- id: 15504
+  examine: "A recently deceased monkey. Its flesh seems to be worse for the wear."
+- id: 15577
+  examine: "A worthy opponent?"
+- id: 15578
+  examine: "A worthy opponent!"
+- id: 15581
+  examine: "Solely interested in partying."
+- id: 15587
+  examine: "Leader of the Hazeel cult."
+- id: 15588
+  examine: "A member of the Hazeel cult."
+- id: 1861
+  examine: "Nemarti looks ready to teach you about ranged combat."
+- id: 3090
+  examine: "A mighty warrior, Haakon is powerfully concerned for his tribe."
+- id: 3569
+  examine: "The sole banker of Burgh de Rott."
+- id: 4713
+  examine: "A tall, charismatic man of unusual appearance."
+- id: 4899
+  examine: "Cordero looks ready to teach you how to cook."
+- id: 5202
+  examine: "Alice's husband, passed on."
+- id: 5592
+  examine: "He likes to weightlift a little too much."
+- id: 6563
+  examine: "Golrie's father."
+- id: 7600
+  examine: "A trusted and fierce-temped creature of Guthix."
+- id: 7675
+  examine: "A fighter for the Myreque."
+- id: 7782
+  examine: "A slayer slain."
+- id: 8042
+  examine: "A bright spark."
+- id: 8544
+  examine: "A wizard. Apparently he's into portals."
+- id: 8749
+  examine: "A young Black Guard officer."
+- id: 11682
+  examine: "The Void Knights' commanding officer in the field."
+- id: 13174
+  examine: "He's licking his lips in anticipation."
+- id: 4904
+  examine: "Feoras looks a bit fiery."

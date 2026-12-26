@@ -525,9 +525,15 @@ suspend fun QueueTask.climbPair(
     target: GameObject,
     partner: Tile,
     downAnim: Int,
+    ends: Pair<Tile, Tile>? = null,
 ): Boolean {
     val world = player.world
-    val crossing = pairCrossing(world, target.tile, partner)
+    // [ends]: the two tiles a player really stands on, for a pair whose rock has no free tile directly beside it.
+    val crossing =
+        if (ends == null) pairCrossing(world, target.tile, partner) else {
+            val (start, landing) = if (player.tile.getDistance(ends.first) <= player.tile.getDistance(ends.second)) ends else ends.second to ends.first
+            Crossing(start, landing, Direction.between(start, landing))
+        }
     if (crossing == null) {
         gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.PLUGIN) {
             "rock pair ${target.id} at ${target.tile.x},${target.tile.z} -> ${partner.x},${partner.z}: no usable ends"

@@ -55,6 +55,7 @@ class GeomancyTests {
             assertEquals(before, listOf(state.seed, state.growthStage, state.compostState, state.livesLeft))
             assertTrue(Geomancy.cards(a.player, 1).first().contains("Guam"))
             assertFalse(Geomancy.cards(b.player, 1).first().contains("Guam"))
+            state.growSeed() // a crop cannot fall ill in its first stage
             state.disease()
             assertEquals("Diseased", Geomancy.view(state).status)
             state.die()

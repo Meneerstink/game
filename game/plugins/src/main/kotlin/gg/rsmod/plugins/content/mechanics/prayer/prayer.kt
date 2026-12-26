@@ -354,7 +354,7 @@ enum class Prayer(
         qpVarbit = Varbits.CHIVALRY_QUICK_PRAYER,
         level = 60,
         sound = 3826,
-        drainEffect = 240,
+        drainEffect = 120, // OSRS Wiki "Chivalry" (Summer Sweep Up): 1 point per 3 seconds, was per 1.5
         group = PrayerGroup.MELEE_COMBAT,
         curse = false,
         overlap =

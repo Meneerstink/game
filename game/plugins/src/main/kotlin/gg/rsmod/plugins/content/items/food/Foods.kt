@@ -39,6 +39,25 @@ object Foods {
     /** OSRS Wiki Sweetcorn (bowl): 1 + 10% base Hitpoints, rounded down. */
     fun sweetcornHeal(hitpointsLevel: Int): Int = 1 + hitpointsLevel / 10
 
+    /**
+     * Night run 26-12, OSRS Wiki "Watermelon slice": 5% + 1 of the maximum Hitpoints; "Strawberry": 1 + 6%. Null = the heal does not
+     * follow the level.
+     */
+    fun levelHeal(food: Food, hitpointsLevel: Int): Int? =
+        when (food) {
+            Food.SWEETCORN_BOWL, Food.COOKED_SWEETCORN -> sweetcornHeal(hitpointsLevel)
+            Food.ANGLERFISH, Food.BLIGHTED_ANGLERFISH -> anglerfishHeal(hitpointsLevel)
+            Food.WATERMELON_SLICE -> 1 + hitpointsLevel * 5 / 100
+            else -> null
+        }
+
+    /** OSRS Wiki, consumables.tsv route: a strawberry heals 1 + 6% of the maximum Hitpoints. */
+    fun strawberryHeal(hitpointsLevel: Int): Int = 1 + hitpointsLevel * 6 / 100
+
+    /** OSRS Wiki: these heal a random amount, from [Food.hitpoints] up to this. */
+    val RANDOM_HEAL_MAX: Map<Food, Int> =
+        mapOf(Food.THIN_SNAIL_MEAT to 7, Food.LEAN_SNAIL_MEAT to 8, Food.FAT_SNAIL_MEAT to 9, Food.COOKED_SLIMY_EEL to 10, Food.CAVE_EEL to 12)
+
     fun canEat(
         p: Player,
         food: Food,
@@ -62,9 +81,8 @@ object Foods {
         val heal =
             when {
                 food == Food.KEBAB -> (kebabEffect?.first ?: 0) / Food.LEDGER_UNITS_PER_HITPOINT
-                food == Food.SWEETCORN_BOWL || food == Food.COOKED_SWEETCORN -> sweetcornHeal(p.skills.getMaxLevel(Skills.CONSTITUTION))
-                food == Food.ANGLERFISH || food == Food.BLIGHTED_ANGLERFISH -> anglerfishHeal(p.skills.getMaxLevel(Skills.CONSTITUTION))
-                else -> food.hitpoints
+                food in RANDOM_HEAL_MAX -> Random.nextInt(food.hitpoints, RANDOM_HEAL_MAX.getValue(food) + 1)
+                else -> levelHeal(food, p.skills.getMaxLevel(Skills.CONSTITUTION)) ?: food.hitpoints
             }
 
         // Anglerfish can boost Hitpoints above maximum by the amount healed. Other food cannot
@@ -97,6 +115,7 @@ object Foods {
         }
 
         if (food == Food.BLUEFIN) p.restorePrayer(BLUEFIN_PRAYER)
+        if (food == Food.PAPAYA_FRUIT) gg.rsmod.plugins.content.mechanics.run.RunEnergy.renew(p, 5.0) // OSRS Wiki "Papaya fruit": 8 Hitpoints and 5% run energy
         if (food == Food.GOUT_TUBER) gg.rsmod.plugins.content.mechanics.run.RunEnergy.renew(p, 50.0)
 
         // Fast food (cooked karambwan, blighted karambwan, halibut): the OSRS combo order food -> potion -> fast food.

@@ -50,7 +50,6 @@ class LunarFarmingTests {
         val src = File("src/main/kotlin/gg/rsmod/plugins/content/magic/lunar/lunar_spells.plugin.kts").readText()
         assertTrue("on_spell_on_obj(parent = 430, child = SpellbookData.CURE_PLANT.component)" in src)
         assertTrue("on_spell_on_obj(parent = 430, child = SpellbookData.FERTILE_SOIL.component)" in src)
-        val stubs = Regex("listOf\\(([^)]*)\\)\\.forEach \\{ name ->\\s*on_magic_spell_button").find(src)!!.groupValues[1]
-        assertTrue("Cure Plant" !in stubs && "Fertile Soil" !in stubs, stubs)
+        assertTrue("This spell is not available yet." !in src, "no spell answers with a stub any more (Remote Farm, night run 26-12)")
     }
 }

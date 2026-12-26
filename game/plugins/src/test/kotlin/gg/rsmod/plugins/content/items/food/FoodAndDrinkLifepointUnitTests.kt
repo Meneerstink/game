@@ -75,10 +75,12 @@ class FoodAndDrinkLifepointUnitTests {
             val p = player()
             Foods.eat(p, food)
             val angler = food == Food.ANGLERFISH || food == Food.BLIGHTED_ANGLERFISH
-            val expectedHeal = when (food) {
-                Food.SWEETCORN_BOWL, Food.COOKED_SWEETCORN -> Foods.sweetcornHeal(99)
-                else -> if (angler) Foods.anglerfishHeal(99) else food.heal / 10
+            val random = Foods.RANDOM_HEAL_MAX[food]
+            if (random != null) {
+                verify(exactly = 1) { p.alterLifepoints(match { it in food.hitpoints..random }, 0) }
+                return@forEach
             }
+            val expectedHeal = Foods.levelHeal(food, 99) ?: (food.heal / 10)
             val cap = if (angler) expectedHeal else 0
             verify(exactly = 1) { p.alterLifepoints(expectedHeal, cap) }
         }
@@ -100,5 +102,18 @@ class FoodAndDrinkLifepointUnitTests {
                 verify(exactly = 1) { p.alterLifepoints(any(), 0) }
             }
         }
+    }
+
+    @Test
+    fun `food that healed the old RuneScape amount heals the OSRS amount`() {
+        // OSRS Wiki "Food/All food", read 2026-12-26.
+        val osrs = mapOf(
+            Food.POTATO_WITH_CHEESE to 16, Food.POTATO_WITH_BUTTER to 14, Food.EGG_POTATO to 16, Food.BAKED_POTATO to 4, Food.STUFFED_SNAKE to 20,
+            Food.PAPAYA_FRUIT to 8, Food.CHOMPY to 10, Food.RABBIT to 5, Food.CHICKEN to 3, Food.MEAT to 3, Food.FIELD_RATION to 10,
+        )
+        osrs.forEach { (food, heal) -> assertEquals(heal, food.hitpoints, food.name) }
+        assertEquals(listOf(1, 5), listOf(10, 99).map { Foods.levelHeal(Food.WATERMELON_SLICE, it) })
+        assertEquals(listOf(1, 6), listOf(10, 99).map(Foods::strawberryHeal))
+        assertEquals(8..12, Food.CAVE_EEL.hitpoints..Foods.RANDOM_HEAL_MAX.getValue(Food.CAVE_EEL))
     }
 }
