@@ -235,6 +235,11 @@
   {"id": 18100, "name": "Washing line", "option": "Walk-across", "tile": {"x": 3621, "z": 3202, "height": 1}, "from": {"x": 3622, "z": 3202, "height": 2}, "to": {"x": 3616, "z": 3202, "height": 2}, "source": "Shortest Path transports (OSRS 18100)"},
   {"id": 2234, "name": "Well stacked rocks", "option": "Search", "tile": {"x": 2762, "z": 2990, "height": 0}, "from": {"x": 2762, "z": 2989, "height": 0}, "to": {"x": 2760, "z": 9389, "height": 0}, "source": "Shortest Path transports (OSRS 2234)"},
   {"id": 10287, "name": "Stairs", "option": "Climb-up", "tile": {"x": 1943, "z": 4703, "height": 1}, "from": {"x": 1943, "z": 4705, "height": 1}, "to": {"x": 2914, "z": 10187, "height": 0}, "source": "Shortest Path transports (OSRS 10287)"},
-  {"id": 10287, "name": "Stairs", "option": "Climb-up", "tile": {"x": 1943, "z": 4703, "height": 0}, "from": {"x": 1943, "z": 4705, "height": 1}, "to": {"x": 2914, "z": 10187, "height": 0}, "source": "Shortest Path transports (OSRS 10287)"}
+  {"id": 10287, "name": "Stairs", "option": "Climb-up", "tile": {"x": 1943, "z": 4703, "height": 0}, "from": {"x": 1943, "z": 4705, "height": 1}, "to": {"x": 2914, "z": 10187, "height": 0}, "source": "Shortest Path transports (OSRS 10287)"},
+  {"id": 10288, "name": "Stairs", "option": "Climb-down", "tile": {"x": 2914, "z": 10188, "height": 0}, "from": {"x": 2914, "z": 10187, "height": 0}, "to": {"x": 1943, "z": 4705, "height": 1}, "source": "Shortest Path transports (OSRS 10288)"},
+  {"id": 21592, "name": "Stone ladder", "option": "Climb-up", "tile": {"x": 2421, "z": 10279, "height": 0}, "from": {"x": 2421, "z": 10278, "height": 1}, "to": {"x": 2319, "z": 3892, "height": 0}, "source": "Shortest Path transports (OSRS 21592)"},
+  {"id": 21592, "name": "Stone ladder", "option": "Climb-up", "tile": {"x": 2421, "z": 10279, "height": 1}, "from": {"x": 2421, "z": 10278, "height": 1}, "to": {"x": 2319, "z": 3892, "height": 0}, "source": "Shortest Path transports (OSRS 21592)"},
+  {"id": 2797, "name": "Ladder", "option": "Climb-down", "tile": {"x": 2933, "z": 4711, "height": 1}, "from": {"x": 2933, "z": 4712, "height": 2}, "to": {"x": 2549, "z": 3112, "height": 1}, "source": "Shortest Path transports (OSRS 2797)"},
+  {"id": 2797, "name": "Ladder", "option": "Climb-down", "tile": {"x": 2933, "z": 4711, "height": 2}, "from": {"x": 2933, "z": 4712, "height": 2}, "to": {"x": 2549, "z": 3112, "height": 1}, "source": "Shortest Path transports (OSRS 2797)"}
  ]
 }
