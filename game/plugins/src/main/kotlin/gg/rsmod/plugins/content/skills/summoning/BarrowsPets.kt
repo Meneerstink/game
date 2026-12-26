@@ -63,8 +63,8 @@ import java.lang.ref.WeakReference
  *    fought back wherever their owner can ([mayBeAttackedBy]); Protect from Summoning stops them.
  *  - 300 hitpoints (owner, the same evening; before that 600) and their own fixed low hits: "max hits zo laten". Not tied to the Steel
  *    titan any more, so the Summoning nerf leaves them as they are.
- *  - the real brothers' combat levels; an attack every 7 ticks (owner, the same evening: "nerfen naar 7 ticks"; before that one tick
- *    slower than the real brothers), only Dharok still 8 - 7 would have made him faster.
+ *  - the real brothers' combat levels; an attack every 6 ticks, all six of them (owner, the same evening: "en de barrows pets mogen naar
+ *    6 ticks"; the familiars go to 7).
  *  - with a burden trinket they carry AND fight; defeated, what they carry falls to the ground, as a familiar's does.
  *  - a special move by itself, every [SPECIAL_CYCLES] ([specialDue]); no picking up in the middle of a fight ([inFight]).
  *
@@ -136,28 +136,28 @@ object BarrowsPets {
         val impactSound: Int = -1,
     ) {
         AHRIM(
-            "Lil' Ahrim", Npcs.AHRIM_THE_BLIGHTED, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 7, 98, 14, 8, OsrsSeq.HUMAN_CAST_SURGE, 2079, 10338,
+            "Lil' Ahrim", Npcs.AHRIM_THE_BLIGHTED, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 6, 98, 14, 8, OsrsSeq.HUMAN_CAST_SURGE, 2079, 10338,
             Sfx.FOOT_TRAMP_1, Sfx.BIGGHOST_APPEAR, Effect.DRAIN, drains = Skills.STRENGTH, graphic = OsrsGfx.FIRE_SURGE_CASTING, graphicHeight = 96,
             projectile = OsrsGfx.FIRE_SURGE_TRAVEL, projectileType = ProjectileType.MAGIC, impactGraphic = OsrsGfx.FIRE_SURGE_IMPACT, impactSound = 10337,
         ),
         DHAROK(
-            "Lil' Dharok", Npcs.DHAROK_THE_WRETCHED, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 8, 115, 17, 1, 2067, 2063, Sfx.DHAROK_ATTACK,
+            "Lil' Dharok", Npcs.DHAROK_THE_WRETCHED, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 6, 115, 17, 1, 2067, 2063, Sfx.DHAROK_ATTACK,
             Sfx.DAGGANOTH_PLATE_BODY, Sfx.VANSTROM_LAUGHS, Effect.WRETCHED_STRENGTH,
         ),
         GUTHAN(
-            "Lil' Guthan", Npcs.GUTHAN_THE_INFESTED, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 7, 115, 12, 1, 2080, 2063, Sfx.GUTHAN_ATTACK,
+            "Lil' Guthan", Npcs.GUTHAN_THE_INFESTED, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 6, 115, 12, 1, 2080, 2063, Sfx.GUTHAN_ATTACK,
             Sfx.GUTHAN_BREASTPLATE, Sfx.ZOMBIE_MOAN, Effect.INFESTATION,
         ),
         KARIL(
-            "Lil' Karil", Npcs.KARIL_THE_TAINTED, StyleType.RANGED, FamiliarSkillFocus.RANGED, 7, 98, 10, 8, 2075, 424, 2695, Sfx.KARIL_SPIKEBODY,
+            "Lil' Karil", Npcs.KARIL_THE_TAINTED, StyleType.RANGED, FamiliarSkillFocus.RANGED, 6, 98, 10, 8, 2075, 424, 2695, Sfx.KARIL_SPIKEBODY,
             Sfx.SKELETONS_HISS, Effect.DRAIN, drains = Skills.RANGED, projectile = 27, projectileType = ProjectileType.BOLT,
         ),
         TORAG(
-            "Lil' Torag", Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 7, 115, 12, 1, 2068, 2063, Sfx.TORAG_ATTACK,
+            "Lil' Torag", Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 6, 115, 12, 1, 2068, 2063, Sfx.TORAG_ATTACK,
             Sfx.TORAG_BREASTPLATE, Sfx.GHOST_ATTACK2, Effect.DRAIN, drains = Skills.DEFENCE,
         ),
         VERAC(
-            "Lil' Verac", Npcs.VERAC_THE_DEFILED, StyleType.STAB, FamiliarSkillFocus.ATTACK, 7, 115, 12, 1, 2062, 2063, Sfx.VERAC_ATTACK,
+            "Lil' Verac", Npcs.VERAC_THE_DEFILED, StyleType.STAB, FamiliarSkillFocus.ATTACK, 6, 115, 12, 1, 2062, 2063, Sfx.VERAC_ATTACK,
             Sfx.VERAC_BRASSARD, Sfx.BIGGHOST_LAUGH, Effect.DEFILER,
         ),
         ;

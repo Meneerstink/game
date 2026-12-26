@@ -70,10 +70,10 @@ class BarrowsPetsTests {
     }
 
     @Test
-    fun `300 hitpoints, their own fixed hits and an attack every 7 ticks, Dharok 8`() {
+    fun `300 hitpoints, their own fixed hits and an attack every 6 ticks`() {
         assertEquals(300, BarrowsPets.HITPOINTS)
         assertEquals(listOf(14, 17, 12, 10, 12, 12), BarrowsPets.Brother.values().map { it.maxHit })
-        assertEquals(listOf(7, 8, 7, 7, 7, 7), BarrowsPets.Brother.values().map { it.speed })
+        assertEquals(List(6) { 6 }, BarrowsPets.Brother.values().map { it.speed })
     }
 
     @Test
