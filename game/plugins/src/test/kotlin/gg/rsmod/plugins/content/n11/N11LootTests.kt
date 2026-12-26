@@ -38,7 +38,7 @@ class N11LootTests {
         every { f.world.random(any<IntRange>()) } answers {
             val range = firstArg<IntRange>()
             when (range) {
-                // 12-12 (6ca5e2eb2) the jar break and the rare roll share 0..99: break < 10 (EMPTY_JAR_PERCENT 90), rare < 30.
+                // 12-12 (6ca5e2eb2) the jar break and the rare roll share 0..99: both < 10 (EMPTY_JAR_PERCENT 90, RARE_PERCENT 10 since 26-12).
                 0..99 -> if (broken) 0 else 20
                 0..49 -> if (clue) 0 else 1
                 ImplingData.dragonJar.common.indices -> row
@@ -127,7 +127,7 @@ class N11LootTests {
             f.inventory[0] = Item(old.jarItem)
             f.repo.executeItem(f.player, old.jarItem, 1)
             assertEquals(1, f.inventory.getItemCount(Items.IMPLING_JAR))
-            assertEquals(1, f.inventory.getItemCount(old.rare.first().first))
+            assertEquals(1, f.inventory.getItemCount(old.common.first().first))
         }
     }
 
