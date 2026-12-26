@@ -19,6 +19,8 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.catherby.HarryPetFish
 import gg.rsmod.plugins.content.diaries.Diaries.Diary
 import gg.rsmod.plugins.content.diaries.Diaries.Tier
+import gg.rsmod.plugins.content.skills.thieving.pickpocketing.PickpocketTarget
+import gg.rsmod.plugins.content.skills.thieving.pickpocketing.Pickpocketing
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Test
@@ -280,6 +282,29 @@ class DiariesTests {
         assertEquals(1.025, DiaryItems.slayerTowerFactor(player), 1e-12)
         every { player.tile } returns gg.rsmod.game.model.Tile(3492, 3472, 0) // Canifis
         assertEquals(1.0, DiaryItems.slayerTowerFactor(player), 1e-12)
+    }
+
+    @Test
+    fun `AUDIT-2612 a burnt log counts although its experience comes ticks after it left the pack, only that log and only in the area`() {
+        var at = Tile(2710, 3480, 0)
+        every { player.tile } answers { at }
+        nameItem(Items.MAPLE_LOGS, "Maple logs")
+        nameItem(Items.LOGS, "Logs")
+        val task = Diaries.TASKS.first { it.diary == Diary.KANDARIN && it.text == "Burn some Maple logs in Seers' Village." }
+        Diaries.burned(player, Items.LOGS)
+        assertFalse(Diaries.isDone(player, task.id))
+        at = Tile(3222, 3222, 0)
+        Diaries.burned(player, Items.MAPLE_LOGS)
+        assertFalse(Diaries.isDone(player, task.id))
+        at = Tile(2710, 3480, 0)
+        Diaries.burned(player, Items.MAPLE_LOGS)
+        assertTrue(Diaries.isDone(player, task.id))
+    }
+
+    @Test
+    fun `AUDIT-2612 the Lletya elves count as an elf for the elite Western task`() {
+        assertEquals("elf", Pickpocketing.diaryName(PickpocketTarget.Elf, "Goreu"))
+        assertEquals("hero", Pickpocketing.diaryName(PickpocketTarget.Hero, "Hero"))
     }
 
     @Test

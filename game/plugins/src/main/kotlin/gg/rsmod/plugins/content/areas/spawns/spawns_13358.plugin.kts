@@ -3,11 +3,11 @@ package gg.rsmod.plugins.content.areas.spawns
 spawn_npc(npc = 1869, x = 3363, z = 2969, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Ali the Mayor
 spawn_npc(npc = 1876, x = 3352, z = 2970, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Blackjack seller
 spawn_npc(npc = 1877, x = 3353, z = 3002, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit Leader
-spawn_npc(npc = 1879, x = 3358, z = 3004, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
-spawn_npc(npc = 1879, x = 3357, z = 3001, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
-spawn_npc(npc = 1879, x = 3350, z = 2987, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
-spawn_npc(npc = 1879, x = 3357, z = 2984, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
-spawn_npc(npc = 1879, x = 3367, z = 2986, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
+spawn_npc(npc = 1881, x = 3358, z = 3004, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
+spawn_npc(npc = 1881, x = 3357, z = 3001, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
+spawn_npc(npc = 1881, x = 3350, z = 2987, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
+spawn_npc(npc = 1881, x = 3357, z = 2984, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
+spawn_npc(npc = 1881, x = 3367, z = 2986, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
 spawn_npc(npc = 1887, x = 3361, z = 2950, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
 spawn_npc(npc = 1887, x = 3365, z = 2973, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
 spawn_npc(npc = 1887, x = 3355, z = 2978, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
@@ -21,19 +21,19 @@ spawn_npc(npc = 1895, x = 3357, z = 2980, height = 0, walkRadius = 5, direction 
 spawn_npc(npc = 1895, x = 3366, z = 2983, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
 spawn_npc(npc = 1895, x = 3362, z = 2987, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
 spawn_npc(npc = 1899, x = 3334, z = 2956, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Leader
-spawn_npc(npc = 1903, x = 3334, z = 2951, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
-spawn_npc(npc = 1903, x = 3339, z = 2954, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
-spawn_npc(npc = 1903, x = 3346, z = 2944, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
-spawn_npc(npc = 1903, x = 3349, z = 2949, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
-spawn_npc(npc = 1903, x = 3351, z = 2953, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
-spawn_npc(npc = 1903, x = 3344, z = 2955, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
-spawn_npc(npc = 1903, x = 3354, z = 2957, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
-spawn_npc(npc = 1903, x = 3352, z = 2956, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
-spawn_npc(npc = 1903, x = 3345, z = 2961, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
-spawn_npc(npc = 7478, x = 3348, z = 3004, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
-spawn_npc(npc = 7478, x = 3366, z = 2992, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
-spawn_npc(npc = 7478, x = 3356, z = 2992, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
-spawn_npc(npc = 7478, x = 3363, z = 2994, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
+spawn_npc(npc = 1905, x = 3334, z = 2951, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
+spawn_npc(npc = 1905, x = 3339, z = 2954, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
+spawn_npc(npc = 1905, x = 3346, z = 2944, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
+spawn_npc(npc = 1905, x = 3349, z = 2949, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
+spawn_npc(npc = 1905, x = 3351, z = 2953, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
+spawn_npc(npc = 1905, x = 3344, z = 2955, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
+spawn_npc(npc = 1905, x = 3354, z = 2957, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
+spawn_npc(npc = 1905, x = 3352, z = 2956, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
+spawn_npc(npc = 1905, x = 3345, z = 2961, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
+spawn_npc(npc = 6388, x = 3348, z = 3004, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
+spawn_npc(npc = 6388, x = 3366, z = 2992, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
+spawn_npc(npc = 6388, x = 3356, z = 2992, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
+spawn_npc(npc = 6388, x = 3363, z = 2994, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
 spawn_npc(npc = 7779, x = 3360, z = 2993, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Sumona
 spawn_npc(npc = 7784, x = 3358, z = 2973, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Ali Cat
 spawn_npc(
