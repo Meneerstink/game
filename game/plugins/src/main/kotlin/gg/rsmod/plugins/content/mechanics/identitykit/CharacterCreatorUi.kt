@@ -212,8 +212,8 @@ object CharacterCreatorUi {
     const val CLICK_GENDER_MALE = 1398
     const val CLICK_GENDER_FEMALE = 1399
     const val CLICK_RANDOMISE = 1400
-    const val CLICK_APPEARANCE_TAB = 1401
-    const val CLICK_MEMBER_TAB = 1402
+    /** The Store button of the title bar (the '78 Member' tab before the OPTIE B design; the client names the option). */
+    const val CLICK_STORE = 1402
     const val APPEARANCE_TAB_MARKER = 127
     const val MEMBER_TAB_MARKER = 128
     const val CLICK_SKIN_FREE_00 = 1403

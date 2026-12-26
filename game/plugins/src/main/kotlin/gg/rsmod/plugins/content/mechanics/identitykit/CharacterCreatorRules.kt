@@ -70,6 +70,21 @@ object CharacterCreatorRules {
         rights: Rights,
     ): Boolean = SkinColours.allowed(index, rights.memberColours, rights.legendary, unlockedSet(rights.unlockedMask))
 
+    /** What Randomise picks from: only skins he may keep, so the look he sees is the look he gets. */
+    fun randomSkins(
+        free: List<Int>,
+        rights: Rights,
+    ): List<Int> = (free + SkinColours.indicesOf(SkinColours.Tier.MEMBER) + SkinColours.indicesOf(SkinColours.Tier.UNLOCK)).filter { skinAllowed(it, rights) }
+
+    fun randomLooks(rights: Rights): List<Int> = LegendaryLooks.LOOKS.indices.filter { lookAllowed(it, rights) }
+
+    /** The yellow button: only a new player enters the game with it, everybody else saves a look (owner 2026-12-26). */
+    fun playText(firstLogin: Boolean): String = if (firstLogin) "Enter 78 Deadman" else "Save"
+
+    /** 'Deadman Unlocks' counter, from the real unlocks: '2/6'. */
+    fun unlockProgress(rights: Rights): String =
+        SkinColours.indicesOf(SkinColours.Tier.UNLOCK).let { all -> "${all.count { skinAllowed(it, rights) }}/${all.size}" }
+
     fun lookAllowed(
         look: Int,
         rights: Rights,

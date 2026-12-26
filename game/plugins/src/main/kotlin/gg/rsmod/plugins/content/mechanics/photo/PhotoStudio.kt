@@ -2212,7 +2212,9 @@ object PhotoStudio {
     internal fun randomLook(actor: Client) {
         val a = actor.appearance
         val s = CharacterCreator.State(a.gender == Gender.FEMALE, a.looks.copyOf(), a.colors.copyOf(), false, actor.tile, actor.interfaces.displayMode)
-        CharacterCreator.randomise(actor, s, memberSkinStart = false)
+        // photo bots wear every special skin and look, whatever the bot account owns
+        val skins = CharacterCreator.freeSkins(actor).drop(12) + CharacterCreator.memberSkins + CharacterCreator.unlockSkins
+        CharacterCreator.randomise(actor, s, skins, LegendaryLooks.LOOKS.indices.toList())
         actor.attr.remove(PLAIN_LOOKS)
         val look = s.legendaryLook
         s.legendaryLook = -1
