@@ -103,6 +103,7 @@ shortcut(5005, "Climb") {
             player.moveTo(MORT_MYRE_SOUTH_BANK)
         }
         player.animate(-1)
+        gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:salve bridge") // AUDIT-2612: the tree gives no xp (Morytania hard 9)
     }
 }
 

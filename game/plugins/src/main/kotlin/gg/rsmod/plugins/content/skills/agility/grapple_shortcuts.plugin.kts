@@ -205,6 +205,7 @@ on_world_init {
             player.playSound(SOUND_GRAPPLE_SPLASH_WATER)
             exactMove(player, if (direction == Direction.EAST) Tile(3258, 3180) else Tile(3248, 3179), 160, direction)
             walkOverTile(player, if (direction == Direction.EAST) Tile(3259, 3180) else Tile(3246, 3179), Render.NONE)
+            gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:river lum grapple")
         }
     }
 
@@ -223,6 +224,7 @@ on_world_init {
                 wait(1)
                 if (!hasGrappleRequirements(player, ranged = 19, agility = 11, strength = 37)) return@obstacle
                 climbGrappleWall(player, Tile(stand.x, 3394, 1))
+                gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:falador wall grapple") // AUDIT-2612: no xp here (Falador medium 7)
             }
         }
     }
@@ -231,6 +233,7 @@ on_world_init {
             obstacle {
                 walkToTile(player, stand)
                 jumpDownWall(player, landing)
+                gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:falador wall jump")
             }
         }
     }
@@ -258,6 +261,7 @@ on_world_init {
             player.animate(ANIM_WATER_OBELISK_SWIM)
             player.playSound(SOUND_GRAPPLE_SPLASH_WATER)
             exactMove(player, Tile(2841, 3432), 160, Direction.NORTH)
+            gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:obelisk grapple")
         }
     }
 

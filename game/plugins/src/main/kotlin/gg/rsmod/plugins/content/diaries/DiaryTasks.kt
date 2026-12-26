@@ -43,8 +43,6 @@ object DiaryTasks {
     val FAIRY_MCGRUBOR = Area("McGrubor's Wood fairy ring", Box(2640, 3492, 2648, 3499))
     val ARD_ZOO_UNICORNS = Area("Ardougne zoo unicorn pen", Box(2630, 3261, 2640, 3271)) // fairy ring BIS lands 2635,3266
     val COAL_TRUCKS = Area("Coal trucks", Box(2568, 3466, 2612, 3492))
-    val HEMENSTER = Area("Hemenster", Box(2630, 3420, 2650, 3450))
-    val CATHERBY_SHORE = Area("Catherby shore", Box(2838, 3422, 2856, 3436))
     val WORKSHOP = Area("Elemental Workshop", Box(2690, 9870, 2760, 9910))
     val WATERFALL = Area("Baxtorian Waterfall dungeon", Box(2550, 9860, 2600, 9920))
     val SHADOW = Area("Shadow dungeon", Box(2680, 5056, 2760, 5120))
@@ -114,7 +112,6 @@ object DiaryTasks {
     val NATURE_GROTTO = Area("Nature Grotto", Box(3430, 9730, 3455, 9755))
     val DRAGONTOOTH = Area("Dragontooth Isle", Box(3780, 3530, 3840, 3580))
     val MOS_LE_HARMLESS = Area("Mos Le'Harmless", Box(3640, 2930, 3860, 3060))
-    val SALVE_BRIDGE = Area("Salve bridge", Box(3500, 3420, 3540, 3445))
     val ABANDONED_MINE = Area("Abandoned Mine", Box(2690, 4415, 2830, 4610), Box(3400, 9600, 3460, 9660))
     val BURGH_DE_ROTT = Area("Burgh de Rott", Box(3470, 3180, 3560, 3250))
     val MORTTON = Area("Mort'ton", Box(3470, 3260, 3520, 3310))
@@ -172,7 +169,6 @@ object DiaryTasks {
     val BRIM_STONES = Area("Brimhaven Dungeon stepping stones", Box(2644, 9554, 2652, 9565))
     val SHIPYARD = Area("Karamja shipyard", Box(2945, 3010, 3010, 3070))
     val TZHAAR = Area("TzHaar city", Box(2368, 5120, 2560, 5200))
-    val KARAMJA_GRAPPLE = Area("Karamja crossbow shortcut", Box(2866, 3122, 2880, 3146))
 
     // ------------------------------------------------------------------------------------------------- Lumbridge & Draynor areas
     val LUMBRIDGE = Area("Lumbridge", Box(3170, 3190, 3265, 3300, 0))
@@ -185,7 +181,6 @@ object DiaryTasks {
     val AL_KHARID_MINE = Area("Al Kharid mine", Box(3290, 3270, 3310, 3320))
     val LUMBRIDGE_KITCHEN = Area("Lumbridge castle kitchen", Box(3205, 3212, 3212, 3217, 0))
     val HAM_HIDEOUT = Area("H.A.M. Hideout", Box(3140, 9600, 3190, 9660))
-    val RIVER_LUM_GRAPPLE = Area("River Lum", Box(3244, 3176, 3260, 3184))
     val DRAYNOR_MANOR = Area("Draynor Manor", Box(3080, 3330, 3125, 3375))
     val WIZARDS_TOWER_RING = Area("Wizards' Tower fairy ring", Box(3104, 3145, 3112, 3153))
     val LUMBRIDGE_TELE = Area("Lumbridge", Box(3217, 3213, 3227, 3223, 0))
@@ -214,8 +209,6 @@ object DiaryTasks {
     val FALADOR_FARM = Area("Falador farm", Box(3044, 3298, 3066, 3316))
     val ASGARNIA_ICE = Area("Asgarnia Ice Dungeon", Box(2980, 9535, 3070, 9600))
     val MUDSKIPPER = Area("Mudskipper Point", Box(2978, 3105, 3012, 3132))
-    val FALADOR_NORTH_WALL_TOP = Area("north Falador wall", Box(3004, 3392, 3007, 3395, 1))
-    val FALADOR_NORTH_WALL_FOOT = Area("north Falador wall", Box(3004, 3390, 3007, 3396, 0))
     val TAVERLEY_GUTHIX_ALTAR = Area("Altar of Guthix", Box(2920, 3480, 2930, 3490))
     val CRAFTING_GUILD = Area("Crafting Guild", Box(2929, 3276, 2943, 3290))
     val MINING_GUILD = Area("Mining Guild", Box(3016, 9730, 3056, 9760))
@@ -291,7 +284,7 @@ object DiaryTasks {
         t(K, Tier.MEDIUM, 1, "Complete a lap of the Barbarian agility course.", Ev("lap:44376"), "Agility 35")
         t(K, Tier.MEDIUM, 2, "Create a Super Antipoison potion from scratch in the Seers/Catherby Area.", Steps(listOf(Gain(s("Clean irit", "Irit leaf"), SEERS_CATHERBY), Gain(s("Irit potion (unf)"), SEERS_CATHERBY), Gain(s("Super antipoison (3)", "Superantipoison(3)", "Super antipoison(3)"), SEERS_CATHERBY))), "Herblore 48")
         t(K, Tier.MEDIUM, 3, "Enter the Ranging guild.", Enter(RANGING_GUILD), "Ranged 40")
-        t(K, Tier.MEDIUM, 4, "Use the grapple shortcut to get from the water obelisk to Catherby shore.", Xp(Skills.AGILITY, CATHERBY_SHORE), "Agility 36, Strength 22, Ranged 39")
+        t(K, Tier.MEDIUM, 4, "Use the grapple shortcut to get from the water obelisk to Catherby shore.", Ev("shortcut:obelisk grapple"), "Agility 36, Strength 22, Ranged 39")
         t(K, Tier.MEDIUM, 5, "Catch and cook a Bass in Catherby.", Steps(listOf(Gain(s("Raw bass"), CATHERBY), Gain(s("Bass"), CATHERBY))), "Fishing 46, Cooking 43")
         t(K, Tier.MEDIUM, 6, "Teleport to Camelot.", Tele(CAMELOT_TELE), "Magic 45")
         t(K, Tier.MEDIUM, 7, "String a Maple shortbow in Seers' Village bank.", Gain(s("Maple shortbow"), SEERS_BANK), "Fletching 50")
@@ -300,7 +293,7 @@ object DiaryTasks {
             osrs = "Create a Mind helmet.") // AUDIT-2612: Elemental Workshop II is not here
         t(K, Tier.MEDIUM, 10, "Kill a Fire Giant inside Baxtorian Waterfall.", Kill(s("Fire giant"), WATERFALL))
         t(K, Tier.MEDIUM, 11, "Catch a Leaping trout at Otto's Grotto.", Gain(s("Leaping trout"), OTTO), "Fishing 48, Agility 15, Strength 15", osrs = "Complete a wave of Barbarian Assault.")
-        t(K, Tier.MEDIUM, 12, "Steal from the chest in Hemenster.", Xp(Skills.THIEVING, HEMENSTER), "Thieving 47")
+        t(K, Tier.MEDIUM, 12, "Steal from the chest in Hemenster.", Ev("chest:steel arrowtips"), "Thieving 47") // any of the three steel arrowtips chests, as OSRS
         t(K, Tier.MEDIUM, 13, "Travel to McGrubor's Wood by Fairy Ring.", Tele(FAIRY_MCGRUBOR))
         t(K, Tier.MEDIUM, 14, "Mine some coal near the coal trucks.", Gain(s("Coal"), COAL_TRUCKS), "Mining 30")
         t(K, Tier.HARD, 1, "Catch a Leaping Sturgeon.", Gain(s("Leaping sturgeon"), OTTO), "Fishing 70, Agility 45, Strength 45")
@@ -335,7 +328,7 @@ object DiaryTasks {
         t(W, Tier.EASY, 9, "Have Brimstail teleport you to the Essence Mine.", Tele(ESSENCE_MINE, from = GNOME))
         t(W, Tier.EASY, 10, "Fletch an Oak Shortbow in the Gnome Stronghold.", Gain(s("Oak shortbow (u)", "Oak shortbow"), GNOME), "Fletching 20")
         t(W, Tier.EASY, 11, "Kill a Terrorbird in the Terrorbird enclosure.", Kill(s("Terrorbird"), GNOME))
-        t(W, Tier.MEDIUM, 1, "Take the agility shortcut from the Grand Tree to Otto's Grotto.", Xp(Skills.AGILITY, OTTO), "Agility 37")
+        t(W, Tier.MEDIUM, 1, "Take the agility shortcut from the Grand Tree to Otto's Grotto.", Ev("shortcut:grand tree rocks"), "Agility 37")
         t(W, Tier.MEDIUM, 2, "Travel to the Gnome Stronghold by Spirit Tree.", Tele(GNOME))
         t(W, Tier.MEDIUM, 3, "Trap a Spined Larupia.", Ev("hunt:spined larupia"), "Hunter 31")
         t(W, Tier.MEDIUM, 4, "Fish some Bass on Ape Atoll.", Gain(s("Raw bass"), APE_ATOLL), "Fishing 46")
@@ -499,7 +492,7 @@ object DiaryTasks {
         t(A, Tier.MEDIUM, 12, "Enter the Yanille Agility dungeon.", Enter(YANILLE_DUNGEON), osrs = "Visit the Island East of the Necromancer's Tower.")
         t(A, Tier.HARD, 1, "Recharge some Jewellery at the Totem in the Legends Guild.", Ev("totem:recharge"))
         t(A, Tier.HARD, 2, "Enter the Magic Guild.", Enter(MAGIC_GUILD), "Magic 66")
-        t(A, Tier.HARD, 3, "Pickpocket a Paladin in Ardougne.", Ev("pickpocket:paladin"), "Thieving 70", osrs = "Steal from a chest in Ardougne Castle.")
+        t(A, Tier.HARD, 3, "Steal from a chest in Ardougne Castle.", Ev("chest:ardougne castle"), "Thieving 72")
         t(A, Tier.HARD, 4, "Steal from the gem stall in East Ardougne.",
             Gain(s("Uncut sapphire", "Uncut emerald", "Uncut ruby", "Uncut diamond", "Sapphire", "Emerald", "Ruby", "Diamond"), ARD_MARKET, skill = sk.THIEVING),
             "Thieving 75", osrs = "Have a zookeeper put you in Ardougne Zoo's monkey cage.")
@@ -556,7 +549,7 @@ object DiaryTasks {
             osrs = "Kill a Mogre at Mudskipper Point.")
         t(F, Tier.MEDIUM, 6, "Kill a rat in Port Sarim.", Kill(s("Rat", "Giant rat"), PORT_SARIM), osrs = "Visit the Port Sarim Rat Pits.")
         t(F, Tier.MEDIUM, 7, "Grapple up and then jump off the north Falador wall.",
-            Steps(listOf(Trigger.Xp(Skills.AGILITY, FALADOR_NORTH_WALL_TOP), Trigger.Xp(Skills.AGILITY, FALADOR_NORTH_WALL_FOOT))), "Agility 11, Strength 37, Ranged 19")
+            Steps(listOf(Ev("shortcut:falador wall grapple"), Ev("shortcut:falador wall jump"))), "Agility 11, Strength 37, Ranged 19")
         t(F, Tier.MEDIUM, 8, "Pickpocket a Falador guard.", Ev("pickpocket:guard", FALADOR), "Thieving 40")
         t(F, Tier.MEDIUM, 9, "Pray at the Altar of Guthix in Taverley whilst wearing full Initiate.", PrayUp(TAVERLEY_GUTHIX_ALTAR, initiate), "Prayer 10, Defence 20")
         t(F, Tier.MEDIUM, 10, "Mine some Gold ore at the Crafting Guild.", Gain(s("Gold ore"), CRAFTING_GUILD, skill = sk.MINING), "Crafting 40, Mining 40")
@@ -605,7 +598,7 @@ object DiaryTasks {
         t(L, Tier.EASY, 12, "Enter the H.A.M. Hideout.", Enter(HAM_HIDEOUT))
         t(L, Tier.MEDIUM, 1, "Kill an Al-Kharid warrior.", Kill(s("Al-kharid warrior", "Al-Kharid warrior"), AL_KHARID),
             osrs = "Complete a lap of the Al Kharid agility course.")
-        t(L, Tier.MEDIUM, 2, "Grapple across the River Lum.", Trigger.Xp(Skills.AGILITY, RIVER_LUM_GRAPPLE), "Agility 8, Strength 19, Ranged 37")
+        t(L, Tier.MEDIUM, 2, "Grapple across the River Lum.", Ev("shortcut:river lum grapple"), "Agility 8, Strength 19, Ranged 37")
         t(L, Tier.MEDIUM, 3, "Purchase an upgraded device from Ava.", Gain(s("Ava's accumulator", "Ava's assembler"), DRAYNOR_MANOR), "Ranged 50")
         t(L, Tier.MEDIUM, 4, "Travel to the Wizards' Tower by Fairy ring.", Tele(WIZARDS_TOWER_RING))
         t(L, Tier.MEDIUM, 5, "Cast the Teleport to Lumbridge spell.", Ev("tele:spell:lumbridge"), "Magic 31")
@@ -682,7 +675,7 @@ object DiaryTasks {
         t(KJ, Tier.HARD, 5, "Cook a karambwan thoroughly.", Gain(s("Cooked karambwan"), skill = sk.COOKING), "Cooking 30")
         t(KJ, Tier.HARD, 6, "Kill a Black demon in Brimhaven Dungeon.", Kill(s("Black demon"), BRIM_DUNGEON),
             osrs = "Kill a deathwing in the dungeon under the Kharazi Jungle.")
-        t(KJ, Tier.HARD, 7, "Use the crossbow shortcut south of the volcano.", Trigger.Xp(Skills.AGILITY, KARAMJA_GRAPPLE), "Agility 53, Ranged 42, Strength 21")
+        t(KJ, Tier.HARD, 7, "Use the crossbow shortcut south of the volcano.", Ev("shortcut:karamja grapple"), "Agility 53, Ranged 42, Strength 21")
         t(KJ, Tier.HARD, 8, "Catch 5 Karambwanji.", Gain(s("Raw karambwanji"), count = 5, skill = sk.FISHING), "Fishing 5",
             osrs = "Collect 5 palm leaves.")
         t(KJ, Tier.HARD, 9, "Be assigned a Slayer task by the Slayer Master in Shilo Village.", Ev("slayer_task:duradel"), "Combat 100, Slayer 50")
@@ -738,7 +731,7 @@ object DiaryTasks {
         t(MO, Tier.HARD, 7, "Harvest some Bittercap Mushrooms from the patch in Canifis.", Gain(s("Mushroom", "Bittercap mushroom"), CANIFIS_MUSHROOM, skill = sk.FARMING),
             "Farming 53")
         t(MO, Tier.HARD, 8, "Pray at the Altar of Nature with Piety activated.", PrayUp(NATURE_GROTTO) { Prayers.isActive(it, Prayer.PIETY) }, "Prayer 70, Defence 70")
-        t(MO, Tier.HARD, 9, "Use the shortcut to get to the bridge over the Salve.", Trigger.Xp(Skills.AGILITY, SALVE_BRIDGE), "Agility 65")
+        t(MO, Tier.HARD, 9, "Use the shortcut to get to the bridge over the Salve.", Ev("shortcut:salve bridge"), "Agility 65")
         t(MO, Tier.HARD, 10, "Mine some Mithril ore in the Abandoned Mine.", Gain(s("Mithril ore"), ABANDONED_MINE, skill = sk.MINING), "Mining 55")
         t(MO, Tier.ELITE, 1, "Catch a shark in Burgh de Rott.", Gain(s("Raw shark"), BURGH_DE_ROTT, skill = sk.FISHING), "Fishing 96, Strength 76",
             osrs = "Catch a shark in Burgh de Rott with your bare hands.")

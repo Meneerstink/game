@@ -147,6 +147,7 @@ on_world_init {
             player.animate(B12_ANIM_WATER_OBELISK_SWIM)
             player.playSound(B12_SOUND_GRAPPLE_SPLASH)
             exactMove(player, landing, delay = 320, direction = direction)
+            gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:karamja grapple") // AUDIT-2612: a grapple gives no xp (Karamja hard 7)
         }
     }
 
@@ -171,6 +172,7 @@ on_world_init {
             player.animate(B12_ANIM_WATER_OBELISK_SWIM)
             player.playSound(B12_SOUND_GRAPPLE_SPLASH)
             exactMove(player, Tile(2841, 3432), delay = 160, direction = Direction.NORTH)
+            gg.rsmod.plugins.content.diaries.Diaries.event(player, "shortcut:obelisk grapple") // AUDIT-2612: a grapple gives no xp (Kandarin medium 4)
         }
     }
 
