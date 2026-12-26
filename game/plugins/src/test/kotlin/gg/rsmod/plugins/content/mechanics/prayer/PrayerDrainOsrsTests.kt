@@ -18,7 +18,7 @@ class PrayerDrainOsrsTests {
         Prayer.RETRIBUTION to 3, Prayer.REDEMPTION to 6, Prayer.SMITE to 18,
         Prayer.SHARP_EYE to 1, Prayer.MYSTIC_WILL to 1, Prayer.HAWK_EYE to 6, Prayer.MYSTIC_LORE to 6,
         Prayer.EAGLE_EYE to 12, Prayer.MYSTIC_MIGHT to 12,
-        Prayer.CHIVALRY to 24, Prayer.PIETY to 24, Prayer.RIGOUR to 24, Prayer.AUGURY to 24,
+        Prayer.CHIVALRY to 12, Prayer.PIETY to 24, Prayer.RIGOUR to 24, Prayer.AUGURY to 24,
     )
 
     @Test

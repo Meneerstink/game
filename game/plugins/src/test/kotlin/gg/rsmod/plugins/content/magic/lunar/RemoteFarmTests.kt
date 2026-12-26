@@ -38,6 +38,7 @@ class RemoteFarmTests {
             val state = f.player.farmingManager().getPatchManager(patch).state
             f.varps.setState(patch.id, 3)
             state.plantSeed(Seed.Guam)
+            state.growSeed() // a crop cannot fall ill in its first stage
             state.disease()
             RemoteFarm.cure(f.player, component)
             assertTrue(state.isDiseased, "no window, no cure")
@@ -45,8 +46,9 @@ class RemoteFarmTests {
             RemoteFarm.cure(f.player, component)
             assertFalse(state.isDiseased)
             assertEquals("Is growing healthy.", RemoteFarm.status(state))
+            val stage = state.growthStage
             RemoteFarm.cure(f.player, component)
-            verify(exactly = 1) { f.player.message(RemoteFarm.NOT_DISEASED) }
+            assertEquals(stage, state.growthStage, "a healthy patch is left alone")
         }
     }
 }

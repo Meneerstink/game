@@ -6,7 +6,7 @@
 712	drink	30	30	1980		0		Cup of tea
 1869	eat	20	20	-1		0		Chopped tomato
 1871	eat	10	10	-1		0		Chopped onion
-1875	eat	20	20	-1		0		Onion & tomato
+1875	eat	30	30	-1		0		Onion & tomato
 1883	eat	0	0	-1		0		Ugthanki kebab
 1885	eat	190	190	-1		0		Ugthanki kebab
 1909	drink	10	10	1919		0		Greenman's ale
@@ -24,13 +24,13 @@
 2028	drink	70	70	2026		0		Premade blurb' sp.
 2030	drink	50	50	2026		0		Premade choc s'dy
 2032	drink	50	50	2026		0		Premade dr' dragon
-2034	drink	30	30	2026		0		Premade fr' blast
+2034	drink	90	90	2026		0		Premade fr' blast
 2036	drink	90	90	2026		0	You drink the cocktail. It tastes great.	Premade p' punch
 2038	drink	50	50	2026		0		Premade sgg
 2040	drink	50	50	2026		0		Premade wiz blz'd
 2048	drink	90	90	2026		0	You drink the cocktail. It tastes great.	Pineapple punch
 2054	drink	50	50	2026		0		Wizard blizzard
-2064	drink	60	60	2026		0		Blurberry special
+2064	drink	70	70	2026		0		Blurberry special
 2074	drink	50	50	2026		0		Choc saturday
 2080	drink	50	50	2026		0		Short green guy
 2084	drink	90	90	2026		0		Fruit blast
@@ -49,8 +49,8 @@
 4239	drink	30	30	1923		0		Nettle tea
 4240	drink	30	30	1923		0		Nettle tea
 4242	drink	30	30	1980		0		Cup of tea
-4291	eat	10	10	-1		0		Cooked chicken
-4293	eat	10	10	-1		0		Cooked meat
+4291	eat	30	30	-1		0		Cooked chicken
+4293	eat	30	30	-1		0		Cooked meat
 4417	drink	0	0	4419		0	You drink some of your guthix rest.	Guthix rest (4)
 4419	drink	0	0	4421		0	You drink some of your guthix rest.	Guthix rest (3)
 4421	drink	0	0	4423		0	You drink some of your guthix rest.	Guthix rest (2)
@@ -61,7 +61,7 @@
 5004	eat	30	60	-1		0		Frog spawn
 5504	eat	60	60	-1		0		Strawberry
 5739	drink	20	20	1919		0		Asgarnian ale (m)
-5741	drink	10	10	1919		0		Mature wmb
+5741	drink	20	20	1919		0		Mature wmb
 5743	drink	10	10	1919		0		Greenman's ale (m)
 5745	drink	20	20	1919		0		Dragon bitter (m)
 5747	drink	10	10	1919		0		Dwarven stout (m)
@@ -72,7 +72,7 @@
 5757	drink	20	20	1919		0		Chef's delight (m)
 5759	drink	10	10	1919		0		Slayer's respite
 5761	drink	10	10	1919		0		Slayer's respite (m)
-5763	drink	20	20	1919		0		Cider
+5763	drink	10	10	1919		0		Cider
 5765	drink	20	20	1919		0		Mature cider
 5988	eat	10	10	-1		0		Cooked sweetcorn
 6297	eat	70	100	-1		0		Spider on stick
@@ -82,7 +82,7 @@
 6969	eat	200	200	-1		0		Shark
 7070	eat	20	20	1923		0		Minced meat
 7086	eat	100	100	1923		0		Chopped tuna
-7157	drink	14	14	-1		0		Braindeath 'rum'
+7157	drink	140	140	-1		0		Braindeath 'rum'
 7178	eat	60	60	7180	1	0		Garden pie
 7180	eat	60	60	2313	1	0		Half a garden pie
 7188	eat	60	60	7190	1	0		Fish pie
@@ -94,11 +94,11 @@
 7218	eat	110	110	7220	1	0		Summer pie
 7220	eat	110	110	2313	1	0		Half a summer pie
 7740	drink	10	10	7742		0		Beer
-7744	drink	20	20	7742		0		Asgarnian ale
+7744	drink	10	10	7742		0		Asgarnian ale
 7746	drink	10	10	7742		0		Greenman's ale
 7748	drink	10	10	7742		0		Dragon bitter
 7750	drink	40	40	7742		0	You drink the foul smelling brew. It tastes like something just died in your mouth.	Moonlight mead
-7752	drink	20	20	7742		0		Cider
+7752	drink	10	10	7742		0		Cider
 7754	drink	10	10	7742		0		Chef's delight
 7919	drink	140	140	7921		0		Bottle of wine
 7943	eat	10	10	-1		0	It's so fresh that it's got no flavour, and it doesn't heal much health either.	Fresh monkfish
@@ -108,7 +108,7 @@
 9514	drink	90	90	2026		0		Fruit blast
 9516	drink	50	50	2026		0		Drunk dragon
 9518	drink	50	50	2026		0		Choc saturday
-9520	drink	60	60	2026		0		Blurberry special
+9520	drink	70	70	2026		0		Blurberry special
 9994	eat	20	20	1923		0		Spicy tomato
 9996	eat	30	30	1923		0		Spicy minced meat
 10476	eat	10	39	-1		0	You eat the sweets. The sugary goodness heals some energy.	Purple sweets
@@ -123,7 +123,7 @@
 10968	eat	20	20	-1		0		Mushrooms
 10969	eat	20	20	-1		0		Fillets
 10970	eat	30	30	-1		0		Loach
-10971	eat	10	10	-1		0		Eel sushi
+10971	eat	100	100	-1		0		Eel sushi
 11324	eat	30	30	-1		0		Roe
 11326	eat	50	50	-1		0		Caviar
 11437	drink	30	30	11439		0	You drink the lumpy potion.	Relicym's mix (2)
@@ -236,12 +236,12 @@
 5927	drink	20	20	5925		0		Cider (m3)
 5929	drink	20	20	5927		0		Cider (m4)
 4243	drink	30	30	1980		0		Cup of tea
-7730	drink	0	0	7728		0		Cup of tea
-7731	drink	0	0	7728		0		Cup of tea
-7733	drink	0	0	7732		0		Cup of tea
-7734	drink	0	0	7732		0		Cup of tea
-7736	drink	0	0	7735		0		Cup of tea
-7737	drink	0	0	7735		0		Cup of tea
+7730	drink	30	30	7728		0		Cup of tea
+7731	drink	30	30	7728		0		Cup of tea
+7733	drink	30	30	7732		0		Cup of tea
+7734	drink	30	30	7732		0		Cup of tea
+7736	drink	30	30	7735		0		Cup of tea
+7737	drink	30	30	7735		0		Cup of tea
 197	drink	0	0	2026		0		Poison chalice
 4245	drink	30	30	4244		0		Cup of tea
 4246	drink	30	30	4244		0		Cup of tea
