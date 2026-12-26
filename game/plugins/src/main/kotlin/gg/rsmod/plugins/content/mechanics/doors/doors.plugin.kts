@@ -642,6 +642,13 @@ fun bind_walkthrough_doors() {
         }
         on_obj_option(obj = id, option = "open") {
             val obj = player.getInteractingGameObj()
+            // Night run 26-12 (bots): a "door" that is really a passage (Troll Stronghold secret exit 3761, Dorgesh-Kaan cellar door 32952)
+            // has its sourced destination in the table; this fallback answered "The door is blocked." instead.
+            if (gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports.find(obj.tile, setOf(obj.id), "open") != null &&
+                gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports.tryTeleport(player, obj, slot + 1)
+            ) {
+                return@on_obj_option
+            }
             if (is_wall_object(obj)) {
                 swing_single_id_door(player, obj)
                 return@on_obj_option
