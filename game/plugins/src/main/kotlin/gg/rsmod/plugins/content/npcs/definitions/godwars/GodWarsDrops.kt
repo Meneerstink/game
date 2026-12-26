@@ -39,6 +39,7 @@ object GodWarsDrops {
         }
 
     fun register(doc: VoidDropTables.Document) {
-        tables(doc).forEach { (id, table) -> DropTableFactory.register(table, id) }
+        // AUDIT-NIEUWE-CONTENT-2612: the generals drop the OSRS table ([GodWarsGeneralDrops]); the bodyguards keep Void's.
+        (tables(doc) + GodWarsGeneralDrops.TABLES).forEach { (id, table) -> DropTableFactory.register(table, id) }
     }
 }

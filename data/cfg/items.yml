@@ -281514,7 +281514,7 @@
   name: "Haemostatic dressing (1)"
   examine: "1 application of haemostatic dressing."
   tradeable: true
-  weight: 0.005
+  weight: 0.02
   equipment: null
 - id: 23387
   name: "Haemostatic dressing (1)"
@@ -291656,7 +291656,7 @@
   name: "Mithril defender (l)"
   examine: "A defensive weapon."
   tradeable: false
-  weight: 0.4
+  weight: 0.453
   equipment:
     equip_slot: 5
     equip_type: -1
@@ -291690,7 +291690,7 @@
   name: "Adamant defender (l)"
   examine: "A defensive weapon."
   tradeable: false
-  weight: 0.4
+  weight: 0.453
   equipment:
     equip_slot: 5
     equip_type: -1
@@ -291724,7 +291724,7 @@
   name: "Rune defender (l)"
   examine: "A defensive weapon."
   tradeable: false
-  weight: 0.4
+  weight: 0.453
   equipment:
     equip_slot: 5
     equip_type: -1
@@ -291758,7 +291758,7 @@
   name: "Dragon defender (l)"
   examine: "A defensive weapon."
   tradeable: false
-  weight: 0.4
+  weight: 0.453
   equipment:
     attack_stab: 25
     attack_slash: 24
@@ -291961,7 +291961,7 @@
   name: "Elite void top (l)"
   examine: "Superior torso armour from the order of the Void Knights."
   tradeable: false
-  weight: 8.0
+  weight: 6.803
   equipment:
     attack_stab: 0
     attack_slash: 0
@@ -291994,7 +291994,7 @@
   name: "Void knight robe (l)"
   examine: "Leg armour from the order of the Void Knights."
   tradeable: false
-  weight: 8.0
+  weight: 8.164
   equipment:
     equip_slot: 7
     equip_type: -1
@@ -292028,7 +292028,7 @@
   name: "Elite void robe (l)"
   examine: "Superior leg armour from the order of the Void Knights."
   tradeable: false
-  weight: 8.0
+  weight: 8.164
   equipment:
     attack_stab: 0
     attack_slash: 0
@@ -292061,7 +292061,7 @@
   name: "Void knight gloves (l)"
   examine: "Gloves as used by the order of the Void Knights."
   tradeable: false
-  weight: 0.5
+  weight: 0.453
   equipment:
     equip_slot: 9
     equip_type: -1
@@ -292095,7 +292095,7 @@
   name: "Void mage helm (l)"
   examine: "A mage helm from the order of the Void Knights."
   tradeable: false
-  weight: 0.0
+  weight: 0.453
   equipment:
     equip_slot: 0
     equip_type: -1
@@ -292129,7 +292129,7 @@
   name: "Void ranger helm (l)"
   examine: "A ranger helm from the order of the Void Knights."
   tradeable: false
-  weight: 3.6
+  weight: 0.453
   equipment:
     equip_slot: 0
     equip_type: -1
@@ -292163,7 +292163,7 @@
   name: "Void melee helm (l)"
   examine: "A melee helm from the order of the Void Knights."
   tradeable: false
-  weight: 0.4
+  weight: 0.453
   equipment:
     equip_slot: 0
     equip_type: -1
@@ -305688,37 +305688,37 @@
   name: "Sigil of resistance"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25514
   name: "Sigil of resistance"
   examine: "All attacks from monsters are reduced by 15%. The damage reduction effect does not stack with the Sigil of Titanium."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25515
   name: "Sigil of sustenance"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25516
   name: "Sigil of sustenance"
   examine: "A power enhancing sigil not yet attuned to you."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25517
   name: "Sigil of the well fed"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25518
   name: "Sigil of the well fed"
   examine: "You have a 5% chance to gain twice the number of Hitpoints from any food or potions consumed."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25519
   name: "Sigil of the abyss"
@@ -305736,13 +305736,13 @@
   name: "Sigil of the alchemaniac"
   examine: "This sigil has been removed and no longer grants any effect or uses an attunement slot."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25522
   name: "Sigil of the alchemaniac"
   examine: "This sigil has been removed and no longer grants any effect or uses an attunement slot."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25523
   name: "Sigil of the eternal jeweller"
@@ -305760,13 +305760,13 @@
   name: "Sigil of the food master"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25526
   name: "Sigil of the food master"
   examine: "You have a 5% chance not to consume food when used. This effect has a 6 second cooldown."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25527
   name: "Sigil of the forager"
@@ -305868,13 +305868,13 @@
   name: "Sigil of faith"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25544
   name: "Sigil of faith"
   examine: "You always gain twice the number of Prayer Points when consuming Prayer-restoring potions."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25545
   name: "Sigil of fortification"
@@ -305892,13 +305892,13 @@
   name: "Sigil of precision"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25548
   name: "Sigil of precision"
   examine: "You gain 20% more accuracy in all styles against all monsters."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25549
   name: "Sigil of preservation"
@@ -305976,49 +305976,49 @@
   name: "Sigil of the hunter"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25562
   name: "Sigil of the hunter"
   examine: "You gain three chinchompas per successful chinchompa capture. Box traps catch chinchompas faster. Hunter catching will rarely fail."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25563
   name: "Sigil of the infernal chef"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25564
   name: "Sigil of the infernal chef"
   examine: "You have a 50% chance to instantly cook fish that are caught while Fishing, granting Cooking XP regardless of level requirements."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25565
   name: "Sigil of the infernal smith"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25566
   name: "Sigil of the infernal smith"
   examine: "A power enhancing sigil not yet attuned to you."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25567
   name: "Sigil of the lightbearer"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25568
   name: "Sigil of the lightbearer"
   examine: "Special attack regeneration will become 15 seconds per 10%. If a lightbearer ring is also equipped, special attack regeneration will become 10 seconds per 10%."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25569
   name: "Sigil of the swashbuckler"
@@ -306072,13 +306072,13 @@
   name: "Sigil of titanium"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25578
   name: "Sigil of titanium"
   examine: "All attacks from monsters are reduced by 25%. The damage reduction effect does not stack with the Sigil of Resistance."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25579
   name: "Sigil of the rampart"
@@ -306192,25 +306192,25 @@
   name: "Sigil of the augmented thrall"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25598
   name: "Sigil of the augmented thrall"
   examine: "The max hits of your thralls are multiplied by 1.5 (rounded down)."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25599
   name: "Sigil of the bloodhound"
   examine: "This sigil has been removed and no longer grants any effect or uses an attunement slot."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25600
   name: "Sigil of the bloodhound"
   examine: "This sigil has been removed and no longer grants any effect or uses an attunement slot."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25601
   name: "Sigil of the formidable fighter"
@@ -306312,37 +306312,37 @@
   name: "Sigil of woodcraft"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25618
   name: "Sigil of woodcraft"
   examine: "Instead of receiving logs when chopping specific trees, you will receive the appropriate planks. Requires 50 coins per regular plank, 125 coins per oak plank, 250 coins per teak plank, and 700 coins per mahogany plank. Does not work in guarded areas or with the infernal axe."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25619
   name: "Sigil of agile fortune"
   examine: "This sigil has been removed and no longer grants any effect or uses an attunement slot."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25620
   name: "Sigil of agile fortune"
   examine: "This sigil has been removed and no longer grants any effect or uses an attunement slot."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25621
   name: "Sigil of hoarding"
   examine: "A sigil attuned to you with great power."
   tradeable: false
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25622
   name: "Sigil of hoarding"
   examine: "You receive 1.5x the number of reward crates or points from Wintertodt, Tempoross, Guardians of the Rift and Pest Control, rounded down once per award."
   tradeable: true
-  weight: 0.1
+  weight: 0.4
   equipment: null
 - id: 25623
   name: "Sigil of nature"
@@ -306554,7 +306554,7 @@
   equipment: null
 - id: 25657
   name: "Ascension bolts"
-  examine: "Bolts chiseled from powerful crystals."
+  examine: "Bolts chiselled from powerful crystals."
   tradeable: true
   weight: 0.0
   equipment:
@@ -308218,7 +308218,7 @@
   name: "Xeric's guard"
   examine: "Awarded for completing 100 Chambers of Xeric in challenge mode."
   tradeable: false
-  weight: 0.0
+  weight: 0.453
   equipment:
     equip_slot: 1
     equip_type: -1
@@ -308251,7 +308251,7 @@
   name: "Xeric's warrior"
   examine: "Awarded for completing 500 Chambers of Xeric in challenge mode."
   tradeable: false
-  weight: 0.0
+  weight: 0.453
   equipment:
     equip_slot: 1
     equip_type: -1
@@ -308284,7 +308284,7 @@
   name: "Xeric's sentinel"
   examine: "Awarded for completing 1000 Chambers of Xeric in challenge mode."
   tradeable: false
-  weight: 0.0
+  weight: 0.453
   equipment:
     equip_slot: 1
     equip_type: -1
@@ -308317,7 +308317,7 @@
   name: "Xeric's general"
   examine: "Awarded for completing 1500 Chambers of Xeric in challenge mode."
   tradeable: false
-  weight: 0.0
+  weight: 0.453
   equipment:
     equip_slot: 1
     equip_type: -1
@@ -308350,7 +308350,7 @@
   name: "Xeric's champion"
   examine: "Awarded for completing 2000 Chambers of Xeric in challenge mode."
   tradeable: false
-  weight: 0.0
+  weight: 0.453
   equipment:
     equip_slot: 1
     equip_type: -1
@@ -312288,7 +312288,7 @@
   name: "Guthix halo (l)"
   examine: "Halo with the protection of Guthix."
   tradeable: false
-  weight: 0.0
+  weight: 0.3
   equipment:
     equip_slot: 0
     equip_type: -1
@@ -312333,7 +312333,7 @@
   name: "Saradomin halo (l)"
   examine: "Halo with the protection of Saradomin."
   tradeable: false
-  weight: 0.0
+  weight: 0.3
   equipment:
     equip_slot: 0
     equip_type: -1
@@ -312378,7 +312378,7 @@
   name: "Zamorak halo (l)"
   examine: "Halo with the protection of Zamorak."
   tradeable: false
-  weight: 0.0
+  weight: 0.3
   equipment:
     equip_slot: 0
     equip_type: -1
@@ -319176,9 +319176,9 @@
   equipment: null
 - id: 26253
   name: "Black tourmaline core"
-  examine: "The core of a grotesque guardian."
+  examine: "The blackened heart of the Grotesque Guardians."
   tradeable: true
-  weight: 0.0
+  weight: 1.0
   equipment: null
 - id: 26254
   name: "Granite gloves"
@@ -319216,9 +319216,9 @@
     absorb_ranged: 0
 - id: 26255
   name: "Granite gloves"
-  examine: "Gloves made of solid granite."
+  examine: "Never take these for granite."
   tradeable: true
-  weight: 0.0
+  weight: 1.0
   equipment: null
 - id: 26256
   name: "Granite ring"
@@ -319256,9 +319256,9 @@
     absorb_ranged: 0
 - id: 26257
   name: "Granite ring"
-  examine: "A ring made of solid granite."
+  examine: "A solid ring."
   tradeable: true
-  weight: 0.0
+  weight: 3.0
   equipment: null
 - id: 26258
   name: "Jar of Stone"
@@ -319268,9 +319268,9 @@
   equipment: null
 - id: 26259
   name: "Jar of Stone"
-  examine: "A jar of stone."
+  examine: "Stones aren't very useful in this capacity."
   tradeable: true
-  weight: 0.02
+  weight: 1.0
   equipment: null
 - id: 26260
   name: "Jar of Smoke"
@@ -319280,9 +319280,9 @@
   equipment: null
 - id: 26261
   name: "Jar of Smoke"
-  examine: "A jar of smoke."
+  examine: "Don't breathe in."
   tradeable: true
-  weight: 0.02
+  weight: 0.04
   equipment: null
 - id: 26266
   name: "Brittle key"
@@ -320491,7 +320491,7 @@
   name: "Ricktor's Diary (7)"
   examine: "Diary of Steklan Ricktor, volume 7."
   tradeable: false
-  weight: 0.028
+  weight: 0.51
 
 - id: 26412
   name: "Eathram & Rada extract"
