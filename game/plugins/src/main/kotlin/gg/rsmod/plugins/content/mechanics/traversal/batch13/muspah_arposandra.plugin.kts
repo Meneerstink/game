@@ -55,6 +55,8 @@ for (rock in 42844..42849) {
 }
 
 for (bridge in intArrayOf(42877, 42878)) {
+    // AUDIT-2612: the island tile 3486,5543 is diagonal to the bridge end: nobody could leave the island ("I can't reach that!").
+    world.plugins.setObjApproachDistance(bridge, 2)
     shortcut(bridge, "Cross") {
         obstacle {
             val toIsland = player.tile.z <= MUSPAH_BRIDGE_FLOOR.z

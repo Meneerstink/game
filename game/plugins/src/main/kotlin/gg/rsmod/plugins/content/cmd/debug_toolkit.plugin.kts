@@ -310,6 +310,17 @@ gg.rsmod.game.CommandServerCommands.handlers["oplocitem"] = { w, a ->
         if (p.gameSystem.inject(msg)) "used item $item (slot $slot) on $id at $x,$z for ${p.username}" else "no handler"
     }
 }
+// `opspellloc <name> <spell interface> <spell component> <loc id> <x> <z>` (AUDIT-2612): cast a spell on an object, e.g. the Charge Orb
+// spells on an obelisk, through the real OpLocT route.
+gg.rsmod.game.CommandServerCommands.handlers["opspellloc"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
+    val n = a.drop(1).map { it.toIntOrNull() }
+    if (p == null || n.size != 5 || n.any { it == null }) "usage: opspellloc <name> <spell interface> <spell component> <loc id> <x> <z>"
+    else {
+        val msg = gg.rsmod.game.message.impl.OpLocTMessage((n[0]!! shl 16) or n[1]!!, -1, -1, n[3]!!, n[4]!!, n[2]!!, 0)
+        if (p.gameSystem.inject(msg)) "cast ${n[0]}:${n[1]} on ${n[2]} at ${n[3]},${n[4]} for ${p.username}" else "no handler"
+    }
+}
 // `findloc <name> <loc id> [radius]`: where the locs with that id stand around the player (agent client checks).
 // `clipmap <x> <z> <height> [radius]` (N462 vault-chest route): one row per z (north first); per tile a hex digit of the open
 // cardinal steps (N=1 E=2 S=4 W=8; 'F' = free, '0' = shut in).
@@ -513,6 +524,16 @@ gg.rsmod.game.CommandServerCommands.handlers["opobj"] = { w, a ->
         }
         if (p.gameSystem.inject(msg)) "ground op $op of $item at $x,$z for ${p.username}" else "no handler (op $op has no handler - Take is op 1)"
     }
+}
+// `dropclick <name> <item id>` (AUDIT-2612): the Drop option of the inventory itself (IfButton1Handler), so an item that refuses the floor
+// (a pet that starts to follow) or asks first does what it does for a player. `dropheld` below is the bare floor drop.
+gg.rsmod.game.CommandServerCommands.handlers["dropclick"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
+    val item = a.getOrNull(1)?.toIntOrNull()
+    val slot = if (p != null && item != null) p.inventory.rawItems.indexOfFirst { it?.id == item } else -1
+    if (p == null || item == null || slot < 0) "usage: dropclick <name> <item id> (item in the inventory)"
+    else if (p.gameSystem.inject(gg.rsmod.game.message.impl.IfButtonMessage(679 shl 16, 4, slot, item, 10))) "drop click on $item (slot $slot) for ${p.username}"
+    else "no handler"
 }
 // `dropheld <name> <item id>` (DUPE-GROND-HARDSTOP, 06-12): the real floor drop (OpHeld5Handler.drop, what the 667 Drop button runs:
 // ground item owned by the dropper), without the drop warning; 'opheld <name> 5' only runs the item plugins.

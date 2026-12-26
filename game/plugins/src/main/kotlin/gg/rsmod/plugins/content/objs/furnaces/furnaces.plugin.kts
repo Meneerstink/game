@@ -49,6 +49,11 @@ standardFurnaces.forEach { furnace ->
 
         // ITEM-OP-SKILLOBJECT (30-11): one menu, not one per ore type carried.
         if (oresList.any { player.inventory.contains(it) }) Smelting.smeltStandard(player)
+        // AUDIT-2612: a click with nothing to smelt or cast did nothing at all.
+        else if (moulds.none { player.inventory.contains(it) } || (!player.inventory.contains(Items.SILVER_BAR) && !player.inventory.contains(Items.GOLD_BAR))) {
+            player.message("You don't have anything to smelt.")
+            return@on_obj_option
+        }
 
         /**
          * Checks if there is a mould in inventory. If there is a mould from the list and a silver bar,
