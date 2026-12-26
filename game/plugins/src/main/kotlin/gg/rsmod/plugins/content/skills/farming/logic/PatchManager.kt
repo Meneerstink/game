@@ -7,6 +7,7 @@ import gg.rsmod.plugins.content.skills.farming.core.FarmTicker
 import gg.rsmod.plugins.content.skills.farming.data.CureType
 import gg.rsmod.plugins.content.skills.farming.data.Patch
 import gg.rsmod.plugins.content.skills.farming.data.Seed
+import gg.rsmod.plugins.content.skills.farming.data.SeedType
 import gg.rsmod.plugins.content.skills.farming.logic.handler.*
 import mu.KLogging
 
@@ -43,6 +44,10 @@ class PatchManager(
         if (patch.seedTypes.intersect(seedTypesForTick.replenishProduce).any()) {
             growingHandler.replenishProduce()
         }
+    }
+
+    fun growExtra(seedTypes: Set<SeedType>) {
+        if (state.seed?.seedType in seedTypes) growingHandler.grow()
     }
 
     fun rake() {

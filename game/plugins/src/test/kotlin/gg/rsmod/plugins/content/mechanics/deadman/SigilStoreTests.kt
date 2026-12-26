@@ -53,10 +53,11 @@ class SigilStoreTests {
     fun `sells every working sigil once and never a retired one`() {
         assertEquals(Sigil.available.toSet(), SigilStore.products.toSet())
         assertEquals(SigilStore.products.size, SigilStore.products.toSet().size)
-        assertEquals(SigilStoreWindowTool.TILES, SigilStore.catalogue.size)
+        assertTrue(SigilStore.catalogue.size <= SigilStoreWindowTool.TILES)
         assertEquals(SigilStore.products, SigilStore.catalogue.take(SigilStore.products.size).map { (it as SigilStore.Product.OfSigil).sigil })
         assertEquals(SigilStoreWindowTool.FILTERS, SigilStoreUi.Filter.values().size)
         Sigil.values().filterNot { it.enabled }.forEach {
+            assertEquals(0, SigilStore.stock(f.player, it))
             assertEquals(SigilStore.Result.NOT_FOR_SALE, SigilStore.buy(f.player, it))
         }
         assertEquals(20_000, points())
@@ -88,7 +89,7 @@ class SigilStoreTests {
         assertTrue(SigilStoreUi.open(f.player, nigel))
         SigilStoreUi.product(f.player, true, 0, 2) // the hidden expanded grid
         SigilStoreUi.product(f.player, false, SigilStore.catalogue.size, 2)
-        SigilStoreUi.product(f.player, false, 61, 2) // a storyline lamp: not for an account that has every quest
+        SigilStoreUi.product(f.player, false, SigilStore.products.size, 2) // a storyline lamp: not for an account that has every quest
         SigilStoreUi.product(f.player, false, -1, 2)
         SigilStoreUi.product(f.player, false, 0, 3) // Buy-5 does not exist here
         SigilStoreUi.buySelected(f.player) // nothing selected

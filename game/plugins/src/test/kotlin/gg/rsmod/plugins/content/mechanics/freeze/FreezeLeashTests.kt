@@ -8,6 +8,7 @@ import gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER
 import gg.rsmod.game.model.timer.FROZEN_TIMER
 import gg.rsmod.game.model.timer.TimerMap
 import gg.rsmod.plugins.api.ext.freeze
+import gg.rsmod.plugins.api.ext.petFreeze
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
@@ -47,6 +48,17 @@ class FreezeLeashTests {
         assertFalse(target.timers.exists(FreezeLeash.CHECK_TIMER))
         // Still immune: a new freeze in the window does not land.
         assertFalse(target.freeze(32, caster) {})
+    }
+
+    @Test
+    fun `a pet's freeze ends when its owner is 11 tiles away, without immunity`() {
+        val owner = player(Tile(3200, 3199))
+        val target = player(Tile(3200, 3210))
+        assertTrue(target.petFreeze(8, owner))
+        assertTrue(FreezeLeash.check(target))
+        assertFalse(target.timers.has(FROZEN_TIMER))
+        assertFalse(target.timers.has(FREEZE_IMMUNITY_TIMER))
+        assertTrue(target.freeze(32, owner) {}, "his own freeze lands at once")
     }
 
     @Test

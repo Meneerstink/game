@@ -371,38 +371,92 @@ object SummoningSpecialMoves {
     internal fun directSpecialVisuals(scroll: SummoningScrollData): Triple<Int, Int, Int>? =
         directCombat[scroll]?.let { Triple(it.animation, it.sourceGraphic, it.projectile) }
 
+    /**
+     * NERF-2612 (owner 2026-12-26): the hardest hit of every special move that hurts, x10 like the ledger; the one table the moves, the
+     * follower panel's text ([SummoningSpecialMoveText]) and the guide read. "Each" where a move hits more than once or more than one
+     * target. The Steel titan's (was 4 x 24.4) and the Iron titan's (3 x 23) can miss now, every other move still always hits. All the
+     * ones he did not name are half of what they were ("allemaal de helft"); Dreadfowl Strike and Electric Lash stay.
+     */
+    internal val MAX_HITS: Map<SummoningScrollData, Int> =
+        mapOf(
+            SummoningScrollData.STEEL_OF_LEGENDS_SCROLL to 120, // each of 4
+            SummoningScrollData.IRON_WITHIN_SCROLL to 100, // each of 3
+            SummoningScrollData.BOIL_SCROLL to 120, // was 240
+            SummoningScrollData.RUNE_BULL_RUSH_SCROLL to 120, // was 240
+            SummoningScrollData.RISH_FROM_THE_ASHES_SCROLL to 120, // each target, at most; was a quarter of the lost hitpoints without a limit
+            SummoningScrollData.TOAD_BARK_SCROLL to 120, // was 300
+            SummoningScrollData.ADAMANT_BULL_RUSH_SCROLL to 100, // was 200
+            SummoningScrollData.SPIKE_SHOT_SCROLL to 80, // was 170
+            SummoningScrollData.MITHRIL_BULL_RUSH_SCROLL to 80, // was 160
+            SummoningScrollData.EBON_THUNDER_SCROLL to 70, // was 140
+            SummoningScrollData.ARCTIC_BLAST_SCROLL to 60, // was 130
+            SummoningScrollData.DISSOLVE_SCROLL to 60, // was 120
+            SummoningScrollData.RENDING_SCROLL to 60, // was 120
+            SummoningScrollData.POISONOUS_BLAST_SCROLL to 60, // was 120
+            SummoningScrollData.STEEL_BULL_RUSH_SCROLL to 60, // was 120
+            SummoningScrollData.VAMPIRE_TOUCH_SCROLL to 60, // was 120
+            SummoningScrollData.EXPLODE_SCROLL to 60, // each target; was 120
+            SummoningScrollData.SWAMP_PLAGUE_SCROLL to 50, // was 110
+            SummoningScrollData.DEADLY_CLAW_SCROLL to 50, // each of 3; was 100
+            SummoningScrollData.ACORN_MISSILE_SCROLL to 50, // each target; was 100
+            SummoningScrollData.MANTIS_STRIKE_SCROLL to 50, // was 100
+            SummoningScrollData.CRUSHING_CLAW_SCROLL to 50, // was 96
+            SummoningScrollData.EVIL_FLAMES_SCROLL to 50, // was 100
+            SummoningScrollData.PETRIFYING_GAZE_SCROLL to 50, // was 100
+            SummoningScrollData.IRON_BULL_RUSH_SCROLL to 50, // was 100
+            SummoningScrollData.ELECTRIC_LASH_SCROLL to 50, // as it was
+            SummoningScrollData.INFERNO_SCROLL to 40, // was 85
+            SummoningScrollData.DOOMSPHERE_SCROLL to 40, // was 78
+            SummoningScrollData.ABYSSAL_DRAIN_SCROLL to 40, // was 95
+            SummoningScrollData.BRONZE_BULL_RUSH_SCROLL to 40, // was 80
+            SummoningScrollData.SLIME_SPRAY_SCROLL to 40, // was 80
+            SummoningScrollData.DUST_CLOUD_SCROLL to 40, // each target; was 80
+            SummoningScrollData.SANDSTORM_SCROLL to 40, // each target; was 200
+            SummoningScrollData.FIREBALL_ASSAULT_SCROLL to 30, // each target; was 70
+            SummoningScrollData.DREADFOWL_STRIKE_SCROLL to 30, // as it was
+        )
+
+    private fun maxHitOf(scroll: SummoningScrollData): Double = MAX_HITS.getValue(scroll).toDouble()
+
+    /** Toad Bark on a monster, and the toad's cannonball ([FamiliarAbilities.cannonHit]). */
+    internal val TOAD_BARK_MAX_HIT: Int get() = MAX_HITS.getValue(SummoningScrollData.TOAD_BARK_SCROLL)
+
+    /** Healing Aura's share of the maximum hitpoints (owner 2026-12-26: 8 of 99; the 2011 Knowledge Base: 15%). */
+    internal const val HEALING_AURA_SHARE = 0.08
+
+    /** The rebirth's hit, x10: a quarter of the hitpoints the phoenix had lost (Void Phoenix.kt), never above [MAX_HITS]. */
+    internal fun rebirthMaxHit(missing: Int): Double =
+        minOf(missing * FamiliarCombat.LEDGER_UNITS_PER_HITPOINT / 4.0, maxHitOf(SummoningScrollData.RISH_FROM_THE_ASHES_SCROLL))
+
     private val directCombat = mapOf(
-        SummoningScrollData.DREADFOWL_STRIKE_SCROLL to DirectFamiliarSpecial(30.0, 5387, 1523, 1318),
-        SummoningScrollData.SLIME_SPRAY_SCROLL to DirectFamiliarSpecial(80.0, 8148, 1385, 1386, 1387, HitType.RANGE),
-        SummoningScrollData.ELECTRIC_LASH_SCROLL to DirectFamiliarSpecial(50.0, 7795, 1410, 1411),
-        SummoningScrollData.EVIL_FLAMES_SCROLL to DirectFamiliarSpecial(100.0, 8251, 1328, 1330, 1329),
-        SummoningScrollData.DISSOLVE_SCROLL to DirectFamiliarSpecial(120.0, 8575, 1361, 1360, 1360),
-        SummoningScrollData.RENDING_SCROLL to DirectFamiliarSpecial(120.0, 5229, 1370, 1371, 1372, HitType.RANGE),
-        SummoningScrollData.DOOMSPHERE_SCROLL to DirectFamiliarSpecial(78.0, 7974, 1478, 1479, 1480),
-        SummoningScrollData.ARCTIC_BLAST_SCROLL to DirectFamiliarSpecial(130.0, 4926, 1405, 1406, 1407),
-        SummoningScrollData.CRUSHING_CLAW_SCROLL to DirectFamiliarSpecial(96.0, 8118, 1351, 1352, hitType = HitType.RANGE),
-        SummoningScrollData.MANTIS_STRIKE_SCROLL to DirectFamiliarSpecial(100.0, 8071, 1379, 1380, 1381, HitType.RANGE),
-        SummoningScrollData.INFERNO_SCROLL to DirectFamiliarSpecial(85.0, 7871, 1394, targetGraphic = 1393),
-        SummoningScrollData.SPIKE_SHOT_SCROLL to DirectFamiliarSpecial(170.0, 7787, projectile = 1426, targetGraphic = 1428, hitType = HitType.RANGE),
-        SummoningScrollData.POISONOUS_BLAST_SCROLL to DirectFamiliarSpecial(120.0, 8211, projectile = 1508, targetGraphic = 1511),
-        SummoningScrollData.SWAMP_PLAGUE_SCROLL to DirectFamiliarSpecial(110.0, 8223, projectile = 1462),
-        SummoningScrollData.ADAMANT_BULL_RUSH_SCROLL to DirectFamiliarSpecial(200.0, 8026, 1496, 1497, hitType = HitType.RANGE),
-        SummoningScrollData.BRONZE_BULL_RUSH_SCROLL to DirectFamiliarSpecial(80.0, 8026, 1496, 1497, hitType = HitType.RANGE),
-        SummoningScrollData.IRON_BULL_RUSH_SCROLL to DirectFamiliarSpecial(100.0, 8026, 1496, 1497, hitType = HitType.RANGE),
-        SummoningScrollData.STEEL_BULL_RUSH_SCROLL to DirectFamiliarSpecial(120.0, 8026, 1496, 1497, hitType = HitType.RANGE),
-        SummoningScrollData.MITHRIL_BULL_RUSH_SCROLL to DirectFamiliarSpecial(160.0, 8026, 1496, 1497, hitType = HitType.RANGE),
-        SummoningScrollData.RUNE_BULL_RUSH_SCROLL to DirectFamiliarSpecial(240.0, 8026, 1496, 1497, hitType = HitType.RANGE),
-        SummoningScrollData.EBON_THUNDER_SCROLL to DirectFamiliarSpecial(140.0, 7986, 1492, 1493, 1494),
-        // Every max hit in this table is on the x10 ledger unit (FamiliarCombat.dealLedgerHit).
-        // RCV-010: Toad Bark 300, Abyssal Drain 95 and Vampyre Touch 120 are Void 2011
-        // `FamiliarCombatSpecials` figures; the previous 1152/70/40 were a modern-wiki figure and two
-        // reused normal-attack max hits. Toad Bark keeps Barker Toad's verified attack animation 7260;
+        SummoningScrollData.DREADFOWL_STRIKE_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.DREADFOWL_STRIKE_SCROLL), 5387, 1523, 1318),
+        SummoningScrollData.SLIME_SPRAY_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.SLIME_SPRAY_SCROLL), 8148, 1385, 1386, 1387, HitType.RANGE),
+        SummoningScrollData.ELECTRIC_LASH_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.ELECTRIC_LASH_SCROLL), 7795, 1410, 1411),
+        SummoningScrollData.EVIL_FLAMES_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.EVIL_FLAMES_SCROLL), 8251, 1328, 1330, 1329),
+        SummoningScrollData.DISSOLVE_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.DISSOLVE_SCROLL), 8575, 1361, 1360, 1360),
+        SummoningScrollData.RENDING_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.RENDING_SCROLL), 5229, 1370, 1371, 1372, HitType.RANGE),
+        SummoningScrollData.DOOMSPHERE_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.DOOMSPHERE_SCROLL), 7974, 1478, 1479, 1480),
+        SummoningScrollData.ARCTIC_BLAST_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.ARCTIC_BLAST_SCROLL), 4926, 1405, 1406, 1407),
+        SummoningScrollData.CRUSHING_CLAW_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.CRUSHING_CLAW_SCROLL), 8118, 1351, 1352, hitType = HitType.RANGE),
+        SummoningScrollData.MANTIS_STRIKE_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.MANTIS_STRIKE_SCROLL), 8071, 1379, 1380, 1381, HitType.RANGE),
+        SummoningScrollData.INFERNO_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.INFERNO_SCROLL), 7871, 1394, targetGraphic = 1393),
+        SummoningScrollData.SPIKE_SHOT_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.SPIKE_SHOT_SCROLL), 7787, projectile = 1426, targetGraphic = 1428, hitType = HitType.RANGE),
+        SummoningScrollData.POISONOUS_BLAST_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.POISONOUS_BLAST_SCROLL), 8211, projectile = 1508, targetGraphic = 1511),
+        SummoningScrollData.SWAMP_PLAGUE_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.SWAMP_PLAGUE_SCROLL), 8223, projectile = 1462),
+        SummoningScrollData.ADAMANT_BULL_RUSH_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.ADAMANT_BULL_RUSH_SCROLL), 8026, 1496, 1497, hitType = HitType.RANGE),
+        SummoningScrollData.BRONZE_BULL_RUSH_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.BRONZE_BULL_RUSH_SCROLL), 8026, 1496, 1497, hitType = HitType.RANGE),
+        SummoningScrollData.IRON_BULL_RUSH_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.IRON_BULL_RUSH_SCROLL), 8026, 1496, 1497, hitType = HitType.RANGE),
+        SummoningScrollData.STEEL_BULL_RUSH_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.STEEL_BULL_RUSH_SCROLL), 8026, 1496, 1497, hitType = HitType.RANGE),
+        SummoningScrollData.MITHRIL_BULL_RUSH_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.MITHRIL_BULL_RUSH_SCROLL), 8026, 1496, 1497, hitType = HitType.RANGE),
+        SummoningScrollData.RUNE_BULL_RUSH_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.RUNE_BULL_RUSH_SCROLL), 8026, 1496, 1497, hitType = HitType.RANGE),
+        SummoningScrollData.EBON_THUNDER_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.EBON_THUNDER_SCROLL), 7986, 1492, 1493, 1494),
+        // The max hits are the owner's ([MAX_HITS], NERF-2612). Toad Bark keeps Barker Toad's verified attack animation 7260;
         // Abyssal Drain's presentation is Void's `abyssal_drain` (see ABYSSAL_DRAIN_ANIMATION);
         // Vampyre Touch keeps Vampyre Bat's verified melee attack animation 4915.
-        SummoningScrollData.TOAD_BARK_SCROLL to DirectFamiliarSpecial(300.0, 7260, hitType = HitType.RANGE),
+        SummoningScrollData.TOAD_BARK_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.TOAD_BARK_SCROLL), 7260, hitType = HitType.RANGE),
         SummoningScrollData.ABYSSAL_DRAIN_SCROLL to
-            DirectFamiliarSpecial(95.0, ABYSSAL_DRAIN_ANIMATION, ABYSSAL_DRAIN_GRAPHIC, ABYSSAL_DRAIN_PROJECTILE),
-        SummoningScrollData.VAMPIRE_TOUCH_SCROLL to DirectFamiliarSpecial(120.0, 4915, hitType = HitType.MELEE),
+            DirectFamiliarSpecial(maxHitOf(SummoningScrollData.ABYSSAL_DRAIN_SCROLL), ABYSSAL_DRAIN_ANIMATION, ABYSSAL_DRAIN_GRAPHIC, ABYSSAL_DRAIN_PROJECTILE),
+        SummoningScrollData.VAMPIRE_TOUCH_SCROLL to DirectFamiliarSpecial(maxHitOf(SummoningScrollData.VAMPIRE_TOUCH_SCROLL), 4915, hitType = HitType.MELEE),
     )
 
     fun validate() {
@@ -706,7 +760,7 @@ object SummoningSpecialMoves {
                     player.message("You are already at full life points.")
                     false
                 } else {
-                    player.heal(ceil(player.getMaximumLifepoints() * 0.15).toInt())
+                    player.heal(ceil(player.getMaximumLifepoints() * HEALING_AURA_SHARE).toInt())
                     animateSelf(player, familiar, 8267, 1356, 1300)
                     true
                 }
@@ -736,12 +790,11 @@ object SummoningSpecialMoves {
                 true
             }
             SummoningScrollData.FIREBALL_ASSAULT_SCROLL ->
-                executeAoe(player, familiar, maxTargets = 2, radius = 3, maxHit = 70.0, animation = 8257, targetGraphic = 1329)
+                executeAoe(player, familiar, maxTargets = 2, radius = 3, maxHit = maxHitOf(scroll), animation = 8257, targetGraphic = 1329)
             SummoningScrollData.SANDSTORM_SCROLL ->
-                executeAoe(player, familiar, maxTargets = 6, radius = 6, maxHit = 200.0, animation = 8517, sourceGraphic = 1350, projectile = 1349)
+                executeAoe(player, familiar, maxTargets = 6, radius = 6, maxHit = maxHitOf(scroll), animation = 8517, sourceGraphic = 1350, projectile = 1349)
             // Dust Cloud (instant cast): Void 2011 `FamiliarCombatSpecials` smoke_devil_familiar -
-            // up to 6 targets within radius 1, max 80 (x10 ledger). RCV-010 SOURCE_CONFLICT: the
-            // previous 791 came from a modern wiki page (post-2011 life-point figure), not 2011 data.
+            // up to 6 targets within radius 1.
             // Animation/projectile remain Smoke Devil's own real normal-attack ids.
             SummoningScrollData.DUST_CLOUD_SCROLL ->
                 executeAoe(
@@ -749,7 +802,7 @@ object SummoningSpecialMoves {
                     familiar,
                     maxTargets = 6,
                     radius = 1,
-                    maxHit = 80.0,
+                    maxHit = maxHitOf(scroll),
                     animation = 7816,
                     projectile = 1376,
                     onHit = { playSpecialImpact(player, SummoningScrollData.DUST_CLOUD_SCROLL) },
@@ -897,10 +950,9 @@ object SummoningSpecialMoves {
                 true
             }
             SummoningScrollData.EXPLODE_SCROLL -> {
-                // Void 2011 `FamiliarCombatSpecials` chinchompa_explode: up to 9 targets, radius 6,
-                // max 120 (x10 ledger; wiki: higher than the chinchompa's normal max hit of 38).
+                // Void 2011 `FamiliarCombatSpecials` chinchompa_explode: up to 9 targets, radius 6.
                 // The familiar destroys itself in the process, per the wiki.
-                val exploded = executeAoe(player, familiar, maxTargets = 9, radius = 6, maxHit = 120.0, animation = EXPLODE_ANIMATION, sourceGraphic = EXPLODE_GRAPHIC)
+                val exploded = executeAoe(player, familiar, maxTargets = 9, radius = 6, maxHit = maxHitOf(scroll), animation = EXPLODE_ANIMATION, sourceGraphic = EXPLODE_GRAPHIC)
                 if (exploded) Familiar.dismiss(player)
                 exploded
             }
@@ -1000,14 +1052,14 @@ object SummoningSpecialMoves {
                     familiar,
                     target,
                     3,
-                    100.0,
+                    maxHitOf(scroll),
                     HitType.MAGIC,
                     animation = attackAnimation,
                 ) { if (it == 0) playSpecialImpact(player, scroll) }
             }
             scroll == SummoningScrollData.ACORN_MISSILE_SCROLL -> {
-                executeDirectCombat(player, familiar, target, scroll, DirectFamiliarSpecial(100.0, 7858, projectile = 1362, targetGraphic = 1363))
-                executeSplash(player, familiar, target, maxTargets = 9, radius = 1, maxHit = 100.0, projectile = 1362, targetGraphic = 1363)
+                executeDirectCombat(player, familiar, target, scroll, DirectFamiliarSpecial(maxHitOf(scroll), 7858, projectile = 1362, targetGraphic = 1363))
+                executeSplash(player, familiar, target, maxTargets = 9, radius = 1, maxHit = maxHitOf(scroll), projectile = 1362, targetGraphic = 1363)
             }
             // Pester's real effect is just an attack "even without being set as the player's
             // active target" - already exactly what this function's own target parameter (as
@@ -1045,7 +1097,7 @@ object SummoningSpecialMoves {
                 playSpecialAction(player, scroll)
                 val attackAnimation = SummoningCombatDefinitions.getByNpc(familiar.id)?.attackAnimation ?: -1
                 if (attackAnimation >= 0) familiar.animate(attackAnimation)
-                FamiliarCombat.dealLedgerHit(familiar, target, 100.0, !FamiliarCombat.blockedBySummoningProtection(target), 1, HitType.MAGIC)
+                FamiliarCombat.dealLedgerHit(familiar, target, maxHitOf(scroll), !FamiliarCombat.blockedBySummoningProtection(target), 1, HitType.MAGIC)
                 target.stats.decrementCurrentLevel(NpcSkills.DEFENCE, player.world.random(1..3), capped = false)
             }
             else -> return false
@@ -1286,7 +1338,7 @@ object SummoningSpecialMoves {
         playSpecialAction(player, scroll)
         // Void 2011 `familiar/Phoenix.kt`: max hit = (max - current life) / 4 on its x10 unit. `missing` is
         // 1:1 real HP, so the ledger value is missing * 10 / 4 (a full-health phoenix can only splat 0).
-        executeAoe(player, familiar, maxTargets = 9, radius = 1, maxHit = missing * FamiliarCombat.LEDGER_UNITS_PER_HITPOINT / 4.0, animation = -1)
+        executeAoe(player, familiar, maxTargets = 9, radius = 1, maxHit = rebirthMaxHit(missing), animation = -1)
         return true
     }
 
@@ -1478,7 +1530,10 @@ object SummoningSpecialMoves {
                 playSpecialAction(player, scroll)
                 familiar.animate(7954)
                 familiar.graphic(1450)
-                executeVolley(familiar, target, 3, 230.0, HitType.MELEE) {
+                executeVolley(
+                    familiar, target, 3, maxHitOf(scroll), HitType.MELEE,
+                    lands = { FamiliarCombat.specialLands(familiar, target, FamiliarAttackStyle.MELEE) },
+                ) {
                     if (it == 0) playSpecialImpact(player, scroll)
                 }
             }
@@ -1493,8 +1548,8 @@ object SummoningSpecialMoves {
                     FamiliarCombat.dealLedgerHit(
                         familiar,
                         target,
-                        244.0,
-                        !FamiliarCombat.blockedBySummoningProtection(target),
+                        maxHitOf(scroll),
+                        FamiliarCombat.specialLands(familiar, target, FamiliarAttackStyle.RANGED),
                         index + 1,
                         HitType.RANGE,
                     ) {
@@ -1647,7 +1702,7 @@ object SummoningSpecialMoves {
         FamiliarCombat.dealLedgerHit(
             familiar,
             target,
-            240.0,
+            maxHitOf(SummoningScrollData.BOIL_SCROLL),
             !FamiliarCombat.blockedBySummoningProtection(target),
             if (melee) 1 else 2,
             hitType,
@@ -1661,6 +1716,7 @@ object SummoningSpecialMoves {
         maxHit: Double,
         hitType: HitType,
         animation: Int = -1,
+        lands: () -> Boolean = { !FamiliarCombat.blockedBySummoningProtection(target) },
         onHit: (Int) -> Unit = {},
     ) {
         if (animation >= 0) familiar.animate(animation)
@@ -1669,7 +1725,7 @@ object SummoningSpecialMoves {
                 familiar,
                 target,
                 maxHit,
-                !FamiliarCombat.blockedBySummoningProtection(target),
+                lands(),
                 1 + index / 2,
                 hitType,
             ) { onHit(index) }

@@ -33,8 +33,8 @@ enum class FamiliarCategory {
 enum class FamiliarInventoryKind { NONE, BEAST_OF_BURDEN, FORAGER }
 
 /**
- * A familiar's item-carrying contract. Beast-of-burden capacities are the per-familiar numbers
- * printed in the knowledge base familiars table; the forager capacity is its general statement
+ * A familiar's item-carrying contract. Beast-of-burden capacities are the owner's (NERF-2612, 2026-12-26: bull ant 7, terrorbird 10,
+ * war tortoise 14, pack yak 20; the knowledge base familiars table had 9, 12, 18 and 30 - its lines are still in the abilities); the forager capacity is its general statement
  * that "A forager will find certain items from time to time, and can carry up to 30. You are only
  * able to 'Withdraw' items from these familiars."
  *
@@ -248,7 +248,7 @@ object SummoningCatalogue {
             FamiliarSkillFocus.CONTROLLED,
             combatLevel = 58,
             categories = setOf(FamiliarCategory.COMBAT, FamiliarCategory.BEAST_OF_BURDEN),
-            inventory = FamiliarInventorySpec(FamiliarInventoryKind.BEAST_OF_BURDEN, 9, essenceOnly = false),
+            inventory = FamiliarInventorySpec(FamiliarInventoryKind.BEAST_OF_BURDEN, 7, essenceOnly = false),
         ),
         entry(
             SummoningPouchData.MACAW,
@@ -353,7 +353,7 @@ object SummoningCatalogue {
             FamiliarSkillFocus.CONTROLLED,
             combatLevel = 62,
             categories = setOf(FamiliarCategory.COMBAT, FamiliarCategory.BEAST_OF_BURDEN),
-            inventory = FamiliarInventorySpec(FamiliarInventoryKind.BEAST_OF_BURDEN, 12, essenceOnly = false),
+            inventory = FamiliarInventorySpec(FamiliarInventoryKind.BEAST_OF_BURDEN, 10, essenceOnly = false),
         ),
         entry(
             SummoningPouchData.ABYSSAL_PARASITE,
@@ -457,7 +457,7 @@ object SummoningCatalogue {
             FamiliarSkillFocus.DEFENCE,
             combatLevel = 86,
             categories = setOf(FamiliarCategory.COMBAT, FamiliarCategory.BEAST_OF_BURDEN),
-            inventory = FamiliarInventorySpec(FamiliarInventoryKind.BEAST_OF_BURDEN, 18, essenceOnly = false),
+            inventory = FamiliarInventorySpec(FamiliarInventoryKind.BEAST_OF_BURDEN, 14, essenceOnly = false),
         ),
         entry(
             SummoningPouchData.BUNYIP,
@@ -633,7 +633,7 @@ object SummoningCatalogue {
             FamiliarSkillFocus.STRENGTH,
             combatLevel = 175,
             categories = setOf(FamiliarCategory.COMBAT, FamiliarCategory.BEAST_OF_BURDEN),
-            inventory = FamiliarInventorySpec(FamiliarInventoryKind.BEAST_OF_BURDEN, 30, essenceOnly = false),
+            inventory = FamiliarInventorySpec(FamiliarInventoryKind.BEAST_OF_BURDEN, 20, essenceOnly = false),
         ),
         entry(
             SummoningPouchData.STEEL_TITAN,

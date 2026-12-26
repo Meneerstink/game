@@ -153,13 +153,15 @@ fun Pawn.freeze(
     warning: FreezeWarning = FreezeWarning.THAW,
     onFreeze: () -> Unit,
 ): Boolean {
-    if (timers.has(FROZEN_TIMER) || timers.has(FREEZE_IMMUNITY_TIMER)) {
+    // A pet's short freeze ([petFreeze]) never stands in the way of a real one: the real one takes its place.
+    if ((timers.has(FROZEN_TIMER) && !petFrozen()) || timers.has(FREEZE_IMMUNITY_TIMER)) {
         return false
     }
     if (this is Npc && id in FREEZE_RESISTANT_NPCS) {
         gg.rsmod.game.model.BreachTrace.log("freeze.resisted") { "npc=$id#$index cycles=$cycles" }
         return false
     }
+    timers.remove(PET_FROZEN_TIMER)
     stopMovement()
     timers[FROZEN_TIMER] = cycles
     // Set to outlast the freeze itself by FREEZE_IMMUNITY_TICKS, so once FROZEN_TIMER expires
@@ -182,6 +184,44 @@ fun Pawn.freeze(
             this.message("You have been frozen.")
         }
     }
+}
+
+/** Runs along with [FROZEN_TIMER] while the freeze is a pet's ([petFreeze]). */
+val PET_FROZEN_TIMER = gg.rsmod.game.model.timer.TimerKey(resetOnDeath = true)
+
+/** While it runs no pet can freeze the pawn again. */
+val PET_FREEZE_REST_TIMER = gg.rsmod.game.model.timer.TimerKey(resetOnDeath = true)
+
+/** 50 ticks = 30 seconds, counted from the start of the pet's freeze: several pets cannot hold somebody in turns. */
+const val PET_FREEZE_REST_TICKS = 50
+
+/** Frozen, and by nothing more than a pet. */
+fun Pawn.petFrozen(): Boolean = timers.has(FROZEN_TIMER) && timers.has(PET_FROZEN_TIMER)
+
+/**
+ * The short freeze of a pet (Lil' Ahrim's ice; owner 2026-12-26: "nerfen naar 5 seconden ... als je zelf al iemand hebt gefreezed de
+ * freeze van de ahrims niet meer seconden wordt"). It gives way to every real freeze:
+ *  - somebody who is frozen or still immune is left alone: nothing is added, nothing is shortened;
+ *  - it gives no refreeze immunity and a real freeze replaces it ([freeze]), so it never costs its owner his own Ice Barrage;
+ *  - no pet freezes the same pawn again within [PET_FREEZE_REST_TICKS].
+ * On a player it only holds while [owner] stays within 10 tiles, as his own freeze would (FreezeLeash).
+ */
+fun Pawn.petFreeze(
+    cycles: Int,
+    owner: Player,
+): Boolean {
+    if (timers.has(FROZEN_TIMER) || timers.has(FREEZE_IMMUNITY_TIMER) || timers.has(PET_FREEZE_REST_TIMER)) return false
+    if (this is Npc && id in FREEZE_RESISTANT_NPCS) return false
+    stopMovement()
+    timers[FROZEN_TIMER] = cycles
+    timers[PET_FROZEN_TIMER] = cycles
+    timers[PET_FREEZE_REST_TIMER] = PET_FREEZE_REST_TICKS
+    gg.rsmod.plugins.content.mechanics.freeze.FreezeLeash.start(this, owner)
+    if (this is Player) {
+        FreezeWarning.THAW.schedule(this, cycles)
+        message("You have been frozen!")
+    }
+    return true
 }
 
 /** The stun timer plus one tick: while it runs the pawn cannot be stunned again ([stun]). */

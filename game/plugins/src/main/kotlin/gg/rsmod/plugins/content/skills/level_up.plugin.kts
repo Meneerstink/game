@@ -159,6 +159,9 @@ set_level_up_logic {
      */
     // All Settings 315 "Level-up pop-up notifications" = Disabled: only the chat line, no window and no interruption (OSRS).
     if (gg.rsmod.plugins.content.inter.gameframe.AllSettings.levelUpPopupDisabled(player)) return@set_level_up_logic
+    // 26-12: a pet or familiar still earns XP for a player who is dying. The window went in front of the death task and waited for a click
+    // the death's lock refuses, so the death never finished: no window then, the chat lines above still tell it.
+    if (player.hasDeathTask) return@set_level_up_logic
     // LEVELUP-STOPT-AANVAL (30-11): skilling stops at a level-up, the fight goes on with the window open (OSRS).
     player.interruptQueues(keepPersistent = true)
     player.queue(TaskPriority.WEAK) {

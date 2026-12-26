@@ -7,6 +7,7 @@ import gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER
 import gg.rsmod.game.model.timer.FROZEN_TIMER
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.plugins.api.ext.FREEZE_IMMUNITY_TICKS
+import gg.rsmod.plugins.api.ext.PET_FROZEN_TIMER
 import java.lang.ref.WeakReference
 
 /**
@@ -55,7 +56,8 @@ object FreezeLeash {
             return false
         }
         target.timers.remove(FROZEN_TIMER)
-        target.timers[FREEZE_IMMUNITY_TIMER] = FREEZE_IMMUNITY_TICKS
+        // A pet's freeze leaves no immunity behind, broken off or not (Pawn.petFreeze).
+        if (target.timers.has(PET_FROZEN_TIMER)) target.timers.remove(PET_FROZEN_TIMER) else target.timers[FREEZE_IMMUNITY_TIMER] = FREEZE_IMMUNITY_TICKS
         stop(target)
         gg.rsmod.game.model.BreachTrace.log("freeze.leash_break") {
             "player=${target.username} caster=${source?.username ?: "gone"} casterTile=${source?.tile} tile=${target.tile}"

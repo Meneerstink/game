@@ -10,6 +10,10 @@ import gg.rsmod.game.fs.def.ItemDef
 // G14: a dropped sigil stays visible to the one who dropped it only (wiki: not tradeable, GE only) - no floor trades.
 gg.rsmod.game.model.entity.GroundItem.neverPublic = { Sigils.isSigilItem(it) }
 
+on_world_init {
+    SigilTexts.applyExamines(world.definitions)
+}
+
 // SPELER-20261204-9: "safely in a bank" = the GE hall, a bank room, or near a bank booth/chest/banker (SigilBank), not only beside a booth.
 fun nearBank(player: Player): Boolean = SigilBank.atBank(player)
 
@@ -60,11 +64,6 @@ Sigil.values().forEach { sigil ->
     }
     if (hasInvOption(sigil.attunedId, "activate")) {
         on_item_option(sigil.attunedId, "activate") {
-            // Last Recall spends its cooldown only when its teleport really starts (SigilEffects.activateLastRecall).
-            if (sigil == Sigil.LAST_RECALL) {
-                SigilEffects.activateLastRecall(player)
-                return@on_item_option
-            }
             if (Sigils.activate(player, sigil)) {
                 SigilFx.activated(player, sigil)
                 SigilEffects.activated(player, sigil)

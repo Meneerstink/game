@@ -394,7 +394,7 @@ object PestControlHandler {
                 player.attr[PEST_WINS] = (player.attr[PEST_WINS] ?: 0) + 1
                 gg.rsmod.plugins.content.diaries.Diaries.event(player, "pest_control:${game.tier.name.lowercase()}") // DIARIES-OSRS: a won game with commendation
                 player.playJingle(PC_JINGLE_WIN)
-                // PROJECT48 S61 Sigil of Hoarding (proposal: 3x the reward points of our point-giving minigames; Pest Control is the one with points).
+                // Hoarding scales the award before it is added to the player's balance.
                 val points = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling.hoardingReward(player, game.tier.pointsPerWin)
                 val total = gg.rsmod.game.model.attr.PointBalance.add(player.attr, PEST_POINTS, points) // N106: one balance helper
                 val coins = player.combatLevel * 10

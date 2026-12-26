@@ -130,7 +130,8 @@ object MagicCombatStrategy : CombatStrategy {
     /** OSRS Wiki Snare: the refusal text for a bind on [target], or null when the bind can land. */
     fun bindRefusal(target: Pawn): String? =
         when {
-            target.timers.has(gg.rsmod.game.model.timer.FROZEN_TIMER) -> "Your target is already held by a magical force."
+            // A bind replaces a pet's short freeze (Pawn.petFreeze).
+            target.timers.has(gg.rsmod.game.model.timer.FROZEN_TIMER) && !target.petFrozen() -> "Your target is already held by a magical force."
             target.timers.has(gg.rsmod.game.model.timer.FREEZE_IMMUNITY_TIMER) -> "The target is currently immune to that spell."
             else -> null
         }
@@ -329,7 +330,8 @@ object MagicCombatStrategy : CombatStrategy {
             }
         }
         // PROJECT48 S46 Sigil of Onslaught: Ancient Magicks hit 11 instead of 9 targets.
-        return result.take(if (pawn is Player && gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(pawn, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.ONSLAUGHT)) 11 else 9)
+        val cap = (pawn as? Player)?.let { gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.onslaughtCap(it, target, 9) } ?: 9
+        return result.take(cap)
     }
 
     private fun castOn(

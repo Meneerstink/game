@@ -6,6 +6,7 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.api.NpcSkills
 import gg.rsmod.plugins.content.mechanics.pvp.AreaState
 import io.mockk.every
@@ -25,7 +26,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** BARROWS-PETS-2512 (owner 2026-12-25): the six Lil' brothers fight with their own set effect and step sound; BARROWS-PETS-2 (owner 2026-12-26):
- * players too, 600 hitpoints and low hits tied to the Steel titan, a special every two minutes, carrying and fighting at once. */
+ * players too, 300 hitpoints and their own low hits, a special every two minutes, carrying and fighting at once. */
 class BarrowsPetsTests {
     companion object {
         private val DIR = Paths.get("..", "..", "data", "cfg", "pets").toFile()
@@ -69,31 +70,34 @@ class BarrowsPetsTests {
     }
 
     @Test
-    fun `600 hitpoints and the agreed hits next to the Steel titan of today, less when he is nerfed`() {
-        assertEquals(600, BarrowsPets.HITPOINTS)
-        assertEquals(listOf(14, 17, 12, 10, 12, 12), BarrowsPets.Brother.values().map { it.maxHit })
-        assertEquals(listOf(7, 8, 6, 5, 6, 6), BarrowsPets.Brother.values().map { it.speed })
-        assertEquals(300, BarrowsPets.scaled(600, 7540, 3770))
-        assertEquals(7, BarrowsPets.scaled(14, 244, 122))
+    fun `300 hitpoints, their own fixed hits and an attack every 6 ticks`() {
+        assertEquals(300, BarrowsPets.HITPOINTS)
+        assertEquals(listOf(8, 10, 7, 6, 7, 7), BarrowsPets.Brother.values().map { it.maxHit })
+        assertEquals(listOf(6, 9, 5, 4, 5, 5), BarrowsPets.Brother.values().map { it.maxHitPlayers })
+        assertEquals(List(6) { 6 }, BarrowsPets.Brother.values().map { it.speed })
     }
 
     @Test
     fun `Dharok hits higher as he weakens, only his special goes past his maximum`() {
-        assertEquals(0, BarrowsPets.dharokMinHit(600, 600))
-        assertEquals(3, BarrowsPets.dharokMinHit(300, 600))
-        assertEquals(6, BarrowsPets.dharokMinHit(1, 600))
+        assertEquals(0, BarrowsPets.dharokMinHit(300, 300))
+        assertEquals(2, BarrowsPets.dharokMinHit(150, 300))
+        assertEquals(3, BarrowsPets.dharokMinHit(1, 300))
         val world = mockk<World>(relaxed = true)
         val asked = mutableListOf<IntRange>()
         every { world.random(capture(asked)) } answers { asked.last().last }
         val pet = npc(world)
-        every { pet.getMaximumLifepoints() } returns 600
+        every { pet.getMaximumLifepoints() } returns 300
         every { pet.getCurrentLifepoints() } returns 1
-        BarrowsPets.Brother.values().forEach { assertEquals(it.maxHit, BarrowsPets.roll(pet, it), it.petName) }
-        assertEquals(listOf(6), asked.map { it.first }.filter { it > 0 }, "only Dharok's lowest hit rises")
-        assertEquals(22, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, special = true))
-        assertEquals(12, BarrowsPets.roll(pet, BarrowsPets.Brother.VERAC, special = true))
-        every { pet.getCurrentLifepoints() } returns 600
-        assertEquals(17, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, special = true))
+        val monster = mockk<Npc>(relaxed = true)
+        val player = mockk<Player>(relaxed = true)
+        BarrowsPets.Brother.values().forEach { assertEquals(it.maxHit, BarrowsPets.roll(pet, it, monster), it.petName) }
+        BarrowsPets.Brother.values().forEach { assertEquals(it.maxHitPlayers, BarrowsPets.roll(pet, it, player), it.petName) }
+        assertEquals(listOf(3, 3), asked.map { it.first }.filter { it > 0 }, "only Dharok's lowest hit rises")
+        assertEquals(15, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, monster, special = true))
+        assertEquals(14, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, player, special = true))
+        assertEquals(7, BarrowsPets.roll(pet, BarrowsPets.Brother.VERAC, monster, special = true))
+        every { pet.getCurrentLifepoints() } returns 300
+        assertEquals(10, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, monster, special = true))
     }
 
     @Test
@@ -203,6 +207,33 @@ class BarrowsPetsTests {
         verify(exactly = 1) { target.graphic(BarrowsPets.AHRIM_GRAPHIC, any()) }
         BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.VERAC, 5)
         assertEquals(45, stats.getCurrentLevel(NpcSkills.STRENGTH))
+    }
+
+    @Test
+    fun `Ahrim now and then casts Ice Blitz or Ice Barrage, nobody else does`() {
+        val world = mockk<World>(relaxed = true)
+        every { world.random(BarrowsPets.ICE_CHANCE - 1) } returns 0
+        every { world.random(1) } returnsMany listOf(0, 1)
+        assertEquals(listOf(CombatSpell.ICE_BLITZ, CombatSpell.ICE_BARRAGE), List(2) { BarrowsPets.iceSpell(world, BarrowsPets.Brother.AHRIM) })
+        BarrowsPets.Brother.values().filter { it != BarrowsPets.Brother.AHRIM }.forEach { assertEquals(null, BarrowsPets.iceSpell(world, it), it.petName) }
+        every { world.random(BarrowsPets.ICE_CHANCE - 1) } returns 1
+        assertEquals(null, BarrowsPets.iceSpell(world, BarrowsPets.Brother.AHRIM), "most casts are Fire Surge")
+    }
+
+    @Test
+    fun `his ice freezes for five seconds, a monster and a player`() {
+        val world = mockk<World>(relaxed = true)
+        for (spell in BarrowsPets.ICE_SPELLS) {
+            for (target in listOf(npc(world), mockk<Player>(relaxed = true))) {
+                val timers = gg.rsmod.game.model.timer.TimerMap()
+                every { target.timers } returns timers
+                every { target.attr } returns AttributeMap()
+                every { target.isDead() } returns false
+                BarrowsPets.iceLands(mockk(relaxed = true), target, spell)
+                assertEquals(8, timers[gg.rsmod.game.model.timer.FROZEN_TIMER], "$spell")
+                verify(exactly = 1) { target.graphic(spell.impactGfx!!) }
+            }
+        }
     }
 
     @Test

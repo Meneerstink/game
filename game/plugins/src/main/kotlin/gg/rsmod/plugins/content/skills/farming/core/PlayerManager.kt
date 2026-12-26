@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.farming.core
 
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilBalance
 import gg.rsmod.game.model.attr.*
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.farmingManager
@@ -17,26 +18,18 @@ object PlayerManager {
 
         player.timers[Constants.playerFarmingTimer] = Constants.playerFarmingTickLength
         player.attr[LAST_WORLD_FARMING_TICK] = player.world.attr[Constants.worldFarmTick]!!
-        // Owner 23-11 S62 Nature: one extra cycle halfway between two five-minute farming ticks.
-        // Keep cycles separate so a disease can still be cured before the next cycle (fix of 22-11).
         if (natureActive(player)) {
-            player.attr[NATURE_STEP] = 1
             player.timers[natureTimer] = NATURE_STEP_TICKS
         }
     }
 
-    /** S62: exactly one extra growth cycle per five minutes, never a burst of growth. */
+    /** Keep the extra stage apart from the regular one so crops can be treated between checks. */
     fun onNatureStep(player: Player) {
-        val step = player.attr[NATURE_STEP] ?: return
-        if (step != 1 || !natureActive(player)) {
-            player.attr.remove(NATURE_STEP)
-            return
-        }
-        // Cycle 'step' after the world farming tick this player last handled (stays right when the world tick moved meanwhile).
-        val base = player.attr[LAST_WORLD_FARMING_TICK] ?: player.world.attr[Constants.worldFarmTick]!!
-        val ahead = base + step - player.world.attr[Constants.worldFarmTick]!!
-        grow(player, FarmTicker.futureSeedTypes(player.world, ahead))
-        player.attr.remove(NATURE_STEP)
+        if (!natureActive(player)) return
+        val base = player.attr[LAST_WORLD_FARMING_TICK] ?: return
+        val extraEvery = (1.0 / (SigilBalance.NATURE_SPEED - 1.0)).toInt()
+        val growth = FarmTicker.acceleratedSeedTypes(base, extraEvery)
+        if (growth.grow.isNotEmpty()) player.farmingManager().onExtraGrowth(growth)
     }
 
     private fun natureActive(player: Player): Boolean =
@@ -47,7 +40,6 @@ object PlayerManager {
 
     /** Not persisted: a relog only loses the remaining extra cycles of that one farming tick. */
     val natureTimer = gg.rsmod.game.model.timer.TimerKey()
-    private val NATURE_STEP = AttributeKey<Int>()
     const val NATURE_STEP_TICKS = Constants.playerFarmingTickLength / 2
 
     /**

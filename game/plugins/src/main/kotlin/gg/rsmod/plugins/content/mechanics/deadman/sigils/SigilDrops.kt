@@ -12,8 +12,7 @@ import gg.rsmod.plugins.content.skills.prayer.scattering.AshData
 /** PROJECT48 SIGILS - what the sigils do to NPC drops (called from the one drop spot, DropTableFactory.createDrop). */
 object SigilDrops {
     /**
-     * S21 Sigil of Devotion: "Dropped Bones are automatically buried. Ashes are automatically scattered. Prayer XP gained from these
-     * activities is increased by 200%" (3x). Returns true when the drop was used up this way (nothing lands on the ground).
+     * Devotion buries dropped bones or scatters ashes for Prayer XP. Returns true when the drop was used up this way.
      */
     fun devotion(
         player: Player,
@@ -26,7 +25,7 @@ object SigilDrops {
             BoneData.boneDefinitions[item.id]?.experience
                 ?: AshData.ashDefinitions[item.id]?.experience
                 ?: return false
-        player.addXp(Skills.PRAYER, xp * 3.0 * item.amount, checkBrawlingGloves = true)
+        player.addXp(Skills.PRAYER, xp * SigilBalance.DEVOTION_XP * item.amount, checkBrawlingGloves = true)
         player.filterableMessage(if (BoneData.boneDefinitions.containsKey(item.id)) "Your sigil buries the bones." else "Your sigil scatters the ashes.")
         return true
     }
@@ -34,7 +33,7 @@ object SigilDrops {
     /**
      * The Deadman-only drop table (S-K5 b). The wiki gives NO number for it ("obtained as drops ... as part of the Deadman-only drop
      * table", pages "Deadman: Armageddon" and "Deadman: Armageddon/Sigils"), so the owner chose the rates (22-11, choice A): on EVERY
-     * npc kill tier 1 = 1/600, tier 2 = 1/1200, tier 3 = 1/2000. Sigil of Prosperity raises each chance by 20% (wiki S26).
+     * npc kill tier 1 = 1/600, tier 2 = 1/1200, tier 3 = 1/2000.
      */
     val GLOBAL_TABLE_CHANCE: Map<Int, Double> = mapOf(1 to 1.0 / 600, 2 to 1.0 / 1200, 3 to 1.0 / 2000)
 
@@ -43,9 +42,8 @@ object SigilDrops {
         player: Player,
         npcId: Int,
     ): Item? {
-        val factor = if (Sigils.effective(player, Sigil.PROSPERITY)) 1.2 else 1.0
         for (tier in 3 downTo 1) {
-            val chance = (GLOBAL_TABLE_CHANCE[tier] ?: 0.0) * factor
+            val chance = GLOBAL_TABLE_CHANCE.getValue(tier)
             if (chance <= 0.0 || player.world.randomDouble() >= chance) continue
             val pool = Sigil.available.filter { it.tier == tier }
             return Item(pool[player.world.random(pool.size - 1)].unattunedId)
@@ -56,15 +54,14 @@ object SigilDrops {
     /**
      * ONTBREKEND 25 (owner 22-11 'wel via skills'): "Sigils can be obtained ... training gathering skills" (OSRS Wiki Deadman:
      * Armageddon). The wiki gives no rate; owner 22-11 chose 'as rare as the drop table': one roll per gathered resource (log, ore,
-     * fish, catch) at the kill chances (tier 1 = 1/600, tier 2 = 1/1200, tier 3 = 1/2000; Prosperity x1.2).
+     * fish, catch) at the kill chances (tier 1 = 1/600, tier 2 = 1/1200, tier 3 = 1/2000).
      */
     const val GATHER_FACTOR = 1.0
 
     /** The sigil one gathered resource yields, or null (rarest tier first, at most one). */
     fun gatherRoll(player: Player): Sigil? {
-        val factor = GATHER_FACTOR * (if (Sigils.effective(player, Sigil.PROSPERITY)) 1.2 else 1.0)
         for (tier in 3 downTo 1) {
-            val chance = (GLOBAL_TABLE_CHANCE[tier] ?: 0.0) * factor
+            val chance = GLOBAL_TABLE_CHANCE.getValue(tier) * GATHER_FACTOR
             if (chance <= 0.0 || player.world.randomDouble() >= chance) continue
             val pool = Sigil.available.filter { it.tier == tier }
             return pool[player.world.random(pool.size - 1)]
@@ -115,6 +112,6 @@ object SigilDrops {
         player.attr[STARTER_SIGIL_AT] = now
     }
 
-    /** Owner 23-11 S18: clue drop probability x1.5, capped at certainty by the caller. */
-    fun clueFactor(player: Player): Double = if (Sigils.effective(player, Sigil.THE_TREASURE_HUNTER)) 1.5 else 1.0
+    /** Clue drop probability multiplier, capped at certainty by the caller. */
+    fun clueFactor(player: Player): Double = if (Sigils.effective(player, Sigil.THE_TREASURE_HUNTER)) SigilBalance.TREASURE_HUNTER_FACTOR else 1.0
 }

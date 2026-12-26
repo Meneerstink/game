@@ -285,13 +285,14 @@ class AncientCursesTests {
     }
 
     @Test
-    fun `Soul Split heals the attacker and drains the target's prayer, both 20 percent of the hit`() {
+    fun `Soul Split on a player heals 5 percent of the hit and drains 20 percent of it from their prayer`() {
         val attacker = newPlayer().also { activate(it, AncientCurse.SOUL_SPLIT) }
         val target = newPlayer()
 
         AncientCurses.onDamageDealt(attacker, target, damage = 100)
 
-        verify { attacker.alterLifepoints(20, 0) }
+        // Owner 2026-12-26 (NERF-2612): 5% healed on players, was 20%; monsters stay 20% (FamiliarNerfTests).
+        verify { attacker.alterLifepoints(5, 0) }
         verify { target.decreasePrayerPoints(20) }
     }
 

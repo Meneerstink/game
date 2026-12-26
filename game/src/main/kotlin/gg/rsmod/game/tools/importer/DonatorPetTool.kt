@@ -49,6 +49,12 @@ object DonatorPetTool {
         val fights: Boolean get() = sourceNpc in 2025..2030
     }
 
+    /**
+     * BARROWS-HOOFD-2612: the face inside Verac's closed helmet (skin, mouth, teeth, eyes) in the helmet's own dark colour 0x2992: his chin
+     * came through the visor as a pink line. Nothing of that face belongs in sight.
+     */
+    val VERAC_FACE: Map<Int, Int> = listOf(0x11C6, 0x0994, 0x0540, 0x189C, 0x2856, 0x2844, 0x947F, 0x053C, 0x950B).associateWith { 0x2992 }
+
     val PETS =
         listOf(
             Pet(
@@ -73,7 +79,7 @@ object DonatorPetTool {
             ),
             Pet(
                 "verac", "Lil' Verac", 2030, 80, 3650, ambient = 80, headModel = 39735,
-                headRecolours = mapOf(0x28AB to 0x2894, 0x28A3 to 0x2910, 0x289A to 0x290C, 0x2916 to 0x2A08, 0x2912 to 0x2B84, 0x298E to 0x2B82),
+                headRecolours = mapOf(0x28AB to 0x2894, 0x28A3 to 0x2910, 0x289A to 0x290C, 0x2916 to 0x2A08, 0x2912 to 0x2B84, 0x298E to 0x2B82) + VERAC_FACE,
             ),
             Pet("goblin", "Pet goblin", 4261, 100, 2200),
             Pet("sheep", "Pet sheep", 43, 100, 1600),

@@ -22,22 +22,28 @@ object BurdenTrinkets {
     enum class Tier(
         val item: Int,
         val trinketName: String,
+        /** How many items the pet carries: as many as its familiar (owner 2026-12-26: 6, 7, 10, 14 and 20; before that [packSize]). */
         val slots: Int,
         /** The beast of burden it is named after ("just like a Pack yak"). */
         val familiar: String,
         /** Examine: "The spirit of a <spirit>, sealed in stone." */
         val spirit: String,
         /**
-         * N435 (owner 2026-10-30, "oplopend zeldzaam"): the bind / unbind glow in the trinket's own colour - 6 grey, 9 green (the
-         * original 1517), 12 blue, 18 purple, 30 gold (TrinketGlowTool, cache tx-20261030-104152).
+         * N435 (owner 2026-10-30, "oplopend zeldzaam"): the bind / unbind glow in the trinket's own colour - Kalphite grey, Bull ant green (the
+         * original 1517), Terrorbird blue, Tortoise purple, Pack yak gold (TrinketGlowTool, cache tx-20261030-104152).
          */
         val glow: Int,
+        /**
+         * The size and the saved name ("bob_pet_30") of the pack. NEVER change it: packs saved before the NERF-2612 sizes still hold up to
+         * this many items ([BeastOfBurden]).
+         */
+        val packSize: Int,
     ) {
-        KALPHITE(24232, "Kalphite burden trinket", 6, "Spirit kalphite", "kalphite", 3185),
-        BULL_ANT(24233, "Bull ant burden trinket", 9, "Bull ant", "bull ant", 1517),
-        TERRORBIRD(24234, "Terrorbird burden trinket", 12, "Spirit terrorbird", "terrorbird", 3186),
-        TORTOISE(24235, "Tortoise burden trinket", 18, "War tortoise", "war tortoise", 3187),
-        PACK_YAK(24236, "Pack yak burden trinket", 30, "Pack yak", "pack yak", 3188),
+        KALPHITE(24232, "Kalphite burden trinket", 6, "Spirit kalphite", "kalphite", 3185, 6),
+        BULL_ANT(24233, "Bull ant burden trinket", 7, "Bull ant", "bull ant", 1517, 9),
+        TERRORBIRD(24234, "Terrorbird burden trinket", 10, "Spirit terrorbird", "terrorbird", 3186, 12),
+        TORTOISE(24235, "Tortoise burden trinket", 14, "War tortoise", "war tortoise", 3187, 18),
+        PACK_YAK(24236, "Pack yak burden trinket", 20, "Pack yak", "pack yak", 3188, 30),
     }
 
     private val byItem = Tier.values().associateBy { it.item }
