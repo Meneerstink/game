@@ -330,6 +330,24 @@ CommandServerCommands.handlers["dropview"] = { _, a ->
     }
 }
 
+// `dropplaces <name>` (AUDIT-2612): every Drop Viewer source without a place, or whose place the world map doesn't show ("Show on map" does nothing).
+CommandServerCommands.handlers["dropplaces"] = { w, a ->
+    val p = findPlayer(a)
+    if (p == null) "usage: dropplaces <name>" else {
+        val all = gg.rsmod.plugins.content.quests.tab.DropSources.all(p)
+        val bad = all.mapNotNull { source ->
+            val place = gg.rsmod.plugins.content.quests.tab.DropViewerPlaces.of(w, source)
+            val tile = place?.let { gg.rsmod.plugins.content.quests.tab.DropViewerPlaces.mapTile(it.tile) }
+            when {
+                tile == null -> "${source.group}:${source.key}:${source.name} NOPLACE"
+                gg.rsmod.plugins.content.quests.tab.WorldMapAreas.visible(w, tile) == null -> "${source.group}:${source.key}:${source.name} OFFMAP ${tile.x},${tile.z},${tile.height}"
+                else -> null
+            }
+        }
+        "dropplaces: ${bad.size} of ${all.size}: " + bad.joinToString("; ")
+    }
+}
+
 /**
  * PROJECT48 scenario aid: `opfoe <name>` attacks the quest foe that was spawned FOR this player (QuestFights.active) through the real npc
  * attack handler. Answers "foe done" once no foe has been active for 6 ticks (the next foe of a chain appears at once, a dying one is skipped), so a

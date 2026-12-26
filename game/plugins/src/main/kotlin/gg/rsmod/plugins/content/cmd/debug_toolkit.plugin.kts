@@ -525,6 +525,16 @@ gg.rsmod.game.CommandServerCommands.handlers["opobj"] = { w, a ->
         if (p.gameSystem.inject(msg)) "ground op $op of $item at $x,$z for ${p.username}" else "no handler (op $op has no handler - Take is op 1)"
     }
 }
+// `dropclick <name> <item id>` (AUDIT-2612): the Drop option of the inventory itself (IfButton1Handler), so an item that refuses the floor
+// (a pet that starts to follow) or asks first does what it does for a player. `dropheld` below is the bare floor drop.
+gg.rsmod.game.CommandServerCommands.handlers["dropclick"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
+    val item = a.getOrNull(1)?.toIntOrNull()
+    val slot = if (p != null && item != null) p.inventory.rawItems.indexOfFirst { it?.id == item } else -1
+    if (p == null || item == null || slot < 0) "usage: dropclick <name> <item id> (item in the inventory)"
+    else if (p.gameSystem.inject(gg.rsmod.game.message.impl.IfButtonMessage(679 shl 16, 4, slot, item, 10))) "drop click on $item (slot $slot) for ${p.username}"
+    else "no handler"
+}
 // `dropheld <name> <item id>` (DUPE-GROND-HARDSTOP, 06-12): the real floor drop (OpHeld5Handler.drop, what the 667 Drop button runs:
 // ground item owned by the dropper), without the drop warning; 'opheld <name> 5' only runs the item plugins.
 gg.rsmod.game.CommandServerCommands.handlers["dropheld"] = { w, a ->
