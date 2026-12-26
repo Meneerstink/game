@@ -268,6 +268,8 @@ object CombatConfigs {
                     return gg.rsmod.plugins.content.items.osrs.OsrsSeq.XBOWS_HUMAN_FIRE_AND_RELOAD_PVN
                 }
             }
+            // SPELER-20261226-1: the hand cannon is classed with the crossbows but fires with its own sequence.
+            if (weaponId == gg.rsmod.plugins.api.cfg.Items.HAND_CANNON) return gg.rsmod.plugins.content.mechanics.weapons.HandCannon.FIRE_ANIMATION
             val itemAnimation = CombatAnimation.getItemAnimation(weaponId ?: -1, pawn.getWeaponType())
             if (itemAnimation != null) {
                 val style = CombatAnimation.getCorrectStyle(itemAnimation, option)

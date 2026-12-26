@@ -30,6 +30,14 @@ import kotlin.test.assertTrue
  * live combat/world harness this test suite doesn't set up.
  */
 class HandCannonTests {
+    /** SPELER-20261226-1: it fired with the crossbow sequence 4230 and without flash or ball. */
+    @Test
+    fun `the shot has the cannon's own flash and ball`() {
+        val shot = gg.rsmod.plugins.content.combat.strategy.ranged.RangedProjectile.values.single { Items.HAND_CANNON_SHOT in it.items }
+        assertEquals(HandCannon.SHOT_GRAPHIC, shot.gfx)
+        assertEquals(HandCannon.FIRE_GRAPHIC, shot.drawback!!.id)
+    }
+
     @Test
     fun `explosion chance at the low Firemaking anchor matches the sourced anchor value`() {
         assertEquals(0.0275, HandCannon.explosionChance(firemakingLevel = 61, isSpecialAttack = false), 1e-9)

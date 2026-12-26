@@ -1,14 +1,28 @@
 package gg.rsmod.plugins.content.mechanics.prayer
 
+/** SPELER-20261225-19: the lines, the Learn / Cancel question and the closing box of OSRS Wiki "Transcript:Dexterous prayer scroll" / "Arcane". */
 PrayerScrolls.SCROLLS.forEach { scroll ->
     on_item_option(item = scroll, option = "read") {
-        val prayer = if (scroll == Items.DEXTEROUS_PRAYER_SCROLL) "Rigour" else "Augury"
-        if (PrayerScrolls.read(player, scroll)) {
-            PrayerScrolls.syncUnlocks(player)
-            player.playSound(Sfx.TRAILBLAZER_UNLOCK_POWER)
-            player.message("<col=ef1020>You study the scroll and learn the prayer $prayer.</col> (It also needs ${PrayerScrolls.DEFENCE_LEVEL} Defence.)")
-        } else {
-            player.message("You already know the prayer $prayer.")
+        player.queue {
+            val prayer = if (scroll == Items.DEXTEROUS_PRAYER_SCROLL) "Rigour" else "Augury"
+            if (PrayerScrolls.knows(player, scroll)) {
+                messageBox(
+                    "You can make out some faded words on the ancient parchment. It appears to be an archaic invocation of the gods. " +
+                        "However there's nothing more for you to learn.",
+                )
+                return@queue
+            }
+            messageBox(
+                "You can make out some faded words on the ancient parchment. It appears to be an archaic invocation of the gods! " +
+                    "Would you like to absorb its power?",
+            )
+            if (options("Learn $prayer", "Cancel", title = "This will consume the scroll") != 1) return@queue
+            if (PrayerScrolls.read(player, scroll)) {
+                PrayerScrolls.syncUnlocks(player)
+                redrawPrayerBook(player)
+                player.playSound(Sfx.TRAILBLAZER_UNLOCK_POWER)
+                itemMessageBox("You study the scroll and learn a new prayer: <col=8b0000>$prayer</col>", item = scroll)
+            }
         }
     }
 }

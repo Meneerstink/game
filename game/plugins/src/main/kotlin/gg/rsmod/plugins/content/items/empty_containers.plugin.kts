@@ -31,6 +31,7 @@ on_world_init_late {
             if (player.inventory[slot]?.id != full) return@on_item_option
             player.inventory.remove(full, 1, beginSlot = slot)
             player.inventory.add(empty, 1, beginSlot = slot)
+            player.playSound(Sfx.LIQUID) // SPELER-20261225-24: emptying was silent
             val name = def.name
             if (name.startsWith("Bucket of", ignoreCase = true)) {
                 player.message("You empty the contents of the bucket on the floor.")

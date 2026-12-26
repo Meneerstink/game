@@ -13,6 +13,7 @@ enum class ProjectileType(
     val steepness: Int,
 ) {
     BOLT(startHeight = 38, endHeight = 36, delay = 41, angle = 5, steepness = 11),
+    HAND_CANNON(startHeight = 18, endHeight = 18, delay = 41, angle = 0, steepness = 11),
     ARROW(startHeight = 40, endHeight = 36, delay = 41, angle = 15, steepness = 11),
     JAVELIN(startHeight = 38, endHeight = 36, delay = 42, angle = 1, steepness = 120),
     MORRIGANS_JAVELIN(startHeight = 40, endHeight = 36, delay = 30, angle = 0, steepness = 120),
@@ -28,7 +29,7 @@ enum class ProjectileType(
         when (this) {
             THROWN, MORRIGANS_THROWN -> distance * 5
             CHINCHOMPA -> distance * 5
-            ARROW, BOLT -> max(10, distance * 5)
+            ARROW, BOLT, HAND_CANNON -> max(10, distance * 5)
             JAVELIN, MORRIGANS_JAVELIN -> (distance * 3) + 2
         /*
          * Handled in [gg.rsmod.plugins.content.combat.Combat.getProjectileLifespan].
