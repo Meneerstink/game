@@ -20,7 +20,8 @@ class BarrowsPetFacesTests {
         @BeforeClass
         @JvmStatic
         fun load() {
-            assertTrue(Pets.load(PetsTests.TABLE, PetsTests.TIERS) > 0, "data/cfg/pets/pets.tsv is missing")
+            assertTrue(Pets.load(PetsTests.TABLE, PetsTests.TIERS, PetsTests.TABLE.resolveSibling("pets_667.tsv")) > 0, "data/cfg/pets/pets.tsv is missing")
+            Pets.installUpgrades(Pets.parseUpgrades(PetsTests.TABLE.resolveSibling("pet_upgrades.tsv").readLines()))
         }
     }
 
