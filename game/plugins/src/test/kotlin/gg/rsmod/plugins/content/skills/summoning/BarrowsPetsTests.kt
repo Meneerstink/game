@@ -26,7 +26,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** BARROWS-PETS-2512 (owner 2026-12-25): the six Lil' brothers fight with their own set effect and step sound; BARROWS-PETS-2 (owner 2026-12-26):
- * players too, 600 hitpoints and low hits tied to the Steel titan, a special every two minutes, carrying and fighting at once. */
+ * players too, 300 hitpoints and their own low hits, a special every two minutes, carrying and fighting at once. */
 class BarrowsPetsTests {
     companion object {
         private val DIR = Paths.get("..", "..", "data", "cfg", "pets").toFile()
@@ -70,12 +70,10 @@ class BarrowsPetsTests {
     }
 
     @Test
-    fun `600 hitpoints and the agreed hits next to the Steel titan of today, less when he is nerfed`() {
-        assertEquals(600, BarrowsPets.HITPOINTS)
+    fun `300 hitpoints, their own fixed hits and an attack every 7 ticks, Dharok 8`() {
+        assertEquals(300, BarrowsPets.HITPOINTS)
         assertEquals(listOf(14, 17, 12, 10, 12, 12), BarrowsPets.Brother.values().map { it.maxHit })
         assertEquals(listOf(7, 8, 7, 7, 7, 7), BarrowsPets.Brother.values().map { it.speed })
-        assertEquals(300, BarrowsPets.scaled(600, 7540, 3770))
-        assertEquals(7, BarrowsPets.scaled(14, 244, 122))
     }
 
     @Test

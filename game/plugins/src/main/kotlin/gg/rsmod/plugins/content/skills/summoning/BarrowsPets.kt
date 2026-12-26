@@ -61,7 +61,8 @@ import java.lang.ref.WeakReference
  * BARROWS-PETS-2 (owner 2026-12-26, replaces "monsters only" and "a carrying pet does not fight"):
  *  - they fight npcs AND players "gewoon net als summoning familiars" ([FamiliarCombat.mayFightHere]: players in multi only) and can be
  *    fought back wherever their owner can ([mayBeAttackedBy]); Protect from Summoning stops them.
- *  - 600 hitpoints and low hits, tied to the Steel titan's ledger row ([scaled]), so a Summoning nerf takes them along.
+ *  - 300 hitpoints (owner, the same evening; before that 600) and their own fixed low hits: "max hits zo laten". Not tied to the Steel
+ *    titan any more, so the Summoning nerf leaves them as they are.
  *  - the real brothers' combat levels; an attack every 7 ticks (owner, the same evening: "nerfen naar 7 ticks"; before that one tick
  *    slower than the real brothers), only Dharok still 8 - 7 would have made him faster.
  *  - with a burden trinket they carry AND fight; defeated, what they carry falls to the ground, as a familiar's does.
@@ -73,20 +74,7 @@ import java.lang.ref.WeakReference
  * does not have, so they lower the monster's Defence and Ranged. A drain never stacks (only an undrained level is lowered).
  */
 object BarrowsPets {
-    /** The Steel titan row the owner's figures were agreed against (hitpoints x10, max hit x10). */
-    private const val STEEL_HITPOINTS = 7540
-    private const val STEEL_MAX_HIT = 244
-
-    /** [value], agreed next to a Steel titan of [agreed], for the Steel titan as it is [now]. */
-    fun scaled(
-        value: Int,
-        agreed: Int,
-        now: Int,
-    ): Int = ((value.toLong() * now + agreed / 2) / agreed).toInt().coerceAtLeast(1)
-
-    private val steelTitan get() = SummoningCombatDefinitions.get(SummoningPouchData.STEEL_TITAN)
-
-    val HITPOINTS: Int by lazy { scaled(600, STEEL_HITPOINTS, steelTitan.hitpoints) }
+    const val HITPOINTS = 300
     const val LEVEL = 70
 
     /** The follower npcs are drawn at 80/128 of a man (DonatorPetTool): their shots leave that much lower. */
@@ -125,8 +113,8 @@ object BarrowsPets {
         val speed: Int,
         /** The real brother's combat level (OSRS Wiki; checked against npc 2025-2030 in the cache by BarrowsPetsTests). */
         val combatLevel: Int,
-        /** His maximum hit next to a Steel titan of 24. */
-        private val agreedMaxHit: Int,
+        /** His maximum hit (owner 2026-12-26: stays as it is while the familiars go down). */
+        val maxHit: Int,
         val range: Int,
         val attackAnimation: Int,
         val blockAnimation: Int,
@@ -215,8 +203,6 @@ object BarrowsPets {
         val strength: Int get() = if (combatClass == CombatClass.MELEE) LEVEL else 1
         val ranged: Int get() = if (combatClass == CombatClass.RANGED) LEVEL else 1
         val magic: Int get() = if (combatClass == CombatClass.MAGIC) LEVEL else 1
-
-        val maxHit: Int by lazy { scaled(agreedMaxHit, STEEL_MAX_HIT, steelTitan.maxHit) }
 
         /** The follower npc; the Upgraded copy (a bound trinket) is another npc id and fights as well. */
         val variant: Pets.Variant? get() = Pets.variants.firstOrNull { it.classic && it.name == petName }
