@@ -773,24 +773,13 @@ object StoreArtTool {
         }
 
     fun icon(themeIndex: Int): BufferedImage =
-        canvas(ICON_SIZE, ICON_SIZE) { g ->
-            val s = ICON_SIZE.toDouble()
-            val t = theme(themeIndex)
-            if (themeIndex == 0) {
-                // A cut gem for Donator Points.
-                val body = gem(s / 2, s / 2 + 0.5, 6.8)
-                g.paint = vertical(1.0, s - 1, 0f to Color(0xFFFFFF), 0.4f to t.accentLight, 1f to t.accentDark)
-                g.fill(body)
-                g.color = alpha(Color.WHITE, 0.75)
-                g.stroke = BasicStroke(0.7f)
-                g.draw(java.awt.geom.Line2D.Double(s / 2 - 6.8, s / 2 - 1.8, s / 2 + 6.8, s / 2 - 1.8))
-                g.draw(java.awt.geom.Line2D.Double(s / 2 - 3.7, s / 2 - 5.4, s / 2, s / 2 + 7.3))
-                g.draw(java.awt.geom.Line2D.Double(s / 2 + 3.7, s / 2 - 5.4, s / 2, s / 2 + 7.3))
-                g.color = GOLD_DARK
-                g.stroke = BasicStroke(0.9f)
-                g.draw(body)
-            } else {
+        if (themeIndex == 0) {
+            Token78CacheTool.icon()
+        } else {
+            canvas(ICON_SIZE, ICON_SIZE) { g ->
                 // A minted coin with the shop's emblem.
+                val s = ICON_SIZE.toDouble()
+                val t = theme(themeIndex)
                 val coin = Ellipse2D.Double(0.8, 0.8, s - 1.6, s - 1.6)
                 g.paint = vertical(0.0, s, 0f to t.accentLight, 1f to t.accentDark)
                 g.fill(coin)

@@ -20842,4 +20842,5 @@ object Items {
     const val DRAGONBONE_NECKLACE = 26203 // OSRS 22111
     const val SKELETAL_VISAGE = 26227 // OSRS 22006
     const val SUPERIOR_DRAGON_BONES = 26233 // OSRS 22124
+    const val TOKEN_78 = 26429 // the look of a 78 Token (Token78CacheTool); the balance is on the account
 }
