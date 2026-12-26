@@ -102,6 +102,7 @@ fun Pawn.hit(
     // source) is an npc hit for the PJ timer like a normal attack - 2.4 s no teleport ([DeadmanTimerGate.NPC_HIT_TELEPORT_BLOCK_CYCLES]).
     if (this is Player && source is gg.rsmod.game.model.entity.Npc) gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate.markNpcHit(this)
     if (this is Player) hit.addAction { gg.rsmod.plugins.content.mechanics.combatresponse.PhoenixNecklace.onHitTaken(this@hit) }
+    if (this is Player) hit.addAction { gg.rsmod.plugins.content.items.jewellery.SilverJewellery.onHitTaken(this@hit) } // Necklace of faith, the same slot
 
     addHit(hit)
     return hit
@@ -128,6 +129,7 @@ fun Pawn.hit(
     }
     // The first action of every hit on a player: the Phoenix necklace goes before Redemption and the other responses.
     if (this is Player) hit.addAction { gg.rsmod.plugins.content.mechanics.combatresponse.PhoenixNecklace.onHitTaken(this@hit) }
+    if (this is Player) hit.addAction { gg.rsmod.plugins.content.items.jewellery.SilverJewellery.onHitTaken(this@hit) } // Necklace of faith, the same slot
 
     addHit(hit)
     return hit

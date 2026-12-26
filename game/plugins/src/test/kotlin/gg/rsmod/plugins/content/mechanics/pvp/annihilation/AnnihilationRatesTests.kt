@@ -147,7 +147,8 @@ class AnnihilationRatesTests {
         val quests = setOf("FoundationRewards.kt", "CooksAssistant.kt", "DoricsQuest.kt", "DruidicRitual.kt", "ImpCatcher.kt", "PriestInPeril.kt", "TheKnightsSword.kt", "TheRestlessGhost.kt", "VampyreSlayer.kt",
             // PROJECT48 quests: fixed quest rewards like the ones above (OSRS quest xp is never rate-multiplied).
             "B0350AnimalMagnetism.kt", "B111Rfd.kt", "B7190MonkeyMadness.kt")
-        val rewards = setOf("ExperienceLamps.kt", "ancient_effigies.plugin.kts", "slayer_rewards.plugin.kts", "PestControlRewards.kt")
+        val rewards = setOf("ExperienceLamps.kt", "ancient_effigies.plugin.kts", "slayer_rewards.plugin.kts", "PestControlRewards.kt",
+            "ChampionsChallenge.kt", "ChampionsRewards.kt")
         val allowed = setOf("AfkArea.kt", "SummoningSuite.kt") + quests + rewards
         // SLAYER-99: the boss-task completion bonus is a fixed reward (N376: fixed XP is exact); only that line, the per-kill XP in
         // the same file keeps the bracket rate.

@@ -189,6 +189,7 @@ object RangedCombatFormula : CombatFormula {
         // see TargetModifiers.rangedDamageMultiplier) instead of the generic equipmentMultiplier
         // directly, so the bow-specific scaling can never leak into Melee/Magic.
         hit = floor(hit * TargetModifiers.rangedDamageMultiplier(player, target))
+        hit = floor(hit * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.damageFactor(player, target)) // Efaritay's aid
 
         // Eclipse atlatl: "it uses the melee bonuses from the slayer helmet and salve amulets" (wiki calculator: melee salve / black mask).
         if (gg.rsmod.plugins.content.items.osrs.MoonSets.wieldingAtlatl(player)) hit = floor(hit * TargetModifiers.equipmentMultiplier(player, target))
@@ -245,6 +246,7 @@ object RangedCombatFormula : CombatFormula {
         // TargetModifiers.rangedAccuracyMultiplier.
         // "Damage per second/Ranged": ⌊Effective Ranged Attack × (Ranged Attack + 64) × Gear Bonus⌋.
         hit = floor(hit * TargetModifiers.rangedAccuracyMultiplier(player, target))
+        hit = floor(hit * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.accuracyFactor(player, target)) // Efaritay's aid
         // OSRS-IMPORT bows: revenant bows x3/2 in the Wilderness, Scorching bow demonbane +30 % (before the special factor).
         if (gg.rsmod.plugins.content.items.osrs.RevenantBows.wildernessBuff(player, target)) hit = floor(hit * 3 / 2)
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).

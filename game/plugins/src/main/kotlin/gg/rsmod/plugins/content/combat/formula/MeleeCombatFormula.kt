@@ -243,6 +243,7 @@ object MeleeCombatFormula : CombatFormula {
         var hit = base
 
         hit = floor(hit * TargetModifiers.equipmentMultiplier(player, target))
+        hit = floor(hit * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.damageFactor(player, target)) // Efaritay's aid
         hit = TargetModifiers.addPercent(hit, TargetModifiers.meleeDemonbanePercent(player, target))
         // Dragon hunter lance: multiplicative with the target-specific gear bonus, its own floored step.
         hit = floor(hit * TargetModifiers.meleeDragonbaneDamage(player, target))
@@ -279,6 +280,7 @@ object MeleeCombatFormula : CombatFormula {
     ): Double {
         // Attack roll × target-specific gear bonus, floored, then the special attack accuracy multiplier.
         var hit = floor(base * TargetModifiers.equipmentMultiplier(player, target))
+        hit = floor(hit * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.accuracyFactor(player, target)) // Efaritay's aid
         hit = TargetModifiers.addPercent(hit, TargetModifiers.meleeDemonbanePercent(player, target))
         hit = floor(hit * TargetModifiers.meleeDragonbaneAccuracy(player, target))
         if (gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(player, target)) hit = floor(hit * 3 / 2)

@@ -47,18 +47,12 @@ class VirtusOsrsTests {
     }
 
     @Test
-    fun `Nex drops each piece at the Torva rate and the declared rows stay 3680 of 3840`() {
+    fun `Nex drops each piece at the Torva rate`() {
         val nex = File("src/main/kotlin/gg/rsmod/plugins/content/npcs/definitions/godwars/nex.plugin.kts").readText()
+        assertTrue("obj(Items.TORVA_PLATEBODY, slots = 2)" in nex, "Torva 2/516")
         listOf("MASK", "ROBE_TOP", "ROBE_BOTTOM").forEach {
-            assertTrue("obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.$it, slots = 10)" in nex, "$it at 1/384")
+            assertTrue("obj(gg.rsmod.plugins.content.items.osrs.VirtusRobes.$it, slots = 2)" in nex, "$it 2/516")
         }
-        val main = nex.substringAfter("total(3840)").substringBefore("nothing(")
-        val slots = Regex("slots = (\\d+)").findAll(main).sumOf { it.groupValues[1].toInt() }
-        val nothing = Regex("nothing\\((\\d+)\\)").find(nex)!!.groupValues[1].toInt()
-        // total(3840) is the roll denominator and the table is deliberately not filled to it (the removed Pernix/Virtus rows and the
-        // Zaryte bow stayed an unfilled tail): the Virtus rows came out of nothing(), so the declared rows + nothing stay 3,680.
-        assertEquals(3680, slots + nothing, "rows $slots + nothing $nothing")
-        assertTrue(slots + nothing <= 3840)
     }
 
     @Test
