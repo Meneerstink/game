@@ -17,7 +17,7 @@ import javax.crypto.spec.SecretKeySpec
  * TIERS-2612: the two web addresses of the store. They hang under `/vote/`, the only path the VPS's HTTPS proxy passes on:
  *  - `POST /vote/store/stripe`: Stripe reports a payment here. Only a body signed with the webhook's signing secret counts (Stripe docs
  *    "Verify webhook signatures": HMAC-SHA256 of `timestamp.body`, at most five minutes old). The secret is one line in
- *    `data/store/webhook.secret` on the server itself, never in git; without it every call is refused and nothing can be bought.
+ *    `store-webhook.secret` next to game.yml on the server itself, never in git or a backup; without it every call is refused and nothing can be bought.
  *  - `GET /vote/store/account?name=`: whether that account exists, so the website can warn for a typing error before someone pays.
  *
  * The payment link carries the product id as metadata `product`; the website adds the account name as `client_reference_id`.

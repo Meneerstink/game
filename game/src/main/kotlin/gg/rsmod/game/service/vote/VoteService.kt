@@ -60,7 +60,7 @@ class VoteService : Service {
             HttpServer.create(address, 0).apply {
                 executor = Executors.newFixedThreadPool(2) { r -> Thread(r, "vote-http").apply { isDaemon = true } }
                 createContext("/vote/") { exchange -> handle(exchange, world, ledger, secret, saves) }
-                mountStore(this, world, saves, Paths.get(serviceProperties.getOrDefault("store-path", "./data/store/")))
+                mountStore(this, world, saves, serviceProperties)
                 start()
             }
         logger.info { "Vote callback page listening on $bind:$port." }
@@ -71,11 +71,13 @@ class VoteService : Service {
         http: HttpServer,
         world: World,
         saves: Path,
-        folder: Path,
+        properties: ServerProperties,
     ) {
-        val orders = PurchaseLedger(folder.resolve("orders.json"))
+        val orders = PurchaseLedger(Paths.get(properties.getOrDefault("store-orders-path", "./data/store/orders.json")))
+        // Outside data/: that folder goes into the backups, the signing secret must not.
+        val secret = Paths.get(properties.getOrDefault("store-secret-path", "./store-webhook.secret"))
         PurchaseLedger.instance = orders
-        StoreWebhook(orders, StoreWebhook.secretFrom(folder.resolve("webhook.secret")), { accountExists(saves, it) }) { account ->
+        StoreWebhook(orders, StoreWebhook.secretFrom(secret), { accountExists(saves, it) }) { account ->
             val game = world.getService(GameService::class.java)
             val deliver = { PurchaseLedger.onOrder?.invoke(account) ?: Unit }
             if (game != null) game.submitGameThreadJob { deliver() } else deliver()
