@@ -35,6 +35,8 @@ class ClueNpcSourcesTests {
         every { world.definitions } returns definitions
         every { definitions.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
         every { definitions.getNullable(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
+        // The Champion's scroll roll asks the name of every monster; the fixture ids have none.
+        every { definitions.getNullable(NpcDef::class.java, any()) } returns null
         every { definitions.getNullable(NpcDef::class.java, row.npc) } returns NpcDef(row.npc).also {
             it.name = row.name; it.combatLevel = row.level
         }

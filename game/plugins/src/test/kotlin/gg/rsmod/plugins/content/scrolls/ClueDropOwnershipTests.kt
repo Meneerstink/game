@@ -77,7 +77,10 @@ class ClueDropOwnershipTests {
     @Test fun `actual drop path gives boxes up to capacity without changing other loot or casket eligibility`() {
         val definitions = mockk<DefinitionSet>()
         every { definitions.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
+        // The Champion's scroll roll asks the name of every monster; the fixture id has none.
+        every { definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, any()) } returns null
         val player = mockk<Player>(relaxed = true)
+        every { player.world.definitions } returns definitions
         every { player.attr } returns AttributeMap()
         every { player.inventory } returns ItemContainer(definitions, 28, ContainerStackType.NORMAL)
         every { player.bank } returns ItemContainer(definitions, 100, ContainerStackType.STACK)
