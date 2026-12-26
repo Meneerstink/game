@@ -19,6 +19,13 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.content.combat.strategy.magic.SpellSounds
+import gg.rsmod.plugins.content.combat.soundToBystanders
+import gg.rsmod.plugins.content.combat.createProjectile
+import gg.rsmod.plugins.api.ext.hasWeaponType
+import gg.rsmod.plugins.api.WeaponType
+import gg.rsmod.plugins.api.ProjectileType
+import gg.rsmod.game.model.Graphic
 import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.timer.TimerKey
@@ -133,6 +140,17 @@ object PhotoStudio {
     private val WORK = AttributeKey<Work>()
     /** FOTO-SCENES2-2512: the part this bot plays in a ready-made scene. */
     private val PART = AttributeKey<PhotoScenes.Cast>()
+
+    /** FOTO-BETER-2612: he chose this bot's overhead himself, so the scene's own wish leaves it alone. */
+    private val OWN_PRAY = AttributeKey<Boolean>()
+
+    /** FOTO-BETER-2612: shows its spell again and again while it has nothing to fight. */
+    private val CASTING = AttributeKey<Boolean>()
+    private const val CAST_EVERY = 6
+    private const val CAST_RADIUS = 9
+
+    /** Per-bot orders of the panel that a ready-made scene remembers. */
+    private val KEPT_ORDERS = setOf("skull", "keys", "overhead", "spell", "specials", "nofollower", "follower", "tier", "random", "copy", "preset", "unequip")
     /** A staged fight goes on: it never dies, and below a quarter it gets this many Hitpoints back (not God mode: the hits still show). */
     private val STAGED = AttributeKey<Int>()
     /** Strolls this far around its spot, also when the "Walk around" switch is off. */
@@ -308,6 +326,86 @@ object PhotoStudio {
         return true
     }
 
+    /**
+     * FOTO-BETER-2612 (owner 26-12 "ik wil in de fototool in de scenes de bots ... spells laten doen"): the bot casts its spell for the
+     * photo: the cast, the projectile and the impact on somebody close by. Nobody is hit. false = it has no spell.
+     */
+    private fun showSpell(scene: Scene, actor: Client): Boolean {
+        val spell = actor.attr[SPELL] ?: return false
+        if (!actor.isAlive()) return false
+        val near = (scene.monsters.filter { it.isSpawned() && it.isAlive() } + scene.actors.filter { it !== actor && it.isAlive() })
+            .filter { it.tile != actor.tile && it.tile.height == actor.tile.height && it.tile.isWithinRadius(actor.tile, CAST_RADIUS) }
+        val target = near.minByOrNull { it.tile.getDistance(actor.tile) }
+        target?.let { actor.faceTile(it.tile) }
+        spell.castGfx?.let { actor.graphic(it) }
+        val staff = actor.hasWeaponType(WeaponType.STAFF, WeaponType.BLADED_STAFF)
+        actor.animate(MagicCombatStrategy.castAnimation(spell, isNpc = false, wieldsStaff = staff))
+        SpellSounds.of(spell)?.cast?.takeIf { it > 0 }?.let { actor.soundToBystanders(it) }
+        if (target == null) return true
+        var arrival = MagicCombatStrategy.getHitDelay(actor, target) * 30
+        listOf(spell.projectile, spell.secondProjectile, spell.thirdProjectile).filter { it > -1 }.forEachIndexed { i, gfx ->
+            val projectile = actor.createProjectile(target, gfx = gfx, type = ProjectileType.MAGIC)
+            actor.world.spawn(projectile)
+            if (i == 0) arrival = projectile.lifespan
+        }
+        spell.impactGfx?.let { target.graphic(Graphic(it.id, it.height, arrival)) }
+        return true
+    }
+
+    /** The bits next to the gear that a ready-made scene remembers: `skull=red;keys=3;pray=1:2;spell=ICE_BARRAGE;...`. */
+    internal fun extras(actor: Player): Map<String, String> {
+        val out = linkedMapOf("skull" to (actor.attr[SKULL] ?: "off"), "keys" to (actor.attr[RiskSkull.ADMIN_KEYS] ?: 0).toString())
+        if (actor.attr[OWN_PRAY] == true) out["pray"] = (actor.attr[OVERHEAD] ?: -1).toString()
+        out["spell"] = actor.attr[SPELL]?.name ?: "off"
+        out["specials"] = if (actor.attr[SPEC_ALWAYS] == true) "1" else "0"
+        out["casting"] = if (actor.attr[CASTING] == true) "1" else "0"
+        out["pet"] = (actor.attr[FOLLOWER]?.id ?: -1).toString()
+        return out
+    }
+
+    internal fun applyExtras(actor: Client, kept: Map<String, String>) {
+        kept["skull"]?.let { setSkull(actor, it) }
+        kept["keys"]?.toIntOrNull()?.let { setKeys(actor, it) }
+        kept["pray"]?.toIntOrNull()?.let { ownOverhead(actor, if (it < 0) -1 else it / 5, it.mod(5)) }
+        kept["spell"]?.let { setSpell(actor, it) }
+        kept["specials"]?.let { if (it == "1") actor.attr[SPEC_ALWAYS] = true else actor.attr.remove(SPEC_ALWAYS) }
+        kept["casting"]?.let { if (it == "1") actor.attr[CASTING] = true else actor.attr.remove(CASTING) }
+        kept["pet"]?.toIntOrNull()?.takeIf { it != (actor.attr[FOLLOWER]?.id ?: -1) }?.let { setFollower(actor, it) }
+    }
+
+    private fun ownOverhead(actor: Client, book: Int, pick: Int) {
+        setOverhead(actor, book, pick)
+        actor.attr[OWN_PRAY] = true
+    }
+
+    /** Wardrobe, the columns next to the gear: `botset <bots> <what> <value>` for one or more bots at once. */
+    private fun botSet(player: Player, scene: Scene, actors: List<Client>, args: List<String>) {
+        val value = args.getOrNull(1)
+        val on = value == "on"
+        when (args.getOrNull(0)) {
+            "skull" -> actors.forEach { setSkull(it, value ?: "off") }
+            "keys" -> actors.forEach { setKeys(it, value?.toIntOrNull() ?: 0) }
+            "pray" -> actors.forEach { ownOverhead(it, value?.toIntOrNull() ?: -1, args.getOrNull(2)?.toIntOrNull() ?: -1) }
+            "spell" -> actors.forEach { setSpell(it, value); if (value == "off") it.attr.remove(CASTING) }
+            "specials" -> actors.forEach { if (on) it.attr[SPEC_ALWAYS] = true else it.attr.remove(SPEC_ALWAYS) }
+            "casting" -> {
+                actors.forEach { if (on) { it.attr[CASTING] = true; it.attr.remove(HOLD) } else it.attr.remove(CASTING) }
+                if (on && actors.any { it.attr[SPELL] == null }) player.message("Give a photo bot a spell first (the Spell column).")
+            }
+            "cast" -> if (actors.count { showSpell(scene, it) } < actors.size) player.message("Give a photo bot a spell first (the Spell column).")
+            "special" -> if (actors.count { special(it) } < actors.size) player.message("Not every weapon has a special attack.")
+            "emote" -> emoteOf(value)?.let { emote -> actors.forEach { stopFight(it); playEmote(it, emote) } }
+            "face" -> actors.forEach { stopFight(it); it.faceTile(player.tile) }
+            "heal" -> actors.forEach { heal(it) }
+        }
+    }
+
+    /** A ready-made scene remembers what its bots wear and show, a line per place in the cast. */
+    private fun keepScene(player: Player, scene: Scene) {
+        val ready = scene.ready?.takeIf { scene.keepGear } ?: return
+        PhotoWardrobe.keep(player, ready.key, ready.cast.map { part -> scene.actors.firstOrNull { it.attr[PART] === part } }, slots)
+    }
+
     /** Use the engine's auto-retaliate timing, but make an incoming NPC hit an allowed scene order. */
     fun retaliate(actor: Player, attacker: Pawn): Boolean {
         val owner = ownerOf(actor) ?: return true
@@ -470,6 +568,9 @@ object PhotoStudio {
             !SpecialAttacks.hasInstantSpecial(actor.equipment[EquipmentType.WEAPON.id]!!.id)) (actor as? Client)?.let { special(it) }
         (actor as? Client)?.let { bot ->
             director.attr[SCENE]?.let { scene -> bot.attr[ROLE]?.let { play(scene, bot, it) } }
+            if (bot.attr[CASTING] == true && atEase(bot) && (bot.world.currentCycle + bot.index) % CAST_EVERY == 0) {
+                director.attr[SCENE]?.let { showSpell(it, bot) }
+            }
             if (bot.attr[WORK] != null) keepWorking(director, bot) else crowd(bot)
         }
         actor.timers[upkeepTimer] = 1
@@ -980,6 +1081,7 @@ object PhotoStudio {
 
     /** The overhead of this bot under the owner's choice (fits the scene / everybody / nobody). */
     private fun overheadFor(scene: Scene, actor: Client) {
+        if (actor.attr[OWN_PRAY] == true) return
         val wish = actor.attr[PART]?.get("pray")
         val pick = when (scene.overheads) {
             "off" -> null
@@ -1355,7 +1457,7 @@ object PhotoStudio {
             "talk" -> talk(player, scene, args.drop(1))
             "overheads" -> {
                 scene.overheads = args.getOrNull(1)?.takeIf { it in listOf("fit", "all", "off") } ?: "fit"
-                scene.actors.forEach { overheadFor(scene, it) }
+                scene.actors.forEach { it.attr.remove(OWN_PRAY); overheadFor(scene, it) }
                 pushRoster(scene)
             }
             "dropsay" -> {
@@ -1417,6 +1519,22 @@ object PhotoStudio {
                 val ids = args.getOrNull(1)?.split(',')?.map { it.toIntOrNull() ?: -1 } ?: return
                 dressed(player, scene, botList(scene, args.getOrNull(2))) { PhotoWardrobe.wearAll(it, slots, ids) }
             }
+            // FOTO-BETER-2612: skull, keys, overhead, spell and actions for the bots picked in the wardrobe.
+            "botset" -> {
+                val picked = botList(scene, args.getOrNull(1))
+                botSet(player, scene, picked, args.drop(2))
+                dressed(player, scene, picked) { }
+            }
+            // Item Tool, "Photo bots": `wearitem <bots|all> <item>`, the slot is the item's own.
+            "wearitem" -> {
+                val id = args.getOrNull(2)?.toIntOrNull() ?: return
+                val def = player.world.definitions.getNullable(ItemDef::class.java, id)
+                val slot = slots.firstOrNull { it.id == def?.equipSlot }
+                if (def == null || slot == null) { player.message("A photo bot cannot wear that."); return }
+                val who = if (args.getOrNull(1) == "all") scene.actors.toList() else botList(scene, args.getOrNull(1))
+                if (who.isEmpty()) player.message("Spawn a photo bot first.")
+                dressed(player, scene, who) { equip(player, it, slot, id) }
+            }
             "wearmine" -> {
                 val mine = slots.map { player.equipment[it.id]?.id ?: -1 }
                 dressed(player, scene, botList(scene, args.getOrNull(1))) { PhotoWardrobe.wearAll(it, slots, mine) }
@@ -1424,7 +1542,7 @@ object PhotoStudio {
             "mixup" -> dressed(player, scene, botList(scene, args.getOrNull(1))) { mixUp(scene, it) }
             "keepgear" -> {
                 scene.keepGear = args.getOrNull(1) != "off"
-                scene.ready?.let { if (scene.keepGear) PhotoWardrobe.keep(player, it.key, scene.actors, slots) else PhotoWardrobe.forget(player, it.key) }
+                scene.ready?.let { if (scene.keepGear) keepScene(player, scene) else PhotoWardrobe.forget(player, it.key) }
             }
             "clear" -> { scene.teamFight = false; strike(scene) }
             "roster" -> { PhotoDirector.sendScenes(player); pushSpells(player); pushRoster(scene); pushSlots(player) }
@@ -1483,7 +1601,7 @@ object PhotoStudio {
                         val presets = GearPresets.ALL.filter { it.worn.isNotEmpty() }
                         rest.getOrNull(1)?.toIntOrNull()?.let { presets.getOrNull(it) }?.let { GearPresets.apply(actor, it); RiskSkull.refresh(actor) }
                     }
-                    "overhead" -> setOverhead(actor, rest.getOrNull(1)?.toIntOrNull() ?: -1, rest.getOrNull(2)?.toIntOrNull() ?: -1)
+                    "overhead" -> ownOverhead(actor, rest.getOrNull(1)?.toIntOrNull() ?: -1, rest.getOrNull(2)?.toIntOrNull() ?: -1)
                     "eat" -> rest.getOrNull(1)?.toIntOrNull()?.let { if (!setEatBelow(actor, it)) player.message("Enter an HP level from 0 to ${actor.skills.getMaxLevel(Skills.CONSTITUTION)}.") }
                     "attack" -> { player.closeModalInterface(); player.queue { attackMenu(player, scene, actor) } }
                     "gear" -> { player.closeModalInterface(); player.queue { equipmentMenu(player, actor) } }
@@ -1540,6 +1658,7 @@ object PhotoStudio {
                     "skill" -> skillOrder(player, scene, listOf(actor), rest.getOrNull(1))
                     "clone" -> cloneBot(player, scene, actor)
                 }
+                if (rest.getOrNull(0) in KEPT_ORDERS) keepScene(player, scene)
                 pushRoster(scene)
             }
         }
@@ -1592,8 +1711,7 @@ object PhotoStudio {
     private fun dressed(player: Player, scene: Scene, actors: List<Client>, change: (Client) -> Unit) {
         if (actors.isEmpty()) return
         actors.forEach(change)
-        val ready = scene.ready
-        if (ready != null && scene.keepGear) PhotoWardrobe.keep(player, ready.key, scene.actors, slots)
+        keepScene(player, scene)
         pushRoster(scene)
     }
 
@@ -2064,7 +2182,7 @@ object PhotoStudio {
                     clean(RiskSkull.iconFor(a).name.lowercase(), 30) +
                     // FOTOTOOL4-2512: spell, always special, familiar (0 = none that fights, 1 = fights, 2 = only walks along).
                     ":${a.attr[SPELL]?.name ?: ""}:${if (a.attr[SPEC_ALWAYS] == true) 1 else 0}:${familiarState(a)}:${a.attr[WORK]?.skill?.key ?: ""}")
-            ClientHud.send(scene.director, "photowear|${a.index}:${PhotoWardrobe.gearLine(a, slots)}")
+            ClientHud.send(scene.director, "photowear|${a.index}:${PhotoWardrobe.gearLine(a, slots)},${if (a.attr[CASTING] == true) 1 else 0}")
             slots.forEachIndexed { i, slot ->
                 a.equipment[slot.id]?.getName(defs)?.let { ClientHud.send(scene.director, "photogear|${a.index}:$i:${clean(it, 60)}") }
             }
@@ -2116,7 +2234,7 @@ object PhotoStudio {
     }
 
     private fun scenePush(player: Player) {
-        player.attr[SCENE]?.let { pushRoster(it) }
+        player.attr[SCENE]?.let { keepScene(player, it); pushRoster(it) }
     }
 
     // ---- DMM crowd (FOTOSTUDIO-DMM-DRUKTE) ------------------------------------------------------------------------------------
