@@ -114,6 +114,19 @@ object MeleeCombatStrategy : CombatStrategy {
             if (total > 0) addCombatXp(pawn, target, total)
             return
         }
+        // AUDIT-2612: Torag's hammers and the nagua weapons land two independently rolled hits that share the max hit (OsrsMeleeWeapons).
+        if (pawn is Player && pawn.equipment[gg.rsmod.plugins.api.EquipmentType.WEAPON.id]?.id in gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.TWO_HIT_WEAPONS) {
+            val (firstMax, secondMax) = gg.rsmod.plugins.content.items.osrs.MoonSets.macuahuitlSplit(formula.getMaxHit(pawn, target).toInt())
+            val accuracy = formula.getAccuracy(pawn, target)
+            val total = listOf(firstMax, secondMax).sumOf { maximum ->
+                val land = accuracy >= world.randomDouble()
+                val dealt = pawn.dealHit(target = target, maxHit = maximum.toDouble(), landHit = land, delay = 1, hitType = HitType.MELEE)
+                if (land) dealt.hit.addAction { gg.rsmod.plugins.content.items.osrs.SerpentineHelm.rollVenom(pawn, target) }
+                dealt.hit.hitmarks.sumOf { it.damage }
+            }
+            if (total > 0) addCombatXp(pawn, target, total)
+            return
+        }
         val accuracy = formula.getAccuracy(pawn, target)
         val maxHit = formula.getMaxHit(pawn, target)
         // The stack of this swing counts from the next one on (SoulreaperAxe).

@@ -37,6 +37,9 @@ object Demonbane {
     const val DARKLIGHT_PERCENT = 60
     const val BURNING_CLAWS_PERCENT = 5
 
+    /** OSRS Wiki "Infernal tecpatl": 10 % demonbane, accuracy and damage. */
+    const val INFERNAL_TECPATL_PERCENT = 10
+
     const val START_CHARGES = 1_000
     const val MAX_CHARGES = 10_000
     const val CHARGES_PER_SHARD = 333
@@ -103,6 +106,7 @@ object Demonbane {
                 player.hasEquipped(EquipmentType.WEAPON, *ARCLIGHT_CLASS) -> ARCLIGHT_PERCENT
                 player.hasEquipped(EquipmentType.WEAPON, *DARKLIGHT_CLASS) -> DARKLIGHT_PERCENT
                 player.hasEquipped(EquipmentType.WEAPON, Items.BURNING_CLAWS) -> BURNING_CLAWS_PERCENT
+                player.hasEquipped(EquipmentType.WEAPON, OsrsMeleeWeapons.INFERNAL_TECPATL) -> INFERNAL_TECPATL_PERCENT
                 else -> 0
             }
         return scaled(target, percent)

@@ -75,6 +75,7 @@
 26060,26061,26062,26063,26064	Unleash: Deal an attack which has 5% increased accuracy and 2.5% increased strength per 5% of the special attack bar used.
 26065	Wild Stab: Deal an attack which hits through Protect from Melee with 25% increased accuracy and damage.
 26066	Hammer Blow: Deal an attack with 50% more accuracy and a guaranteed +5 damage.
+26070	Behead: Consume all Soul Stacks, attacking with increased damage and accuracy per stack.
 26073	Flames of Ralos: Perform a devastating blow to your enemy with 50% increased accuracy and damage. If your attack successfully hits, the target will burn for 10 damage over 24 seconds.
 26075	Brand: Unleash 4 melee hits in quick succession with 25% increased max hit and accuracy.
 26079	Seeking Lunge: Always deals 70% of your maximum damage on a successful hit. If a monster has less health than this attack would deal, the attack always rolls exactly 70% of its maximum accuracy roll.

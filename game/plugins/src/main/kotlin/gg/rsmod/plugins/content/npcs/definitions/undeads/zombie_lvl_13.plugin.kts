@@ -67,7 +67,7 @@ on_npc_death(*ids) {
 ids.forEach {
     set_combat_def(it) {
         configs {
-            attackSpeed = 5
+            attackSpeed = 4 // AUDIT-2612: OSRS Wiki
             respawnDelay = 35
         }
         stats {

@@ -247,6 +247,7 @@ object MeleeCombatFormula : CombatFormula {
         hit = TargetModifiers.addPercent(hit, TargetModifiers.meleeDemonbanePercent(player, target))
         // Dragon hunter lance: multiplicative with the target-specific gear bonus, its own floored step.
         hit = floor(hit * TargetModifiers.meleeDragonbaneDamage(player, target))
+        hit = WeaponBanes.apply(hit, WeaponBanes.damageFactor(player, target)) // Granite hammer, Leaf-bladed battleaxe, vampyrebane
         // Revenant chainmaces: "an additional 50% melee accuracy and damage boost ... when attacking any NPC in the Wilderness".
         if (gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(player, target)) hit = floor(hit * 3 / 2)
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
@@ -283,6 +284,8 @@ object MeleeCombatFormula : CombatFormula {
         hit = floor(hit * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.accuracyFactor(player, target)) // Efaritay's aid
         hit = TargetModifiers.addPercent(hit, TargetModifiers.meleeDemonbanePercent(player, target))
         hit = floor(hit * TargetModifiers.meleeDragonbaneAccuracy(player, target))
+        hit = WeaponBanes.apply(hit, WeaponBanes.accuracyFactor(player, target))
+        if (wieldsPartisan(player, BREACHING) && (isKalphite(target) || isScarab(target))) hit = floor(hit * 1.33)
         if (gg.rsmod.plugins.content.items.osrs.RevenantWeapons.wildernessBuff(player, target)) hit = floor(hit * 3 / 2)
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.avariceBoost(player, target)) hit = floor(hit * 6 / 5)
@@ -347,8 +350,6 @@ object MeleeCombatFormula : CombatFormula {
 
     private fun getEffectiveStrengthLevel(player: Player, opponent: Pawn? = null): Double {
         var effectiveLevel = levelFloor(player.skills.getCurrentLevel(Skills.STRENGTH) * getPrayerStrengthMultiplier(player, opponent) * AncientCurses.drainMultiplier(player, Skills.STRENGTH))
-
-        // Soul Stacks: +6% of the Strength level each, next to the prayers (SoulreaperAxe).
         effectiveLevel += gg.rsmod.plugins.content.items.osrs.SoulreaperAxe.strengthBonus(player, player.skills.getCurrentLevel(Skills.STRENGTH))
 
         effectiveLevel +=
@@ -496,9 +497,9 @@ object MeleeCombatFormula : CombatFormula {
                         Items.GADDERHAMMER,
                     ) &&
                         isShade(target) -> if (world.chance(1, 20)) 2.0 else 1.25
-                    pawn.hasEquipped(EquipmentType.WEAPON, Items.KERIS, Items.KERIS_P) &&
+                    kerisDamage(pawn) > 1.0 &&
                         // OSRS Wiki "Keris": "33% bonus damage against all kalphites and scabarites", 1/51 triple damage.
-                        (isKalphite(target) || isScarab(target)) -> if (world.chance(1, 51)) 3.0 else 1.33
+                        (isKalphite(target) || isScarab(target)) -> kerisDamage(pawn) * (if (world.chance(1, 51)) 3.0 else 1.0)
                     else -> 1.0
                 }
             // Verac's "Defiler" (25 % guaranteed hit, +1 damage against monsters) is a proc on the hit roll, not a
@@ -514,6 +515,27 @@ object MeleeCombatFormula : CombatFormula {
 
     private fun isDemon(pawn: Pawn): Boolean = gg.rsmod.plugins.content.items.osrs.Demonbane.isDemon(pawn)
 
+    private const val BREACHING = 25981
+    private const val AMASCUT = 30891
+
+    private fun wieldsPartisan(player: Player, osrs: Int): Boolean {
+        val id = gg.rsmod.plugins.content.activity.toa.ToaIds.item(osrs) ?: return false
+        return player.hasEquipped(EquipmentType.WEAPON, id)
+    }
+
+    /**
+     * AUDIT-2612: the extra damage of the whole Keris family against kalphites and scabarites; only the plain and the (p) dagger had it.
+     * OSRS Wiki DPS calculator (PlayerVsNPCCalc, isWearingKeris): 133 %, the Keris partisan of amascut 115 %; one hit in 51 does triple damage.
+     * Breaching: "an additional 33% accuracy against all Kalphites and Scabarites".
+     */
+    private fun kerisDamage(player: Player): Double =
+        when {
+            player.hasEquipped(EquipmentType.WEAPON, Items.KERIS, Items.KERIS_P, Items.KERIS_P_10583, Items.KERIS_P_10584) -> 1.33
+            wieldsPartisan(player, AMASCUT) -> 1.15
+            intArrayOf(25979, BREACHING, 27287, 27291).any { wieldsPartisan(player, it) } -> 1.33
+            else -> 1.0
+        }
+
     private fun isShade(pawn: Pawn): Boolean {
         if (pawn.entityType.isNpc) {
             return (pawn as Npc).isSpecies(NpcSpecies.SHADE)
@@ -522,26 +544,21 @@ object MeleeCombatFormula : CombatFormula {
     }
 
     private fun isKalphite(pawn: Pawn): Boolean {
-        if (pawn.entityType.isNpc) {
-            val npc = pawn as Npc
-            return npc.isSpecies(NpcSpecies.KALPHITE) || isKalphiteName(npc.def.name)
-        }
-        return false
+        return pawn is Npc && (pawn.isSpecies(NpcSpecies.KALPHITE) || isKalphiteName(pawn.def.name))
     }
 
     /**
      * DONORS-HERCONTROLE-ALLES-1712 (18-12): the monsters with the 'kalphite' attribute in the OSRS Wiki DPS calculator data
      * (weirdgloop osrs-dps-calc cdn/json/monsters.json) whose combat definition here carries no KALPHITE/SCARAB species.
      */
-    private val KALPHITE_NAMES = setOf("kalphite soldier", "locust rider", "giant scarab", "small scarab")
+    private val KALPHITE_NAMES = setOf("kalphite soldier", "locust rider", "giant scarab", "small scarab",
+        // AUDIT-2612: both fighting forms of the Queen (1158, 1160) carry no tag either, so the Keris did nothing extra against her.
+        "kalphite queen", "kalphite worker", "kalphite guardian", "scarab mage")
 
     fun isKalphiteName(name: String?): Boolean = name != null && name.trim().lowercase() in KALPHITE_NAMES
 
     private fun isScarab(pawn: Pawn): Boolean {
-        if (pawn.entityType.isNpc) {
-            return (pawn as Npc).isSpecies(NpcSpecies.SCARAB)
-        }
-        return false
+        return pawn is Npc && pawn.isSpecies(NpcSpecies.SCARAB)
     }
 
     private fun isWearingDharok(pawn: Pawn): Boolean {

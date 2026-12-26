@@ -353,6 +353,8 @@ fun Pawn.dealHit(
     }
     // DONOR-2312-BAZEN-KLEIN: a boss that takes less of one style (Kraken: ranged 1/7, melee nothing).
     if (target is Npc) damage = gg.rsmod.plugins.content.bosses.BossFights.damageTaken(target, this, hitType, damage.toInt()).toDouble()
+    // AUDIT-2612: zogres take a quarter without brutal arrows, Slagilith a third without a pickaxe.
+    if (target is Npc) damage = gg.rsmod.plugins.content.combat.formula.WeaponBanes.damageTaken(this, target, hitType, damage.toInt()).toDouble()
     // Preserve the hit's declared style and the damage before Deflect reduces it to zero.
     // Reading getCombatClass again on impact can use a different style after a weapon switch.
     val curseHitStyle = when (hitType) {

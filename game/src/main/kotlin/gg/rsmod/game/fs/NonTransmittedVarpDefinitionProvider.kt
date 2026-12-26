@@ -4,7 +4,10 @@ import gg.rsmod.game.fs.def.VarpDef
 
 object NonTransmittedVarpDefinitionProvider {
     /** The farming patches of Hosidius (farming/data/Patch.kt). */
-    val IMPORTED_PATCHES = listOf(69089, 69091, 69092, 69093)
+    val IMPORTED_PATCHES = listOf(69089, 69091, 69092, 69093, 18816) // 18816 = the herb patch on the Troll Stronghold
+
+    /** Belladonna, cactus and mushroom patch (night run 26-12): ids under 10000, so the short id rule of farming/logic/PatchState.kt. */
+    val SPECIAL_PATCHES = listOf(7572, 7771, 8337)
 
     val varps =
         listOf(
@@ -43,5 +46,5 @@ object NonTransmittedVarpDefinitionProvider {
             VarpDef(18391), // farming patch 8391
             VarpDef(119147), // farming patch 19147
             VarpDef(17807), // farming patch 7807
-        ) + IMPORTED_PATCHES.map { VarpDef(100_000 + it) }
+        ) + IMPORTED_PATCHES.map { VarpDef(100_000 + it) } + SPECIAL_PATCHES.map { VarpDef(10_000 + it) }
 }

@@ -10,6 +10,7 @@ import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.meleeH
 import gg.rsmod.plugins.content.combat.specialattack.SpecialAttacks
 import gg.rsmod.plugins.content.inter.attack.AttackTab
 import gg.rsmod.plugins.content.items.osrs.Burns
+import gg.rsmod.plugins.content.items.osrs.OsmumtensFang
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
@@ -21,7 +22,7 @@ import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
  * OSRS Wiki special-attack table (reference/weapons/osrs_weapons.json); looks: the imported OSRS sequences/spotanims (punt01-fx);
  * handlers ported from the Near-Reality donor SpecialAttack.java (PENANCE, WILD_STAB, UNLEASH, HAMMER_BLOW, SARADOMINS_LIGHTNING).
  * Zamorakian hasta (Shove) and Crystal halberd (Sweep) share the 667 handlers in melee_specials; Vesta's blighted longsword shares
- * Feint in vestas_longsword. Soulreaper axe Behead: soulreaper_axe.plugin.kts.
+ * Feint in vestas_longsword. Soulreaper axe Behead: soulreaper_axe.plugin.kts. Not ported: Sunlight spear Sol Slam.
  */
 
 /* Saradomin's blessed sword - Saradomin's Blessed Lightning: 65 %, slash attack bonus against magic defence, +25 % damage, magic hit. */
@@ -103,12 +104,16 @@ SpecialAttacks.register(30, OsrsMeleeWeapons.ARKAN_BLADE) {
     }
 }
 
-/* Infernal tecpatl - Brand: 50 %, four hits in quick succession, each +25 % accuracy and damage. */
+/*
+ * Infernal tecpatl - Brand: 50 %, four hits in quick succession, +25 % accuracy and max hit. AUDIT-2612: each of the four had the whole
+ * max hit (five times a normal attack); a hit of this weapon has half of it, so 62.5 % each. ADAPTED: the wiki only says "damage is split
+ * depending on which hits pass accuracy", without the shares.
+ */
 SpecialAttacks.register(50, OsrsMeleeWeapons.INFERNAL_TECPATL) {
     val victim = target
     player.animate(OsrsSeq.HUMAN_INFERNAL_TECPATL_SPEC)
     player.playSound(OsrsSfx.MACUAHUITL_SPECIAL) // ADAPTED: Varlamore weapon special sound
-    repeat(4) { i -> meleeHit(player, victim, accuracy = 1.25, damage = 1.25, delay = 1 + i / 2, traceSpecial = "brand") }
+    repeat(4) { i -> meleeHit(player, victim, accuracy = 1.25, damage = 0.625, delay = 1 + i / 2, traceSpecial = "brand") }
 }
 
 /*

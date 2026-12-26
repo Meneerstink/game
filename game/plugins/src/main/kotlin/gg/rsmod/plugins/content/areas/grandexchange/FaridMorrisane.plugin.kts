@@ -22,7 +22,7 @@ on_timer(FORCE_CHAT_TIMER) {
 }
 
 on_npc_option(npc = Npcs.FARID_MORRISANE_ORES, option = "info-ores") {
-    //todo: add ore ge prices interface.
+    GuidePriceList.open(player, "Ore and bar prices", GuidePriceList.ORES_AND_BARS)
 }
 
 on_npc_option(npc = Npcs.FARID_MORRISANE_ORES, "talk-to") {
@@ -41,7 +41,7 @@ on_npc_option(npc = Npcs.FARID_MORRISANE_ORES, "talk-to") {
                 when(options("Can you show me the prices of ores and bars?", "I best go and speak with someone more my height.", title = "Select an Option")) {
                     1 -> {
                         chatPlayer("Can you show me the prices of ores and bars?", wrap = true)
-                        //todo: add ore ge prices interface.
+                        GuidePriceList.open(player, "Ore and bar prices", GuidePriceList.ORES_AND_BARS)
                     }
                     2 -> {
                         chatPlayer("I best go and speak with someone more my height.")
@@ -51,7 +51,7 @@ on_npc_option(npc = Npcs.FARID_MORRISANE_ORES, "talk-to") {
             }
             2 -> {
                 chatPlayer("Can you show me the prices of ores and bars?", wrap = true)
-                //todo: add ore ge prices interface.
+                GuidePriceList.open(player, "Ore and bar prices", GuidePriceList.ORES_AND_BARS)
             }
             3 -> {
                 chatPlayer("I best go and speak with someone more my height.")

@@ -142,4 +142,55 @@ enum class SeedType(
             liveReplenishFrequency = 8,
         ),
     ),
+    /** OSRS Wiki "Belladonna": four stages of 80 minutes, does not regrow, cured with plant cure. */
+    Belladonna(
+        Plant(amountToPlant = 1, plantingTool = PlantingTool.SeedDibber),
+        Growth(
+            growthFrequency = 16,
+            canDiseaseOnFirstStage = false,
+            cureType = CureType.Potion,
+            canBeWatered = false,
+        ),
+        Harvest(
+            harvestingTool = null,
+            fixedLives = true,
+            harvestAnimation = Anims.HARVEST_HERB,
+            livesReplenish = false,
+            liveReplenishFrequency = null,
+        ),
+    ),
+    /** OSRS Wiki "Cactus (Farming)": seven stages of 80 minutes; the spines grow back one per 20 minutes (RuneLite Produce). */
+    Cactus(
+        Plant(amountToPlant = 1, plantingTool = PlantingTool.SeedDibber),
+        Growth(
+            growthFrequency = 16,
+            canDiseaseOnFirstStage = false,
+            cureType = CureType.Potion,
+            canBeWatered = false,
+        ),
+        Harvest(
+            harvestingTool = null,
+            fixedLives = true,
+            harvestAnimation = Anims.HARVEST_FRUIT,
+            livesReplenish = true,
+            liveReplenishFrequency = 4,
+        ),
+    ),
+    /** OSRS Wiki "Bittercap Mushrooms": six stages of 40 minutes, six mushrooms, does not regrow. */
+    Mushroom(
+        Plant(amountToPlant = 1, plantingTool = PlantingTool.SeedDibber),
+        Growth(
+            growthFrequency = 8,
+            canDiseaseOnFirstStage = false,
+            cureType = CureType.Potion,
+            canBeWatered = false,
+        ),
+        Harvest(
+            harvestingTool = null,
+            fixedLives = true,
+            harvestAnimation = Anims.HARVEST_HERB,
+            livesReplenish = false,
+            liveReplenishFrequency = null,
+        ),
+    ),
 }

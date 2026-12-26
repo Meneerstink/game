@@ -83,7 +83,7 @@ object SkillingPets {
         mapOf(
             TreeType.TREE to 317_647, TreeType.ACHEY to 317_647, TreeType.OAK to 361_146, TreeType.WILLOW to 289_286,
             TreeType.TEAK to 264_336, TreeType.MAPLE to 221_918, TreeType.HOLLOW to 214_367, TreeType.MAHOGANY to 220_623,
-            TreeType.ARCTIC_PINE to 145_758,
+            TreeType.ARCTIC_PINE to 145_758, TreeType.EUCALYPTUS to 145_758, // ADAPTED: no OSRS tree, the rate of the arctic pine next to it
             TreeType.YEW to 145_013, TreeType.MAGIC to 72_321, TreeType.JUNIPER to 360_000, TreeType.REDWOOD to 72_321,
         )
 
@@ -162,6 +162,7 @@ object SkillingPets {
             Seed.Apple to 9_000, Seed.Banana to 9_000, Seed.Orange to 9_000, Seed.Curry to 9_000, Seed.Pineapple to 9_000,
             Seed.Papaya to 9_000, Seed.Palm to 9_000,
             Seed.Oak to 22_483, Seed.Willow to 16_059, Seed.Maple to 14_052, Seed.Yew to 11_242, Seed.Magic to 9_368, Seed.Calquat to 6_000,
+            Seed.Mushroom to 7_500, Seed.Belladonna to 8_000, Seed.Cactus to 7_000,
             // ADAPTED: spirit weed (an RS2 herb) as the herbs.
             Seed.SpiritWeed to 98_364,
         )

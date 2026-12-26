@@ -68,7 +68,7 @@ set_combat_def(npc = npcId) {
         respawnDelay = 50
     }
     stats {
-        hitpoints = 520
+        hitpoints = 550 // AUDIT-2612: OSRS Wiki
         attack = 32
         strength = 29
         defence = 27

@@ -70,7 +70,7 @@ ids.forEach {
             respawnDelay = 35
         }
         stats {
-            hitpoints = 350
+            hitpoints = 260 // AUDIT-2612: OSRS Wiki
             attack = 22
             defence = 15
             strength = 17
@@ -88,7 +88,7 @@ ids.forEach {
         slayer {
             assignment = SlayerAssignment.GOBLIN
             level = 1
-            experience = 17.0
+            experience = 26.0
         }
     }
 }

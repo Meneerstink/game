@@ -188,7 +188,18 @@ object RangedCombatFormula : CombatFormula {
         // mask plus the Twisted bow passive, applied only while the bow is actually equipped -
         // see TargetModifiers.rangedDamageMultiplier) instead of the generic equipmentMultiplier
         // directly, so the bow-specific scaling can never leak into Melee/Magic.
-        hit = floor(hit * TargetModifiers.rangedDamageMultiplier(player, target))
+        // AUDIT-2612: with the imbued Slayer helmet the damage of a revenant bow (+10/20) and of the Scorching bow's demonbane (+6/20) adds to
+        // its 23/20 instead of multiplying with it (wiki DPS calculator getPlayerMaxRangedHit: "these are additive with slayer only").
+        val revenantBow = gg.rsmod.plugins.content.items.osrs.RevenantBows.wildernessBuff(player, target)
+        val demonbane =
+            if (gg.rsmod.plugins.content.items.osrs.ScorchingBow.demonbane(player, target)) {
+                gg.rsmod.plugins.content.items.osrs.Demonbane.scaled(target, gg.rsmod.plugins.content.items.osrs.ScorchingBow.DEMONBANE_PERCENT)
+            } else {
+                0
+            }
+        val addToHelmet = (revenantBow || demonbane > 0) && TargetModifiers.imbuedBoost(player, target, magic = false) == TargetModifiers.IMBUED_SLAYER_HELMET_BOOST
+        val added = if (addToHelmet) (if (revenantBow) 0.5 else 0.0) + demonbane / 100.0 else 0.0
+        hit = floor(hit * (TargetModifiers.rangedDamageMultiplier(player, target) + added) + 1e-9)
         hit = floor(hit * gg.rsmod.plugins.content.items.jewellery.SilverJewellery.damageFactor(player, target)) // Efaritay's aid
 
         // Eclipse atlatl: "it uses the melee bonuses from the slayer helmet and salve amulets" (wiki calculator: melee salve / black mask).
@@ -196,13 +207,11 @@ object RangedCombatFormula : CombatFormula {
 
         // OSRS-IMPORT bows (wiki DPS calculator order): revenant bows x3/2 in the Wilderness, Scorching bow demonbane +30 %, then the
         // Tonalztics of Ralos x3/4.
-        if (gg.rsmod.plugins.content.items.osrs.RevenantBows.wildernessBuff(player, target)) hit = floor(hit * 3 / 2)
+        if (revenantBow && !addToHelmet) hit = floor(hit * 3 / 2)
         // N522: Amulet of avarice, "an additional 20% increase in accuracy and damage when fighting revenants" (OSRS Wiki).
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.avariceBoost(player, target)) hit = floor(hit * 6 / 5)
         if (gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear.surgeBoost(player, target)) hit = floor(hit * 23 / 20)
-        if (gg.rsmod.plugins.content.items.osrs.ScorchingBow.demonbane(player, target)) {
-            hit = TargetModifiers.addPercent(hit, gg.rsmod.plugins.content.items.osrs.Demonbane.scaled(target, gg.rsmod.plugins.content.items.osrs.ScorchingBow.DEMONBANE_PERCENT))
-        }
+        if (demonbane > 0 && !addToHelmet) hit = TargetModifiers.addPercent(hit, demonbane)
         if (gg.rsmod.plugins.content.items.osrs.Tonalztics.isTonalztics(player.getEquipment(EquipmentType.WEAPON)?.id)) {
             hit = gg.rsmod.plugins.content.items.osrs.Tonalztics.maxHit(hit)
         }
