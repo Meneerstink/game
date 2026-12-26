@@ -18,7 +18,7 @@ class N11InspectTests {
             assertNotNull(DragonfireShield.familyOf(11284))
             assertEquals("The shield has 7 charges.", DragonfireShield.inspectMessage(shield))
             assertEquals(0, DragonfireShield.charges(Item(11283)))
-            assertEquals(11283, DragonfireShield.withCharges(Item(11283), 0).id)
+            assertEquals(11284, DragonfireShield.withCharges(Item(11283), 0).id)
             assertTrue(f.repo.executeItem(f.player, 11284, 3))
             f.queues.cycle()
             verify { f.player.setComponentText(519, 1, "The shield has 7 charges.") }

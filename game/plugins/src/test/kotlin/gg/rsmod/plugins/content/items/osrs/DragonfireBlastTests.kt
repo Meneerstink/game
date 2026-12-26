@@ -27,7 +27,13 @@ class DragonfireBlastTests {
         assertEquals(0, DragonfireShield.bonusCorrection(ward), "no counter = a full one")
         assertEquals(-49, DragonfireShield.bonusCorrection(DragonfireShield.withCharges(ward, 1)))
         assertEquals(0, DragonfireShield.bonusCorrection(DragonfireShield.withCharges(ward, 0)), "the uncharged id has its own stats")
-        assertEquals(0, DragonfireShield.bonusCorrection(Item(Items.DRAGONFIRE_SHIELD)))
+        val shield = Item(Items.DRAGONFIRE_SHIELD_11284)
+        assertEquals(0, DragonfireShield.bonusCorrection(shield), "an uncharged Dragonfire shield has its own +20")
+        val charged = DragonfireShield.withCharges(shield, 12)
+        assertEquals(Items.DRAGONFIRE_SHIELD, charged.id)
+        assertEquals(-38, DragonfireShield.bonusCorrection(charged))
+        assertEquals(0, DragonfireShield.bonusCorrection(DragonfireShield.withCharges(shield, 50)))
+        assertEquals(-50, DragonfireShield.bonusCorrection(Item(Items.DRAGONFIRE_SHIELD)), "one that never took a breath")
     }
 
     @Test

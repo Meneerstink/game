@@ -17,7 +17,7 @@ fun openOziachShop(player: gg.rsmod.game.model.entity.Player) {
 }
 
 /** OSRS Wiki: Oziach attaches either visage to an anti-dragon shield; the draconic one first when both are carried. */
-val visages = linkedMapOf(Items.DRACONIC_VISAGE to Items.DRAGONFIRE_SHIELD, Items.SKELETAL_VISAGE to Items.DRAGONFIRE_WARD_UNCHARGED)
+val visages = linkedMapOf(Items.DRACONIC_VISAGE to Items.DRAGONFIRE_SHIELD_11284, Items.SKELETAL_VISAGE to Items.DRAGONFIRE_WARD_UNCHARGED)
 
 on_npc_option(npc = Npcs.OZIACH, option = "talk-to") {
     player.queue {
