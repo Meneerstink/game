@@ -25,6 +25,7 @@ import gg.rsmod.game.model.entity.Player
  *  - `opp|n|<npcIndex>|<ratio>|<cur>|<max>`   the player's current opponent; ratio 0..255 like the hit mask
  *  - `opp|p|<playerIndex>|<ratio>`            (a player opponent: ratio only, as in the hit mask)
  *  - `opp|none`
+ *  - `crown|<rank>`                           the player's own chat crown (ChatCrown), drawn on the line he types on
  *  - `tmr|<vengActive>|<vengCd>|<teleblock>|<frozen>|<dot>|<dotDamage>|<dotNext>|<antiPoison>|<antiVenom>|<burns>|<burnNext>|0`
  *                                             remaining ticks, 0 = not active; dot 0 none / 1 poison / 2 venom with the damage
  *                                             of its next hit; burns = active burn stacks = the next combined burn hit

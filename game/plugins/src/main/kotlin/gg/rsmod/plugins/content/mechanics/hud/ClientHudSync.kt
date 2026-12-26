@@ -22,6 +22,7 @@ import gg.rsmod.plugins.content.items.osrs.Burns
 import gg.rsmod.plugins.content.mechanics.poison.Poison
 import gg.rsmod.plugins.content.mechanics.poison.Venom
 import gg.rsmod.game.model.timer.TELEBLOCK_TIMER
+import gg.rsmod.game.model.social.ChatCrown
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.game.model.timer.VENGEANCE_COOLDOWN
 import gg.rsmod.plugins.content.magic.teleports.HomeTeleportSequence
@@ -64,6 +65,7 @@ object ClientHudSync {
         var endedCycle = -1
         var bossBar: String? = null
         var bossMarks: String = "hpmarks|none"
+        var crown = ChatCrown.NONE
     }
 
     private val STATE = AttributeKey<State>()
@@ -79,6 +81,18 @@ object ClientHudSync {
         gg.rsmod.plugins.content.mechanics.prayer.ProtectItemDisabled.resetSent(player) // DOOD-HOUDEN-WENS/06
         ItemChargeHud.reset(player) // RUNELITE-PLUGINS-12/24
         BuffTimers.reset(player) // RUNELITE-GELIJK-1212/13
+    }
+
+    /** The crown on the line the player types on (owner 2026-12-26: "voor de naam ook kroontje"), at login and when his tier changes. */
+    private fun syncCrown(
+        player: Player,
+        state: State,
+    ) {
+        val crown = ChatCrown.of(player)
+        if (crown != state.crown) {
+            ClientHud.send(player, "crown|$crown")
+            state.crown = crown
+        }
     }
 
     fun tick(player: Player) {
@@ -111,6 +125,7 @@ object ClientHudSync {
         }
 
         syncRegen(player, state, now)
+        syncCrown(player, state)
 
         val previousActor = state.last?.get()
         val opponent = heldOpponent(player, state)
