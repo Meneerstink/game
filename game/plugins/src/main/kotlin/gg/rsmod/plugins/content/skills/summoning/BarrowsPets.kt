@@ -14,6 +14,7 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.path.MeleeReach
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.timer.FROZEN_TIMER
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ProjectileType
 import gg.rsmod.plugins.api.Skills
@@ -395,7 +396,11 @@ object BarrowsPets {
             return
         }
         var target = pet.getCombatTarget() ?: return
+        // In a fight he finds his way round a tree or a rock (the follower's straight line stopped dead at the first one); following his owner
+        // he walks as before.
+        pet.smartPathfinding = true
         var stepped = false
+        var stuck = 0
         while (live(owner, pet) && pet.canEngageCombat(target) && mayFight(owner, pet, target, silent = true)) {
             if (!pet.isAttackDelayReady()) {
                 task.wait(1)
@@ -410,6 +415,8 @@ object BarrowsPets {
             if (!inSight && !pet.moveToAttackRange(task, target, brother.range, shoots)) {
                 // Near enough but something stands in between: no route "to within range" exists then, so he walks round it, up to the target.
                 if (shoots && !pet.hasMoveDestination() && pet.getCombatTarget() === target) pet.moveToAttackRange(task, target, 1, projectile = false)
+                stuck = if (pet.hasMoveDestination() || pet.timers.has(FROZEN_TIMER)) 0 else stuck + 1
+                if (letsGo(stuck, ownersTarget = FamiliarCombat.ownerAssistTarget(owner, FamiliarAssistMode.ASSIST) === target)) break
                 task.wait(1)
                 target = pet.getCombatTarget() ?: break
                 continue
@@ -425,14 +432,28 @@ object BarrowsPets {
                 }
             }
             stepped = false
+            stuck = 0
             attack(pet, owner, target, brother)
             pet.postAttackLogic(target)
             task.wait(brother.speed)
             target = pet.getCombatTarget() ?: break
         }
+        pet.smartPathfinding = false
         pet.resetFacePawn()
         pet.removeCombatTarget()
     }
+
+    /** This many ticks without any way to his target before a pet lets it go. */
+    const val STUCK_TICKS = 5
+
+    /**
+     * PETS-9-2712: a pet that can't get to his target kept standing there for as long as it lived, while his owner already fought something
+     * else. He lets it go, and his owner's next attack takes him along again ([assist]). What his owner is fighting himself he keeps trying.
+     */
+    fun letsGo(
+        stuckTicks: Int,
+        ownersTarget: Boolean,
+    ): Boolean = stuckTicks >= STUCK_TICKS && !ownersTarget
 
     /**
      * PETS-9-2712: the shortest way to an enemy often ends on the owner's own tile, where nobody sees a small pet. One step from there: beside
