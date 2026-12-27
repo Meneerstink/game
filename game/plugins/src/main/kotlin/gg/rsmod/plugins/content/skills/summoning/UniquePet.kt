@@ -133,7 +133,7 @@ enum class UniquePet(
     ),
     SPOOKY_QUEEN(
         "Lil' Spooky Queen", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 5, 4, 7, 15769, 424, 836, 122,
-        -1, Sfx.VANSTROM_LAUGHS, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.ZANIKS_CROSSBOW),
+        -1, Sfx.BANSHEE_ATTACK, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.ZANIKS_CROSSBOW),
         drains = Skills.DEFENCE, graphic = 3151, graphicHeight = 96, projectile = 3152, projectileType = ProjectileType.MAGIC, impactGraphic = 3153, impactHeight = 96,
         impactSound = 124, risesAs = "spooky_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.HAND, arrival = Sfx.BIGGHOST_LAUGH,
     ),

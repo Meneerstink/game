@@ -105,7 +105,7 @@ class QueenPetsTests {
         assertFalse(PetShapes.isDown(pet))
         hitpoints = 205
         assertFalse(PetShapes.life(pet), "he ate")
-        verify(atLeast = 1) { pet.setTransmogId(pet.id) }
+        verify(atLeast = 1) { pet.setTransmogId(UniquePet.HOPELESS_CREATURE.variant!!.npc) }
         hitpoints = 90
         assertTrue(PetShapes.life(pet), "his second death")
     }
