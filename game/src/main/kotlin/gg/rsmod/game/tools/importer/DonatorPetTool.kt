@@ -105,7 +105,7 @@ object DonatorPetTool {
                 "verac", "Lil' Verac", 2030, 80, 3650, ambient = 80, headModel = 39735,
                 headRecolours = mapOf(0x28AB to 0x2894, 0x28A3 to 0x2910, 0x289A to 0x290C, 0x2916 to 0x2A08, 0x2912 to 0x2B84, 0x298E to 0x2B82) + VERAC_FACE,
             ),
-            Pet("goblin", "Pet goblin", 4261, 100, 2200),
+            Pet("goblin", "Pet goblin", 4261, 100, 2500),
             // SPELER-20261226-6 (owner: "pet sheep geen summoning animatie in summoning tab"): the sheep of the farms has no head, the same
             // sheep that talks (npc 1529, the same two models) has 20271.
             Pet("sheep", "Pet sheep", 43, 100, 1600, headModel = 20271),
@@ -124,7 +124,7 @@ object DonatorPetTool {
     val UNIQUE =
         listOf(
             Pet(
-                "lil_chicken", "Lil' Chicken", 3375, 30, 2600, unique = true, yan = 1900,
+                "lil_chicken", "Lil' Chicken", 3375, 30, 4000, unique = true, yan = 1900,
                 head = { m ->
                     val body = m.read(7728)
                     val labels = PetMeshes.labels(body)
@@ -133,13 +133,13 @@ object DonatorPetTool {
                 icon = { mesh -> PetMeshes.moved(mesh) { v -> doubleArrayOf(v[2], v[1], -v[0]) } },
             ),
             Pet(
-                "crazy_gnome", "Crazy Gnome", 159, 110, 2600, unique = true,
+                "crazy_gnome", "Crazy Gnome", 159, 110, 2850, unique = true,
                 // 23 moves with his right hand and is no joint itself, so the sword leaves his animations as they are.
                 weapon = { m -> PetMeshes.inHand(m.read(27731), grip = 60, degrees = -55.0, hand = doubleArrayOf(-76.0, -168.0, -8.0), label = 23, shorten = 48) },
             ),
-            Pet("durial321", "Durial321", 14463, 80, 3450, unique = true),
+            Pet("durial321", "Durial321", 14463, 80, 3700, unique = true),
             Pet(
-                "lil_dick", "Lil' Dick", 15069, 30, 7000, unique = true,
+                "lil_dick", "Lil' Dick", 15069, 30, 10000, unique = true,
                 head = { m ->
                     val body = m.read(28927)
                     val labels = PetMeshes.labels(body)

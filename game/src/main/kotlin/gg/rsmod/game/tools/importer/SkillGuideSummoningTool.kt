@@ -26,7 +26,7 @@ object SkillGuideSummoningTool {
         val text get() = "$name<br>$line"
     }
 
-    /** The slots are those of BurdenTrinkets.Tier (SkillGuideTrinketRowsTests in plugins compares them). */
+    /** One line of the guide holds about 40 letters. The slots are those of BurdenTrinkets.Tier (SkillGuideTrinketRowsTests in plugins compares them). */
     val TRINKETS =
         listOf(
             Entry(24232, "Kalphite burden trinket", "Bind it to your pet: it carries 6 items"),
@@ -35,11 +35,11 @@ object SkillGuideSummoningTool {
             Entry(24235, "Tortoise burden trinket", "Bind it to your pet: it carries 14 items"),
             Entry(24236, "Pack yak burden trinket", "Bind it to your pet: it carries 20 items"),
             Entry(23824, "Trinket of undead", "Summons a thrall that fights for you"),
-            Entry(24972, "Trinket of vengeance", "Casts Vengeance without a level or runes"),
+            Entry(24972, "Trinket of vengeance", "Casts Vengeance, no level or runes"),
             Entry(23823, "Trinket of avarice", "Picks up your loot, noted if you like"),
-            Entry(23822, "Trinket of fairies", "Fairy rings, spirit trees and tool leprechauns"),
-            Entry(25012, "Trinket of fortuity", "Charged with coins: +100% drop rate at bosses"),
-            Entry(24974, "Trinket of advanced weaponry", "Open it for one of eight corrupted weapons"),
+            Entry(23822, "Trinket of fairies", "Fairy rings, spirit trees, leprechauns"),
+            Entry(25012, "Trinket of fortuity", "Charged: +100% drop rate at bosses"),
+            Entry(24974, "Trinket of advanced weaponry", "Open it for 1 of 8 corrupted weapons"),
         )
 
     /** The pets of 78 Member (Membership.MEMBER_PETS). */

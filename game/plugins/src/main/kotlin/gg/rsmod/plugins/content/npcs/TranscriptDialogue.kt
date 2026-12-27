@@ -18,6 +18,7 @@ import gg.rsmod.plugins.api.ext.player
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.content.inter.bank.openBank
 import gg.rsmod.plugins.content.skills.summoning.PetMorphs
+import gg.rsmod.util.Misc
 import gg.rsmod.util.TextWrapping
 import java.io.File
 import java.io.FileReader
@@ -184,7 +185,7 @@ object TranscriptDialogue {
     private fun words(
         task: QueueTask,
         text: String,
-    ): String = TranscriptWords.fill(text, task.player.username, task.player.appearance.gender == Gender.FEMALE)
+    ): String = TranscriptWords.fill(text, Misc.formatForDisplay(task.player.username), task.player.appearance.gender == Gender.FEMALE)
 
     private const val MAX_OPTIONS = 5
 
