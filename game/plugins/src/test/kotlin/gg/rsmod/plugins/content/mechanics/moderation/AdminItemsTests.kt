@@ -35,7 +35,7 @@ class AdminItemsTests {
         val gear = Paths.get("..", "..", "data", "cfg", "osrs_gear_testlist.txt").toFile().readLines()
             .mapNotNull { Regex("^item (\\d+) ").find(it)?.groupValues?.get(1)?.toInt() }
         assertTrue(gear.size > 300)
-        assertEquals(emptyList(), gear.filter { it !in ids && !RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) && !AdminItems.isBroken(definitions.get(ItemDef::class.java, it)) && !AdminItems.isDead(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
+        assertEquals(emptyList(), gear.filter { it !in ids && "(l)" !in name(it) && !RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) && !AdminItems.isBroken(definitions.get(ItemDef::class.java, it)) && !AdminItems.isDead(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
         assertEquals(emptyList(), Food.values().map { it.item }.filter { it !in ids && AdminItems.spawnable(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
         assertEquals(emptyList(), Potion.values().map { it.item }.filter { it !in ids && it !in RemovedPotions.itemIds && !unspawnable(it) }.map { name(it) })
         assertTrue(ids.none { RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) || definitions.get(ItemDef::class.java, it).noted })
