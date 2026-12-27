@@ -19,7 +19,7 @@ val CRANDOR_WALL = 2606
 val WALL_X = 2836
 val WALL_Z = 9600
 
-fun sailedToCrandor(player: Player): Boolean = DragonSlayer.stage(player) >= 7
+fun sailedToCrandor(player: Player): Boolean = DragonSlayer.reachedCrandor(player)
 
 shortcut(CRANDOR_WALL, "Open") {
     if (!sailedToCrandor(player)) {

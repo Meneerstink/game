@@ -16,6 +16,7 @@ val SHIP_GANGPLANKS =
         ShipGangplank(listOf(2083, 2084), Tile(3029, 3217), Tile(3032, 3217, 1)), // Port Sarim, Karamja ship
         ShipGangplank(listOf(2412, 2413), Tile(3048, 3234), Tile(3048, 3231, 1)), // Port Sarim, Entrana ship
         ShipGangplank(listOf(2414, 2415), Tile(2834, 3335), Tile(2834, 3332, 1)), // Entrana
+        ShipGangplank(listOf(2593, 2594), Tile(3047, 3204), Tile(3047, 3207, 1)), // Port Sarim, Lady Lumbridge (Dragon Slayer)
         ShipGangplank(listOf(14304, 14305), Tile(3041, 3202), Tile(3041, 3199, 1)), // Port Sarim, Void Knights' ship
         ShipGangplank(listOf(17392, 17393), Tile(3702, 3503), Tile(3705, 3503, 1)), // Port Phasmatys
         ShipGangplank(listOf(17394, 17395), Tile(2792, 3414), Tile(2792, 3417, 1)), // Catherby

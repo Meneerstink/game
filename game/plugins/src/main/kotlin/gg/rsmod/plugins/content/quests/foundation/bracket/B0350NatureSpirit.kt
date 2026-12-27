@@ -117,7 +117,7 @@ object NatureSpirit : ShortQuest(
             location = SPIRIT_POST,
             talk = {
                 chatNpc("You have driven back the ghasts. The grotto can live again.", npc = Npcs.NATURE_SPIRIT)
-                player.moveTo(GROTTO_INSIDE.transform(0, 0, 1))
+                player.moveTo(GROTTO_INSIDE.transform(0, 0, 1)) // NOT-QUEST-TRAVEL: in and out of the grotto on the spot
                 dismissVisitor(player)
                 showVisitor(player, Npcs.NATURE_SPIRIT, SPIRIT_POST.transform(0, 0, 1))
                 true
@@ -208,7 +208,7 @@ object NatureSpirit : ShortQuest(
                 callFilliman(player)
             }
             Progress.MIRROR, Progress.JOURNAL, Progress.BLOOM, Progress.STONES, Progress.LEGACY_FINISH -> callFilliman(player)
-            Progress.SICKLE, Progress.GHASTS, Progress.RETURN -> player.moveTo(GROTTO_INSIDE)
+            Progress.SICKLE, Progress.GHASTS, Progress.RETURN -> player.moveTo(GROTTO_INSIDE) // NOT-QUEST-TRAVEL: in and out of the grotto on the spot
             else -> if (isFinished(player)) {
                 player.moveTo(GROTTO_INSIDE.transform(0, 0, 1))
                 showVisitor(player, Npcs.NATURE_SPIRIT, SPIRIT_POST.transform(0, 0, 1))
@@ -241,7 +241,7 @@ object NatureSpirit : ShortQuest(
 
     fun exitGrotto(player: Player) {
         dismissVisitor(player)
-        player.moveTo(entrance.transform(0, -1))
+        player.moveTo(entrance.transform(0, -1)) // NOT-QUEST-TRAVEL: in and out of the grotto on the spot
     }
 
     fun restoreVisitor(player: Player) {
@@ -310,7 +310,7 @@ object NatureSpirit : ShortQuest(
                 giveTools(player)
                 chatNpc("You already drove off the ghasts. Come inside and see the restored grotto.")
                 advance(player, Progress.RETURN)
-                player.moveTo(GROTTO_INSIDE)
+                player.moveTo(GROTTO_INSIDE) // NOT-QUEST-TRAVEL: in and out of the grotto on the spot
             }
             else -> chatNpc("We'll speak again inside the grotto.")
         }

@@ -9,7 +9,7 @@ on_item_on_obj(obj = Objs.WOODCUTTING_STUMP, item = Items.ARCTIC_PINE_LOGS) { pl
 
 on_obj_option(obj = Objs.CAVE_21584, option = "Open") { FremennikIslesTasks.enterEastCave(player) }
 for (cave in listOf(Objs.CAVE_21585, Objs.CAVE_21586)) on_obj_option(obj = cave, option = "Open") { player.message("There are far too many trolls in this cave. The honour guard waits in the eastern one.") }
-for (exit in listOf(Objs.CAVE_OPENING, Objs.CAVE_OPENING_21598, Objs.CAVE_OPENING_21599)) on_obj_option(obj = exit, option = "Exit") { player.moveTo(TROLL_CAVE) }
+for (exit in listOf(Objs.CAVE_OPENING, Objs.CAVE_OPENING_21598, Objs.CAVE_OPENING_21599)) on_obj_option(obj = exit, option = "Exit") { player.moveTo(TROLL_CAVE) } // NOT-QUEST-TRAVEL: a cave exit
 for (bridge in listOf(Objs.ROPE_BRIDGE_21316, Objs.ROPE_BRIDGE_21317)) on_obj_option(obj = bridge, option = "Walk-across") { FremennikIslesTasks.crossToKing(player) }
 for (bridge in listOf(Objs.ROPE_BRIDGE_21318, Objs.ROPE_BRIDGE_21319)) on_obj_option(obj = bridge, option = "Walk-across") { FremennikIslesTasks.crossPastKing(player) }
 on_npc_killed { killer, npc -> FremennikIslesTasks.onKilled(killer, npc) }

@@ -331,7 +331,7 @@ object PlagueCity : ShortQuest(
             player.playSound(Sfx.DIGSPADE)
             wait(3)
             player.animate(-1)
-            player.moveTo(TUNNEL)
+            player.moveTo(TUNNEL) // NOT-QUEST-TRAVEL: the tunnel and the pipe on the spot
             advance(player, Progress.GRILL)
             player.message("You dig a tunnel and drop into the sewer. Edmond climbs down after you.")
         }
@@ -398,7 +398,7 @@ object PlagueCity : ShortQuest(
             player.animate(Anims.HUMANOID_10580)
             wait(3)
             player.animate(-1)
-            player.moveTo(PIPE_EXIT)
+            player.moveTo(PIPE_EXIT) // NOT-QUEST-TRAVEL: the tunnel and the pipe on the spot
             player.message("You climb up through the sewer pipe.")
         }
     }
@@ -407,7 +407,7 @@ object PlagueCity : ShortQuest(
         player.lockingQueue(lockState = LockState.FULL) {
             player.animate(Anims.LADDER_CLIMB)
             wait(2)
-            player.moveTo(GRILL.transform(0, -1))
+            player.moveTo(GRILL.transform(0, -1)) // NOT-QUEST-TRAVEL: the tunnel and the pipe on the spot
             player.message("You climb down through the manhole.")
         }
     }

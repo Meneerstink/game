@@ -70,17 +70,17 @@ object RegicideWorld {
             return
         }
         player.message("You climb into the well.")
-        player.moveTo(if (fromEast) WELL_WEST else WELL_EAST)
+        player.moveTo(if (fromEast) WELL_WEST else WELL_EAST) // NOT-QUEST-TRAVEL: the well and the caves of the pass
     }
 
     fun leaveCave(player: Player) {
-        player.moveTo(ISAFDAR_ENTRY)
+        player.moveTo(ISAFDAR_ENTRY) // NOT-QUEST-TRAVEL: the well and the caves of the pass
         arrive(player)
     }
 
     fun enterCave(player: Player) {
         if (Regicide.started(player)) {
-            player.moveTo(CAVE_INSIDE)
+            player.moveTo(CAVE_INSIDE) // NOT-QUEST-TRAVEL: the well and the caves of the pass
         } else {
             player.queue { chatPlayer("I don't think I should go in there. I don't know where I'll end up.") }
         }

@@ -514,6 +514,8 @@ object ClientHudConfig {
             bool("menuentryswapper.swapPay", true),
             bool("menuentryswapper.swapJewelleryBox", false),
             bool("menuentryswapper.swapPrivate", false),
+            bool("menuentryswapper.swapPortalNexus", false),
+            bool("menuentryswapper.swapTemporossLeave", false),
             bool("menuentryswapper.swapPick", false),
             bool("menuentryswapper.swapQuick", true),
             bool("menuentryswapper.swapBoxTrap", true),

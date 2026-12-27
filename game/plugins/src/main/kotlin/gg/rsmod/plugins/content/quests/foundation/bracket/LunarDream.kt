@@ -230,7 +230,7 @@ object LunarDream {
         close(player)
         val visit = Visit(map, baseX)
         player.attr[visitKey] = visit
-        player.moveTo(visit.tile(entry))
+        player.moveTo(visit.tile(entry)) // NOT-QUEST-TRAVEL: inside the dream, or waking up where it began
         return visit
     }
 
@@ -287,7 +287,7 @@ object LunarDream {
         task.wait(3)
         LunarWorld.extinguish(player)
         close(player)
-        player.moveTo(EXIT)
+        player.moveTo(EXIT) // NOT-QUEST-TRAVEL: inside the dream, or waking up where it began
         player.animate(4191)
     }
 
@@ -296,13 +296,13 @@ object LunarDream {
         if (!inDream(player)) return
         LunarWorld.extinguish(player)
         close(player)
-        if (logout) player.moveTo(EXIT)
+        if (logout) player.moveTo(EXIT) // NOT-QUEST-TRAVEL: inside the dream, or waking up where it began
     }
 
     fun reset(player: Player) {
         if (inDream(player)) {
             close(player)
-            player.moveTo(EXIT)
+            player.moveTo(EXIT) // NOT-QUEST-TRAVEL: inside the dream, or waking up where it began
         }
         VARBITS.forEach { player.setVarbit(it, 0) }
     }
@@ -344,11 +344,11 @@ object LunarDream {
         visit.busy = true
         visit.back = null
         lock(player, true)
-        if (out) player.moveTo(visit.tile(challenge.centre))
+        if (out) player.moveTo(visit.tile(challenge.centre)) // NOT-QUEST-TRAVEL: inside the dream, or waking up where it began
         player.animate(4365)
         player.playSound(1694)
         later(player, visit, 4) {
-            player.moveTo(visit.tile(if (out) challenge.island else challenge.centre))
+            player.moveTo(visit.tile(if (out) challenge.island else challenge.centre)) // NOT-QUEST-TRAVEL: inside the dream, or waking up where it began
             player.animate(4367)
             player.playSound(1695)
         }
@@ -366,7 +366,7 @@ object LunarDream {
         val race = Race().also { visit.race = it }
         val expert = visit.npcs[Npcs.ETHEREAL_EXPERT]
         lock(player, true)
-        player.moveTo(visit.tile(RACE_START))
+        player.moveTo(visit.tile(RACE_START)) // NOT-QUEST-TRAVEL: inside the dream, or waking up where it began
         expert?.moveTo(visit.tile(EXPERT_START))
         listOf(4 to "On your marks!", 7 to "Get set!", 10 to "Go !!!").forEach { (ticks, line) ->
             later(player, visit, ticks) {
@@ -402,7 +402,7 @@ object LunarDream {
     private fun finishRace(player: Player, visit: Visit, won: Boolean) {
         endRace(visit)
         lock(player, false)
-        player.moveTo(visit.tile(RACE_START))
+        player.moveTo(visit.tile(RACE_START)) // NOT-QUEST-TRAVEL: inside the dream, or waking up where it began
         if (won) {
             if (!won(player, Challenge.RACE)) player.setVarbit(Challenge.RACE.prog, 1)
             player.playJingle(95)
@@ -609,7 +609,7 @@ object LunarDream {
                 wait(3)
                 animateLoc(player.world, puff, 4364)
                 player.animate(-1)
-                player.moveTo(visit.tile(Challenge.MEMORY.island))
+                player.moveTo(visit.tile(Challenge.MEMORY.island)) // NOT-QUEST-TRAVEL: inside the dream, or waking up where it began
             }
             visit.busy = false
         }
@@ -740,7 +740,7 @@ object LunarDream {
                 val odd = visit.battle++ % 2 == 0
                 player.graphic(111, 92)
                 me.graphic(111, 92)
-                player.moveTo(visit.tile(if (odd) 1829 to 5082 else 1829 to 5095))
+                player.moveTo(visit.tile(if (odd) 1829 to 5082 else 1829 to 5095)) // NOT-QUEST-TRAVEL: inside the dream, or waking up where it began
                 me.moveTo(visit.tile(if (odd) 1818 to 5096 else 1817 to 5080))
                 me.attack(player)
             }

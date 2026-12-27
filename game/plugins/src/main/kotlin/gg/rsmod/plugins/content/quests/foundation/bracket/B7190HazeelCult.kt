@@ -459,7 +459,7 @@ object HazeelCult : ShortQuest(
     fun boardRaft(player: Player, raft: Tile) {
         if (!raft.isWithinRadius(raftStart, 4)) {
             player.message("The raft flows back to the cave entrance.")
-            player.moveTo(raftStart)
+            player.moveTo(raftStart) // NOT-QUEST-TRAVEL: the raft and the passage inside the sewer
             return
         }
         if (stage(player) < 2) {
@@ -477,7 +477,7 @@ object HazeelCult : ShortQuest(
             val island = listOf("first", "second", "fourth", "third")[set - 1]
             player.message("The raft washes up the sewer and stops at the $island island. You'll need to find the right combination of the five sewer valves above if you want to go further.")
         }
-        player.moveTo(raftStops[set - 1])
+        player.moveTo(raftStops[set - 1]) // NOT-QUEST-TRAVEL: the raft and the passage inside the sewer
     }
 
     // ------------------------------------------------------------------------------------------------ Hazeel's side
@@ -541,7 +541,7 @@ object HazeelCult : ShortQuest(
             return
         }
         player.message("You find a secret passageway.")
-        player.moveTo(if (player.tile.z <= secretWallSouth.z) secretWallNorth else secretWallSouth)
+        player.moveTo(if (player.tile.z <= secretWallSouth.z) secretWallNorth else secretWallSouth) // NOT-QUEST-TRAVEL: the raft and the passage inside the sewer
     }
 
     fun openChest(player: Player, tile: Tile) {

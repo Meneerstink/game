@@ -10,14 +10,10 @@ on_npc_option(Npcs.DUKE_HORACIO, option = "talk-to") {
     player.queue {
         if (gg.rsmod.plugins.content.quests.foundation.FoundationQuests.talk(this, Npcs.DUKE_HORACIO)) return@queue
         chatNpc("Greetings. Welcome to my castle.")
-        if (player.completedAllQuests()) {
-            dragonSlayerQuest(this)
-        } else {
-            when (player.getCurrentStage(runeMysteries)) {
-                0 -> preQuest(this)
-                1 -> duringRuneMysteries(this)
-                else -> postQuest(this)
-            }
+        when (player.getCurrentStage(runeMysteries)) {
+            0 -> preQuest(this)
+            1 -> duringRuneMysteries(this)
+            else -> if (gg.rsmod.plugins.content.quests.foundation.bracket.DragonSlayer.isFinished(player)) dragonSlayerQuest(this) else postQuest(this)
         }
     }
 }
@@ -67,9 +63,8 @@ suspend fun dragonSlayerQuest(it: QueueTask) {
             it.chatNpc("A knight going on a dragon quest, hmm? What dragon", "do you intend to slay?")
             it.chatPlayer("Oh, no dragon in particular. I just feel like killing a", "dragon.")
             it.chatNpc(
-                "Of course. As someone who has completed all of the",
-                "available quests, you've earned the right",
-                "to call the shield your own!",
+                "Of course. Now you've slain Elvarg, you've earned the",
+                "right to call the shield your own!",
             )
             if (it.player.hasItem(Items.ANTIDRAGON_SHIELD)) {
                 it.chatNpc("You've already got a shield.")

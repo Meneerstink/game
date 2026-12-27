@@ -318,7 +318,7 @@ object TreeGnomeVillage : ShortQuest(
         player.lockingQueue(TaskPriority.WEAK) {
             player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
             wait(3)
-            player.moveTo(to)
+            player.moveTo(to) // NOT-QUEST-TRAVEL: Elkoy leads the way through the maze
             player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
             wait(3)
             player.closeMainInterface()

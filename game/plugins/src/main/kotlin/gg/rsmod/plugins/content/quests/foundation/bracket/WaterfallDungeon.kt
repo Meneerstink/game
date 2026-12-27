@@ -43,7 +43,7 @@ object WaterfallDungeon {
             player.message("You board the small raft and push off downstream.")
             wait(3)
             player.message("The raft hits a small spit of land and breaks up.")
-            player.moveTo(RIVER_BANK)
+            player.moveTo(RIVER_BANK) // NOT-QUEST-TRAVEL: the river and the dungeon on the spot
         }
 
     fun swim(player: Player) =
@@ -69,7 +69,7 @@ object WaterfallDungeon {
             wait(2)
             player.message("You throw the rope over the rock and pull yourself through the water.")
             wait(2)
-            player.moveTo(ISLAND)
+            player.moveTo(ISLAND) // NOT-QUEST-TRAVEL: the river and the dungeon on the spot
         }
     }
 
@@ -83,7 +83,7 @@ object WaterfallDungeon {
         player.lockingQueue(lockState = LockState.FULL) {
             player.message("You tie the rope to the tree and let yourself down on to the ledge.")
             wait(2)
-            player.moveTo(LEDGE)
+            player.moveTo(LEDGE) // NOT-QUEST-TRAVEL: the river and the dungeon on the spot
         }
     }
 
@@ -92,19 +92,19 @@ object WaterfallDungeon {
             player.message("You get in the barrel and start rocking.")
             wait(2)
             player.message("The barrel falls off the ledge and carries you safely downstream.")
-            player.moveTo(DOWNSTREAM)
+            player.moveTo(DOWNSTREAM) // NOT-QUEST-TRAVEL: the river and the dungeon on the spot
         }
 
     /** Darkan 20-56 of 990 lifepoints. */
     private fun washAway(player: Player) {
-        player.moveTo(DOWNSTREAM)
+        player.moveTo(DOWNSTREAM) // NOT-QUEST-TRAVEL: the river and the dungeon on the spot
         player.hit(ThreadLocalRandom.current().nextInt(20, 57))
         player.forceChat("Ouch!")
     }
 
     // ---- the dungeon ------------------------------------------------------------------------------------------------------------
 
-    fun enter(player: Player) = player.moveTo(DUNGEON_ENTRY)
+    fun enter(player: Player) = player.moveTo(DUNGEON_ENTRY) // NOT-QUEST-TRAVEL: the river and the dungeon on the spot
 
     fun leave(player: Player) = player.moveTo(LEDGE)
 
@@ -127,7 +127,7 @@ object WaterfallDungeon {
         when {
             atChaliceDoor && player.tile.z <= CHALICE_DOOR.z -> {
                 player.message("You unlock the door and go inside.")
-                player.moveTo(DRY_HALL)
+                player.moveTo(DRY_HALL) // NOT-QUEST-TRAVEL: the river and the dungeon on the spot
             }
             inDryHall -> player.moveTo(CHALICE_CORRIDOR)
             else -> if (DoorCrossing.enter(this, player, door)) player.message("You unlock the door and go through.")
@@ -152,7 +152,7 @@ object WaterfallDungeon {
             player.message("You place the pebble in the gravestone's small indent. It fits perfectly.")
             wait(2)
             player.message("The gravestone slides back and you climb down the ladder.")
-            player.moveTo(TOMB_ENTRY)
+            player.moveTo(TOMB_ENTRY) // NOT-QUEST-TRAVEL: the river and the dungeon on the spot
         }
     }
 

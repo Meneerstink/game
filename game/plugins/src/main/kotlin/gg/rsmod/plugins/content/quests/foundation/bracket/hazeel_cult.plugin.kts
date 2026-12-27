@@ -19,7 +19,7 @@ HazeelCult.valves.forEach { (valve, _) ->
     on_obj_option(valve, "Turn-right") { HazeelCult.turnValve(player, valve, right = true) }
 }
 on_obj_option(Objs.RAFT, "Board") { HazeelCult.boardRaft(player, player.getInteractingGameObj().tile) }
-on_obj_option(Objs.CAVE_ENTRANCE_2852, "Enter") { player.moveTo(HazeelCult.caveEntry) }
+on_obj_option(Objs.CAVE_ENTRANCE_2852, "Enter") { player.moveTo(HazeelCult.caveEntry) } // NOT-QUEST-TRAVEL: a cave entrance or stairs
 on_obj_option(Objs.STAIRS_2853, "Climb-up") { player.moveTo(HazeelCult.caveExit) }
 
 // The Carnillean manor.
