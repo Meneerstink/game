@@ -250,7 +250,7 @@ object DonatorPetTool {
             Pet("stranger", "Stranger", 1919, 80, 3450, unique = true),
             // QUEENS-2712 (owner 2026-12-27): the two monsters as they are, the two Queens dressed on the human skeleton.
             Pet(
-                "hopeless_creature", "Hopeless creature", 3655, 72, 5200, unique = true, yan = 1850, xan = 200,
+                "hopeless_creature", "Hopeless creature", 3655, 72, 3000, unique = true, yan = 1850, xan = 200,
                 head = { m -> QueenMeshes.hopelessHead(m) },
             ),
             Pet(
