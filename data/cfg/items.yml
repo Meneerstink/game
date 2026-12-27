@@ -320659,3 +320659,75 @@
   examine: "The currency of the 78 Legacy Store."
   tradeable: false
   weight: 0.0
+- id: 26435
+  name: "Lil' Chicken"
+  examine: "He remembers every noob from Lumbridge."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26437
+  name: "Crazy Gnome"
+  examine: "Do not call him a child."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26439
+  name: "Durial321"
+  examine: "I should really bank my party hat."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26441
+  name: "Lil' Dick"
+  examine: "It's a perfectly normal size."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26443
+  name: "Small Mark"
+  examine: "Smells of blood runes and cheap wine."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26445
+  name: "I DSCIM YOU"
+  examine: "Lives on surge potions. Owes everybody 100k."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26447
+  name: "Cow1337"
+  examine: "The cows talk about him at night."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26449
+  name: "Enraged Perdu"
+  examine: "One broken cape too many."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26451
+  name: "Battlemage Sara"
+  examine: "He is judging your outfit."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26453
+  name: "Battlemage Zammy"
+  examine: "Keep him away from the curtains."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26455
+  name: "Battlemage Guthix"
+  examine: "In perfect balance. Mostly asleep."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26457
+  name: "Stranger"
+  examine: "You didn't see him."
+  tradeable: false
+  weight: 1.0
+  equipment: null

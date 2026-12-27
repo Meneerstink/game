@@ -283,13 +283,15 @@ RANDOM | I knocked on heaven's door. With a flail. | I can hear people praying. 
             Moment.valueOf(parts[0]) to parts.drop(1)
         }
 
-    val LINES: Map<Brother, Map<Moment, List<String>>> = TEXTS.mapValues { parse(it.value) }
+    val LINES: Map<FightingPet, Map<Moment, List<String>>> = TEXTS.mapValues { parse(it.value) }
+
+    fun of(pet: FightingPet): Map<Moment, List<String>> = LINES[pet] ?: UniquePetLines.LINES.getValue(pet)
 
     /** Two brothers who meet; who says what, one line after the other. */
     class Quarrel(
-        val one: Brother,
-        val two: Brother,
-        vararg val lines: Pair<Brother, String>,
+        val one: FightingPet,
+        val two: FightingPet,
+        vararg val lines: Pair<FightingPet, String>,
     )
 
     val QUARRELS =
@@ -357,9 +359,9 @@ RANDOM | I knocked on heaven's door. With a flail. | I can hear people praying. 
         )
 
     fun quarrel(
-        a: Brother,
-        b: Brother,
-    ): Quarrel? = QUARRELS.firstOrNull { (it.one == a && it.two == b) || (it.one == b && it.two == a) }
+        a: FightingPet,
+        b: FightingPet,
+    ): Quarrel? = (QUARRELS + UniquePetLines.QUARRELS).firstOrNull { (it.one == a && it.two == b) || (it.one == b && it.two == a) }
 
     /** Four or more different brothers together: a family photo, one line for each who is there. */
     const val FAMILY = 4
@@ -374,7 +376,7 @@ RANDOM | I knocked on heaven's door. With a flail. | I can hear people praying. 
         )
 
     /** Barrows pet npc -> what Examine says (the Upgraded copy examines as its pet). */
-    val EXAMINES: Map<Brother, String> =
+    val EXAMINES: Map<FightingPet, String> =
         mapOf(
             Brother.AHRIM to "The eldest. He's disappointed in you too.",
             Brother.DHAROK to "Please stop healing him. He hates it.",

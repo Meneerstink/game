@@ -17,7 +17,6 @@ import gg.rsmod.plugins.content.items.food.Food
 import gg.rsmod.plugins.content.mechanics.death.DeathResolver
 import gg.rsmod.plugins.content.mechanics.pvp.PvpSkull
 import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Moment
-import gg.rsmod.plugins.content.skills.summoning.BarrowsPets.Brother
 import java.lang.ref.WeakReference
 
 /**
@@ -83,12 +82,12 @@ object BarrowsPetMoments {
     private fun food(player: Player): Int = player.inventory.rawItems.sumOf { item -> if (item != null && item.id in FOOD_ITEMS) item.amount else 0 }
 
     /** The brother [player] has out, with his npc. */
-    private fun brotherOf(player: Player): Pair<Npc, Brother>? = Pets.current(player)?.let { pet -> Brother.of(pet.id)?.let { pet to it } }
+    private fun brotherOf(player: Player): Pair<Npc, FightingPet>? = Pets.current(player)?.let { pet -> FightingPet.of(pet.id)?.let { pet to it } }
 
     fun tick(
         player: Player,
         pet: Npc,
-        brother: Brother,
+        brother: FightingPet,
     ) {
         if (pet.isDead()) return
         val now = player.world.currentCycle
@@ -293,7 +292,7 @@ object BarrowsPetMoments {
     fun petHit(
         owner: Player,
         pet: Npc,
-        brother: Brother,
+        brother: FightingPet,
         target: Pawn,
         dealt: Int,
     ) {

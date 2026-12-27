@@ -1,0 +1,330 @@
+package gg.rsmod.plugins.content.skills.summoning
+
+import gg.rsmod.plugins.api.cfg.FacialExpression
+import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Line
+import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Script
+
+/**
+ * PETS-9-2712: the conversations of the twelve unique pets (their characters: [UniquePetLines]). One row per conversation; the sentences are split
+ * by `|`, `>` in front means that the player says it, `(angry)` and the like is the pet's face. HURT when he is wounded, HOME at the place he comes
+ * from, WEARING when his owner wears what he cares about, FIRST and LAST for the two items that can be used on him ([FightingPet.props]),
+ * STRANGER to somebody else, GREET to another pet, HUSH and LOUD when he is asked to be quiet and allowed to shout again.
+ */
+object UniquePetTalk {
+    private const val CHICKEN = """
+CHAT | Do you know who I am? | >A chicken? | (angry)The EVIL Chicken. There is a certificate. | >Where is it? | (sad)I ate it.
+CHAT | >Why did the chicken cross the road? | (evil)To burn down the farm on the other side. | >That's not how the joke goes. | (evil)It isn't a joke.
+CHAT | (sad)I've lost forty thousand cousins in Lumbridge. | >I'm so sorry. | (angry)You have got their feathers in your bank. Don't you 'sorry' me.
+CHAT | >Can you fly? | (angry)Can YOU? | >No. | Then stop asking a god stupid questions.
+CHAT | (happy)I used to have a lair. With a portal. And dragons! | >What happened to it? | (angry)Noobs. Noobs happened. They came for my LEGS.
+CHAT | >Do you lay eggs? | (angry)I'm a boy, you bloody idiot. | >Then whose egg is this? | (worried)...I would like to change the subject.
+CHAT | One day I shall rule all of Gielinor. | >And then what? | (evil)Corn. Free corn. And every cook in chains.
+CHAT | (think)You smell of fried chicken. | >That's my new perfume. | (angry)Sleep lightly, master.
+HURT | (worried)I'm losing feathers here! | >You look half plucked. | (angry)Say 'plucked' again. I dare you.
+HOME | (sad)This is where it happened. The farm. | >You used to live here? | (angry)My whole family did. Then a man with a bronze sword needed 'training'.
+WEARING | (angry)Is that... are those... FEATHERS? | >It's fashion! | (evil)It's my uncle.
+FIRST | (worried)Give me that. GIVE ME THAT. | >It's just an egg. | (sad)It's little Kevin!
+LAST | (worried)Is that... raw? | >I was going to cook it. | (angry)THAT'S AUNT BRENDA!
+STRANGER | (angry)Kneel or walk on, peasant. BAWK.
+GREET | (angry)Bow, you worthless creature. BAWK.
+HUSH | Fine. I shall glare instead.
+LOUD | (happy)BAWK! Oh, that feels good. BAWK!
+HOMES | 12851 12850 9774
+WORN | Chicken | Rooster | Feather
+"""
+
+    private const val GNOME = """
+CHAT | (angry)WHAT ARE YOU STARING AT? | >Your sword is bigger than you. | (angry)AND IT'S STILL SMALLER THAN MY ANGER!
+CHAT | >Aren't you a gnome child? | (angry)SAY THAT AGAIN. | >Aren't you a gnome chi... OW! | (happy)Ankle. Every time.
+CHAT | >Where did you get a godsword? | I climbed up a very big bird man. | >And he gave it to you? | (evil)He dropped it when I got to his ear.
+CHAT | (angry)They said I couldn't join the gnomeball team. | >Because of your height? | (think)Because of the stabbing.
+CHAT | >Have you tried counting to ten? | (angry)ONE! TWO! THREE! FOU... NO! STILL ANGRY! | >It was worth a try. | (angry)FIVE!
+CHAT | (happy)I like you, you know. | >Really? | (evil)Your ankles are very easy to reach.
+CHAT | >What makes you happy? | (think)Hmm. | (happy)When tall people fall over. | (laugh)It's so LOUD!
+CHAT | (sad)Sometimes I feel small inside. | >That's very honest of you. | (angry)TELL ANYONE AND I'LL TAKE YOUR TOES.
+HURT | (laugh)LOOK! BLOOD! IS IT MINE? | >Yes, it's yours. | (angry)THEN SOMEBODY IS GOING TO PAY FOR IT!
+HOME | (angry)The Stronghold. They threw me out of this tree. | >Out of the tree house? | (angry)Out of the TREE.
+WEARING | (happy)Now THAT is a proper hat! | >Do you like it? | (angry)NO! IT MAKES YOU TALLER!
+FIRST | (laugh)HA! Yours is a toothpick! Hold it next to mine! | >They're exactly the same size. | (angry)MINE IS ANGRIER!
+LAST | (worried)Is that... a gnomeball? | >Do you want to play? | (evil)Throw it. See if you get your hand back.
+STRANGER | (angry)WALK ON, BEANPOLE!
+GREET | (angry)WANT TO FIGHT? NO? COWARD!
+HUSH | (angry)I'LL BE FURIOUS IN SILENCE THEN!
+LOUD | (laugh)RAAAAAAH! THANK YOU!
+HOMES | 9781 9782 9525 9526 9527 9780
+WORN | Gnome | Goblin mail
+"""
+
+    private const val DURIAL = """
+CHAT | >Are you THE Durial321? | Depends. Are you a mod? | >No. | (evil)Then yes. Nice hat, by the way.
+CHAT | >What really happened in 2006? | There was a house party. It got crowded. | >And then? | (evil)And then it got a lot less crowded.
+CHAT | (sad)Everybody talks about the massacre. Nobody asks how I felt. | >How did you feel? | (laugh)RICH! For about an hour!
+CHAT | >Do you ever feel guilty? | (think)I gave most of it away, you know. | >To the victims? | (laugh)God, no. To my friends.
+CHAT | Can I hold your weapon for a second? | >Why? | (think)Research.
+CHAT | >Why is your party hat green? | (happy)Finders keepers. | >Where did you find it? | (evil)On a head.
+CHAT | (worried)Was that a mod? Behind the tree? | >I don't see anybody. | (worried)That's what they WANT you to say.
+CHAT | >What did you learn from it all? | (think)Never kill people in front of witnesses. | >And that killing people is wrong? | (confused)What? No. Why?
+HURT | (worried)They're hitting me. ME! And I'm not even bugged! | >Welcome to the normal game. | (sad)It's horrible here.
+HOME | (happy)Ahh. This is where I became famous. | >People died here. | (laugh)People died, items dropped. Good times.
+WEARING | (evil)Ooh. A party hat. And you just... wear it outside? | >You're my pet. You wouldn't. | (evil)Sleep well tonight, master.
+FIRST | (happy)My old friend! | >You used it on half the server. | (laugh)It has seen more hats than a hatstand.
+LAST | (happy)Is that mine? | >No, it's MINE. | (think)Funny. That's what the last guy said.
+STRANGER | (evil)Nice gear. Do you come here often? Alone?
+GREET | Relax. I'm harmless now. Mostly.
+HUSH | Sure. That's how I did it back then too.
+LOUD | (laugh)Good, I was running out of new nicknames for you.
+HOMES | 11826 11828 11829 11827 12084
+WORN | Green partyhat | Red partyhat | Blue partyhat | Purple partyhat | White partyhat | Yellow partyhat | Partyhat
+"""
+
+    private const val DICK = """
+CHAT | >Why do they call you Lil' Dick? | (angry)It's short for Richard. | >Lil' Richard? | (sad)...That would have been SO much better.
+CHAT | (angry)What are you smiling at? | >Nothing! | (angry)It's the name again, isn't it? | >...It's a good name.
+CHAT | I used to be enormous, you know. | >What happened? | (sad)I went swimming in the cold. | >Really? | (angry)NO! You made me a PET!
+CHAT | >Does size matter? | (angry)Ask the noob I killed yesterday. | >What did he say? | (laugh)He said 'ow'. And then he laughed. And then 'ow' again.
+CHAT | (sad)Nobody ever shouts my name with respect. | >I do! | (think)Go on then. | >LIL' DICK! | (sad)...You see? They're all staring now.
+CHAT | >What do you eat? | Prayers, mostly. | >What do they taste like? | (happy)A bit like chicken. Desperate chicken.
+CHAT | (worried)Do you talk about me when I'm in the bag? | >Never. | (angry)I can hear through the leather, master.
+CHAT | >You're actually quite cute. | (angry)I am a GHOST of WAR. | >With tiny hooves. | (sad)...With tiny hooves.
+HURT | (sad)Don't look at me. I'm not at my best right now. | >It happens to everybody. | (angry)STOP SAYING THAT!
+HOME | (happy)The Revenant Caves! Home! | >Do the others know your nickname? | (worried)Don't you DARE.
+WEARING | (happy)Revenant gear! You've got taste. | >Is it from a friend of yours? | (sad)It's from Gary. Gary never made fun of me.
+FIRST | (confused)Is that a joke about my name? | >It's a bone for your dinner. | (angry)...I'm watching you.
+LAST | (angry)I'm not a DOG. | >You don't want it? | (worried)I didn't say that. Leave it there. Look away.
+STRANGER | (angry)Not a word about my name. NOT A WORD.
+GREET | Before you ask: it's short for Richard.
+HUSH | (sad)Fine. I'll keep it small.
+LOUD | (laugh)Finally! I'm coming out loud and proud of my VOICE!
+HOMES | 12701 12702 12703 12957 12958 12959
+WORN | Craw's | Viggora's | Thammaron's | Amulet of avarice | Bracelet of ethereum | Webweaver | Ursine | Accursed
+"""
+
+    private const val MARK = """
+CHAT | (happy)Pick a card! Any card! | >The seven of swords? | (confused)No, that's my last one. Pick another. | >You only have one card? | (sad)It's been a hard year.
+CHAT | >Weren't you called Magic Mark? | (sad)I had to cut costs. | >You cut the magic? | I cut the 'big'.
+CHAT | (happy)I can make a coin disappear. Give me one. | >Here. | (happy)Gone! | >Where did it go? | (laugh)To the pub.
+CHAT | >Is that wine? | (think)It's red. | >That's not an answer. | (evil)It was somebody. Now it's red.
+CHAT | (think)What blood type are you, master? | >Why do you ask? | (happy)No reason. | (evil)Do you bruise easily?
+CHAT | >What was your best show ever? | (happy)I sawed a man in half in Varrock. | >And then you put him back together? | (confused)You're supposed to put them back together?
+CHAT | (sad)My rabbit left me. | >What did it say? | (sad)It said I was all smoke and no mirrors.
+CHAT | >Are you drunk? | (happy)Only on life! | >Whose life? | (laugh)Some fellow from Draynor.
+HURT | (worried)I'm spilling the good stuff everywhere! | >Is that your own blood? | (think)Mostly. | (sad)Such a waste.
+HOME | (happy)Edgeville! The best open bar in the world! | >There's no bar here. | (evil)There are so many noobs here, master. So many.
+WEARING | (happy)A wizard's hat! We could be a double act! | >What would I do? | (evil)You'd be the one in the box.
+FIRST | (happy)Oh! A little nibble before dinner! | >It's a rune. | (laugh)It's a RAISIN, master. A raisin.
+LAST | (happy)A proper wand! Look at the size of it! | >Can you do something with it? | (think)I can lean on it when I've had a few.
+STRANGER | (happy)Free tickets! Front row! Bring your neck!
+GREET | (happy)Pick a card, colleague.
+HUSH | And for my next trick: silence. Ta-da.
+LOUD | (laugh)And the voice... REAPPEARS!
+HOMES | 12342 12343 12086
+WORN | Wizard hat | Blue wizard | Mystic | Ahrim's | Magician | Vyre | Blood
+"""
+
+    private const val DSCIM = """
+CHAT | hey m8 can i borrow 100k | >You already owe me 100k. | (laugh)lol so its 200k then. ez maths
+CHAT | (happy)omg i trim armour 4 free!!! | >I know that trick. | (sad)ye every1 does now. ruined my business m8
+CHAT | >Why do you talk like that? | like wot | >Like it's 2005. | (confused)wait. its not 2005???
+CHAT | (angry)some1 hacked me omg!!! | >Did you give him your password? | (angry)NO!!! | (worried)...i said it backwards
+CHAT | >What's your combat style? | (happy)strength only m8. pure!!! | >You have a scarf, a mask and gloves. | (angry)its called fashun noob
+CHAT | (happy)wanna b in my clan? | >How many members? | (happy)me n my bro | >Is he online? | (sad)no he has skool
+CHAT | >Do you ever use anything but a dragon scimitar? | (confused)there is other weapons?? | >Lots. | (laugh)lol nice try noob
+CHAT | (evil)double ur money m8! gimme 1k i giv u 2k | >Here's 1k. | (happy)k n1 here is 2k | >It works! | (evil)now giv me ur bank
+HURT | (worried)omg i need a surge pot so bad | >How about some food? | (confused)food?? im a dscimer not a cook lol
+HOME | (happy)EDGE!!! best place in the world!!! | >Shall we go in? | (worried)u first m8. im right behind u. like far behind
+WEARING | (happy)OMG U GOT 1 TOO!!! dscim bros!!! | >Shall we be friends? | (angry)no. 1v1 me
+FIRST | (happy)omg my precious!!! | >I didn't know you could be gentle. | (laugh)lol i sleep next 2 it
+LAST | (angry)ew a whip. rich kid wep | >It's a lot better, you know. | (sad)i kno. i cant afford it ok
+STRANGER | hey u! buying ur stuff 5gp
+GREET | sup noob. 1v1?
+HUSH | (sad)k ill type quieter
+LOUD | (laugh)CAPS LOCK IS BACK BABY!!!
+HOMES | 12342 12343 12087
+WORN | Dragon scimitar
+"""
+
+    private const val COW = """
+CHAT | (think)Have you ever really LOOKED at a cow? | >Sure. | (worried)And it looked back, didn't it? | >I suppose so. | (angry)THAT is how it starts.
+CHAT | >Why do you hate cows so much? | (sad)One of them killed me at level 3. | >That happens to everyone! | (angry)She LAUGHED, master.
+CHAT | >How many cows have you killed? | (happy)1337. | >You should stop counting. | (evil)I can't. They're counting too.
+CHAT | (think)Four stomachs. FOUR. | >So? | (worried)What do they need the other three for?
+CHAT | >Would you like a glass of milk? | (angry)Would YOU like to drink from the enemy? | >It's good for your bones. | (worried)That's what they told you to say.
+CHAT | (happy)I wrote a book about cows! | >What's it called? | (evil)'Burgers'. It's a cookbook.
+CHAT | >Have you ever met a nice cow? | (think)Once. In a bun.
+CHAT | (worried)They sleep standing up, you know. | >I think that's horses. | (angry)That's what the horses want you to think. | (worried)Oh gods. The horses are in on it.
+HURT | (sad)I've been through worse. A calf once had me against a fence. | >A calf? | (angry)A BIG calf!
+HOME | (angry)The field. The headquarters. | >It's just a cow field. | (evil)Stay low. Follow my lead. Kill everything that moos.
+WEARING | (happy)Cowhide! You're wearing their skin! | >It's just cheap leather armour. | (evil)It's a MESSAGE.
+FIRST | (happy)Long handle, big blade. Do you know why? | >So you can hit from a distance? | (worried)So I don't have to smell them.
+LAST | (angry)Where did you get that? | >I milked a cow. | (sad)You touched one. | (angry)You TOUCHED one!
+STRANGER | (think)Quick question: do you own any bells?
+GREET | (think)Are you a cow? Be honest.
+HUSH | (evil)Good idea. They have big ears.
+LOUD | (happy)Good. I have a LOT to say about cows.
+HOMES | 12851 12850 12595 11313 11314
+WORN | Leather | Hard leather | Studded | Cow | Rune halberd
+"""
+
+    private const val PERDU = """
+CHAT | (angry)Fourteen thousand. | >Fourteen thousand what? | (angry)Capes. I have repaired fourteen thousand capes. | >That's impressive! | (sad)They were all FIRE capes. Do you know how hot those are?
+CHAT | >You seem a bit stressed. | (angry)STRESSED? | >Maybe take a holiday? | (laugh)Ha! HAHAHA! | (sad)...I don't know what that is.
+CHAT | >Why did you pick up a sword? | A customer asked me: 'can you do it any faster?' | >And then? | (evil)I did it faster.
+CHAT | (angry)Do you people read the sign? | >Which sign? | (angry)THERE IS A SIGN!
+CHAT | >What's the strangest thing you ever got back? | (think)A leg. | >Plate legs? | (sad)No.
+CHAT | (sad)I wanted to be a dancer, you know. | >What went wrong? | (angry)Somebody handed me a broken helmet and said 'quick question'.
+CHAT | >Can I get a discount? | (angry)Can I get your kidney? | >So that's a no? | (think)Let's call it an opening offer.
+CHAT | (happy)Today a customer said 'thank you'. | >That's nice! | (sad)Then he broke it again. In front of the counter.
+HURT | (angry)Look at my shirt! LOOK AT IT! | >I can pay for that. | (happy)...I'm feeling a bit better already.
+HOME | (worried)No. Not here. They'll see me. | >Who? | (worried)The CUSTOMERS. They never stop coming. Hide me.
+WEARING | (think)That's one of mine. I know those stitches. | >You do lovely work. | (angry)And you do your best to ruin it.
+FIRST | (evil)Careful. It's heavier than your debts. | >How do you even lift it? | (angry)Twenty years of other people's platebodies.
+LAST | (angry)Oh, you brought me a HAMMER. | >I thought you'd like it. | (angry)Do you bring a fisherman a fish? | (sad)...Leave it on the pile.
+STRANGER | (angry)We're CLOSED. Read the sign.
+GREET | (angry)Take a number and wait.
+HUSH | (think)Peace and quiet. Is this what lunch is like?
+LOUD | (angry)Good! I have a list of complaints. Page one!
+HOMES | 12598 12597 12600 12344
+WORN | Fire cape | Infernal cape | Fighter torso | Void knight | Elite void | Dragon defender | Avernic defender | Barrows gloves
+"""
+
+    private const val SARA = """
+CHAT | (think)You were four seconds late this morning. | >Late for what? | Breakfast prayer. | >I didn't know there was one. | (angry)There is ALWAYS one.
+CHAT | >Do you ever have fun? | (happy)On Thursdays I polish the candlesticks. | >That's fun? | (happy)Twice if I've been good.
+CHAT | >Why is your robe so white? | (happy)Purity of heart. | >Really? | (worried)And a great deal of bleach.
+CHAT | (angry)Zammy put a frog in my bed. | >What did you do? | I forgave him. | (evil)Then I set his eyebrows straight. With a hammer.
+CHAT | >Did you just swear? | (worried)I certainly bloody did not. | >You did it again! | (sad)...I shall go and wash my mouth.
+CHAT | I keep a list of all your sins. | >How long is it? | (think)Can you carry a table? | >Why? | It needs a second table.
+CHAT | >What is the meaning of life? | (happy)Order! Discipline! Clean fingernails! | >Not happiness? | (confused)How would clean nails not make you happy?
+CHAT | (sad)Nobody ever invites me to a party. | >Would you come? | (happy)Of course! At eight! With a book! | (happy)And I'd leave at nine!
+HURT | (worried)There is a stain. THERE IS A STAIN. | >You're bleeding! | (angry)And it won't come OUT!
+HOME | (angry)The Mage Arena. Listen to them. Shouting. Swearing. | >You used to shout here too. | (happy)I shouted POLITELY.
+WEARING | (happy)At last! Somebody who is properly dressed! | >Thank you! | (think)Your collar is crooked. | (worried)Don't move. I can't look at it.
+FIRST | (happy)A holy staff! Hold it upright. UPRIGHT! | >Like this? | (angry)You're holding it like a broom, you heathen.
+LAST | (angry)Take that thing away from me! | >It's only a cape. | (angry)It's RED. With my skin tone?!
+STRANGER | (think)Stand up straight when a holy man ignores you.
+GREET | Good day. Your shoes are dirty.
+HUSH | Silence is golden. Like my staff.
+LOUD | (happy)Wonderful! We'll begin with a short hymn. Forty verses.
+HOMES | 12349 12350 10042
+WORN | Saradomin | Holy | Initiate | Proselyte | Monk's | White
+"""
+
+    private const val ZAMMY = """
+CHAT | (evil)Do you want to do a crime? | >What kind of crime? | (happy)Ooh, there are KINDS! I love this one!
+CHAT | >What's your evil plan? | (evil)Step one: chaos. | >And step two? | (confused)...People have a step two?
+CHAT | (happy)I set fire to a bucket of water today. | >That's impossible! | (sad)I know. I sat there for hours.
+CHAT | >Why do you wear a mask? | (evil)So that nobody recognises me. | >You're wearing a big red cape. | (angry)Nobody recognises me IN THE FACE.
+CHAT | (evil)I would sell your soul for a sandwich. | >That's a bit rude. | (think)You're right. | (evil)A sandwich and a drink.
+CHAT | >Have you ever done anything nice? | (worried)Who told you? | >Told me what? | (angry)It was ONE kitten and it was STUCK.
+CHAT | (happy)I spat in Sara's holy water. | >That's disgusting! | (laugh)He says it has never tasted so blessed!
+CHAT | >Are you really evil? | (evil)I put the milk in first. | >You MONSTER.
+HURT | (laugh)Ha! Pain! I love pain! | >Really? | (sad)No. It hurts. It really hurts.
+HOME | (happy)The Mage Arena! I burned that wall! And that one! | >And the third one? | (evil)Give me five minutes.
+WEARING | (happy)Red and black! Now you look like a proper villain! | >I just like the colours. | (evil)That's how it begins.
+FIRST | (happy)Ooh! Point it at something dry! | >I don't think I should. | (evil)Point it at Sara, then.
+LAST | (laugh)Is that Sara's cape? Give it here! | >What will you do with it? | (evil)I'm all out of toilet paper.
+STRANGER | (evil)Psst. Your master's back is flammable.
+GREET | (evil)Is that hair real? Is it flammable?
+HUSH | (evil)Whispering is even creepier. Good.
+LOUD | (laugh)MUAHAHAHA! I've been holding that one in!
+HOMES | 12349 12350 11831
+WORN | Zamorak | Unholy | Black | Infernal cape
+"""
+
+    private const val GUTHIX = """
+CHAT | (worried)Shh. The tree is telling a story. | >What's it about? | (sad)A man with an axe. It doesn't end well.
+CHAT | >What does balance mean, exactly? | (think)For every nap there is another nap.
+CHAT | >How old are you? | (think)Do you see that oak? | >Yes? | I knew it when it was a nut. | (sad)So did the squirrel that forgot it.
+CHAT | (angry)Somebody cut down a yew in Edgeville. | >That happens all the time. | (angry)I KNOW. I haven't slept since. | (worried)Well. A bit. This morning. And after lunch.
+CHAT | >Are you on Sara's side or Zammy's? | (think)Both. Neither. Yes. | >That's not an answer. | That's balance.
+CHAT | >Did you just yawn in the middle of a fight? | (think)I inhaled strategically.
+CHAT | (happy)I made you a tea. From the forest. | >What's in it? | (think)Forest.
+CHAT | >What do you want for your birthday? | (happy)A seed. | >Just one? | (evil)You'd be surprised what one seed can do to a castle.
+HURT | (sad)A leaf fell off. | >That's your ear bleeding. | (worried)Oh. That's a different season altogether.
+HOME | (angry)Mage Arena. Not a single tree. | >It's the Wilderness. | (angry)Nothing wild about it. It's just MUD.
+WEARING | (happy)Green suits you. You look like a healthy shrub. | >Thanks? | Don't let a goat see you.
+FIRST | (happy)Ah. Good wood. Good grain. | >You can tell? | (sad)Her name was Willow.
+LAST | (happy)My blanket! | >It's a holy cape. | (think)It's a holy BLANKET. Give.
+STRANGER | (think)You're standing on an ant. It had plans.
+GREET | (think)Hello. Quietly, please.
+HUSH | (happy)Oh, thank you. Good night.
+LOUD | (sad)Already? I was having such a lovely dream.
+HOMES | 12349 12350 11575
+WORN | Guthix | Druid | Green | Splitbark
+"""
+
+    private const val STRANGER = """
+CHAT | You look like someone who owns diamonds. | >I don't. | (think)That is what someone who owns diamonds would say.
+CHAT | >Who are you? | (evil)Nobody. | >What's your name? | (evil)Also Nobody. It's a family name.
+CHAT | >Didn't you once attack me in the desert? | (worried)What desert? | >The big one. With the sand. | (think)Never heard of it. Is it nice?
+CHAT | (worried)Don't turn around. | >Why not? | I'm not finished with your backpack.
+CHAT | >What are you hiding under that hood? | (evil)Another hood. | >And under that one? | (sad)A very bad haircut.
+CHAT | (think)I once robbed a man who was robbing me. | >Who won? | (confused)We both came home with our own wallet.
+CHAT | >Who do you work for? | (evil)I could tell you, but then I'd have to kill you. | >You always say that. | (angry)And I've been very patient about it.
+CHAT | (happy)I bought you a present. | >That's so kind! Where did you buy it? | (think)'Bought' was the wrong word.
+HURT | (worried)Somebody sold us out. | >You were hit by the monster in front of you. | (angry)And who told the monster we were coming, hm?
+HOME | (worried)The desert. I've never been here. | >Then why is your name carved in that wall? | (angry)It says 'Nobody'. That proves NOTHING.
+WEARING | (happy)A proper dark cloak. You learn fast. | >Do I look mysterious? | (laugh)You look like a curtain. But a mysterious curtain.
+FIRST | (evil)Lovely balance. It goes in like butter. | >How do you know? | (worried)...I bake.
+LAST | (happy)A DIAMOND! | >Hands off. | (evil)Of course. Close your eyes for a second.
+STRANGER | (evil)You never saw me. And I never saw what's in your bag.
+GREET | (evil)We have never met. Keep it that way.
+HUSH | (happy)Now you're talking. I mean, now I'm not.
+LOUD | (think)Fine. But I'm using a different voice.
+HOMES | 12845 12590 12589 12846 13878
+WORN | Ghostly | Black desert | Desert | Shadow | Dragon dagger | Ring of visibility
+"""
+
+    private val TEXTS: Map<UniquePet, String> =
+        mapOf(
+            UniquePet.LIL_CHICKEN to CHICKEN,
+            UniquePet.CRAZY_GNOME to GNOME,
+            UniquePet.DURIAL321 to DURIAL,
+            UniquePet.LIL_DICK to DICK,
+            UniquePet.SMALL_MARK to MARK,
+            UniquePet.I_DSCIM_YOU to DSCIM,
+            UniquePet.COW1337 to COW,
+            UniquePet.ENRAGED_PERDU to PERDU,
+            UniquePet.BATTLEMAGE_SARA to SARA,
+            UniquePet.BATTLEMAGE_ZAMMY to ZAMMY,
+            UniquePet.BATTLEMAGE_GUTHIX to GUTHIX,
+            UniquePet.STRANGER to STRANGER,
+        )
+
+    private val FACES =
+        mapOf(
+            "angry" to FacialExpression.ANGRY, "sad" to FacialExpression.SAD, "laugh" to FacialExpression.LAUGH, "think" to FacialExpression.THINK,
+            "evil" to FacialExpression.EVIL, "worried" to FacialExpression.WORRIED, "confused" to FacialExpression.CONFUSED, "happy" to FacialExpression.HAPPY,
+        )
+
+    private val FACE = Regex("""^\((\w+)\)\s*(.+)$""")
+
+    fun line(text: String): Line {
+        if (text.startsWith(">")) return BarrowsPetTalk.p(text.drop(1).trim())
+        val match = FACE.find(text) ?: return BarrowsPetTalk.n(text)
+        val face = requireNotNull(FACES[match.groupValues[1]]) { "unknown face in '$text'" }
+        return BarrowsPetTalk.n(match.groupValues[2], face)
+    }
+
+    fun parse(text: String): Script {
+        val rows = text.lines().filter { it.isNotBlank() }.map { row -> row.split('|').map { it.trim() }.let { it[0] to it.drop(1) } }
+        fun cells(name: String) = requireNotNull(rows.firstOrNull { it.first == name }) { "no $name row" }.second
+        fun lines(name: String) = cells(name).map(::line)
+        return Script(
+            chats = rows.filter { it.first == "CHAT" }.map { row -> row.second.map(::line) },
+            hurt = lines("HURT"),
+            barrows = lines("HOME"),
+            wearing = lines("WEARING"),
+            stranger = lines("STRANGER").single(),
+            weapon = lines("LAST"),
+            greets = line(cells("GREET").single()).text,
+            prop = lines("FIRST"),
+            home = cells("HOMES").single().split(' ').map { it.toInt() }.toSet(),
+            worn = cells("WORN"),
+            hushed = lines("HUSH").single(),
+            loud = lines("LOUD").single(),
+        )
+    }
+
+    val SCRIPTS: Map<FightingPet, Script> = TEXTS.entries.associate { (pet, text) -> pet to parse(text) }
+}

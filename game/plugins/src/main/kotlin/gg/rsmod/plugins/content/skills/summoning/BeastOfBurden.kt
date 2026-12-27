@@ -289,6 +289,16 @@ object BeastOfBurden {
             moveToDeathsOffice(player, key)
         }
     }
+
+    /** PETS-9-2712: the pet itself is taken away (a payment that went back): what it carried is the player's own and goes to Death's Office. */
+    fun rescuePetCargo(
+        player: Player,
+        pet: String,
+    ) {
+        val key = Pets.baseItem(pet)?.let { petPackKey(it) } ?: return
+        if (player.containers[key]?.rawItems?.any { it != null } == true) moveToDeathsOffice(player, key)
+    }
+
     /** True if [npcId] is a beast of burden - a familiar the player can hand items to. */
     fun isBobNpc(npcId: Int): Boolean = beastOfBurdenStorage.keys.any { it.npc == npcId }
 

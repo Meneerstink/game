@@ -147,7 +147,7 @@ class ClassicPetsTests {
         val classic = Pets.variants.filter { it.classic }
         assertTrue(classic.size >= 150, "${classic.size} 667 pets")
         // The six Barrows brothers have their own scripts ([BarrowsPetTalk], pinned by BarrowsPetsTests).
-        for (v in classic.filter { BarrowsPets.Brother.named(it.name) == null }) {
+        for (v in classic.filter { FightingPet.named(it.name) == null }) {
             val chats = ClassicPetTalk.chatsFor(v.npc)
             assertTrue(chats != null && chats.size in 2..3, "${v.name}: ${chats?.size} conversations")
             for (chat in chats!!) {

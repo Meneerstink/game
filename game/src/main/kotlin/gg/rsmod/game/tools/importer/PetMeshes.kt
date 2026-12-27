@@ -1,0 +1,211 @@
+package gg.rsmod.game.tools.importer
+
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+/**
+ * PETS-9-2712: the meshes the unique pets need besides the npc's own - a weapon for a skeleton it was not made for, a talking head for an npc
+ * that has none (cut out of its own body), and the inventory icon. All work is done on [TexturedMesh667], so textures survive.
+ *
+ * Units: fine (a mesh of version 12 is multiplied by 4, as the client does when it loads one). An npc looks towards negative z, y points down.
+ */
+object PetMeshes {
+    /** Moves with the whole head in every talking pose of the 667 head rig (base 2165): the label of a loose hat. */
+    const val HEAD_LABEL = 190
+
+    /** The lower jaw on that rig. */
+    const val JAW_LABEL = 112
+
+    /** The height of an ordinary 667 dialogue head (y -800..700). */
+    private const val HEAD_HEIGHT = 1500.0
+
+    /** The client's `Mesh.upscale`, written as version 15 (texture scales in three bytes), the version of the cache's own newest meshes. */
+    fun fine(mesh: TexturedMesh667): TexturedMesh667 {
+        if (mesh.version == 15) return mesh
+        require(mesh.version in 12..14) { "mesh version ${mesh.version}" }
+        val by = if (mesh.version < 13) 4 else 1
+        return mesh.copy(
+            version = 15,
+            vertices = mesh.vertices.map { v -> IntArray(3) { v[it] * by } },
+            spaces =
+                mesh.spaces.map { s ->
+                    if (s.type == 0) return@map s
+                    val scale = scales(s, mesh.version)
+                    s.with(scale = intArrayOf(scale[0] * by, scale[1] * by, if (s.type == 1) scale[2] else scale[2] * by))
+                },
+        )
+    }
+
+    private fun scales(
+        space: TexturedMesh667.Space,
+        version: Int,
+    ): IntArray {
+        val widths = if (version >= 15) intArrayOf(3, 3, 3) else if (version == 14) intArrayOf(2, 3, 2) else intArrayOf(2, 2, 2)
+        var at = 0
+        return IntArray(3) { k -> (0 until widths[k]).fold(0) { acc, _ -> (acc shl 8) or (space.scale[at++].toInt() and 0xFF) } }
+    }
+
+    private fun TexturedMesh667.Space.with(
+        def: IntArray = this.def,
+        scale: IntArray = scales(this, 15),
+    ) = TexturedMesh667.Space(
+        type, def, scale.flatMap { v -> listOf((v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte()) }.toByteArray(), rotation, direction, offset,
+    )
+
+    private fun TexturedMesh667.copy(
+        version: Int = this.version,
+        vertices: List<IntArray> = this.vertices,
+        colour: IntArray = this.colour,
+        spaces: List<TexturedMesh667.Space> = this.spaces,
+        vertexLabel: ByteArray? = this.vertexLabel,
+        faceLabel: ByteArray? = this.faceLabel,
+    ) = TexturedMesh667(version, vertices, faces, shading, priority, alpha, texture, space, colour, spaces, vertexLabel, faceLabel)
+
+    fun recoloured(
+        mesh: TexturedMesh667,
+        recolours: Map<Int, Int>,
+    ) = mesh.copy(colour = IntArray(mesh.colour.size) { recolours[mesh.colour[it]] ?: mesh.colour[it] })
+
+    fun labels(mesh: TexturedMesh667): IntArray = IntArray(mesh.vertices.size) { i -> mesh.vertexLabel?.let { it[i].toInt() and 0xFF } ?: -1 }
+
+    fun labelled(
+        mesh: TexturedMesh667,
+        label: (Int) -> Int,
+    ) = mesh.copy(vertexLabel = ByteArray(mesh.vertices.size) { label(it).toByte() }, faceLabel = null)
+
+    /** The faces whose three corners all pass [keep]; vertices only a texture space points at stay too. */
+    fun cut(
+        mesh: TexturedMesh667,
+        keep: (Int) -> Boolean,
+    ): TexturedMesh667 {
+        val faces = mesh.faces.indices.filter { f -> mesh.faces[f].all(keep) }
+        require(faces.isNotEmpty()) { "nothing left after the cut" }
+        val spaces = faces.filter { mesh.texture[it] != 0 && mesh.space[it] != 0 }.map { mesh.space[it] - 1 }.toSortedSet().toList()
+        val vertices = (faces.flatMap { mesh.faces[it].toList() } + spaces.filter { mesh.spaces[it].type == 0 }.flatMap { mesh.spaces[it].def.toList() }).toSortedSet().toList()
+        val number = vertices.withIndex().associate { (to, from) -> from to to }
+        fun ByteArray.pick(of: List<Int>) = ByteArray(of.size) { this[of[it]] }
+        return TexturedMesh667(
+            version = mesh.version,
+            vertices = vertices.map { mesh.vertices[it] },
+            faces = faces.map { f -> IntArray(3) { number.getValue(mesh.faces[f][it]) } },
+            shading = mesh.shading?.pick(faces),
+            priority = mesh.priority.pick(faces),
+            alpha = mesh.alpha?.pick(faces),
+            texture = IntArray(faces.size) { mesh.texture[faces[it]] },
+            space = IntArray(faces.size) { i -> if (mesh.texture[faces[i]] == 0 || mesh.space[faces[i]] == 0) 0 else spaces.indexOf(mesh.space[faces[i]] - 1) + 1 },
+            colour = IntArray(faces.size) { mesh.colour[faces[it]] },
+            spaces = spaces.map { s -> mesh.spaces[s].let { if (it.type != 0) it else TexturedMesh667.Space(0, IntArray(3) { k -> number.getValue(it.def[k]) }) } },
+            vertexLabel = mesh.vertexLabel?.pick(vertices),
+            faceLabel = mesh.faceLabel?.pick(faces),
+        )
+    }
+
+    /** Every vertex through [turn] (a rotation about the origin), times [scale], plus [shift]; the texture axes turn along. */
+    fun moved(
+        mesh: TexturedMesh667,
+        scale: Double = 1.0,
+        shift: DoubleArray = DoubleArray(3),
+        turn: (DoubleArray) -> DoubleArray = { it },
+    ): TexturedMesh667 {
+        require(mesh.version == 15) { "make the mesh fine first" }
+        fun turned(v: IntArray) = turn(DoubleArray(3) { v[it].toDouble() })
+        return mesh.copy(
+            vertices = mesh.vertices.map { v -> turned(v).let { q -> IntArray(3) { (q[it] * scale + shift[it]).roundToInt() } } },
+            spaces =
+                mesh.spaces.map { s ->
+                    if (s.type == 0) return@map s
+                    val axis = turned(IntArray(3) { s.def[it].toShort().toInt() })
+                    val size = scales(s, 15)
+                    s.with(
+                        def = IntArray(3) { axis[it].roundToInt() and 0xFFFF },
+                        scale = IntArray(3) { if (s.type == 1 && it == 2) size[it] else (size[it] * scale).roundToInt() },
+                    )
+                },
+        )
+    }
+
+    /** A turn about the x axis: [degrees] below zero brings what points backwards (z) up. */
+    private fun aboutX(degrees: Double): (DoubleArray) -> DoubleArray {
+        val c = cos(Math.toRadians(degrees))
+        val s = sin(Math.toRadians(degrees))
+        return { v -> doubleArrayOf(v[0], v[1] * c - v[2] * s, v[1] * s + v[2] * c) }
+    }
+
+    private fun centre(points: List<IntArray>) = DoubleArray(3) { k -> points.sumOf { it[k].toDouble() } / points.size }
+
+    /** [weapon] (a worn model) gripped at the end of its hilt - what lies within [grip] of its rearmost point - and put in a hand at [hand]. */
+    fun inHand(
+        weapon: TexturedMesh667,
+        grip: Int,
+        degrees: Double,
+        hand: DoubleArray,
+        label: Int,
+        /** The hilt behind the guard (z above 0) this much further in: a two-hander's hilt sticks out behind a small hand. */
+        shorten: Int = 0,
+    ): TexturedMesh667 {
+        val mesh = fine(weapon).let { m -> m.copy(vertices = m.vertices.map { if (it[2] > 0) intArrayOf(it[0], it[1], it[2] - shorten) else it }) }
+        val rear = mesh.vertices.maxOf { it[2] }
+        val hilt = centre(mesh.vertices.filter { it[2] > rear - grip })
+        val gripped = moved(mesh, shift = DoubleArray(3) { -hilt[it] })
+        return labelled(moved(gripped, shift = hand, turn = aboutX(degrees))) { label }
+    }
+
+    /**
+     * A joint turns about the middle of all vertices with its label, so a weapon on the label of a joint would move the joint. This adds to
+     * [mesh] flat (never drawn) faces on the other side of [pivot], half as far and twice as many, which keep that middle at [pivot].
+     */
+    fun counterweight(
+        mesh: TexturedMesh667,
+        pivot: DoubleArray,
+        label: Int,
+    ): TexturedMesh667 {
+        // The client joins vertices on the same spot into one, so spots count once and every weight gets a spot of its own.
+        val spots = mesh.vertices.map { it.toList() }.toMutableSet()
+        val weights = ArrayList<IntArray>()
+        for (spot in spots.toList()) {
+            repeat(2) {
+                val at = IntArray(3) { (pivot[it] - (spot[it] - pivot[it]) / 2).roundToInt() }
+                while (!spots.add(at.toList())) at[2]++
+                weights += at
+            }
+        }
+        while (weights.size % 3 != 0) weights += weights.last()
+        val base = mesh.vertices.size
+        val extra = weights.size / 3
+        fun ByteArray.more(value: Int) = this + ByteArray(extra) { value.toByte() }
+        return TexturedMesh667(
+            version = mesh.version,
+            vertices = mesh.vertices + weights,
+            faces = mesh.faces + (0 until extra).map { i -> IntArray(3) { base + i * 3 + it } },
+            shading = mesh.shading?.more(0),
+            priority = mesh.priority.more(0),
+            // Fully see-through: three weights are a real triangle, it must never show.
+            alpha = (mesh.alpha ?: ByteArray(mesh.faces.size)).more(255),
+            texture = mesh.texture + IntArray(extra),
+            space = mesh.space + IntArray(extra),
+            colour = mesh.colour + IntArray(extra),
+            spaces = mesh.spaces,
+            vertexLabel = (mesh.vertexLabel ?: error("label the weapon first")) + ByteArray(weights.size) { label.toByte() },
+        )
+    }
+
+    /** [parts] of a body as a dialogue head: made [height] high, its middle where a 667 head has it, everything on [HEAD_LABEL] but the [jaw]. */
+    fun head(
+        parts: TexturedMesh667,
+        height: Double = HEAD_HEIGHT,
+        /** The body looks towards positive x (the chicken) and is turned to look ahead. */
+        sideways: Boolean = false,
+        /** Vertices of the lower jaw: by their label in the body, or by their place in the finished head. */
+        jaw: (label: Int, place: IntArray) -> Boolean = { _, _ -> false },
+    ): TexturedMesh667 {
+        val body = labels(parts)
+        val turned = if (sideways) moved(parts) { v -> doubleArrayOf(v[2], v[1], -v[0]) } else parts
+        val drawn = turned.faces.flatMap { it.toList() }.distinct().map { turned.vertices[it] }
+        val low = IntArray(3) { k -> drawn.minOf { it[k] } }
+        val high = IntArray(3) { k -> drawn.maxOf { it[k] } }
+        val scale = height / (high[1] - low[1])
+        val out = moved(turned, scale, DoubleArray(3) { k -> -(low[k] + high[k]) / 2.0 * scale - if (k == 1) 30 else 0 })
+        return labelled(out) { if (jaw(body[it], out.vertices[it])) JAW_LABEL else HEAD_LABEL }
+    }
+}

@@ -1,21 +1,28 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import gg.rsmod.game.model.Direction
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR
 import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.combat.WeaponStyle
+import gg.rsmod.game.model.collision.CollisionManager
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.path.MeleeReach
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ProjectileType
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.Anims
+import gg.rsmod.plugins.api.cfg.Gfx
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Sfx
+import gg.rsmod.plugins.api.ext.isProtectedFrom
 import gg.rsmod.plugins.api.ext.heal
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.npc
@@ -27,10 +34,6 @@ import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 import gg.rsmod.plugins.content.combat.canEngageCombat
 import gg.rsmod.plugins.content.combat.createProjectile
-import gg.rsmod.plugins.content.combat.formula.CombatFormula
-import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
-import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
-import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.combat.isAttackDelayReady
 import gg.rsmod.plugins.content.combat.isBeingAttacked
@@ -43,11 +46,18 @@ import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.content.combat.strategy.magic.SpellSounds
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
-import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
+import gg.rsmod.plugins.content.mechanics.poison.Poison
+import gg.rsmod.plugins.content.mechanics.prayer.AncientCurse
+import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
+import gg.rsmod.plugins.content.mechanics.prayer.Prayer
+import gg.rsmod.plugins.content.mechanics.prayer.Prayers
+import gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers
 import gg.rsmod.plugins.content.mechanics.pvp.AreaState
 import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
 import gg.rsmod.plugins.content.npcs.definitions.barrows.BarrowsSetEffects
+import gg.rsmod.plugins.content.skills.summoning.FightingPet.Effect
+import gg.rsmod.plugins.content.skills.summoning.FightingPet.Special
 import java.lang.ref.WeakReference
 
 /**
@@ -98,6 +108,17 @@ object BarrowsPets {
     /** Dharok's special: this much on top of his maximum when he is almost gone. */
     const val SPECIAL_DHAROK_EXTRA = 5
 
+    /** PETS-9-2712: "godsword-klap tot +3" and Enraged Perdu's "tot +3, hoe minder HP hij heeft". */
+    const val SPECIAL_EXTRA = 3
+
+    /** The god spells of the battle mages: Magic or Defence 3 lower; prayer points 2 at most, as Lil' Dick takes. */
+    const val GOD_DRAIN = 3
+    const val PRAYER_DRAIN = 2
+
+    /** "1 op 5 rake klappen". */
+    const val UNIQUE_EFFECT_PERCENT = 20
+    const val POISON_DAMAGE = 2
+
     /** Getting up and falling apart: the Warriors' Guild's animated armour (4166 / 4167, the same human skeleton as his own animations). */
     const val RISE_ANIMATION = 4166
     const val FALL_ANIMATION = 4167
@@ -105,63 +126,62 @@ object BarrowsPets {
     /** A defeated pet rests this long (100 cycles = 60 seconds) before it can be dropped again. */
     const val REST_CYCLES = 100
 
-    enum class Effect { WRETCHED_STRENGTH, INFESTATION, DEFILER, DRAIN }
-
     enum class Brother(
-        val petName: String,
-        val source: Int,
-        val style: StyleType,
-        val focus: FamiliarSkillFocus,
-        val speed: Int,
+        override val petName: String,
+        override val source: Int,
+        override val style: StyleType,
+        override val focus: FamiliarSkillFocus,
+        override val speed: Int,
         /** The real brother's combat level (OSRS Wiki; checked against npc 2025-2030 in the cache by BarrowsPetsTests). */
-        val combatLevel: Int,
+        override val combatLevel: Int,
         /** His maximum hit on a monster and on a player (owner 2026-12-26, NERF-2612). */
-        val maxHit: Int,
-        val maxHitPlayers: Int,
-        val range: Int,
-        val attackAnimation: Int,
-        val blockAnimation: Int,
-        val attackSound: Int,
+        override val maxHit: Int,
+        override val maxHitPlayers: Int,
+        override val range: Int,
+        override val attackAnimation: Int,
+        override val blockAnimation: Int,
+        override val attackSound: Int,
         /** His armour's own sound (Dharok and Ahrim have none in the cache: plate steps and a soft step). */
-        val stepSound: Int,
+        override val stepSound: Int,
         /**
          * His own voice: Talk-to, coming out and now and then. Before 2026-12-25 all six had GHOST_ATTACK (436), which renders at peak 10
          * of 128 - nobody could hear it. These render at peak 67-128 (measured with the client's SynthSound).
          */
-        val voice: Int,
-        val effect: Effect,
-        val drains: Int = -1,
-        val graphic: Int = -1,
-        val graphicHeight: Int = 0,
-        val projectile: Int = -1,
-        val projectileType: ProjectileType? = null,
-        val impactGraphic: Int = -1,
-        val impactSound: Int = -1,
-    ) {
+        override val voice: Int,
+        override val effect: Effect,
+        override val special: Special,
+        override val drains: Int = -1,
+        override val graphic: Int = -1,
+        override val graphicHeight: Int = 0,
+        override val projectile: Int = -1,
+        override val projectileType: ProjectileType? = null,
+        override val impactGraphic: Int = -1,
+        override val impactSound: Int = -1,
+    ) : FightingPet {
         AHRIM(
             "Lil' Ahrim", Npcs.AHRIM_THE_BLIGHTED, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 6, 98, 8, 6, 8, OsrsSeq.HUMAN_CAST_SURGE, 2079, 10338,
-            Sfx.FOOT_TRAMP_1, Sfx.BIGGHOST_APPEAR, Effect.DRAIN, drains = Skills.STRENGTH, graphic = OsrsGfx.FIRE_SURGE_CASTING, graphicHeight = 96,
+            Sfx.FOOT_TRAMP_1, Sfx.BIGGHOST_APPEAR, Effect.DRAIN, Special.DRAIN, drains = Skills.STRENGTH, graphic = OsrsGfx.FIRE_SURGE_CASTING, graphicHeight = 96,
             projectile = OsrsGfx.FIRE_SURGE_TRAVEL, projectileType = ProjectileType.MAGIC, impactGraphic = OsrsGfx.FIRE_SURGE_IMPACT, impactSound = 10337,
         ),
         DHAROK(
             "Lil' Dharok", Npcs.DHAROK_THE_WRETCHED, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 6, 115, 10, 9, 1, 2067, 2063, Sfx.DHAROK_ATTACK,
-            Sfx.DAGGANOTH_PLATE_BODY, Sfx.VANSTROM_LAUGHS, Effect.WRETCHED_STRENGTH,
+            Sfx.DAGGANOTH_PLATE_BODY, Sfx.VANSTROM_LAUGHS, Effect.WRETCHED_STRENGTH, Special.RAGE,
         ),
         GUTHAN(
             "Lil' Guthan", Npcs.GUTHAN_THE_INFESTED, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 6, 115, 7, 5, 1, 2080, 2063, Sfx.GUTHAN_ATTACK,
-            Sfx.GUTHAN_BREASTPLATE, Sfx.ZOMBIE_MOAN, Effect.INFESTATION,
+            Sfx.GUTHAN_BREASTPLATE, Sfx.ZOMBIE_MOAN, Effect.INFESTATION, Special.HEAL,
         ),
         KARIL(
             "Lil' Karil", Npcs.KARIL_THE_TAINTED, StyleType.RANGED, FamiliarSkillFocus.RANGED, 6, 98, 6, 4, 8, 2075, 424, 2695, Sfx.KARIL_SPIKEBODY,
-            Sfx.SKELETONS_HISS, Effect.DRAIN, drains = Skills.RANGED, projectile = 27, projectileType = ProjectileType.BOLT,
+            Sfx.SKELETONS_HISS, Effect.DRAIN, Special.DRAIN, drains = Skills.RANGED, projectile = 27, projectileType = ProjectileType.BOLT,
         ),
         TORAG(
             "Lil' Torag", Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 6, 115, 7, 5, 1, 2068, 2063, Sfx.TORAG_ATTACK,
-            Sfx.TORAG_BREASTPLATE, Sfx.GHOST_ATTACK2, Effect.DRAIN, drains = Skills.DEFENCE,
+            Sfx.TORAG_BREASTPLATE, Sfx.GHOST_ATTACK2, Effect.DRAIN, Special.DRAIN, drains = Skills.DEFENCE,
         ),
         VERAC(
             "Lil' Verac", Npcs.VERAC_THE_DEFILED, StyleType.STAB, FamiliarSkillFocus.ATTACK, 6, 115, 7, 5, 1, 2062, 2063, Sfx.VERAC_ATTACK,
-            Sfx.VERAC_BRASSARD, Sfx.BIGGHOST_LAUGH, Effect.DEFILER,
+            Sfx.VERAC_BRASSARD, Sfx.BIGGHOST_LAUGH, Effect.DEFILER, Special.PIERCE,
         ),
         ;
 
@@ -177,58 +197,32 @@ object BarrowsPets {
                     VERAC -> Items.VERACS_FLAIL
                 }
 
-        val combatClass: CombatClass
-            get() =
-                when (style) {
-                    StyleType.MAGIC -> CombatClass.MAGIC
-                    StyleType.RANGED -> CombatClass.RANGED
-                    else -> CombatClass.MELEE
-                }
+        override val key: String get() = name
 
-        val hitType: HitType
-            get() =
-                when (combatClass) {
-                    CombatClass.MAGIC -> HitType.MAGIC
-                    CombatClass.RANGED -> HitType.RANGE
-                    else -> HitType.MELEE
-                }
+        // The spade every brother remembers, and his own weapon.
+        override val props: List<Int> get() = listOf(Items.SPADE, weapon)
+        override val riseAnimation: Int get() = RISE_ANIMATION
+        override val fallAnimation: Int get() = FALL_ANIMATION
 
-        val formula: CombatFormula
-            get() =
-                when (combatClass) {
-                    CombatClass.MAGIC -> MagicCombatFormula
-                    CombatClass.RANGED -> RangedCombatFormula
-                    else -> MeleeCombatFormula
-                }
-
-        /** Real Barrows brothers have 1 in the levels they do not use. */
-        val attack: Int get() = if (combatClass == CombatClass.MELEE) LEVEL else 1
-        val strength: Int get() = if (combatClass == CombatClass.MELEE) LEVEL else 1
-        val ranged: Int get() = if (combatClass == CombatClass.RANGED) LEVEL else 1
-        val magic: Int get() = if (combatClass == CombatClass.MAGIC) LEVEL else 1
-
-        /** The follower npc; the Upgraded copy (a bound trinket) is another npc id and fights as well. */
-        val variant: Pets.Variant? get() = Pets.variants.firstOrNull { it.classic && it.name == petName }
+        // He climbs out of his coffin, and goes back into it.
+        override val outSound: Int get() = Sfx.COFFIN_OPEN
+        override val awaySound: Int get() = Sfx.COFFIN_CLOSE
 
         companion object {
-            private val BY_NAME = values().associateBy { it.petName }
-
-            fun named(name: String?): Brother? = BY_NAME[name]
-
             /** The brother npc [npcId] is, his carrying (Upgraded) copy too. */
-            fun of(npcId: Int): Brother? = named(Pets.variantOfNpc(npcId)?.takeIf { it.classic }?.name)
+            fun of(npcId: Int): Brother? = FightingPet.of(npcId) as? Brother
         }
     }
 
-    /** The brother npc [npcId] is as a fighter, carrying or not; null for every other npc. */
-    fun fighter(npcId: Int): Brother? = Brother.of(npcId)
+    /** The fighting pet npc [npcId] is, carrying or not; null for every other npc. */
+    fun fighter(npcId: Int): FightingPet? = FightingPet.of(npcId)
 
     fun canFight(npcId: Int): Boolean = fighter(npcId) != null
 
     fun combatLevel(npcId: Int): Int? = fighter(npcId)?.combatLevel
 
-    /** The step sound of [variant], or null when it is no Barrows brother. */
-    fun stepSound(variant: Pets.Variant): Int? = Brother.named(variant.name)?.stepSound
+    /** The step sound of [variant], or null when it does not fight. */
+    fun stepSound(variant: Pets.Variant): Int? = FightingPet.of(variant)?.stepSound
 
     /** Its damage and kills are its owner's, as for a familiar. */
     fun onSpawn(
@@ -368,7 +362,7 @@ object BarrowsPets {
         pet.attack(target)
         val fights = pet.getCombatTarget() === target
         if (fights && fresh) {
-            Brother.of(pet.id)?.let { BarrowsPetTalk.shout(pet, it, if (target is Player) BarrowsPetTalk.Moment.FIGHTS_PLAYER else BarrowsPetTalk.Moment.FIGHTS) }
+            fighter(pet.id)?.let { BarrowsPetTalk.shout(pet, it, if (target is Player) BarrowsPetTalk.Moment.FIGHTS_PLAYER else BarrowsPetTalk.Moment.FIGHTS) }
         }
         return fights
     }
@@ -401,6 +395,7 @@ object BarrowsPets {
             return
         }
         var target = pet.getCombatTarget() ?: return
+        var stepped = false
         while (live(owner, pet) && pet.canEngageCombat(target) && mayFight(owner, pet, target, silent = true)) {
             if (!pet.isAttackDelayReady()) {
                 task.wait(1)
@@ -408,11 +403,28 @@ object BarrowsPets {
                 continue
             }
             pet.facePawn(target)
-            if (!pet.moveToAttackRange(task, target, brother.range, brother.projectile >= 0)) {
+            // A pet that shoots stays where he has his target in sight: the shared range check only knows the target's east and north side, and
+            // sent him back onto his owner's tile from any other.
+            val shoots = brother.combatClass != CombatClass.MELEE
+            val inSight = shoots && inSight(pet.world.collision, pet.tile, target.tile, target.getSize(), brother.range)
+            if (!inSight && !pet.moveToAttackRange(task, target, brother.range, shoots)) {
+                // Near enough but something stands in between: no route "to within range" exists then, so he walks round it, up to the target.
+                if (shoots && !pet.hasMoveDestination() && pet.getCombatTarget() === target) pet.moveToAttackRange(task, target, 1, projectile = false)
                 task.wait(1)
                 target = pet.getCombatTarget() ?: break
                 continue
             }
+            if (!stepped && pet.tile == owner.tile && !owner.hasMoveDestination()) {
+                stepped = true
+                val spot = besideSpot(pet.world.collision, pet.tile, target.tile, target.getSize(), !shoots, brother.range)
+                if (spot != null) {
+                    pet.walkTo(spot)
+                    task.wait(1)
+                    target = pet.getCombatTarget() ?: break
+                    continue
+                }
+            }
+            stepped = false
             attack(pet, owner, target, brother)
             pet.postAttackLogic(target)
             task.wait(brother.speed)
@@ -422,35 +434,111 @@ object BarrowsPets {
         pet.removeCombatTarget()
     }
 
+    /**
+     * PETS-9-2712: the shortest way to an enemy often ends on the owner's own tile, where nobody sees a small pet. One step from there: beside
+     * the target for a pet that strikes, anywhere next to his owner with the target in sight for one that shoots. Null when there is no room.
+     */
+    fun besideSpot(
+        collision: CollisionManager,
+        from: Tile,
+        target: Tile,
+        targetSize: Int,
+        melee: Boolean,
+        range: Int = 1,
+    ): Tile? =
+        STEPS.filter { collision.canStep(from, it) }.map { from.step(it) }.firstOrNull { spot ->
+            val onTarget = spot.x in target.x until target.x + targetSize && spot.z in target.z until target.z + targetSize
+            !onTarget &&
+                if (melee) {
+                    MeleeReach.bordersWithoutWall(collision, spot, 1, 1, target, targetSize, targetSize)
+                } else {
+                    // Within his own reach, or he would walk straight back (Lil' Chicken casts from one tile).
+                    inSight(collision, spot, target, targetSize, range)
+                }
+        }
+
+    /** Whether a pet that shoots hits [target] from [from]: at most [range] tiles away, nothing in between, not on top of it. */
+    fun inSight(
+        collision: CollisionManager,
+        from: Tile,
+        target: Tile,
+        targetSize: Int,
+        range: Int,
+    ): Boolean =
+        from.height == target.height &&
+            maxOf(away(from.x, target.x, targetSize), away(from.z, target.z, targetSize)) in 1..range &&
+            collision.raycast(from, 1, 1, target, targetSize, targetSize, projectile = true)
+
+    private fun away(
+        from: Int,
+        target: Int,
+        size: Int,
+    ): Int = maxOf(target - from, from - (target + size - 1), 0)
+
+    private val STEPS =
+        listOf(
+            Direction.WEST, Direction.EAST, Direction.SOUTH, Direction.NORTH, Direction.SOUTH_WEST, Direction.SOUTH_EAST, Direction.NORTH_WEST,
+            Direction.NORTH_EAST,
+        )
+
     /** Dharok's lowest hit: 0 at full hitpoints, [DHAROK_MIN_HIT] when almost gone. */
     fun dharokMinHit(
         current: Int,
         max: Int,
     ): Int = if (max <= 0) 0 else (DHAROK_MIN_HIT * (max - current).coerceIn(0, max) + max / 2) / max
 
-    /** The highest hit of [brother] on [target] now: Dharok's special adds up to [SPECIAL_DHAROK_EXTRA] as his hitpoints run out. */
+    /**
+     * The highest hit of [brother] on [target] now. A special adds to it: Dharok's up to [SPECIAL_DHAROK_EXTRA] and Enraged Perdu's up to
+     * [SPECIAL_EXTRA] as his hitpoints run out, the Crazy Gnome's godsword [SPECIAL_EXTRA].
+     */
     fun maxHit(
         pet: Npc,
-        brother: Brother,
+        brother: FightingPet,
         target: Pawn,
         special: Boolean,
     ): Int {
         val normal = if (target is Player) brother.maxHitPlayers else brother.maxHit
-        if (!special || brother != Brother.DHAROK) return normal
+        if (!special) return normal
+        return normal +
+            when (brother.special) {
+                Special.RAGE -> anger(pet, SPECIAL_DHAROK_EXTRA)
+                Special.BERSERK -> anger(pet, SPECIAL_EXTRA)
+                Special.GODSWORD -> SPECIAL_EXTRA
+                else -> 0
+            }
+    }
+
+    /** [extra] when he is almost gone, 0 at full hitpoints. */
+    private fun anger(
+        pet: Npc,
+        extra: Int,
+    ): Int {
         val max = pet.getMaximumLifepoints()
         val missing = if (max <= 0) 0 else (max - pet.getCurrentLifepoints()).coerceIn(0, max)
-        return normal + if (max <= 0) 0 else (SPECIAL_DHAROK_EXTRA * missing + max / 2) / max
+        return if (max <= 0) 0 else (extra * missing + max / 2) / max
     }
+
+    /** What Cow1337 is out for. */
+    private val COWS = setOf("cow", "cow calf", "bull", "dairy cow", "zombie cow", "undead cow", "plague cow")
+
+    fun isCow(target: Pawn): Boolean = target is Npc && target.owner == null && target.def.name.lowercase() in COWS
+
+    /** Cow1337 against a cow: always a hit, always his highest. */
+    private fun butchers(
+        brother: FightingPet,
+        target: Pawn,
+    ): Boolean = brother.effect == Effect.COWS && isCow(target)
 
     /** The rolled damage of a hit that lands, 0..[maxHit]; a special that lands always hurts. */
     fun roll(
         pet: Npc,
-        brother: Brother,
+        brother: FightingPet,
         target: Pawn,
         special: Boolean = false,
     ): Int {
-        val low = if (brother.effect == Effect.WRETCHED_STRENGTH) dharokMinHit(pet.getCurrentLifepoints(), pet.getMaximumLifepoints()) else 0
         val high = maxHit(pet, brother, target, special)
+        if (butchers(brother, target)) return high
+        val low = if (brother.effect == Effect.WRETCHED_STRENGTH) dharokMinHit(pet.getCurrentLifepoints(), pet.getMaximumLifepoints()) else 0
         return pet.world.random(minOf(if (special) maxOf(low, 1) else low, high)..high)
     }
 
@@ -465,16 +553,25 @@ object BarrowsPets {
         return (SPECIAL_CYCLES - left) * Familiar.MAX_SPECIAL_POINTS / SPECIAL_CYCLES
     }
 
-    /** Whether [brother]'s next attack is his special: it is ready, and (Guthan) there is somebody to heal. */
+    /**
+     * Whether [brother]'s next attack is his special: it is ready, and it has something to do. Guthan waits for somebody to heal; against a
+     * player the I DSCIM YOU waits for a protection prayer to cut through and a Saradomin mage for prayer points to take.
+     */
     fun specialDue(
         owner: Player,
         pet: Npc,
-        brother: Brother,
+        brother: FightingPet,
+        target: Pawn? = null,
     ): Boolean {
+        if (brother.special == Special.NONE) return false
         val at = owner.attr[SPECIAL_AT] ?: return false
         if (owner.world.currentCycle < at) return false
-        return brother != Brother.GUTHAN || pet.getCurrentLifepoints() < pet.getMaximumLifepoints() ||
-            owner.getCurrentLifepoints() < owner.getMaximumLifepoints()
+        return when (brother.special) {
+            Special.HEAL -> pet.getCurrentLifepoints() < pet.getMaximumLifepoints() || owner.getCurrentLifepoints() < owner.getMaximumLifepoints()
+            Special.SEVER -> target !is Player || protects(target)
+            Special.GOD_DRAIN -> target !is Player || brother.drains != Skills.PRAYER || target.getCurrentPrayerPoints() > 0
+            else -> true
+        }
     }
 
     /** What the special does besides its damage, when it lands. */
@@ -482,36 +579,79 @@ object BarrowsPets {
         owner: Player,
         pet: Npc,
         target: Pawn,
-        brother: Brother,
+        brother: FightingPet,
     ) {
-        when (brother) {
-            Brother.GUTHAN -> {
+        when (brother.special) {
+            Special.HEAL -> {
                 pet.setCurrentLifepoints(minOf(pet.getMaximumLifepoints(), pet.getCurrentLifepoints() + SPECIAL_SELF_HEAL))
                 pet.graphic(GUTHAN_GRAPHIC)
-                if (!owner.isDead() && owner.getCurrentLifepoints() < owner.getMaximumLifepoints()) {
+                val master = !owner.isDead() && owner.getCurrentLifepoints() < owner.getMaximumLifepoints()
+                if (master) {
                     owner.heal(SPECIAL_OWNER_HEAL)
                     owner.graphic(GUTHAN_GRAPHIC)
                 }
+                PetMessages.special(owner, brother, target, if (master) 1 else 0)
             }
-            Brother.AHRIM, Brother.KARIL, Brother.TORAG -> {
-                // To at most [SPECIAL_DRAIN] below the target's own level: a fight never drains it further and further.
-                val floor = SpecialAttackSupport.baseLevel(target, brother.drains) - SPECIAL_DRAIN
-                SpecialAttackSupport.drain(target, brother.drains, minOf(SPECIAL_DRAIN, SpecialAttackSupport.currentLevel(target, brother.drains) - floor))
+            Special.DRAIN -> {
+                val drained = drainTo(target, brother.drains, SPECIAL_DRAIN)
+                var tired = false
                 if (brother == Brother.TORAG && target is Player) {
+                    tired = target.runEnergy > 0.0
                     target.runEnergy = (target.runEnergy - SPECIAL_RUN_ENERGY).coerceAtLeast(0.0)
                     target.sendRunEnergy(target.runEnergy.toInt())
                 }
                 drainGraphic(owner, target, brother)
+                if (drained > 0 || tired) PetMessages.special(owner, brother, target, drained)
             }
-            Brother.DHAROK, Brother.VERAC -> {}
+            Special.GOD_DRAIN -> {
+                val drained = if (brother.drains == Skills.PRAYER) leechPrayer(target) else drainTo(target, brother.drains, GOD_DRAIN)
+                if (drained > 0) PetMessages.special(owner, brother, target, drained)
+            }
+            Special.SEVER -> if (sever(target)) PetMessages.special(owner, brother, target)
+            Special.RAGE, Special.PIERCE, Special.GODSWORD, Special.BERSERK, Special.DOUBLE_STAB -> PetMessages.special(owner, brother, target)
+            Special.NONE -> return
         }
         BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.SPECIAL)
+    }
+
+    /** [skill] of [target] to at most [amount] below its own level: a fight never drains it further and further. Returns what went. */
+    private fun drainTo(
+        target: Pawn,
+        skill: Int,
+        amount: Int,
+    ): Int {
+        val before = SpecialAttackSupport.currentLevel(target, skill)
+        SpecialAttackSupport.drain(target, skill, minOf(amount, before - (SpecialAttackSupport.baseLevel(target, skill) - amount)))
+        return (before - SpecialAttackSupport.currentLevel(target, skill)).coerceAtLeast(0)
+    }
+
+    /** Takes up to [PRAYER_DRAIN] prayer points of a player; a monster has none. Returns how many. */
+    private fun leechPrayer(target: Pawn): Int {
+        if (target !is Player) return 0
+        val points = minOf(PRAYER_DRAIN, target.getCurrentPrayerPoints())
+        if (points > 0) target.decreasePrayerPoints(points)
+        return points
+    }
+
+    private fun protects(player: Player): Boolean = CombatClass.values().any { player.isProtectedFrom(it) }
+
+    /**
+     * The dragon scimitar's Sever without its five seconds: every protection prayer and curse goes off and may go straight on again (owner
+     * 2026-12-27). False when none was on.
+     */
+    private fun sever(target: Pawn): Boolean {
+        if (target !is Player || !protects(target)) return false
+        listOf(Prayer.PROTECT_FROM_MAGIC, Prayer.PROTECT_FROM_MISSILES, Prayer.PROTECT_FROM_MELEE, Prayer.PROTECT_FROM_SUMMONING).forEach { Prayers.deactivate(target, it) }
+        listOf(AncientCurse.DEFLECT_MAGIC, AncientCurse.DEFLECT_MISSILES, AncientCurse.DEFLECT_MELEE, AncientCurse.DEFLECT_SUMMONING)
+            .forEach { AncientCurses.deactivateCurse(target, it) }
+        RuinousPowers.deactivateProtection(target)
+        return true
     }
 
     private fun drainGraphic(
         owner: Player,
         target: Pawn,
-        brother: Brother,
+        brother: FightingPet,
     ) {
         when (brother) {
             Brother.TORAG -> target.graphic(TORAG_GRAPHIC)
@@ -523,8 +663,12 @@ object BarrowsPets {
         }
     }
 
-    private fun effectChance(brother: Brother): Int =
-        if (brother == Brother.AHRIM) BarrowsSetEffects.AHRIM_CHANCE_PERCENT else BarrowsSetEffects.SET_EFFECT_CHANCE_PERCENT
+    private fun effectChance(brother: FightingPet): Int =
+        when {
+            brother == Brother.AHRIM -> BarrowsSetEffects.AHRIM_CHANCE_PERCENT
+            brother is Brother -> BarrowsSetEffects.SET_EFFECT_CHANCE_PERCENT
+            else -> UNIQUE_EFFECT_PERCENT
+        }
 
     // ---- Ahrim's ice ------------------------------------------------------------------------------------------------
 
@@ -542,125 +686,194 @@ object BarrowsPets {
     const val ICE_FREEZE_TICKS = 8
     val ICE_SPELLS = listOf(CombatSpell.ICE_BLITZ, CombatSpell.ICE_BARRAGE)
 
+    /** Durial321 (owner 2026-12-27: "1 op 12 Ice Barrage, 5 sec, stapelt nooit"). */
+    const val DURIAL_ICE_CHANCE = 12
+
     /** The ice spell of this cast, null = [brother]'s ordinary attack. */
     fun iceSpell(
         world: World,
-        brother: Brother,
+        brother: FightingPet,
     ): CombatSpell? =
-        if (brother != Brother.AHRIM || world.random(ICE_CHANCE - 1) != 0) null else ICE_SPELLS[world.random(ICE_SPELLS.size - 1)]
+        when {
+            brother == Brother.AHRIM -> if (world.random(ICE_CHANCE - 1) != 0) null else ICE_SPELLS[world.random(ICE_SPELLS.size - 1)]
+            brother.effect == Effect.ICE -> if (world.random(DURIAL_ICE_CHANCE - 1) != 0) null else CombatSpell.ICE_BARRAGE
+            else -> null
+        }
 
-    /** An ice cast that hits: its graphic and sound on [target], and the short freeze when nothing else holds it. */
+    /** An ice cast that hits: its graphic and sound on [target], and the short freeze when nothing else holds it. True when it froze him. */
     fun iceLands(
         owner: Player,
         target: Pawn,
         spell: CombatSpell,
-    ) {
+    ): Boolean {
         spell.impactGfx?.let { target.graphic(it) }
         SpellSounds.of(spell)?.let { FamiliarAudio.play(owner, it.impact, at = target.tile) }
-        if (!target.isDead() && target.petFreeze(ICE_FREEZE_TICKS, owner) && target is Player) {
-            // Client Timers & Buffs: the freeze box shows this spell.
-            target.attr[gg.rsmod.plugins.content.mechanics.hud.BuffTimers.FREEZE_SPELL] = spell.uniqueId
-        }
+        if (target.isDead() || !target.petFreeze(ICE_FREEZE_TICKS, owner)) return false
+        // Client Timers & Buffs: the freeze box shows this spell.
+        if (target is Player) target.attr[gg.rsmod.plugins.content.mechanics.hud.BuffTimers.FREEZE_SPELL] = spell.uniqueId
+        return true
     }
+
+    /** The look of a special with a weapon's own move; the others look like his ordinary attack. */
+    private class Move(
+        val animation: Int?,
+        val graphic: Int,
+        val height: Int,
+        val sound: Int,
+    )
+
+    private fun move(brother: FightingPet): Move? =
+        when (brother.special) {
+            // The Judgement: a gnome cannot make a man's swing, so his own with the godsword's light and sound (synth 3865).
+            Special.GODSWORD -> Move(null, 2113, 0, 3865)
+            Special.SEVER -> Move(12031, 2118, 0, SEVER_SOUND)
+            Special.DOUBLE_STAB -> Move(Anims.DRAGON_DAGGER_SPECIAL, Gfx.DRAGON_DAGGER_SPECIAL, 92, Sfx.PUNCTURE)
+            else -> null
+        }
 
     private fun attack(
         pet: Npc,
         owner: Player,
         target: Pawn,
-        brother: Brother,
+        brother: FightingPet,
     ) {
-        val ice = iceSpell(pet.world, brother)
-        val animation = ice?.castAnimation?.first() ?: brother.attackAnimation
-        val attackSound = ice?.let { SpellSounds.of(it)?.cast } ?: brother.attackSound
-        val projectile = ice?.projectile ?: brother.projectile
-        pet.prepareAttack(brother.combatClass, brother.style, if (brother.combatClass == CombatClass.MELEE) WeaponStyle.CONTROLLED else WeaponStyle.ACCURATE)
-        pet.animate(animation, priority = true)
-        if (ice != null) {
-            ice.castGfx?.let { pet.graphic(it.id, petHeight(it.height)) }
-        } else if (brother.graphic >= 0) {
-            pet.graphic(brother.graphic, petHeight(brother.graphicHeight))
-        }
-        // One source per sound: an animation with its own audible frame sound is already heard by everyone near it.
-        if (!NpcCombatAudio.hasAudibleFrameSounds(pet, animation)) FamiliarAudio.play(owner, attackSound, at = pet.tile)
-        if (brother.combatClass == CombatClass.MELEE) target.animate(CombatConfigs.getBlockAnimation(target), priority = false)
-
-        var delay = 1
-        if (brother.projectileType != null) {
-            // The owner 2026-12-26: "de pijl van ahrims pet wordt te hoog afgevuurd", Karil's too - a man's height, for a small pet.
-            val type = brother.projectileType
-            // Ice Blitz has no projectile of its own.
-            if (projectile >= 0) {
-                pet.world.spawn(
-                    pet.createProjectile(
-                        target, projectile, startHeight = petHeight(type.startHeight), endHeight = type.endHeight, angle = type.angle,
-                        steepness = type.steepness, delay = type.delay, lifespan = type.delay + Combat.getProjectileLifespan(pet, target.tile, type),
-                    ),
-                )
-            }
-            delay = MagicCombatStrategy.getHitDelay(pet.getCentreTile(), target.getCentreTile())
-        }
-        if (BarrowsPetTalk.hurt(pet.getCurrentLifepoints(), pet.getMaximumLifepoints())) BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.WEAK)
-        val special = specialDue(owner, pet, brother)
+        PetMessages.fights(owner, pet, brother, target)
+        // Rolled first: a special that misses stays ready, and only one that lands shows its own move.
+        val due = specialDue(owner, pet, brother, target)
         // Verac's special goes through defence and prayer alike; nobody else gets past Protect from / Deflect Summoning.
         val blocked = FamiliarCombat.blockedBySummoningProtection(target)
         // Verac "Defiler": 25% of his attacks ignore the target's defence.
         val defiled = brother.effect == Effect.DEFILER && BarrowsSetEffects.rolls(pet.world, effectChance(brother))
-        val lands = (special && brother == Brother.VERAC) ||
-            (!blocked && (defiled || brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()))
-        val damage = if (lands) roll(pet, brother, target, special) else 0
-        // A special that misses stays ready.
-        val specialLands = special && damage > 0
+
+        fun rollHit(): Int {
+            val lands = (due && brother.special == Special.PIERCE) ||
+                (!blocked && (defiled || butchers(brother, target) || brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()))
+            return if (lands) roll(pet, brother, target, due) else 0
+        }
+        val first = rollHit()
+        val damages = if (due && brother.special == Special.DOUBLE_STAB) listOf(first, rollHit()) else listOf(first)
+        val specialLands = due && damages.any { it > 0 }
         if (specialLands) owner.attr[SPECIAL_AT] = owner.world.currentCycle + SPECIAL_CYCLES
-        FamiliarCombat.dealLedgerHit(
-            familiar = pet,
-            target = target,
-            ledgerMaxHit = damage * FamiliarCombat.LEDGER_UNITS_PER_HITPOINT,
-            landHit = damage > 0,
-            delay = delay,
-            minHitpoints = if (damage > 0) damage - 0.1 else 0.1,
-            onHit = { hit ->
-                if (live(owner, pet) && owner.isOnline) {
-                    val dealt = hit.hit.hitmarks.sumOf { it.damage }.coerceAtMost(target.getMaximumLifepoints())
-                    if (target is Npc) FamiliarAudio.playTargetDefend(owner, target)
-                    if (dealt > 0) {
-                        if (ice != null) {
-                            iceLands(owner, target, ice)
-                        } else {
-                            if (brother.impactGraphic >= 0) target.graphic(brother.impactGraphic, IMPACT_HEIGHT)
-                            if (brother.impactSound >= 0) FamiliarAudio.play(owner, brother.impactSound, at = target.tile)
+
+        val ice = if (specialLands) null else iceSpell(pet.world, brother)
+        val move = if (specialLands) move(brother) else null
+        val animation = move?.animation ?: ice?.castAnimation?.first() ?: brother.attackAnimations.let { it[pet.world.random(it.size - 1)] }
+        val attackSound = move?.sound ?: ice?.let { SpellSounds.of(it)?.cast } ?: brother.attackSound
+        val projectile = ice?.projectile ?: brother.projectile
+        pet.prepareAttack(brother.combatClass, brother.style, if (brother.combatClass == CombatClass.MELEE) WeaponStyle.CONTROLLED else WeaponStyle.ACCURATE)
+        pet.animate(animation, priority = true)
+        when {
+            move != null -> pet.graphic(move.graphic, brother.height(move.height))
+            ice != null -> ice.castGfx?.let { pet.graphic(it.id, brother.height(it.height)) }
+            brother.graphic >= 0 -> pet.graphic(brother.graphic, brother.height(brother.graphicHeight))
+        }
+        // One source per sound: an animation with its own audible frame sound is already heard by everyone near it.
+        if (attackSound >= 0 && !NpcCombatAudio.hasAudibleFrameSounds(pet, animation)) FamiliarAudio.play(owner, attackSound, at = pet.tile)
+        if (brother.combatClass == CombatClass.MELEE) target.animate(CombatConfigs.getBlockAnimation(target), priority = false)
+
+        var delay = 1
+        // The owner 2026-12-26: "de pijl van ahrims pet wordt te hoog afgevuurd", Karil's too - a man's height, for a small pet. Ice Blitz has
+        // no projectile of its own, a melee pet's ice (Durial321) flies like any spell's.
+        val type = brother.projectileType ?: ProjectileType.MAGIC.takeIf { ice != null }
+        if (type != null && projectile >= 0) {
+            pet.world.spawn(
+                pet.createProjectile(
+                    target, projectile, startHeight = brother.height(type.startHeight), endHeight = type.endHeight, angle = type.angle,
+                    steepness = type.steepness, delay = type.delay, lifespan = type.delay + Combat.getProjectileLifespan(pet, target.tile, type),
+                ),
+            )
+        }
+        if (brother.combatClass != CombatClass.MELEE || ice != null) delay = MagicCombatStrategy.getHitDelay(pet.getCentreTile(), target.getCentreTile())
+        if (BarrowsPetTalk.hurt(pet.getCurrentLifepoints(), pet.getMaximumLifepoints())) BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.WEAK)
+        // Of two stabs the first that lands carries the special.
+        val carries = damages.indexOfFirst { it > 0 }
+        damages.forEachIndexed { i, damage ->
+            FamiliarCombat.dealLedgerHit(
+                familiar = pet,
+                target = target,
+                ledgerMaxHit = damage * FamiliarCombat.LEDGER_UNITS_PER_HITPOINT,
+                landHit = damage > 0,
+                delay = delay,
+                minHitpoints = if (damage > 0) damage - 0.1 else 0.1,
+                onHit = { hit ->
+                    if (live(owner, pet) && owner.isOnline) {
+                        val dealt = hit.hit.hitmarks.sumOf { it.damage }.coerceAtMost(target.getMaximumLifepoints())
+                        if (target is Npc) FamiliarAudio.playTargetDefend(owner, target)
+                        if (dealt > 0) {
+                            if (ice != null) {
+                                if (iceLands(owner, target, ice)) PetMessages.freezes(owner, brother, target)
+                            } else {
+                                if (brother.impactGraphic >= 0) target.graphic(brother.impactGraphic, brother.impactHeight)
+                                if (brother.impactSound >= 0) FamiliarAudio.play(owner, brother.impactSound, at = target.tile)
+                            }
+                            if (owner.attr[XP_LOCK] != true) FamiliarCombat.creditExperience(owner, brother.focus, dealt)
+                            when {
+                                specialLands && i == carries -> applySpecial(owner, pet, target, brother)
+                                specialLands -> {}
+                                else -> applyEffect(owner, pet, target, brother, dealt, defiled)
+                            }
                         }
-                        FamiliarCombat.creditExperience(owner, brother.focus, dealt)
-                        if (specialLands) applySpecial(owner, pet, target, brother) else applyEffect(owner, pet, target, brother, dealt)
+                        BarrowsPetMoments.petHit(owner, pet, brother, target, dealt)
                     }
-                    BarrowsPetMoments.petHit(owner, pet, brother, target, dealt)
-                }
-            },
-            hitType = brother.hitType,
-        )
+                },
+                hitType = if (ice != null) HitType.MAGIC else brother.hitType,
+            )
+        }
     }
 
     /**
-     * The set effects that follow a successful hit: Guthan heals himself for the damage, the drains lower one undrained level. They show
-     * the real set effect graphics (Near-Reality CombatUtilities.java:49-52: 398 on Guthan, 399 / 400 / 401 on the target; the 667 cache
-     * has all four). Dharok's and Verac's effects have no graphic of their own.
+     * What follows a successful hit: Guthan heals himself for the damage, the drains lower one undrained level. They show the real set effect
+     * graphics (Near-Reality CombatUtilities.java:49-52: 398 on Guthan, 399 / 400 / 401 on the target; the 667 cache has all four). Dharok's and
+     * Verac's effects have no graphic of their own. The unique pets (owner 2026-12-27, one hit in five): prayer points, the damage as his own
+     * hitpoints, or poison from 2 - never on somebody who is poisoned already.
      */
     fun applyEffect(
         owner: Player,
         pet: Npc,
         target: Pawn,
-        brother: Brother,
+        brother: FightingPet,
         dealt: Int,
+        defiled: Boolean = false,
     ) {
-        if (brother.effect != Effect.INFESTATION && brother.effect != Effect.DRAIN) return
-        if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
-        if (brother.effect == Effect.INFESTATION) {
-            if (pet.getCurrentLifepoints() >= pet.getMaximumLifepoints()) return
-            pet.setCurrentLifepoints(minOf(pet.getMaximumLifepoints(), pet.getCurrentLifepoints() + dealt))
-            pet.graphic(GUTHAN_GRAPHIC)
-        } else {
-            if (SpecialAttackSupport.currentLevel(target, brother.drains) < SpecialAttackSupport.baseLevel(target, brother.drains)) return
-            SpecialAttackSupport.drain(target, brother.drains, EFFECT_DRAIN)
-            drainGraphic(owner, target, brother)
+        when (brother.effect) {
+            // Rolled before the hit; this only tells it.
+            Effect.DEFILER -> {
+                if (defiled) PetMessages.effect(owner, brother, target)
+                return
+            }
+            Effect.COWS -> {
+                if (!isCow(target) || (!target.isDead() && target.getCurrentLifepoints() > 0)) return
+                PetMessages.effect(owner, brother, target)
+            }
+            Effect.INFESTATION, Effect.LEECH_BLOOD -> {
+                if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
+                val before = pet.getCurrentLifepoints()
+                val after = minOf(pet.getMaximumLifepoints(), before + dealt)
+                if (after <= before) return
+                pet.setCurrentLifepoints(after)
+                if (brother.effect == Effect.INFESTATION) pet.graphic(GUTHAN_GRAPHIC)
+                PetMessages.effect(owner, brother, target, after - before)
+            }
+            Effect.DRAIN -> {
+                if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
+                val level = SpecialAttackSupport.currentLevel(target, brother.drains)
+                if (level < SpecialAttackSupport.baseLevel(target, brother.drains)) return
+                SpecialAttackSupport.drain(target, brother.drains, EFFECT_DRAIN)
+                drainGraphic(owner, target, brother)
+                if (SpecialAttackSupport.currentLevel(target, brother.drains) < level) PetMessages.effect(owner, brother, target)
+            }
+            Effect.LEECH_PRAYER -> {
+                if (target !is Player || !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
+                val points = leechPrayer(target)
+                if (points <= 0) return
+                PetMessages.effect(owner, brother, target, points)
+            }
+            Effect.POISON -> {
+                if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
+                if (target.isDead() || Poison.isPoisoned(target) || !Poison.poison(target, POISON_DAMAGE)) return
+                PetMessages.effect(owner, brother, target)
+            }
+            Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.ICE -> return
         }
         BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.EFFECT)
     }
@@ -670,14 +883,16 @@ object BarrowsPets {
     const val AHRIM_GRAPHIC = 400
     const val KARIL_GRAPHIC = 401
     private const val HEAD_HEIGHT = 96
-    private const val IMPACT_HEIGHT = 32
+
+    /** Not the scimitar's animation with its frame sounds: the special's own cue (OSRS Wiki "List of sound IDs": 2540 sever). */
+    private const val SEVER_SOUND = 2540
 
     /** Once per cycle with [pet] out: what he notices about his owner ([BarrowsPetMoments]), and brothers who meet. */
     fun tick(
         player: Player,
         pet: Npc,
     ) {
-        Brother.of(pet.id)?.let {
+        fighter(pet.id)?.let {
             BarrowsPetMoments.tick(player, pet, it)
             BarrowsPetTalk.meet(player, pet, it)
         }
@@ -687,7 +902,29 @@ object BarrowsPets {
 
     private val RESTS_UNTIL = AttributeKey<Int>()
 
-    /** Seconds the player's defeated pet still rests, 0 when any Barrows pet may come out. */
+    /** Whose rest it is: his name, for the messages. */
+    private val RESTING = AttributeKey<String>()
+
+    fun restingPet(player: Player): String? = player.attr[RESTING]
+
+    /** Once per cycle, a pet out or not: tells his owner that the defeated pet can fight again. */
+    fun restTick(player: Player) {
+        val until = player.attr[RESTS_UNTIL] ?: return
+        if (player.world.currentCycle < until) return
+        player.attr.remove(RESTS_UNTIL)
+        player.attr[RESTING]?.let { PetMessages.recovered(player, it) }
+        player.attr.remove(RESTING)
+    }
+
+    /**
+     * SPELER-20261226-2 (owner 26-12: "optie lock exp voor de barrows pets"): what a fighting pet hits gives its owner no combat
+     * experience, for an account that wants to keep a level. Turned on and off with Talk-to, for every fighting pet, kept with the account.
+     */
+    val XP_LOCK = AttributeKey<Boolean>(persistenceKey = "fighting_pet_xp_lock")
+    const val XP_LOCKED = "Your fighting pets no longer give you combat experience."
+    const val XP_UNLOCKED = "Your fighting pets give you combat experience again."
+
+    /** Seconds the player's defeated pet still rests, 0 when any fighting pet may come out. */
     fun restSeconds(player: Player): Int {
         val left = (player.attr[RESTS_UNTIL] ?: return 0) - player.world.currentCycle
         return if (left <= 0) 0 else (left * player.world.gameContext.cycleTime + 999) / 1000
@@ -700,6 +937,8 @@ object BarrowsPets {
         if (Pets.current(owner) !== npc) return
         FamiliarAudio.deathSound(npc)?.let { FamiliarAudio.play(owner, it, at = npc.tile) }
         owner.attr[RESTS_UNTIL] = owner.world.currentCycle + REST_CYCLES
+        owner.attr[RESTING] = brother.petName
+        PetMessages.defeated(owner, npc, brother)
         BarrowsPetTalk.shout(npc, brother, BarrowsPetTalk.Moment.DEFEATED)
         // Owner 2026-12-26: what a defeated pet carries falls where he fell, as a familiar's does.
         if (Pets.isUpgradedNpc(npc.id)) BeastOfBurden.dropAtFamiliar(owner, npc.tile, brother.petName)
@@ -710,18 +949,22 @@ object BarrowsPets {
         )
     }
 
-    // ---- 78 Legendary --------------------------------------------------------------------------------------------------
+    // ---- from Perdu ----------------------------------------------------------------------------------------------------
 
-    /** The brothers a 78 Legendary Member can still get from Perdu: never had (a lost one is Perdu's ordinary free return). */
-    fun claimable(player: Player): List<Brother> {
-        if (!CharacterCreatorRules.rights(player).legendary) return emptyList()
+    /**
+     * The fighting pets [player] can still get from Perdu for nothing ([PetAccess]: the brothers with 78 Legendary): never had (a lost one is
+     * Perdu's ordinary free return).
+     */
+    fun claimable(player: Player): List<FightingPet> {
+        val open = FightingPet.ALL.filter { PetAccess.of(it).fromPerdu(player) }
+        if (open.isEmpty()) return emptyList()
         val had = Pets.ownedOnce(player)
-        return Brother.values().filter { b -> b.variant?.let { it.pet !in had && !Pets.owns(player, it.pet) } == true }
+        return open.filter { b -> b.variant?.let { it.pet !in had && !Pets.owns(player, it.pet) } == true }
     }
 
     fun claim(
         player: Player,
-        brother: Brother,
+        brother: FightingPet,
     ): Pets.Award? {
         if (brother !in claimable(player)) return null
         val variant = brother.variant ?: return null

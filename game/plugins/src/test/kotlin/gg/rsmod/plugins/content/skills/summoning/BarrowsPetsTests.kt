@@ -59,7 +59,7 @@ class BarrowsPetsTests {
                 assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, anim), "${brother.petName}: animation $anim")
             }
         }
-        val fighters = BarrowsPets.Brother.values().map { it.variant!!.npc }.toSet()
+        val fighters = (BarrowsPets.Brother.values().toList<FightingPet>() + UniquePet.values()).map { it.variant!!.npc }.toSet()
         Pets.variants.filter { it.npc !in fighters }.forEach { assertFalse(BarrowsPets.canFight(it.npc), it.name) }
     }
 
@@ -238,7 +238,7 @@ class BarrowsPetsTests {
 
     @Test
     fun `six brothers, six characters - nobody shares a line or a voice`() {
-        assertEquals(BarrowsPets.Brother.values().toSet(), BarrowsPetTalk.SCRIPTS.keys)
+        assertEquals(BarrowsPets.Brother.values().toSet<FightingPet>(), BarrowsPetTalk.SCRIPTS.keys.filter { it is BarrowsPets.Brother }.toSet())
         assertEquals(6, BarrowsPets.Brother.values().map { PetVoices.speciesVoice(it.variant!!) }.filterNotNull().toSet().size, "a voice each")
         val spoken = BarrowsPetTalk.SCRIPTS.values.flatMap { s -> (s.chats.flatten() + s.hurt + s.barrows + s.wearing + s.stranger + s.weapon).filter { it.pet }.map { it.text } }
         assertEquals(spoken.size, spoken.toSet().size, "a pet line is used twice")

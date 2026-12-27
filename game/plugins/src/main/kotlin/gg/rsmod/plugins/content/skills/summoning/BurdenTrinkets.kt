@@ -92,6 +92,12 @@ object BurdenTrinkets {
         if (bound.isEmpty()) player.attr.remove(BOUND_ATTR) else player.attr[BOUND_ATTR] = encode(bound)
     }
 
+    /** The pet is taken away (a payment that went back): its trinket is free again. */
+    fun release(
+        player: Player,
+        pet: String,
+    ) = store(player, bindings(player) - pet)
+
     /** How many of [item] the player has anywhere (every container, the Grand Exchange is impossible: untradeable). */
     fun owned(
         player: Player,

@@ -1,18 +1,17 @@
 package gg.rsmod.plugins.content.skills.summoning
 
-import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.getInteractingNpc
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 
-/* BARROWS-PETS-2512: the six Lil' Barrows brothers fight (see BarrowsPets). Pets.load is idempotent: this file may load first. */
+/* BARROWS-PETS-2512 + PETS-9-2712: the pets that fight, the six Lil' Barrows brothers and the twelve unique ones (see FightingPet, BarrowsPets). Pets.load is idempotent: this file may load first. */
 if (Pets.variants.isEmpty()) Pets.load()
 
-val barrowsPetNpcs = BarrowsPets.Brother.values().mapNotNull { brother -> brother.variant?.let { brother to it.npc } }
+val fightingPetNpcs = FightingPet.ALL.mapNotNull { brother -> brother.variant?.let { brother to it.npc } }
 
 // BARROWS-PETS-2 (owner 2026-12-26): with a burden trinket he carries and fights, so the Upgraded copy has the same combat definition.
-val barrowsFighterNpcs = barrowsPetNpcs.flatMap { (brother, npcId) -> listOfNotNull(npcId, Pets.upgradedNpc(npcId)).map { brother to it } }
+val fighterNpcs = fightingPetNpcs.flatMap { (brother, npcId) -> listOfNotNull(npcId, Pets.upgradedNpc(npcId)).map { brother to it } }
 
-barrowsFighterNpcs.forEach { (brother, npcId) ->
+fighterNpcs.forEach { (brother, npcId) ->
     set_combat_def(npcId) {
         configs {
             attackSpeed = brother.speed
@@ -40,32 +39,47 @@ barrowsFighterNpcs.forEach { (brother, npcId) ->
         anims {
             attack = brother.attackAnimation
             block = brother.blockAnimation
-            death = 7197 // the brothers' own (brothers.plugin.kts)
+            death = brother.deathAnimation
         }
     }
     on_npc_combat(npc = npcId) { npc.queue { BarrowsPets.handleCombat(this) } }
     on_npc_pre_death(npcId) { BarrowsPets.onDeath(npc) }
 }
 
-barrowsPetNpcs.forEach { (brother, npcId) ->
-    // A spade or his own weapon used on him (the carrying copy stores whatever is used on it).
-    for ((item, weapon) in listOf(Items.SPADE to false, brother.weapon to true)) {
+fightingPetNpcs.forEach { (brother, npcId) ->
+    // For a brother a spade or his own weapon used on him (the carrying copy stores whatever is used on it).
+    for (item in brother.props) {
         on_item_on_npc(item = item, npc = npcId) {
             val pet = player.getInteractingNpc()
-            player.queue { with(BarrowsPetTalk) { shown(pet, brother, weapon) } }
+            player.queue { with(BarrowsPetTalk) { shown(pet, brother, item) } }
         }
     }
 }
 
 on_world_init {
     // BARROWS-PETS-2 (owner 2026-12-26: "ook missen ze examine teksten"): the npcs had none.
-    barrowsFighterNpcs.forEach { (brother, npcId) ->
-        world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npcId)?.examine = BarrowsPetLines.EXAMINES.getValue(brother)
+    fighterNpcs.forEach { (brother, npcId) ->
+        world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npcId)?.examine = BarrowsPetTalk.examineOf(brother)
     }
     // Hit and killed they sound like the brother himself; the attack cue is BarrowsPets' own.
-    barrowsFighterNpcs.forEach { (brother, npcId) ->
-        NpcCombatAudio.rowFor(brother.source)?.let { row ->
-            NpcCombatAudio.register(NpcCombatAudio.Row(id = npcId, name = brother.petName, defend = row.defend, death = row.death))
-        }
+    fighterNpcs.forEach { (brother, npcId) ->
+        val row = NpcCombatAudio.rowFor(brother.source)
+        val defend = brother.defendSound.takeIf { it >= 0 } ?: row?.defend ?: -1
+        val death = brother.deathSound.takeIf { it >= 0 } ?: row?.death ?: -1
+        NpcCombatAudio.register(NpcCombatAudio.Row(id = npcId, name = brother.petName, defend = defend, death = death))
     }
+}
+
+// PETS-9-2712 (owner 2026-12-27: "zo kan hij ze live bekijken"): every fighting pet, closed ones too. The normal way in, so it is owned like a
+// bought one. `::fightpet` lists them, `::fightpet durial321` gives one, `::fightpet all` every one that is still missing.
+on_command("fightpet", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
+    val text = player.getCommandArgs().joinToString(" ")
+    if (text.isBlank()) {
+        FightingPet.ALL.forEach { player.message("${it.petName}: ${PetAccess.of(it).name.lowercase()}${if (it.variant == null) " (not in the cache yet)" else ""}") }
+        player.message("Usage: ::fightpet <name | all>")
+        return@on_command
+    }
+    val pets = if (text.equals("all", ignoreCase = true)) FightingPet.ALL else listOfNotNull(FightingPet.find(text))
+    if (pets.isEmpty()) player.message("There is no fighting pet called '$text'.")
+    pets.mapNotNull { it.variant }.filter { !Pets.owns(player, it.pet) }.forEach { Pets.award(player, it.pet, it.item, purchased = true) }
 }

@@ -149,9 +149,9 @@ object BreachMonsters {
     const val SFX_HUMAN_ATTACK = 10295 // 2564 human_attack
     const val SFX_HUMAN_HIT = 10289 // 513 human_hit
     const val SFX_HUMAN_DEATH = 10290 // 512 human_death
-    private const val SFX_WHIP = 10316 // 2720 whip
+    const val SFX_WHIP = 10316 // 2720 whip
     private const val SFX_ICE_BARRAGE_IMPACT = 10317 // 168 ice_barrage_impact
-    private const val SFX_BLOOD_BARRAGE_IMPACT = 10318 // 102 blood_barrage_impact
+    const val SFX_BLOOD_BARRAGE_IMPACT = 10318 // 102 blood_barrage_impact
     private const val SFX_CHINCHOMPA_ATTACK = 10319 // 359 chinchompa_attack
     private const val SFX_CHINCHOMPA_EXPLODE = 10320 // 360 chinchompa_explode
     private const val SFX_ZEMO_LIGHTNING = 10321 // 7852 zemo_lightning (ADAPTED: Zemouregal's cast)

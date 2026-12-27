@@ -1,0 +1,22 @@
+# PETS-9-2712: who may have which fighting pet (PetAccess.kt). Change the word, restart the server; nothing else is needed.
+# LEGENDARY = free from Perdu with 78 Legendary | MEMBER = free from Perdu with 78 Member | LOS = sold on its own, for good
+# GRATIS = free from Perdu for everybody | DICHT = closed: only an admin gets it (::fightpet) and brings it out
+# name	access
+Lil' Ahrim	LEGENDARY
+Lil' Dharok	LEGENDARY
+Lil' Guthan	LEGENDARY
+Lil' Karil	LEGENDARY
+Lil' Torag	LEGENDARY
+Lil' Verac	LEGENDARY
+Lil' Chicken	DICHT
+Crazy Gnome	DICHT
+Durial321	DICHT
+Lil' Dick	DICHT
+Small Mark	DICHT
+I DSCIM YOU	DICHT
+Cow1337	DICHT
+Enraged Perdu	DICHT
+Battlemage Sara	DICHT
+Battlemage Zammy	DICHT
+Battlemage Guthix	DICHT
+Stranger	DICHT

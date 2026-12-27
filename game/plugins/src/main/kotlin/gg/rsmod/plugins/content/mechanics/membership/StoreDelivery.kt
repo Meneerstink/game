@@ -14,6 +14,8 @@ import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.plugins.content.mechanics.practicepvp.PracticePvp
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
+import gg.rsmod.plugins.content.skills.summoning.FightingPet
+import gg.rsmod.plugins.content.skills.summoning.Pets
 
 /**
  * TIERS-2612 (owner 2026-12-26): hands out what was bought on the website - a tier with its crown, tokens and a pack's items into the
@@ -45,6 +47,11 @@ object StoreDelivery {
                 problem(player, order, "money went back, product taken back")
                 continue
             }
+            if (product.pets.any { variant(it) == null }) {
+                // Not in this cache or a typing error: paid for, so it waits for staff instead of arriving without the pet.
+                problem(player, order, "unknown pet in ${product.pets}")
+                continue
+            }
             if (owned(player, product)) {
                 ledger.mark(order.id, Status.ALREADY_OWNED)
                 player.message("<col=ff0000>You already have ${product.name}, so this payment gave you nothing. Contact staff to get your money back.</col>")
@@ -74,7 +81,19 @@ object StoreDelivery {
         player: Player,
         product: StoreProducts.Product,
     ): Boolean = (product.member && player.attr[CharacterCreatorRules.MEMBER78] == true) || (product.once && product.id in boughtOnce(player)) ||
-            (product.id == STARTER && player.attr[Membership.STARTER_PACK] == true)
+            (product.id == STARTER && player.attr[Membership.STARTER_PACK] == true) || hasPets(player, product)
+
+    private fun variant(pet: String): Pets.Variant? = FightingPet.named(pet)?.variant
+
+    /** Nothing but pets, and he has every one of them already: out, put away, or waiting at Perdu. A pack with something else in it still comes. */
+    private fun hasPets(
+        player: Player,
+        product: StoreProducts.Product,
+    ): Boolean {
+        if (product.pets.isEmpty() || product.member || product.legendaryMonths > 0 || product.tokens > 0 || product.items.isNotEmpty()) return false
+        val had = Pets.ownedOnce(player)
+        return product.pets.all { name -> variant(name)?.let { it.pet in had || Pets.owns(player, it.pet) } == true }
+    }
 
     private fun boughtOnce(player: Player): Set<String> = player.attr[BOUGHT_ONCE].orEmpty().split(',').filter { it.isNotEmpty() }.toSet()
 
@@ -102,6 +121,10 @@ object StoreDelivery {
                 if (lost > 0) Trace.problem(Trace.Cat.ITEM) { "store: ${player.username} did not get $lost x ${item.id} of ${product.id}" }
             }
         }
+        // The way every pet comes: following, in the backpack or the bank, or kept by Perdu; it is on his account for good.
+        val pets = product.pets.filter { name -> variant(name)?.let { it.pet !in Pets.ownedOnce(player) && !Pets.owns(player, it.pet) } == true }
+        pets.forEach { name -> variant(name)?.let { Pets.award(player, it.pet, it.item, purchased = true) } }
+        if (pets.isNotEmpty()) player.message("<col=00ff00>Thank you for your purchase! ${pets.joinToString(" and ")} ${if (pets.size == 1) "is" else "are"} yours for good.</col>")
         if (product.tokens > 0 || product.items.isNotEmpty()) {
             val got = listOfNotNull(
                 "%,d 78 Tokens have been added to your account".format(java.util.Locale.US, product.tokens).takeIf { product.tokens > 0 },
@@ -124,6 +147,7 @@ object StoreDelivery {
             val key = StoreCatalogue.Currency.DONATOR.attr
             PointBalance.take(player.attr, key, product.tokens.coerceAtMost(PointBalance.of(player.attr, key).coerceAtLeast(0)))
         }
+        product.pets.forEach { name -> variant(name)?.let { Pets.takeBack(player, it.pet) } }
         Membership.refresh(player)
         player.message("The payment for your ${product.name} was returned, so it has been removed from your account.")
         player.persistNow()

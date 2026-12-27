@@ -22,6 +22,8 @@ object StoreProducts : KLogging() {
         val tokens: Int = 0,
         val items: List<PackItem> = emptyList(),
         val once: Boolean = false,
+        /** Fighting pets by their name in pets_667.tsv (PETS-9-2712): his for good, never just an item. */
+        val pets: List<String> = emptyList(),
     )
 
     fun load(file: File = File(PATH)): List<Product> {
@@ -40,8 +42,9 @@ object StoreProducts : KLogging() {
                         tokens = row.path("tokens").asInt(0),
                         items = row.path("items").map { PackItem(it.path("id").asInt(-1), it.path("amount").asInt(1)) },
                         once = row.path("once").asBoolean(false),
+                        pets = row.path("pets").map { it.asText("").trim() },
                     )
-                require(product.legendaryMonths in 0..12 && product.tokens >= 0 && product.items.all { it.id > 0 && it.amount > 0 }) { "bad product $product" }
+                require(product.legendaryMonths in 0..12 && product.tokens >= 0 && product.items.all { it.id > 0 && it.amount > 0 } && product.pets.none { it.isEmpty() }) { "bad product $product" }
                 product
             }.also { all -> require(all.map { it.id }.toSet().size == all.size) { "a product id is used twice" } }
         }.getOrElse { e ->
