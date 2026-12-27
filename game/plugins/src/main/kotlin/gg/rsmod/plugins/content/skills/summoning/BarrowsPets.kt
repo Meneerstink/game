@@ -1168,7 +1168,7 @@ object BarrowsPets {
     private val DANCING = AttributeKey<Pair<Int, Tile>>()
 
     /** GEARPETS-2712: his emote, only while he and his owner stand still in peace; it stops when he is needed. */
-    private fun dance(
+    internal fun dance(
         owner: Player,
         pet: Npc,
         brother: FightingPet,

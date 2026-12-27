@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.skills.summoning
 
 import gg.rsmod.game.fs.def.AnimDef
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.entity.Npc
@@ -13,6 +14,7 @@ import gg.rsmod.plugins.content.skills.summoning.FightingPet.Effect
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Special
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -68,6 +70,38 @@ class GearPetsTests {
     fun `the four funny ones dance`() {
         assertEquals(listOf(UniquePet.CADARN, UniquePet.CRWYS, UniquePet.IORWERTH, UniquePet.TRAHAEARN), ten.filter { it.dance >= 0 })
         ten.filter { it.dance >= 0 }.forEach { assertTrue(assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, it.dance)).cycleLength in 2..40, it.petName) }
+    }
+
+    @Test
+    fun `he dances in peace and stops when his owner walks on`() {
+        val world = mockk<World>(relaxed = true)
+        every { world.definitions } returns SummoningTestCache.definitions
+        every { world.currentCycle } returns 100
+        every { world.random(BarrowsPets.DANCE_CHANCE - 1) } returns 1
+        val owner = mockk<Player>(relaxed = true)
+        val pet = mockk<Npc>(relaxed = true)
+        val walking = booleanArrayOf(false)
+        for (pawn in listOf(owner, pet)) {
+            every { pawn.world } returns world
+            every { pawn.attr } returns AttributeMap()
+            every { pawn.timers } returns TimerMap()
+            every { pawn.tile } returns Tile(3200, 3200)
+            every { pawn.isDead() } returns false
+        }
+        every { owner.hasMoveDestination() } answers { walking[0] }
+        every { pet.hasMoveDestination() } returns false
+        BarrowsPets.dance(owner, pet, UniquePet.CADARN)
+        verify(exactly = 0) { pet.animate(any(), any(), any(), any()) }
+        every { world.random(BarrowsPets.DANCE_CHANCE - 1) } returns 0
+        BarrowsPets.dance(owner, pet, UniquePet.CADARN)
+        verify(exactly = 1) { pet.animate(UniquePet.CADARN.dance, any(), any(), any()) }
+        BarrowsPets.dance(owner, pet, UniquePet.CADARN)
+        verify(exactly = 1) { pet.animate(any(), any(), any(), any()) }
+        walking[0] = true
+        BarrowsPets.dance(owner, pet, UniquePet.CADARN)
+        verify(exactly = 1) { pet.animate(-1, any(), any(), any()) }
+        BarrowsPets.dance(owner, pet, UniquePet.CADARN)
+        verify(exactly = 1) { pet.animate(UniquePet.CADARN.dance, any(), any(), any()) }
     }
 
     @Test
