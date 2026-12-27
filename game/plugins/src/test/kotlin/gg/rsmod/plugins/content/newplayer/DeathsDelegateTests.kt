@@ -114,6 +114,15 @@ class DeathsDelegateTests {
     }
 
     @Test
+    fun `SPELER-20261227-6 Death and his Delegate stay seated when somebody talks to them`() {
+        val src = File("src/main/kotlin/gg/rsmod/plugins/content")
+        for ((file, id) in listOf("newplayer/deaths_delegate.plugin.kts" to "DeathsDelegate.NPC,", "areas/deathsoffice/deaths_office.plugin.kts" to "DeathsOfficeArea.DEATH,")) {
+            val spawn = File(src, file).readLines().first { it.startsWith("spawn_npc($id") }
+            assertTrue("static = true" in spawn, spawn)
+        }
+    }
+
+    @Test
     fun `DELEGATE-WEGKLIKKEN the welcome lock refuses walking, npcs, objects and Esc but allows logout`() {
         val lock = DeathsDelegate.WELCOME_LOCK
         assertFalse(lock.canMove())
@@ -157,7 +166,6 @@ class DeathsDelegateTests {
             verifyOrder {
                 player.lock = welcomeLock
                 player.facePawn(npc)
-                npc.facePawn(player)
                 player.animate(teleport.animation)
                 player.graphic(teleport.graphic!!)
                 player.moveTo(NewPlayerConfig.current.firstLoginTile)
@@ -165,6 +173,8 @@ class DeathsDelegateTests {
                 player.graphic(teleport.endGraphic!!)
                 player.lock = LockState.NONE
             }
+            // SPELER-20261227-6: his model looks at the arrival tile at rest; turning him to the player makes him look away.
+            verify(exactly = 0) { npc.facePawn(any()) }
             coVerify(exactly = 1) { NigelDialogue.greetNewPlayer(task) }
             assertEquals(false, attrs[DeathsDelegate.PENDING])
         } finally {

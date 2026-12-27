@@ -5,7 +5,7 @@ package gg.rsmod.plugins.content.newplayer
  * (NewPlayerConfig.reload -> PlayerSerializerService.newPlayerTile); the starter kit's first login starts his welcome.
  */
 
-spawn_npc(DeathsDelegate.NPC, DeathsDelegate.NPC_TILE.x, DeathsDelegate.NPC_TILE.z, 0, walkRadius = 0, direction = DeathsDelegate.NPC_FACING)
+spawn_npc(DeathsDelegate.NPC, DeathsDelegate.NPC_TILE.x, DeathsDelegate.NPC_TILE.z, 0, walkRadius = 0, direction = DeathsDelegate.NPC_FACING, static = true)
 
 on_npc_option(DeathsDelegate.NPC, "Talk-to", lineOfSightDistance = 2) {
     player.queue { DeathsDelegate.talk(this) }
