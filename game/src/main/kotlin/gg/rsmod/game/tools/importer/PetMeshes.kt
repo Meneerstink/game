@@ -190,6 +190,73 @@ object PetMeshes {
         )
     }
 
+    /** A piece of a model for another skeleton: [labels] = its own label to the new one, [REST] = every label not named; null = it keeps its own. */
+    class Limb(
+        val mesh: TexturedMesh667,
+        val labels: Map<Int, Int>? = null,
+    )
+
+    /** [limbs] as one mesh, each with its labels ([TexturedMesh667.merge] is for icons and drops them). */
+    fun rigged(limbs: List<Limb>): TexturedMesh667 {
+        val rig =
+            limbs.flatMap { limb ->
+                labels(limb.mesh).map { own ->
+                    if (limb.labels == null) own else requireNotNull(limb.labels[own] ?: limb.labels[REST]) { "label $own has no counterpart on the new skeleton" }
+                }
+            }
+        return labelled(TexturedMesh667.merge(limbs.map { it.mesh }, opaque = false)) { rig[it] }
+    }
+
+    /** Every label of a [Limb] that is not named itself. */
+    const val REST = -1
+
+    /** The human skeleton's label of the right hand, and of what it holds. */
+    private const val RIGHT_HAND = 196
+    private const val HELD = 50
+
+    /**
+     * SPELER-20261227-8/9/12 (owner: the gnome and Perdu "slaat niet goed met zn wapen"): the gnome and the dwarf skeleton have no move for a
+     * two-handed sword, so a small body gets the labels of a man's and stands, walks and fights as a player does. A joint turns about the
+     * middle of the vertices with its label: [joints] (in the body's own units) adds the joints it has no vertices for, as faces nobody sees.
+     * The body becomes [scale] times as large (about a man, whom the moves are made for; the npc's resize makes him small again).
+     *
+     * [weapon] is a worn model; its [hilt] point (in the units of a man) comes in the middle of the right hand, [weaponScale]
+     * times as large.
+     */
+    fun onHumanRig(
+        limbs: List<Limb>,
+        scale: Double,
+        weapon: TexturedMesh667,
+        hilt: DoubleArray,
+        weaponScale: Double,
+        joints: Map<Int, DoubleArray> = emptyMap(),
+    ): TexturedMesh667 {
+        val bodyPart = rigged(limbs.map { Limb(moved(it.mesh, scale), it.labels) })
+        val vertices = bodyPart.vertices
+        val rig = labels(bodyPart)
+        val hand = vertices.indices.filter { rig[it] == RIGHT_HAND }.map { vertices[it] }
+        val grip = DoubleArray(3) { k -> (hand.minOf { it[k] } + hand.maxOf { it[k] }) / 2.0 }
+        val body = rigged(listOf(Limb(bodyPart), Limb(moved(weapon, weaponScale, DoubleArray(3) { grip[it] - hilt[it] * weaponScale }), mapOf(REST to HELD))))
+        val bodyLabels = labels(body)
+        val spots = joints.entries.flatMap { (label, at) -> listOf(-1, 0, 1).map { dx -> label to IntArray(3) { k -> (at[k] * scale).roundToInt() + if (k == 0) dx else 0 } } }
+        val base = body.vertices.size
+        val extra = joints.size
+        fun ByteArray.more(value: Int) = this + ByteArray(extra) { value.toByte() }
+        return TexturedMesh667(
+            version = body.version,
+            vertices = body.vertices + spots.map { it.second },
+            faces = body.faces + (0 until extra).map { i -> IntArray(3) { base + i * 3 + it } },
+            shading = body.shading?.more(0),
+            priority = body.priority.more(0),
+            alpha = (body.alpha ?: ByteArray(body.faces.size)).more(255),
+            texture = body.texture + IntArray(extra),
+            space = body.space + IntArray(extra),
+            colour = body.colour + IntArray(extra),
+            spaces = body.spaces,
+            vertexLabel = ByteArray(base + spots.size) { (if (it < base) bodyLabels[it] else spots[it - base].first).toByte() },
+        )
+    }
+
     /** [parts] of a body as a dialogue head: made [height] high, its middle where a 667 head has it, everything on [HEAD_LABEL] but the [jaw]. */
     fun head(
         parts: TexturedMesh667,

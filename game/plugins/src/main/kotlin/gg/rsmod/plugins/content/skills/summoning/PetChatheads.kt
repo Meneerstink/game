@@ -52,7 +52,7 @@ object PetChatheads {
      * brother his own on the 667 rig: [BarrowsPetFaces]); null = still.
      */
     fun panelAnimation(npcId: Int): Int? {
-        FightingPet.of(npcId)?.let { return BarrowsPetFaces.calm(it).takeIf { pose -> pose != STILL } }
+        FightingPet.of(npcId)?.let { return BarrowsPetFaces.panel(it).takeIf { pose -> pose != STILL } }
         return if (humanPose(npcId)) gg.rsmod.plugins.api.cfg.FacialExpression.NORMAL.classic else animation(npcId)?.takeIf { it != STILL }
     }
 }
