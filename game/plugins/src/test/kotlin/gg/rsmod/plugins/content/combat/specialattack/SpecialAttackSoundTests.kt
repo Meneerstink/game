@@ -77,6 +77,8 @@ class SpecialAttackSoundTests {
             Exemption.FrameSound("soulflame_horn.plugin.kts", "SoulflameHorn.use(player)", 17924),
             // OSRS-ONTBREKEND-2012/03 Eye of Ayak Soul Rend: OSRS seq 12394 (local 17983, batch ayak-fx) carries its own frame sounds.
             Exemption.FrameSound("eye_of_ayak.plugin.kts", "PoweredStaves.SOUL_REND_ENERGY, OsrsRaidUpgrades.EYE_OF_AYAK", 17983),
+            // SPELER-20261226-3 hand cannon Aimed Shot: 667 sequence 12174 (HandCannon.SPECIAL_ANIMATION) carries the shot (synth 7182) as frame sound.
+            Exemption.FrameSound("hand_cannon.plugin.kts", "Items.HAND_CANNON)", 12174),
             // PROJECT48 Zorya's tome (GPT-B, live 23-11): the special is cast by ZoryaSpell.fire(special = true), which plays the
             // OSRS special sound (OSRS synth 12661 via cfg/dmm2/ids.tsv) to the caster and bystanders.
             Exemption.Delegated(

@@ -227,6 +227,16 @@ object RangedCombatStrategy : CombatStrategy {
         var boltAmmoId: Int? = null
         var venatorPrimaryEnd = 0
 
+        // P8, 2026-09-02: hand cannon explosion check, once per shot fired ("explosion is always checked on autoattacks") - see
+        // HandCannon.kt. SPELER-20261226-3: checked before the shot, so no ball and no muzzle flash leave a cannon that explodes.
+        if (pawn is Player && pawn.getEquipment(EquipmentType.WEAPON)?.id == Items.HAND_CANNON &&
+            HandCannon.rollExplodes(world, HandCannon.firemakingLevel(pawn), isSpecialAttack = false)
+        ) {
+            pawn.equipment.remove(Items.HAND_CANNON_SHOT, amount = 1)
+            HandCannon.explode(pawn)
+            return
+        }
+
         // Dark bow: arrows available before the first arrow is used (a second arrow only fires when at least two were equipped).
         val darkBowArrows = if (pawn is Player && pawn.getEquipment(EquipmentType.WEAPON)?.id in Bows.DARK_BOWS) RangedAmmo.fired(pawn)?.item?.amount ?: 0 else 0
 
@@ -404,16 +414,6 @@ object RangedCombatStrategy : CombatStrategy {
             }
         }
         pawn.animate(animation)
-
-        // P8, 2026-09-02: hand cannon explosion check, once per shot fired, before the
-        // damage roll (matches the sourced "explosion is always checked on autoattacks"
-        // rule) - see HandCannon.kt for the full sourcing note and its inferred numbers.
-        if (pawn is Player && pawn.getEquipment(EquipmentType.WEAPON)?.id == Items.HAND_CANNON) {
-            if (HandCannon.rollExplodes(world, HandCannon.firemakingLevel(pawn), isSpecialAttack = false)) {
-                HandCannon.explode(pawn)
-                return
-            }
-        }
 
         val formula = RangedCombatFormula
         // Chinchompas: attack roll x n/4 by fuse and distance to the target's closest tile (Chinchompas).

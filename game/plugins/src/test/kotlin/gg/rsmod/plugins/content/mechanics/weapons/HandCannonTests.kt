@@ -38,6 +38,14 @@ class HandCannonTests {
         assertEquals(HandCannon.FIRE_GRAPHIC, shot.drawback!!.id)
     }
 
+    /** SPELER-20261226-3 (Void hand_cannon_shoot / _special / _explode): it fired the special sequence 12174 with the flash of the normal shot. */
+    @Test
+    fun `shot, special and explosion each have their own sequence and flash`() {
+        assertEquals(12152 to 2138, HandCannon.FIRE_ANIMATION to HandCannon.FIRE_GRAPHIC)
+        assertEquals(12174 to 2141, HandCannon.SPECIAL_ANIMATION to HandCannon.SPECIAL_GRAPHIC)
+        assertEquals(12175 to 2140, HandCannon.EXPLODE_ANIMATION to HandCannon.EXPLODE_GRAPHIC)
+    }
+
     @Test
     fun `explosion chance at the low Firemaking anchor matches the sourced anchor value`() {
         assertEquals(0.0275, HandCannon.explosionChance(firemakingLevel = 61, isSpecialAttack = false), 1e-9)
@@ -111,6 +119,7 @@ class HandCannonTests {
 
         val hitSlot = slot<Hit>()
         verify { player.addHit(capture(hitSlot)) }
+        verify { player.animate(HandCannon.EXPLODE_ANIMATION) }
         // floor(100 * 0.10) = 10
         assertEquals(10, hitSlot.captured.hitmarks.sumOf { it.damage })
 
