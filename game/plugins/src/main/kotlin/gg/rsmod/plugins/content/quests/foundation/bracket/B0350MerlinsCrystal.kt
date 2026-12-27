@@ -215,6 +215,7 @@ object MerlinsCrystal : ShortQuest(
         val current = progress(player)
         if (tile.sameAs(crate) && canRideCrate(player)) {
             if (options("Hide in the crate.", "Stay outside.") != 1) return
+            if (!gg.rsmod.plugins.content.mechanics.pvp.DangerWarning.confirmQuestTravel(this, keepCrate)) return
             player.message("You crouch among the supplies. Footsteps approach.")
             wait(3)
             player.moveTo(keepCrate.transform(0, -1))

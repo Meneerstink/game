@@ -101,10 +101,11 @@ object PhotoDirector {
             ClientHud.send(player, "photoview|${i + 1}|${at(middle.x, s.x)}|${at(middle.z, s.z)}|${Math.round(s.y * 100)}|" +
                 "${at(middle.x, s.toX)}|${at(middle.z, s.toZ)}|${Math.round(s.toY * 100)}|${s.roll}")
         }
-        val l = scene.light
-        ClientHud.send(player, "photolight|" + listOf("sky", "strength", "snow", "filter", "corners", "blur").joinToString("|") { l[it] ?: "0" } +
-            "|${if (scene.shots.isEmpty()) 0 else 1}")
+        ClientHud.send(player, "photolight|" + lightOf(scene) + "|${if (scene.shots.isEmpty()) 0 else 1}")
     }
+
+    internal fun lightOf(scene: PhotoScenes.PhotoScene): String =
+        listOf("sky", "strength", "snow", "filter", "corners", "blur").joinToString("|") { scene.light[it] ?: "0" }
 
     private val GRATS = listOf("gz!", "omg gz", "GZ mate", "no way", "nice one!", "gratz!!", "lucky...", "holy gz")
 

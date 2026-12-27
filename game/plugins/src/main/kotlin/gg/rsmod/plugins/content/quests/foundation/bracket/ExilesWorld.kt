@@ -11,6 +11,8 @@ import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.mechanics.pvp.AreaState
+import gg.rsmod.plugins.content.mechanics.pvp.DangerWarning
 import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
 import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 import gg.rsmod.plugins.content.quests.foundation.QuestFights
@@ -94,7 +96,7 @@ object ExilesWorld {
     private suspend fun QueueTask.fadeTo(tile: Tile) {
         player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(3)
-        player.moveTo(tile)
+        player.moveTo(tile) // NOT-QUEST-TRAVEL: every caller asks confirmQuestTravel first
         player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(3)
         player.closeMainInterface()
@@ -115,10 +117,20 @@ object ExilesWorld {
 
     fun cancelDeparture(player: Player) = player.attr.remove(departKey)
 
-    fun ferry(player: Player, landing: Tile) =
+    /**
+     * Owner 2026-09-26/27: a Dangerous landing always asks first (interface 382), a safe one never. Its own task: the 7-second
+     * countdown starts after the answer.
+     */
+    fun ferry(player: Player, landing: Tile) {
+        if (!AreaState.isDangerous(landing)) return cross(player, landing)
+        player.queue(TaskPriority.WEAK) { if (DangerWarning.confirmQuestTravel(this, landing)) cross(player, landing) }
+    }
+
+    private fun cross(player: Player, landing: Tile) {
         DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
             player.lockingQueue(TaskPriority.WEAK, lockState = LockState.FULL) { fadeTo(landing) }
         }
+    }
 
     /** Brundt's boat: from the longhall to the shore, as long as the island matters. */
     fun mayTravel(player: Player) = stage(player) in ExilesTalk.BOAT until ExilesTalk.CELEBRATION

@@ -122,12 +122,12 @@ object IkovTalk {
 
     suspend fun QueueTask.wineldasMagic() {
         play(Npcs.WINELDA, "Good! Good! My potion is nearly ready! Bubble, bubble, toil and trouble!", "Now we shows them ours magic! Hold on tight!")
-        player.moveTo(TempleOfIkov.ACROSS_THE_LAVA)
+        player.moveTo(TempleOfIkov.ACROSS_THE_LAVA) // NOT-QUEST-TRAVEL: over the lava inside the temple
     }
 
     suspend fun QueueTask.wineldaAgain() {
         play(Npcs.WINELDA, ">Hi again. Could you do the honours again please?", "Certainly! We helps those that helps poor Winelda!")
-        player.moveTo(TempleOfIkov.ACROSS_THE_LAVA)
+        player.moveTo(TempleOfIkov.ACROSS_THE_LAVA) // NOT-QUEST-TRAVEL: over the lava inside the temple
     }
 
     // ------------------------------------------------------------------------------------------------ the Guardians of Armadyl

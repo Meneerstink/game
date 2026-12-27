@@ -64,7 +64,8 @@ class HolyGrailTests {
         assertEquals(Npcs.HIGH_PRIEST, quest.helperStep(priest.player, 1)?.npc)
         assertNotNull(quest.extraDialogue(galahad.player, 2, Npcs.GALAHAD))
         assertEquals(quest.whistleTable, quest.helperStep(whistle.player, 3)?.location)
-        quest.blowWhistle(whistle.player)
+        val task = mockk<gg.rsmod.game.model.queue.QueueTask>(relaxed = true).also { every { it.ctx } returns whistle.player }
+        kotlinx.coroutines.runBlocking { quest.blowWhistle(task) }
         verify { whistle.player.moveTo(Tile(2803, 4713)) }
         assertEquals(Npcs.BLACK_KNIGHT_TITAN, quest.helperStep(whistle.player, 3)?.npc)
         quest.titanDefeated(whistle.player)

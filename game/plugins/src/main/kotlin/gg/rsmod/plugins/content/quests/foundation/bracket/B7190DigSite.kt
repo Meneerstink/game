@@ -531,7 +531,7 @@ object TheDigSite : ShortQuest(
             player.message("You lower yourself into the shaft...")
             player.animate(BEND_DOWN_ANIM)
             wait(2)
-            player.moveTo(down)
+            player.moveTo(down) // NOT-QUEST-TRAVEL: the shaft on the spot
             wait(1)
             player.message("You find yourself in a cavern...")
             QuestHelper.start(player)
@@ -641,7 +641,7 @@ object TheDigSite : ShortQuest(
             player.resetCamera()
             complete(player, IGNITE)
             layTablet(player)
-            player.moveTo(AFTER_EXPLOSION)
+            player.moveTo(AFTER_EXPLOSION) // NOT-QUEST-TRAVEL: the shaft on the spot
             player.queue { with(DigSiteTalk) { afterExplosion() } }
         }
     }

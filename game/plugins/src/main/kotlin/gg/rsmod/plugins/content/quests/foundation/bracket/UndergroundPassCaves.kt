@@ -124,7 +124,7 @@ object UndergroundPassCaves {
             return
         }
         UndergroundPass.advance(player, Progress.BRIDGE)
-        player.moveTo(ENTRANCE)
+        player.moveTo(ENTRANCE) // NOT-QUEST-TRAVEL: an obstacle inside the pass
     }
 
     fun wrapArrow(player: Player, arrow: Int, unlit: Int) {
@@ -204,7 +204,7 @@ object UndergroundPassCaves {
             player.message("A bubble bursts beneath you and the swamp drags you back!")
             player.forceChat("Gulp!")
             wait(2)
-            player.moveTo(2380, 9619, 0)
+            player.moveTo(2380, 9619, 0) // NOT-QUEST-TRAVEL: an obstacle inside the pass
             return
         }
         player.message("You try to cross the swamp...")
@@ -213,13 +213,13 @@ object UndergroundPassCaves {
         player.forceChat("Gulp!")
         wait(2)
         player.message("You tumble deep into the crevasse.")
-        player.moveTo(SWAMP_FALL)
+        player.moveTo(SWAMP_FALL) // NOT-QUEST-TRAVEL: an obstacle inside the pass
         player.hurt(14)
     }
 
     fun climbOutOfSwamp(player: Player) {
         player.message("You climb the pile of rocks and surface beside the swamp.")
-        player.moveTo(2490, 9714, 0)
+        player.moveTo(2490, 9714, 0) // NOT-QUEST-TRAVEL: an obstacle inside the pass
     }
 
     /** Onto the far side of [obj], seen from where the player stands. */
@@ -277,7 +277,7 @@ object UndergroundPassCaves {
             player.message("You balance across, and the rope falls into the darkness below.")
         } else {
             player.message("You try to balance but fall into the darkness.")
-            player.moveTo(SWAMP_FALL)
+            player.moveTo(SWAMP_FALL) // NOT-QUEST-TRAVEL: an obstacle inside the pass
             player.hurt(14)
         }
     }
@@ -294,7 +294,7 @@ object UndergroundPassCaves {
                 player.faceTile(Tile(2412, 9605))
                 player.animate(749)
                 wait(2)
-                player.moveTo(2412, 9605, 0)
+                player.moveTo(2412, 9605, 0) // NOT-QUEST-TRAVEL: an obstacle inside the pass
                 player.animate(-1)
             }
             else -> player.message("You can't squeeze through the pipe from this side.")
@@ -358,13 +358,13 @@ object UndergroundPassCaves {
         player.lockingQueue(lockState = LockState.FULL) {
             player.message("It's a trap! You fall through the floor and onto some spikes.")
             wait(1)
-            player.moveTo(GRID_FALL)
+            player.moveTo(GRID_FALL) // NOT-QUEST-TRAVEL: an obstacle inside the pass
             player.hurt(15)
         }
     }
 
     fun climbOutOfPit(player: Player, rocks: Tile) {
-        if (rocks.isWithinRadius(GRID_FALL, 2)) player.moveTo(GRID_RETURN) else player.message("You can't climb up here.")
+        if (rocks.isWithinRadius(GRID_FALL, 2)) player.moveTo(GRID_RETURN) else player.message("You can't climb up here.") // NOT-QUEST-TRAVEL: an obstacle inside the pass
     }
 
     suspend fun QueueTask.pullGridLever() {
@@ -424,7 +424,7 @@ object UndergroundPassCaves {
     fun digThroughMud(player: Player) {
         player.animate(830)
         player.message("You dig through the mud and crawl into a tunnel.")
-        player.moveTo(2392, 9646, 0)
+        player.moveTo(2392, 9646, 0) // NOT-QUEST-TRAVEL: an obstacle inside the pass
     }
 
     suspend fun QueueTask.pickCage(cage: GameObject) {
@@ -479,10 +479,11 @@ object UndergroundPassCaves {
         darkanForceMove(player, middle, startCycles = 10, speedCycles = 30, anim = 741)
         player.hurt(14)
         wait(1)
-        player.moveTo(2418, 9637, 0)
+        player.moveTo(2418, 9637, 0) // NOT-QUEST-TRAVEL: an obstacle inside the pass
     }
 
     fun useTunnel(player: Player, tunnel: Tile) {
+        // NOT-QUEST-TRAVEL: a tunnel inside the pass
         player.moveTo(
             when {
                 tunnel.z != 9665 -> Tile(2370, 9666)
@@ -507,7 +508,7 @@ object UndergroundPassCaves {
         }
         player.message("... but you slip and tumble into the darkness.")
         darkanForceMove(player, bridge.tile, startCycles = 10, speedCycles = 30, anim = 741)
-        player.moveTo(2333, 9866, 0)
+        player.moveTo(2333, 9866, 0) // NOT-QUEST-TRAVEL: an obstacle inside the pass
         player.hurt((player.getCurrentLifepoints() * 0.2).toInt() + 5)
     }
 }

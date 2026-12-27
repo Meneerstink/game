@@ -291,7 +291,7 @@ object BarrowsPets {
         pet: Npc,
     ): Boolean {
         val brother = fighter(pet.id) ?: return false
-        if (!inFight(pet)) return false
+        if (!inFight(pet) || PetFilm.of(player) != null) return false
         player.message("${brother.petName} is in the middle of a fight!")
         return true
     }
@@ -380,7 +380,7 @@ object BarrowsPets {
         retarget: Boolean = false,
     ) {
         val pet = Pets.current(player) ?: return
-        if (!canFight(pet.id) || pet.isDead()) return
+        if (!canFight(pet.id) || pet.isDead() || PetFilm.of(player) != null) return
         val current = pet.getCombatTarget()
         if (current != null && !retarget) return
         val target = FamiliarCombat.ownerAssistTarget(player, FamiliarAssistMode.ASSIST) ?: return
@@ -439,6 +439,13 @@ object BarrowsPets {
             }
             stepped = false
             stuck = 0
+            val film = PetFilm.of(owner)
+            if (film?.holds == true) {
+                film.inPlace = true
+                task.wait(1)
+                target = pet.getCombatTarget() ?: break
+                continue
+            }
             attack(pet, owner, target, brother)
             pet.postAttackLogic(target)
             task.wait(brother.speed)
@@ -806,8 +813,10 @@ object BarrowsPets {
         // Between two lives he lies on the ground.
         if (PetShapes.isDown(pet)) return
         PetMessages.fights(owner, pet, brother, target)
+        // PETTOOL-2712: in a film every attack lands, and the special or the effect comes when the film is about it and at no other time.
+        val film = PetFilm.of(owner)
         // Rolled first: a special that misses stays ready, and only one that lands shows its own move.
-        val due = specialDue(owner, pet, brother, target)
+        val due = film?.forces(PetFilm.Kind.SPECIAL) ?: specialDue(owner, pet, brother, target)
         // Verac's special goes through defence and prayer alike; nobody else gets past Protect from / Deflect Summoning.
         val blocked = FamiliarCombat.blockedBySummoningProtection(target)
         // Verac "Defiler": 25% of his attacks ignore the target's defence.
@@ -816,14 +825,21 @@ object BarrowsPets {
         fun rollHit(): Int {
             val lands = (due && brother.special == Special.PIERCE) ||
                 (!blocked && (defiled || butchers(brother, target) || brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()))
-            return if (lands) roll(pet, brother, target, due) else 0
+            return if (film != null) roll(pet, brother, target, due).coerceAtLeast(1) else if (lands) roll(pet, brother, target, due) else 0
         }
         val first = rollHit()
         val damages = if (due && brother.special == Special.DOUBLE_STAB) listOf(first, rollHit()) else listOf(first)
         val specialLands = due && damages.any { it > 0 }
         if (specialLands) owner.attr[SPECIAL_AT] = owner.world.currentCycle + SPECIAL_CYCLES
+        val forcedEffect = film?.forces(PetFilm.Kind.EFFECT) == true
+        film?.shown()
 
-        val ice = if (specialLands) null else iceSpell(pet.world, brother)
+        val ice =
+            when {
+                specialLands -> null
+                film != null -> CombatSpell.ICE_BARRAGE.takeIf { forcedEffect && brother.effect == Effect.ICE }
+                else -> iceSpell(pet.world, brother)
+            }
         val move = if (specialLands) move(brother) else null
         val animation = move?.animation ?: ice?.castAnimation?.first() ?: brother.attackAnimations.let { it[pet.world.random(it.size - 1)] }
         val attackSound = move?.sound ?: ice?.let { SpellSounds.of(it)?.cast } ?: brother.attackSound
@@ -871,15 +887,17 @@ object BarrowsPets {
                         if (dealt > 0) {
                             if (ice != null) {
                                 if (iceLands(owner, target, ice)) PetMessages.freezes(owner, brother, target)
+                                if (forcedEffect) BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.EFFECT)
                             } else {
                                 if (brother.impactGraphic >= 0) target.graphic(brother.impactGraphic, brother.impactHeight)
                                 if (brother.impactSound >= 0) FamiliarAudio.play(owner, brother.impactSound, at = target.tile)
                             }
-                            if (owner.attr[XP_LOCK] != true) FamiliarCombat.creditExperience(owner, brother.focus, dealt)
+                            if (owner.attr[XP_LOCK] != true && film == null) FamiliarCombat.creditExperience(owner, brother.focus, dealt)
                             when {
                                 specialLands && i == carries -> applySpecial(owner, pet, target, brother)
                                 specialLands -> {}
-                                else -> applyEffect(owner, pet, target, brother, dealt, defiled)
+                                film != null && !forcedEffect -> {}
+                                else -> applyEffect(owner, pet, target, brother, dealt, defiled, forced = forcedEffect)
                             }
                         }
                         BarrowsPetMoments.petHit(owner, pet, brother, target, dealt)
@@ -903,6 +921,8 @@ object BarrowsPets {
         brother: FightingPet,
         dealt: Int,
         defiled: Boolean = false,
+        /** PETTOOL-2712: this hit is the one the film is about, no roll. */
+        forced: Boolean = false,
     ) {
         when (brother.effect) {
             // Rolled before the hit; this only tells it.
@@ -915,7 +935,7 @@ object BarrowsPets {
                 PetMessages.effect(owner, brother, target)
             }
             Effect.INFESTATION, Effect.LEECH_BLOOD -> {
-                if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
+                if (!forced && !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
                 val before = pet.getCurrentLifepoints()
                 val after = minOf(pet.getMaximumLifepoints(), before + dealt)
                 if (after <= before) return
@@ -924,7 +944,7 @@ object BarrowsPets {
                 PetMessages.effect(owner, brother, target, after - before)
             }
             Effect.DRAIN -> {
-                if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
+                if (!forced && !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
                 val level = SpecialAttackSupport.currentLevel(target, brother.drains)
                 if (level < SpecialAttackSupport.baseLevel(target, brother.drains)) return
                 SpecialAttackSupport.drain(target, brother.drains, EFFECT_DRAIN)
@@ -939,7 +959,7 @@ object BarrowsPets {
                 PetMessages.effect(owner, brother, target, points)
             }
             Effect.POISON -> {
-                if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
+                if (!forced && !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
                 if (target.isDead() || Poison.isPoisoned(target) || !Poison.poison(target, POISON_DAMAGE)) return
                 PetMessages.effect(owner, brother, target)
             }
@@ -972,6 +992,7 @@ object BarrowsPets {
         player: Player,
         pet: Npc,
     ) {
+        if (PetFilm.of(player) != null) return
         fighter(pet.id)?.let {
             if (it.effect == Effect.HOPELESS) {
                 feed(player, pet, it)
@@ -1021,6 +1042,13 @@ object BarrowsPets {
     private val RESTING = AttributeKey<String>()
 
     fun restingPet(player: Player): String? = player.attr[RESTING]
+
+    /** PETTOOL-2712: rested and unhurt at once, for a film. */
+    fun endRest(player: Player) {
+        player.attr.remove(RESTS_UNTIL)
+        player.attr.remove(RESTING)
+        player.attr.remove(WOUNDS)
+    }
 
     /** Once per cycle, a pet out or not: tells his owner that the defeated pet can fight again. */
     fun restTick(player: Player) {

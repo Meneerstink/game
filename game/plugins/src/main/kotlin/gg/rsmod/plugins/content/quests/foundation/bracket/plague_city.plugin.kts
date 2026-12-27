@@ -51,7 +51,7 @@ mapOf(Objs.DOOR_2537 to 2538, Objs.DOOR_2528 to Objs.DOOR_2529, Objs.DOOR_2526 t
 }
 
 on_obj_option(obj = Objs.BARREL_2530, option = "Search") { PlagueCity.searchBarrel(player) }
-on_obj_option(obj = Objs.SPOOKY_STAIRS, option = "Walk-down") { player.moveTo(2537, 9671) }
+on_obj_option(obj = Objs.SPOOKY_STAIRS, option = "Walk-down") { player.moveTo(2537, 9671) } // NOT-QUEST-TRAVEL: stairs
 
 on_item_option(item = Items.A_SCRUFFY_NOTE, option = "Read") { PlagueCity.readNote(player) }
 

@@ -199,7 +199,7 @@ object UndergroundPassOrbs {
             player.message("Light from the four orbs seals the well.")
             return
         }
-        player.moveTo(BELOW_FIRST_WELL)
+        player.moveTo(BELOW_FIRST_WELL) // NOT-QUEST-TRAVEL: inside the pass
     }
 
     fun climbUpFirstWell(player: Player) = player.moveTo(FIRST_WELL)
@@ -232,23 +232,23 @@ object UndergroundPassOrbs {
             player.message("The doors remain sealed. The well demands a unicorn horn and three paladin badges.")
             return
         }
-        player.moveTo(LAIR_ENTRY)
+        player.moveTo(LAIR_ENTRY) // NOT-QUEST-TRAVEL: inside the pass
     }
 
     fun leaveLair(player: Player) = player.moveTo(LAIR_RETURN)
 
-    fun leaveLastCave(player: Player) = player.moveTo(LAST_CAVE_EXIT)
+    fun leaveLastCave(player: Player) = player.moveTo(LAST_CAVE_EXIT) // NOT-QUEST-TRAVEL: inside the pass
 
     fun descend(player: Player, stairs: Tile) {
         if (stairs.x == 2112) {
-            player.moveTo(KALRAG_CAVERN)
+            player.moveTo(KALRAG_CAVERN) // NOT-QUEST-TRAVEL: inside the pass
         } else {
             player.moveTo(DWARF_CAVERN)
             UndergroundPass.warnAboutDwarves(player)
         }
     }
 
-    fun ascend(player: Player, stairs: Tile) = player.moveTo(if (stairs.x == 2304) LAIR_NORTH_STAIRS else LAIR_SOUTH_STAIRS)
+    fun ascend(player: Player, stairs: Tile) = player.moveTo(if (stairs.x == 2304) LAIR_NORTH_STAIRS else LAIR_SOUTH_STAIRS) // NOT-QUEST-TRAVEL: inside the pass
 
     // ---- the unicorn --------------------------------------------------------------------------------------------------------
 
@@ -291,7 +291,7 @@ object UndergroundPassOrbs {
             player.message("You hear a loud crash as the boulder reaches the bottom.")
             UndergroundPass.mark(player, Flag.UNICORN_DEAD)
             wait(1)
-            player.moveTo(player.tile.transform(SMASHED_ROOM_OFFSET, 0))
+            player.moveTo(player.tile.transform(SMASHED_ROOM_OFFSET, 0)) // NOT-QUEST-TRAVEL: inside the pass
             boulder.stopMovement()
             boulder.moveTo(start)
         }
