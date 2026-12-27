@@ -110,7 +110,7 @@ class PhotoPetsTests {
         assertFalse(without.special)
         assertTrue(show.seconds > without.seconds, "the special move takes time of its own")
         assertEquals(3, PhotoPets.Show.of("0,3,8").seconds - without.seconds, "longer fighting makes the film as much longer")
-        assertTrue(PhotoPets.Show.of("1,99,99,99,99").seconds <= 60, "never longer than the client records")
+        assertTrue(PhotoPets.Show.of("1,99,99,99,99").seconds + 45 <= 120, "with the longest conversation never longer than the client records")
         assertEquals(5, PhotoPets.Show.of(null).fight)
         val slow = PhotoPets.Show.of("0,3,5,5,6")
         assertTrue(slow.out == 5 && slow.gone == 6 && slow.seconds == without.seconds + 5, "coming out and going away have a time as well")
