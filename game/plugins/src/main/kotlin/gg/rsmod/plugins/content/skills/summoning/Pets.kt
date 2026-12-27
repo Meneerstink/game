@@ -313,6 +313,7 @@ object Pets {
         installUpgrades(if (upgrades.exists()) parseUpgrades(upgrades.readLines()) else emptyMap())
         val itemUpgrades = File(table.parentFile, File(ITEM_UPGRADES_TABLE_PATH).name)
         installItemUpgrades(if (itemUpgrades.exists()) parseUpgrades(itemUpgrades.readLines()) else emptyMap())
+        PetAccess.load(File(table.parentFile, File(PetAccess.PATH).name))
         return variants.size
     }
 
@@ -373,7 +374,7 @@ object Pets {
         if (BarrowsPets.canFight(npc.id)) {
             // BARROWS-PETS-2 (owner 2026-12-26: "juiste blauwe gloed bij spawn"): a familiar's arrival, and he gets up like a suit of armour.
             Familiar.playAppearanceGraphic(npc)
-            npc.animate(BarrowsPets.RISE_ANIMATION)
+            FightingPet.of(npc.id)?.riseAnimation?.takeIf { it >= 0 }?.let { npc.animate(it) }
         }
         BarrowsPets.onOut(player, npc)
         npc.facePawn(player)
@@ -398,7 +399,7 @@ object Pets {
             if (visibly && brother != null) {
                 it.stopMovement()
                 BarrowsPetTalk.shout(it, brother, farewell)
-                Familiar.despawnWithAnimation(it, BarrowsPets.FALL_ANIMATION)
+                Familiar.despawnWithAnimation(it, brother.fallAnimation)
             } else {
                 player.world.remove(it)
             }
@@ -408,13 +409,14 @@ object Pets {
         Familiar.updateHud(player)
     }
 
-    /** TIERS-2612 (owner 2026-12-26): the Barrows pets are for 78 Legendary; without it they stay yours but cannot come out. */
-    private fun needsLegendary(
+    /**
+     * TIERS-2612 (owner 2026-12-26): the Barrows pets are for 78 Legendary; without it they stay yours but cannot come out. PETS-9-2712: every
+     * fighting pet has its own rule ([PetAccess]). Null when it may come out.
+     */
+    private fun keptIn(
         player: Player,
         variant: Variant,
-    ): Boolean =
-        BarrowsPets.Brother.named(variant.name) != null &&
-            !gg.rsmod.plugins.content.mechanics.membership.Membership.legendary(player)
+    ): PetAccess? = FightingPet.of(variant)?.let { PetAccess.of(it) }?.takeIf { !it.mayBringOut(player) }
 
     /** Drop on a pet item: the follower comes out. Returns true when the item was used (the engine must then not drop it). */
     fun drop(
@@ -427,14 +429,21 @@ object Pets {
             player.message("You already have a follower.")
             return true
         }
-        if (needsLegendary(player, variant)) {
-            player.message("Only a 78 Legendary Member can bring out ${variant.name}. He waits for you until you are one again.")
+        keptIn(player, variant)?.let { access ->
+            player.message(
+                when (access) {
+                    PetAccess.LEGENDARY -> "Only a 78 Legendary Member can bring out ${variant.name}. He waits for you until you are one again."
+                    PetAccess.MEMBER -> "Only a 78 Member can bring out ${variant.name}."
+                    else -> "${variant.name} is not available yet."
+                },
+            )
             return true
         }
-        if (BarrowsPets.Brother.named(variant.name) != null) {
+        if (FightingPet.of(variant) != null) {
             val rest = BarrowsPets.restSeconds(player)
             if (rest > 0) {
-                player.message("Your ${variant.name} is still recovering from the last fight ($rest seconds).")
+                // The one that was defeated: no other fighting pet comes out while it rests either.
+                player.message("Your ${BarrowsPets.restingPet(player) ?: variant.name} is still recovering from the last fight ($rest seconds).")
                 return true
             }
         }
@@ -454,9 +463,9 @@ object Pets {
         val npc = spawn(player, variant, tile)
         // N503 D17: an upgraded pet comes out with what it kept in its own pack.
         BeastOfBurden.unstowPetCargo(player)
-        val brother = BarrowsPets.Brother.of(npc.id)
+        val brother = FightingPet.of(npc.id)
         // BARROWS-PETS-2512: a brother climbs out of his coffin, and goes back into it ([pickUp]).
-        sound(player, if (brother != null) gg.rsmod.plugins.api.cfg.Sfx.COFFIN_OPEN else DROP_SOUND, npc.tile)
+        sound(player, brother?.outSound ?: DROP_SOUND, npc.tile)
         PetVoices.appear(player, npc)
         brother?.let { BarrowsPetTalk.shout(npc, it, BarrowsPetTalk.Moment.APPEARS) }
         return true
@@ -490,10 +499,10 @@ object Pets {
         keepCargo(player)
         player.animate(DROP_ANIMATION)
         val at = npc.tile
-        val coffin = BarrowsPets.Brother.of(npc.id) != null
+        val away = FightingPet.of(npc.id)?.awaySound ?: PICK_UP_SOUND
         clear(player, visibly = true)
         player.inventory.add(item, 1, assureFullInsertion = true)
-        sound(player, if (coffin) gg.rsmod.plugins.api.cfg.Sfx.COFFIN_CLOSE else PICK_UP_SOUND, at)
+        sound(player, away, at)
     }
 
     /**
@@ -751,7 +760,7 @@ object Pets {
         if (item < 0 || variantOfItem(item)?.pet != pet) return null
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.ITEM) { "pet roll hit: $pet for ${player.username}" }
         // A Barrows pet given back to someone without 78 Legendary goes to the backpack instead of following him.
-        val cannotFollow = hasFollower(player) || needsLegendary(player, byItem.getValue(item))
+        val cannotFollow = hasFollower(player) || keptIn(player, byItem.getValue(item)) != null
         val outcome = awardOutcome(owns(player, pet), cannotFollow, player.inventory.hasSpace, player.bank.hasSpace)
         // The variant received counts as unlocked (a rift guardian in its altar's colour); a duplicate gives nothing (OSRS Wiki Pet).
         // N414: a pet with no room anywhere is owned all the same - Perdu gives it back for free (OSRS: it goes to Probita).
@@ -852,6 +861,7 @@ object Pets {
 
     /** Once per cycle (familiar tick): follow like a familiar, without a familiar's arrival effect on a recovery teleport. */
     fun tick(player: Player) {
+        BarrowsPets.restTick(player)
         val npc = current(player) ?: return
         // BARROWS-PETS-2: a called pet is hidden for one sync, so its blue glow waits for the next tick - only [Familiar.tick] sent
         // it on, for familiars; a pet's never came.
@@ -887,8 +897,8 @@ object Pets {
             if (!player.inventory.add(item, 1, assureFullInsertion = true).hasSucceeded()) player.bank.add(item, 1, assureFullInsertion = true)
             return
         }
-        if (Familiar.current(player) != null || needsLegendary(player, variant)) {
-            // Two followers can never be out together, and a Barrows pet needs 78 Legendary: the pet goes back into the backpack (bank
+        if (Familiar.current(player) != null || keptIn(player, variant) != null) {
+            // Two followers can never be out together, and a fighting pet needs its tier ([PetAccess]): the pet goes back into the backpack (bank
             // when full), keeping its items (D17).
             BeastOfBurden.stowPetCargo(player, item)
             player.attr.remove(PET_ITEM_ATTR)

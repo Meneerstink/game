@@ -31,7 +31,8 @@ object BarrowsPetFaces {
         val all get() = listOf(calm, angry, sad, laugh, worried, confused, think, happy, evil).distinct()
     }
 
-    private fun faces(brother: Brother): Faces =
+    /** Null for a pet with an OSRS head (Durial321, Small Mark, Enraged Perdu): it plays the classic pose of every expression. */
+    private fun faces(brother: FightingPet): Faces? =
         when (brother) {
             // The eldest, full of himself: rolls his eyes, chuckles, never shouts.
             Brother.AHRIM -> Faces(calm = 9832, angry = 9785, sad = 9761, laugh = 9840, worried = 9836)
@@ -45,19 +46,29 @@ object BarrowsPetFaces {
             Brother.TORAG -> Faces(calm = 9847, angry = 9789, sad = 9757, laugh = 9840, worried = 9827, happy = 9850)
             // The preacher.
             Brother.VERAC -> Faces(calm = 9850, angry = 9789, sad = 9757, laugh = 9841, worried = 9827)
+            // PETS-9-2712: the unique pets with a 667 head, or a head cut from their own body on the 667 rig (DonatorPetTool).
+            UniquePet.LIL_CHICKEN, UniquePet.CRAZY_GNOME, UniquePet.I_DSCIM_YOU -> Faces(calm = 9788, angry = 9792, sad = 9760, laugh = 9841, worried = 9773)
+            UniquePet.LIL_DICK, UniquePet.COW1337 -> Faces(calm = 9844, angry = 9785, sad = 9757, laugh = 9840, worried = 9827)
+            UniquePet.BATTLEMAGE_SARA -> Faces(calm = 9832, angry = 9789, sad = 9761, laugh = 9840, worried = 9836)
+            UniquePet.BATTLEMAGE_ZAMMY -> Faces(calm = 9850, angry = 9785, sad = 9760, laugh = 9841, worried = 9827)
+            UniquePet.BATTLEMAGE_GUTHIX -> Faces(calm = 9844, angry = 9789, sad = 9757, laugh = 9840, worried = 9836)
+            UniquePet.STRANGER -> Faces(calm = 9838, angry = 9781, sad = 9764, laugh = 9840, worried = 9775)
+            else -> null
         }
 
     /** His plain talking pose: ordinary lines, and his head in Follower Details. */
-    fun calm(brother: Brother): Int = faces(brother).calm
+    fun calm(brother: FightingPet): Int = faces(brother)?.calm ?: FacialExpression.NORMAL.classic
 
     /** Every pose he can play (their widest frame decides how large his head is drawn: pet_chathead_extents.tsv). */
-    fun all(brother: Brother): List<Int> = faces(brother).all
+    fun all(brother: FightingPet): List<Int> =
+        faces(brother)?.all ?: BarrowsPetTalk.scriptOf(brother).let { s -> s.chats.flatten() + s.hurt + s.barrows + s.wearing + s.weapon + s.prop + s.stranger }
+            .filter { it.pet }.map { it.face.classic }.distinct()
 
     fun animation(
-        brother: Brother,
+        brother: FightingPet,
         expression: FacialExpression,
     ): Int {
-        val faces = faces(brother)
+        val faces = faces(brother) ?: return expression.classic
         return when (expression) {
             FacialExpression.NONE -> -1
             FacialExpression.ANGRY, FacialExpression.ANGRY_2, FacialExpression.FURIOUS, FacialExpression.MAD, FacialExpression.GRUMPY,

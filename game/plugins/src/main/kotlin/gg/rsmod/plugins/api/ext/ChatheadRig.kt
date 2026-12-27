@@ -61,7 +61,7 @@ object CreatureChathead {
     fun isCreaturePet(npcId: Int): Boolean =
         gg.rsmod.plugins.content.skills.summoning.Pets.variantOfNpc(npcId)?.classic == true &&
             // BARROWS-PETS-2512: the brothers' heads are their own helmets, made for the human poses.
-            gg.rsmod.plugins.content.skills.summoning.BarrowsPets.Brother.of(npcId) == null
+            gg.rsmod.plugins.content.skills.summoning.FightingPet.of(npcId) == null
 
     fun animation(expression: FacialExpression): Int = if (expression in SAD) SAD_TALK else TALK
 }
@@ -124,7 +124,7 @@ fun FacialExpression.chatheadAnimation(
     npcId: Int,
 ): Int {
     // BARROWS-HOOFD-2612: every Lil' brother has his own poses on the 667 head rig.
-    gg.rsmod.plugins.content.skills.summoning.BarrowsPets.Brother.of(npcId)?.let {
+    gg.rsmod.plugins.content.skills.summoning.FightingPet.of(npcId)?.let {
         return gg.rsmod.plugins.content.skills.summoning.BarrowsPetFaces.animation(it, this)
     }
     return when {

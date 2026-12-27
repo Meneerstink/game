@@ -1,0 +1,140 @@
+package gg.rsmod.plugins.content.skills.summoning
+
+import gg.rsmod.game.model.combat.CombatClass
+import gg.rsmod.game.model.combat.StyleType
+import gg.rsmod.plugins.api.HitType
+import gg.rsmod.plugins.api.ProjectileType
+import gg.rsmod.plugins.api.cfg.Sfx
+import gg.rsmod.plugins.content.combat.formula.CombatFormula
+import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
+import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
+import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
+
+/**
+ * PETS-9-2712 (owner 2026-12-27: "precies net als de huidige barrows pets die nu al bestaan"): everything the server knows about a pet that
+ * fights. The six Barrows brothers ([BarrowsPets.Brother]) and the twelve unique pets ([UniquePet]) are both this, and every rule of
+ * [BarrowsPets], [BarrowsPetTalk], [BarrowsPetMoments] works on it. Two separate lists on purpose: what is true of a brother (78 Legendary
+ * gets all six from Perdu) is not true of a unique pet. A pet is always found by its npc id or its row in pets_667.tsv, never by the name of
+ * an npc: a breach monster is called Durial321 as well.
+ */
+interface FightingPet {
+    /** The enum constant, for commands and logs. */
+    val key: String
+    val petName: String
+
+    /** The npc he was made from. */
+    val source: Int
+    val style: StyleType
+    val focus: FamiliarSkillFocus
+    val speed: Int
+    val combatLevel: Int
+    val maxHit: Int
+    val maxHitPlayers: Int
+    val range: Int
+    val attackAnimation: Int
+
+    /** One of these per attack; a pet with two swings has both. */
+    val attackAnimations: List<Int> get() = listOf(attackAnimation)
+    val blockAnimation: Int
+    val deathAnimation: Int get() = BROTHER_DEATH
+    val attackSound: Int
+    val stepSound: Int
+    val voice: Int
+    val effect: Effect
+    val special: Special
+    val drains: Int get() = -1
+    val graphic: Int get() = -1
+    val graphicHeight: Int get() = 0
+    val projectile: Int get() = -1
+    val projectileType: ProjectileType? get() = null
+    val impactGraphic: Int get() = -1
+    val impactHeight: Int get() = IMPACT_HEIGHT
+    val impactSound: Int get() = -1
+
+    /** How large the follower npc is drawn, 128 = the npc he was made from: his shots leave that much lower. */
+    val scale: Int get() = BarrowsPets.PET_SCALE
+
+    /** Coming out and being put away; -1 = the blue glow alone. */
+    val riseAnimation: Int get() = -1
+    val fallAnimation: Int get() = -1
+    val outSound: Int get() = Pets.DROP_SOUND
+    val awaySound: Int get() = Pets.PICK_UP_SOUND
+
+    /** Hit and killed, -1 = as the npc he was made from. */
+    val defendSound: Int get() = -1
+    val deathSound: Int get() = -1
+
+    /** Items that start a conversation when used on him ([PetScript.props]). */
+    val props: List<Int>
+
+    /**
+     * What happens now and then on a landed hit. WRETCHED_STRENGTH .. DRAIN are the Barrows set effects; ICE an Ice Barrage instead of his
+     * weapon; LEECH_PRAYER, LEECH_BLOOD and POISON follow a hit; COWS: a cow always gets his highest hit.
+     */
+    enum class Effect { NONE, WRETCHED_STRENGTH, INFESTATION, DEFILER, DRAIN, ICE, LEECH_PRAYER, LEECH_BLOOD, POISON, COWS }
+
+    /** His special move, by itself every two minutes; NONE = he has none. */
+    enum class Special { NONE, RAGE, HEAL, DRAIN, PIERCE, GODSWORD, BERSERK, SEVER, GOD_DRAIN, DOUBLE_STAB }
+
+    val combatClass: CombatClass
+        get() =
+            when (style) {
+                StyleType.MAGIC -> CombatClass.MAGIC
+                StyleType.RANGED -> CombatClass.RANGED
+                else -> CombatClass.MELEE
+            }
+
+    val hitType: HitType
+        get() =
+            when (combatClass) {
+                CombatClass.MAGIC -> HitType.MAGIC
+                CombatClass.RANGED -> HitType.RANGE
+                else -> HitType.MELEE
+            }
+
+    val formula: CombatFormula
+        get() =
+            when (combatClass) {
+                CombatClass.MAGIC -> MagicCombatFormula
+                CombatClass.RANGED -> RangedCombatFormula
+                else -> MeleeCombatFormula
+            }
+
+    /** 1 in the levels he does not use, as the real Barrows brothers. */
+    val attack: Int get() = if (combatClass == CombatClass.MELEE) BarrowsPets.LEVEL else 1
+    val strength: Int get() = if (combatClass == CombatClass.MELEE) BarrowsPets.LEVEL else 1
+    val ranged: Int get() = if (combatClass == CombatClass.RANGED) BarrowsPets.LEVEL else 1
+    val magic: Int get() = if (combatClass == CombatClass.MAGIC) BarrowsPets.LEVEL else 1
+
+    /** The follower npc; the Upgraded copy (a bound trinket) is another npc id and fights as well. */
+    val variant: Pets.Variant? get() = Pets.variants.firstOrNull { it.classic && it.name == petName }
+
+    /** [height] of a full-size creature at his size. */
+    fun height(height: Int): Int = height * scale / 128
+
+    companion object {
+        const val IMPACT_HEIGHT = 32
+
+        /** The brothers' own death (brothers.plugin.kts). */
+        const val BROTHER_DEATH = 7197
+
+        val ALL: List<FightingPet> by lazy { BarrowsPets.Brother.values().toList<FightingPet>() + UniquePet.values() }
+
+        private val BY_NAME by lazy { ALL.associateBy { it.petName } }
+
+        /** By the name of his row in pets_667.tsv ([Pets.Variant.name]), not the name of an npc. */
+        fun named(name: String?): FightingPet? = BY_NAME[name]
+
+        fun of(variant: Pets.Variant?): FightingPet? = variant?.takeIf { it.classic }?.let { named(it.name) }
+
+        /** The fighting pet follower npc [npcId] is, his carrying (Upgraded) copy too. */
+        fun of(npcId: Int): FightingPet? = of(Pets.variantOfNpc(npcId))
+
+        /** For commands: `durial321`, `lil_dick`, `cow1337` or the whole name. */
+        fun find(text: String): FightingPet? {
+            fun plain(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
+            val wanted = plain(text)
+            return ALL.firstOrNull { plain(it.key) == wanted || plain(it.petName) == wanted } ?: ALL.singleOrNull { wanted.length >= 3 && plain(it.petName).contains(wanted) }
+        }
+    }
+}
