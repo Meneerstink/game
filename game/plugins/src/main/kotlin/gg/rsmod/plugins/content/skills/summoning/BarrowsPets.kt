@@ -1,14 +1,18 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import gg.rsmod.game.model.Direction
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR
 import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.combat.WeaponStyle
+import gg.rsmod.game.model.collision.CollisionManager
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.path.MeleeReach
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ProjectileType
@@ -391,6 +395,7 @@ object BarrowsPets {
             return
         }
         var target = pet.getCombatTarget() ?: return
+        var stepped = false
         while (live(owner, pet) && pet.canEngageCombat(target) && mayFight(owner, pet, target, silent = true)) {
             if (!pet.isAttackDelayReady()) {
                 task.wait(1)
@@ -403,6 +408,17 @@ object BarrowsPets {
                 target = pet.getCombatTarget() ?: break
                 continue
             }
+            if (!stepped && pet.tile == owner.tile && !owner.hasMoveDestination()) {
+                stepped = true
+                val spot = besideSpot(pet.world.collision, pet.tile, target.tile, target.getSize(), brother.combatClass == CombatClass.MELEE)
+                if (spot != null) {
+                    pet.walkTo(spot)
+                    task.wait(1)
+                    target = pet.getCombatTarget() ?: break
+                    continue
+                }
+            }
+            stepped = false
             attack(pet, owner, target, brother)
             pet.postAttackLogic(target)
             task.wait(brother.speed)
@@ -411,6 +427,33 @@ object BarrowsPets {
         pet.resetFacePawn()
         pet.removeCombatTarget()
     }
+
+    /**
+     * PETS-9-2712: the shortest way to an enemy often ends on the owner's own tile, where nobody sees a small pet. One step from there: beside
+     * the target for a pet that strikes, anywhere next to his owner with the target in sight for one that shoots. Null when there is no room.
+     */
+    fun besideSpot(
+        collision: CollisionManager,
+        from: Tile,
+        target: Tile,
+        targetSize: Int,
+        melee: Boolean,
+    ): Tile? =
+        STEPS.filter { collision.canTraverse(from, it, projectile = false, water = false) }.map { from.step(it) }.firstOrNull { spot ->
+            val onTarget = spot.x in target.x until target.x + targetSize && spot.z in target.z until target.z + targetSize
+            !onTarget &&
+                if (melee) {
+                    MeleeReach.bordersWithoutWall(collision, spot, 1, 1, target, targetSize, targetSize)
+                } else {
+                    collision.raycast(spot, 1, 1, target, targetSize, targetSize, projectile = true)
+                }
+        }
+
+    private val STEPS =
+        listOf(
+            Direction.WEST, Direction.EAST, Direction.SOUTH, Direction.NORTH, Direction.SOUTH_WEST, Direction.SOUTH_EAST, Direction.NORTH_WEST,
+            Direction.NORTH_EAST,
+        )
 
     /** Dharok's lowest hit: 0 at full hitpoints, [DHAROK_MIN_HIT] when almost gone. */
     fun dharokMinHit(
