@@ -380,7 +380,7 @@ object BarrowsPets {
         retarget: Boolean = false,
     ) {
         val pet = Pets.current(player) ?: return
-        if (!canFight(pet.id) || pet.isDead() || PetFilm.of(player) != null) return
+        if (!canFight(pet.id) || pet.isDead() || PetFilm.of(player) != null || PetFilm.onStage(player)) return
         val current = pet.getCombatTarget()
         if (current != null && !retarget) return
         val target = FamiliarCombat.ownerAssistTarget(player, FamiliarAssistMode.ASSIST) ?: return
