@@ -338,7 +338,13 @@ object QuestTab {
         if (selected(player) != Tab.QUESTS || !player.interfaces.isVisible(Tab.QUESTS.panel)) return
         val clicked = player.attr[QUEST_ROWS]?.getOrNull(row) ?: return
         when (clicked.kind) {
-            ROW_HEAD, ROW_STORY -> CombatBracketsUi.open(player, clicked.bracket)
+            // SPELER-20261227-5: a header leads to the brackets page of the Info window, a storyline to its own choice.
+            ROW_HEAD -> openInfo(player, Subject.BRACKETS)
+            ROW_STORY -> {
+                val bracket = DeadmanBrackets.Bracket.values()[clicked.bracket]
+                val index = QuestBrackets.step(bracket).options.indexOfFirst { it.label == clicked.key }
+                player.queue(gg.rsmod.game.model.queue.TaskPriority.STRONG) { gg.rsmod.plugins.content.quests.foundation.StorylineLamps.fromQuestList(this, bracket, index) }
+            }
             ROW_QUEST -> QuestTabDetails.open(player, clicked.key)
         }
     }
@@ -417,10 +423,10 @@ object QuestTab {
         drawDeadman(player)
     }
 
-    /** The Bracket Info button: the Combat Brackets window. */
+    /** The Bracket Info button: the brackets page of the Info window. */
     fun bracketInfo(player: Player) {
         if (selected(player) != Tab.DEADMAN || !player.interfaces.isVisible(Tab.DEADMAN.panel)) return
-        CombatBracketsUi.open(player)
+        openInfo(player, Subject.BRACKETS)
     }
 
     /** The Sigils Info button: the Attuned Sigils window (SIGIL-INFO-UI, owner design 21-11). */
