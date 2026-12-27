@@ -143,13 +143,14 @@ internal object PhotoPets {
         val walk = walk.coerceIn(0, 8)
         val fight = fight.coerceIn(2, 20)
 
-        /** The longest it can take; the film ends when he is gone. */
-        val seconds: Int get() = toSeconds(1 + OUT + ticks(walk) + REACH + ticks(fight) + (if (special) SWING + SEEN else 0) + GONE)
+        /** The longest it can take, with [ROOM] to spare: the film ends when he is gone, never before. */
+        val seconds: Int get() = toSeconds(1 + ROOM + OUT + ticks(walk) + REACH + ticks(fight) + (if (special) SWING + SEEN else 0) + GONE)
 
         companion object {
             /** Ticks: the glow and getting up, the way to the monster, until the next swing, to see the special move, to fall apart. */
             const val OUT = 5
-            const val REACH = 10
+            const val REACH = 14
+            const val ROOM = 5
             const val SWING = 8
             const val SEEN = 5
             const val GONE = 5
@@ -282,9 +283,16 @@ internal object PhotoPets {
     private fun beforeShow(player: Player, job: Job, show: Show, name: String): String? {
         val tiles = ticks(show.walk)
         job.goal = if (tiles < 2) null else PhotoStudio.strollTile(player, tiles)
-        job.monster = PhotoStudio.filmMonster(player, job.scene, name, null, job.goal ?: player.tile) ?: return "There is no room for '$name' here, or no monster with that name."
+        // Past the end of the walk, not on the way there: they would walk right through him.
+        val spot = job.goal?.let { beyond(player.tile, it) }
+        job.monster = PhotoStudio.filmMonster(player, job.scene, name, spot, job.goal ?: player.tile) ?: return "There is no room for '$name' here, or no monster with that name."
         return null
     }
+
+    /** [PAST] tiles further than [goal], seen from [start]; they are on one straight line. */
+    internal fun beyond(start: Tile, goal: Tile): Tile = goal.transform(Integer.signum(goal.x - start.x) * PAST, Integer.signum(goal.z - start.z) * PAST, 0)
+
+    private const val PAST = 4
 
     private class Found(val slot: Int, val why: String?)
 
@@ -372,7 +380,7 @@ internal object PhotoPets {
         pet.attr[PHOTO_ACTOR_ATTR] = true
         player.faceTile(monster.tile)
         if (!BarrowsPets.command(player, monster, silent = true)) return "${job.pet.petName} can't fight here: go to another place."
-        if (!attacked(player, job, 0, Show.REACH + 4)) return if (going()) "${job.pet.petName} can't get to the monster: stand on an open spot." else null
+        if (!attacked(player, job, 0, Show.REACH)) return if (going()) "${job.pet.petName} can't get to the monster: stand on an open spot." else null
         wait(ticks(show.fight))
         if (!going()) return null
         if (show.special && Kind.SPECIAL in PetFilm.kinds(job.pet)) {
