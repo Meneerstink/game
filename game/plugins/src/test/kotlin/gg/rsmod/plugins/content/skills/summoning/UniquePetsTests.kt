@@ -279,4 +279,11 @@ class UniquePetsTests {
         assertFalse(BarrowsPets.inSight(open, target, target, 1, 7), "on top of it")
         assertFalse(BarrowsPets.inSight(field(Tile(3198, 3200)), Tile(3196, 3200), target, 1, 7), "a rock in between")
     }
+
+    @Test
+    fun `a pet that can't reach his target lets it go, unless his owner fights it`() {
+        assertEquals(false, BarrowsPets.letsGo(BarrowsPets.STUCK_TICKS - 1, ownersTarget = false), "a moment behind something is no reason")
+        assertEquals(true, BarrowsPets.letsGo(BarrowsPets.STUCK_TICKS, ownersTarget = false))
+        assertEquals(false, BarrowsPets.letsGo(100, ownersTarget = true))
+    }
 }

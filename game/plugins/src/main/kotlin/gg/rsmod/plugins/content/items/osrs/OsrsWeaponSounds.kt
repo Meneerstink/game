@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.items.osrs
 
 import gg.rsmod.game.model.combat.StyleType
+import gg.rsmod.plugins.api.WeaponType
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Sfx
 
@@ -55,6 +56,40 @@ object OsrsWeaponSounds {
      */
     val KERIS = Category(stab = Sfx.KERIS_STAB, slash = Sfx.KERIS_SLASH, crush = Sfx.KERIS_CRUSH)
 
+    // 27-12 (server logs: 'silent swing' of the Soulreaper axe and more): OSRS packet captures, donor scimgg src/audio/coreAudioRules.ts:509-590.
+    val SOULREAPER = Category(slash = Sfx.DHAROK_AXE_SLASH, crush = Sfx.DHAROK_AXE_CRUSH)
+    val BLUDGEON = Category(crush = Sfx.BONE_CLUB)
+
+    /** The Noxious halberd's captured pair; the donor uses it for every halberd. */
+    val HALBERD = Category(stab = Sfx.STAFF_STAB, slash = Sfx.SCYTHE_SLASH)
+    val STAB_SWORD = Category(stab = Sfx.STABSWORD_STAB, slash = Sfx.STABSWORD_SLASH)
+    val TWO_HANDED = Category(stab = Sfx.TWOHAND_STAB, slash = Sfx.TWOHAND_SLASH, crush = Sfx.TWOHAND_CRUSH)
+    val SCYTHE = Category(stab = Sfx.SCYTHE_STAB, slash = Sfx.SCYTHE_SLASH, crush = Sfx.SCYTHE_DOUBLE)
+
+    /**
+     * The last resort for a melee swing whose sequence, item and [melee] entry are all silent (server logs of December: Dragon mace, Dragon
+     * halberd, hatchets, Barrelchest anchor, Ancient mace): the sound of its weapon class.
+     */
+    fun ofClass(
+        weaponType: Int,
+        style: StyleType,
+    ): Int? =
+        when (WeaponType.values().find { it.id == weaponType }) {
+            WeaponType.STAFF, WeaponType.SCEPTRE, WeaponType.BLADED_STAFF -> STAFF
+            WeaponType.AXE -> AXE
+            WeaponType.PICKAXE -> PICKAXE
+            WeaponType.DAGGER -> STAB_SWORD
+            WeaponType.LONG_SWORD -> SWORD
+            WeaponType.TWO_HANDED -> TWO_HANDED
+            WeaponType.MACE -> SPIKED
+            WeaponType.CLAWS -> CLAW
+            WeaponType.HAMMER, WeaponType.HAMMER_EXTRA -> BLUNT
+            WeaponType.SPEAR -> SPEAR
+            WeaponType.HALBERD -> HALBERD
+            WeaponType.SCYTHE -> SCYTHE
+            else -> null
+        }?.of(style)
+
     /** Keris partisan + 4 ornaments: local ids come from the ToA id table at runtime (OsrsWeaponLooks.kerisIds). */
     private val kerisPartisans: Set<Int> by lazy { OsrsWeaponLooks.kerisIds().toSet() }
 
@@ -76,7 +111,11 @@ object OsrsWeaponSounds {
             PICKAXE, Items.BRONZE_PICKAXE, Items.IRON_PICKAXE, Items.STEEL_PICKAXE, Items.MITHRIL_PICKAXE, Items.ADAMANT_PICKAXE,
             Items.RUNE_PICKAXE, Items.DRAGON_PICKAXE, Items.GILDED_DRAGON_PICKAXE,
         )
-        register(LANCE, Items.DRAGON_HUNTER_LANCE)
+        register(LANCE, Items.DRAGON_HUNTER_LANCE, OsrsMeleeWeapons.ZAMORAKIAN_HASTA, *OsrsMeleeWeapons.DRAGON_HASTAS) // the Zamorakian hasta's capture
+        register(SOULREAPER, OsrsMeleeWeapons.SOULREAPER_AXE)
+        register(BLUDGEON, OsrsMeleeWeapons.ABYSSAL_BLUDGEON)
+        register(HALBERD, OsrsMeleeWeapons.CRYSTAL_HALBERD, OsrsMeleeWeapons.CRYSTAL_HALBERD_INACTIVE)
+        register(BLUNT, Items.BARRELCHEST_ANCHOR)
         register(SPEAR, Items.GILDED_SPEAR, Items.GILDED_HASTA)
         register(
             SPEAR,

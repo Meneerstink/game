@@ -31,9 +31,17 @@ import kotlin.math.min
  * sourced facts - see each one's own comment.
  */
 object HandCannon {
-    /** SPELER-20261226-1: the cannon's own 667 fire sequence (its frame sound is the shot), muzzle flash and ball - Matrix 718 PlayerCombat, case 15241. */
-    const val FIRE_ANIMATION = 12174
+    /**
+     * SPELER-20261226-3: the four moments of the cannon, each with its own sequence and flash (Void melee.anims.toml + hand_cannon.gfx.toml).
+     * The cache confirms the pairs: 12152 bangs (synth 7182) on client cycle 24 and flash 2138 bursts on cycle 24, then he reloads (7200);
+     * 12174 bangs on cycle 7 and flash 2141 bursts on cycle 3-7. The old pair 12174 + 2138 showed the flash half a second after the bang.
+     */
+    const val FIRE_ANIMATION = 12152
     const val FIRE_GRAPHIC = 2138
+    const val SPECIAL_ANIMATION = 12174
+    const val SPECIAL_GRAPHIC = 2141
+    const val EXPLODE_ANIMATION = 12175
+    const val EXPLODE_GRAPHIC = 2140
     const val SHOT_GRAPHIC = 2143
 
     /**
@@ -99,6 +107,8 @@ object HandCannon {
         if (weapon.id != Items.HAND_CANNON) return
 
         player.equipment.remove(Items.HAND_CANNON, amount = 1)
+        player.animate(EXPLODE_ANIMATION)
+        player.graphic(EXPLODE_GRAPHIC)
         val selfDamage = max(1, (player.getCurrentLifepoints() * SELF_DAMAGE_FRACTION).toInt())
         player.hit(damage = selfDamage, type = HitType.REGULAR_HIT)
         player.message("Your hand cannon explodes in your hands!")
