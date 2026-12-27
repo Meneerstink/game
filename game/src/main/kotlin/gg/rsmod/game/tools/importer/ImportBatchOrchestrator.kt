@@ -547,6 +547,8 @@ object ImportBatchOrchestrator {
                         stored == null -> "MODEL_ABSENT at $target: index ${ModelConvertTool.MODEL_INDEX} group $groupId has no data after the write."
                         else ->
                             runCatching { Rev667ModelDecoder.decode(stored) }
+                                // PETS-9-2712: that reader leaves complex texture mappings out; this one reads them and checks where they end.
+                                .recoverCatching { TexturedMesh667.decode(stored) }
                                 .fold(onSuccess = { null }, onFailure = { "MODEL_UNDECODABLE at $target group $groupId: ${it.javaClass.simpleName}: ${it.message}" })
                     }
                 }
