@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
-import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.combat.createProjectile
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
@@ -15,8 +14,8 @@ import gg.rsmod.plugins.content.mechanics.weapons.HandCannon
  * `RangedCombatFormula.getMaxHit()`'s raw (un-multiplied-by-10) scale, so no custom
  * damage-rolling code is needed to express the 30%-200% range.
  *
- * SPELER-20261226-1: no separate special animation exists; the special fires like a normal shot (Matrix 718: fire sequence 12174
- * with muzzle flash 2138 and ball 2143). The sequence carries the shot sound (synth 7182) itself, so no server cue is sent.
+ * SPELER-20261226-3: the special is one quick aimed shot with a long reload: its own sequence 12174 with muzzle flash 2141 (Void
+ * hand_cannon_special). The sequence carries the shot sound (synth 7182) itself, so no server cue is sent.
  */
 val ENERGY_REQUIRED = 50
 val MIN_DAMAGE_MULTIPLIER = 0.30
@@ -37,9 +36,9 @@ SpecialAttacks.register(ENERGY_REQUIRED, Items.HAND_CANNON) {
         return@register
     }
 
-    player.animate(CombatConfigs.getAttackAnimation(player))
-    player.graphic(HandCannon.FIRE_GRAPHIC)
-    world.spawn(player.createProjectile(target, HandCannon.SHOT_GRAPHIC, ProjectileType.HAND_CANNON))
+    player.animate(HandCannon.SPECIAL_ANIMATION)
+    player.graphic(HandCannon.SPECIAL_GRAPHIC)
+    world.spawn(player.createProjectile(target, HandCannon.SHOT_GRAPHIC, ProjectileType.HAND_CANNON_SPECIAL))
     player.equipment.remove(Items.HAND_CANNON_SHOT, amount = 1)
 
     val baseMaxHit = RangedCombatFormula.getMaxHit(player, target, specialAttackMultiplier = 1.0)

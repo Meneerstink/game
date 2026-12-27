@@ -191,6 +191,7 @@ object OsrsSfx {
     const val ZARYTE_CROSSBOW_SPECIAL = 10270 // OSRS 5306 zaryte_crossbow_special (tx-20260918-221303)
     const val GODWARS_GODSWORD_SPECIAL_ATTACK = 10271 // OSRS 3869 godwars_godsword_special_attack (tx-20260918-221303)
     const val NEX2021_SACRIFICE_ATTACK_IMPACT = 10345 // OSRS 5239 nex2021_sacrifice_attack_impact (agssfx, tx-20260929-000022)
+    const val SOUL_REAPER_SPECIAL_ATTACK = 11299 // OSRS 7019 weapon_soul_reaper_special_attack (batch soulreaper-synth, 27-12-2026)
     // VENATOR-RICOCHET-AV: scimgg coreAudioRules.ts:69-74 (batch venator-ricochet, tx-20261218-012612 in work/claude-n2-cache).
     const val VENATOR_RICOCHET_1 = 11124 // OSRS 6672, first ricochet
     const val VENATOR_RICOCHET_2 = 11125 // OSRS 6735, second ricochet
