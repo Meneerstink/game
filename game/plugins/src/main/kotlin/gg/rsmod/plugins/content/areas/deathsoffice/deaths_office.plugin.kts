@@ -31,7 +31,7 @@ import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
  */
 
 // ---- Death in his office ----
-spawn_npc(DeathsOfficeArea.DEATH, DeathsOfficeArea.DEATH_TILE.x, DeathsOfficeArea.DEATH_TILE.z, 0, walkRadius = 0, direction = DeathsOfficeArea.DEATH_FACING)
+spawn_npc(DeathsOfficeArea.DEATH, DeathsOfficeArea.DEATH_TILE.x, DeathsOfficeArea.DEATH_TILE.z, 0, walkRadius = 0, direction = DeathsOfficeArea.DEATH_FACING, static = true)
 
 /*
  * Owner 2026-09-26: Death looks west, towards the portal (the exit). He turns to whoever talks to him; once that player has
