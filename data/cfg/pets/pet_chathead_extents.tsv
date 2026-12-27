@@ -801,3 +801,11 @@
 16089	panel	52	44	43	42	Battlemage Guthix
 16091	dialogue	52	69	60	54	Stranger
 16091	panel	54	45	62	43	Stranger
+16093	dialogue	70	75	65	65	Hopeless creature
+16093	panel	70	60	65	65	Hopeless creature
+16095	dialogue	70	75	65	65	Fear reaper
+16095	panel	70	60	65	65	Fear reaper
+16097	dialogue	70	75	65	65	Lil' Spooky Queen
+16097	panel	70	60	65	65	Lil' Spooky Queen
+16099	dialogue	70	75	65	65	Lil' Ghost Queen
+16099	panel	70	60	65	65	Lil' Ghost Queen

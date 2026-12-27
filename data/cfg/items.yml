@@ -320839,3 +320839,27 @@
   tradeable: false
   weight: 1.0
   equipment: null
+- id: 26466
+  name: "Hopeless creature"
+  examine: "It died twice today. It doesn't seem to help."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26468
+  name: "Fear reaper"
+  examine: "AHHHHH!"
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26470
+  name: "Lil' Spooky Queen"
+  examine: "She is measuring you for a coffin."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26472
+  name: "Lil' Ghost Queen"
+  examine: "You can see right through her. She has a ballista."
+  tradeable: false
+  weight: 1.0
+  equipment: null

@@ -1,0 +1,12 @@
+# QUEENS-2712 movement<TAB>sequence (or bas), written by QueenPetTool stances
+spooky_queen_float	18497
+spooky_queen_glide	18498
+spooky_queen_rise	18499
+queen_fall	18500
+ghost_queen_float	18501
+ghost_queen_glide	18502
+ghost_queen_rise	18503
+hopeless_rise	18504
+skeleton_rise	18505
+spooky_queen_bas	2754
+ghost_queen_bas	2755
