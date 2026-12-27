@@ -20,7 +20,7 @@ class DonatorPetsTests {
     companion object {
         private val DIR = Paths.get("..", "..", "data", "cfg", "pets").toFile()
 
-        val NAMES = listOf("Lil' Ahrim", "Lil' Dharok", "Lil' Guthan", "Lil' Karil", "Lil' Torag", "Lil' Verac", "Pet goblin", "Pet sheep")
+        val NAMES = listOf("Blighted Ahrim", "1 HP Dharok", "Vampire Guthan", "Karil the Silent", "Tank Torag", "Verac the Merciless", "Pet goblin", "Pet sheep")
 
         @BeforeClass
         @JvmStatic

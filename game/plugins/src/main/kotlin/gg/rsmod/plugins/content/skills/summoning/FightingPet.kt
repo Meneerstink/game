@@ -77,6 +77,9 @@ interface FightingPet {
     /** The little one that walks behind him ([PetCompanions]). */
     val companion: PetCompanions.Kind? get() = null
 
+    /** Every this many cycles one of his attacks that lands is an Ice Blitz ([BarrowsPets.iceSpell]); 0 = never. */
+    val iceCycles: Int get() = 0
+
     /** His special move, by itself every two minutes; NONE = he has none. */
     enum class Special { NONE, RAGE, HEAL, DRAIN, PIERCE, GODSWORD, BERSERK, SEVER, GOD_DRAIN, DOUBLE_STAB, DESPAIR, JUMPSCARE, RAISE, FADE }
 

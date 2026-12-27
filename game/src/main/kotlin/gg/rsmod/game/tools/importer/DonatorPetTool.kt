@@ -86,27 +86,27 @@ object DonatorPetTool {
     val PETS =
         listOf(
             Pet(
-                "ahrim", "Lil' Ahrim", 2025, 80, 3450, ambient = 80, headModel = 38094,
+                "ahrim", "Blighted Ahrim", 2025, 80, 3450, ambient = 80, headModel = 38094,
                 headRecolours = mapOf(0x2225 to 0x2910),
             ),
             Pet(
-                "dharok", "Lil' Dharok", 2026, 80, 3600, ambient = 80, headModel = 39969,
+                "dharok", "1 HP Dharok", 2026, 80, 3600, ambient = 80, headModel = 39969,
                 headRecolours = mapOf(0x289A to 0x2894, 0x2894 to 0x290C),
             ),
             Pet(
-                "guthan", "Lil' Guthan", 2027, 80, 3450, ambient = 80, headModel = 39782,
+                "guthan", "Vampire Guthan", 2027, 80, 3450, ambient = 80, headModel = 39782,
                 headRecolours = mapOf(0x289A to 0x2894, 0x1784 to 0x2B84),
             ),
             Pet(
-                "karil", "Lil' Karil", 2028, 80, 3550, ambient = 80, headModel = 39872,
+                "karil", "Karil the Silent", 2028, 80, 3550, ambient = 80, headModel = 39872,
                 headRecolours = mapOf(0x289A to 0x2894, 0x2894 to 0x2910, 0x2912 to 0x290C, 0x298E to 0x2A08, 0x2A0A to 0x2B84),
             ),
             Pet(
-                "torag", "Lil' Torag", 2029, 80, 3450, ambient = 80, headModel = 39896,
+                "torag", "Tank Torag", 2029, 80, 3450, ambient = 80, headModel = 39896,
                 headRecolours = mapOf(0x289A to 0x2894, 0x1784 to 0x2B84),
             ),
             Pet(
-                "verac", "Lil' Verac", 2030, 80, 3650, ambient = 80, headModel = 39735,
+                "verac", "Verac the Merciless", 2030, 80, 3650, ambient = 80, headModel = 39735,
                 headRecolours = mapOf(0x28AB to 0x2894, 0x28A3 to 0x2910, 0x289A to 0x290C, 0x2916 to 0x2A08, 0x2912 to 0x2B84, 0x298E to 0x2B82) + VERAC_FACE,
             ),
             Pet("goblin", "Pet goblin", 4261, 100, 2500),
@@ -162,7 +162,7 @@ object DonatorPetTool {
     private val DICK_HEAD = setOf(77, 78, 80, 81, 83, 84, 85, 86, 87, 88, 91, 92, 93, 94, 95, 97, 98, 175)
 
     /**
-     * PETS-9-2712: the twelve unique pets (server side: UniquePet, same names and scales). The scale is tuned next to Lil' Dharok: a man is 80,
+     * PETS-9-2712: the twelve unique pets (server side: UniquePet, same names and scales). The scale is tuned next to 1 HP Dharok: a man is 80,
      * smaller races and monsters come out about as large as the brothers.
      */
     val UNIQUE =
@@ -247,7 +247,7 @@ object DonatorPetTool {
                 "battlemage_guthix", "Battlemage Guthix", 914, 100, 2800, unique = true,
                 head = { m -> PetMeshes.head(m.body(62970, 62999)) { _, at -> at[1] > -10 && at[2] < -150 && at[0] in -280..280 } },
             ),
-            Pet("stranger", "Stranger", 1919, 80, 3450, unique = true),
+            Pet("stranger", "Backstabber", 1919, 80, 3450, unique = true),
             // QUEENS-2712 (owner 2026-12-27): the two monsters as they are, the two Queens dressed on the human skeleton.
             Pet(
                 "hopeless_creature", "Hopeless creature", 3655, 72, 3000, unique = true, yan = 1850, xan = 200,
@@ -258,11 +258,11 @@ object DonatorPetTool {
                 head = { m -> QueenMeshes.reaperHead(m) },
             ),
             Pet(
-                "spooky_queen", "Lil' Spooky Queen", QueenMeshes.SOURCE, 80, 4000, unique = true, bas = QueenPetTool.bas("spooky_queen"),
+                "spooky_queen", "Queen of Bones", QueenMeshes.SOURCE, 80, 4000, unique = true, bas = QueenPetTool.bas("spooky_queen"),
                 figure = { m -> QueenMeshes.spooky(m) }, head = { m -> QueenMeshes.spookyHead(m) }, icon = QueenMeshes::grounded,
             ),
             Pet(
-                "ghost_queen", "Lil' Ghost Queen", QueenMeshes.SOURCE, 80, 4000, unique = true, bas = QueenPetTool.bas("ghost_queen"),
+                "ghost_queen", "Haunted Queen", QueenMeshes.SOURCE, 80, 4000, unique = true, bas = QueenPetTool.bas("ghost_queen"),
                 figure = { m -> QueenMeshes.ghost(m, QueenMeshes.GHOSTLY) }, head = { m -> QueenMeshes.ghostHead(m) }, icon = QueenMeshes::grounded,
                 faded = { m -> QueenMeshes.ghost(m, QueenMeshes.FADED) },
             ),
@@ -828,6 +828,51 @@ object DonatorPetTool {
         commit(mutations, apply, "OPTIONS")
     }
 
+    /** PETNAMEN-2712: the follower, its item and both Upgraded copies get the name in [ALL], in place. */
+    private fun names(apply: Boolean) {
+        val classicRows = rows(CLASSIC_PETS_TABLE)
+        val upgradeRows = rows(UPGRADES_TABLE)
+        val itemUpgradeRows = rows(ITEM_UPGRADES_TABLE)
+        val mutations = ArrayList<CacheMutation>()
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        try {
+            for (pet in ALL) {
+                val row = classicRows.first { it[0] == pet.name }
+                val item = row[1].trim().toInt()
+                val npc = row[2].trim().toInt()
+                val upItem = itemUpgradeRows.first { it[0].trim().toInt() == item }[1].trim().toInt()
+                val upNpc = upgradeRows.first { it[0].trim().toInt() == npc }[1].trim().toInt()
+                // The other bodies of a pet carry its name too ([QueenPetTool]): the Haunted Queen while she fades away.
+                val shapes =
+                    rows(QueenPetTool.FORMS_TABLE).filter { pet.name == "Haunted Queen" && it[0].startsWith("ghost_faded") }.map {
+                        it[1].trim().toInt() to (if (it[0].endsWith("_upgraded")) "Upgraded ${pet.name}" else pet.name)
+                    }
+                for ((id, name) in listOf(npc to pet.name, upNpc to "Upgraded ${pet.name}") + shapes) {
+                    val current = requireNotNull(library.data(INDEX_NPC, id ushr 7, id and 0x7F)) { "npc $id missing" }
+                    val before = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(current)) }
+                    if (before.name == name) continue
+                    val next = NpcRenameTool.rename(current, name).renamed
+                    val after = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(next)) }
+                    check(after.name == name && after.size == before.size && after.options.toList() == before.options.toList()) { "npc $id does not decode back" }
+                    println("PLAN npc $id '${before.name}' -> '$name'")
+                    mutations += CacheMutation(INDEX_NPC, id ushr 7, id and 0x7F, next, "PETNAMEN npc $id", CacheItemProbeTool.sha1(current))
+                }
+                for ((id, name) in listOf(item to pet.name, upItem to "Upgraded ${pet.name}")) {
+                    val current = requireNotNull(library.data(INDEX_ITEM, id ushr 8, id and 0xFF)) { "item $id missing" }
+                    val was = ItemDefCodec.readName(current)
+                    if (was == name) continue
+                    val next = ItemDefCodec.cloneWithOverrides(current, mapOf(2 to name))
+                    check(ItemDefCodec.readName(next) == name) { "item $id does not decode back" }
+                    println("PLAN item $id '$was' -> '$name'")
+                    mutations += CacheMutation(INDEX_ITEM, id ushr 8, id and 0xFF, next, "PETNAMEN item $id", CacheItemProbeTool.sha1(current))
+                }
+            }
+        } finally {
+            library.close()
+        }
+        commit(mutations, apply, "NAMES")
+    }
+
     /** Gives a pet that was made without a head its [Pet.headModel], and Talk-to with it: the follower and its Upgraded copy, in place. */
     private fun heads(apply: Boolean) {
         val mutations = ArrayList<CacheMutation>()
@@ -1006,6 +1051,7 @@ object DonatorPetTool {
             "meshes" -> remesh("--apply" in args)
             "figures" -> figures("--apply" in args)
             "options" -> options("--apply" in args)
+            "names" -> names("--apply" in args)
             "camera" -> camera("--apply" in args)
             "heads" -> heads("--apply" in args)
             "icon" -> icon("--apply" in args, "--see-through" in args)

@@ -78,7 +78,7 @@ object BurdenTrinkets {
             val at = entry.lastIndexOf('=')
             if (at <= 0) return@mapNotNull null
             val item = entry.substring(at + 1).trim().toIntOrNull()?.takeIf { isTrinket(it) } ?: return@mapNotNull null
-            entry.substring(0, at) to item
+            entry.substring(0, at).let { Pets.RENAMED[it] ?: it } to item
         }.toMap()
 
     fun encode(bound: Map<String, Int>): String = bound.entries.sortedBy { it.key }.joinToString(";") { "${it.key}=${it.value}" }

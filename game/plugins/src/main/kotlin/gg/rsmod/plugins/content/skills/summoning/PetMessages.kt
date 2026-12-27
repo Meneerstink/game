@@ -17,6 +17,19 @@ import java.lang.ref.WeakReference
  */
 object PetMessages {
     /**
+     * PETFIJN-2712 (owner 2026-12-27: "tekstmeldingen van de combat pets in speciale kleur"): what your own pet does is purple, what somebody
+     * else's pet does to you is red.
+     */
+    const val OURS = "<col=7f007f>"
+    const val THEIRS = "<col=ef1020>"
+
+    /** [text] in [colour] to its end: a name with a colour of its own (the combat dummies) would end it early. */
+    fun coloured(
+        colour: String,
+        text: String,
+    ): String = colour + text.replace("</col>", "</col>$colour")
+
+    /**
      * `{pet}` the pet, `{e}` the enemy, `{b}` the owner, `{n}` the real number (points drained, hitpoints healed); [theirs] is null when only
      * the owner has something to read.
      */
@@ -100,8 +113,8 @@ object PetMessages {
         target: Pawn,
         n: Int = 0,
     ) {
-        owner.message(fill(line.ours, pet, name(target), name(owner), n))
-        if (target is Player && target !== owner && line.theirs != null) target.message(fill(line.theirs, pet, name(target), name(owner), n))
+        owner.message(coloured(OURS, fill(line.ours, pet, name(target), name(owner), n)))
+        if (target is Player && target !== owner && line.theirs != null) target.message(coloured(THEIRS, fill(line.theirs, pet, name(target), name(owner), n)))
     }
 
     fun effect(
@@ -168,11 +181,11 @@ object PetMessages {
     ) {
         val killer = npc.getLastHitBy()
         val player = killer as? Player ?: (killer as? Npc)?.owner ?: return
-        if (player !== owner) player.message(fill(DEFEATED, pet, "", name(owner)))
+        if (player !== owner) player.message(coloured(OURS, fill(DEFEATED, pet, "", name(owner))))
     }
 
     fun recovered(
         owner: Player,
         petName: String,
-    ) = owner.message(RECOVERED.replace("{pet}", petName))
+    ) = owner.message(coloured(OURS, RECOVERED.replace("{pet}", petName)))
 }

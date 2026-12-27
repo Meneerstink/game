@@ -1,13 +1,16 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.MovementQueue
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.collision.CollisionManager
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.content.combat.canEngageCombat
+import gg.rsmod.plugins.content.combat.getCombatTarget
 import java.lang.ref.WeakReference
 
 /**
@@ -15,7 +18,7 @@ import java.lang.ref.WeakReference
  * bulldog pup and the Little Parasite): the little one behind a pet. Only something to look at: no options, no hitpoints that matter, never a
  * second follower. It walks where its pet walked, one tile behind, and is gone the moment the pet is, however that went.
  *
- * And the skeletons of Lil' Spooky Queen ("een queen met doodskop die skeletten spawnt en zweeft dat vind ik uniek"): [raise].
+ * And the skeletons of Queen of Bones ("een queen met doodskop die skeletten spawnt en zweeft dat vind ik uniek"): [raise].
  */
 object PetCompanions {
     /** [form] = its row in pet_forms.tsv; [pounce] = the animation when it jumps on the enemy (-1 = it just stands there), with [sound]. */
@@ -39,7 +42,11 @@ object PetCompanions {
     private const val POUNCE_TICKS = 3
 
     /** Further behind than this it is simply there again. */
-    private const val LOST = 6
+    internal const val LOST = 8
+
+    /** The tile it tried to walk from, and how often. */
+    private val STUCK = AttributeKey<Pair<Tile, Int>>()
+    private const val STUCK_TICKS = 2
 
     fun of(pet: Npc): Npc? = pet.attr[COMPANION]?.get()
 
@@ -64,40 +71,111 @@ object PetCompanions {
         kind: Kind,
     ) {
         val id = PetShapes.form(kind.form) ?: return
-        val npc = decoration(owner, id, Familiar.placementTile(owner, id))
+        val npc = decoration(owner, id, place(owner, pet))
+        npc.smartPathfinding = true
         owner.world.spawn(npc)
         pet.attr[COMPANION] = WeakReference(npc)
         npc.attr[TRAIL] = ArrayDeque(listOf(pet.tile))
         npc.facePawn(pet)
         owner.world.queue {
-            while (owner.isOnline && Pets.current(owner) === pet && !pet.isDead()) {
-                follow(npc, pet)
-                wait(1)
+            // Whatever goes wrong, it never stays behind alone.
+            try {
+                while (owner.isOnline && Pets.current(owner) === pet && !pet.isDead()) {
+                    follow(owner, npc, pet)
+                    wait(1)
+                }
+            } finally {
+                owner.world.remove(npc)
             }
-            owner.world.remove(npc)
         }
     }
 
+    /** What the little one does this cycle. */
+    enum class Way { STAY, ALONG, BACK, WALK, JUMP }
+
+    /**
+     * [at] is where the pet stands now: every tile he walked over goes on [trail]. False when he did not walk there (Call Follower, a teleport of his
+     * owner): the old trail is worth nothing then.
+     */
+    internal fun walked(
+        trail: ArrayDeque<Tile>,
+        at: Tile,
+    ): Boolean {
+        val last = trail.lastOrNull()
+        if (last != null && last.sameAs(at)) return true
+        if (last == null || last.height != at.height || !last.isWithinRadius(at, 2)) {
+            trail.clear()
+            trail.addLast(at)
+            return false
+        }
+        // He ran: the tile in between too.
+        if (!last.isWithinRadius(at, 1)) trail.addLast(last.transform((at.x - last.x).coerceIn(-1, 1), (at.z - last.z).coerceIn(-1, 1)))
+        trail.addLast(at)
+        while (trail.size > LOST + 2) trail.removeFirst()
+        return true
+    }
+
+    /**
+     * PETFIJN-2712 (owner 2026-12-27: "spawnen in elkaar", "bij t callen volgt het vliegje niet", "de crawling hand bugt met pathing"): the little one
+     * at [from] belongs one tile behind its pet, the last of [trail], and never on the same one.
+     */
+    internal fun way(
+        from: Tile,
+        trail: List<Tile>,
+        walked: Boolean,
+    ): Way {
+        val pet = trail.last()
+        val near = from.height == pet.height && from.isWithinRadius(pet, 1)
+        return when {
+            from.sameAs(pet) -> if (trail.size > 1) Way.BACK else Way.WALK
+            near -> Way.STAY
+            !walked || from.height != pet.height || !from.isWithinRadius(pet, LOST) -> Way.JUMP
+            trail.any { it.sameAs(from) } -> Way.ALONG
+            else -> Way.WALK
+        }
+    }
+
+    /** The free tile next to [pet] furthest from [front] (his owner, or who he fights): behind him. His own tile when he is walled in. */
+    internal fun behind(
+        collision: CollisionManager,
+        pet: Tile,
+        front: Tile,
+    ): Tile =
+        Direction.RS_ORDER.filter { collision.canStep(pet, it) }.map { pet.step(it) }.filter { !it.sameAs(front) }
+            .maxByOrNull { (it.x - front.x) * (it.x - front.x) + (it.z - front.z) * (it.z - front.z) } ?: pet
+
+    private fun place(
+        owner: Player,
+        pet: Npc,
+    ): Tile = behind(owner.world.collision, pet.tile, pet.getCombatTarget()?.tile ?: owner.tile)
+
     private fun follow(
+        owner: Player,
         npc: Npc,
         pet: Npc,
     ) {
         val trail = npc.attr[TRAIL] ?: return
-        if (trail.lastOrNull() != pet.tile) trail.addLast(pet.tile)
+        val walked = walked(trail, pet.tile)
+        if (!walked) npc.attr.remove(POUNCING)
         if ((npc.attr[POUNCING] ?: 0) > npc.world.currentCycle) return
         npc.facePawn(pet)
-        while (trail.size > 1 && trail.first() == npc.tile) trail.removeFirst()
-        val behind = trail.first()
-        if (npc.tile.height != pet.tile.height || !npc.tile.isWithinRadius(pet.tile, LOST)) {
-            npc.movementQueue.clear()
-            npc.teleportNpc(behind)
-            while (trail.size > 1) trail.removeFirst()
-            return
-        }
-        if (trail.size == 1) return
-        val steps = trail.take(if (trail.size > 2) 2 else 1)
+        // Two cycles on the same tile without getting any nearer: something stands in between, so it is simply there again.
+        val from = npc.attr[STUCK]?.takeIf { it.first.sameAs(npc.tile) }
+        val way = way(npc.tile, trail, walked).let { if (it == Way.WALK && (from?.second ?: 0) >= STUCK_TICKS) Way.JUMP else it }
+        if (way == Way.WALK) npc.attr[STUCK] = Tile(npc.tile) to (from?.second ?: 0) + 1 else npc.attr.remove(STUCK)
+        if (way == Way.STAY) return
         npc.movementQueue.clear()
-        steps.forEach { npc.movementQueue.addStep(it, if (steps.size > 1) MovementQueue.StepType.FORCED_RUN else MovementQueue.StepType.FORCED_WALK, detectCollision = false) }
+        when (way) {
+            Way.JUMP -> npc.teleportNpc(place(owner, pet))
+            Way.WALK -> npc.walkTo(place(owner, pet))
+            // He turned round and stands on its tile: they change places.
+            Way.BACK -> npc.movementQueue.addStep(trail[trail.size - 2], MovementQueue.StepType.FORCED_WALK, detectCollision = false)
+            else -> {
+                val ahead = trail.drop(trail.indexOfLast { it.sameAs(npc.tile) } + 1).dropLast(1)
+                val type = if (ahead.size > 1) MovementQueue.StepType.FORCED_RUN else MovementQueue.StepType.FORCED_WALK
+                ahead.take(2).forEach { npc.movementQueue.addStep(it, type, detectCollision = false) }
+            }
+        }
     }
 
     /** The little one of [pet] jumps on [target] for a moment. */
@@ -111,11 +189,11 @@ object PetCompanions {
         if (npc.tile.height != target.tile.height) return
         npc.attr[POUNCING] = npc.world.currentCycle + POUNCE_TICKS
         npc.movementQueue.clear()
-        npc.teleportNpc(target.tile)
+        npc.teleportNpc(target.getCentreTile())
         npc.facePawn(target)
         if (kind.pounce >= 0) npc.animate(kind.pounce, priority = true)
         if (kind.sound >= 0) FamiliarAudio.play(owner, kind.sound, at = target.tile)
-        // Back along the shortest way: the old trail lies behind him.
+        // It walks back by itself: the old trail does not lead there from here.
         npc.attr[TRAIL] = ArrayDeque(listOf(pet.tile))
     }
 
@@ -147,16 +225,19 @@ object PetCompanions {
         }
         FamiliarAudio.play(owner, Sfx.SUMMON_ZOMBIE, at = target.tile)
         world.queue {
-            wait(2)
-            for (skeleton in risen) {
-                skeleton.animate(SKELETON_ATTACK, priority = true)
-                if (owner.isOnline && Pets.current(owner) === pet && !pet.isDead() && pet.canEngageCombat(target) && skeleton.tile.isWithinRadius(target.tile, size + 1)) strike()
+            try {
+                wait(2)
+                for (skeleton in risen) {
+                    skeleton.animate(SKELETON_ATTACK, priority = true)
+                    if (owner.isOnline && Pets.current(owner) === pet && !pet.isDead() && pet.canEngageCombat(target) && skeleton.tile.isWithinRadius(target.tile, size + 1)) strike()
+                    wait(1)
+                }
                 wait(1)
+                risen.forEach { it.animate(SKELETON_DEATH, priority = true) }
+                wait(3)
+            } finally {
+                risen.forEach { world.remove(it) }
             }
-            wait(1)
-            risen.forEach { it.animate(SKELETON_DEATH, priority = true) }
-            wait(3)
-            risen.forEach { world.remove(it) }
         }
     }
 }

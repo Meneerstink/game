@@ -2,12 +2,12 @@
 # LEGENDARY = free from Perdu with 78 Legendary | MEMBER = free from Perdu with 78 Member | LOS = sold on its own, for good
 # GRATIS = free from Perdu for everybody | DICHT = closed: only an admin gets it (::fightpet) and brings it out
 # name	access
-Lil' Ahrim	LEGENDARY
-Lil' Dharok	LEGENDARY
-Lil' Guthan	LEGENDARY
-Lil' Karil	LEGENDARY
-Lil' Torag	LEGENDARY
-Lil' Verac	LEGENDARY
+Blighted Ahrim	LEGENDARY
+1 HP Dharok	LEGENDARY
+Vampire Guthan	LEGENDARY
+Karil the Silent	LEGENDARY
+Tank Torag	LEGENDARY
+Verac the Merciless	LEGENDARY
 Lil' Chicken	DICHT
 Crazy Gnome	DICHT
 Durial321	DICHT
@@ -19,8 +19,8 @@ Enraged Perdu	DICHT
 Battlemage Sara	DICHT
 Battlemage Zammy	DICHT
 Battlemage Guthix	DICHT
-Stranger	DICHT
+Backstabber	DICHT
 Hopeless creature	DICHT
 Fear reaper	DICHT
-Lil' Spooky Queen	DICHT
-Lil' Ghost Queen	DICHT
+Queen of Bones	DICHT
+Haunted Queen	DICHT

@@ -199,7 +199,7 @@ const val PET_FREEZE_REST_TICKS = 50
 fun Pawn.petFrozen(): Boolean = timers.has(FROZEN_TIMER) && timers.has(PET_FROZEN_TIMER)
 
 /**
- * The short freeze of a pet (Lil' Ahrim's ice; owner 2026-12-26: "nerfen naar 5 seconden ... als je zelf al iemand hebt gefreezed de
+ * The short freeze of a pet (Blighted Ahrim's ice; owner 2026-12-26: "nerfen naar 5 seconden ... als je zelf al iemand hebt gefreezed de
  * freeze van de ahrims niet meer seconden wordt"). It gives way to every real freeze:
  *  - somebody who is frozen or still immune is left alone: nothing is added, nothing is shortened;
  *  - it gives no refreeze immunity and a real freeze replaces it ([freeze]), so it never costs its owner his own Ice Barrage;

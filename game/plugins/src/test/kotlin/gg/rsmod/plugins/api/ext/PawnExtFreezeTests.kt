@@ -74,7 +74,7 @@ class PawnExtFreezeTests {
         assertTrue(freezeCallbackRan)
     }
 
-    // ---- a pet's short freeze (Lil' Ahrim) -----------------------------------------------------------------------------
+    // ---- a pet's short freeze (Blighted Ahrim) -----------------------------------------------------------------------------
 
     private val petOwner = mockk<Player>(relaxed = true)
 

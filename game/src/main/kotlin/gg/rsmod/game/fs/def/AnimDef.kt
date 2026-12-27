@@ -37,6 +37,9 @@ class AnimDef(
      * (an attack animation still protects it) its hit sound - which lives on those frames - is sent by NpcCombatAudio instead.
      */
     var firstAudibleFrameSound = -1
+
+    /** The widest radius in tiles of its frame sounds: the client lets a sound fade to nothing over that distance. */
+    var widestFrameSound = 0
         private set
 
     /** Sound id of the first frame sound of any radius, -1 without one (radius 0: only the animating local player hears it). */
@@ -176,6 +179,7 @@ class AnimDef(
                         // soundInfo: id << 8 | loops << 5 | radius (rev-667 SeqType; tools/cache667/js5.py decodes the same)
                         val info = buf.readMedium()
                         if (firstFrameSound < 0) firstFrameSound = info ushr 8
+                        widestFrameSound = maxOf(widestFrameSound, info and 0x1F)
                         if (info and 0x1F > 0) {
                             hasAudibleFrameSounds = true
                             if (firstAudibleFrameSound < 0) firstAudibleFrameSound = info ushr 8

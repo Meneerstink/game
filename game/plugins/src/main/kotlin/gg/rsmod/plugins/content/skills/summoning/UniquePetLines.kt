@@ -14,8 +14,8 @@ import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Moment
  *  hug trees (Guthix), and the Stranger was never here.
  *
  * QUEENS-2712 (owner 2026-12-27: "pets zo eng mogelijk"): four who should give you the creeps first and make you laugh second. The Hopeless
- * creature has given up on everything but you, the Fear reaper lives for the moment you jump, Lil' Spooky Queen measures everybody for a
- * coffin, Lil' Ghost Queen is lonely, bored and heavily armed.
+ * creature has given up on everything but you, the Fear reaper lives for the moment you jump, Queen of Bones measures everybody for a
+ * coffin, Haunted Queen is lonely, bored and heavily armed.
  */
 object UniquePetLines {
     private const val CHICKEN = """
@@ -737,7 +737,7 @@ RANDOM | I left the candles on when I died. It bothers me. | Somebody is standin
         listOf(
             quarrel(
                 UniquePet.SPOOKY_QUEEN, UniquePet.GHOST_QUEEN,
-                "There can only be one queen here.", "Then why do I have the bigger crossbow?", "Because you've got no hands to clap with, dear.",
+                "There can only be one queen here.", "Then why do I have the bigger weapon?", "Because you've got no hands to clap with, dear.",
             ),
             quarrel(
                 UniquePet.FEAR_REAPER, UniquePet.HOPELESS_CREATURE,

@@ -763,18 +763,18 @@
 14662	panel	20	16	19	23	Wisp
 14663	dialogue	23	23	30	40	Yami
 14663	panel	25	16	31	42	Yami
-15574	dialogue	56	72	66	68	Lil' Ahrim
-15574	panel	60	48	62	59	Lil' Ahrim
-15576	dialogue	78	62	60	59	Lil' Dharok
-15576	panel	83	45	55	43	Lil' Dharok
-15578	dialogue	104	99	96	140	Lil' Guthan
-15578	panel	88	57	91	96	Lil' Guthan
-15580	dialogue	57	69	69	65	Lil' Karil
-15580	panel	62	50	68	51	Lil' Karil
-15582	dialogue	55	66	64	76	Lil' Torag
-15582	panel	59	46	64	55	Lil' Torag
-15584	dialogue	104	68	92	70	Lil' Verac
-15584	panel	287	136	160	117	Lil' Verac
+15574	dialogue	56	72	66	68	Blighted Ahrim
+15574	panel	60	48	62	59	Blighted Ahrim
+15576	dialogue	78	62	60	59	1 HP Dharok
+15576	panel	83	45	55	43	1 HP Dharok
+15578	dialogue	104	99	96	140	Vampire Guthan
+15578	panel	88	57	91	96	Vampire Guthan
+15580	dialogue	57	69	69	65	Karil the Silent
+15580	panel	62	50	68	51	Karil the Silent
+15582	dialogue	55	66	64	76	Tank Torag
+15582	panel	59	46	64	55	Tank Torag
+15584	dialogue	104	68	92	70	Verac the Merciless
+15584	panel	287	136	160	117	Verac the Merciless
 15586	dialogue	39	47	43	53	Pet goblin
 15586	panel	43	37	43	54	Pet goblin
 16069	dialogue	50	58	56	56	Lil' Chicken
@@ -799,13 +799,13 @@
 16087	panel	55	45	56	61	Battlemage Zammy
 16089	dialogue	52	57	50	48	Battlemage Guthix
 16089	panel	52	44	43	42	Battlemage Guthix
-16091	dialogue	52	69	60	54	Stranger
-16091	panel	54	45	62	43	Stranger
+16091	dialogue	52	69	60	54	Backstabber
+16091	panel	54	45	62	43	Backstabber
 16093	dialogue	70	75	65	65	Hopeless creature
 16093	panel	70	60	65	65	Hopeless creature
 16095	dialogue	70	75	65	65	Fear reaper
 16095	panel	70	60	65	65	Fear reaper
-16097	dialogue	70	75	65	65	Lil' Spooky Queen
-16097	panel	70	60	65	65	Lil' Spooky Queen
-16099	dialogue	70	75	65	65	Lil' Ghost Queen
-16099	panel	70	60	65	65	Lil' Ghost Queen
+16097	dialogue	70	75	65	65	Queen of Bones
+16097	panel	70	60	65	65	Queen of Bones
+16099	dialogue	70	75	65	65	Haunted Queen
+16099	panel	70	60	65	65	Haunted Queen
