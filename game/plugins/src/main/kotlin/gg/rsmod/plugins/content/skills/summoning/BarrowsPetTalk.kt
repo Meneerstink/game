@@ -8,6 +8,7 @@ import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.cfg.FacialExpression
 import gg.rsmod.plugins.api.ext.chatNpc
 import gg.rsmod.plugins.api.ext.chatPlayer
+import gg.rsmod.plugins.api.ext.filmChat
 import gg.rsmod.plugins.api.ext.messageBox
 import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.player
@@ -577,11 +578,12 @@ object BarrowsPetTalk {
         }
     }
 
-    /** PETTOOL-2712: one line of a conversation, as Talk-to shows it; the film itself goes on to the next. */
-    internal suspend fun QueueTask.sayForFilm(
+    /** PRAATFILM-2712: one line of a conversation in a film; it stays until the next ([filmChat]). */
+    internal fun sayForFilm(
+        player: Player,
         pet: Npc,
         line: Line,
-    ) = say(pet, listOf(line))
+    ) = player.filmChat(line.text, if (line.pet) pet.id else -1, line.face)
 
     /** Another player's follower; a brother who walks around in a menagerie follows nobody and simply talks. */
     private fun someoneElses(

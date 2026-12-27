@@ -1337,17 +1337,18 @@ object PhotoStudio {
 
     /**
      * PETTOOL-2712: a monster for the film of a pet, three to six tiles from the director so that both fit in the picture; it takes hits but
-     * never falls. [spot] = where its middle has to come, as near as there is room. Null = there is no such monster, or no room for it.
+     * never falls. [spot] = where its middle has to come, as near as there is room; [from] = where he stands when the fight begins. Null = there
+     * is no such monster, or no room for it.
      */
-    internal fun filmMonster(player: Player, scene: Scene, name: String, spot: Tile? = null): Npc? {
+    internal fun filmMonster(player: Player, scene: Scene, name: String, spot: Tile? = null, from: Tile = player.tile): Npc? {
         val defs = player.world.definitions
         val monsters = player.world.plugins.allNpcCombatDefs()
         val def = monsters.keys.toList().mapNotNull { id -> defs.getNullable(NpcDef::class.java, id)?.takeIf { it.isAttackable() } }
             .filter { it.name.equals(name, ignoreCase = true) }.minByOrNull { it.id } ?: return null
-        val open = availableTiles(player, 7)
+        val open = availableTiles(player, 7, from)
         val room = open.toSet()
         val taken = scene.actors.map { it.tile } + scene.monsters.flatMap { m -> (0 until m.getSize()).flatMap { dx -> (0 until m.getSize()).map { dz -> m.tile.transform(dx, dz, 0) } } }
-        fun fits(t: Tile) = (0 until def.size).all { dx -> (0 until def.size).all { dz -> t.transform(dx, dz, 0).let { it in room && it !in taken && !it.isWithinRadius(player.tile, 2) } } }
+        fun fits(t: Tile) = (0 until def.size).all { dx -> (0 until def.size).all { dz -> t.transform(dx, dz, 0).let { it in room && it !in taken && !it.isWithinRadius(from, 2) } } }
         fun off(t: Tile): Int = (t.x * 2 + def.size - spot!!.x * 2 - 1).let { it * it } + (t.z * 2 + def.size - spot.z * 2 - 1).let { it * it }
         val tile = (if (spot == null) open.firstOrNull { fits(it) } else open.filter { fits(it) }.minByOrNull { off(it) }) ?: return null
         val npc = Npc(def.id, tile, player.world)
@@ -1924,8 +1925,7 @@ object PhotoStudio {
     }
 
     /** Every tile the director could walk to within [radius] steps' reach, the nearest first (so never behind a wall or in a locked room). */
-    private fun availableTiles(player: Player, radius: Int = RANGE - 2): List<Tile> {
-        val origin = player.tile
+    private fun availableTiles(player: Player, radius: Int = RANGE - 2, origin: Tile = player.tile): List<Tile> {
         val map = player.world.instanceAllocator.getMap(origin)
         val seen = hashSetOf(origin)
         val queue = ArrayDeque(listOf(origin))
