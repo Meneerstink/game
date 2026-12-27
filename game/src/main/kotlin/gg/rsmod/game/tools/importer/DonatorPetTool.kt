@@ -60,6 +60,8 @@ object DonatorPetTool {
         val icon: (TexturedMesh667) -> TexturedMesh667 = { it },
         /** One of [UNIQUE]. */
         val unique: Boolean = false,
+        /** QUEENS-2712: the see-through body of a pet that can fade away ([QueenPetTool.FORMS]). */
+        val faded: ((Meshes) -> TexturedMesh667)? = null,
     ) {
         /**
          * BARROWS-PETS-2 (owner 2026-12-26: they fight players, so players fight them back): the brothers have an Attack option - without
@@ -246,6 +248,24 @@ object DonatorPetTool {
                 head = { m -> PetMeshes.head(m.body(62970, 62999)) { _, at -> at[1] > -10 && at[2] < -150 && at[0] in -280..280 } },
             ),
             Pet("stranger", "Stranger", 1919, 80, 3450, unique = true),
+            // QUEENS-2712 (owner 2026-12-27): the two monsters as they are, the two Queens dressed on the human skeleton.
+            Pet(
+                "hopeless_creature", "Hopeless creature", 3655, 72, 5200, unique = true, yan = 1850, xan = 200,
+                head = { m -> QueenMeshes.hopelessHead(m) },
+            ),
+            Pet(
+                "fear_reaper", "Fear reaper", 3649, 64, 5600, unique = true, yan = 1850,
+                head = { m -> QueenMeshes.reaperHead(m) },
+            ),
+            Pet(
+                "spooky_queen", "Lil' Spooky Queen", QueenMeshes.SOURCE, 80, 4000, unique = true, bas = QueenPetTool.bas("spooky_queen"),
+                figure = { m -> QueenMeshes.spooky(m) }, head = { m -> QueenMeshes.spookyHead(m) }, icon = QueenMeshes::grounded,
+            ),
+            Pet(
+                "ghost_queen", "Lil' Ghost Queen", QueenMeshes.SOURCE, 80, 4000, unique = true, bas = QueenPetTool.bas("ghost_queen"),
+                figure = { m -> QueenMeshes.ghost(m, QueenMeshes.GHOSTLY) }, head = { m -> QueenMeshes.ghostHead(m) }, icon = QueenMeshes::grounded,
+                faded = { m -> QueenMeshes.ghost(m, QueenMeshes.FADED) },
+            ),
         )
 
     val ALL = PETS + UNIQUE
@@ -405,7 +425,7 @@ object DonatorPetTool {
     }
 
     /** A list of models: with [opcode] while all ids fit two bytes, else with the 78 client's [wide] one (four bytes each). */
-    private fun modelList(
+    internal fun modelList(
         ids: List<Int>,
         opcode: Int,
         wide: Int,
@@ -524,7 +544,7 @@ object DonatorPetTool {
         file.writeText(text + (if (text.endsWith("\n")) "" else "\n") + row + "\n")
     }
 
-    private fun commit(
+    internal fun commit(
         mutations: List<CacheMutation>,
         apply: Boolean,
         what: String,
@@ -583,8 +603,12 @@ object DonatorPetTool {
         }
         // Under the weapon's own model id: a pet has one made model beside its icon and head.
         pet.figure?.let { out["weapon"] = it(m) }
+        pet.faded?.let { out["faded"] = it(m) }
         pet.head?.let { out["head"] = it(m) }
-        val body = models(npc).filter { it !in pet.without }.map { m.read(it) } + listOfNotNull(weapon?.let { bare(it) })
+        // A figure without a made weapon is the whole pet (the Queens): the source npc only lends its skeleton.
+        val body =
+            if (pet.figure != null && weapon == null) listOf(out.getValue("weapon"))
+            else models(npc).filter { it !in pet.without }.map { m.read(it) } + listOfNotNull(weapon?.let { bare(it) })
         out["model"] = PetMeshes.recoloured(pet.icon(TexturedMesh667.merge(body, opaque = false)), colours)
         return out.mapValues { (role, mesh) ->
             mesh.encode().also { check(TexturedMesh667.decode(it).sameAs(mesh)) { "${pet.name}: the $role mesh does not decode back" } }
@@ -604,8 +628,8 @@ object DonatorPetTool {
     ) = "donator_pet_${if (role == "model") "mesh" else role}:${pet.key}"
 
     /** The ids the asset map gives the made meshes (their upstream ids are words, which the orchestrator's own reader skips). */
-    private fun madeIds(): Map<String, Int> {
-        val pattern = Regex("upstream_id: (donator_pet_(?:mesh|weapon|head):\\S+)\\s+local_id: (\\d+)")
+    internal fun madeIds(): Map<String, Int> {
+        val pattern = Regex("upstream_id: (donator_pet_(?:mesh|weapon|head|faded):\\S+)\\s+local_id: (\\d+)")
         return pattern.findAll(File(OsrsItemImportTool.ASSET_MAP).readText()).associate { it.groupValues[1] to it.groupValues[2].toInt() }
     }
 
@@ -727,7 +751,7 @@ object DonatorPetTool {
                 val petBytes =
                     petNpcBytes(
                         sources.getValue(pet.key), pet, bodyColours[pet.key].orEmpty(),
-                        weapon = pet.weapon?.let { modelIds.getValue(meshIdentity(pet, "weapon")) },
+                        weapon = if (pet.weapon != null || pet.figure != null) modelIds.getValue(meshIdentity(pet, "weapon")) else null,
                         head = pet.head?.let { modelIds.getValue(meshIdentity(pet, "head")) },
                     )
                 val upBytes = upgradedNpcBytes(petBytes, pet)

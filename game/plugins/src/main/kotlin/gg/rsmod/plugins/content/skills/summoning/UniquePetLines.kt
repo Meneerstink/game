@@ -12,6 +12,10 @@ import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Moment
  *  bug, Lil' Dick is touchy about his size, Small Mark is a bad magician who drinks blood like wine, I DSCIM YOU still talks like the first
  *  day of 2005, Cow1337 hates cows, Enraged Perdu has had enough of repairing your junk, the battle mages preach (Sara), plot (Zammy) and
  *  hug trees (Guthix), and the Stranger was never here.
+ *
+ * QUEENS-2712 (owner 2026-12-27: "pets zo eng mogelijk"): four who should give you the creeps first and make you laugh second. The Hopeless
+ * creature has given up on everything but you, the Fear reaper lives for the moment you jump, Lil' Spooky Queen measures everybody for a
+ * coffin, Lil' Ghost Queen is lonely, bored and heavily armed.
  */
 object UniquePetLines {
     private const val CHICKEN = """
@@ -518,6 +522,174 @@ CARRY | What's in the bag? No. Don't tell me. Less to deny.
 RANDOM | Has anyone been asking about me? Good. | This hood is not a disguise. It's a lifestyle. | I had four diamonds once. Some hero got them. | If I disappear, it was the vampyre.
 """
 
+    private const val HOPELESS = """
+APPEARS | You called? I was busy being dead. | I crawled all the way here. For you.
+PUT_AWAY | Back in the dark, then. | It's fine. Everybody leaves me.
+FIGHTS | Let me hold you. Forever. | Come lie down with me. It's cold here.
+FIGHTS_PLAYER | You smell of hope, noob. I'll fix that. | Give me your legs. I lost mine.
+PLAYER_ATTACKS | Another one who thinks he'll win. How sad. | He'll break your heart, master. I'll break his feet.
+NPC_ATTACKS | Let it bite you. It won't help. | It wants you, master. I wanted you first.
+BOSS | I've died in front of bigger things.
+OWNER_ZERO | Zero. I know that feeling. | Zero again. Lie down on the floor with me. | Even I am losing hope in you, master.
+OWNER_BIG_HIT | For a second I felt something. | He cracked! Did you hear that? CRACK!
+OWNER_HURT | Does it hurt? Good. Then you're not me yet. | You're leaking, master. | Every wound brings you closer to me.
+OWNER_LOW | Eat... or stay with me... your choice. | The floor is nice, master. You'll see. | EAT! I don't want to share my grave!
+NO_FOOD | No food. No hope. Finally, somebody like me.
+BOTH_LOW | We're both dying! It's so romantic! | Hold my hand, master. The other one. That's it.
+OWNER_EATS | You chew so loud. | Eating won't fill the hole. I tried.
+ENEMY_EATS | Yes. Eat. What he swallows, I taste. | Thank you for the meal, you stupid bastard.
+ENEMY_PRAYS | I prayed too. Look at me now.
+ENEMY_RUNS | Run. I'm slow. But I never, ever stop.
+PET_MISSES | I'll just crawl a bit closer. | Missed. Story of my life. All three of them. | Stand still, please. My arms are tired.
+EFFECT | Mmm. Is that shark? | I ate that before you did.
+SPECIAL | GIVE UP! GIVE UP LIKE I DID! | Look under my hair, noob. LOOK!
+WEAK | I can feel the third one coming. | Not again. I've only just got up.
+DEFEATED | Finally... no... I'm coming back... | Three times... was enough... for today...
+KILL_PLAYER | He looks so peaceful. I hate it. | Lie still, noob. The first night is the worst.
+WINS | Everything ends. That one ended first. | It stopped moving. They always do.
+OWNER_DIES | Welcome, master. I kept a place for you.
+OWNER_DIES_PLAYER | He killed you! Do you want to crawl back too?
+OWNER_DIES_WEAK | You died to THAT? Even I feel bad.
+TELEPORT | You can go anywhere. I'm already there.
+PRAYER_OUT | They stopped listening to you as well?
+SKULL | A skull. It suits you. You look like my mother.
+RUN_OUT | Crawl, master. It's easier. I'll show you.
+GOOD_DROP | Something beautiful. It'll break. Everything breaks.
+BAD_DROP | That's what hope gets you. Junk.
+LEVEL | Higher. So you can fall further. | You grew. I only ever get smaller.
+BANK | All that gold and nobody to hold it.
+AFK | Are you dead? Move over. | I'm right behind you, master. Don't look.
+SKILL | You work so hard. It will not matter. | I'll just watch. With both eyes. Under here.
+CARRY | Put it on my back. I'm used to carrying weight.
+RANDOM | It's cold at the bottom of the rift. | Can you comb my hair? Nobody ever dares. | I died twice before breakfast. | Shh. It heard us.
+"""
+
+    private const val REAPER = """
+APPEARS | BOO! Hahaha! Look at your face! | AAAAAH! Scared you, didn't I?
+PUT_AWAY | I'll be under your bed. | Check your wardrobe tonight.
+FIGHTS | Look at me. LOOK AT ME! | I know what you're afraid of. It's me.
+FIGHTS_PLAYER | I can hear your heart from here, noob! | Go on, scream. They all scream!
+PLAYER_ATTACKS | He isn't brave, master. He just hasn't seen me yet! | Turn off the light. I'll handle him.
+NPC_ATTACKS | It's afraid! I can smell it! It stinks! | Let it look me in the mouth.
+BOSS | So big. And it still checks under its bed.
+OWNER_ZERO | Zero? Try making a scary face! | Zero again. Your hands are shaking! | Boo! ...No? Just trying to help you hit something.
+OWNER_BIG_HIT | THAT made him jump! | He nearly wet his robes!
+OWNER_HURT | You screamed! I heard it! Do it again! | That one gave me goosebumps. I don't even have skin! | Careful, only I get to scare you to death!
+OWNER_LOW | Your heart's skipping, master! EAT! | EAT! I'm not done frightening you! | One more hit and I'll have to haunt your corpse!
+NO_FOOD | No food left! Now THAT'S a horror story!
+BOTH_LOW | We're going to die! AAAAAAH! For real this time! | I'm scared too, all right?! ARE YOU HAPPY NOW?!
+OWNER_EATS | Is it dead? Did you check? | There was an eye in that. I saw it blink.
+ENEMY_EATS | He's eating with his hands shaking! Look! | I hope he chokes on his own scream!
+ENEMY_PRAYS | He's praying. They always do, near the end.
+ENEMY_RUNS | YES! RUN! I LOVE IT WHEN THEY RUN!
+PET_MISSES | He flinched! That still counts! | I was only stretching my jaw. | You ducked. You PEED a bit, but you ducked.
+EFFECT | Look at him shake! He can't hold his sword! | That's the smell! That's FEAR, baby!
+SPECIAL | AAAAAAAAAAAAAAAAH! | LOOK BEHIND YOU! No, HERE!
+WEAK | You can't kill fear! ...Can you? | Ow! OW! That's not in the story!
+DEFEATED | I'll see you... in your sleep... | The light... turn off... the light...
+KILL_PLAYER | Scared to death! Literally! Hahaha! | He died with his eyes open. My favourite.
+WINS | Its heart just stopped. Lovely. | Next! Who's next? Anyone behind that door?
+OWNER_DIES | Master? Master?! Ha. Good one. ...Master?
+OWNER_DIES_PLAYER | He scared you to death! That's MY job!
+OWNER_DIES_WEAK | That thing isn't even scary! I'm insulted!
+TELEPORT | Poof! I love it when they think I've gone.
+PRAYER_OUT | Nobody's watching over you now. Only me.
+SKULL | Ooh, a skull! We match! Now everybody can hunt you.
+RUN_OUT | Never stop running, master. Haven't you seen the films?
+GOOD_DROP | EEEEK! Look at that! LOOK AT THAT!
+BAD_DROP | The real horror is this drop.
+LEVEL | You're harder to frighten now. I like a challenge. | Another level! I was hiding behind it!
+BANK | A dark vault full of old bones? Can we live here?
+AFK | He's not looking. Now. NOW! | I've been standing behind you for ten minutes.
+SKILL | You're so quiet. It's TOO quiet. | Did you hear that? Keep working. It was probably nothing.
+CARRY | What's in there? Is it a head? Tell me it's a head.
+RANDOM | There's something behind you. | Did you lock the door, master? Are you sure? | Don't blink. | Somebody just said your name. Not me.
+"""
+
+    private const val SPOOKY = """
+APPEARS | Rise, my darlings. Your queen is here. | Kneel, or be raised kneeling.
+PUT_AWAY | A queen does not go in a BAG! | I'll be in my crypt, then.
+FIGHTS | I need some fresh bones. | You will look lovely without the skin.
+FIGHTS_PLAYER | I'll put your skull on my staff, noob! | Your mother will clap when I make you dance!
+PLAYER_ATTACKS | Kill him quickly, master. I like them fresh. | Ooh, he brought me his bones himself.
+NPC_ATTACKS | Down, beast. You may serve me when you're dead. | Don't break its ribs! I need those!
+BOSS | What a spine! I want it over my fireplace.
+OWNER_ZERO | Zero. My dead grandmother hits harder. I'd know. | Another zero! My hand could do that! | Shall I replace you with a skeleton?
+OWNER_BIG_HIT | I heard a rib go! Delicious! | Oh, master. Do that again. Slower.
+OWNER_HURT | Careful with that body. It's mine later. | You're bleeding on my robes! | Don't damage the skull, please!
+OWNER_LOW | Eat, fool, or work for me forever! | EAT! You make a terrible corpse! | One foot in the grave, master. I dug it myself.
+NO_FOOD | Out of food? Then I'll start measuring you.
+BOTH_LOW | If I fall, every grave here opens! | Nobody buries a queen twice!
+OWNER_EATS | Leave the bones for me. | You eat like the living. Disgusting.
+ENEMY_EATS | Fattening himself up. How thoughtful. | Swallow well. It's your last supper, bastard.
+ENEMY_PRAYS | The gods don't answer my calls either, dear.
+ENEMY_RUNS | The dead are very fast, noob. Keep running!
+PET_MISSES | You moved. Corpses don't move. Well, mine do. | I meant to open that grave behind you. | The hand did that. Bad hand!
+EFFECT | Hold him, my little hand! Hold him tight! | Did something touch your ankle? Hihihi!
+SPECIAL | RISE! RISE AND FEAST! | Come up, my children! Dinner is served!
+WEAK | You cut my robe! That was Karl's skin! | You dare make a queen bleed?!
+DEFEATED | I will... rise... I always do... | Bury me... shallow...
+KILL_PLAYER | Welcome to the family, noob. You start on Monday. | Such a pretty skull. Hand, fetch!
+WINS | Another one for the choir. | Up you get. No? Later, then.
+OWNER_DIES | Finally! I've got such plans for you, master!
+OWNER_DIES_PLAYER | Nice kill. Can I keep the body?
+OWNER_DIES_WEAK | I won't raise you for that. I'm embarrassed.
+TELEPORT | The hand didn't hold on! Wait, there it is.
+PRAYER_OUT | Good. All that praying gave me a headache.
+SKULL | Now THAT is a crown.
+RUN_OUT | You're out of breath? I stopped breathing years ago.
+GOOD_DROP | Fit for a queen. Hand it over. | A treasure! Did anybody die for it? Good.
+BAD_DROP | I've pulled better things out of coffins.
+LEVEL | Stronger bones already. I'm so proud of you. | You're getting better. You'll make a fine skeleton.
+BANK | So many vaults and not one body. What a waste.
+AFK | He's cold. He's stiff. He's MINE! | Don't wake him. I'm nearly done measuring.
+SKILL | A queen doesn't work. She watches. | My skeletons could do that, you know. For free.
+CARRY | Is somebody in there? Knock if you're dead.
+RANDOM | Something's knocking under the floor. It's for me. | Where's my hand? No, the other one. | I had a king once. He's the staff now. | It's far too sunny here. Kill something.
+"""
+
+    private const val GHOST = """
+APPEARS | Whooooo called me? | Did you feel that cold? That was me.
+PUT_AWAY | I'll go through the wall, thank you. | You'll still hear me at night.
+FIGHTS | I'll be the last thing you don't see. | Come here. It only hurts once.
+FIGHTS_PLAYER | Boo, you son of a bitch! | I've got a ballista and nothing left to lose!
+PLAYER_ATTACKS | He walks right through me. How rude. | Shoot first, master. Haunt later.
+NPC_ATTACKS | It looked straight through me! They all do! | Pup! Bite! Good dead boy!
+BOSS | It'll make a big ghost. I hope it's housetrained.
+OWNER_ZERO | Zero. Are you sure YOU'RE not the ghost? | Zero again. Your sword goes through him like I do. | I've seen curtains hit harder.
+OWNER_BIG_HIT | I felt that one, and I can't feel anything! | His soul nearly came out!
+OWNER_HURT | Stay on that side, master. It's crowded here. | You're turning as pale as me! | Hey! Hands off my living one!
+OWNER_LOW | I can see your soul, master! PUT IT BACK! | Don't go into the light! EAT! | EAT! There's only room for one ghost here!
+NO_FOOD | No food? I haven't eaten in four hundred years.
+BOTH_LOW | We're fading, master! Both of us! | See you on the other side! It's awful there!
+OWNER_EATS | I miss food. I miss having a stomach. | Let me smell it. ...Nothing. Damn.
+ENEMY_EATS | Go on, make me jealous, you living prick! | Enjoy your last warm meal.
+ENEMY_PRAYS | Wrong number, noob. I checked.
+ENEMY_RUNS | You can't outrun a draught!
+PET_MISSES | It went right through him. That's MY trick! | This thing weighs more than I do. | I sneezed. Ghosts sneeze. Shut up.
+EFFECT | Fetch, my pup! Bring it to master! | Good boy! Who's a good dead boy?
+SPECIAL | Now you see me... | Hit THIS, noob! Oh wait. You can't!
+WEAK | You put a hole in my sheet! | I'm already dead! Why does this HURT?!
+DEFEATED | I'm... fading... for real... | Look after... my pup...
+KILL_PLAYER | Mind the step, noob. Everybody trips on it. | He's a ghost now. Poor thing. He'll be so bored.
+WINS | One more soul. Pup, leave it. LEAVE it. | It's lighter now. I know the feeling.
+OWNER_DIES | You see? It's not so bad. A bit draughty.
+OWNER_DIES_PLAYER | I'll haunt him for you. All night. Every night.
+OWNER_DIES_WEAK | You'll be famous over here. As a joke.
+TELEPORT | I could've just floated there, you know.
+PRAYER_OUT | The line is dead. I'd know.
+SKULL | Now they can all see you. I wish they could see me.
+RUN_OUT | Have you tried not having legs?
+GOOD_DROP | Oh! I almost had a heartbeat! | Pup dug that up. I'm sure of it.
+BAD_DROP | I've left better things behind when I died.
+LEVEL | Ooh! I got a chill. And I AM the chill. | You keep growing. I've been thirty for centuries.
+BANK | I walked through that vault once. Nice shoes in there.
+AFK | Has he died? Pup, sniff him. | It's so quiet. Almost like home.
+SKILL | I used to have hobbies. Then I had a funeral. | I'd help, but my hands go through it.
+CARRY | Careful with that. It's got my sheets in it.
+RANDOM | I left the candles on when I died. It bothers me. | Somebody is standing on my grave. I can tell. | Don't whistle at night, master. I'll think it's for me. | Pup buried a bone. It was his own.
+"""
+
     private val TEXTS: Map<UniquePet, String> =
         mapOf(
             UniquePet.LIL_CHICKEN to CHICKEN,
@@ -532,6 +704,10 @@ RANDOM | Has anyone been asking about me? Good. | This hood is not a disguise. I
             UniquePet.BATTLEMAGE_ZAMMY to ZAMMY,
             UniquePet.BATTLEMAGE_GUTHIX to GUTHIX,
             UniquePet.STRANGER to STRANGER,
+            UniquePet.HOPELESS_CREATURE to HOPELESS,
+            UniquePet.FEAR_REAPER to REAPER,
+            UniquePet.SPOOKY_QUEEN to SPOOKY,
+            UniquePet.GHOST_QUEEN to GHOST,
         )
 
     val LINES: Map<FightingPet, Map<Moment, List<String>>> = TEXTS.entries.associate { (pet, text) -> pet to BarrowsPetLines.parse(text) }
@@ -550,11 +726,31 @@ RANDOM | Has anyone been asking about me? Good. | This hood is not a disguise. I
             UniquePet.BATTLEMAGE_ZAMMY to "Keep him away from the curtains.",
             UniquePet.BATTLEMAGE_GUTHIX to "In perfect balance. Mostly asleep.",
             UniquePet.STRANGER to "You didn't see him.",
+            UniquePet.HOPELESS_CREATURE to "It died twice today. It doesn't seem to help.",
+            UniquePet.FEAR_REAPER to "AHHHHH!",
+            UniquePet.SPOOKY_QUEEN to "She is measuring you for a coffin.",
+            UniquePet.GHOST_QUEEN to "You can see right through her. She has a ballista.",
         )
 
     /** Two of them who meet; pairs without a row say hello ([BarrowsPetTalk.Script.greets]). */
     val QUARRELS: List<Quarrel> =
         listOf(
+            quarrel(
+                UniquePet.SPOOKY_QUEEN, UniquePet.GHOST_QUEEN,
+                "There can only be one queen here.", "Then why do I have the bigger crossbow?", "Because you've got no hands to clap with, dear.",
+            ),
+            quarrel(
+                UniquePet.FEAR_REAPER, UniquePet.HOPELESS_CREATURE,
+                "BOO!", "I know.", "...You're no fun at all.",
+            ),
+            quarrel(
+                UniquePet.SPOOKY_QUEEN, UniquePet.HOPELESS_CREATURE,
+                "Get up! I can make you walk again!", "Please don't.", "They always say that the first time.",
+            ),
+            quarrel(
+                UniquePet.GHOST_QUEEN, UniquePet.FEAR_REAPER,
+                "Did you just try to scare a ghost?", "Did it work?", "The pup peed. So, a bit.",
+            ),
             quarrel(
                 UniquePet.BATTLEMAGE_SARA, UniquePet.BATTLEMAGE_ZAMMY,
                 "Give me back my cape.", "Which part of it?", "...What do you mean, part?",

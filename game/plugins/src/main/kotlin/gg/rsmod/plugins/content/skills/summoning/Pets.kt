@@ -314,6 +314,7 @@ object Pets {
         val itemUpgrades = File(table.parentFile, File(ITEM_UPGRADES_TABLE_PATH).name)
         installItemUpgrades(if (itemUpgrades.exists()) parseUpgrades(itemUpgrades.readLines()) else emptyMap())
         PetAccess.load(File(table.parentFile, File(PetAccess.PATH).name))
+        PetShapes.load(table.parentFile)
         return variants.size
     }
 
@@ -374,11 +375,15 @@ object Pets {
         if (BarrowsPets.canFight(npc.id)) {
             // BARROWS-PETS-2 (owner 2026-12-26: "juiste blauwe gloed bij spawn"): a familiar's arrival, and he gets up like a suit of armour.
             Familiar.playAppearanceGraphic(npc)
-            FightingPet.of(npc.id)?.riseAnimation?.takeIf { it >= 0 }?.let { npc.animate(it) }
+            FightingPet.of(npc.id)?.riseAnimation?.takeIf { it >= 0 }?.let {
+                npc.animate(it)
+                PetShapes.settle(player.world, npc, it)
+            }
         }
         BarrowsPets.onOut(player, npc)
         npc.facePawn(player)
         player.attr[PET_ATTR] = WeakReference(npc)
+        FightingPet.of(npc.id)?.companion?.let { PetCompanions.appear(player, npc, it) }
         player.attr[PET_ITEM_ATTR] = variant.item
         Familiar.updateHud(player)
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.SUMMON) { "pet ${variant.name} npc ${npc.id}#${npc.index} out for ${player.username}" }

@@ -101,6 +101,7 @@ object Foods {
 
         p.animate(anim)
         p.playSound(Sfx.EAT)
+        gg.rsmod.plugins.content.skills.summoning.BarrowsPets.ate(p) // The Hopeless creature feeds on what its enemy eats.
         if (heal > 0) {
             p.heal(gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilConsumables.wellFed(p, heal), if (food.overheal) overHeal else 0)
         }
