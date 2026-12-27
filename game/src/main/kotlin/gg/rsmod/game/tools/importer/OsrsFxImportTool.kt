@@ -717,6 +717,8 @@ object OsrsFxImportTool {
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): the bell on the Slayer Tower's roof.
             "bosses-2-synth" to listOf(3879),
             "agssfx" to listOf(5239),
+            // Soulreaper axe Behead was silent: RuneLite gameval SoundEffectID WEAPON_SOUL_REAPER_SPECIAL_ATTACK (donor scimgg: "Soulreaper Axe Spec").
+            "soulreaper-synth" to listOf(7019),
             // Owner 2026-09-29 ("the 25 hit still sounds strange"): no source names the sound, so the other Nex 2021 sacrifice sounds
             // are imported for the owner to listen to and choose: 5182 nex2021_sacrifice_cast, 5192 nex2021_sacrifice_player_marked,
             // 5223 nex2021_sacrifice_start.
