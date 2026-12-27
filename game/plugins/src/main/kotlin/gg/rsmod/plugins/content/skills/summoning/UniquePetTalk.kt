@@ -435,7 +435,7 @@ CHAT | >Do you miss anything about being alive? | (think)Noses. | >Noses? | (sad
 CHAT | (worried)Omigosh. Don't look now. | >What is it? | (worried)That guy over there is wearing the SAME skeleton as me!
 CHAT | >How do your pigtails stay on? | (happy)Glue! | >Glue? | (think)And, like, a curse. But mostly glue.
 HURT | (sad)I chipped a tooth. And a hip. | >Does it hurt? | (happy)Not since, like, the funeral!
-HOME | (happy)I used to hang out here ALL the time! | >With friends? | (evil)From a branch, mostly.
+HOME | (happy)I used to hang out here ALL the time! | >With friends? | (sad)Yeah. They're, like, SO dead now. | (happy)So nothing's changed!
 WEARING | (happy)Omigosh, TWINS! We match! | >You're a skeleton. | (evil)Give it time, babe.
 FIRST | (happy)Is that a mirror?! Gimme! | (sad)...Where's my face? | >You've been dead for years. | (happy)Oh right! Cheekbones, though! Look at them!
 LAST | (worried)Omigosh. Is that Brittany? | >It's just bones. | (sad)She was always losing her head.
