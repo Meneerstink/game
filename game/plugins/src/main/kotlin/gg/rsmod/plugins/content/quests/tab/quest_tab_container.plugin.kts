@@ -49,14 +49,6 @@ on_button(interfaceId = N.DEADMAN, component = N.DP.POINTS_HIT) { QuestTab.point
 on_button(interfaceId = N.DEADMAN, component = N.DP.BACK_HIT) { QuestTab.pointsInfo(player, show = false) }
 on_button(interfaceId = N.DEADMAN, component = N.DP.BRACKET_HIT) { QuestTab.bracketInfo(player) }
 on_button(interfaceId = N.DEADMAN, component = N.DP.SIGILS_HIT) { QuestTab.sigilsInfo(player) }
-// DMM-TAB D4: the Combat Brackets window.
-on_button(interfaceId = N.BRACKETS, component = N.CB.CLOSE) { CombatBracketsUi.close(player) }
-for (r in 0 until N.CB.ROWS) {
-    on_button(interfaceId = N.BRACKETS, component = N.CB.row(r) + 6) { CombatBracketsUi.view(player, r) }
-}
-for (k in 0 until 2) {
-    on_button(interfaceId = N.BRACKETS, component = N.CB.btn(k) + 3) { CombatBracketsUi.choose(player, k + 1) }
-}
 Subject.values().forEachIndexed { i, subject ->
     on_button(interfaceId = QuestTab.INFO, component = N.I.subject(i) + 3) { QuestTab.showSubject(player, subject) }
 }

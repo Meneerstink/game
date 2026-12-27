@@ -181,6 +181,9 @@ object OsrsSeq {
     const val HUMAN_INFERNAL_TECPATL_ATTACK = 18009 // OSRS 13763
     const val SULPHUR_BLADE_SLASH = 18010 // OSRS 10990
     const val HUMAN_WEAPONS_SUNSPEAR_SPEC = 18011 // OSRS 14259
+
+    /** Batch heart-fx (SPELER-20261226-17): HUMAN_CAST_SELFIMBUE, invigorating a heart. */
+    const val HUMAN_CAST_SELFIMBUE = 18494 // OSRS 8970
 }
 
 /** OSRS synth sounds of the same batch; names from the OSRS Wiki "List of sound IDs" (Jagex config names). */

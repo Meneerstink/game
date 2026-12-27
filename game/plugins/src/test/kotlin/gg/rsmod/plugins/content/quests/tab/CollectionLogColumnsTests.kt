@@ -31,6 +31,21 @@ class CollectionLogColumnsTests {
         assertTrue(Items.BOLT_RACK > 0)
     }
 
+    @Test
+    fun `SPELER-20261226-19 a Deadman page keeps every set together in one order and the pets follow OSRS`() {
+        val spear = Items.VESTAS_SPEAR
+        val mixed = listOf(5_000_001, Items.ZURIELS_STAFF, Items.VESTAS_LONGSWORD, Items.STATIUSS_PLATELEGS, Items.ZURIELS_HOOD, Items.STATIUSS_FULL_HELM,
+            spear, Items.VESTAS_CHAINBODY, Items.STATIUSS_PLATEBODY, 5_000_002, Items.VESTAS_CHAINBODY)
+        val sorted = CollectionLogPages.sortDeadman(mixed) { it < 5_000_000 }
+        assertEquals(listOf(Items.VESTAS_CHAINBODY, Items.VESTAS_LONGSWORD, spear, Items.STATIUSS_FULL_HELM, Items.STATIUSS_PLATEBODY,
+            Items.STATIUSS_PLATELEGS, Items.ZURIELS_HOOD, Items.ZURIELS_STAFF, 5_000_001, 5_000_002), sorted)
+        val chest = gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestLoot.FIXED.map { it.item }
+        val breach = gg.rsmod.plugins.content.mechanics.pvp.breach.BreachLoot.MEGA_RARE + gg.rsmod.plugins.content.mechanics.pvp.breach.BreachLoot.RARE.map { it.item }
+        assertEquals(emptyList(), (chest + breach).filter { it !in CollectionLogPages.DEADMAN_ORDER }, "every reward of the two pages has its place")
+        val names = mapOf(1 to "Zebra pet", 2 to "Hellpuppy", 3 to "Abyssal orphan", 4 to "Ant pet")
+        assertEquals(listOf(3, 2, 4, 1), CollectionLogPages.sortPets(listOf(1, 2, 3, 4)) { names.getValue(it) })
+    }
+
     private val fonts = LootKeyInterfaceImportTool.Fonts(1, 2, 3, 4)
 
     @Test

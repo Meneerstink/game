@@ -77,15 +77,16 @@ object DeathsDelegate {
 
     /**
      * DELEGATE-FACE-AFSTAND-1812: a new player who is not next to him (moved since his creation) is put back on the arrival tile,
-     * and both turn to each other for the whole welcome.
+     * and turns to him for the whole welcome. SPELER-20261227-6 (owner: 'kijkt je aan, als je in gesprek gaat kijkt die weg'): the
+     * Delegate himself never turns ([NPC_FACING], a static npc). Death's seated model is built a quarter turn off
+     * (DeathsOfficeArea.DEATH_FACING), so at rest he looks west at the arrival tile and "turning to the player" made him look away.
      */
-    fun faceEachOther(player: Player): Npc? {
+    fun facePlayerToHim(player: Player): Npc? {
         val npc = npcIn(player) ?: return null
         if (DeathsOfficeArea.inOffice(player.tile) && player.tile.getDistance(npc.tile) > 1) {
             player.moveTo(START_TILE)
         }
         player.facePawn(npc)
-        npc.facePawn(player)
         return npc
     }
 
@@ -96,20 +97,20 @@ object DeathsDelegate {
         }
         if (player.attr[CharacterCreatorRules.CREATOR_PENDING] == true) return@with
         player.lock = WELCOME_LOCK
-        val npc = faceEachOther(player)
+        facePlayerToHim(player)
         chatNpc("Greetings, mortal.", npc = NPC)
         chatPlayer("Who are you? And where am I?")
         chatNpc(INTRO, npc = NPC)
         chatPlayer(PLAYER_REPLY)
         RULES.forEach { chatNpc(it, npc = NPC) }
         chatNpc(FAREWELL, npc = NPC)
-        npc?.resetFacePawn()
         player.resetFacePawn()
         teleportOn(this)
         wait(3)
-        // Only after the landing animation: an unlock resets a looping animation (Pawn.lock setter).
-        player.lock = LockState.NONE
+        // SPELER-20261227-7 (owner: 'een nieuwe player mag de nigel tutorial niet wegklikken'): the welcome lock holds until Nigel is done
+        // as well. It ends after the landing animation: an unlock resets a looping animation (Pawn.lock setter).
         gg.rsmod.plugins.content.mechanics.deadman.NigelDialogue.greetNewPlayer(this)
+        player.lock = LockState.NONE
         // DMM-STARTPLEK-KEUZE: then, as OSRS Deadman: Annihilation after the tutorial, the start-location menu.
         if (!pending(player)) DmmStartLocation.open(player)
     }

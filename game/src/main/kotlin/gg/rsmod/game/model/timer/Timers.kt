@@ -12,7 +12,7 @@ package gg.rsmod.game.model.timer
 /**
  * A timer for npcs to reset their pawn face attribute.
  */
-internal val RESET_PAWN_FACING_TIMER = TimerKey()
+val RESET_PAWN_FACING_TIMER = TimerKey()
 
 /**
  * A timer for removing a skull icon. Has a persistence key so the remaining
