@@ -144,6 +144,34 @@ object QueenPetTool {
         index: Int,
     ) = library.index(index).archiveIds().max()
 
+    /**
+     * Getting up plays once (no opcode 2, where it starts again). The Hopeless creature's own fall (3827, priority 10) holds its last, see-through frame
+     * for 400 seconds: only a higher priority (opcode 5) gets him up from it.
+     */
+    private fun ends(motion: Motion): ByteArray = if (motion.key == "hopeless_rise") byteArrayOf(5, 11) else byteArrayOf()
+
+    /** Writes the getting up that is in the cache already once more, as [ends] says; its frames stay. */
+    private fun once(apply: Boolean) {
+        val ids = rows(STANCES_TABLE).associate { it[0] to it[1].trim().toInt() }
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        val mutations =
+            try {
+                MOTIONS.filter { it.still > 0 }.mapNotNull { motion ->
+                    val id = ids.getValue(motion.key)
+                    val now = requireNotNull(library.data(INDEX_SEQ, id ushr 7, id and 0x7F))
+                    val from = if (now[0].toInt() == 5) 2 else 0
+                    check(now[from].toInt() == 15 && now[from + 1].toInt() == 1) { "seq $id is not one of ours" }
+                    val end = from + 4 + motion.still * 6
+                    val bytes = ends(motion) + now.copyOfRange(from, end) + byteArrayOf(0)
+                    println("PLAN seq $id ${motion.key}: ${now.size} -> ${bytes.size} bytes")
+                    if (bytes.contentEquals(now)) null else CacheMutation(INDEX_SEQ, id ushr 7, id and 0x7F, bytes, "QUEENS-2712 seq $id ${motion.key} once", CacheItemProbeTool.sha1(now))
+                }
+            } finally {
+                library.close()
+            }
+        DonatorPetTool.commit(mutations, apply, "ONCE")
+    }
+
     private fun stances(apply: Boolean) {
         val ids = rows(STANCES_TABLE).associate { it[0] to it[1].trim().toInt() }.toMutableMap()
         val todo = MOTIONS.filter { it.key !in ids }
@@ -167,8 +195,8 @@ object QueenPetTool {
                 }
                 // 15 = the client fills in between two frames.
                 val bytes =
-                    byteArrayOf(15, 1) + u16(frames.size) + u16(*delays.toIntArray()) + u16(*frames.indices.toList().toIntArray()) + u16(*IntArray(frames.size) { group }) +
-                        byteArrayOf(2) + u16(frames.size) + byteArrayOf(0)
+                    ends(motion) + byteArrayOf(15, 1) + u16(frames.size) + u16(*delays.toIntArray()) + u16(*frames.indices.toList().toIntArray()) +
+                        u16(*IntArray(frames.size) { group }) + (if (motion.still > 0) byteArrayOf() else byteArrayOf(2) + u16(frames.size)) + byteArrayOf(0)
                 mutations += CacheMutation(INDEX_SEQ, sequence ushr 7, sequence and 0x7F, bytes, "QUEENS-2712 seq $sequence ${motion.key}")
                 println("PLAN seq $sequence ${motion.key}: frames $group (${frames.size}, from ${motion.source})")
                 table += "${motion.key}\t$sequence"
@@ -286,8 +314,9 @@ object QueenPetTool {
     fun main(args: Array<String>) {
         when (args.getOrNull(0)) {
             "stances" -> stances("--apply" in args)
+            "once" -> once("--apply" in args)
             "forms" -> forms("--apply" in args)
-            else -> error("Usage: stances [--apply] | forms [--apply]")
+            else -> error("Usage: stances [--apply] | once [--apply] | forms [--apply]")
         }
     }
 }
