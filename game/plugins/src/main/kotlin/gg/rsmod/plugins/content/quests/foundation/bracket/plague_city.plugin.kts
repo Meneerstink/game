@@ -4,9 +4,12 @@ import gg.rsmod.game.model.entity.DynamicObject
 
 /** Plague City (QUESTS-VOLLEDIG 08): the tunnel, the sewer and the doors of West Ardougne. Texts and progress: [PlagueCity]. */
 
-on_item_on_obj(obj = Objs.MUD_PATCH_11418, item = Items.BUCKET_OF_WATER) { PlagueCity.pourWater(player) }
-on_item_on_obj(obj = Objs.MUD_PATCH_11418, item = Items.SPADE) {
-    if (!PlagueCity.dig(player)) player.message("I see no reason to do that.")
+// The patch lies between two look-alikes (2531) with the same name: all three are Edmond's mud patch to a player.
+for (patch in listOf(Objs.MUD_PATCH_11418, Objs.MUD_PATCH)) {
+    on_item_on_obj(obj = patch, item = Items.BUCKET_OF_WATER) { PlagueCity.pourWater(player) }
+    on_item_on_obj(obj = patch, item = Items.SPADE) {
+        if (!PlagueCity.dig(player)) player.message("I see no reason to do that.")
+    }
 }
 
 on_obj_option(obj = Objs.GRILL_11423, option = "Open") { PlagueCity.openGrill(player) }
