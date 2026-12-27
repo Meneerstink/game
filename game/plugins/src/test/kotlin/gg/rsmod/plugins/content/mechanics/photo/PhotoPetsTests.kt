@@ -91,8 +91,14 @@ class PhotoPetsTests {
         for (pet in FightingPet.ALL) for (talk in PhotoPets.talks(pet)) {
             assertTrue(talk.label.endsWith(talk.lines.first().text), "${pet.petName}: the chosen line comes first")
             assertTrue(talk.lines.any { it.pet }, "${pet.petName}: ${talk.label}")
-            val seconds = PhotoPets.talkSeconds(talk.lines)
-            assertTrue(seconds * 5 >= talk.lines.sumOf { PhotoPets.readTicks(it.text) } * 3 && seconds <= 45, "${pet.petName} $seconds: ${talk.label}")
+            val whole = PhotoPets.words(talk.lines, 0)
+            assertEquals(talk.lines, whole.lines, "${pet.petName}: all of it")
+            assertTrue(whole.ticks == talk.lines.sumOf { PhotoPets.readTicks(it.text) } && whole.ticks <= 75, "${pet.petName} ${whole.ticks}: ${talk.label}")
+            for (seconds in listOf(3, 5, 10, 15)) {
+                val some = PhotoPets.words(talk.lines, seconds)
+                assertTrue(some.lines == talk.lines.take(some.lines.size) && some.lines.any { it.pet }, "${pet.petName} $seconds: ${talk.label}")
+                assertTrue(some.ticks * 3 >= seconds * 5 - 5 && some.ticks >= some.lines.sumOf { PhotoPets.readTicks(it.text) }, "${pet.petName} $seconds: his own time, every line can be read")
+            }
         }
     }
 
@@ -108,6 +114,9 @@ class PhotoPetsTests {
         assertEquals(5, PhotoPets.Show.of(null).fight)
         val slow = PhotoPets.Show.of("0,3,5,5,6")
         assertTrue(slow.out == 5 && slow.gone == 6 && slow.seconds == without.seconds + 5, "coming out and going away have a time as well")
+        val talks = PhotoPets.Show.of("0,3,5,3,3,0,5", Brother.KARIL)
+        assertTrue(assertNotNull(talks.words).lines.any { it.pet } && talks.seconds > without.seconds, "talking has a time of its own")
+        assertNull(PhotoPets.Show.of("0,3,5,3,3", Brother.KARIL).words, "only when it is asked for")
         val start = gg.rsmod.game.model.Tile(3300, 3140)
         assertEquals(gg.rsmod.game.model.Tile(3309, 3140), PhotoPets.beyond(start, start.transform(5, 0, 0)), "the monster is not on their way")
         assertEquals(gg.rsmod.game.model.Tile(3300, 3131), PhotoPets.beyond(start, start.transform(0, -5, 0)))

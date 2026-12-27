@@ -38,7 +38,7 @@ import gg.rsmod.plugins.content.skills.summoning.UniquePet
  * takes it away, `pet strike` ends it. The places are in data/cfg/photo-pet-places.txt ([PhotoPetPlaces]).
  */
 internal object PhotoPets {
-    private class Job(val number: Int, val film: PetFilm, val pet: FightingPet, val seconds: Int, val talk: List<BarrowsPetTalk.Line>, val scene: PhotoStudio.Scene) {
+    private class Job(val number: Int, val film: PetFilm, val pet: FightingPet, val seconds: Int, val talk: Words?, val scene: PhotoStudio.Scene) {
         var monster: Npc? = null
         var ready = false
         /** Where he walks to in a film of following. */
@@ -94,7 +94,8 @@ internal object PhotoPets {
     private fun pick(player: Player, pet: FightingPet) {
         send(player, "pick|${pet.key.lowercase()}|${PetFilm.kinds(pet).joinToString(",") { it.name.lowercase() }}|${monsterFor(pet)}")
         for (kind in PetFilm.kinds(pet)) {
-            choices(pet, kind).forEach { send(player, "line|${kind.name.lowercase()}|${plain(it, 120)}") }
+            if (kind == Kind.TALK) talks(pet).forEach { send(player, "line|talk|${plain(it.label, 120)}|${toSeconds(words(it.lines, 0).ticks)}") }
+            else choices(pet, kind).forEach { send(player, "line|${kind.name.lowercase()}|${plain(it, 120)}") }
         }
         send(player, "picked|${pet.key.lowercase()}")
     }
@@ -127,8 +128,24 @@ internal object PhotoPets {
     /** Game ticks that [line] stays up: long enough to read. */
     internal fun readTicks(line: String): Int = (3 + line.length / 30).coerceAtMost(6)
 
-    /** Seconds a film of [chat] takes: everything can be read, a tick before the first line and one after the last. */
-    internal fun talkSeconds(chat: List<BarrowsPetTalk.Line>): Int = toSeconds(chat.sumOf { readTicks(it.text) } + 2)
+    /** What is said and how long that takes; the last line stays until the end of it. */
+    internal class Words(val lines: List<BarrowsPetTalk.Line>, val ticks: Int)
+
+    /**
+     * Owner 2026-12-27: "kan er ook een andere timer voor interact bij". 0 [seconds] = the whole conversation, so that everything can be read; else
+     * as many lines as fit, never half a line and always one of his own.
+     */
+    internal fun words(chat: List<BarrowsPetTalk.Line>, seconds: Int): Words {
+        val room = if (seconds <= 0) Int.MAX_VALUE else ticks(seconds.coerceAtMost(30))
+        var used = 0
+        val fits = chat.takeWhile { line -> used += readTicks(line.text); used <= room }
+        val said = if (fits.any { it.pet }) fits else chat.take(chat.indexOfFirst { it.pet } + 1)
+        val needs = said.sumOf { readTicks(it.text) }
+        return Words(said, if (seconds <= 0) needs else maxOf(needs, room))
+    }
+
+    /** `<which line>,<seconds>`, the seconds 0 or left out = the whole conversation. */
+    private fun wordsOf(pet: FightingPet, line: Int?, seconds: Int?): Words = words(talks(pet).let { it.getOrElse(line ?: 0) { _ -> it.first() }.lines }, seconds ?: 0)
 
     private fun toSeconds(ticks: Int): Int = (ticks * 3 + 4) / 5
 
@@ -137,17 +154,17 @@ internal object PhotoPets {
     /**
      * Owner 2026-12-27: "1 knop erbij waarbij de combat pet spawnd, lopen ook paar seconden, een npc attackt 5 seconden, daarna zijn special aan of
      * uit vinken en dan pick je hem weer up", "dan moet je ook nog seconden instellen". Each part has its own time: the fight counts from his
-     * first attack, whatever coming out and walking took. In the order of the client: `<special 0/1>,<walk>,<fight>,<coming out>,<going away>`, in
-     * seconds. Getting up and falling apart take three; longer is standing still, or the empty spot at the end.
+     * first attack, whatever coming out and walking took. In the order of the client: `<special 0/1>,<walk>,<fight>,<coming out>,<going away>` in
+     * seconds, and when he has to talk as well `,<which line>,<seconds>` ([wordsOf]). Getting up and falling apart take three; longer is standing still, or the empty spot at the end.
      */
-    internal class Show(val special: Boolean, walk: Int, fight: Int, out: Int, gone: Int) {
+    internal class Show(val special: Boolean, walk: Int, fight: Int, out: Int, gone: Int, val words: Words? = null) {
         val out = out.coerceIn(3, 6)
         val gone = gone.coerceIn(3, 6)
         val walk = walk.coerceIn(0, 8)
         val fight = fight.coerceIn(2, 20)
 
         /** The longest it can take, with [ROOM] to spare: the film ends when he is gone, never before. */
-        val seconds: Int get() = toSeconds(1 + ROOM + ticks(out) + ticks(walk) + REACH + ticks(fight) + (if (special) SWING + SEEN else 0) + ticks(gone))
+        val seconds: Int get() = toSeconds(1 + ROOM + ticks(out) + (words?.ticks ?: 0) + ticks(walk) + REACH + ticks(fight) + (if (special) SWING + SEEN else 0) + ticks(gone))
 
         companion object {
             /** Ticks: the way to the monster, to spare, until the next swing, to see the special move. */
@@ -156,7 +173,7 @@ internal object PhotoPets {
             const val SWING = 8
             const val SEEN = 5
 
-            fun of(text: String?): Show = text.orEmpty().split(',').map { it.toIntOrNull() }.let { Show(it.getOrNull(0) != 0, it.getOrNull(1) ?: 3, it.getOrNull(2) ?: 5, it.getOrNull(3) ?: 3, it.getOrNull(4) ?: 3) }
+            fun of(text: String?, pet: FightingPet? = null): Show = text.orEmpty().split(',').map { it.toIntOrNull() }.let { Show(it.getOrNull(0) != 0, it.getOrNull(1) ?: 3, it.getOrNull(2) ?: 5, it.getOrNull(3) ?: 3, it.getOrNull(4) ?: 3, if (pet != null && it.size > 5) wordsOf(pet, it[5], it.getOrNull(6)) else null) }
         }
     }
 
@@ -176,9 +193,9 @@ internal object PhotoPets {
         val pick = args.getOrNull(3)?.toIntOrNull() ?: -1
         val seconds = (args.getOrNull(4)?.toIntOrNull() ?: 4).coerceIn(1, 30)
         val monster = args.drop(5).joinToString(" ").trim().ifEmpty { monsterFor(pet) }
-        val talk = if (kind == Kind.TALK) talks(pet).let { it.getOrElse(pick) { _ -> it.first() }.lines } else emptyList()
+        val talk = if (kind == Kind.TALK) args.getOrNull(3).orEmpty().split(',').map { it.toIntOrNull() }.let { wordsOf(pet, it.getOrNull(0), it.getOrNull(1)) } else null
         val job = Job(number, PetFilm(kind, if (kind == Kind.TALK) null else PetFilm.lines(pet, kind).getOrNull(pick)), pet, seconds, talk, scene)
-        if (kind == Kind.SHOW) job.show = Show.of(args.getOrNull(3))
+        if (kind == Kind.SHOW) job.show = Show.of(args.getOrNull(3), pet)
         player.attr[JOB] = job
         PetFilm.start(player, job.film)
         player.closeModalInterface()
@@ -204,9 +221,9 @@ internal object PhotoPets {
             val look = foe?.tile ?: job.goal ?: player.tile
             val size = foe?.getSize() ?: 1
             // How long it takes; 0 = as long as the client likes.
-            val long = job.show?.seconds ?: if (kind == Kind.TALK) talkSeconds(talk) else 0
+            val long = job.show?.seconds ?: talk?.let { toSeconds(it.ticks + 2 + Show.ROOM) } ?: 0
             send(player, "ready|$number|${out?.index ?: -1}|${spot.x}|${spot.z}|${look.x * 2 + size}|${look.z * 2 + size}|${foe?.getSize() ?: 0}|${sideOf(stage)}|$long")
-            wait(FORGOTTEN)
+            wait(FORGOTTEN + ticks(long))
             if (player.attr[JOB] === job) {
                 end(player)
                 restore(player)
@@ -339,12 +356,7 @@ internal object PhotoPets {
                     if (player.attr[JOB] === job) job.film.line?.let { pet?.forceChat(it) }
                 }
                 Kind.TALK -> if (pet != null) {
-                    PetVoices.play(player, pet)
-                    for (line in job.talk) {
-                        BarrowsPetTalk.sayForFilm(player, pet, line)
-                        wait(readTicks(line.text))
-                        if (player.attr[JOB] !== job) return@queue
-                    }
+                    if (!speak(player, job, pet, job.talk ?: return@queue)) return@queue
                     wait(1)
                     if (player.attr[JOB] === job) send(player, "done|${job.number}")
                 }
@@ -358,7 +370,21 @@ internal object PhotoPets {
         }
     }
 
-    /** He comes out, walks along, fights, does his special move and is picked up. Null = it went well. */
+    /** His voice and the conversation; false = stopped. The last box stays. */
+    private suspend fun QueueTask.speak(player: Player, job: Job, pet: Npc, words: Words): Boolean {
+        PetVoices.play(player, pet)
+        var left = words.ticks
+        for ((i, line) in words.lines.withIndex()) {
+            BarrowsPetTalk.sayForFilm(player, pet, line)
+            val stays = if (i == words.lines.lastIndex) left else readTicks(line.text)
+            left -= stays
+            wait(stays)
+            if (player.attr[JOB] !== job) return false
+        }
+        return true
+    }
+
+    /** He comes out, talks, walks along, fights, does his special move and is picked up. Null = it went well. */
     private suspend fun QueueTask.show(player: Player, job: Job): String? {
         val show = job.show ?: return null
         fun going() = player.attr[JOB] === job
@@ -368,6 +394,13 @@ internal object PhotoPets {
         val pet = Pets.current(player)?.takeIf { FightingPet.of(it.id) === job.pet } ?: return "${job.pet.petName} could not come out: your chatbox says why."
         wait(ticks(show.out))
         if (!going()) return null
+        show.words?.let { words ->
+            player.facePawn(pet)
+            pet.facePawn(player)
+            if (!speak(player, job, pet, words)) return null
+            player.closeFilmChat()
+            pet.resetFacePawn()
+        }
         job.goal?.let { goal ->
             player.resetFacePawn()
             player.walkTo(goal, MovementQueue.StepType.FORCED_WALK)
@@ -578,7 +611,7 @@ internal object PhotoPets {
         player.attr.remove(JOB)
         PetFilm.stop(player)
         job.monster?.let { if (player.attr[STAGE]?.monster === it) quiet(it) else PhotoStudio.removeMonster(job.scene, it) }
-        if (job.film.kind == Kind.TALK) player.closeFilmChat()
+        if (job.film.kind == Kind.TALK || job.show?.words != null) player.closeFilmChat()
         player.resetFacePawn()
         Pets.current(player)?.let { pet ->
             pet.removeCombatTarget()
