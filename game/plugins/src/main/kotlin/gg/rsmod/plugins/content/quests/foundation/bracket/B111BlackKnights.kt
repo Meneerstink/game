@@ -52,8 +52,10 @@ object BlackKnightsFortress : ShortQuest(
     val GUARD_DOOR = Tile(3016, 3514, 0)
     val MEETING_DOOR = Tile(3020, 3515, 0)
     val OUTSIDE = Tile(3016, 3513, 0)
-    val GRILL = Tile(3025, 3507, 0)
+    /** The passage below the ladder of 3021,3510: x 3025-3026. West of it is outside, east of it the witch's room. */
+    val GRILL = Tile(3026, 3507, 0)
     val HOLE = Tile(3031, 3507, 1)
+    val HOLE_SIDE = Tile(3030, 3506, 1)
 
     /** Varbit 2494: the cauldron 17163 under the hole, 1 = the ruined potion. */
     const val CAULDRON_VARBIT = 2494
@@ -139,7 +141,7 @@ object BlackKnightsFortress : ShortQuest(
                 journal = listOf("A wrong cabbage ruins the potion. I should drop a ${red("cabbage")} down the", "${red("hole")} above the witch's cauldron, one floor up."),
                 done = listOf("The cabbage fell into the cauldron: the potion is ruined."),
                 place = "the Black Knights' Fortress",
-                location = HOLE,
+                location = HOLE_SIDE,
                 travel = OUTSIDE,
                 tip = "Any cabbage but one from Draynor Manor.",
             ),

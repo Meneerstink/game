@@ -41,7 +41,8 @@ class BlackKnightsFortressTests {
     @Test
     fun `the grill is not heard from outside and can be stood at inside`() {
         assertFalse(pocket(quest.OUTSIDE).any { it.isWithinRadius(quest.GRILL, 1) }, "the grill is reached without a door")
-        assertTrue(pocket(quest.GRILL).size > 1, "nobody can stand at the grill")
+        assertTrue(pocket(Tile(3022, 3510, 0)).any { it.sameAs(quest.GRILL) }, "the ladder does not lead to the grill")
+        assertTrue(pocket(quest.HOLE_SIDE).size > 3, "nobody can stand at the hole")
     }
 
     @Test
