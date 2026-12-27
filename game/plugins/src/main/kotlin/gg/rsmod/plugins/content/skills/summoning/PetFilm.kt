@@ -44,6 +44,11 @@ class PetFilm(val kind: Kind, val line: String? = null) {
 
         fun markOf(player: Player): Tile? = player.attr[MARK]
 
+        /** On the stage of the Photo Studio: no monster of the map picks a fight with him there, and his pet only fights in its own film. */
+        fun onStage(player: Player): Boolean = player.attr[MARK]?.isWithinRadius(player.tile, STAGE_RADIUS) == true
+
+        private const val STAGE_RADIUS = 12
+
         private val FILM = AttributeKey<PetFilm>()
 
         fun of(player: Player?): PetFilm? = player?.attr?.get(FILM)

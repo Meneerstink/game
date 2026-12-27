@@ -57,7 +57,7 @@ internal object PhotoPets {
 
     /** A film that nobody ends (the client was closed) ends by itself: a minute and a half. */
     private const val FORGOTTEN = 150
-    private const val DEFAULT_MONSTER = "Moss giant"
+    private const val DEFAULT_MONSTER = "Black Knight"
     private const val STROLL = 7
 
     fun order(player: Player, scene: PhotoStudio.Scene, args: List<String>) {
@@ -331,7 +331,7 @@ internal object PhotoPets {
             if (player.attr[TURN] != turn) return@queue
             fun spot(name: String, otherwise: Pair<Int, Int>) = (place?.spot(name) ?: otherwise).let { (x, z) -> middle!!.transform(x, z, 0) }
             val mark = if (middle == null) Familiar.placementTile(player, pet.variant!!.npc) else PhotoStudio.openNear(player, middle) ?: return@queue no("There is no room on that place.")
-            val me = if (middle == null) player.tile else PhotoStudio.openNear(player, spot("me", 1 to 0), not = mark) ?: return@queue no("There is no room on that place.")
+            val me = if (middle == null) player.tile else PhotoStudio.openNear(player, PhotoPetPlaces.beside(place!!.spot("view") ?: (1 to 0)).let { (x, z) -> middle.transform(x, z, 0) }, not = mark) ?: return@queue no("There is no room on that place.")
             val stage = Stage(pet, scene, place?.label ?: "Where I stand", mark, me, middle?.let { spot("foe", 4 to 0) }, middle?.let { spot("walk", 6 to 0) }?.let { PhotoStudio.openNear(player, it) }, place?.spot("view"))
             stage.wanted = monster
             player.attr[STAGE] = stage
