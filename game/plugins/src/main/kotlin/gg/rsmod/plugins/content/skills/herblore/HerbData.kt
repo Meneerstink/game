@@ -267,5 +267,18 @@ enum class HerbData(
         val grimyHerbDefinitions = values().associateBy { it.grimy }
         val unfinishedPotionDefinitions = values().associateBy { it.unf }
 
+        /**
+         * The five herbs of Jungle Potion: they make no unfinished potion, so they stay out of the table above. OSRS Wiki: Herblore 3, 2.5 XP each.
+         * Without a "Clean" Trufitus never accepts them (27-12: three of the five had none, so the quest stopped at Ardrigal).
+         */
+        val questHerbs =
+            listOf(
+                Cleaning(Items.GRIMY_SNAKE_WEED, Items.CLEAN_SNAKE_WEED, 3, 2.5),
+                Cleaning(Items.GRIMY_ARDRIGAL, Items.CLEAN_ARDRIGAL, 3, 2.5),
+                Cleaning(Items.GRIMY_SITO_FOIL, Items.CLEAN_SITO_FOIL, 3, 2.5),
+                Cleaning(Items.GRIMY_VOLENCIA_MOSS, Items.CLEAN_VOLENCIA_MOSS, 3, 2.5),
+                Cleaning(Items.GRIMY_ROGUES_PURSE, Items.CLEAN_ROGUES_PURSE, 3, 2.5),
+            ).associateBy { it.grimy }
+
     }
 }

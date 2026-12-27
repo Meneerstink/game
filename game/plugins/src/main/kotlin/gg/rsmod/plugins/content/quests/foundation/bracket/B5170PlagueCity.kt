@@ -320,7 +320,7 @@ object PlagueCity : ShortQuest(
 
     /** The spade on the mud patch (or its Dig option beside it). False = not this quest's spot, the normal dig goes on. */
     fun dig(player: Player): Boolean {
-        if (progress(player) != Progress.DIG || player.tile.height != 0 || !player.tile.isWithinRadius(MUD_PATCH, 1)) return false
+        if (progress(player) != Progress.DIG || player.tile.height != 0 || !player.tile.isWithinRadius(MUD_PATCH, 2)) return false
         if (!player.inventory.contains(Items.SPADE)) return false
         if (water(player) < WATER_NEEDED) {
             player.message("The ground is too hard to dig. It needs more water.")
