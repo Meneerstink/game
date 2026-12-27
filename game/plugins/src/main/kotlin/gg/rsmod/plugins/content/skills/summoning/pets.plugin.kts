@@ -158,7 +158,7 @@ Pets.variants.filter { it.classic }.forEach { variant ->
         val npcOptions = world.definitions.get(NpcDef::class.java, npcId).options
         val chats = ClassicPetTalk.chatsFor(npcId)
         // BARROWS-PETS-2512: the brothers have characters and conversations of their own (Talk-to is in the cache since the same card).
-        val brother = BarrowsPets.Brother.of(npcId)
+        val brother = FightingPet.of(npcId)
         if (brother != null && npcOptions.any { it.equals("talk-to", ignoreCase = true) }) {
             on_npc_option(npc = npcId, option = "talk-to") {
                 val npc = player.getInteractingNpc()
@@ -233,7 +233,7 @@ on_command("petheads", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
     }
     // `petheads brothers [name]`: every pose of the Lil' brothers' chat heads for as long as it lasts (BARROWS-HOOFD-2612), to measure them.
     if (args.getOrNull(0) == "brothers") {
-        val brothers = BarrowsPets.Brother.values().filter { args.size < 2 || it.name.equals(args[1], ignoreCase = true) }
+        val brothers = FightingPet.ALL.filter { args.size < 2 || it == FightingPet.find(args.drop(1).joinToString(" ")) }
         player.queue {
             for (brother in brothers) {
                 val npc = brother.variant?.npc ?: continue

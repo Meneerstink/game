@@ -91,7 +91,7 @@ object PetVoices {
             "Tooth creature (healthy)" to Sfx.IMP_ATTACK, "Milk tooth creature" to Sfx.IMP_ATTACK,
             "Sneakerpeeper spawn" to Sfx.SMALL_SPIDER_ATTACK, "Sneakerpeeper" to Sfx.SMALL_SPIDER_ATTACK, "Tzrek-jad" to TZTOK_JAD_VOICE,
             "Pet goblin" to Sfx.GOBLIN_ATTACK, "Pet sheep" to Sfx.SHEEPCALL1,
-        ) + BarrowsPets.Brother.values().associate { it.petName to it.voice } // BARROWS-PETS-2512: each brother his own
+        ) + FightingPet.ALL.associate { it.petName to it.voice } // BARROWS-PETS-2512: each brother his own
 
     /** The voice of a pet species that the table rows do not give: a dog's bark, a 667 pet's species sound. */
     fun speciesVoice(variant: Pets.Variant): Int? {

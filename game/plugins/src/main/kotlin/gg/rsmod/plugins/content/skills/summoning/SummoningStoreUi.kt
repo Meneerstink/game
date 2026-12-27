@@ -47,7 +47,7 @@ object SummoningStoreUi {
     private val BUY_AMOUNTS = listOf(1, 5, 10)
     private const val BUY_X = 3
 
-    const val TAGLINE = "Familiar pouches, scrolls and supplies"
+    const val TAGLINE = "Pouches, scrolls and supplies"
 
     /** Pikkupstix's Summoning Shop window is the one showing. */
     fun active(player: Player): Boolean = player.attr[ACTIVE] == true && player.isInterfaceVisible(Ui.INTERFACE_ID)
@@ -170,7 +170,7 @@ object SummoningStoreUi {
         // Pikkupstix's painted window in the first background slot, the three shop backgrounds and tabs hidden.
         for (i in 0 until 3) player.setComponentHidden(Ui.INTERFACE_ID, Ui.BACKGROUND_FIRST + i, i != 0)
         player.setComponentSprite(Ui.INTERFACE_ID, Ui.BACKGROUND_FIRST, Art.SUMMONING_BACKGROUND)
-        for (i in 0 until 3) player.setComponentHidden(Ui.INTERFACE_ID, Ui.TAB_FIRST + i * Ui.TAB_STRIDE, true)
+        for (i in 0 until 3) player.setComponentHidden(Ui.INTERFACE_ID, Ui.TAB_FIRST + i * Ui.TAB_STRIDE, true) // the third is the 78 Store's second currency icon
         val current = tab(player)
         for (i in 0 until Ui.SECTION_COUNT) {
             val base = l.sectionFirst + i * Ui.SECTION_STRIDE
@@ -181,6 +181,7 @@ object SummoningStoreUi {
             player.setComponentSprite(Ui.INTERFACE_ID, base + Ui.SECTION_GRAPHIC_OFFSET, if (lit) Art.SUMMONING_SECTION_SELECTED else Art.SECTION_NORMAL)
             player.setComponentText(Ui.INTERFACE_ID, base + Ui.SECTION_TEXT_OFFSET, if (lit) "<col=ffffff>${tab.label}</col>" else tab.label)
         }
+        player.setComponentPosition(Ui.INTERFACE_ID, Ui.TAGLINE, Ui.TAGLINE_X, Art.STRIP_Y)
         player.setComponentText(Ui.INTERFACE_ID, Ui.TAGLINE, TAGLINE)
         // Coins: no painted currency icon (the item's own coin pile is the price).
         player.setComponentHidden(Ui.INTERFACE_ID, Ui.BALANCE_ICON, true)

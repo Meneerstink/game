@@ -3,6 +3,8 @@
 # member      = true: 78 Member, for good                legendary_months = months of 78 Legendary (900 tokens for each)
 # tokens      = 78 Tokens on the account                 items            = into the inventory, what does not fit into the bank
 # once        = at most once per account                 A line may combine everything above: that is a custom pack.
+# pets        = fighting pets by name, for good (example:  pets: ["Durial321"] ). The pet's row in data/cfg/pets/pet_access.tsv must then
+#               say LOS, or he cannot bring it out. Bought twice = marked for a refund, money back = the pet goes.
 products:
   - id: member
     name: 78 Member

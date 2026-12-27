@@ -23,6 +23,9 @@ class TexturedMesh667(
     val space: IntArray,
     val colour: IntArray,
     val spaces: List<Space>,
+    /** Skin label per vertex / per face, what an animation moves; null = none (an icon). */
+    val vertexLabel: ByteArray? = null,
+    val faceLabel: ByteArray? = null,
 ) {
     /** One texture space: [type] 0 points at three vertices, 1-3 carry an axis and [scale] / [rotation] / [direction] / [offset] bytes. */
     class Space(
@@ -66,6 +69,8 @@ class TexturedMesh667(
         shading?.let { out.write(it) }
         repeat(faces.size) { out.write(1) }
         out.write(priority)
+        faceLabel?.let { out.write(it) }
+        vertexLabel?.let { out.write(it) }
         alpha?.let { out.write(it) }
         out.write(indices.toByteArray())
         texture.forEach { u16(out, it) }
@@ -87,9 +92,9 @@ class TexturedMesh667(
         out.write((if (shading != null) 1 else 0) or (if (version != 12) 8 else 0))
         out.write(255)
         out.write(if (alpha != null) 1 else 0)
-        out.write(0)
+        out.write(if (faceLabel != null) 1 else 0)
         out.write(1)
-        out.write(0)
+        out.write(if (vertexLabel != null) 1 else 0)
         axes.forEach { u16(out, it.size()) }
         u16(out, indices.size())
         u16(out, faceSpace.size())
@@ -98,12 +103,13 @@ class TexturedMesh667(
         return out.toByteArray()
     }
 
-    /** The same picture: every value a client reads, vertex and face labels aside (an icon is never animated). */
+    /** The same mesh: every value a client reads. */
     fun sameAs(other: TexturedMesh667): Boolean =
         version == other.version && vertices.size == other.vertices.size && vertices.indices.all { vertices[it].contentEquals(other.vertices[it]) } &&
             faces.size == other.faces.size && faces.indices.all { faces[it].contentEquals(other.faces[it]) } &&
             (shading ?: EMPTY).contentEquals(other.shading ?: EMPTY) && priority.contentEquals(other.priority) &&
             (alpha ?: EMPTY).contentEquals(other.alpha ?: EMPTY) && texture.contentEquals(other.texture) && space.contentEquals(other.space) &&
+            (vertexLabel ?: EMPTY).contentEquals(other.vertexLabel ?: EMPTY) && (faceLabel ?: EMPTY).contentEquals(other.faceLabel ?: EMPTY) &&
             colour.contentEquals(other.colour) && spaces.size == other.spaces.size &&
             spaces.indices.all { i ->
                 val a = spaces[i]
@@ -172,8 +178,8 @@ class TexturedMesh667(
             val shading = if (globalFlags and 1 != 0) r.bytes(faceCount) else null
             val faceTypes = r.bytes(faceCount)
             val priority = if (priorityFlag == 255) r.bytes(faceCount) else ByteArray(faceCount) { priorityFlag.toByte() }
-            if (groupFlag == 1) r.bytes(faceCount)
-            if (labelFlag == 1) r.bytes(vertexCount)
+            val faceLabel = if (groupFlag == 1) r.bytes(faceCount) else null
+            val vertexLabel = if (labelFlag == 1) r.bytes(vertexCount) else null
             val alpha = if (alphaFlag == 1) r.bytes(faceCount) else null
             val indices = Reader(data, r.at).also { r.at += indexSize }
             val texture = if (textureFlag == 1) IntArray(faceCount) { r.u16() } else IntArray(faceCount)
@@ -243,10 +249,10 @@ class TexturedMesh667(
                         )
                     }
                 }
-            return TexturedMesh667(version, vertices, faces, shading, priority, alpha, texture, space, colour, spaces)
+            return TexturedMesh667(version, vertices, faces, shading, priority, alpha, texture, space, colour, spaces, vertexLabel, faceLabel)
         }
 
-        /** [parts] as one mesh in their order; [opaque] leaves the see-through faces out of account (a ghost icon is a dark blot). */
+        /** [parts] as one mesh in their order, without labels (they are for an icon, or labelled afterwards); [opaque] leaves the see-through faces out of account (a ghost icon is a dark blot). */
         fun merge(
             parts: List<TexturedMesh667>,
             opaque: Boolean,

@@ -17,6 +17,10 @@ import java.io.File
  *  - `options [--apply]` - rewrites the menu options of the pet npcs that exist (nothing else of them).
  *  - `camera [--apply]` - rewrites the icon camera (item ops 4-8) of the 16 items from [PETS] (tuning after a screenshot).
  *
+ * PETS-9-2712 (owner 2026-12-27 "ok helemaal akkoord met de pets"): [UNIQUE], twelve more on the same path, each with its own size, some with
+ * a weapon or a talking head made by [PetMeshes]. `build [--only <key>]` makes only what is missing; `meshes [--apply]` rewrites the icon,
+ * weapon and head meshes of those that exist (tuning after a screenshot).
+ *
  * NOTE: these rows sit AFTER the range [BurdenTrinketTool] numbers by index (npcs 14672.., items 24237..); that tool's `npcs` /
  * `items` verbs refuse to renumber, they must not be "fixed" to cover these eight.
  */
@@ -41,12 +45,32 @@ object DonatorPetTool {
          */
         val headModel: Int = -1,
         val headRecolours: Map<Int, Int> = emptyMap(),
+        /** Body models of the source npc the pet leaves out. */
+        val without: Set<Int> = emptySet(),
+        /** The BAS (how it stands and walks) when not the source's own. */
+        val bas: Int = -1,
+        /** A weapon the npc has not in its hands, made for its skeleton. */
+        val weapon: ((Meshes) -> TexturedMesh667)? = null,
+        /** A dialogue head for an npc without one, cut from its body; [heads] = models of the cache that serve as they are. */
+        val head: ((Meshes) -> TexturedMesh667)? = null,
+        val heads: List<Int> = emptyList(),
+        /** The merged body as it is turned or trimmed for the inventory icon. */
+        val icon: (TexturedMesh667) -> TexturedMesh667 = { it },
+        /** One of [UNIQUE]. */
+        val unique: Boolean = false,
     ) {
         /**
          * BARROWS-PETS-2 (owner 2026-12-26: they fight players, so players fight them back): the brothers have an Attack option - without
          * it another player could only reach them with a spell. The server refuses it on your own pet and where the owners may not fight.
          */
-        val fights: Boolean get() = sourceNpc in 2025..2030
+        val fights: Boolean get() = unique || sourceNpc in 2025..2030
+    }
+
+    /** Reads a model of the cache in fine units. */
+    fun interface Meshes {
+        fun read(model: Int): TexturedMesh667
+
+        fun body(vararg models: Int): TexturedMesh667 = TexturedMesh667.merge(models.map { read(it) }, opaque = false)
     }
 
     /**
@@ -81,9 +105,80 @@ object DonatorPetTool {
                 "verac", "Lil' Verac", 2030, 80, 3650, ambient = 80, headModel = 39735,
                 headRecolours = mapOf(0x28AB to 0x2894, 0x28A3 to 0x2910, 0x289A to 0x290C, 0x2916 to 0x2A08, 0x2912 to 0x2B84, 0x298E to 0x2B82) + VERAC_FACE,
             ),
-            Pet("goblin", "Pet goblin", 4261, 100, 2200),
-            Pet("sheep", "Pet sheep", 43, 100, 1600),
+            Pet("goblin", "Pet goblin", 4261, 100, 2500),
+            // SPELER-20261226-6 (owner: "pet sheep geen summoning animatie in summoning tab"): the sheep of the farms has no head, the same
+            // sheep that talks (npc 1529, the same two models) has 20271.
+            Pet("sheep", "Pet sheep", 43, 100, 1600, headModel = 20271),
         )
+
+    /** Perdu's money bag (model 57402), the only thing on label 14 of the dwarf skeleton: the joint his sword hand turns about. */
+    private val PERDU_HAND = doubleArrayOf(-96.0, -274.0, 0.0)
+
+    /** The bull's head of Revenant maledictus by its labels, 83 = the lower jaw. */
+    private val DICK_HEAD = setOf(77, 78, 80, 81, 83, 84, 85, 86, 87, 88, 91, 92, 93, 94, 95, 97, 98, 175)
+
+    /**
+     * PETS-9-2712: the twelve unique pets (server side: UniquePet, same names and scales). The scale is tuned next to Lil' Dharok: a man is 80,
+     * smaller races and monsters come out about as large as the brothers.
+     */
+    val UNIQUE =
+        listOf(
+            Pet(
+                "lil_chicken", "Lil' Chicken", 3375, 30, 4600, unique = true, yan = 1900,
+                head = { m ->
+                    val body = m.read(7728)
+                    val labels = PetMeshes.labels(body)
+                    PetMeshes.head(PetMeshes.cut(body) { labels[it] in 12..16 }, sideways = true)
+                },
+                icon = { mesh -> PetMeshes.moved(mesh) { v -> doubleArrayOf(v[2], v[1], -v[0]) } },
+            ),
+            Pet(
+                "crazy_gnome", "Crazy Gnome", 159, 110, 2850, unique = true,
+                // 23 moves with his right hand and is no joint itself, so the sword leaves his animations as they are.
+                weapon = { m -> PetMeshes.inHand(m.read(27731), grip = 60, degrees = -55.0, hand = doubleArrayOf(-76.0, -168.0, -8.0), label = 23, shorten = 48) },
+            ),
+            Pet("durial321", "Durial321", 14463, 80, 3700, unique = true),
+            Pet(
+                "lil_dick", "Lil' Dick", 15069, 30, 10000, unique = true,
+                head = { m ->
+                    val body = m.read(28927)
+                    val labels = PetMeshes.labels(body)
+                    PetMeshes.head(PetMeshes.cut(body) { labels[it] in DICK_HEAD }, height = 1100.0) { label, _ -> label == 83 }
+                },
+                // Beside the bull the model carries the shields, stones and portals of his attacks.
+                icon = { mesh -> PetMeshes.cut(mesh) { kotlin.math.abs(mesh.vertices[it][0]) < 1000 } },
+            ),
+            Pet("small_mark", "Small Mark", 14464, 80, 3450, unique = true),
+            Pet(
+                // He carries his dragon scimitar already (model 63350).
+                "i_dscim_you", "I DSCIM YOU", 14469, 80, 3450, unique = true,
+                head = { m -> PetMeshes.head(m.body(62906, 62972, 54630)) },
+            ),
+            Pet("cow1337", "Cow1337", 5210, 80, 3450, unique = true),
+            Pet(
+                // Standing and walking as every dwarf does: his own BAS has no walking animation, he would glide behind his owner.
+                "enraged_perdu", "Enraged Perdu", 14394, 96, 3000, unique = true, without = setOf(57402), bas = 2,
+                weapon = { m -> PetMeshes.counterweight(PetMeshes.inHand(m.read(64838), 120, -20.0, doubleArrayOf(-96.0, -272.0, -10.0), 14), PERDU_HAND, 14) },
+            ),
+            Pet(
+                "battlemage_sara", "Battlemage Sara", 913, 80, 3450, unique = true,
+                head = { m -> PetMeshes.head(m.body(217, 250)) { _, at -> at[1] > -20 && at[2] < -150 && at[0] in -260..260 } },
+            ),
+            Pet(
+                "battlemage_zammy", "Battlemage Zammy", 912, 80, 3450, unique = true,
+                head = { m ->
+                    val hood = m.body(207, 246, 243)
+                    PetMeshes.head(PetMeshes.cut(hood) { hood.vertices[it][1] < -655 }) { _, at -> at[1] > 200 && at[2] < -150 && at[0] in -260..260 }
+                },
+            ),
+            Pet(
+                "battlemage_guthix", "Battlemage Guthix", 914, 100, 2800, unique = true,
+                head = { m -> PetMeshes.head(m.body(62970, 62999)) { _, at -> at[1] > -10 && at[2] < -150 && at[0] in -280..280 } },
+            ),
+            Pet("stranger", "Stranger", 1919, 80, 3450, unique = true),
+        )
+
+    val ALL = PETS + UNIQUE
 
     const val CLASSIC_PETS_TABLE = BurdenTrinketTool.CLASSIC_PETS_TABLE
     const val UPGRADES_TABLE = BurdenTrinketTool.UPGRADES_TABLE
@@ -185,15 +280,26 @@ object DonatorPetTool {
         pet: Pet,
         /** The colours of the body models: opcode 40 recolours body and head alike, so a colour the body uses keeps its own look. */
         bodyColours: Set<Int> = emptySet(),
+        /** The made weapon and head ([Pet.weapon], [Pet.head]) in the cache. */
+        weapon: Int? = null,
+        head: Int? = null,
     ): ByteArray {
         val ownHead = pet.headModel >= 0 && !hasChathead(source)
-        val options = if (ownHead) arrayOf("Talk-to", null, "Pick-up", null, null) else baseOptions(source)
+        val heads = listOfNotNull(head).ifEmpty { pet.heads }
+        val options = if (ownHead || heads.isNotEmpty()) arrayOf("Talk-to", null, "Pick-up", null, null) else baseOptions(source)
         if (pet.fights) options[1] = "Attack"
         val renamed = NpcRenameTool.rename(NpcOptionsTool.withOptions(source, options), pet.name, newLevel = 0).renamed
         val out = ByteArrayOutputStream(renamed.size + 8)
         for (s in segments(renamed)) {
             if (s.opcode == 97 || s.opcode == 98 || s.opcode == 141) continue
             check(s.opcode != 106 && s.opcode != 118) { "npc ${pet.sourceNpc} has varbit transforms - a copy would turn into another npc" }
+            if (pet.unique && s.opcode == 12) continue
+            if (heads.isNotEmpty() && (s.opcode == 60 || s.opcode == 242)) continue
+            if (pet.bas >= 0 && s.opcode == 127) continue
+            if (s.opcode == 1 && (weapon != null || pet.without.isNotEmpty())) {
+                out.write(modelList(models(source).filter { it !in pet.without } + listOfNotNull(weapon), 1, ModelArchive.NPC_WIDE_MODELS))
+                continue
+            }
             out.write(renamed, s.start, s.end - s.start)
         }
         for (op in intArrayOf(97, 98)) {
@@ -220,8 +326,24 @@ object DonatorPetTool {
             out.write(1)
             u16(pet.headModel)
         }
+        if (heads.isNotEmpty()) out.write(modelList(heads, 60, ModelArchive.NPC_WIDE_HEADS))
+        if (pet.bas >= 0) out.write(byteArrayOf(127, (pet.bas ushr 8).toByte(), pet.bas.toByte()))
         out.write(141)
         out.write(0)
+        return out.toByteArray()
+    }
+
+    /** A list of models: with [opcode] while all ids fit two bytes, else with the 78 client's [wide] one (four bytes each). */
+    private fun modelList(
+        ids: List<Int>,
+        opcode: Int,
+        wide: Int,
+    ): ByteArray {
+        val bytes = if (ids.any { ModelArchive.isWide(it) }) 4 else 2
+        val out = ByteArrayOutputStream()
+        out.write(if (bytes == 4) wide else opcode)
+        out.write(ids.size)
+        ids.forEach { id -> for (k in bytes - 1 downTo 0) out.write((id ushr (8 * k)) and 0xFF) }
         return out.toByteArray()
     }
 
@@ -366,21 +488,84 @@ object DonatorPetTool {
         return "x=${span(m.vertexX)} y=${span(m.vertexY)} z=${span(m.vertexZ)}"
     }
 
-    private fun build(apply: Boolean) {
+    private fun meshes(library: CacheLibrary) =
+        Meshes { model ->
+            val source = requireNotNull(ModelArchive.read(library, model)) { "model $model missing" }
+            PetMeshes.fine(
+                TexturedMesh667.decode(source).also { check(TexturedMesh667.decode(it.encode()).sameAs(it)) { "model $model does not survive a round trip" } },
+            )
+        }
+
+    /** What [UNIQUE] pets add to the cache, by role: the icon mesh always, the weapon and the head where the npc has none. */
+    fun madeMeshes(
+        pet: Pet,
+        npc: ByteArray,
+        m: Meshes,
+    ): Map<String, ByteArray> {
+        val colours = recolours(npc)
+        val out = LinkedHashMap<String, TexturedMesh667>()
+        val weapon = pet.weapon?.invoke(m)
+        if (weapon != null) {
+            // The npc's recolours run over all its models, the weapon too.
+            check(weapon.colour.none { it in colours }) { "${pet.name}: his recolours would touch the weapon" }
+            out["weapon"] = weapon
+        }
+        pet.head?.let { out["head"] = it(m) }
+        val body = models(npc).filter { it !in pet.without }.map { m.read(it) } + listOfNotNull(weapon?.let { bare(it) })
+        out["model"] = PetMeshes.recoloured(pet.icon(TexturedMesh667.merge(body, opaque = false)), colours)
+        return out.mapValues { (role, mesh) ->
+            mesh.encode().also { check(TexturedMesh667.decode(it).sameAs(mesh)) { "${pet.name}: the $role mesh does not decode back" } }
+        }
+    }
+
+    /** Without the faces nobody sees (the counterweights): an icon needs no joints. */
+    private fun bare(mesh: TexturedMesh667): TexturedMesh667 {
+        val alpha = mesh.alpha ?: return mesh
+        val seen = mesh.faces.indices.filter { (alpha[it].toInt() and 0xFF) < 255 }.flatMap { mesh.faces[it].toList() }.toSet()
+        return PetMeshes.cut(mesh) { it in seen }
+    }
+
+    fun meshIdentity(
+        pet: Pet,
+        role: String,
+    ) = "donator_pet_${if (role == "model") "mesh" else role}:${pet.key}"
+
+    /** The ids the asset map gives the made meshes (their upstream ids are words, which the orchestrator's own reader skips). */
+    private fun madeIds(): Map<String, Int> {
+        val pattern = Regex("upstream_id: (donator_pet_(?:mesh|weapon|head):\\S+)\\s+local_id: (\\d+)")
+        return pattern.findAll(File(OsrsItemImportTool.ASSET_MAP).readText()).associate { it.groupValues[1] to it.groupValues[2].toInt() }
+    }
+
+    private fun build(
+        apply: Boolean,
+        only: String?,
+    ) {
+        val chosen = ALL.filter { only == null || it.key == only }
+        require(chosen.isNotEmpty()) { "no pet '$only': ${ALL.map { it.key }}" }
         val targets = OsrsItemImportTool.TARGETS
         val assetMap = File(OsrsItemImportTool.ASSET_MAP)
         val sources = HashMap<String, ByteArray>()
         val meshes = HashMap<String, ByteArray>()
+        val made = HashMap<String, Map<String, ByteArray>>()
         val direct = HashMap<String, Int>()
         val bodyColours = HashMap<String, Set<Int>>()
         var library = CacheLibrary(targets[0])
         try {
-            for (pet in PETS) {
+            for (pet in chosen) {
                 val npc = requireNotNull(library.data(INDEX_NPC, pet.sourceNpc ushr 7, pet.sourceNpc and 0x7F)) { "npc ${pet.sourceNpc} missing" }
                 sources[pet.key] = npc
                 val ids = models(npc)
                 val recol = recolours(npc)
                 check(ids.isNotEmpty()) { "npc ${pet.sourceNpc} has no models" }
+                if (pet.unique) {
+                    val own = madeMeshes(pet, npc, meshes(library))
+                    made[pet.key] = own
+                    own.forEach { (role, bytes) ->
+                        val mesh = TexturedMesh667.decode(bytes)
+                        println("MESH ${pet.name}: $role ${mesh.vertices.size} vertices ${mesh.faces.size} faces ${mesh.spaces.size} texture spaces, ${bytes.size} bytes")
+                    }
+                    continue
+                }
                 if (pet.headModel >= 0) {
                     fun colours(model: Int) =
                         Rev667ModelDecoder.decode(requireNotNull(ModelArchive.read(library, model)) { "model $model missing" }, geometryOnly = true)
@@ -412,24 +597,25 @@ object DonatorPetTool {
 
         // ---- items -------------------------------------------------------------------------------------------------------------
         val mapped = ImportBatchOrchestrator.readExistingMapping(assetMap).itemLocalIdBySourceIdentity
-        val identities = PETS.flatMap { listOf(itemIdentity(it), upgradedItemIdentity(it)) }
         val itemIds = HashMap<String, Int>()
-        val known = identities.filter { it in mapped }
-        if (known.size == identities.size) {
-            identities.forEach { itemIds[it] = mapped.getValue(it) }
-            println("ITEMS: all 16 already imported (${itemIds.values.min()}..${itemIds.values.max()})")
-        } else {
-            check(known.isEmpty()) { "only part of the items is in the asset map: $known" }
+        val modelIds = HashMap(madeIds())
+        val missing = chosen.filter { itemIdentity(it) !in mapped || upgradedItemIdentity(it) !in mapped }
+        chosen.flatMap { listOf(itemIdentity(it), upgradedItemIdentity(it)) }.forEach { id -> mapped[id]?.let { itemIds[id] = it } }
+        println("ITEMS: ${chosen.size - missing.size} pets already imported, missing ${missing.map { it.name }}")
+        if (missing.isNotEmpty()) {
+            missing.forEach { pet -> check(itemIdentity(pet) !in mapped && upgradedItemIdentity(pet) !in mapped) { "${pet.name}: only one of the two items is in the asset map" } }
             val census = ModelNamespaceCensusTool.census(targets[0], targets[1], assetMap)
             check(census.physicalDivergentIds.isEmpty() && census.referencedDivergentIds.isEmpty()) { "target caches diverge" }
             val candidates = OsrsItemImportTool.meshModelCandidates(census)
             val batch =
-                PETS.flatMap { pet ->
-                    val mesh = meshes[pet.key]?.let { ImportBatchOrchestrator.ModelSource("donator_pet_mesh:${pet.key}", "model", it) }
-                    fun model(local: Map<String, Int>) = if (mesh != null) local.getValue(mesh.sourceIdentity) else direct.getValue(pet.key)
+                missing.flatMap { pet ->
+                    val own =
+                        made[pet.key]?.map { (role, bytes) -> ImportBatchOrchestrator.ModelSource(meshIdentity(pet, role), role, bytes) }
+                            ?: listOfNotNull(meshes[pet.key]?.let { ImportBatchOrchestrator.ModelSource(meshIdentity(pet, "model"), "model", it) })
+                    fun model(local: Map<String, Int>) = local[meshIdentity(pet, "model")] ?: direct.getValue(pet.key)
                     listOf(
-                        ImportBatchOrchestrator.ItemSource(itemIdentity(pet), pet.name, listOfNotNull(mesh)) { local -> itemBytes(pet, pet.name, model(local)) },
-                        ImportBatchOrchestrator.ItemSource(upgradedItemIdentity(pet), "Upgraded ${pet.name}", listOfNotNull(mesh)) { local ->
+                        ImportBatchOrchestrator.ItemSource(itemIdentity(pet), pet.name, own) { local -> itemBytes(pet, pet.name, model(local)) },
+                        ImportBatchOrchestrator.ItemSource(upgradedItemIdentity(pet), "Upgraded ${pet.name}", own) { local ->
                             itemBytes(pet, "Upgraded ${pet.name}", model(local))
                         },
                     )
@@ -446,6 +632,7 @@ object DonatorPetTool {
                 ) { plan ->
                     plan.items.forEach {
                         itemIds[it.source.sourceIdentity] = it.localId
+                        it.models.forEach { m -> modelIds[m.source.sourceIdentity] = m.localId }
                         println("PLAN item ${it.localId} '${it.source.name}' models=${it.models.map { m -> m.localId }} bytes=${it.bytes.size}")
                     }
                 }
@@ -463,8 +650,13 @@ object DonatorPetTool {
             for (id in 0 until 40_000) if (library.data(INDEX_NPC, id ushr 7, id and 0x7F) != null) highest = id
             var free = highest + 1
             println("NPCS: highest npc in the cache = $highest")
-            for (pet in PETS) {
-                val petBytes = petNpcBytes(sources.getValue(pet.key), pet, bodyColours[pet.key].orEmpty())
+            for (pet in chosen) {
+                val petBytes =
+                    petNpcBytes(
+                        sources.getValue(pet.key), pet, bodyColours[pet.key].orEmpty(),
+                        weapon = pet.weapon?.let { modelIds.getValue(meshIdentity(pet, "weapon")) },
+                        head = pet.head?.let { modelIds.getValue(meshIdentity(pet, "head")) },
+                    )
                 val upBytes = upgradedNpcBytes(petBytes, pet)
                 val knownNpc = classicRows.firstOrNull { it[0] == pet.name }?.get(2)?.trim()?.toInt()
                 val knownUp = knownNpc?.let { base -> upgradeRows.firstOrNull { it[0].trim().toInt() == base }?.get(1)?.trim()?.toInt() }
@@ -473,6 +665,7 @@ object DonatorPetTool {
                 npcIds[pet.key] = petId to upId
                 for ((id, bytes, name) in listOf(Triple(petId, petBytes, pet.name), Triple(upId, upBytes, "Upgraded ${pet.name}"))) {
                     val def = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(bytes)) }
+                    check(!pet.unique || def.size == 1) { "npc $id '$name' is ${def.size} tiles wide" }
                     check(def.name == name && def.transforms == null && def.combatLevel <= 0) { "npc $id '$name' decodes as '${def.name}' level ${def.combatLevel}" }
                     check(def.options.any { it.equals("Pick-up", ignoreCase = true) }) { "npc $id '$name' has no Pick-up: ${def.options.toList()}" }
                     val current = library.data(INDEX_NPC, id ushr 7, id and 0x7F)
@@ -497,7 +690,7 @@ object DonatorPetTool {
         if (!apply || !written) return
 
         // ---- tables ------------------------------------------------------------------------------------------------------------
-        for (pet in PETS) {
+        for (pet in chosen) {
             val item = itemIds.getValue(itemIdentity(pet))
             val upItem = itemIds.getValue(upgradedItemIdentity(pet))
             val (npc, upNpc) = npcIds.getValue(pet.key)
@@ -538,15 +731,41 @@ object DonatorPetTool {
         commit(mutations, apply, "OPTIONS")
     }
 
+    /** Gives a pet that was made without a head its [Pet.headModel], and Talk-to with it: the follower and its Upgraded copy, in place. */
+    private fun heads(apply: Boolean) {
+        val mutations = ArrayList<CacheMutation>()
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        try {
+            for (pet in PETS.filter { it.headModel >= 0 }) {
+                val npc = rows(CLASSIC_PETS_TABLE).first { it[0] == pet.name }[2].trim().toInt()
+                val upgraded = rows(UPGRADES_TABLE).first { it[0].trim().toInt() == npc }[1].trim().toInt()
+                val plain = arrayOf("Talk-to", null, "Pick-up", null, null)
+                for ((id, options) in listOf(npc to plain, upgraded to BurdenTrinketTool.upgradedOptions(plain.toList()))) {
+                    val current = requireNotNull(library.data(INDEX_NPC, id ushr 7, id and 0x7F)) { "npc $id missing" }
+                    if (hasChathead(current)) continue
+                    val named = NpcOptionsTool.withOptions(current, options)
+                    val next = named.copyOf(named.size - 1) + byteArrayOf(60, 1, (pet.headModel ushr 8).toByte(), pet.headModel.toByte(), 0)
+                    val after = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(next)) }
+                    check(after.name.endsWith(pet.name) && after.chatheadModels?.toList() == listOf(pet.headModel)) { "npc $id does not decode back" }
+                    println("PLAN npc $id '${after.name}' head ${pet.headModel}, ${after.options.toList().take(5)}")
+                    mutations += CacheMutation(INDEX_NPC, id ushr 7, id and 0x7F, next, "SPELER-20261226-6 npc $id head", CacheItemProbeTool.sha1(current))
+                }
+            }
+        } finally {
+            library.close()
+        }
+        commit(mutations, apply, "HEADS")
+    }
+
     /** Rewrites the icon camera of the 16 items from [PETS]. */
     private fun camera(apply: Boolean) {
         val mapped = ImportBatchOrchestrator.readExistingMapping(File(OsrsItemImportTool.ASSET_MAP)).itemLocalIdBySourceIdentity
         val mutations = ArrayList<CacheMutation>()
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
         try {
-            for (pet in PETS) {
+            for (pet in ALL) {
                 for (identity in listOf(itemIdentity(pet), upgradedItemIdentity(pet))) {
-                    val id = requireNotNull(mapped[identity]) { "$identity is not imported yet - run build first" }
+                    val id = mapped[identity] ?: continue
                     val current = requireNotNull(library.data(INDEX_ITEM, id ushr 8, id and 0xFF)) { "item $id missing" }
                     val next =
                         withAmbient(
@@ -567,6 +786,29 @@ object DonatorPetTool {
             library.close()
         }
         commit(mutations, apply, "CAMERA")
+    }
+
+    /** Rewrites the made meshes of the [UNIQUE] pets that exist: same model ids, new shape. */
+    private fun remesh(apply: Boolean) {
+        val ids = madeIds()
+        val mutations = ArrayList<CacheMutation>()
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        try {
+            for (pet in UNIQUE) {
+                val npc = requireNotNull(library.data(INDEX_NPC, pet.sourceNpc ushr 7, pet.sourceNpc and 0x7F)) { "npc ${pet.sourceNpc} missing" }
+                if (ids.keys.none { it.endsWith(":${pet.key}") }) continue
+                for ((role, bytes) in madeMeshes(pet, npc, meshes(library))) {
+                    val model = requireNotNull(ids[meshIdentity(pet, role)]) { "${pet.name} has no $role yet" }
+                    val current = requireNotNull(ModelArchive.read(library, model)) { "model $model missing" }
+                    if (bytes.contentEquals(current)) continue
+                    println("PLAN model $model (${pet.name}, $role) ${current.size} -> ${bytes.size} bytes")
+                    mutations += CacheMutation(ModelArchive.MODELS, model, 0, bytes, "PETS-9-2712 $role mesh $model (${pet.name})", CacheItemProbeTool.sha1(current))
+                }
+            }
+        } finally {
+            library.close()
+        }
+        commit(mutations, apply, "MESHES")
     }
 
     /** Rewrites the merged icon meshes in place (the model id comes from the item's wide model opcode). */
@@ -614,11 +856,13 @@ object DonatorPetTool {
     @JvmStatic
     fun main(args: Array<String>) {
         when (args.getOrNull(0)) {
-            "build" -> build("--apply" in args)
+            "build" -> build("--apply" in args, args.indexOf("--only").takeIf { it >= 0 }?.let { args[it + 1] })
+            "meshes" -> remesh("--apply" in args)
             "options" -> options("--apply" in args)
             "camera" -> camera("--apply" in args)
+            "heads" -> heads("--apply" in args)
             "icon" -> icon("--apply" in args, "--see-through" in args)
-            else -> error("Usage: build [--apply] | options [--apply] | camera [--apply] | icon [--apply] [--see-through]")
+            else -> error("Usage: build [--apply] [--only <key>] | meshes [--apply] | options [--apply] | camera [--apply] | icon [--apply] [--see-through]")
         }
     }
 }

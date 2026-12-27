@@ -84,7 +84,8 @@ class OsrsDecalLiftCacheTests {
                     (models - OsrsDecalLiftTool.KEEP_PURE).filter { id ->
                         val bytes = ModelArchive.read(library, id) ?: return@filter false
                         val model = runCatching { Rev667ModelDecoder.decode(bytes) }.getOrNull() ?: return@filter false
-                        Rev667ModelEncoder.encode(model).contentEquals(bytes) && OsrsDecalLiftTool.liftAll(model) != null
+                        // A mesh this encoder does not write (version 15) is never lifted by the tool either.
+                        runCatching { Rev667ModelEncoder.encode(model) }.getOrNull()?.contentEquals(bytes) == true && OsrsDecalLiftTool.liftAll(model) != null
                     }
                 assertTrue(hidden.isEmpty(), "$cache: ${hidden.size} meshes hide detail faces: ${hidden.take(20)}")
             } finally {
@@ -141,16 +142,41 @@ class OsrsDecalLiftCacheTests {
         assertNull(OsrsDecalLiftTool.liftSheet(fitted, 3.0), "nowhere inside the cloth")
         val highest = skull.flatMap { listOf(fitted.faceA[it], fitted.faceB[it], fitted.faceC[it]) }.maxOf { fitted.vertexZ[it] }
         assertTrue(highest <= (0..5).maxOf { m.vertexZ[it] } + 8, "never further out than the ridge itself + the small gap: $highest")
+
+        // SPELER-20261226-16: draped over the cloth it is one piece (its small faces share their corners), clear of the ridge.
+        val draped = assertNotNull(OsrsDecalLiftTool.drapeSheet(withEmblem))
+        val emblem = (0 until draped.faceCount).filter { draped.facePriority!![it] == draped.facePriority!!.maxOrNull()!! }
+        val corners = emblem.flatMap { listOf(draped.faceA[it], draped.faceB[it], draped.faceC[it]) }
+        assertTrue(draped.faceCount - emblem.size >= 4, "the cloth under it is cut finer, never less")
+        assertNull(OsrsDecalLiftTool.liftSheet(draped, 3.0), "nowhere inside the cloth")
+        assertTrue(emblem.size == 1 || corners.toSet().size < corners.size, "the pieces hang together")
+        assertEquals(corners.toSet().size, corners.map { Triple(draped.vertexX[it], draped.vertexY[it], draped.vertexZ[it]) }.toSet().size, "no corner twice: no slit")
+        assertTrue(corners.maxOf { draped.vertexZ[it] } <= (0..5).maxOf { m.vertexZ[it] } + 12, "close to the cloth")
+    }
+
+    /** How far the emblem (top priority) hangs behind the back of the cape at least: at its corners and the middle of its faces, straight back. */
+    private fun smallestGap(m: ModelData): Double {
+        val pr = m.facePriority!!; val top = pr.maxOrNull()!!
+        fun corners(f: Int) = listOf(m.faceA[f], m.faceB[f], m.faceC[f]).map { doubleArrayOf(m.vertexX[it].toDouble(), m.vertexY[it].toDouble(), m.vertexZ[it].toDouble()) }
+        val cloth = (0 until m.faceCount).filter { pr[it] < top }.map(::corners)
+        return (0 until m.faceCount).filter { pr[it] == top }.flatMap { f -> corners(f).let { t -> t + DoubleArray(3) { k -> t.sumOf { it[k] } / 3 } } }.minOf { p ->
+            p[2] - (cloth.mapNotNull { (a, b, c) ->
+                val d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+                val s = ((p[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (p[1] - a[1])) / d
+                val t = ((b[0] - a[0]) * (p[1] - a[1]) - (p[0] - a[0]) * (b[1] - a[1])) / d
+                (a[2] + s * (b[2] - a[2]) + t * (c[2] - a[2])).takeIf { d != 0.0 && s >= 0 && t >= 0 && s + t <= 1 }
+            }.maxOrNull() ?: -1000.0)
+        }
     }
 
     /** SPELER-20261225-9/-10: the worn Deadman imbued capes (Guthix, Zamorak, Saradomin, ancient share them): male, female. */
     @Test
-    fun `the skull of the worn Deadman imbued capes is nowhere inside the cape in both caches`() {
+    fun `the emblem of the worn imbued capes is nowhere inside the cape in both caches`() {
         for (cache in OsrsItemImportTool.TARGETS.filter { File(it).isDirectory }) {
             val library = CacheLibrary(cache)
             try {
-                val cut = listOf(66789, 66790).filter { OsrsDecalLiftTool.liftSheet(Rev667ModelDecoder.decode(assertNotNull(ModelArchive.read(library, it), "model $it")), 3.0) != null }
-                assertTrue(cut.isEmpty(), "$cache: the cape comes through the skull of $cut - run OsrsDecalLiftTool apply-fit")
+                val gap = listOf(66789, 66790, 66081, 66082, 33760, 33765, 33792, 33794).associateWith { smallestGap(Rev667ModelDecoder.decode(assertNotNull(ModelArchive.read(library, it), "model $it"))) }
+                assertTrue(gap.values.all { it >= 3.0 }, "$cache: the cape comes through the emblem $gap - run OsrsDecalLiftTool apply-drape")
             } finally {
                 library.close()
             }

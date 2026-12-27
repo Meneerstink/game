@@ -8,6 +8,7 @@ import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.cfg.FacialExpression
 import gg.rsmod.plugins.api.ext.chatNpc
 import gg.rsmod.plugins.api.ext.chatPlayer
+import gg.rsmod.plugins.api.ext.messageBox
 import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.player
 import gg.rsmod.plugins.content.skills.summoning.BarrowsPets.Brother
@@ -29,12 +30,12 @@ object BarrowsPetTalk {
         val face: FacialExpression,
     )
 
-    private fun n(
+    internal fun n(
         text: String,
         face: FacialExpression = FacialExpression.CALM_TALK,
     ) = Line(true, text, face)
 
-    private fun p(
+    internal fun p(
         text: String,
         face: FacialExpression = FacialExpression.HAPPY_TALKING,
     ) = Line(false, text, face)
@@ -57,9 +58,28 @@ object BarrowsPetTalk {
         val stranger: Line,
         val weapon: List<Line>,
         val greets: String,
+        /** What he says to the first of [FightingPet.props]; [weapon] is for the last. */
+        val prop: List<Line> = SPADE,
+        /** Where [barrows] is said, and the start of the names of the armour [wearing] is about. */
+        val home: Set<Int> = BARROWS_REGIONS,
+        val worn: List<String> = emptyList(),
+        /** Asked to stop shouting, and allowed again. */
+        val hushed: Line,
+        val loud: Line,
     )
 
-    val SCRIPTS: Map<Brother, Script> =
+    /** The spade every brother remembers: six barrows, and an old man who tells everybody to dig. */
+    val SPADE: List<Line> =
+        listOf(
+            n("Put. The spade. Down.", ANGRY),
+            p("It's only a spade."),
+            n("That is what the last hundred thousand people said. Right above my head.", WORRIED),
+        )
+
+    /** Surface and crypts of the Barrows (map squares 55,51 and 55,151). */
+    val BARROWS_REGIONS = setOf(14131, 14231)
+
+    private val BROTHERS: Map<FightingPet, Script> =
         mapOf(
             Brother.AHRIM to
                 Script(
@@ -126,6 +146,9 @@ object BarrowsPetTalk {
                     stranger = n("I don't discuss magic with people who haven't dug me up personally."),
                     weapon = listOf(n("My staff! Give it here."), p("It's three times your size."), n("...Then hold it up and look impressive. For both of us.")),
                     greets = "Stand up straight, brother.",
+                    worn = listOf("Ahrim's"),
+                    hushed = n("Silence? In THIS family? I accept."),
+                    loud = n("Good. I have been saving up complaints."),
                 ),
             Brother.DHAROK to
                 Script(
@@ -191,6 +214,9 @@ object BarrowsPetTalk {
                     stranger = n("Not my human. Go and be impressive somewhere else.", ANGRY),
                     weapon = listOf(n("Ohhh. Hello, beautiful.", LAUGH), p("I can leave you two alone."), n("Just... let me hold the handle. A bit of the handle.", SAD)),
                     greets = "I could still beat you, brother!",
+                    worn = listOf("Dharok's"),
+                    hushed = n("...okay.", SAD),
+                    loud = n("FINALLY!", LAUGH),
                 ),
             Brother.GUTHAN to
                 Script(
@@ -257,6 +283,9 @@ object BarrowsPetTalk {
                     stranger = n("Have you got any food? No? Then we have nothing to talk about."),
                     weapon = listOf(n("My warspear! Do you know how many people I had for dinner with that?", HAPPY), p("You mean, invited?", WORRIED), n("...Yes. Invited.", EVIL)),
                     greets = "Brother! Did you bring food?",
+                    worn = listOf("Guthan's"),
+                    hushed = n("My mouth was full anyway."),
+                    loud = n("First: I am hungry."),
                 ),
             Brother.KARIL to
                 Script(
@@ -325,6 +354,9 @@ object BarrowsPetTalk {
                     stranger = n("I saw you coming a long time ago. I was hoping you would walk past."),
                     weapon = listOf(n("Careful. It pulls slightly to the right."), p("Couldn't you fix that?"), n("I aim slightly to the left.")),
                     greets = "Brother. You're still loud.",
+                    worn = listOf("Karil's"),
+                    hushed = n("A sniper is always silent. Starting now."),
+                    loud = n("I missed that. The talking. Not the target."),
                 ),
             Brother.TORAG to
                 Script(
@@ -393,6 +425,9 @@ object BarrowsPetTalk {
                     stranger = n("I don't know you. Left doesn't know you. Right is thinking about it.", THINK),
                     weapon = listOf(n("Left! Right! You're so BIG!", LAUGH), p("Would you like to say something to them?"), n("Be good. Hit hard. I'll visit.", SAD)),
                     greets = "Brother. You look small.",
+                    worn = listOf("Torag's"),
+                    hushed = n("Can I still whisper to my hammers?", WORRIED),
+                    loud = n("Hammer One, Hammer Two! We're allowed again!", LAUGH),
                 ),
             Brother.VERAC to
                 Script(
@@ -457,19 +492,19 @@ object BarrowsPetTalk {
                     stranger = n("Say your prayers. Not because of me. It is just good advice."),
                     weapon = listOf(n("My flail! Swing it. Go on.", HAPPY), p("Here? In front of all these people?", WORRIED), n("ESPECIALLY here.", EVIL)),
                     greets = "Brother! Still cursed, I see.",
+                    worn = listOf("Verac's"),
+                    hushed = n("A vow of silence. How holy of me."),
+                    loud = n("Hallelujah. Where were we?"),
                 ),
         )
 
-    /** The spade every brother remembers: six barrows, and an old man who tells everybody to dig. */
-    val SPADE: List<Line> =
-        listOf(
-            n("Put. The spade. Down.", ANGRY),
-            p("It's only a spade."),
-            n("That is what the last hundred thousand people said. Right above my head.", WORRIED),
-        )
+    /** Of every fighting pet; the unique pets' are in [UniquePetTalk]. */
+    val SCRIPTS: Map<FightingPet, Script> by lazy { BROTHERS + UniquePetTalk.SCRIPTS }
 
-    /** Surface and crypts of the Barrows (map squares 55,51 and 55,151). */
-    val BARROWS_REGIONS = setOf(14131, 14231)
+    fun scriptOf(pet: FightingPet): Script = SCRIPTS.getValue(pet)
+
+    /** What Examine says (the Upgraded copy examines as its pet). */
+    fun examineOf(pet: FightingPet): String = BarrowsPetLines.EXAMINES[pet] ?: UniquePetLines.EXAMINES.getValue(pet)
 
     /** Below this share of his hitpoints a brother talks (and shouts) about it. */
     const val HURT_PERCENT = 35
@@ -480,30 +515,35 @@ object BarrowsPetTalk {
     ): Boolean = max > 0 && current * 100 < max * HURT_PERCENT
 
     /** The next conversation: in order from a random start, so none repeats before all of them were heard. */
-    private val NEXT_CHAT = AttributeKey<Map<Brother, Int>>()
+    private val NEXT_CHAT = AttributeKey<Map<FightingPet, Int>>()
 
     /** What moved a brother to speak of it last (each once until it changes), so the ordinary conversations stay reachable. */
     private val LAST_TOPIC = AttributeKey<String>()
 
     internal fun wearsArmourOf(
         player: Player,
-        brother: Brother,
+        brother: FightingPet,
     ): Boolean {
-        val name = brother.petName.removePrefix("Lil' ")
-        return player.equipment.rawItems.filterNotNull().count { worn ->
-            player.world.definitions.getNullable(ItemDef::class.java, worn.id)?.name?.startsWith("$name's") == true
-        } >= 3
+        val his = scriptOf(brother).worn
+        if (his.isEmpty()) return false
+        val count =
+            player.equipment.rawItems.filterNotNull().count { worn ->
+                val name = player.world.definitions.getNullable(ItemDef::class.java, worn.id)?.name ?: return@count false
+                his.any { name.startsWith(it, ignoreCase = true) }
+            }
+        // A brother's own set; of a unique pet one piece is enough to notice.
+        return count >= if (brother is Brother) 3 else 1
     }
 
     private fun topic(
         player: Player,
         pet: Npc,
-        brother: Brother,
+        brother: FightingPet,
     ): Pair<String, List<Line>>? {
-        val script = SCRIPTS.getValue(brother)
+        val script = scriptOf(brother)
         return when {
             hurt(pet.getCurrentLifepoints(), pet.getMaximumLifepoints()) -> "hurt" to script.hurt
-            player.tile.regionId in BARROWS_REGIONS -> "barrows" to script.barrows
+            player.tile.regionId in script.home -> "barrows" to script.barrows
             wearsArmourOf(player, brother) -> "wearing" to script.wearing
             else -> null
         }
@@ -512,7 +552,7 @@ object BarrowsPetTalk {
     private fun next(
         player: Player,
         pet: Npc,
-        brother: Brother,
+        brother: FightingPet,
     ): List<Line> {
         val topic = topic(player, pet, brother)
         val key = topic?.let { "$brother:${it.first}" }
@@ -521,7 +561,7 @@ object BarrowsPetTalk {
             return topic.second
         }
         if (topic == null) player.attr.remove(LAST_TOPIC)
-        val chats = SCRIPTS.getValue(brother).chats
+        val chats = scriptOf(brother).chats
         val seen = player.attr[NEXT_CHAT].orEmpty()
         val index = seen[brother] ?: player.world.random(chats.indices)
         player.attr[NEXT_CHAT] = seen + (brother to (index + 1) % chats.size)
@@ -546,53 +586,39 @@ object BarrowsPetTalk {
     /** Talk-to: his voice, then a conversation; somebody else's brother has one line for you. */
     suspend fun QueueTask.talk(
         pet: Npc,
-        brother: Brother,
+        brother: FightingPet,
     ) {
         PetVoices.play(player, pet)
         if (someoneElses(player, pet)) {
-            say(pet, listOf(SCRIPTS.getValue(brother).stranger))
+            say(pet, listOf(scriptOf(brother).stranger))
             return
         }
         val quiet = player.attr[QUIET] == true
-        when (options("Talk.", if (quiet) "You may shout again." else "Stop shouting for a while.", title = brother.petName)) {
+        val locked = player.attr[BarrowsPets.XP_LOCK] == true
+        val menu = arrayOf("Talk.", if (quiet) "You may shout again." else "Stop shouting for a while.", if (locked) "Unlock combat experience." else "Lock combat experience.")
+        when (options(*menu, title = brother.petName)) {
             1 -> say(pet, next(player, pet, brother))
             2 -> {
                 player.attr[QUIET] = !quiet
-                say(pet, listOf(if (quiet) p("You may shout again.") else p("Could you stop shouting?"), if (quiet) LOUD.getValue(brother) else HUSHED.getValue(brother)))
+                say(pet, listOf(if (quiet) p("You may shout again.") else p("Could you stop shouting?"), if (quiet) scriptOf(brother).loud else scriptOf(brother).hushed))
+            }
+            3 -> {
+                player.attr[BarrowsPets.XP_LOCK] = !locked
+                messageBox(if (locked) BarrowsPets.XP_UNLOCKED else BarrowsPets.XP_LOCKED)
             }
         }
     }
 
-    private val HUSHED: Map<Brother, Line> =
-        mapOf(
-            Brother.AHRIM to n("Silence? In THIS family? I accept."),
-            Brother.DHAROK to n("...okay.", FacialExpression.SAD),
-            Brother.GUTHAN to n("My mouth was full anyway."),
-            Brother.KARIL to n("A sniper is always silent. Starting now."),
-            Brother.TORAG to n("Can I still whisper to my hammers?", FacialExpression.WORRIED),
-            Brother.VERAC to n("A vow of silence. How holy of me."),
-        )
-
-    private val LOUD: Map<Brother, Line> =
-        mapOf(
-            Brother.AHRIM to n("Good. I have been saving up complaints."),
-            Brother.DHAROK to n("FINALLY!", FacialExpression.LAUGH),
-            Brother.GUTHAN to n("First: I am hungry."),
-            Brother.KARIL to n("I missed that. The talking. Not the target."),
-            Brother.TORAG to n("Hammer One, Hammer Two! We're allowed again!", FacialExpression.LAUGH),
-            Brother.VERAC to n("Hallelujah. Where were we?"),
-        )
-
-    /** A spade or his own weapon used on him. */
+    /** One of [FightingPet.props] used on him: a spade or his own weapon for a brother. */
     suspend fun QueueTask.shown(
         pet: Npc,
-        brother: Brother,
-        weapon: Boolean,
+        brother: FightingPet,
+        item: Int,
     ) {
         PetVoices.play(player, pet)
         when {
-            someoneElses(player, pet) -> say(pet, listOf(SCRIPTS.getValue(brother).stranger))
-            else -> say(pet, if (weapon) SCRIPTS.getValue(brother).weapon else SPADE)
+            someoneElses(player, pet) -> say(pet, listOf(scriptOf(brother).stranger))
+            else -> say(pet, if (item == brother.props.last()) scriptOf(brother).weapon else scriptOf(brother).prop)
         }
     }
 
@@ -663,9 +689,9 @@ object BarrowsPetTalk {
     val QUIET = AttributeKey<Boolean>(persistenceKey = "barrows_pet_quiet")
 
     fun linesOf(
-        brother: Brother,
+        brother: FightingPet,
         moment: Moment,
-    ): List<String> = BarrowsPetLines.LINES.getValue(brother).getValue(moment)
+    ): List<String> = BarrowsPetLines.of(brother).getValue(moment)
 
     /** A new fight: the stories told in order start again. */
     fun newFight(pet: Npc) {
@@ -678,7 +704,7 @@ object BarrowsPetTalk {
      */
     fun shout(
         pet: Npc,
-        brother: Brother,
+        brother: FightingPet,
         moment: Moment,
         food: Int = 0,
         fits: (String) -> Boolean = { true },
@@ -715,7 +741,7 @@ object BarrowsPetTalk {
     fun meet(
         player: Player,
         pet: Npc,
-        brother: Brother,
+        brother: FightingPet,
     ) {
         val world = player.world
         val now = world.currentCycle
@@ -723,13 +749,13 @@ object BarrowsPetTalk {
         for (other in world.players.entries) {
             if (other == null || other === player || other.tile.height != pet.tile.height || !other.tile.isWithinRadius(pet.tile, MEET_RANGE * 2)) continue
             val his = Pets.current(other) ?: continue
-            val otherBrother = Brother.of(his.id) ?: continue
+            val otherBrother = FightingPet.of(his.id) ?: continue
             if (otherBrother == brother || !his.tile.isWithinRadius(pet.tile, MEET_RANGE) || now < (his.attr[MET_UNTIL] ?: 0) || !BarrowsPets.idle(his)) continue
             for ((one, two) in listOf(pet to his, his to pet)) {
                 one.facePawn(two)
                 one.attr[MET_UNTIL] = now + MEET_COOLDOWN
             }
-            val together = gathering(player, pet)
+            val together = if (brother is Brother) gathering(player, pet) else emptyMap()
             if (together.size >= BarrowsPetLines.FAMILY) {
                 together.values.forEach { it.attr[MET_UNTIL] = now + MEET_COOLDOWN }
                 converse(BarrowsPetLines.FAMILY_PHOTO.mapNotNull { (who, text) -> together[who]?.let { it to text } })
@@ -738,7 +764,7 @@ object BarrowsPetTalk {
             val quarrel = BarrowsPetLines.quarrel(brother, otherBrother)
             converse(
                 quarrel?.lines?.map { (who, text) -> (if (who == brother) pet else his) to text }
-                    ?: listOf(pet to SCRIPTS.getValue(brother).greets, his to SCRIPTS.getValue(otherBrother).greets),
+                    ?: listOf(pet to scriptOf(brother).greets, his to scriptOf(otherBrother).greets),
             )
             return
         }

@@ -14,15 +14,38 @@ import gg.rsmod.game.service.store.StoreProducts.PackItem
 import gg.rsmod.game.service.store.StoreProducts.Product
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
+import gg.rsmod.plugins.content.skills.summoning.PetAccess
+import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.skills.summoning.SummoningTestCache
+import gg.rsmod.plugins.content.skills.summoning.UniquePet
 import io.mockk.every
 import io.mockk.mockk
+import org.junit.AfterClass
+import org.junit.BeforeClass
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** TIERS-2612 (owner 2026-12-26): what someone buys on the website is in the game: the tier with its crown, the pack in the inventory. */
 class StoreDeliveryTests {
+    companion object {
+        private val DIR = File("../../data/cfg/pets")
+
+        @BeforeClass
+        @JvmStatic
+        fun load() {
+            Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File(DIR, "pets_667.tsv"))
+            Pets.installItemUpgrades(Pets.parseUpgrades(File(DIR, "pet_item_upgrades.tsv").readLines()))
+        }
+
+        @AfterClass
+        @JvmStatic
+        fun reset() {
+            Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File("does-not-exist"))
+        }
+    }
+
     private val ledger = PurchaseLedger(null)
     private val products =
         listOf(
@@ -30,6 +53,9 @@ class StoreDeliveryTests {
             Product("legendary", "78 Legendary", legendaryMonths = 1),
             Product("starter", "Starter Pack", tokens = 500, once = true),
             Product("pack", "Test pack", items = listOf(PackItem(Items.ABYSSAL_WHIP, 2), PackItem(Items.COINS_995, 1000))),
+            Product("durial", "Durial321", pets = listOf("Durial321")),
+            Product("petpack", "Pet pack", tokens = 100, pets = listOf("Durial321", "Stranger")),
+            Product("typo", "Nobody", pets = listOf("Durial322")),
         ).associateBy { it.id }
 
     private fun player(): Player {
@@ -121,5 +147,47 @@ class StoreDeliveryTests {
         val p = player()
         assertEquals(0, buy(p, "gone"))
         assertEquals(Status.PENDING, ledger.order("cs_gone")!!.status)
+    }
+
+    // PETS-9-2712: a fighting pet from the website. Closed pets ("DICHT") stay in the backpack of whoever is no admin, so nothing has to follow here.
+    private val durial by lazy { UniquePet.DURIAL321.variant!! }
+
+    @Test
+    fun `a bought pet is his for good, twice is marked for a refund`() {
+        PetAccess.install(emptyMap())
+        val p = player()
+        assertEquals(1, buy(p, "durial"))
+        assertEquals(1, p.inventory.getItemCount(durial.item))
+        assertTrue(durial.pet in Pets.ownedOnce(p), "Perdu knows him")
+        assertEquals(0, buy(p, "durial", "cs_twice"))
+        assertEquals(Status.ALREADY_OWNED, ledger.order("cs_twice")!!.status)
+        p.inventory.remove(durial.item)
+        assertEquals(listOf(durial.pet), Pets.lost(p), "lost: free again from Perdu")
+        assertEquals(0, buy(p, "durial", "cs_lost"), "he still has him, at Perdu")
+    }
+
+    @Test
+    fun `a pack with a pet he has still gives the rest, a pet nobody knows waits for staff`() {
+        PetAccess.install(emptyMap())
+        val p = player()
+        buy(p, "durial")
+        assertEquals(1, buy(p, "petpack"))
+        assertEquals(1, p.inventory.getItemCount(durial.item), "one of each pet")
+        assertEquals(1, p.inventory.getItemCount(UniquePet.STRANGER.variant!!.item))
+        assertEquals(100, tokens(p))
+        assertEquals(0, buy(p, "typo"))
+        assertEquals(Status.PENDING, ledger.order("cs_typo")!!.status)
+    }
+
+    @Test
+    fun `money back takes the pet away, Perdu does not give him again`() {
+        PetAccess.install(emptyMap())
+        val p = player()
+        buy(p, "durial")
+        ledger.reverse("pi_cs_durial")
+        StoreDelivery.deliver(p, ledger) { products[it] }
+        assertEquals(0, p.inventory.getItemCount(durial.item))
+        assertTrue(Pets.ownedOnce(p).isEmpty() && Pets.lost(p).isEmpty())
+        assertEquals(1, buy(p, "durial", "cs_new"), "bought again: he comes again")
     }
 }

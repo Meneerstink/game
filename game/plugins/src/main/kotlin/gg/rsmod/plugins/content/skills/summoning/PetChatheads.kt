@@ -42,7 +42,7 @@ object PetChatheads {
     fun isOsrsPet(npcId: Int): Boolean = Pets.variantOfNpc(npcId)?.classic == false
 
     fun humanPose(npcId: Int): Boolean =
-        Pets.variantOfNpc(npcId)?.let { !it.classic && it.name in HUMAN_POSE } == true || BarrowsPets.Brother.of(npcId) != null
+        Pets.variantOfNpc(npcId)?.let { !it.classic && it.name in HUMAN_POSE } == true || FightingPet.of(npcId) != null
 
     /** The head animation of OSRS pet [npcId]: its own OSRS chathead sequence, else [STILL]; null for any other npc and the [HUMAN_POSE] pets. */
     fun animation(npcId: Int): Int? = if (isOsrsPet(npcId) && !humanPose(npcId)) talk[Pets.baseNpc(npcId)] ?: STILL else null
@@ -52,7 +52,7 @@ object PetChatheads {
      * brother his own on the 667 rig: [BarrowsPetFaces]); null = still.
      */
     fun panelAnimation(npcId: Int): Int? {
-        BarrowsPets.Brother.of(npcId)?.let { return BarrowsPetFaces.calm(it) }
+        FightingPet.of(npcId)?.let { return BarrowsPetFaces.calm(it).takeIf { pose -> pose != STILL } }
         return if (humanPose(npcId)) gg.rsmod.plugins.api.cfg.FacialExpression.NORMAL.classic else animation(npcId)?.takeIf { it != STILL }
     }
 }

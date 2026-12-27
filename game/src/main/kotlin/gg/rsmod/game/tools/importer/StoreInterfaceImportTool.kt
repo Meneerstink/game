@@ -40,7 +40,14 @@ object StoreInterfaceImportTool {
     /** Three shop tabs: a clickable layer and its painted tab graphic. */
     const val TAB_FIRST = 6 // 6..11
     const val TAB_STRIDE = 2
-    const val TAB_COUNT = 3
+    const val TAB_COUNT = 2
+    const val BACKGROUND_COUNT = 3
+
+    /**
+     * STORE-SAMEN-2712: the third tab's two components (layer + graphic) are the left currency icon of the info strip now: the 78 Store
+     * shows two balances. The component count, which tells the layouts apart, stays the same.
+     */
+    const val SECOND_ICON_LAYER = TAB_FIRST + TAB_COUNT * TAB_STRIDE // 10, its graphic 11
     const val TAB_GRAPHIC_OFFSET = 1
 
     const val TAGLINE = 12
@@ -54,7 +61,12 @@ object StoreInterfaceImportTool {
     const val BALANCE_WIDTH = 204
     const val BALANCE_X = Art.STRIP_X + Art.STRIP_WIDTH - 6 - BALANCE_WIDTH
     const val BALANCE_ICON_X = BALANCE_X - 4 - Art.ICON_SIZE
-    const val TAGLINE_WIDTH = BALANCE_ICON_X - 6 - (Art.STRIP_X + 8)
+    const val TAGLINE_X = Art.STRIP_X + 8
+    const val TAGLINE_WIDTH = BALANCE_ICON_X - 6 - TAGLINE_X
+
+    /** The 78 Store's left balance: the same text component, moved right of the icon by the server. */
+    const val SECOND_ICON_X = Art.STRIP_X + 6
+    const val SECOND_BALANCE_X = SECOND_ICON_X + Art.ICON_SIZE + 4
 
     /**
      * Owner 2026-10-11 (bank-size window, [StoreArtTool.WIDTH]): 6x5 = 30 a page. Before: 7x7 in the 660x470 window, which overlapped
@@ -277,18 +289,20 @@ object StoreInterfaceImportTool {
 
         add(Component(ROOT, TYPE_LAYER, 0, 0, 0, 0, -1, resizeX = 1, resizeY = 1))
         add(Component(WINDOW, TYPE_LAYER, WINDOW_OFFSET_X, 0, WIDTH, HEIGHT, ROOT, reposX = 1, reposY = 1))
-        for (i in 0 until TAB_COUNT) graphic(BACKGROUND_FIRST + i, 0, 0, WIDTH, HEIGHT, WINDOW, Art.BACKGROUND_FIRST + i, hidden = i != 0)
+        for (i in 0 until BACKGROUND_COUNT) graphic(BACKGROUND_FIRST + i, 0, 0, WIDTH, HEIGHT, WINDOW, Art.BACKGROUND_FIRST + i, hidden = i != 0)
         graphic(CLOSE, WIDTH - 30, 7, Art.CLOSE_SIZE, Art.CLOSE_SIZE, WINDOW, Art.CLOSE, ops = listOf("Close"))
 
-        val tabNames = listOf("Donator Shop", "Deadman Shop", "Loyalty Shop")
+        val tabNames = listOf("78 Store", "Deadman Store")
         for (i in 0 until TAB_COUNT) {
             val base = TAB_FIRST + i * TAB_STRIDE
             layer(base, Art.TAB_X + i * Art.TAB_PITCH, Art.TAB_Y, Art.TAB_WIDTH, Art.TAB_HEIGHT, WINDOW, ops = listOf("View"), opBase = tabNames[i])
             graphic(base + TAB_GRAPHIC_OFFSET, 0, 0, Art.TAB_WIDTH, Art.TAB_HEIGHT, base, if (i == 0) Art.TAB_SELECTED_FIRST else Art.TAB_NORMAL_FIRST + i)
         }
 
-        // Info strip: tagline left, currency icon and balance right.
-        text(TAGLINE, Art.STRIP_X + 8, Art.STRIP_Y, TAGLINE_WIDTH, Art.STRIP_HEIGHT, WINDOW, fonts.p12, "", CREAM, alignX = 0)
+        // Info strip: tagline (or the 78 Store's first balance) left, currency icon and balance right.
+        layer(SECOND_ICON_LAYER, SECOND_ICON_X, Art.STRIP_Y + 1, Art.ICON_SIZE, Art.ICON_SIZE, WINDOW)
+        graphic(SECOND_ICON_LAYER + 1, 0, 0, Art.ICON_SIZE, Art.ICON_SIZE, SECOND_ICON_LAYER, Art.ICON_FIRST)
+        text(TAGLINE, TAGLINE_X, Art.STRIP_Y, TAGLINE_WIDTH, Art.STRIP_HEIGHT, WINDOW, fonts.b12, "", WHITE, alignX = 0)
         graphic(BALANCE_ICON, BALANCE_ICON_X, Art.STRIP_Y + 1, Art.ICON_SIZE, Art.ICON_SIZE, WINDOW, Art.ICON_FIRST)
         text(BALANCE, BALANCE_X, Art.STRIP_Y, BALANCE_WIDTH, Art.STRIP_HEIGHT, WINDOW, fonts.b12, "", WHITE, alignX = 0)
 
