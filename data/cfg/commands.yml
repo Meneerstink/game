@@ -1039,7 +1039,7 @@
 - name: donatorstore
   rank: player
   usage: "::donatorstore"
-  description: "Open the Donator store."
+  description: "Open the 78 Store."
   example: "::donatorstore"
 - name: collectionlog
   rank: player
@@ -1293,7 +1293,7 @@
 - name: store
   rank: player
   usage: "::store"
-  description: "Open the Donator store."
+  description: "Open the 78 Store."
   example: "::store"
 - name: trouverunlock
   rank: player

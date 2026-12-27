@@ -102,21 +102,21 @@ object QuestTabInfo {
                         Fact("Playing", col(GOLD, "$PLAYTIME_LOYALTY") + " every $PLAYTIME_MINUTES minutes online"),
                         Fact("Daily reward", col(GOLD, "$DAILY_LOYALTY") + " every $DAILY_HOURS hours"),
                         Fact("Daily objectives", "extra points"),
-                        Fact("Spend them", "Loyalty Shop in the 78 Store"),
+                        Fact("Spend them", "78 Store, the items with a star"),
                     ),
-                    text = "Open the 78 Store $STORES and select the Loyalty Shop tab.",
+                    text = "Talk to the npc called 78 Store, $STORES, or type ::store.",
                     bar = balance(player, StoreCatalogue.Currency.LOYALTY, "Loyalty Points"),
                 )
             Subject.DONATOR ->
                 Page(
                     "The thanks for supporting the server",
                     listOf(
-                        Fact("You get them", "with a donation"),
-                        Fact("Added by", "a member of staff"),
-                        Fact("They buy", col(GOLD, "cosmetics only")),
-                        Fact("Spend them", "Donator Store"),
+                        Fact("You get them", "on 78legacy.com/store"),
+                        Fact("Added", "by itself, also while you play"),
+                        Fact("They buy", "kits, gear, pets and looks"),
+                        Fact("Spend them", "78 Store"),
                     ),
-                    text = "Talk to the npc called Donator Store, $STORES.",
+                    text = "Talk to the npc called 78 Store, $STORES, or type ::store.",
                     bar = balance(player, StoreCatalogue.Currency.DONATOR, "78 Tokens"),
                 )
             Subject.DEADMAN ->

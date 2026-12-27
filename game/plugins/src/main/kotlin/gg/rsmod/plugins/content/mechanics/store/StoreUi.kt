@@ -13,6 +13,7 @@ import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Entry
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Kind
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Section
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Shop
+import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Store
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.TradeablePolicy
 import mu.KLogging
 import java.io.File
@@ -64,7 +65,7 @@ object StoreUi : KLogging() {
     val CLICKABLE: Set<Int> =
         listOf(Ui.CURRENT, Ui.WIDE_7X7, Ui.SECTIONS_7X6, Ui.PREVIOUS, Ui.LEGACY).flatMap { l ->
             listOf(CLOSE, l.pagePrevious, l.pageNext, l.carouselPrevious, l.carouselNext, l.buyLayer) +
-                (0 until Shop.values().size).map { TAB_FIRST + it * TAB_STRIDE } +
+                (0 until Store.values().size).map { TAB_FIRST + it * TAB_STRIDE } +
                 (0 until l.slotCount).map { l.slotFirst + it } +
                 (if (l.sections) (0 until Ui.SECTION_COUNT).map { l.sectionFirst + it * Ui.SECTION_STRIDE } else emptyList())
         }.toSortedSet()
@@ -79,7 +80,7 @@ object StoreUi : KLogging() {
         val tab = (component - TAB_FIRST) / TAB_STRIDE
         when {
             component == CLOSE -> close(player)
-            component >= TAB_FIRST && (component - TAB_FIRST) % TAB_STRIDE == 0 && tab in Shop.values().indices -> switchShop(player, tab)
+            component >= TAB_FIRST && (component - TAB_FIRST) % TAB_STRIDE == 0 && tab in Store.values().indices -> switchStore(player, tab)
             l.sections && component in l.sectionFirst until l.owned && (component - l.sectionFirst) % Ui.SECTION_STRIDE == 0 ->
                 switchSection(player, (component - l.sectionFirst) / Ui.SECTION_STRIDE)
             component in l.slotFirst until l.slotFirst + l.slotCount -> {
@@ -98,14 +99,11 @@ object StoreUi : KLogging() {
         }
     }
 
-    /** Header tagline per shop (tab order). */
-    val TAGLINES =
-        mapOf(
-            // Owner 2026-10-11 bank-size window: one line of at most ~270 px beside the balance.
-            Shop.DONATOR to "Kits, gear and looks - 78legacy.com",
-            Shop.DEADMAN to "Earned in Deadman combat only",
-            Shop.LOYALTY to "Earned by playing and dailies",
-        )
+    /** The Deadman tab's line beside its balance; the 78 Store shows both of its balances there. */
+    const val DEADMAN_TAGLINE = "Earned in Deadman combat only"
+
+    /** The strip's second currency icon (the 78 Tokens at the left of the 78 Store's strip): the third tab's components, free since two tabs. */
+    const val SECOND_ICON_LAYER = Ui.SECOND_ICON_LAYER
 
     /** Tier label colours (text <col> tags): Basic silver, Premium green, Elite blue, Prestige purple. */
     private val TIER_COLOURS =
@@ -138,14 +136,14 @@ object StoreUi : KLogging() {
     private const val OP1_OP10 = 0x2 or 0x400
     private const val OP1_OP4 = 0x2 or 0x4 or 0x8 or 0x10
 
-    fun shop(player: Player): Shop = Shop.values()[player.attr[SHOP_ATTR] ?: 0]
+    fun store(player: Player): Store = Store.values().getOrElse(player.attr[SHOP_ATTR] ?: 0) { Store.SEVENTY_EIGHT }
 
     /** The category buttons of the open shop; a window without category buttons (older cache) always shows everything. */
-    fun sections(player: Player): List<Section> = if (layout(player).sections) StoreCatalogue.sections(shop(player)) else listOf(Section.ALL)
+    fun sections(player: Player): List<Section> = if (layout(player).sections) StoreCatalogue.sections(store(player)) else listOf(Section.ALL)
 
     fun section(player: Player): Section = sections(player).getOrNull(player.attr[SECTION_ATTR] ?: 0) ?: Section.ALL
 
-    fun entries(player: Player): List<Entry> = StoreCatalogue.entries(shop(player), section(player))
+    fun entries(player: Player): List<Entry> = StoreCatalogue.entries(store(player), section(player))
 
     fun isOpen(player: Player): Boolean = player.isInterfaceVisible(INTERFACE_ID)
 
@@ -163,6 +161,11 @@ object StoreUi : KLogging() {
     fun open(
         player: Player,
         shop: Shop,
+    ) = open(player, Store.of(shop))
+
+    fun open(
+        player: Player,
+        store: Store,
     ) {
         // Bug search 2026-10-02: the store is reachable without walking to it (`store`/`deadmanstore`/... commands, the
         // Deadman's skull "Shop" option) and sells real PvP gear, so it was a mid-fight restock anywhere. The shared
@@ -170,7 +173,7 @@ object StoreUi : KLogging() {
         if (gg.rsmod.plugins.content.mechanics.pvp.RemoteAccess.refuse(player, "use the store")) return
         // A16: the window may hold Pikkupstix's summoning shop; the store takes it back (tabs, its own backgrounds and icon).
         gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.leave(player)
-        player.attr[SHOP_ATTR] = shop.ordinal
+        player.attr[SHOP_ATTR] = store.ordinal
         player.attr[SECTION_ATTR] = 0
         player.attr[PAGE_ATTR] = 0
         player.attr[SELECTED_ATTR] = 0
@@ -185,7 +188,7 @@ object StoreUi : KLogging() {
         }
         val l = layout(player)
         player.setInterfaceEvents(INTERFACE_ID, CLOSE, -1..-1, OP1)
-        for (i in 0 until Shop.values().size) player.setInterfaceEvents(INTERFACE_ID, TAB_FIRST + i * TAB_STRIDE, -1..-1, OP1)
+        for (i in 0 until Store.values().size) player.setInterfaceEvents(INTERFACE_ID, TAB_FIRST + i * TAB_STRIDE, -1..-1, OP1)
         for (slot in 0 until l.slotCount) player.setInterfaceEvents(INTERFACE_ID, l.slotFirst + slot, -1..-1, OP1_OP10)
         listOf(l.pagePrevious, l.pageNext, l.carouselPrevious, l.carouselNext).forEach { player.setInterfaceEvents(INTERFACE_ID, it, -1..-1, OP1) }
         player.setInterfaceEvents(INTERFACE_ID, l.buyLayer, -1..-1, if (l.sections) OP1_OP4 else OP1)
@@ -193,12 +196,12 @@ object StoreUi : KLogging() {
         render(player)
     }
 
-    fun switchShop(
+    fun switchStore(
         player: Player,
         tab: Int,
     ) {
-        if (tab !in Shop.values().indices) return
-        open(player, Shop.values()[tab])
+        if (tab !in Store.values().indices) return
+        open(player, Store.values()[tab])
     }
 
     /** A category button: the shop's list narrows to that category from page 1, its first item selected. */
@@ -275,11 +278,11 @@ object StoreUi : KLogging() {
     fun render(player: Player) {
         if (gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.active(player)) return
         val l = layout(player)
-        val shop = shop(player)
+        val store = store(player)
         val list = entries(player)
         val page = player.attr[PAGE_ATTR] ?: 0
-        Shop.values().forEachIndexed { i, s ->
-            val selected = s == shop
+        Store.values().forEachIndexed { i, s ->
+            val selected = s == store
             // Theme: only the active shop's painted window is shown; its tab is the lit one.
             player.setComponentHidden(INTERFACE_ID, Ui.BACKGROUND_FIRST + i, !selected)
             // A16: Pikkupstix's shop paints its own background into the first slot and hides the tabs; always put them back.
@@ -300,14 +303,16 @@ object StoreUi : KLogging() {
                 player.setComponentHidden(INTERFACE_ID, base, button == null)
                 if (button == null) continue
                 val lit = button == current
-                player.setComponentSprite(INTERFACE_ID, base + Ui.SECTION_GRAPHIC_OFFSET, if (lit) Art.SECTION_SELECTED_FIRST + shop.ordinal else Art.SECTION_NORMAL)
+                player.setComponentSprite(INTERFACE_ID, base + Ui.SECTION_GRAPHIC_OFFSET, if (lit) Art.SECTION_SELECTED_FIRST + store.ordinal else Art.SECTION_NORMAL)
                 player.setComponentText(INTERFACE_ID, base + Ui.SECTION_TEXT_OFFSET, if (lit) "<col=ffffff>${button.label}</col>" else button.label)
             }
         }
-        player.setComponentText(INTERFACE_ID, Ui.TAGLINE, TAGLINES[shop] ?: "")
+        // The strip: the 78 Store shows 78 Tokens left and Loyalty Points right; the Deadman tab its line and Deadman Points.
+        val both = store.shops.size > 1
+        player.setComponentHidden(INTERFACE_ID, SECOND_ICON_LAYER, !both)
+        player.setComponentPosition(INTERFACE_ID, Ui.TAGLINE, if (both) Ui.SECOND_BALANCE_X else Ui.TAGLINE_X, gg.rsmod.game.tools.importer.StoreArtTool.STRIP_Y)
         player.setComponentHidden(INTERFACE_ID, BALANCE_ICON, false)
-        player.setComponentSprite(INTERFACE_ID, BALANCE_ICON, Art.ICON_FIRST + shop.ordinal)
-        player.setComponentSprite(INTERFACE_ID, l.priceIcon, Art.ICON_FIRST + shop.ordinal)
+        player.setComponentSprite(INTERFACE_ID, BALANCE_ICON, currencyIcon(store.shops.last().currency))
         for (slot in 0 until l.slotCount) {
             val entry = list.getOrNull(page * l.slotCount + slot)
             player.setComponentHidden(INTERFACE_ID, l.slotBackgroundFirst + slot, entry == null)
@@ -336,8 +341,16 @@ object StoreUi : KLogging() {
             StoreCatalogue.Tier.PREMIUM -> Art.SLOT_TIER_FIRST
             StoreCatalogue.Tier.ELITE -> Art.SLOT_TIER_FIRST + 1
             StoreCatalogue.Tier.PRESTIGE -> Art.SLOT_TIER_FIRST + 2
-            else -> Art.SLOT
+            // The Loyalty Point items wear a star, so the grid shows at a glance which currency an item takes.
+            else -> if (entry.shop == Shop.LOYALTY) Art.SLOT_LOYALTY else Art.SLOT
         }
+
+    private fun currencyIcon(currency: StoreCatalogue.Currency): Int = Art.ICON_FIRST + currency.ordinal
+
+    private fun balanceText(
+        player: Player,
+        currency: StoreCatalogue.Currency,
+    ): String = (player.attr[currency.attr] ?: 0).let { "<col=ffd700>${it.format()}</col> ${if (it == 1) currency.singular else currency.plural}" }
 
     /** N322 (owner 2026-10-24): the grid shows the kit itself, not the ornamented item. */
     fun slotIcon(entry: Entry): Int = if (entry.kind == Kind.KIT) entry.purchaseItem else entry.previewItems.first()
@@ -370,9 +383,9 @@ object StoreUi : KLogging() {
         if (gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.active(player)) return
         val l = layout(player)
         val entry = selected(player)
-        val currency = shop(player).currency
-        val balance = player.attr[currency.attr] ?: 0
-        player.setComponentText(INTERFACE_ID, BALANCE, "<col=ffd700>${balance.format()}</col> ${if (balance == 1) currency.singular else currency.plural}")
+        val shops = store(player).shops
+        player.setComponentText(INTERFACE_ID, Ui.TAGLINE, if (shops.size > 1) balanceText(player, shops.first().currency) else DEADMAN_TAGLINE)
+        player.setComponentText(INTERFACE_ID, BALANCE, balanceText(player, shops.last().currency))
         player.setComponentHidden(INTERFACE_ID, l.previewModel, entry == null)
         player.setComponentHidden(INTERFACE_ID, l.priceIcon, entry == null)
         if (entry == null) {
@@ -383,6 +396,9 @@ object StoreUi : KLogging() {
             player.setComponentHidden(INTERFACE_ID, l.carouselNext, true)
             return
         }
+        val currency = entry.currency
+        val balance = player.attr[currency.attr] ?: 0
+        player.setComponentSprite(INTERFACE_ID, l.priceIcon, currencyIcon(currency))
         val shown = showcase(entry)
         val index = (player.attr[CAROUSEL_ATTR] ?: 0).coerceIn(0, shown.size - 1)
         val preview = shown[index]
@@ -421,7 +437,8 @@ object StoreUi : KLogging() {
             player.setComponentText(INTERFACE_ID, l.requirement, card.requirement)
             player.setComponentText(INTERFACE_ID, l.cosmetic, card.effect)
         }
-        val affordable = balance >= entry.price
+        val other = StoreCatalogue.otherPrice(entry)
+        val affordable = balance >= entry.price || other != null && (player.attr[other.currency.attr] ?: 0) >= other.price
         val priceColour = if (affordable) "ffd700" else "ff5050"
         val confirming = player.attr[CONFIRM_ATTR] == player.attr[SELECTED_ATTR]
         val amount = if (confirming) (player.attr[CONFIRM_AMOUNT_ATTR] ?: 1).coerceAtLeast(1) else 1
@@ -429,7 +446,9 @@ object StoreUi : KLogging() {
         player.setComponentText(
             INTERFACE_ID,
             l.price,
-            if (amount > 1) {
+            if (other != null) {
+                "<col=$priceColour>${entry.price.format()}</col> Tokens or <col=$priceColour>${other.price.format()}</col> Loyalty"
+            } else if (amount > 1) {
                 "<col=$priceColour>${total.format()}</col> ${currency.plural}  <col=c0c0c0>($amount x ${entry.price.format()})</col>"
             } else {
                 "<col=$priceColour>${entry.price.format()}</col> ${if (entry.price == 1) currency.singular else currency.plural}"
@@ -443,6 +462,7 @@ object StoreUi : KLogging() {
             l.buyText,
             when {
                 // Owner 2026-10-10 "onduidelijk wat je koopt": say how many points are missing instead of a Buy that only refuses.
+                !affordable && other != null -> "Not enough points"
                 !affordable -> "Need ${(entry.price - balance).format()} more"
                 confirming && amount > 1 -> "Confirm $amount for ${total.format()}"
                 confirming -> "Confirm purchase"
@@ -579,7 +599,16 @@ object StoreUi : KLogging() {
     ) {
         val op = BUY_OPCODES.indexOf(opcode).coerceAtLeast(0)
         val entry = selected(player) ?: return
+        val other = StoreCatalogue.otherPrice(entry)
         when {
+            // A look with two prices asks which currency pays; the answer is the confirmation.
+            other != null && entry.purchaseItem !in gg.rsmod.plugins.content.items.osrs.MaxCapeLooks.unlocked(player) ->
+                player.queue(gg.rsmod.game.model.queue.TaskPriority.WEAK) {
+                    val offers = listOf(entry, other)
+                    val choice = options(*(offers.map { "${it.price.format()} ${it.currency.plural}" } + "Never mind.").toTypedArray(), title = "Pay with")
+                    val offer = offers.getOrNull(choice - 1) ?: return@queue
+                    if (isOpen(player) && selected(player) == entry) buy(player, null, offer, confirmed = true)
+                }
             op == 0 || !multiple(entry) -> buy(player, null)
             op != BUY_X -> buy(player, BUY_AMOUNTS[op])
             else ->
@@ -601,10 +630,12 @@ object StoreUi : KLogging() {
     fun buy(
         player: Player,
         requested: Int? = null,
+        offer: Entry? = null,
+        confirmed: Boolean = false,
     ) {
         // Re-checked at the purchase: the screen can still be open after walking out of the safe zone or into a fight.
         if (gg.rsmod.plugins.content.mechanics.pvp.RemoteAccess.refuse(player, "use the store")) return
-        val entry = selected(player) ?: return
+        val entry = offer ?: selected(player) ?: return
         val currency = entry.currency
         val balance = player.attr[currency.attr] ?: 0
         if (balance < entry.price) {
@@ -619,7 +650,7 @@ object StoreUi : KLogging() {
         val affordableCount = balance / entry.price
         val amount = minOf(wanted, affordableCount)
         // First press arms the purchase, the second (same entry and amount, nothing changed in between) completes it.
-        if (!armed || amount != armedAmount) {
+        if (!confirmed && (!armed || amount != armedAmount)) {
             if (amount < wanted) player.message("You can afford ${affordableCount.format()} of those.")
             player.attr[CONFIRM_ATTR] = index
             player.attr[CONFIRM_AMOUNT_ATTR] = amount

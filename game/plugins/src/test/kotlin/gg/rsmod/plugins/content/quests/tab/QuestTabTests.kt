@@ -565,7 +565,7 @@ class QuestTabTests {
         val account = Account()
         fun all(s: Subject) = QuestTabInfo.page(account.player, s).let { p -> p.facts.joinToString(" ") { "${it.label} ${it.value}" } + " " + p.text }
         assertTrue("78 Store" in all(Subject.LOYALTY) && "Loyalty Shop tab" in all(Subject.LOYALTY))
-        assertTrue("Donator Store" in all(Subject.DONATOR))
+        assertTrue("78 Store" in all(Subject.DONATOR))
         assertTrue("Deadman Store" in all(Subject.DEADMAN))
         assertTrue("Deadman Store" in all(Subject.EMBLEM) && "1,150" in all(Subject.EMBLEM))
         assertTrue("(UTC)" in all(Subject.BREACH))

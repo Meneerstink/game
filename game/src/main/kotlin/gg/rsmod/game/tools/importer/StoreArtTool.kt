@@ -68,6 +68,7 @@ object StoreArtTool {
 
     /** Slot frames by tier (owner 2026-10-10 "luxer"): Premium green, Elite blue, Prestige purple; Basic and untiered use [SLOT]. */
     const val SLOT_TIER_FIRST = SECTION_BASE + SECTION_SPRITE_COUNT // 8064..8066
+    private val LOYALTY_GOLD = Color(0xE9BE58)
     val SLOT_TIER_COLOURS = listOf(Color(0x3CD33C), Color(0x3FA7FF), Color(0xC77DFF))
 
     /**
@@ -85,6 +86,9 @@ object StoreArtTool {
     const val SUMMONING_THEME = 3
     const val SUMMONING_BACKGROUND = PAGE_BUTTON_FIRST + 4 // 8071
     const val SUMMONING_SECTION_SELECTED = SUMMONING_BACKGROUND + 1 // 8072
+
+    /** STORE-SAMEN-2712: the slot of a Loyalty Point item in the 78 Store, with a gold star where the 78 Token tiers have their gem. */
+    const val SLOT_LOYALTY = SUMMONING_SECTION_SELECTED + 1 // 8073
     const val PAGE_BUTTON_WIDTH = 70
     const val PAGE_BUTTON_HEIGHT = 18
 
@@ -102,10 +106,11 @@ object StoreArtTool {
     const val HEADER_SHIFT = -12
     const val TITLE_SIZE = 18f
     const val TAB_Y = 37
-    const val TAB_WIDTH = 158
+    // STORE-SAMEN-2712 (owner 2026-12-27): two tabs, 78 Store and Deadman, over the full strip width (was three of 158).
+    const val TAB_WIDTH = 241
     const val TAB_HEIGHT = 22
     const val TAB_X = 12
-    const val TAB_PITCH = 164
+    const val TAB_PITCH = 247
 
     /** Category buttons (All / Kits / Gear / Pets / Capes / Cosmetics) under the shop tabs. */
     const val SECTION_Y = 62
@@ -160,7 +165,7 @@ object StoreArtTool {
 
     val THEMES =
         listOf(
-            Theme("DONATOR STORE", "Donator", Color(0x2A1846), Color(0x0D0719), Color(0xFFE08A), Color(0xB07A1C), Color(0xFFCF5A)),
+            Theme("78 STORE", "78 Store", Color(0x2A1846), Color(0x0D0719), Color(0xFFE08A), Color(0xB07A1C), Color(0xFFCF5A)),
             Theme("DEADMAN STORE", "Deadman", Color(0x3A0E12), Color(0x0E0406), Color(0xFF6A6A), Color(0x8A1016), Color(0xFF3B3B)),
             Theme("LOYALTY STORE", "Loyalty", Color(0x0F2A45), Color(0x050E1A), Color(0x7FD6FF), Color(0x1B66A8), Color(0x4CC2FF)),
         )
@@ -673,7 +678,10 @@ object StoreArtTool {
         }
 
     /** A slot of a tiered item: the glass slot lit from below in the tier colour, with a tier-coloured rim and corner gem. */
-    fun slotTier(colour: Color): BufferedImage =
+    fun slotTier(
+        colour: Color,
+        star: Boolean = false,
+    ): BufferedImage =
         canvas(SLOT_SIZE, SLOT_SIZE) { g ->
             val s = SLOT_SIZE.toDouble()
             val shape = round(0.5, 0.5, s - 1, s - 1, 6.0)
@@ -686,7 +694,7 @@ object StoreArtTool {
             g.color = alpha(colour, 0.85)
             g.stroke = BasicStroke(1.2f)
             g.draw(shape)
-            val corner = gem(s - 6.0, 6.0, 3.0)
+            val corner = if (star) star(s - 6.5, 7.0, 4.6) else gem(s - 6.0, 6.0, 3.0)
             g.paint = vertical(2.0, 9.0, 0f to colour.brighter(), 1f to colour.darker())
             g.fill(corner)
             g.color = alpha(Color.WHITE, 0.6)
@@ -858,6 +866,7 @@ object StoreArtTool {
         out[PAGE_BUTTON_FIRST + 3] = pageButton(next = true, enabled = false)
         out[SUMMONING_BACKGROUND] = background(SUMMONING_THEME)
         out[SUMMONING_SECTION_SELECTED] = section(SUMMONING_THEME)
+        out[SLOT_LOYALTY] = slotTier(LOYALTY_GOLD, star = true)
         return out
     }
 
