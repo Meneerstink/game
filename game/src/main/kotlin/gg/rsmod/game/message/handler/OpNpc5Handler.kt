@@ -21,6 +21,7 @@ class OpNpc5Handler : MessageHandler<OpNpc5Message> {
     ) {
         val npc = world.npcs[message.index] ?: return
         if (NpcClickConsumer.consume?.invoke(client, npc) == true) return
+        if (NpcAttackOption.handled(client, world, npc, 5, message.movementType)) return
 
         if (!client.lock.canNpcInteract()) {
             return
