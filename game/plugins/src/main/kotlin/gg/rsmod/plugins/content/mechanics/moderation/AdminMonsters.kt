@@ -1,0 +1,127 @@
+package gg.rsmod.plugins.content.mechanics.moderation
+
+import gg.rsmod.game.fs.def.NpcDef
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.Trace
+import gg.rsmod.game.model.World
+import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.content.cmd.TestLib
+import gg.rsmod.plugins.content.cmd.TestSpawnRegistry
+import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.quests.tab.DropSources
+
+/**
+ * ITEMTOOL-2712 (owner 27-12 "zorg er ook voor dat ik monsters kan spawnen in de item tool"): the Monsters tab of the Item Tool. Every monster
+ * that can be attacked, once per name and level; what is spawned here is tracked like `::npc`, so one button takes all of it away again.
+ */
+object AdminMonsters {
+    enum class Category(val label: String) { BOSSES("Bosses"), SLAYER("Slayer monsters"), OTHER("Other monsters") }
+
+    enum class Section(val key: Char, val label: String, val from: Int) {
+        L200('a', "Level 200 and higher", 200), L100('b', "Level 100 to 199", 100), L50('c', "Level 50 to 99", 50), L1('d', "Level 1 to 49", 1), NONE('e', "No level shown", Int.MIN_VALUE),
+    }
+
+    data class Entry(val id: Int, val category: Category, val section: Section, val osrs: Boolean)
+
+    /** The 667 cache ends at 14376 (a chicken); 14377 (Ferox) is the first npc this server imported. */
+    const val FIRST_OSRS_ID = 14_377
+    const val MAX_AMOUNT = 25
+    /** All spawned monsters of the tool together, so a click too many does not fill the world. */
+    const val MAX_ALIVE = 150
+
+    private val spawned = LinkedHashSet<Npc>()
+
+    @Volatile
+    private var cached: List<Entry>? = null
+
+    fun entries(world: World): List<Entry> {
+        cached?.let { return it }
+        val combat = world.plugins.allNpcCombatDefs()
+        val drops = DropTableFactory.tableIds().toSet()
+        val defs = (0 until world.definitions.getCount(NpcDef::class.java)).mapNotNull { world.definitions.getNullable(NpcDef::class.java, it) }
+        return build(defs, combat.keys, drops) { combat[it]?.slayerAssignment != null }.also { cached = it }
+    }
+
+    /** [combat] = the npcs with fight stats of their own, [drops] = with a drop table, [slayer] = a slayer task. */
+    internal fun build(defs: List<NpcDef>, combat: Set<Int>, drops: Set<Int>, slayer: (Int) -> Boolean): List<Entry> {
+        val listed = defs.filter { def ->
+            val name = def.name.trim()
+            name.isNotEmpty() && !name.equals("null", ignoreCase = true) && !name.contains('<') && def.isAttackable() &&
+                def.options.none { it.equals("Pick-up", ignoreCase = true) } && (def.combatLevel > 0 || def.id in combat && def.id in drops) && !isDead(def, combat, drops)
+        }
+        // One name and level is often many ids: the one that drops, then the one with stats, then the oldest.
+        val best = listed.groupBy { "${it.id >= FIRST_OSRS_ID}|${it.name.trim().lowercase()}|${it.combatLevel}" }.values.map { same ->
+            same.minWithOrNull(compareBy({ it.id !in drops }, { it.id !in combat }, { it.id }))!!
+        }
+        return best.sortedWith(compareByDescending<NpcDef> { it.combatLevel }.thenBy { it.name.trim().lowercase() }.thenBy { it.id }).map { def ->
+            val category = when {
+                def.name.trim().lowercase() in DropSources.BOSS_NAMES -> Category.BOSSES
+                slayer(def.id) -> Category.SLAYER
+                else -> Category.OTHER
+            }
+            Entry(def.id, category, Section.values().first { def.combatLevel >= it.from }, def.id >= FIRST_OSRS_ID)
+        }
+    }
+
+    /** Nothing in this server knows how it fights, or it lived in Daemonheim: Dungeoneering is out of the game (owner 2026-10-11). */
+    private fun isDead(def: NpcDef, combat: Set<Int>, drops: Set<Int>): Boolean =
+        def.id !in drops && def.name.trim().lowercase() !in DropSources.BOSS_NAMES && (def.id !in combat || DUNGEONEERING.any { def.id in it })
+
+    private val DUNGEONEERING = listOf(9_725..10_985, 11_708..12_100, 12_436..12_890)
+
+    /** `admncat|<n>|<button>`, `admnsec|<key>|<heading>`, `admnpc|<category><0/1 OSRS><section>|<id>,<step>,...`: as [AdminItems.lines]. */
+    fun lines(player: Player): List<String> = lines(entries(player.world))
+
+    internal fun lines(entries: List<Entry>): List<String> =
+        Category.values().map { "admncat|${it.ordinal}|${it.label}" } + Section.values().map { "admnsec|${it.key}|${it.label}" } +
+            entries.groupBy { "${it.category.ordinal}${if (it.osrs) 1 else 0}${it.section.key}" }.toSortedMap()
+                .flatMap { (group, monsters) -> AdminItems.steps("admnpc|$group|", monsters.map { it.id }) }
+
+    /** `hud admin spawn <npc> <amount> <comes back 0/1> <stands still 0/1>`: around the player, on tiles it can stand on. */
+    fun spawn(player: Player, args: List<Int>) {
+        val world = player.world
+        val id = args.getOrNull(0) ?: return
+        val def = world.definitions.getNullable(NpcDef::class.java, id)
+        if (def == null || entries(world).none { it.id == id }) {
+            player.message("That monster is not in the list.")
+            return
+        }
+        spawned.removeIf { !world.npcs.contains(it) }
+        val amount = (args.getOrNull(1) ?: 1).coerceIn(1, MAX_AMOUNT).coerceAtMost(MAX_ALIVE - spawned.size)
+        if (amount <= 0) {
+            player.message("There are already $MAX_ALIVE spawned monsters. Remove them first.")
+            return
+        }
+        val size = def.size.coerceAtLeast(1)
+        val taken = HashSet<Tile>()
+        var done = 0
+        for (tile in around(player.tile, size)) {
+            if (done == amount) break
+            val body = body(tile, size)
+            if (body.any { it in taken || !TestLib.standable(world, it) }) continue
+            val npc = Npc(id, tile, world)
+            npc.respawnOverride = args.getOrNull(2) == 1
+            npc.walkRadius = if (args.getOrNull(3) == 1) 0 else 5
+            if (!world.spawn(npc)) break
+            taken += body
+            spawned += npc
+            TestSpawnRegistry.trackNpc(npc)
+            done++
+        }
+        Trace.log(Trace.Cat.INTERACT) { "admintool spawn ${player.username} npc $id x$amount done=$done at ${player.tile.x},${player.tile.z}" }
+        player.message(if (done == 0) "No room here for ${def.name}: go to an open place." else "Spawned ${if (done > 1) "$done x " else ""}${def.name}.")
+    }
+
+    /** South-west tiles for a [size] x [size] monster, nearest first, never on top of the player. */
+    internal fun around(from: Tile, size: Int): Sequence<Tile> =
+        (-(8 + size)..8).flatMap { dx -> (-(8 + size)..8).map { dz -> dx to dz } }.asSequence()
+            .filter { (dx, dz) -> !(0 in dx until dx + size && 0 in dz until dz + size) }
+            .sortedBy { (dx, dz) -> distance(dx, size) * distance(dx, size) + distance(dz, size) * distance(dz, size) }
+            .map { (dx, dz) -> from.transform(dx, dz) }
+
+    private fun distance(d: Int, size: Int): Int = if (d > 0) d else if (d + size - 1 < 0) -(d + size - 1) else 0
+
+    private fun body(tile: Tile, size: Int): List<Tile> = (0 until size).flatMap { dx -> (0 until size).map { dz -> tile.transform(dx, dz) } }
+}

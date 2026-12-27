@@ -3,18 +3,18 @@ package gg.rsmod.plugins.content.mechanics.moderation
 import com.displee.cache.CacheLibrary
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.fs.def.NpcDef
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.item.ItemAttribute
 import gg.rsmod.game.service.game.ItemMetadataService
-import gg.rsmod.plugins.api.EquipmentType
-import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.items.food.Food
 import gg.rsmod.plugins.content.items.potion.Potion
 import gg.rsmod.plugins.content.items.potion.RemovedPotions
+import gg.rsmod.plugins.content.mechanics.moderation.AdminItemSorting.Category
 import gg.rsmod.plugins.content.mechanics.removed.RemovedItems
-import it.unimi.dsi.fastutil.bytes.Byte2ByteOpenHashMap
 import gg.rsmod.util.ServerProperties
 import io.mockk.every
 import io.mockk.mockk
@@ -35,15 +35,15 @@ class AdminItemsTests {
         val gear = Paths.get("..", "..", "data", "cfg", "osrs_gear_testlist.txt").toFile().readLines()
             .mapNotNull { Regex("^item (\\d+) ").find(it)?.groupValues?.get(1)?.toInt() }
         assertTrue(gear.size > 300)
-        assertEquals(emptyList(), gear.filter { it !in ids && !RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) && !AdminItems.isBroken(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
+        assertEquals(emptyList(), gear.filter { it !in ids && !RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) && !AdminItems.isBroken(definitions.get(ItemDef::class.java, it)) && !AdminItems.isDead(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
         assertEquals(emptyList(), Food.values().map { it.item }.filter { it !in ids && AdminItems.spawnable(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
         assertEquals(emptyList(), Potion.values().map { it.item }.filter { it !in ids && it !in RemovedPotions.itemIds && !unspawnable(it) }.map { name(it) })
         assertTrue(ids.none { RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) || definitions.get(ItemDef::class.java, it).noted })
         assertFalse(Items.PERNIX_COWL in ids)
         val categories = AdminItems.entries(definitions).associate { it.id to it.category }
-        assertEquals(AdminItems.Category.FOOD, categories[Items.SHARK])
-        assertEquals(AdminItems.Category.POTIONS, categories[Items.SUPER_RESTORE_4])
-        assertEquals(AdminItems.Category.RUNES, categories[Items.DEATH_RUNE])
+        assertEquals(Category.FOOD, categories[Items.SHARK])
+        assertEquals(Category.POTIONS, categories[Items.SUPER_RESTORE_4])
+        assertEquals(Category.RUNES, categories[Items.DEATH_RUNE])
     }
 
     @Test
@@ -54,7 +54,7 @@ class AdminItemsTests {
         val left = imported.filter { it.id !in ids }
         println("ADMINTOOL imported ${imported.size}, in the list ${imported.count { it.id in ids }}, left out: ${left.map { name(it.id) }}")
         assertTrue(imported.size > 1_000, "only ${imported.size} imported items")
-        assertEquals(emptyList(), left.filter { !RemovedItems.blocksSpawn(it) && it.id !in RemovedPotions.itemIds && !AdminItems.isBroken(it) && !AdminItems.isUnwearable(it) }.map { name(it.id) })
+        assertEquals(emptyList(), left.filter { !RemovedItems.blocksSpawn(it) && it.id !in RemovedPotions.itemIds && !AdminItems.isBroken(it) && !AdminItems.isUnwearable(it) && !AdminItems.isDead(it) && "(l)" !in it.name }.map { name(it.id) })
     }
 
     @Test
@@ -70,33 +70,89 @@ class AdminItemsTests {
     }
 
     @Test
-    fun `low level OSRS gear and worn down copies are hidden, the good gear is not`() {
-        val all = AdminItems.entries(definitions)
-        val names = all.associate { it.id to definitions.get(ItemDef::class.java, it.id).name.lowercase() }
-        fun low(name: String) = all.filter { names[it.id] == name }.also { assertTrue(it.isNotEmpty(), name) }
-        for (category in AdminItems.Category.values()) for (osrs in listOf(true, false)) {
-            val part = all.filter { it.category == category && it.osrs == osrs }
-            println("ADMINTOOL group ${if (osrs) "OSRS" else "667"} $category ${part.count { !it.low }} (+${part.count { it.low }} low): " +
-                part.filter { !it.low }.map { names[it.id] }.distinct().let { l -> if (category == AdminItems.Category.OTHER) l.take(400) else l.shuffled(java.util.Random(1)).take(12) })
-        }
-        listOf("adamant javelin", "adamant javelin tips", "adamant defender (l)", "adamant platebody (h1)", "ahrim's staff 50", "abyssal dagger (p)")
-            .forEach { name -> assertEquals(emptyList(), low(name).filter { !it.low }, name) }
-        listOf("twisted bow", "abyssal dagger", "abyssal dagger (p++)", "ahrim's staff", "torva platebody", "osmumten's fang", "scythe of vitur",
-            "dragon javelin", "amulet of torture", "primordial boots", "infernal cape", "ancestral hat", "zaryte crossbow", "abyssal whip")
-            .forEach { name -> assertTrue(low(name).any { !it.low }, name) }
-        val shown = all.filter { it.osrs && !it.low }
-        println("ADMINTOOL shown: OSRS ${shown.size} of ${all.count { it.osrs }}, 667 ${all.count { !it.osrs && !it.low }} of ${all.count { !it.osrs }}")
-        fun group(name: String) = all.first { names[it.id] == name }.category
-        assertEquals(AdminItems.Category.TELEPORTS, group("varrock teleport"))
-        assertEquals(AdminItems.Category.CLUES, group("clue scroll (elite)"))
-        assertEquals(AdminItems.Category.MATERIALS, group("iron bar"))
-        assertEquals(AdminItems.Category.TOOLS, group("hammer"))
-        val kits = all.filter { it.category == AdminItems.Category.KITS && it.osrs }
-        assertEquals(emptyList(), all.filter { names[it.id]!!.contains("ornament kit") && it !in kits && it.osrs }.map { names[it.id] })
-        assertTrue(kits.none { it.low } && kits.isNotEmpty())
-        println("ADMINTOOL hidden OSRS: " + all.filter { it.osrs && it.low }.map { names[it.id] }.distinct().joinToString("; "))
-        println("ADMINTOOL shown OSRS gear: " + shown.filter { it.category <= AdminItems.Category.BOOTS }.map { names[it.id] }.distinct().joinToString("; "))
+    fun `owner 27-12 melee, ranged and magic apart, every kind its own button, 667 and OSRS`() {
+        val all = AdminItems.entries(definitions).filter { !it.searchOnly }
+        fun category(name: String, osrs: Boolean) = all.filter { it.osrs == osrs && plain(it.id) == name }.map { it.category }.toSet()
+        val wanted = listOf(
+            Triple("dragon scimitar", false, Category.SWORDS), Triple("armadyl godsword", false, Category.TWO_HANDED), Triple("abyssal whip", false, Category.WHIPS),
+            Triple("dragon claws", false, Category.DAGGERS), Triple("dragon halberd", false, Category.SPEARS), Triple("granite maul", false, Category.MACES),
+            Triple("dharok's greataxe", false, Category.AXES), Triple("dharok's platebody", false, Category.MELEE_BODY), Triple("dragon defender", false, Category.MELEE_SHIELD),
+            Triple("amulet of strength", false, Category.MELEE_NECK), Triple("berserker ring", false, Category.MELEE_RING), Triple("primordial boots", true, Category.MELEE_BOOTS),
+            Triple("magic shortbow", false, Category.BOWS), Triple("twisted bow", true, Category.BOWS), Triple("rune crossbow", false, Category.CROSSBOWS),
+            Triple("armadyl crossbow", true, Category.CROSSBOWS), Triple("toxic blowpipe", true, Category.THROWN), Triple("black d'hide body", false, Category.RANGED_BODY),
+            Triple("black d'hide chaps", false, Category.RANGED_LEGS), Triple("black d'hide vambraces", false, Category.RANGED_GLOVES), Triple("pegasian boots", true, Category.RANGED_BOOTS),
+            Triple("necklace of anguish", true, Category.RANGED_NECK), Triple("dragon arrow", false, Category.ARROWS), Triple("runite bolts", false, Category.BOLTS),
+            Triple("ahrim's staff", false, Category.STAFFS), Triple("kodai wand", true, Category.WANDS), Triple("mystic hat", false, Category.MAGIC_HEAD),
+            Triple("mystic robe top", false, Category.MAGIC_BODY), Triple("mystic robe bottom", false, Category.MAGIC_LEGS), Triple("ancestral robe bottom", true, Category.MAGIC_LEGS),
+            Triple("infinity boots", false, Category.MAGIC_BOOTS), Triple("mages' book", false, Category.BOOKS), Triple("tome of fire", true, Category.BOOKS),
+            Triple("occult necklace", true, Category.MAGIC_NECK), Triple("vanguard body", false, Category.MELEE_BODY), Triple("trickster robe", false, Category.RANGED_BODY),
+            Triple("amulet of fury", false, Category.ALL_NECK), Triple("barrows gloves", false, Category.ALL_GLOVES), Triple("santa hat", false, Category.COSMETIC_HEAD),
+            Triple("varrock teleport", false, Category.TELEPORTS), Triple("shark", false, Category.FOOD),
+        )
+        assertEquals(emptyList(), wanted.filter { (name, osrs, to) -> category(name, osrs) != setOf(to) }.map { (name, osrs, to) -> "$name $osrs is ${category(name, osrs)}, not $to" })
+        // Tools, ore and quest things have no button; the search still finds them.
+        val searched = AdminItems.entries(definitions).filter { it.searchOnly }.map { plain(it.id) }.toSet()
+        assertTrue(searched.containsAll(listOf("hammer", "iron bar", "coins", "super restore (1)", "dragon dagger (p++)", "ahrim's hood 25")))
+        assertTrue(all.none { it.category.group == AdminItemSorting.Group.SEARCH_ONLY })
+        for (category in Category.values()) println("ITEMTOOL $category 667 ${all.count { it.category == category && !it.osrs }} OSRS ${all.count { it.category == category && it.osrs }}")
     }
+
+    @Test
+    fun `owner 27-12 all 667 gear and robes are there, inactive, locked and unwanted ones are not`() {
+        val all = AdminItems.entries(definitions)
+        val names = all.map { plain(it.id) }
+        assertEquals(emptyList(), names.filter { "(inactive)" in it || "(l)" in it || it in setOf("steadfast boots", "glaiven boots", "ragefire boots", "elemental shield", "chaos gloves", "balmung", "picture") })
+        assertTrue("berserker ring (i)" in names && "slayer helmet (i)" in names, "imbued items stay")
+        assertTrue(listOf("battle-mage robe", "trickster robe", "vanguard body").all { it in names }, "the Conquest sets stay")
+        val shown = all.filter { !it.searchOnly }.map { it.id }.toSet()
+        // Every wearable 667 item the Grand Exchange trades has its button, down to bronze; only copies of another one do not.
+        val missing = (0 until AdminItems.FIRST_OSRS_ID).mapNotNull { definitions.getNullable(ItemDef::class.java, it) }
+            .filter { it.equipSlot >= 0 && it.grandExchange && AdminItems.spawnable(it) && !AdminItems.isBroken(it) && !AdminItems.isUnwearable(it) && !AdminItems.isDead(it) && it.id !in shown }
+            .map { plain(it.id) }.filterNot { Regex(".*(\\((p|kp|\\d).*\\)| \\d+)$|worn-out .*").matches(it) }
+        assertEquals(emptyList(), missing)
+    }
+
+    @Test
+    fun `the best gear comes first`() {
+        val whips = AdminItems.entries(definitions).filter { !it.searchOnly && !it.osrs && it.category == Category.SWORDS }
+        assertEquals(whips.map { it.section }.sorted(), whips.map { it.section })
+        assertEquals(AdminItemSorting.Section.L1, AdminItemSorting.section(Category.SWORDS, 1))
+        assertEquals(AdminItemSorting.Section.L80, AdminItemSorting.section(Category.MELEE_BODY, 80))
+        assertEquals(AdminItemSorting.Section.PLAIN, AdminItemSorting.section(Category.FOOD, 80))
+    }
+
+    @Test
+    fun `monsters are there once per name and level, without what cannot fight here`() {
+        fun npc(id: Int, name: String, level: Int, vararg options: String) = NpcDef(id).apply { this.name = name; combatLevel = level; options.forEachIndexed { i, o -> this.options[i] = o } }
+        val list = AdminMonsters.build(
+            listOf(
+                npc(1, "Man", 2, "Talk-to", "Attack"), npc(2, "Man", 2, "Talk-to", "Attack"), npc(3, "Banker", 0, "Talk-to"), npc(50, "King Black Dragon", 276, "", "Attack"),
+                npc(60, "Nobody", 10, "", "Attack"), npc(10_000, "Bal'lak the Pummeller", 400, "", "Attack"), npc(12_345, "Man", 4, "", "Attack"),
+                npc(AdminMonsters.FIRST_OSRS_ID + 5, "Abyssal demon", 124, "", "Attack"), npc(15_180, "<col=00ffff>Boulder</col>", 10, "", "Attack"), npc(16_080, "A pet", 5, "Talk-to", "Attack", "Pick-up"),
+            ),
+            combat = setOf(1, 2, 10_000, 12_345, AdminMonsters.FIRST_OSRS_ID + 5, 15_180, 16_080), drops = setOf(2), slayer = { it > AdminMonsters.FIRST_OSRS_ID },
+        )
+        assertEquals(listOf(50, AdminMonsters.FIRST_OSRS_ID + 5, 12_345, 2), list.map { it.id })
+        assertEquals(listOf(AdminMonsters.Category.BOSSES, AdminMonsters.Category.SLAYER, AdminMonsters.Category.OTHER), list.take(3).map { it.category })
+        assertTrue(AdminMonsters.lines(list).contains("admnpc|01b|${(AdminMonsters.FIRST_OSRS_ID + 5).toString(36)}".replace("|01b|", "|11b|")))
+        // A 3 x 3 monster next to the player never stands on him, and the nearest places come first.
+        val from = Tile(3200, 3200)
+        val places = AdminMonsters.around(from, 3).toList()
+        assertTrue(places.none { from.x in it.x..it.x + 2 && from.z in it.z..it.z + 2 })
+        assertTrue(places.take(12).all { from.x in it.x - 1..it.x + 3 && from.z in it.z - 1..it.z + 3 })
+    }
+
+    @Test
+    fun `at most 30 admin buttons, each a command that exists, short enough for the client`() {
+        assertTrue(AdminCommands.ALL.size in 20..AdminCommands.MAX_BUTTONS, "${AdminCommands.ALL.size}")
+        val sources = Paths.get("src", "main", "kotlin").toFile().walk().filter { it.name.endsWith(".kts") }.map { it.readText() }.toList()
+        assertEquals(emptyList(), AdminCommands.ALL.filter { it.run == null }.map { it.command.substringBefore(' ') }.filter { c -> sources.none { "on_command(\"$c\"" in it } })
+        assertTrue(AdminCommands.ALL.all { (it.run == null) != it.command.isEmpty() })
+        assertEquals(emptyList(), (AdminCommands.lines() + AdminItems.menuLines()).filter { it.length > 235 })
+        assertTrue(AdminCommands.lines().filter { it.startsWith("admcmd") }.all { it.count { c -> c == '|' } == 6 })
+    }
+
+    private fun plain(id: Int) = definitions.get(ItemDef::class.java, id).name.trim().lowercase()
 
     @Test
     fun `the hud lines carry every id once and stay short enough for the client`() {
@@ -108,26 +164,7 @@ class AdminItemsTests {
             line.split('|')[2].split(',').forEach { id += it.toInt(36); read += id }
         }
         assertEquals(entries.map { it.id }.sorted(), read.sorted())
-    }
-
-    @Test
-    fun `gear below level 60 is low level, high level and OSRS gear is not`() {
-        fun gear(id: Int, name: String, slot: EquipmentType, level: Int, vararg bonus: Int) = AdminItems.entry(
-            ItemDef(id).apply {
-                this.name = name
-                equipSlot = slot.id
-                inventoryMenu[1] = "Wield"
-                if (level > 0) skillReqs = Byte2ByteOpenHashMap().also { it[Skills.ATTACK.toByte()] = level.toByte() }
-                bonus.forEachIndexed { i, b -> bonuses[i] = b }
-            },
-        )!!
-        assertTrue(gear(Items.RUNE_SCIMITAR, "Rune scimitar", EquipmentType.WEAPON, 40, 7, 45).low)
-        assertTrue(gear(Items.IRON_SCIMITAR, "Iron scimitar", EquipmentType.WEAPON, 0, 2, 10).low)
-        val whip = gear(Items.ABYSSAL_WHIP, "Abyssal whip", EquipmentType.WEAPON, 70, 0, 82)
-        assertFalse(whip.low)
-        assertEquals(AdminItems.Category.MELEE, whip.category)
-        assertFalse(gear(AdminItems.FIRST_OSRS_ID + 5, "New bow", EquipmentType.WEAPON, 0, 0, 0, 0, 0, 20).low)
-        assertEquals(AdminItems.Category.RANGED, gear(AdminItems.FIRST_OSRS_ID + 5, "New bow", EquipmentType.WEAPON, 1, 0, 0, 0, 0, 20).category)
+        assertEquals(entries.groupBy { listOf(it.category, it.searchOnly, it.osrs, it.section) }.values.flatten().map { it.id }, read, "in the order the window shows")
     }
 
     @Test
