@@ -104,7 +104,7 @@ class DragonSlayerTests {
         world.collision.isClipped(wheel)
         assertTrue(world.chunks.getOrCreate(wheel).getEntities<GameObject>(wheel, EntityType.STATIC_OBJECT).any { it.id == 252 })
         val copy = DragonSlayerVoyage.chunks()
-        assertEquals(1, copy.regionSize)
+        assertEquals(2, copy.regionSize)
     }
 
     @Test

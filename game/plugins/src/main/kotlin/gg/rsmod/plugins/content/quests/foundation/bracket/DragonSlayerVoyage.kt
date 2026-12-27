@@ -25,7 +25,12 @@ import gg.rsmod.plugins.api.ext.*
 object DragonSlayerVoyage {
     /** South-west corner of map square 8278 (32,86). */
     val SEA = Tile(2048, 5504, 0)
-    private const val CHUNKS = 8
+
+    /** The ship and its water fill the south-west 6 x 6 chunks of the square; around them lies more open sea, up to the edge of the view. */
+    private const val SHIP_CHUNKS = 6
+    private const val CHUNKS = 16
+    private const val MARGIN = 5
+    private val OPEN_SEA = Tile(SEA.x + 40, SEA.z + 24, 0)
     private const val DECK = 1
 
     val PLAYER_AT = 18 to 12
@@ -50,8 +55,14 @@ object DragonSlayerVoyage {
 
     fun chunks(): InstancedChunkSet {
         val builder = InstancedChunkSet.Builder()
-        for (h in 0 until Tile.TOTAL_HEIGHT_LEVELS) for (x in 0 until CHUNKS) for (z in 0 until CHUNKS) {
-            builder.set(x, z, h, 0, Tile(SEA.x + x * 8, SEA.z + z * 8, h))
+        for (x in 0 until CHUNKS) for (z in 0 until CHUNKS) {
+            val sx = x - MARGIN
+            val sz = z - MARGIN
+            if (sx in 0 until SHIP_CHUNKS && sz in 0 until SHIP_CHUNKS) {
+                for (h in 0 until Tile.TOTAL_HEIGHT_LEVELS) builder.set(x, z, h, 0, Tile(SEA.x + sx * 8, SEA.z + sz * 8, h))
+            } else {
+                builder.set(x, z, 0, 0, OPEN_SEA)
+            }
         }
         return builder.build()
     }
@@ -61,7 +72,7 @@ object DragonSlayerVoyage {
         val actors = mutableListOf<Npc>()
         var over = false
 
-        fun at(spot: Pair<Int, Int>) = Tile(map.area.bottomLeftX + spot.first, map.area.bottomLeftZ + spot.second, DECK)
+        fun at(spot: Pair<Int, Int>) = Tile(map.area.bottomLeftX + MARGIN * 8 + spot.first, map.area.bottomLeftZ + MARGIN * 8 + spot.second, DECK)
 
         fun actor(id: Int, spot: Pair<Int, Int>): Npc {
             val npc = Npc(player, id, at(spot), player.world).apply { respawnOverride = false }
@@ -70,8 +81,11 @@ object DragonSlayerVoyage {
             return npc
         }
 
-        /** Camera places are counted in the scene the client has loaded, not in the map copy. */
-        private fun local(spot: Pair<Int, Int>): Tile? = player.lastKnownRegionBase?.toLocal(at(spot))
+        /** Camera places are counted in the scene the client has loaded, not in the map copy (toLocal gives the chunk, not the tile). */
+        private fun local(spot: Pair<Int, Int>): Tile? {
+            val tile = at(spot)
+            return player.lastKnownRegionBase?.toLocal(tile)?.transform(tile.x and 7, tile.z and 7)
+        }
 
         fun cameraAt(x: Int, z: Int, height: Int) = local(x to z)?.let { player.moveCameraTo(100, it.x, it.z, height, 100) }
 
@@ -235,7 +249,7 @@ object DragonSlayerVoyage {
         jenkins.animate(JENKINS_FALLS)
         scene.fire(19 to 17, 19 to 14)
         scene.cameraAt(34, 14, 1900)
-        scene.look(17, 14, 700)
+        scene.look(17, 14, 0)
         scene.cameraGlides(28, 14, 1200, 6)
         wait(2)
         say(Npcs.CAPTAIN_NED, "We're going to sink!", mood = FacialExpression.SCARED)
