@@ -136,6 +136,7 @@ class BarrowsPetsTests {
         val world = mockk<World>(relaxed = true)
         val owner = mockk<Player>(relaxed = true)
         every { owner.world } returns world
+        every { owner.attr } returns AttributeMap()
         val pet = npc(world)
         every { pet.attr } returns AttributeMap()
         val target = npc(world)
@@ -198,6 +199,7 @@ class BarrowsPetsTests {
         every { pet.attr } returns AttributeMap()
         val owner = mockk<Player>(relaxed = true)
         every { owner.world } returns world
+        every { owner.attr } returns AttributeMap()
 
         BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.GUTHAN, 12)
         verify { pet.setCurrentLifepoints(60) }

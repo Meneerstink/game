@@ -86,6 +86,7 @@ import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_LIFETIME_TIMER
 import gg.rsmod.plugins.content.skills.summoning.Familiar
 import gg.rsmod.plugins.content.skills.summoning.FamiliarAssistMode
 import gg.rsmod.plugins.content.skills.summoning.FamiliarCapabilityTable
+import gg.rsmod.plugins.content.skills.summoning.PetFilm
 import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.skills.summoning.SummoningCombatDefinitions
 import gg.rsmod.plugins.content.skills.summoning.SummoningCombatLevels
@@ -243,6 +244,8 @@ object PhotoStudio {
         val master = familiarOwner(attacker)
         if (master != null) return familiarMayAttack(attacker as Npc, master, target)
         val real = attacker as? Player ?: (attacker as? Npc)?.owner
+        // PETTOOL-2712: the pet that is being filmed fights the photo monster of its own film.
+        if (from == null && attacker is Npc && target is Npc && real != null && target.attr[PHOTO_MONSTER] === real && PetFilm.of(real) != null) return near(attacker, target)
         if (from == null && real != null && target is Npc && (target.attr[PHOTO_MONSTER] != null || familiarOwner(target) != null)) return false
         if (attacker is Npc && attacker.attr[PHOTO_MONSTER] != null && target is Player && to == null) return false
         if (from == null && to == null) return true
@@ -1332,6 +1335,46 @@ object PhotoStudio {
         pushRoster(scene)
     }
 
+    /**
+     * PETTOOL-2712: a monster for the film of a pet, three to six tiles from the director so that both fit in the picture; it takes hits but
+     * never falls. [spot] = where its middle has to come, as near as there is room. Null = there is no such monster, or no room for it.
+     */
+    internal fun filmMonster(player: Player, scene: Scene, name: String, spot: Tile? = null): Npc? {
+        val defs = player.world.definitions
+        val monsters = player.world.plugins.allNpcCombatDefs()
+        val def = monsters.keys.toList().mapNotNull { id -> defs.getNullable(NpcDef::class.java, id)?.takeIf { it.isAttackable() } }
+            .filter { it.name.equals(name, ignoreCase = true) }.minByOrNull { it.id } ?: return null
+        val open = availableTiles(player, 7)
+        val room = open.toSet()
+        val taken = scene.actors.map { it.tile } + scene.monsters.flatMap { m -> (0 until m.getSize()).flatMap { dx -> (0 until m.getSize()).map { dz -> m.tile.transform(dx, dz, 0) } } }
+        fun fits(t: Tile) = (0 until def.size).all { dx -> (0 until def.size).all { dz -> t.transform(dx, dz, 0).let { it in room && it !in taken && !it.isWithinRadius(player.tile, 2) } } }
+        fun off(t: Tile): Int = (t.x * 2 + def.size - spot!!.x * 2 - 1).let { it * it } + (t.z * 2 + def.size - spot.z * 2 - 1).let { it * it }
+        val tile = (if (spot == null) open.firstOrNull { fits(it) } else open.filter { fits(it) }.minByOrNull { off(it) }) ?: return null
+        val npc = Npc(def.id, tile, player.world)
+        npc.respawnOverride = false
+        npc.walkRadius = 0
+        npc.attr[PHOTO_MONSTER] = player
+        player.world.spawn(npc)
+        npc.faceTile(player.tile)
+        npc.hitModifier = { hit ->
+            var left = npc.getCurrentLifepoints() - 1
+            hit.hitmarks.forEach { mark -> mark.damage = minOf(mark.damage, maxOf(0, left)); left -= mark.damage }
+        }
+        scene.monsters += npc
+        pushRoster(scene)
+        return npc
+    }
+
+    internal fun removeMonster(scene: Scene, npc: Npc) {
+        scene.monsters -= npc
+        if (npc.world.npcs.contains(npc)) npc.world.remove(npc)
+        pushRoster(scene)
+    }
+
+    /** The furthest tile he can walk to in at most [radius] steps to one side, in as straight a line as the ground allows. */
+    internal fun strollTile(player: Player, radius: Int): Tile? =
+        availableTiles(player, radius).filter { it.x == player.tile.x || it.z == player.tile.z }.maxByOrNull { maxOf(kotlin.math.abs(it.x - player.tile.x), kotlin.math.abs(it.z - player.tile.z)) }
+
     private fun clearMonsters(scene: Scene) {
         scene.monsters.toList().forEach { npc ->
             scene.actors.filter { it.attr[ORDER] === npc || it.getCombatTarget() === npc }.forEach { stop(it) }
@@ -1361,6 +1404,7 @@ object PhotoStudio {
     fun logout(player: Player) {
         val scene = player.attr[SCENE] ?: return
         player.attr.remove(SCENE)
+        PhotoPets.logout(player)
         strike(scene)
     }
 
@@ -1467,6 +1511,8 @@ object PhotoStudio {
                 scene.speeches += Speech(lines, player.world.currentCycle, 0)
                 if (scene.actors.isEmpty()) speak(scene)
             }
+            // PETTOOL-2712: short films of one fighting pet (PhotoPets).
+            "pet" -> PhotoPets.order(player, scene, args.drop(1))
             "freeze" -> freeze(scene, args.getOrNull(1) == "on")
             "monster" -> when (args.getOrNull(1)) {
                 "clear" -> { clearMonsters(scene); player.message("The photo monsters are gone."); pushRoster(scene) }
@@ -1896,6 +1942,11 @@ object PhotoStudio {
         seen -= origin
         return seen.sortedWith(compareBy({ it.getDistance(origin) }, { it.x }, { it.z }))
     }
+
+    /** [tile], or the nearest open one the director could stand on; null = nothing near it. */
+    internal fun openNear(player: Player, tile: Tile, not: Tile? = null): Tile? =
+        (-4..4).flatMap { x -> (-4..4).map { z -> tile.transform(x, z, 0) } }.filter { it != not && openTile(player, it) }
+            .minByOrNull { (it.x - tile.x) * (it.x - tile.x) + (it.z - tile.z) * (it.z - tile.z) }
 
     private fun canStand(player: Player, tile: Tile): Boolean =
         player.world.chunks.get(tile, createIfNeeded = false) != null &&

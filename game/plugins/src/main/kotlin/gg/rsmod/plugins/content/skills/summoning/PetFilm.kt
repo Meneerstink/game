@@ -1,0 +1,99 @@
+package gg.rsmod.plugins.content.skills.summoning
+
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Moment
+import gg.rsmod.plugins.content.skills.summoning.FightingPet.Effect
+import gg.rsmod.plugins.content.skills.summoning.FightingPet.Special
+
+/**
+ * PETTOOL-2712 (owner 2026-12-27: "wij willen zien pet attackt met een knop en wordt dan bijvoorbeeld 4 seconden filmd de normale attack/ de
+ * spec attack/ het praat gedeelte met de pet. zijn spawn en despawn", "wij willen tenminste de spec effect van hun forceren"): the one short
+ * film the Photo Studio is making of [player]'s fighting pet. While it is there the pet does and says only what the film is about; without it
+ * nothing changes. Only PhotoPets (the studio, so the owner alone) puts it there.
+ */
+class PetFilm(val kind: Kind, val line: String? = null) {
+    enum class Kind { SPAWN, FOLLOW, TALK, ATTACK, SPECIAL, EFFECT, DESPAWN }
+
+    /** He stands ready beside his target and waits until the camera runs. */
+    var holds = true
+    var inPlace = false
+    private var due = kind == Kind.SPECIAL || kind == Kind.EFFECT
+
+    /** The next attack is the special move or the effect this film is about: once, what comes after it is an ordinary attack. */
+    fun forces(wanted: Kind): Boolean = due && kind == wanted
+
+    fun shown() {
+        due = false
+    }
+
+    /**
+     * The chosen line when this is the moment for it; everything else he would say now stays unsaid. A fight starts before the camera runs, so
+     * PhotoPets says that line itself.
+     */
+    fun says(moment: Moment): String? = line?.takeIf { moment == momentOf(kind) && kind != Kind.ATTACK }
+
+    companion object {
+        private val MARK = AttributeKey<Tile>()
+
+        /** The Photo Studio's stage: [player]'s pet comes out on exactly this tile, so that every picture is the same; null = beside him as always. */
+        fun mark(player: Player, tile: Tile?) {
+            if (tile == null) player.attr.remove(MARK) else player.attr[MARK] = tile
+        }
+
+        fun markOf(player: Player): Tile? = player.attr[MARK]
+
+        private val FILM = AttributeKey<PetFilm>()
+
+        fun of(player: Player?): PetFilm? = player?.attr?.get(FILM)
+
+        fun start(player: Player, film: PetFilm) {
+            player.attr[FILM] = film
+        }
+
+        fun stop(player: Player) {
+            player.attr.remove(FILM)
+        }
+
+        /** Whose lines go with a film; a conversation has its own ([BarrowsPetTalk.Script.chats]). */
+        fun momentOf(kind: Kind): Moment? =
+            when (kind) {
+                Kind.SPAWN -> Moment.APPEARS
+                Kind.FOLLOW -> Moment.RANDOM
+                Kind.TALK -> null
+                Kind.ATTACK -> Moment.FIGHTS
+                Kind.SPECIAL -> Moment.SPECIAL
+                Kind.EFFECT -> Moment.EFFECT
+                Kind.DESPAWN -> Moment.PUT_AWAY
+            }
+
+        /** What he can say in a film of [kind]; a line that needs a number filled in is left out. */
+        fun lines(pet: FightingPet, kind: Kind): List<String> =
+            momentOf(kind)?.let { BarrowsPetTalk.linesOf(pet, it) }.orEmpty().filter { '{' !in it }
+
+        /**
+         * Whether an effect can be seen on a monster: ice, poison or one of the Barrows sets' own lights. The others only change numbers. Every
+         * effect is named, so a new pet with a new effect does not compile until somebody decided whether it gets a film.
+         */
+        fun showsEffect(pet: FightingPet): Boolean =
+            when (pet.effect) {
+                Effect.ICE, Effect.POISON, Effect.DRAIN, Effect.INFESTATION -> true
+                Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.DEFILER, Effect.LEECH_PRAYER, Effect.LEECH_BLOOD, Effect.COWS -> false
+            }
+
+        /** The films that can be made of [pet]. */
+        fun kinds(pet: FightingPet): List<Kind> =
+            Kind.values().filter {
+                when (it) {
+                    Kind.SPECIAL -> pet.special != Special.NONE
+                    Kind.EFFECT -> showsEffect(pet)
+                    else -> true
+                }
+            }
+
+        /** Healing is only seen on somebody who is hurt. */
+        fun needsWounds(pet: FightingPet, kind: Kind): Boolean =
+            kind == Kind.SPECIAL && pet.special in setOf(Special.HEAL, Special.RAGE, Special.BERSERK) || kind == Kind.EFFECT && pet.effect == Effect.INFESTATION
+    }
+}

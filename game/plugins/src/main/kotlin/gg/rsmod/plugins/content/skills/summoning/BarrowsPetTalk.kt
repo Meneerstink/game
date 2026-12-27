@@ -577,6 +577,12 @@ object BarrowsPetTalk {
         }
     }
 
+    /** PETTOOL-2712: one line of a conversation, as Talk-to shows it; the film itself goes on to the next. */
+    internal suspend fun QueueTask.sayForFilm(
+        pet: Npc,
+        line: Line,
+    ) = say(pet, listOf(line))
+
     /** Another player's follower; a brother who walks around in a menagerie follows nobody and simply talks. */
     private fun someoneElses(
         player: Player,
@@ -709,6 +715,10 @@ object BarrowsPetTalk {
         food: Int = 0,
         fits: (String) -> Boolean = { true },
     ): Boolean {
+        PetFilm.of(pet.owner)?.let { film ->
+            pet.forceChat(film.says(moment) ?: return false)
+            return true
+        }
         if (pet.owner?.attr?.get(QUIET) == true) return false
         val world = pet.world
         val now = world.currentCycle
