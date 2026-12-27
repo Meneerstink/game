@@ -8,6 +8,7 @@ import gg.rsmod.game.service.GameService
 import gg.rsmod.game.service.Service
 import gg.rsmod.game.service.store.PurchaseLedger
 import gg.rsmod.game.service.store.StoreWebhook
+import gg.rsmod.game.service.store.VisitorCounter
 import gg.rsmod.util.ServerProperties
 import mu.KLogging
 import java.net.InetAddress
@@ -61,6 +62,7 @@ class VoteService : Service {
                 executor = Executors.newFixedThreadPool(2) { r -> Thread(r, "vote-http").apply { isDaemon = true } }
                 createContext("/vote/") { exchange -> handle(exchange, world, ledger, secret, saves) }
                 mountStore(this, world, saves, serviceProperties)
+                VisitorCounter.instance = VisitorCounter(Paths.get("./data/store/visitors.tsv"), ::clientIp).also { it.mount(this) }
                 start()
             }
         logger.info { "Vote callback page listening on $bind:$port." }
@@ -193,6 +195,7 @@ class VoteService : Service {
         world: World,
     ) {
         http?.stop(0)
+        VisitorCounter.instance?.save()
     }
 
     companion object : KLogging()

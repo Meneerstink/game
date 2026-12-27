@@ -115,6 +115,17 @@ object ActivityLog : KLogging() {
             "pc" to client.uuid.ifEmpty { null },
         )
 
+    /** How many accounts logged in on [day]; null when that day has no log (any more). */
+    fun accounts(
+        day: LocalDate,
+        directory: Path? = this.directory,
+    ): Int? {
+        val file = directory?.resolve("$day.log")?.takeIf(Files::exists) ?: return null
+        return Files.newBufferedReader(file).useLines { lines ->
+            lines.filter { " LOGIN account=" in it }.map { it.substringAfter("account=\"").substringBefore('"').lowercase() }.toSet().size
+        }
+    }
+
     fun items(items: Iterable<Item>): String = items.joinToString(",", "[", "]") { "${it.id}x${it.amount}" }
 
     fun quoted(player: Player): String = quoted(player.username)
