@@ -244,6 +244,23 @@ object Pets {
     /** The live follower npc; transient like [FAMILIAR_ATTR]. */
     val PET_ATTR = AttributeKey<WeakReference<Npc>>()
 
+    /**
+     * PETNAMEN-2712 (owner 2026-12-27: "ik wil alle namen beter aanpassen ... nu heten ze voornamelijk veel t zelfde met lil"): what a pet was called
+     * before. A burden trinket is kept under its pet's name ([BurdenTrinkets.decode]); everything else goes by item id.
+     */
+    val RENAMED =
+        mapOf(
+            "Lil' Ahrim" to "Blighted Ahrim",
+            "Lil' Dharok" to "1 HP Dharok",
+            "Lil' Guthan" to "Vampire Guthan",
+            "Lil' Karil" to "Karil the Silent",
+            "Lil' Torag" to "Tank Torag",
+            "Lil' Verac" to "Verac the Merciless",
+            "Lil' Spooky Queen" to "Queen of Bones",
+            "Lil' Ghost Queen" to "Haunted Queen",
+            "Stranger" to "Backstabber",
+        )
+
     /** The item of the pet that is out, persisted so the pet comes back on login. */
     val PET_ITEM_ATTR = AttributeKey<Int>(persistenceKey = "osrs_pet_item")
 
@@ -582,6 +599,7 @@ object Pets {
     /** "Call Follower": the pet is placed beside its owner. */
     fun call(player: Player): Boolean {
         val npc = current(player) ?: return false
+        if (npc.isDead()) return true
         val tile = Familiar.placementTile(player, npc.id)
         // SPELER-20261210-22/05: a big pet must not be put inside a bank booth or wall either (Darkan PetManager:106).
         if (Familiar.noSpaceFor(player, tile, npc.id)) {
@@ -623,6 +641,8 @@ object Pets {
     ) {
         val npc = current(player) ?: return
         if (npc.id == followerNpc(player, variant)) return
+        // A pet that just fell is not made anew.
+        if (npc.isDead()) return
         val tile = npc.tile
         // BARROWS-PETS-2: binding or unbinding a trinket is no free healing.
         BarrowsPets.onStow(player, npc)
@@ -885,7 +905,16 @@ object Pets {
     /** Once per cycle (familiar tick): follow like a familiar, without a familiar's arrival effect on a recovery teleport. */
     fun tick(player: Player) {
         BarrowsPets.restTick(player)
-        val npc = current(player) ?: return
+        val npc = current(player)
+        if (npc == null) {
+            // PETFIJN-2712: whatever took the npc out of the world, the pet itself is still his: out again, or back into the backpack.
+            val item = itemOf(player)
+            if (item != null && !player.isDead()) {
+                gg.rsmod.game.model.Trace.problem(gg.rsmod.game.model.Trace.Cat.SUMMON) { "pet $item of ${player.username} was gone without being put away: brought back" }
+                restoreOnLogin(player)
+            }
+            return
+        }
         // BARROWS-PETS-2: a called pet is hidden for one sync, so its blue glow waits for the next tick - only [Familiar.tick] sent
         // it on, for familiars; a pet's never came.
         Familiar.flushAppearanceGraphic(npc)
@@ -895,9 +924,14 @@ object Pets {
         BarrowsPets.assist(player)
         Familiar.follow(player, npc, recovered = { p, n ->
             n.facePawn(p)
-            if (BarrowsPets.canFight(n.id)) Familiar.playAppearanceGraphic(n)
+            if (BarrowsPets.canFight(n.id)) {
+                Familiar.playAppearanceGraphic(n)
+                BarrowsPets.cameBack(p, n)
+            }
             if (teleported) PetVoices.appear(p, n)
-        }, runs = variantOfNpc(npc.id)?.name in FAST_PETS)
+            // PETFIJN-2712 (owner 2026-12-27: "de pathing"): a fighting pet keeps up with a running owner as a fighting familiar does; walking, it fell
+            // behind and was put beside him again every dozen tiles.
+        }, runs = BarrowsPets.canFight(npc.id) || variantOfNpc(npc.id)?.name in FAST_PETS)
         Familiar.updateHud(player)
         PetVoices.idle(player, npc)
         PetVoices.step(player, npc)
@@ -906,11 +940,13 @@ object Pets {
 
     /** Logout: the npc goes, the pet item stays recorded for [restoreOnLogin]. */
     fun disconnect(player: Player) {
+        BarrowsPets.onLogout(player)
         current(player)?.let { player.world.remove(it) }
         player.attr.remove(PET_ATTR)
     }
 
     fun restoreOnLogin(player: Player) {
+        BarrowsPets.onLogin(player)
         val item = itemOf(player) ?: return
         if (current(player) != null) return
         val variant = variantOfItem(item)
@@ -920,9 +956,10 @@ object Pets {
             if (!player.inventory.add(item, 1, assureFullInsertion = true).hasSucceeded()) player.bank.add(item, 1, assureFullInsertion = true)
             return
         }
-        if (Familiar.current(player) != null || keptIn(player, variant) != null) {
-            // Two followers can never be out together, and a fighting pet needs its tier ([PetAccess]): the pet goes back into the backpack (bank
-            // when full), keeping its items (D17).
+        val rests = FightingPet.of(variant) != null && BarrowsPets.restSeconds(player) > 0
+        if (Familiar.current(player) != null || keptIn(player, variant) != null || rests) {
+            // Two followers can never be out together, a fighting pet needs its tier ([PetAccess]) and a defeated one his rest: the pet goes back
+            // into the backpack (bank when full), keeping its items (D17).
             BeastOfBurden.stowPetCargo(player, item)
             player.attr.remove(PET_ITEM_ATTR)
             if (!player.inventory.add(item, 1, assureFullInsertion = true).hasSucceeded()) player.bank.add(item, 1, assureFullInsertion = true)

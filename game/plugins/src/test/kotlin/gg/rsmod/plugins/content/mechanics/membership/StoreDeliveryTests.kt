@@ -54,7 +54,7 @@ class StoreDeliveryTests {
             Product("starter", "Starter Pack", tokens = 500, once = true),
             Product("pack", "Test pack", items = listOf(PackItem(Items.ABYSSAL_WHIP, 2), PackItem(Items.COINS_995, 1000))),
             Product("durial", "Durial321", pets = listOf("Durial321")),
-            Product("petpack", "Pet pack", tokens = 100, pets = listOf("Durial321", "Stranger")),
+            Product("petpack", "Pet pack", tokens = 100, pets = listOf("Durial321", "Backstabber")),
             Product("typo", "Nobody", pets = listOf("Durial322")),
         ).associateBy { it.id }
 

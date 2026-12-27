@@ -59,6 +59,7 @@ enum class UniquePet(
     private val fallsAs: String? = null,
     override val companion: PetCompanions.Kind? = null,
     private val arrival: Int? = null,
+    override val iceCycles: Int = 0,
 ) : FightingPet {
     LIL_CHICKEN(
         "Lil' Chicken", 3375, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 78, 4, 3, 1, 2302, 2302, 2301, Sfx.EVIL_CHICKEN_ATTACK,
@@ -115,7 +116,7 @@ enum class UniquePet(
         defendSound = Sfx.GNOME_HIT, deathSound = Sfx.GNOME_DEATH,
     ),
     STRANGER(
-        "Stranger", 1919, StyleType.STAB, FamiliarSkillFocus.ATTACK, 95, 5, 3, 1, 377, 424, 836, 2517,
+        "Backstabber", 1919, StyleType.STAB, FamiliarSkillFocus.ATTACK, 95, 5, 3, 1, 377, 424, 836, 2517,
         Sfx.FOOT_TRAMP_1, Sfx.TOL_WOLF_WHISTLE2, Effect.POISON, Special.DOUBLE_STAB, scale = 80, props = listOf(Items.DRAGON_DAGGER, Items.BLOOD_DIAMOND),
     ),
 
@@ -132,16 +133,17 @@ enum class UniquePet(
         drains = Skills.ATTACK, defendSound = Sfx.BANE_REAPER_HIT, deathSound = Sfx.BANE_REAPER_DEATH, rise = PetShapes.SCARE, arrival = Sfx.SCREAM,
     ),
     SPOOKY_QUEEN(
-        "Lil' Spooky Queen", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 5, 4, 7, 15769, 424, 836, 122,
-        -1, Sfx.BANSHEE_ATTACK, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.ZANIKS_CROSSBOW),
+        "Queen of Bones", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 5, 4, 7, 15769, 424, 836, 122,
+        -1, Sfx.BANSHEE_ATTACK, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.UNHOLY_BOOK),
         drains = Skills.DEFENCE, graphic = 3151, graphicHeight = 96, projectile = 3152, projectileType = ProjectileType.MAGIC, impactGraphic = 3153, impactHeight = 96,
         impactSound = 124, risesAs = "spooky_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.HAND, arrival = Sfx.BIGGHOST_LAUGH,
     ),
     GHOST_QUEEN(
-        "Lil' Ghost Queen", 90, StyleType.RANGED, FamiliarSkillFocus.RANGED, 94, 5, 4, 8, OsrsSeq.BALLISTA_ATTACK, OsrsSeq.BALLISTA_DEFEND, 836, 2700,
+        "Haunted Queen", 90, StyleType.RANGED, FamiliarSkillFocus.RANGED, 94, 5, 4, 8, OsrsSeq.BALLISTA_ATTACK, OsrsSeq.BALLISTA_DEFEND, 836, 2700,
         -1, Sfx.HALLOWEEN_GHOST_ATTACK, Effect.FETCH, Special.FADE, scale = 80, props = listOf(Items.HEAVY_BALLISTA_OR, Items.GHOSTSPEAK_AMULET),
         projectile = OsrsGfx.DRAGON_JAVELIN_TRAVEL, projectileType = ProjectileType.JAVELIN, defendSound = Sfx.HALLOWEEN_GHOST_HIT,
         deathSound = Sfx.HALLOWEEN_GHOST_DEATH, risesAs = "ghost_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.PUP, arrival = Sfx.BIGGHOST_APPEAR,
+        iceCycles = BarrowsPets.ICE_CYCLES,
     ),
     ;
 

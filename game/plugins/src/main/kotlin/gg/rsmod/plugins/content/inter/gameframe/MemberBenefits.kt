@@ -26,7 +26,7 @@ object MemberBenefits {
     private val BARROWS_PETS =
         Reward(
             "Legendary: Barrows pets",
-            "Lil' Ahrim, Dharok, Guthan, Karil, Torag and Verac follow you and fight at your side. Each has his own set effect. " +
+            "The six Barrows brothers follow you and fight at your side. Each has his own set effect. " +
                 "Get them from Perdu at the Grand Exchange.",
         )
 

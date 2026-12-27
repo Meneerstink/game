@@ -1,11 +1,13 @@
 package gg.rsmod.game.tools.importer
 
 /**
- * QUEENS-2712 (owner 2026-12-27): the bodies of Lil' Spooky Queen and Lil' Ghost Queen, put together from what a woman wears in the 667 cache.
+ * QUEENS-2712 (owner 2026-12-27): the bodies of Queen of Bones and Haunted Queen, put together from what a woman wears in the 667 cache.
  *
- * Spooky (his choice): Hooded slayer helmet 25991, Necromancer robes 21477 and 21479, Necromancer's air staff 21500 with its skull, Zanik's
- * crossbow 14684 in the other hand; bony hands of the Skeleton gloves 9922. Ghost: the Christmas ghost outfit 15422, 15423, 15425 with the Heavy
- * ballista (or) 23034 and the Ghostly gloves 6110. Neither has feet: they float ([LIFT]).
+ * Spooky (his choice): Hooded slayer helmet 25991, bony hands of the Skeleton gloves 9922; since PETFIJN-2712 the Mystic robes (dusk) 26098 and
+ * 26100, the Staff of the dead 22759 and the Unholy book (or) 26130, the Imbued ancient cape 24749 and the Occult necklace 22328.
+ * Ghost: the Christmas ghost outfit 15422, 15423, 15425 with the Heavy ballista (or) 23034 and the Ghostly gloves 6110, over it the Masori
+ * assembler 23068 and the Amulet of power 1731 (owner: "geef de lil ghost queen een masori assembler en een amulet of power"). Neither has feet:
+ * they float ([LIFT]).
  */
 object QueenMeshes {
     /** A skeleton (npc 90): one tile, the human skeleton, no colours or heads of its own that would show on her. */
@@ -18,11 +20,9 @@ object QueenMeshes {
     const val GHOSTLY = 60
     const val FADED = 205
 
-    /** Item opcode 126, the place of a held model on a woman's body. */
+    /** Item opcode 126, the place of a held model on a woman's body: the ballista's, and that of the Staff of the dead and the Unholy book (or). */
     private val HELD = doubleArrayOf(12.0, -44.0, 24.0)
-
-    /** The human skeleton's label of what the right hand holds, and of a shield. */
-    private const val LEFT_HELD = 161
+    private val HELD_LOW = doubleArrayOf(0.0, -68.0, 24.0)
 
     private fun rebuilt(
         mesh: TexturedMesh667,
@@ -32,10 +32,6 @@ object QueenMeshes {
     ) = TexturedMesh667(
         mesh.version, mesh.vertices, faces, mesh.shading, priority, alpha, mesh.texture, mesh.space, mesh.colour, mesh.spaces, mesh.vertexLabel, mesh.faceLabel,
     )
-
-    /** [mesh] on the other side of the body, its faces still outside. */
-    private fun mirrored(mesh: TexturedMesh667): TexturedMesh667 =
-        PetMeshes.moved(mesh) { v -> doubleArrayOf(-v[0], v[1], v[2]) }.let { m -> rebuilt(m, faces = m.faces.map { intArrayOf(it[2], it[1], it[0]) }) }
 
     /** Every face at least [alpha] see-through. */
     private fun veiled(
@@ -48,24 +44,30 @@ object QueenMeshes {
     private fun held(
         m: DonatorPetTool.Meshes,
         model: Int,
-    ) = PetMeshes.moved(m.read(model), shift = HELD)
+        place: DoubleArray = HELD,
+    ) = PetMeshes.moved(worn(m, model), shift = place)
+
+    /** [model] in the colours of the item it belongs to (item opcode 40): the bare model of the book is green, not red. */
+    private fun worn(
+        m: DonatorPetTool.Meshes,
+        model: Int,
+    ) = m.read(model).let { mesh -> ITEM_COLOURS[model]?.let { PetMeshes.recoloured(mesh, it) } ?: mesh }
 
     private fun lifted(mesh: TexturedMesh667) = PetMeshes.moved(mesh, shift = doubleArrayOf(0.0, -LIFT, 0.0))
 
     /** The helmet with the bit of chin and neck under it in black: a living face inside spoils it. */
-    private fun helmet(m: DonatorPetTool.Meshes) = PetMeshes.recoloured(m.read(71276), listOf(0x11C6, 0x143D, 0x144A).associateWith { 0x0008 })
+    private fun helmet(m: DonatorPetTool.Meshes) = PetMeshes.recoloured(m.read(71276), listOf(SKIN, 0x143D, 0x144A).associateWith { 0x0008 })
 
     fun spooky(m: DonatorPetTool.Meshes): TexturedMesh667 {
-        val crossbow = mirrored(held(m, 46106))
         return lifted(
             PetMeshes.rigged(
-                listOf(limb(helmet(m))) + listOf(45240, 45229, 19192).map { limb(m.read(it)) } + listOf(534, 44837).map { limb(held(m, it)) } +
-                    PetMeshes.Limb(crossbow, mapOf(PetMeshes.REST to LEFT_HELD)),
+                listOf(limb(helmet(m))) + (MYSTIC_DUSK + listOf(19192, ANCIENT_CAPE, OCCULT)).map { limb(worn(m, it)) } +
+                    listOf(STAFF_OF_THE_DEAD, UNHOLY_BOOK).map { limb(held(m, it, HELD_LOW)) },
             ),
         )
     }
 
-    /** Two blue lights in the dark of the hood (owner: glowing eyes), just before the black that closes it. */
+    /** Two red lights in the dark of the hood (owner: glowing eyes, then "rode ogen ipv blauw"), just before the black that closes it. */
     private fun eyes(alpha: Int): TexturedMesh667 {
         val vertices = ArrayList<IntArray>()
         val faces = ArrayList<IntArray>()
@@ -83,8 +85,8 @@ object QueenMeshes {
                 // Both ways round: a flat face is only drawn from its front.
                 listOf(intArrayOf(0, 1, 2), intArrayOf(0, 2, 3), intArrayOf(2, 1, 0), intArrayOf(3, 2, 0)).forEach { f -> faces += intArrayOf(at + f[0], at + f[1], at + f[2]); colour += shade }
             }
-            eye(11, 8, EYE_DEPTH, 0x83B2)
-            eye(5, 4, EYE_DEPTH - 2, 0x82F8)
+            eye(11, 8, EYE_DEPTH, EYE)
+            eye(5, 4, EYE_DEPTH - 2, EYE_HEART)
         }
         val count = faces.size
         return TexturedMesh667(
@@ -96,14 +98,40 @@ object QueenMeshes {
     private const val EYE_HEIGHT = -732
     private const val EYE_DEPTH = -57
 
+    /** Hue 0, full saturation; the heart of the eye brighter. */
+    private const val EYE = 0x03A8
+    private const val EYE_HEART = 0x03C8
+
+    private const val ANCIENT_CAPE = 66082
+    private const val ASSEMBLER = 44328
+    private const val POWER = 454
+    private const val OCCULT = 32777
+    private const val STAFF_OF_THE_DEAD = 37210
+    private const val UNHOLY_BOOK = 71529
+
+    /** Mystic robe top (dusk) with its sleeves and the bottom; the bare skin the top leaves open is black, as under her helmet. */
+    private val MYSTIC_DUSK = listOf(71478, 71479, 71482)
+    private const val SKIN = 0x11C6
+    private val DUSK =
+        mapOf(0x9FD6 to 0x288A, 0x9DC0 to 0x288E, 0x9C6D to 0x79CA, 0x9861 to 0x79CA, 0x0077 to 0x79CA, 0x9A27 to 0x288E, SKIN to 0x0008)
+
+    private val ITEM_COLOURS =
+        MYSTIC_DUSK.associateWith { DUSK } +
+            mapOf(
+                ASSEMBLER to mapOf(0x94A5 to 0x8016, 0x949C to 0x808E, 0x9494 to 0x808A),
+                POWER to mapOf(0x171C to 0x007F, 0x1312 to 0x007F),
+                STAFF_OF_THE_DEAD to listOf(0x443B, 0xA86D, 0x1BA1, 0x003D).associateWith { 0x48C2 },
+                UNHOLY_BOOK to mapOf(0x7333 to 0x1EC0, 0xA89E to 0x029E, 0x71AD to 0x1AB1, 0x7233 to 0x1EB7, 0x71A5 to 0x1AA7, 0xA894 to 0x0296),
+            )
+
     fun ghost(
         m: DonatorPetTool.Meshes,
         alpha: Int,
     ): TexturedMesh667 {
-        val body = veiled(PetMeshes.rigged(listOf(51319, 51321, 51318, 51320, 8385).map { limb(m.read(it)) }), alpha)
-        // Her weapon and her eyes stay clear until she fades away herself.
+        val body = veiled(PetMeshes.rigged(listOf(51319, 51321, 51318, 51320, 8385, ASSEMBLER).map { limb(worn(m, it)) }), alpha)
+        // Her weapon, her amulet and her eyes stay clear until she fades away herself.
         val clear = if (alpha == FADED) FADED else 0
-        return lifted(PetMeshes.rigged(listOf(body, veiled(held(m, 44235), clear), eyes(clear / 2)).map { limb(it) }))
+        return lifted(PetMeshes.rigged(listOf(body, veiled(held(m, 44235), clear), veiled(worn(m, POWER), clear), eyes(clear / 2)).map { limb(it) }))
     }
 
     /** On the ground again, for the inventory icon. */

@@ -325,7 +325,7 @@ CHAT | >There's a hand following you. | (happy)Isn't he sweet? | >Whose hand is 
 CHAT | >How do you raise the dead? | You shout at the ground until somebody complains. | >That works? | (evil)Try it at a graveyard. At midnight. Alone.
 CHAT | (think)What size is your ribcage, master? | >Why do you want to know? | (happy)No reason! | (evil)Breathe in for me.
 CHAT | >Why do you float? | (angry)A queen does not touch the ground. The ground is for staff. | >Your staff? | (evil)Under the ground, dear. My staff is under it.
-CHAT | >Did you make that crossbow yourself? | (happy)Bone, every bit of it. | >Which animal? | (laugh)Animal! You're adorable.
+CHAT | >Did you bind that book yourself? | (happy)Skin, every page of it. | >Which animal? | (laugh)Animal! You're adorable.
 CHAT | (happy)I'm throwing a party tonight. Everybody will be there. | >Everybody? | (evil)The whole cemetery.
 CHAT | >Why are your eyes red? | (sad)I cried for a week when my cat died. | >I'm sorry. | (evil)Then I remembered what I do for a living. He's fine now. Mostly.
 HURT | (angry)Someone get a needle and thread. | >Do you want a bandage? | (evil)A bandage? I want the arm of the one who did this.

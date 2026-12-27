@@ -426,6 +426,18 @@ object NpcCombatAudio {
     ): Boolean =
         animation(npc.world, anim)?.hasAudibleFrameSounds == true
 
+    /** A frame sound that reaches this far is heard from a pet beside his owner or at his enemy. */
+    const val PET_HEARING_TILES = 8
+
+    /**
+     * PETFIJN-2712 (owner 2026-12-27: "crazy gnome ags spec heeft geen geluid hit ook niet"): a player's own swing carries its sound one or two tiles
+     * far, enough for himself; of a pet next to him nothing is left of it. Only a sound that reaches [PET_HEARING_TILES] counts for a pet.
+     */
+    fun heardFromPet(
+        npc: Npc,
+        anim: Int,
+    ): Boolean = (animation(npc.world, anim)?.widestFrameSound ?: 0) >= PET_HEARING_TILES
+
     /**
      * Breach monsters are OSRS npcs whose attack, hit and death sounds every player nearby hears (breach audit 2026-09-27, A5):
      * their radius-0 cues go out as area sounds at the monster ([gg.rsmod.plugins.content.combat.attack.NpcAttacks.BREACH_SOUND_RADIUS]).

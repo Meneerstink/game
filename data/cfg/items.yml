@@ -319428,37 +319428,37 @@
   weight: 0.01
   equipment: null
 - id: 26268
-  name: "Lil' Ahrim"
+  name: "Blighted Ahrim"
   examine: "A tiny Ahrim the Blighted. He still mutters spells."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26270
-  name: "Lil' Dharok"
+  name: "1 HP Dharok"
   examine: "A tiny Dharok the Wretched. Mind the greataxe."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26272
-  name: "Lil' Guthan"
+  name: "Vampire Guthan"
   examine: "A tiny Guthan the Infested, spear and all."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26274
-  name: "Lil' Karil"
+  name: "Karil the Silent"
   examine: "A tiny Karil the Tainted. He never misses a step."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26276
-  name: "Lil' Torag"
+  name: "Tank Torag"
   examine: "A tiny Torag the Corrupted with his two hammers."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26278
-  name: "Lil' Verac"
+  name: "Verac the Merciless"
   examine: "A tiny Verac the Defiled, swinging his flail."
   tradeable: false
   weight: 1.0
@@ -320834,7 +320834,7 @@
   weight: 1.0
   equipment: null
 - id: 26457
-  name: "Stranger"
+  name: "Backstabber"
   examine: "You didn't see him."
   tradeable: false
   weight: 1.0
@@ -320852,13 +320852,13 @@
   weight: 1.0
   equipment: null
 - id: 26470
-  name: "Lil' Spooky Queen"
+  name: "Queen of Bones"
   examine: "She is measuring you for a coffin."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26472
-  name: "Lil' Ghost Queen"
+  name: "Haunted Queen"
   examine: "You can see right through her. She has a ballista."
   tradeable: false
   weight: 1.0
