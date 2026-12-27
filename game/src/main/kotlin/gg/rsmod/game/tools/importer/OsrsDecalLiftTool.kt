@@ -195,7 +195,7 @@ object OsrsDecalLiftTool {
     private const val DRAPE_CLEARANCE = 9.0
 
     /**
-     * SPELER-20261226-16 (owner 2026-12-26: 'visuele bug op alle ma2 capes ancient capes nu is t embleem flikkert en is niet volledig'). The
+     * SPELER-20261226-16, the Ancient, Guthix, Zamorak and Deadman imbued capes (owner 2026-12-26: 'visuele bug op alle ma2 capes ancient capes nu is t embleem flikkert en is niet volledig'). The
      * emblem of the Ancient and Guthix imbued capes lay up to 12 units inside the cloth. [fitSheet] cuts a picture along the folds, which
      * leaves slits in a thin ring. Here the emblem is one whole piece of cloth of its own: cut into small faces that share their corners, and
      * laid over the folds [clearance] in front of the highest cloth close by, so nothing of the cape comes through and no slit opens. Every
@@ -737,7 +737,7 @@ object OsrsDecalLiftTool {
                 val current = ModelArchive.read(library, id) ?: return@forEach
                 val model = runCatching { Rev667ModelDecoder.decode(current) }.getOrNull() ?: return@forEach
                 // Never write a mesh this codec cannot reproduce byte for byte.
-                if (!Rev667ModelEncoder.encode(model).contentEquals(current)) return@forEach
+                if (runCatching { Rev667ModelEncoder.encode(model) }.getOrNull()?.contentEquals(current) != true) return@forEach
                 if (fit || drape) {
                     val fitted = (if (drape) drapeSheet(model) else fitSheet(model)) ?: return@forEach
                     println("DECAL model $id: sheet fitted to the cloth, ${model.faceCount} -> ${fitted.faceCount} faces, ${model.vertexCount} -> ${fitted.vertexCount} vertices")
