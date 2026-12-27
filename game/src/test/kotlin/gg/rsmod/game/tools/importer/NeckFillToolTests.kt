@@ -43,11 +43,16 @@ class NeckFillToolTests {
     }
 
     @Test
-    fun `a filled body has the neck in its third worn slot and a second run changes nothing`() = cache { library ->
+    fun `a filled body has the neck in its first free worn slot and a second run changes nothing`() = cache { library ->
         val masori = library.data(19, 22380 ushr 8, 22380 and 0xFF)!!
-        val once = NeckFillTool.fill(masori, NeckFillTool.slots(22380))
-        assertContentEquals(once, NeckFillTool.fill(once, NeckFillTool.slots(22380)))
-        assertEquals(mapOf(78 to NeckFillTool.MAN, 79 to NeckFillTool.WOMAN), NeckFillTool.slots(22380))
+        val slots = NeckFillTool.slots(22380, masori)
+        val once = NeckFillTool.fill(masori, slots)
+        // The man has bare arms as his second model, the woman has none: the client skips a third model without a second (seen 27-12, Dagon'hai).
+        assertEquals(mapOf(78 to NeckFillTool.MAN, 26 to NeckFillTool.WOMAN), slots)
+        assertEquals(slots, NeckFillTool.slots(22380, once))
+        assertContentEquals(once, NeckFillTool.fill(once, NeckFillTool.slots(22380, once)))
+        val robe = library.data(19, 22874 ushr 8, 22874 and 0xFF)!!
+        assertEquals(mapOf(24 to NeckFillTool.MAN, 26 to NeckFillTool.WOMAN), NeckFillTool.slots(22874, robe))
         assertEquals(0, once.last().toInt())
         assertContentEquals(masori.copyOf(masori.size - 1), once.copyOf(masori.size - 1))
     }

@@ -605,8 +605,11 @@ object QuestTab {
     fun subjectLabel(subject: Subject, selected: Subject): String =
         if (subject == selected) "<col=ffffff>${QuestTabInfo.title(subject)}</col>" else QuestTabInfo.title(subject)
 
+    /** The tabs with a way into the Info window: Deadman, and the bracket headers of the quest list. */
+    private val INFO_FROM = setOf(Tab.QUESTS, Tab.DEADMAN)
+
     fun openInfo(player: Player, subject: Subject = Subject.LOYALTY) {
-        if (selected(player) != Tab.DEADMAN || !player.interfaces.isVisible(Tab.DEADMAN.panel)) return
+        if (selected(player).let { it !in INFO_FROM || !player.interfaces.isVisible(it.panel) }) return
         player.openInterface(INFO, InterfaceDestination.MAIN_SCREEN)
         N108Ui.reset(player, INFO)
         player.setInterfaceEvents(INFO, I.CLOSE, -1..-1, EVENTS_OP1)

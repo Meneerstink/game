@@ -291,6 +291,10 @@ on_world_init {
         while (true) {
             wait(1)
             CoxRaids.tick(world)
+            // SPELER-20261226-4: nobody keeps the Raiding Party tab outside the raid; a raider who died comes back in on_player_death.
+            world.players.forEach { p ->
+                if (p.attr[CoxPartyTab.RAID] != null && p.attr[COX_DIED_IN] == null && !p.isDead() && CoxRaids.raidAt(p.tile) == null) CoxRaids.leftWithoutSteps(p)
+            }
         }
     }
 }

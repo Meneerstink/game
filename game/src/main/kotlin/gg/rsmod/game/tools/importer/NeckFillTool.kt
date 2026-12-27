@@ -1,6 +1,8 @@
 package gg.rsmod.game.tools.importer
 
 import com.displee.cache.CacheLibrary
+import gg.rsmod.game.fs.def.ItemDef
+import io.netty.buffer.Unpooled
 
 /**
  * SPELER-20261226-14 / -15 (owner: "bij dragen masori body f is de nek onzichtbaar", "bij t dragen van eclipse body ook gedeelte van de nek
@@ -9,8 +11,9 @@ import com.displee.cache.CacheLibrary
  * carries that piece of skin itself (kit 56 model 456, kit 18 model 292).
  *
  * Two small skin models ([neck]) hang exactly on the lower edge of the 667 heads, follow the same vertex labels as the 667 torso (2 at the
- * head, 8 at the chest) and disappear inside the body. They fill the free third worn-model slot of the bodies (item opcode 79 woman, 78
- * man); the five robes whose third man's slot already holds the bare upper arms (model 29538) get both in one model.
+ * head, 8 at the chest) and disappear inside the body. They fill the first free worn-model slot of the bodies: the client draws the third
+ * one (item opcode 79 woman, 78 man) only when the second (26, 24) is there, so a body with one model gets the neck as its second. The five
+ * robes whose third man's slot already holds the bare upper arms (model 29538) get both in one model.
  * Measured and judged per body on work/run-2712/fotos/hals*.png (halsmeet.py: the depth of every back).
  *
  * Usage: NeckFillTool plan|apply
@@ -113,9 +116,9 @@ object NeckFillTool {
         return model
     }
 
-    /** The third worn model ([slot] 78 man, 79 woman) set behind everything else in the definition; the client keeps the last one it reads. */
+    /** The worn model of [slot] (24 / 78 man, 26 / 79 woman) set behind everything else in the definition; the client keeps the last one it reads. */
     fun withWornModel(item: ByteArray, slot: Int, model: Int): ByteArray {
-        require(item.last() == 0.toByte() && slot in setOf(78, 79) && ModelArchive.isWide(model))
+        require(item.last() == 0.toByte() && slot in setOf(24, 26, 78, 79) && ModelArchive.isWide(model))
         val wide = byteArrayOf(ModelArchive.OBJ_WIDE_MODEL.toByte(), slot.toByte(), (model ushr 24).toByte(), (model ushr 16).toByte(), (model ushr 8).toByte(), model.toByte())
         return item.copyOf(item.size - 1) + wide + 0
     }
@@ -129,12 +132,23 @@ object NeckFillTool {
             if (contains(bytes, next.copyOfRange(next.size - 7, next.size - 1))) bytes else next
         }
 
-    fun slots(id: Int): Map<Int, Int> =
-        linkedMapOf<Int, Int>().apply {
-            if (id in MAN_BODIES) put(78, MAN)
+    /** The models body [id] gets, by slot; [item] = its definition, that tells which slot is the first free one. */
+    fun slots(id: Int, item: ByteArray): Map<Int, Int> {
+        val second = secondModels(item)
+        fun free(slot: Int, third: Int, neck: Int) = if (second[slot].let { it == null || it == neck }) slot else third
+        return linkedMapOf<Int, Int>().apply {
+            if (id in MAN_BODIES) put(free(24, 78, MAN), MAN)
             if (id in MAN_BODIES_WITH_ARMS) put(78, MAN_WITH_ARMS)
-            if (id in WOMAN_BODIES) put(79, WOMAN)
+            if (id in WOMAN_BODIES) put(free(26, 79, WOMAN), WOMAN)
         }
+    }
+
+    /** The second worn models of an item definition: opcode 24 (man) and 26 (woman), as the wide opcode 240 too. */
+    private fun secondModels(item: ByteArray): Map<Int, Int> {
+        val def = ItemDef(0)
+        def.decode(Unpooled.wrappedBuffer(item))
+        return listOf(24 to def.maleSecondModel, 26 to def.femaleSecondModel).filter { it.second != -1 }.toMap()
+    }
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -151,9 +165,10 @@ object NeckFillTool {
             }
             for (id in (WOMAN_BODIES + MAN_BODIES + MAN_BODIES_WITH_ARMS).distinct().sorted()) {
                 val current = library.data(ITEM_INDEX, id ushr 8, id and 0xFF) ?: error("item $id missing")
-                val wanted = fill(current, slots(id))
+                val slots = slots(id, current)
+                val wanted = fill(current, slots)
                 if (wanted.contentEquals(current)) continue
-                println("ITEM $id ${slots(id)}")
+                println("ITEM $id $slots")
                 mutations += CacheMutation(ITEM_INDEX, id ushr 8, id and 0xFF, wanted, "neck under the head of body $id", CacheItemProbeTool.sha1(current))
             }
         } finally {

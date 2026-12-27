@@ -52,6 +52,17 @@ class CoxUnclaimedRewardTests {
         assertEquals(0, CoxStorage.privateItems(p).size)
     }
 
+    /** SPELER-20261226-4: teleported out past the steps - the party tab goes back to the chat, and only once. */
+    @Test
+    fun `whoever is out without the steps loses the raid's tab and potions`() {
+        val p = player("coxteleported")
+        p.attr[CoxPartyTab.RAID] = 987654L
+        CoxRaids.leftWithoutSteps(p)
+        assertNull(p.attr[CoxPartyTab.RAID])
+        val rules = File("src/main/kotlin/gg/rsmod/plugins/content/activity/cox/cox_raid.plugin.kts").readText()
+        assertTrue(rules.contains("p.attr[COX_DIED_IN] == null && !p.isDead() && CoxRaids.raidAt(p.tile) == null) CoxRaids.leftWithoutSteps(p)"))
+    }
+
     @Test
     fun `the party board, party window, party tab and reward buttons open their click events`() {
         val root = File("src/main/kotlin/gg/rsmod/plugins/content/activity/cox")

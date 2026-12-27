@@ -19,7 +19,7 @@ class SkillGuideExactOsrsToolTests {
             val rowSw = SkillGuideOsrsTool.gosubs(read(SkillGuideOsrsTool.ROW_SCRIPT_SWITCH))
             (tabSw.values + rowSw.values + SkillGuideOsrsTool.SKILL_SCRIPT).forEach { read(it) }
             val before = HashMap(cache)
-            if (!SkillGuideExactOsrsTool.done(read)) cache.putAll(SkillGuideExactOsrsTool.plan(read) { println(it) })
+            cache.putAll(SkillGuideExactOsrsTool.plan(read) { println(it) })
             before to cache
         } finally {
             library.close()

@@ -67,14 +67,14 @@ object CoxRaids : KLogging() {
      * where the raider stood - on death, on leaving and on logging out (16-11 breaktest: only death did it, so an overload walked out
      * of the raid with a coxleave or a logout).
      */
-    fun dropRaidItems(player: Player, at: Tile) {
+    fun dropRaidItems(player: Player, at: Tile?) {
         val raidOnly = raidOnlyLocal()
         listOf(player.inventory, player.equipment).forEach { container ->
             for (slot in 0 until container.capacity) {
                 val item = container[slot] ?: continue
                 if (item.id !in raidOnly) continue
                 container.remove(item.id, item.amount, beginSlot = slot)
-                player.world.spawn(gg.rsmod.game.model.entity.GroundItem(item.id, item.amount, Tile(at), player))
+                if (at != null) player.world.spawn(gg.rsmod.game.model.entity.GroundItem(item.id, item.amount, Tile(at), player))
             }
         }
     }
@@ -413,14 +413,30 @@ object CoxRaids : KLogging() {
     fun leave(player: Player) {
         val raid = raidAt(player.tile)
         if (raid != null) dropRaidItems(player, player.tile)
+        player.moveTo(OUTSIDE)
+        cleanUp(player)
+        if (raid != null) { releaseIfEmpty(raid); if (!raid.closed) syncReload(raid) }   // a leader who left hands 'Reload' on
+    }
+
+    /**
+     * SPELER-20261226-4: a teleport that does not ask the raid (a staff ::tele) took a raider away without [leave], and the Raiding Party tab,
+     * the points and the raid items came along. Checked every tick: whoever still has the party tab and stands in no raid has left it.
+     */
+    fun leftWithoutSteps(player: Player) {
+        val raid = player.attr[CoxPartyTab.RAID]?.let { byId(it) }
+        dropRaidItems(player, raid?.let { spawnTile(it) })
+        cleanUp(player)
+        if (raid != null && !raid.closed) syncReload(raid)
+    }
+
+    /** Everything of the raid that a player carries or sees, gone. */
+    private fun cleanUp(player: Player) {
         CoxStorage.clearRaidItems(player)   // fixronde 26-11: raid-only items in the private storage stay in this raid
         player.attr[gg.rsmod.game.model.attr.LOC_ALIAS_ATTR]?.clear()   // no 'Reload' steps alias outside (only CoX uses it)
-        player.moveTo(OUTSIDE)
         CoxPartyTab.close(player)
         CoxPointsOverlay.close(player)
         CoxRewards.dropUnclaimed(player, player.world)
         CoxPotions.clear(player)
-        if (raid != null) { releaseIfEmpty(raid); if (!raid.closed) syncReload(raid) }   // a leader who left hands 'Reload' on
     }
 
     /** Called every few ticks (cox_raid.plugin.kts): logouts and leavers free the instance. */
