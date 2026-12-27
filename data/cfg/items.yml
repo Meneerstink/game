@@ -320863,3 +320863,63 @@
   tradeable: false
   weight: 1.0
   equipment: null
+- id: 26474
+  name: "Amlodd"
+  examine: "He has never lost a war. He has never finished one either."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26476
+  name: "Cadarn"
+  examine: "Whatever you do, do not mention the pigtails."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26478
+  name: "Crwys"
+  examine: "This isn't even his final form."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26480
+  name: "Iorwerth"
+  examine: "Dead for centuries. Still fabulous."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26482
+  name: "Meilyr"
+  examine: "Wipe your feet before you pet him."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26484
+  name: "Trahaearn"
+  examine: "The party has been going on since the Second Age."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26486
+  name: "Annihilation"
+  examine: "The end of all things. He knits."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26488
+  name: "Morrigan"
+  examine: "WHAT?"
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26490
+  name: "Zuriel"
+  examine: "In no hurry whatsoever."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26492
+  name: "Deadman"
+  examine: "He knows exactly what's in your bank."
+  tradeable: false
+  weight: 1.0
+  equipment: null

@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import gg.rsmod.game.fs.def.AnimDef
 import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
@@ -15,6 +16,8 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.path.MeleeReach
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.timer.FROZEN_TIMER
+import gg.rsmod.game.model.timer.MIASMIC_IMMUNITY_TIMER
+import gg.rsmod.game.model.timer.MIASMIC_TIMER
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ProjectileType
 import gg.rsmod.plugins.api.Skills
@@ -47,6 +50,7 @@ import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.content.combat.strategy.magic.SpellSounds
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
+import gg.rsmod.plugins.content.items.osrs.OsrsSfx
 import gg.rsmod.plugins.content.mechanics.poison.Poison
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurse
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
@@ -56,6 +60,7 @@ import gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers
 import gg.rsmod.plugins.content.mechanics.pvp.AreaState
 import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
+import gg.rsmod.plugins.content.mechanics.weapons.HandCannon
 import gg.rsmod.plugins.content.npcs.definitions.barrows.BarrowsSetEffects
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Effect
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Special
@@ -119,6 +124,13 @@ object BarrowsPets {
     /** The Hopeless creature: what a meal of his enemy gives him, and how far his despair lowers Attack, Strength and Defence. */
     const val FEEDS = 10
     const val DESPAIR_DRAIN = 3
+
+    /** GEARPETS-2712, Zuriel's miasma: 10 ticks = 6 seconds, then as long without as after the spell itself (MagicCombatStrategy). */
+    const val MIASMA_TICKS = 10
+    const val MIASMA_REST = 15
+
+    /** Owner 2026-12-27: the four funny ones dance "zeldzaam", about once in ten minutes with nothing to do. */
+    const val DANCE_CHANCE = 1000
 
     /** "1 op 5 rake klappen". */
     const val UNIQUE_EFFECT_PERCENT = 20
@@ -632,7 +644,7 @@ object BarrowsPets {
             when (brother.special) {
                 Special.RAGE -> anger(pet, SPECIAL_DHAROK_EXTRA)
                 Special.BERSERK -> anger(pet, SPECIAL_EXTRA)
-                Special.GODSWORD, Special.JUMPSCARE -> SPECIAL_EXTRA
+                Special.GODSWORD, Special.JUMPSCARE, Special.AIMED_SHOT, Special.DISRUPT -> SPECIAL_EXTRA
                 else -> 0
             }
     }
@@ -737,7 +749,9 @@ object BarrowsPets {
                 if (drained > 0) PetMessages.special(owner, brother, target, drained)
             }
             Special.SEVER -> if (sever(target)) PetMessages.special(owner, brother, target)
-            Special.RAGE, Special.PIERCE, Special.GODSWORD, Special.BERSERK, Special.DOUBLE_STAB, Special.JUMPSCARE -> PetMessages.special(owner, brother, target)
+            Special.RAGE, Special.PIERCE, Special.GODSWORD, Special.BERSERK, Special.DOUBLE_STAB, Special.JUMPSCARE, Special.AIMED_SHOT,
+            Special.DISRUPT,
+            -> PetMessages.special(owner, brother, target)
             Special.DESPAIR -> {
                 val drained = listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).maxOf { drainTo(target, it, DESPAIR_DRAIN) }
                 if (drained > 0) PetMessages.special(owner, brother, target, drained)
@@ -900,6 +914,14 @@ object BarrowsPets {
         val projectile: Int = -1,
         /** Heard at his enemy when it lands. */
         val impactSound: Int = -1,
+        /** How it flies, when not as his ordinary shot. */
+        val projectileType: ProjectileType? = null,
+        /** On his enemy when it lands, instead of his ordinary one. */
+        val impactGraphic: Int = -1,
+        /** Heard at the same moment as [sound]. */
+        val second: Int = -1,
+        /** What it hits with, when not his own style. */
+        val hitType: HitType? = null,
     )
 
     internal fun move(brother: FightingPet): Move? =
@@ -913,6 +935,14 @@ object BarrowsPets {
             Special.RAISE -> Move(STAFF_OF_THE_DEAD_SPECIAL, OsrsGfx.SOTD_SPECIAL_START, 0, brother.attackSound)
             // Concentrated Shot (heavy_ballista.plugin.kts).
             Special.FADE -> Move(OsrsSeq.BALLISTA_SPECIAL_ATTACK, OsrsGfx.BALLISTA_SPECIAL, 0, Sfx.POWERSHOT)
+            // The aimed shot of the Hand cannon (hand_cannon.plugin.kts); the animation carries the bang.
+            Special.AIMED_SHOT -> Move(HandCannon.SPECIAL_ANIMATION, HandCannon.SPECIAL_GRAPHIC, 0, -1, projectileType = ProjectileType.HAND_CANNON_SPECIAL)
+            // Disrupt (voidwaker.plugin.kts): magic damage, lightning on the enemy, two sounds at once.
+            Special.DISRUPT ->
+                Move(
+                    OsrsSeq.HUMAN_SPECIAL02_VOIDWAKER, OsrsGfx.VOIDWAKER_SPECIAL, 0, OsrsSfx.SUPERIOR_DEMONBANE_CAST, impactGraphic = OsrsGfx.VOIDWAKER_IMPACT,
+                    second = OsrsSfx.TOA_WARDENS_SQUARE_THUNDER1, hitType = HitType.MAGIC,
+                )
             else -> null
         }
 
@@ -935,8 +965,9 @@ object BarrowsPets {
         val defiled = brother.effect == Effect.DEFILER && BarrowsSetEffects.rolls(pet.world, effectChance(brother))
 
         fun rollHit(): Int {
+            // The Voidwaker never misses, but Protect from Summoning still keeps it off.
             val lands = (due && brother.special == Special.PIERCE) ||
-                (!blocked && (defiled || butchers(brother, target) || brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()))
+                (!blocked && (defiled || (due && brother.special == Special.DISRUPT) || butchers(brother, target) || brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()))
             return if (film != null) roll(pet, brother, target, due).coerceAtLeast(1) else if (lands) roll(pet, brother, target, due) else 0
         }
         val first = rollHit()
@@ -968,12 +999,13 @@ object BarrowsPets {
         }
         // One source per sound: an animation whose own sound reaches his owner is already heard by everyone near it.
         if (attackSound >= 0 && !NpcCombatAudio.heardFromPet(pet, animation)) FamiliarAudio.play(owner, attackSound, at = pet.tile)
+        if (move != null && move.second >= 0) FamiliarAudio.play(owner, move.second, at = pet.tile)
         if (brother.combatClass == CombatClass.MELEE) target.animate(CombatConfigs.getBlockAnimation(target), priority = false)
 
         var delay = 1
         // The owner 2026-12-26: "de pijl van ahrims pet wordt te hoog afgevuurd", Karil's too - a man's height, for a small pet. Ice Blitz has
         // no projectile of its own, a melee pet's ice (Durial321) flies like any spell's.
-        val type = brother.projectileType ?: ProjectileType.MAGIC.takeIf { ice != null }
+        val type = move?.projectileType ?: brother.projectileType ?: ProjectileType.MAGIC.takeIf { ice != null }
         if (type != null && projectile >= 0) {
             pet.world.spawn(
                 pet.createProjectile(
@@ -1003,6 +1035,7 @@ object BarrowsPets {
                                 if (iceLands(owner, target, ice)) PetMessages.freezes(owner, brother, target)
                                 if (forcedEffect) BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.EFFECT)
                             } else {
+                                if (move != null && move.impactGraphic >= 0) target.graphic(move.impactGraphic)
                                 if (brother.impactGraphic >= 0) target.graphic(brother.impactGraphic, brother.impactHeight)
                                 val impactSound = move?.impactSound?.takeIf { it >= 0 } ?: brother.impactSound
                                 if (impactSound >= 0) FamiliarAudio.play(owner, impactSound, at = target.tile)
@@ -1018,7 +1051,7 @@ object BarrowsPets {
                         BarrowsPetMoments.petHit(owner, pet, brother, target, dealt)
                     }
                 },
-                hitType = if (ice != null) HitType.MAGIC else brother.hitType,
+                hitType = if (ice != null) HitType.MAGIC else move?.hitType ?: brother.hitType,
             )
         }
     }
@@ -1078,6 +1111,15 @@ object BarrowsPets {
                 if (target.isDead() || Poison.isPoisoned(target) || !Poison.poison(target, POISON_DAMAGE)) return
                 PetMessages.effect(owner, brother, target)
             }
+            // Zuriel's Miasmic Barrage, much shorter than the player's spell (80 ticks). A monster has nothing the spell slows, a player who is
+            // slowed or was just now is left alone.
+            Effect.MIASMA -> {
+                if (target !is Player || target.isDead() || !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
+                if (target.timers.has(MIASMIC_TIMER) || target.timers.has(MIASMIC_IMMUNITY_TIMER)) return
+                target.timers[MIASMIC_TIMER] = MIASMA_TICKS
+                target.timers[MIASMIC_IMMUNITY_TIMER] = MIASMA_TICKS + MIASMA_REST
+                PetMessages.effect(owner, brother, target)
+            }
             // Her pup runs to the enemy and brings back what she hit, for her owner.
             Effect.FETCH -> {
                 if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
@@ -1116,9 +1158,36 @@ object BarrowsPets {
                 if (PetShapes.life(pet)) PetMessages.rises(player, it, pet.getCombatTarget())
             }
             if (it.special == Special.JUMPSCARE && idle(pet) && player.world.random(PetShapes.SCARE_CHANCE - 1) == 0) PetShapes.scare(pet)
+            if (it.dance >= 0) dance(player, pet, it)
             BarrowsPetMoments.tick(player, pet, it)
             BarrowsPetTalk.meet(player, pet, it)
         }
+    }
+
+    /** The cycle his dance ends and where he does it. */
+    private val DANCING = AttributeKey<Pair<Int, Tile>>()
+
+    /** GEARPETS-2712: his emote, only while he and his owner stand still in peace; it stops when he is needed. */
+    private fun dance(
+        owner: Player,
+        pet: Npc,
+        brother: FightingPet,
+    ) {
+        val now = owner.world.currentCycle
+        val still = idle(pet) && !owner.isBeingAttacked() && owner.getCombatTarget() == null && !pet.hasMoveDestination() && !owner.hasMoveDestination()
+        val busy = pet.attr[DANCING]
+        if (busy != null) {
+            if (now >= busy.first || !still || pet.tile != busy.second) {
+                pet.attr.remove(DANCING)
+                // In a fight his own attack takes over.
+                if (now < busy.first && pet.getCombatTarget() == null && !pet.isDead()) pet.animate(-1)
+            }
+            return
+        }
+        if (!still || owner.world.random(DANCE_CHANCE - 1) != 0) return
+        val length = owner.world.definitions.getNullable(AnimDef::class.java, brother.dance)?.cycleLength ?: return
+        pet.attr[DANCING] = (now + length) to pet.tile
+        pet.animate(brother.dance)
     }
 
     /** The cycle a player last ate ([ate], from Foods.eat), and the last meal the Hopeless creature took his share of. */

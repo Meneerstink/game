@@ -70,9 +70,10 @@ interface FightingPet {
     /**
      * What happens now and then on a landed hit. WRETCHED_STRENGTH .. DRAIN are the Barrows set effects; ICE an Ice Barrage instead of his
      * weapon; LEECH_PRAYER, LEECH_BLOOD and POISON follow a hit; COWS: a cow always gets his highest hit;
-     * HOPELESS: three lives, and he feeds on what his enemy eats; FETCH: her pup brings her owner what she hit.
+     * HOPELESS: three lives, and he feeds on what his enemy eats; FETCH: her pup brings her owner what she hit; MIASMA: a player attacks half as
+     * fast for a moment.
      */
-    enum class Effect { NONE, WRETCHED_STRENGTH, INFESTATION, DEFILER, DRAIN, ICE, LEECH_PRAYER, LEECH_BLOOD, POISON, COWS, HOPELESS, FETCH }
+    enum class Effect { NONE, WRETCHED_STRENGTH, INFESTATION, DEFILER, DRAIN, ICE, LEECH_PRAYER, LEECH_BLOOD, POISON, COWS, HOPELESS, FETCH, MIASMA }
 
     /** The little one that walks behind him ([PetCompanions]). */
     val companion: PetCompanions.Kind? get() = null
@@ -80,8 +81,11 @@ interface FightingPet {
     /** Every this many cycles one of his attacks that lands is an Ice Blitz ([BarrowsPets.iceSpell]); 0 = never. */
     val iceCycles: Int get() = 0
 
+    /** GEARPETS-2712: the emote he does now and then when there is nothing to fight ([BarrowsPets.dance]); -1 = none. */
+    val dance: Int get() = -1
+
     /** His special move, by itself every two minutes; NONE = he has none. */
-    enum class Special { NONE, RAGE, HEAL, DRAIN, PIERCE, GODSWORD, BERSERK, SEVER, GOD_DRAIN, DOUBLE_STAB, DESPAIR, JUMPSCARE, RAISE, FADE }
+    enum class Special { NONE, RAGE, HEAL, DRAIN, PIERCE, GODSWORD, BERSERK, SEVER, GOD_DRAIN, DOUBLE_STAB, DESPAIR, JUMPSCARE, RAISE, FADE, AIMED_SHOT, DISRUPT }
 
     val combatClass: CombatClass
         get() =

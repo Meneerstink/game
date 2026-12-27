@@ -363,6 +363,216 @@ HOMES | 14646 14647 14645
 WORN | Ghost | Ghostly | White | Ectoplasm | Robin hood | Bedsheet
 """
 
+    private const val AMLODD = """
+CHAT | (happy)Ah, soldier! Report! | >There's nothing to report. | (angry)Then INVENT something! How do you think I became a general?
+CHAT | >How many battles have you won? | (think)Won, lost... these are civilian words. | >So none? | (worried)We came second in a lot of them.
+CHAT | >Why are your boots so big? | (angry)They are COMMAND boots. | >But what's in them? | (happy)My spare boots.
+CHAT | I've drawn a battle plan. Look. | >That's a picture of a horse. | (think)Yes. That's the plan. We need a horse.
+CHAT | >What's the most important thing in war? | (happy)Morale! | >And courage? | (confused)God, no. Courage gets you to the front. I stand at the back.
+CHAT | (sad)My army left me, you know. | >All of them? | (sad)He said he was going out for milk.
+CHAT | >Can I be a general too? | (laugh)Ha! You? You'd have to start at the bottom. | >I'm your master. | (think)That IS the bottom.
+HURT | (worried)I'm wounded, soldier! Write this down! | >Where does it hurt? | (sad)In my reputation.
+HOME | (happy)Lletya! I defended this place for forty years! | >Against whom? | (think)Nobody came. That's how good I was.
+WEARING | (happy)Crystal armour! Now THAT is a uniform! | >Do I look like an officer? | (think)You look like a chandelier. But a brave one.
+FIRST | (happy)My crystal! Did you find it on the battlefield? | >I bought it. | (worried)We'll say the battlefield.
+LAST | (happy)Is that a hat for ME? | >It's a party hat. | (angry)It's a VICTORY hat! Now find me a victory!
+STRANGER | (angry)Stand up straight when you walk past a general!
+GREET | At ease, recruit. You may admire the boots.
+HUSH | Radio silence. Understood. I'll use my flags.
+LOUD | (happy)Permission to shout? SPLENDID! ATTENTIOOON!
+HOMES | 9265 8754 9009
+WORN | Crystal | Imbued Saradomin | Saradomin
+"""
+
+    private const val CADARN = """
+CHAT | >About your hair... | (angry)What about it? | >It's very... nice? | (happy)Thank you. It's the conditioner. | (angry)Tell anyone and you're dead.
+CHAT | >Did you really lose a bet? | (angry)The bet was: 'I can shoot better with one eye closed'. | >And you lost? | (sad)I closed the wrong one.
+CHAT | >What do you put in your beard? | (happy)Strawberry oil. | >And the pigtails? | (evil)The blood of people who ask about the pigtails.
+CHAT | (think)Do these pigtails make me look soft? | >No! Not at all! | (angry)You said that very quickly.
+CHAT | >Has anybody ever laughed at you? | Once. A big fellow. In a tavern. | >What happened? | (happy)We're friends now. I visit his grave every week.
+CHAT | (sad)My father wanted me to be bald. | >Bald? | (sad)Like him. Like his father. Seven generations of shiny men. | (happy)And then ME.
+CHAT | >Could you do MY hair? | (happy)Oh! Sit down! Sit down! | (think)...Hm. | (sad)I'm an elf, not a miracle worker.
+HURT | (sad)They pulled it. They pulled my left one. | >Your arm? | (angry)My PIGTAIL!
+HOME | (angry)Lletya. This is where the hairdresser lives. | >The one who did that? | (evil)Used to live. Used to.
+WEARING | (happy)Look at us! Matching armour! | >Should I grow pigtails too? | (worried)One of us is enough. The world isn't ready.
+FIRST | (worried)Put those scissors down. Slowly. | >They're for sheep! | (angry)And I'm NOT A SHEEP! PUT THEM DOWN!
+LAST | (happy)Ooh. Is that 'Sunset Salmon'? | >It says 'pink'. | (angry)It says 'pink' to an AMATEUR.
+STRANGER | (angry)Go on. Laugh. See what happens to your teeth.
+GREET | Nice hair. Mine's better. Move along.
+HUSH | (angry)Fine. But the hair will keep talking.
+LOUD | (happy)Good! I've got nineteen new insults and a braiding tip!
+HOMES | 9265 8754 9009
+WORN | Crystal | Imbued Guthix | Guthix | Robin hood
+"""
+
+    private const val CRWYS = """
+CHAT | (angry)Don't come closer! I'm charging my energy! | >How long does that take? | (think)Four days. Five with adverts.
+CHAT | >Is that your natural hair? | (happy)It turned blue when I got angry. | >And before that? | (sad)I had a parting. Like an accountant.
+CHAT | >Who trained you? | An old man on a tiny island. | >What did he teach you? | (think)To deliver milk. | (confused)I'm starting to think he was just a milkman.
+CHAT | (evil)You haven't seen my final form. | >What does it look like? | (happy)The same. But the music is louder.
+CHAT | >Can you fly? | (angry)Of course I can fly! | >Show me! | (worried)...Not on a full stomach.
+CHAT | (sad)I had a rival. We fought every day for years. | >What happened? | (sad)He got a job. In insurance.
+CHAT | >Why do you shout before you attack? | (happy)It makes the arrow stronger! | >Does it? | (think)No. But the enemy covers his ears. And THEN I shoot.
+HURT | (angry)You think THIS hurts? | >Doesn't it? | (sad)Yes. Very much. I just wanted to say it dramatically.
+HOME | (happy)I can sense a great power in this village! | >Really? | (think)No. That's soup.
+WEARING | (happy)You're wearing the armour! The prophecy was true! | >What prophecy? | (worried)I'll write one tonight.
+FIRST | (happy)Yellow power! GIVE IT TO ME! | >It's a banana. | (angry)It's a POWER banana!
+LAST | (worried)Put that away. | >Is that how you got your hair blue? | (angry)It was ANGER! PURE ANGER! | (sad)And one bottle of that.
+STRANGER | (evil)Your power level... oh dear. Do you want to sit down?
+GREET | (happy)Finally, a worthy rival! No? Later then.
+HUSH | I shall train in silence. Hnnnngh.
+LOUD | (laugh)HAAAAAAAA! Oh, I needed that. My ears popped.
+HOMES | 9265 8754 9009
+WORN | Crystal | Dizana | Gilded | Black d
+"""
+
+    private const val IORWERTH = """
+CHAT | (happy)Hiii! Do my pigtails look even? | >The left one's a bit lower. | (sad)That's my skull. It's, like, on wonky.
+CHAT | >How did you die? | (sad)So I was running with a comb, right? | >That's it? | (happy)And then a dragon. But mostly the comb.
+CHAT | >Aren't you cold without skin? | (laugh)Babe, I'm literally always cool. | >That was terrible. | (sad)My tongue fell out years ago. I'm doing my BEST.
+CHAT | (happy)Truth or dare! | >Truth. | (evil)Will you miss your skin?
+CHAT | >Do you miss anything about being alive? | (think)Noses. | >Noses? | (sad)You never notice how much your glasses need one.
+CHAT | (worried)Omigosh. Don't look now. | >What is it? | (worried)That guy over there is wearing the SAME skeleton as me!
+CHAT | >How do your pigtails stay on? | (happy)Glue! | >Glue? | (think)And, like, a curse. But mostly glue.
+HURT | (sad)I chipped a tooth. And a hip. | >Does it hurt? | (happy)Not since, like, the funeral!
+HOME | (happy)I used to hang out here ALL the time! | >With friends? | (evil)From a branch, mostly.
+WEARING | (happy)Omigosh, TWINS! We match! | >You're a skeleton. | (evil)Give it time, babe.
+FIRST | (happy)Is that a mirror?! Gimme! | (sad)...Where's my face? | >You've been dead for years. | (happy)Oh right! Cheekbones, though! Look at them!
+LAST | (worried)Omigosh. Is that Brittany? | >It's just bones. | (sad)She was always losing her head.
+STRANGER | (happy)Hiii! Love the skin! Is it real?
+GREET | (happy)Besties? Besties! Don't touch the hair!
+HUSH | (sad)Fine. I'll just, like, rattle.
+LOUD | (happy)Yaaay! Okay so I have SO much gossip!
+HOMES | 9265 8754 9009
+WORN | Crystal | Ankou | Skeleton | Imbued Zamorak
+"""
+
+    private const val MEILYR = """
+CHAT | (worried)Stop right there. Wipe your feet. | >We're outside. | (angry)Then wipe the OUTSIDE.
+CHAT | >Why do you wear white in a fight? | (sad)So I know how badly it went.
+CHAT | >Do you ever get dirty? | (worried)Once. In the spring. | >What happened? | (sad)I had to move house.
+CHAT | (angry)Show me your hands. | >They're clean! | (angry)Turn them over. | >... | (worried)Oh no. Oh no no no.
+CHAT | >What are you afraid of? | (think)Swamps. Goblins. Other people's cups. | >And death? | (happy)Death is fine. Everybody gets washed.
+CHAT | (happy)I've alphabetised your bank. | >You did what? | (happy)And boiled the logs.
+CHAT | >Would you like a hug? | (worried)Would I like a WHAT? | >A hug. | (worried)With your WHOLE body?!
+HURT | (worried)It's red. Why is it red? I ordered WHITE! | >You're bleeding. | (angry)Then bleed for me, I've just done the laundry!
+HOME | (happy)Home! Smell that? | >I don't smell anything. | (happy)EXACTLY.
+WEARING | (happy)Oh, that armour is lovely. Is it polished? | >I spat on it and rubbed it. | (worried)I need to lie down.
+FIRST | (happy)Water! Pour it! Pour it over everything! | >Over you? | (worried)Is it filtered?
+LAST | (worried)WHAT is THAT?! | >It's my laundry. | (sad)It MOVED. I saw it move.
+STRANGER | (worried)Two steps back, please. Three. You smell of cow.
+GREET | No handshake. Don't take it personally. Do wash.
+HUSH | (happy)Quiet AND clean. You're finally learning.
+LOUD | (angry)Good, because I have a LIST about your boots!
+HOMES | 9265 8754 9009
+WORN | Crystal | White | Armadyl | Mythical
+"""
+
+    private const val TRAHAEARN = """
+CHAT | (happy)Master! You made it! Did you bring ice? | >Ice for what? | (laugh)For my head! And the drinks! In that order!
+CHAT | >How long have you been partying? | (think)What year is it? | >One hundred and sixty-nine. | (happy)Oh good. Only since Thursday then.
+CHAT | >Can you teach me to dance? | (happy)Easy! Pretend there's a spider in your trousers! | >And then? | (evil)Then I put a spider in your trousers.
+CHAT | (sad)I was going to be a miner, you know. Like my mother. | >Why didn't you? | (happy)The echo in there was AMAZING. I never did any digging.
+CHAT | >Why two buns? | One for the left foot, one for the right. | >That makes no sense. | (laugh)It does after four stouts!
+CHAT | (worried)Did I do anything stupid last night? | >You married a scarecrow. | (happy)Aww. How is she?
+CHAT | >What's your favourite song? | (happy)It goes: boom, boom, boom, OI! | >And the words? | (confused)Those WERE the words.
+HURT | (worried)I think I pulled something. | >A muscle? | (think)An arrow. Out of my leg.
+HOME | (happy)Lletya! I'm not allowed in here! Quick, act normal! | >What did you do? | (laugh)I danced on a table. The table was full. Of soup.
+WEARING | (happy)You came in the dress code! | >Is there a dress code? | (think)Shiny, or naked. You chose the good one.
+FIRST | (happy)BREAKFAST! | >It's beer. | (happy)It's got bubbles! That's fruit!
+LAST | (happy)Oh! Oh! Play it! PLAY IT! | >I can't play the lyre. | (laugh)Nobody can! Play it LOUD!
+STRANGER | (happy)You look like you need a dance and a wash!
+GREET | (happy)Plus one! You're on the list! Get in!
+HUSH | (sad)Silent disco. Fine. I'll wiggle.
+LOUD | (laugh)VOLUME! OH, I'VE MISSED YOU!
+HOMES | 9265 8754 9009
+WORN | Crystal | Imbued ancient | Party | Jester
+"""
+
+    private const val ANNIHILATION = """
+CHAT | (evil)I am the shadow at the end of the hall. | >Which hall? | (think)Yours. Your light's broken, by the way.
+CHAT | >Why are you called Annihilation? | (sad)My brother got 'Doom'. My sister got 'Despair'. | >And what did your parents call you? | (worried)...Kevin.
+CHAT | (evil)Would you like to hear my poem? | >Is it long? | (sad)It is called 'Black'. It goes: black, black, black. | >And then? | (sad)Grey. That's where it gets personal.
+CHAT | >Do you have any hobbies? | (evil)I sit in the dark. | >And? | (happy)...I knit. For the cat. He gets cold.
+CHAT | >Are you ever happy? | (angry)Never. It clashes with the cape. | >Not even now? | (worried)Stop looking at my mouth.
+CHAT | (evil)One day everything will end. | >That's sad. | (think)Not everything. Soup will probably be fine.
+CHAT | >What do you do on your day off? | (evil)I destroy worlds. | >Really? | (sad)I move the furniture three inches. Everybody trips.
+HURT | (sad)It hurts. Just like the poem said it would. | >Which poem? | (sad)All of them.
+HOME | (think)I was forged in this village. | >Of darkness? | (angry)Of CRYSTAL. The darkness was extra.
+WEARING | (evil)Black. A fine choice. | >It was the cheapest. | (sad)It always is.
+FIRST | (happy)A candle! For my window! | >I thought you hated light. | (evil)It's BLACK light. It's fine.
+LAST | (happy)Is that for Mister Whiskers?! | >Who's Mister Whiskers? | (angry)Nobody! A demon! A demon who likes wool!
+STRANGER | (evil)I have seen how you end. There's a banana peel.
+GREET | (evil)We shall all perish. You look well, though.
+HUSH | (evil)Good. Silence is my first language.
+LOUD | (sad)Then hear my sorrow. Volume one.
+HOMES | 9265 8754 9009
+WORN | Crystal | Black | Masori | Death
+"""
+
+    private const val MORRIGAN = """
+CHAT | >Hello. | (confused)WHAT? | >I said HELLO! | (angry)NO NEED TO SHOUT!
+CHAT | >Is that thing safe? | (happy)SAVED? YES! SAVED MY LIFE! TWICE! | >I said SAFE. | (laugh)OH! GOD, NO!
+CHAT | >How did you lose your hearing? | (confused)EARRING? I NEVER WORE ONE! | >Your HEARING! | (think)OH! THAT WAS THE DAY I FOUND OUT WHICH END IS THE FRONT!
+CHAT | (happy)DO YOU WANT TO HOLD IT? | >Yes! | (evil)THEN SIGN HERE! AND HERE! AND WHO GETS YOUR BOOTS?
+CHAT | >Weren't you famous for your throwing axes? | (sad)I WAS! LOVELY AXES! SO QUIET! | (evil)THEN A DWARF SHOWED ME THIS!
+CHAT | >What are you going to shoot next? | (happy)NEXT TUESDAY! | >No, WHAT are you going to shoot? | (laugh)YES! TUESDAY!
+CHAT | >Did you ever miss? | (think)MY WIFE? EVERY DAY! | >I meant with the cannon. | (worried)SO DID I!
+HURT | (worried)THERE'S A HOLE IN ME! | >Shall I get help? | (confused)KELP?! HOW WOULD KELP HELP?!
+HOME | (happy)I HAD A HUT HERE! NICE LITTLE HUT! | >Where is it now? | (think)OVER THERE. AND THERE. AND A BIT OVER THERE.
+WEARING | (happy)MY LEATHER! IT LOOKS GOOD ON YOU! | >It smells a bit burnt. | (happy)THAT'S HOW YOU KNOW IT'S REAL!
+FIRST | (happy)OH, SHE'S BEAUTIFUL! WHAT'S HER NAME? | >It's a cannon. | (happy)SHANNON! LOVELY NAME!
+LAST | (happy)IS THAT PEPPER? | >It's GUNPOWDER! | (happy)EVEN BETTER! PASS THE EGGS!
+STRANGER | (confused)WHAT? DO I KNOW YOU? STAND IN FRONT OF THIS TUBE!
+GREET | HELLO! DON'T STAND BEHIND ME! OR IN FRONT!
+HUSH | (confused)GUSH? BRUSH? OH! HUSH! SORRY!
+LOUD | (happy)I CAN SHOUT AGAIN? I NEVER STOPPED!
+HOMES | 12342 12343 12598
+WORN | Morrigan | Ava | Pegasian
+"""
+
+    private const val ZURIEL = """
+CHAT | Sit down. This will take a while. | >What will? | (think)I've forgotten. But do sit down.
+CHAT | >How old are you? | (think)I knew the sea when it was a puddle. | >That's impressive. | (sad)It was a rude puddle, too.
+CHAT | >What does a miasma do? | (happy)It slows a man down. | >Isn't that useful in a fight? | (think)A fight? I use it on the neighbour's children.
+CHAT | (angry)You young people. Rushing about. Dying. | >It's only been a minute! | (sad)And you've already wasted it talking to me.
+CHAT | >Do you have any advice for me? | (think)Never fight on an empty stomach. | >And in magic? | (think)Same. Those robes don't have a toilet flap.
+CHAT | (sad)I had three friends once. Statius, Vesta and Morrigan. | >What happened to them? | (think)Statius hit things. Vesta poked things. And Morrigan can't hear me any more.
+CHAT | >Why is your hood always up? | (think)To keep the brain warm. | >And the beard? | (happy)To keep the soup.
+HURT | (sad)Everything hurts. | >Is it bad? | (think)No, no. That's just age. The arrow in my back, now THAT is bad.
+HOME | (happy)Ah, the old north. It was a lovely war. | >Lovely? | (think)Fresh air. Everybody was outside.
+WEARING | (happy)My robes! Mind the left pocket. | >What's in the left pocket? | (worried)Lunch. From the God Wars.
+FIRST | (happy)My staff! I've been leaning on nothing all this time! | >You're holding one already. | (worried)Then who's holding ME up?
+LAST | (happy)Oh, bless you. Milk? | >No, sorry. | (angry)Then take it away and start again. PROPERLY.
+STRANGER | (angry)Slow down, child. You're making my eyes tired.
+GREET | Good morning. Is it morning? It feels like a century.
+HUSH | (happy)Quiet at last. I shall close my eyes. Just the two.
+LOUD | (think)Speak up again? Very well. Where was I? The Second Age...
+HOMES | 12342 12343 12598
+WORN | Zuriel | Ancient | Imbued ancient | Elidinis
+"""
+
+    private const val DEADMAN = """
+CHAT | Let's talk about your bank. | >What about it? | (evil)Where is it, how big is it, and who else knows?
+CHAT | >Did you really win a Deadman tournament? | (happy)Three times. | >How? | (evil)I hid in a cupboard until there were two people left. Then I came out with a bigger sword.
+CHAT | >Do you have any friends? | (think)I had five hundred. | >And now? | (evil)Now I have five hundred keys.
+CHAT | (think)What is your most valuable item? | >Why do you ask? | (happy)Insurance. | >You sell insurance? | (evil)I'm what you insure AGAINST.
+CHAT | >What does the skull on your cape mean? | (happy)It means I accept all forms of payment.
+CHAT | (happy)I made you a will. | >Who gets my things? | (evil)It's a very short will.
+CHAT | >Do you ever sleep? | Once. In a safe zone. | >How was it? | (sad)When I woke up, somebody had stolen the safe zone.
+HURT | (worried)I'm leaking. Do you know what this armour is worth? | >Are you all right? | (angry)The ARMOUR! Look at the ARMOUR!
+HOME | (happy)Ah. The office. | >You work here? | (evil)Everybody who walks past here works for me. They just don't know it.
+WEARING | (happy)Now you look like money. | >Thanks! | (evil)Don't thank me. Run.
+FIRST | (happy)Careful with that. It cuts through anything. | >Even armour? | (evil)Even friendships.
+LAST | (happy)Mm. Go on. A bit closer. | >You just want my money. | (worried)What? No! | (evil)I want ALL your money.
+STRANGER | (evil)Hello, walking bank. Where are we off to?
+GREET | (evil)Let's not fight. It's bad for the resale value.
+HUSH | (think)Fine. Silence is golden. I charge for it.
+LOUD | (happy)Good. Talk is cheap, and I love a bargain.
+HOMES | 12342 12598 12343
+WORN | Deadman | Dragon full | Voidwaker | Elysian
+"""
+
     private val TEXTS: Map<UniquePet, String> =
         mapOf(
             UniquePet.LIL_CHICKEN to CHICKEN,
@@ -381,6 +591,16 @@ WORN | Ghost | Ghostly | White | Ectoplasm | Robin hood | Bedsheet
             UniquePet.FEAR_REAPER to REAPER,
             UniquePet.SPOOKY_QUEEN to SPOOKY,
             UniquePet.GHOST_QUEEN to GHOST,
+            UniquePet.AMLODD to AMLODD,
+            UniquePet.CADARN to CADARN,
+            UniquePet.CRWYS to CRWYS,
+            UniquePet.IORWERTH to IORWERTH,
+            UniquePet.MEILYR to MEILYR,
+            UniquePet.TRAHAEARN to TRAHAEARN,
+            UniquePet.ANNIHILATION to ANNIHILATION,
+            UniquePet.MORRIGAN to MORRIGAN,
+            UniquePet.ZURIEL to ZURIEL,
+            UniquePet.DEADMAN to DEADMAN,
         )
 
     private val FACES =

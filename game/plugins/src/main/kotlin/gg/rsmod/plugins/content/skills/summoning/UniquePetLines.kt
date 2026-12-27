@@ -16,6 +16,11 @@ import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Moment
  * QUEENS-2712 (owner 2026-12-27: "pets zo eng mogelijk"): four who should give you the creeps first and make you laugh second. The Hopeless
  * creature has given up on everything but you, the Fear reaper lives for the moment you jump, Queen of Bones measures everybody for a
  * coffin, Haunted Queen is lonely, bored and heavily armed.
+ *
+ * GEARPETS-2712 (owner 2026-12-27: "maak t echt hilarisch"): Amlodd is a general who never won a war, Cadarn kills whoever laughs at his pigtails,
+ * Crwys is the hero of his own never-ending show, Iorwerth died years ago and is still fabulous, Meilyr can't stand a stain, Trahaearn has been
+ * at the same party since the Second Age, Annihilation is the end of all things and knits for his cat, Morrigan went deaf from his cannon,
+ * Zuriel is in no hurry, Deadman is only after what is in your bank.
  */
 object UniquePetLines {
     private const val CHICKEN = """
@@ -690,6 +695,426 @@ CARRY | Careful with that. It's got my sheets in it.
 RANDOM | I left the candles on when I died. It bothers me. | Somebody is standing on my grave. I can tell. | Don't whistle at night, master. I'll think it's for me. | Pup buried a bone. It was his own.
 """
 
+    private const val AMLODD = """
+APPEARS | The general has arrived! At ease! | Who scratched my boots? I'll have him shot!
+PUT_AWAY | This is not a retreat. It's a storage strategy. | Generals don't fit in bags! I outrank this bag!
+FIGHTS | Chaaarge! You first, master! | I have a plan. It starts with you getting hit.
+FIGHTS_PLAYER | Surrender your loot and I may spare your boots! | Noob at twelve o'clock! FIRE AT WILL!
+PLAYER_ATTACKS | We're under attack! Somebody hold my horn! | An ambush by ONE noob? I'm insulted!
+NPC_ATTACKS | Enemy contact! It smells worse than our kitchen! | It bit you, master. Write that in the report.
+BOSS | Plan A: you die. Plan B: you die slower.
+OWNER_ZERO | Zero. I'm taking away one of your medals. | Zero again! I'm demoting you to potato peeler! | That's it. You're a potato now.
+OWNER_BIG_HIT | Medal! Give that lunatic a medal! | Textbook! I shall say it was my idea!
+OWNER_HURT | Hold the line, master! You ARE the line! | The line is bleeding! Hold it anyway! | I'm drafting a letter to your mother.
+OWNER_LOW | EAT, SOLDIER! THAT'S AN ORDER! | Eat now or I'll court-martial your corpse! | Medic! MEDIC! Oh damn, I'm the medic!
+NO_FOOD | Out of rations?! Who planned this war?! Oh. Me.
+BOTH_LOW | Plan C, master! There is no plan C! | It has been an honour! No, it hasn't! RUN!
+OWNER_EATS | An army marches on its stomach. You waddle on yours. | Rations confirmed. Back to being hit!
+ENEMY_EATS | The enemy has a supply line! Cut his bloody fork! | He's got sharks! Why haven't WE got sharks?!
+ENEMY_PRAYS | He's calling for backup! From the SKY!
+ENEMY_RUNS | The enemy retreats! Chase him! I'll wave the flag!
+PET_MISSES | That was a warning. The next one is also a warning. | I was shooting at his morale.
+EFFECT | Direct hit! | Mark that one on the map!
+SPECIAL | Behold, military genius! | FULL SALUTE!
+WEAK | I've been hit! In the pride! | Tell my boots I polished them with love!
+DEFEATED | Bury me... with my boots... | The war is lost... blame the cook...
+KILL_PLAYER | Enemy destroyed! Loot him before he respawns! | Another noob for the war museum!
+WINS | Victory! Put up a statue! Of me! | The battlefield is ours! It needs a mop.
+OWNER_DIES | We lost one man today. The useless one.
+OWNER_DIES_PLAYER | I surrender! What are the snacks like on your side?
+OWNER_DIES_WEAK | Killed by THAT? I'm burning all the records!
+TELEPORT | Tactical withdrawal! Brave, brave withdrawal!
+PRAYER_OUT | Our air support is gone! Pray manually!
+SKULL | A skull? Excellent. Now we're a target WITH a hat.
+RUN_OUT | On your feet, soldier! No? Then crawl!
+GOOD_DROP | War booty! Ten percent goes to my boots! | THIS is why we invade people!
+BAD_DROP | We went to war for this crap?
+LEVEL | Promoted! You now outrank the bucket! | Well done! You may carry my OTHER boots!
+BANK | So this is the war chest. It's mostly junk.
+AFK | Sentry asleep! I'm eating his rations! | Man down! Oh. He's making a sandwich.
+SKILL | Labour duty. Exactly where I'd put you. | Work faster! Wars don't pay for themselves!
+CARRY | I'm a general! Generals don't do luggage!
+RANDOM | I've never lost a war. I've never finished one either. | Blue is the colour of victory. And of my toes. | One day they'll name a pigeon toilet after me. | Has anybody seen my horse? I haven't got one.
+"""
+
+    private const val CADARN = """
+APPEARS | One word about my hair. ONE. WORD. | These are WAR pigtails.
+PUT_AWAY | Careful! It took three hours to get them level! | If you flatten my hair I'll flatten you!
+FIGHTS | Laugh at my hair and you die laughing! | My beard says no. My arrow says goodbye.
+FIGHTS_PLAYER | What did you say about my pigtails, noob?! | Pink is your last colour, bitch!
+PLAYER_ATTACKS | Did he just touch my master? Hold my hairbrush. | Nobody bullies my master! That's MY job!
+NPC_ATTACKS | It's biting you! Has it got no manners?! | Get your claws off him, you ugly carpet!
+BOSS | Look at the size of that! Imagine the shampoo!
+OWNER_ZERO | Zero. And they laugh at ME? | Zero again? My ponytail hits harder! | Look! LOOK! I hit a fly with my left pigtail!
+OWNER_BIG_HIT | THAT is how you ruin a haircut! | Grrraaah! I felt that in my beard!
+OWNER_HURT | Hey! He's messing up your face! That's hard to do! | Block with your ugly side! Any side! | Right. I'm taking my earrings off.
+OWNER_LOW | Eat, or I'll braid your intestines! | EAT! I'm not doing your funeral make-up! | Swallow something! ANYTHING! Not my brush!
+NO_FOOD | No food?! You can have my beard crumbs!
+BOTH_LOW | We're dying, master! How's my hair?! | If we die, we die FABULOUS!
+OWNER_EATS | Good. Now wipe your chin, you animal. | That's it, big bites. Think of your thighs!
+ENEMY_EATS | Go on, eat! You'll need the calories in hell! | He chews with his mouth open! Kill him twice!
+ENEMY_PRAYS | Pray for a decent haircut while you're at it!
+ENEMY_RUNS | Come back! We were bonding!
+PET_MISSES | Hair in my eyes! Shut up! | The wind took my ponytail. The ponytail took my aim.
+EFFECT | Did that tickle, sweetheart? | Right in the fringe!
+SPECIAL | Unleash the pigtails! | This one's for the hairdresser!
+WEAK | They cut a lock off! THEY CUT A LOCK OFF! | I'm bleeding on my conditioner!
+DEFEATED | Tell them... it was... a wig... | Not... the hair...
+KILL_PLAYER | Who looks stupid NOW, noob? You! Dead AND stupid! | I'm keeping his scalp. For extensions.
+WINS | And I didn't lose a single hairpin! | Beaten by a man in pink. Tell your friends!
+OWNER_DIES | You die and I have to walk home in THIS hair?!
+OWNER_DIES_PLAYER | You killed him?! Fine. Can you do a French braid?
+OWNER_DIES_WEAK | Killed by that little shit? And I'M embarrassing?
+TELEPORT | Whoa! Static! Now they're standing up!
+PRAYER_OUT | Out of prayer! Use bad language instead!
+SKULL | Ooh, a skull! Bring me one with a little bow!
+RUN_OUT | You're sweating like a pig! And I'd know a pigtail!
+GOOD_DROP | Jackpot! That's a year of hairspray! | Gimme! I'll pin it to my cape!
+BAD_DROP | Even I wouldn't wear that.
+LEVEL | You grew! Now grow some hair on that chest! | A level! Come here, I'm giving you a ribbon!
+BANK | All that money and THAT is your haircut?
+AFK | If he doesn't move, I'm putting curlers in. | He's asleep. Pass me the lipstick.
+SKILL | Mind your nails, love. | I used to do honest work. Then I bought ribbons.
+CARRY | Watch the hair! WATCH the bloody hair!
+RANDOM | I lost a bet in Lletya. I won everything since. | The last man who pulled my pigtail eats soup now. | It's not pink. It's 'raw meat'. | Real men brush a hundred times a side.
+"""
+
+    private const val CRWYS = """
+APPEARS | You have no idea how powerful I am! Neither have I! | This isn't even my real hair colour!
+PUT_AWAY | You can't bag this much POWER! | I'll train in here! In the dark! Between the socks!
+FIGHTS | I've waited three weeks to throw this punch! | Finally! An opponent who can hold still!
+FIGHTS_PLAYER | His power level is... wait... it's a bloody three! | I'll give you a head start, noob. To the grave.
+PLAYER_ATTACKS | Fool! You've attacked my weakest friend! | Stand back, master! I'll shout for ten minutes first!
+NPC_ATTACKS | It's strong! No, wait. You're just weak. | I sense great evil! And wet dog!
+BOSS | At last! Somebody my size! Times forty!
+OWNER_ZERO | Zero? You must be hiding your true power! | Zero again. You're hiding it REALLY well. | There's no true power, is there?
+OWNER_BIG_HIT | INCREDIBLE! His muscles screamed! | So THAT'S your second form! It's sweaty!
+OWNER_HURT | Good! Pain makes you stronger! Mostly deader! | Don't block! It's character development! | That's enough character. Block. BLOCK!
+OWNER_LOW | EAT! The show isn't over yet! | Use your last strength! TO CHEW! | You can't die! You're not interesting enough!
+NO_FOOD | No food?! Then we fight on friendship! We're screwed!
+BOTH_LOW | This is it! The sad music is starting! | One of us must make a sacrifice! I vote you!
+OWNER_EATS | Yes! YES! I can feel the carbohydrates! | Eat! Then we fight again like nothing happened!
+ENEMY_EATS | He's healing! That's cheap! I respect it! | Finish the fish, noob. It's your last episode.
+ENEMY_PRAYS | He's powering up! Oh. He's just praying. Boring.
+ENEMY_RUNS | Running won't save you! I move faster than the camera!
+PET_MISSES | That was my afterimage's fault. | I missed on purpose. To give him hope.
+EFFECT | Did you even SEE that one? | One percent. That was ONE PERCENT!
+SPECIAL | HAAAAAAAAAAAAAAAAAAAAAAAA! | OVER NINE! OVER... nine-ish!
+WEAK | Impossible! He's stronger than my hair gel! | My hair is drooping! MY HAIR IS DROOPING!
+DEFEATED | I'll be back... after the break... | Tell my rival... he still sucks...
+KILL_PLAYER | He's dead! Nobody shout for eight hours! | You fought well, noob. No you didn't.
+WINS | Too easy! I had my training weights on! | And that was only my left eyebrow!
+OWNER_DIES | NOOOOOOO! Anyway. What's for lunch?
+OWNER_DIES_PLAYER | You're my new rival! Follow me home!
+OWNER_DIES_WEAK | Killed by a side character?! Skip this episode!
+TELEPORT | Instant travel! I can do that too! I choose not to!
+PRAYER_OUT | Your aura went out! Rub two sticks together!
+SKULL | A skull! Now the strong ones will come! And the poor!
+RUN_OUT | Out of breath? Take off your training weights!
+GOOD_DROP | One of the seven! Wait, are there seven? | With this drop we can wish for a NEW master!
+BAD_DROP | All that screaming. For a bone.
+LEVEL | HE EVOLVED! Slightly! Round the edges! | A new form! It looks exactly the same!
+BANK | Impressive. A thousand items and no protein.
+AFK | He's meditating. Or dead. Same pose. | He's gathering energy! Any day now!
+SKILL | A training montage! Somebody hum something! | A hundred more! With your eyebrows!
+CARRY | Good! Weights! Put a boulder in as well!
+RANDOM | I once stared at a man for six episodes. He moved out. | I sleep in a crater. It's very orthopaedic. | My hair isn't styled. It's FURIOUS. | I died twice. It was mostly paperwork.
+"""
+
+    private const val IORWERTH = """
+APPEARS | Omigosh, hiiii! I'm, like, SO dead right now! | Did my pigtails survive the grave? Yay!
+PUT_AWAY | Bags are, like, so coffin. Hard pass. | Fine! Me-time! Byeee!
+FIGHTS | Can we not? No? 'Kay, I'll kill it. | Smile! It's the last photo you'll ever take!
+FIGHTS_PLAYER | Your outfit is a crime, noob. I'm the punishment. | Ew. Drop the loot and we'll pretend you had taste.
+PLAYER_ATTACKS | Excuse me?! We were having a conversation! | Rude! Master, scratch his eyes out! I've got none!
+NPC_ATTACKS | Ew ew ew! It's touching you! Burn the arm! | That thing has, like, zero skincare.
+BOSS | Okay wow, somebody skipped leg day never.
+OWNER_ZERO | Zero? That's so cute. Try harder. | Another zero? It's giving corpse. | I'm literally a skeleton and I'm embarrassed for you.
+OWNER_BIG_HIT | YAAAS! Break his face! | Omigosh, his ribs went everywhere!
+OWNER_HURT | Aww, you're bleeding! Red is so your colour! | Seriously, that's a lot of red now. | Okay, stop accessorising with blood!
+OWNER_LOW | EAT! Dying is, like, SO last season! | Eat something! I lost ALL my weight and look at me! | Do NOT become a skeleton! That's MY look!
+NO_FOOD | No snacks?! I starved to death once. Zero stars.
+BOTH_LOW | We're dying! Quick, last selfie! | Both of us? Dead? We'd be TWINS!
+OWNER_EATS | I'd eat too, but it just falls out the bottom. | Chew, babe! You still have cheeks! Use them!
+ENEMY_EATS | He's eating carbs! In THAT armour! | Ugh, close your mouth! I can see your loot!
+ENEMY_PRAYS | Aww, he's talking to himself!
+ENEMY_RUNS | Byeee! You run like you dress!
+PET_MISSES | I haven't got eyes, okay?! Be NICE! | Oopsie! That was somebody's grandma.
+EFFECT | Mmm, blood! It's basically a smoothie! | Slurp! Thanks, babe!
+SPECIAL | Pigtail power, bitches! | Say 'cheese'! Say 'ow'!
+WEAK | I'm falling apart! LITERALLY! That was a rib! | My jaw's loose! Finally some quiet, right?
+DEFEATED | I can't even... | Bury me... somewhere cute...
+KILL_PLAYER | And... unfollowed. | Aww, he looks so peaceful! Take his pants!
+WINS | Slay! No, really. I slayed it. | We are SO going to brunch after this!
+OWNER_DIES | You died without ME?! We had PLANS!
+OWNER_DIES_PLAYER | New bestie! Hiii! He was super boring anyway!
+OWNER_DIES_WEAK | You died to that? I'm telling the group chat.
+TELEPORT | Wheee! I left my hip behind!
+PRAYER_OUT | The gods left you on read, babe.
+SKULL | Omigosh, a skull! Is that ME?! You got me a ME!
+RUN_OUT | You're puffing! I haven't got lungs and I'm fine!
+GOOD_DROP | SHUT UP! Shut UP! It's SO shiny! | We're rich! I'm buying SKIN!
+BAD_DROP | Umm. Do you have the receipt?
+LEVEL | You glowed up! A tiny bit! From behind! | Level up! Group hug! Mind the elbow bones!
+BANK | Your bank is, like, a cry for help.
+AFK | Is he dead? Omigosh, finally! We can share a grave! | I'm gonna braid his eyelashes. Shhh.
+SKILL | You do manual labour? In public? | Mind your nails! They keep growing after you're dead!
+CARRY | It's not a backpack, it's a STATEMENT. A heavy one.
+RANDOM | I've got a face like a skull. Oh wait. It IS a skull. | My diet? I died. It works SO fast. | I'd roll my eyes but they'd end up under the couch. | Everybody's a skeleton on the inside. I'm just honest.
+"""
+
+    private const val MEILYR = """
+APPEARS | Don't touch me. White stains. | What is that smell? Oh. Outside.
+PUT_AWAY | Is this bag clean? IS THIS BAG CLEAN?! | At least fold me first!
+FIGHTS | Please bleed the other way. | I'll do it from over here. Far from the mess.
+FIGHTS_PLAYER | Filthy noob. I'm going to have to scrub after this. | You're a stain with a helmet. Goodbye.
+PLAYER_ATTACKS | He's got mud on his boots! MASTER! MUD! | He attacked us with UNWASHED hands!
+NPC_ATTACKS | It has fleas! I can hear them! | Don't let it drool on you! It's DROOLING!
+BOSS | When was that thing last hosed down?
+OWNER_ZERO | Zero. A very clean miss, I must say. | Zero again. At least you're not spilling anything. | Would you like me to dust him for you?
+OWNER_BIG_HIT | Ugh! It got on my cape! IT GOT ON MY CAPE! | Good hit. Horrible splash.
+OWNER_HURT | You're leaking on the floor, master. | Put a towel under yourself, for god's sake. | That will never come out of the carpet!
+OWNER_LOW | EAT! Bodies are so hard to get out of linen! | Eat, damn it! But use a napkin! | Don't die here! I only just swept!
+NO_FOOD | No food? I have a mint. It's my last mint.
+BOTH_LOW | We're dying and I'm COVERED in it! | Bury us in something bright, master!
+OWNER_EATS | Did you wash that? DID YOU WASH THAT?! | Crumbs! You're dropping crumbs, you pig!
+ENEMY_EATS | He licked his fingers. I'm going to be sick. | He eats like a drain unblocking.
+ENEMY_PRAYS | Pray for soap, you smelly noob.
+ENEMY_RUNS | He's kicking up dust! DUST!
+PET_MISSES | I had something in my eye. Dirt, probably. | Somebody sneezed on my arrow.
+EFFECT | Scrubbed! | There. Spotless.
+SPECIAL | DEEP CLEAN! | And now the hard-to-reach places!
+WEAK | Is that MY blood? On WHITE?! | Cold water! Get cold water on it, quickly!
+DEFEATED | I died... with a stain... | Dry clean... only...
+KILL_PLAYER | Rubbish removed. | He's dead AND he's untidy. Look at that. Items everywhere.
+WINS | Finished. Now nobody walk here for ten minutes. | That's one less germ in the world.
+OWNER_DIES | You could have at least died neatly.
+OWNER_DIES_PLAYER | You there! With the clean cape! Are you hiring?
+OWNER_DIES_WEAK | Killed by that filthy little thing? Did you TOUCH it?
+TELEPORT | I left my best sponge there!
+PRAYER_OUT | You've run out of holy. Try bleach.
+SKULL | You've got something on your head. It's disgusting.
+RUN_OUT | You're sweating. Stay there. Further. Further!
+GOOD_DROP | Beautiful! I'll boil it first. | Finally, something shiny! Don't breathe on it!
+BAD_DROP | Don't pick that up! You don't know where it's been!
+LEVEL | A level! You've almost reached 'house-trained'! | Congratulations. Now wash behind your ears.
+BANK | This bank is a health hazard. Who stacks fish on robes?!
+AFK | He's gathering dust. I can't watch this. | If he doesn't move, I'm vacuuming him.
+SKILL | Your hands! Look at your HANDS! | I'll wait over here, with a cloth.
+CARRY | Something in this bag is wet. WHY IS IT WET?!
+RANDOM | I washed my hands forty times today. It's Tuesday. | Rain is just the sky spitting on me. | I once saw a goblin's bathroom. I still scream at night. | You smell of raw shark, master. You always smell of shark.
+"""
+
+    private const val TRAHAEARN = """
+APPEARS | WHO TURNED THE MUSIC OFF?! | The party has arrived! I'm the party!
+PUT_AWAY | Is this the VIP area? It smells of fish! | Aww! They were about to play my song!
+FIGHTS | Dance battle! I brought a real weapon! | Five, six, seven, DIE!
+FIGHTS_PLAYER | Loot on the bar, noob! We're drinking your bank! | You've got two left feet! I'll take one off!
+PLAYER_ATTACKS | Oi! There's a queue for hitting my master! | Security! Throw him out! Through the wall!
+NPC_ATTACKS | It's not on the guest list! KICK IT! | It stepped on your toes! Twice! Off beat!
+BOSS | Now THAT is a bouncer!
+OWNER_ZERO | Zero! You're off beat! | Another zero! Feel the rhythm! IT HATES YOU! | You're dancing like my dad. My dad's a rock.
+OWNER_BIG_HIT | BASS DROP! | Ooooh! The whole floor felt that one!
+OWNER_HURT | That's not how you spin, master! | You're supposed to DODGE to the music! | Ouch! That's going to hurt more in the morning!
+OWNER_LOW | EAT! The night is young! You're not! | Eat, you party pooper! | If you die before the last song I'll KILL you!
+NO_FOOD | Kitchen's closed! WE'RE GOING TO DIE SOBER!
+BOTH_LOW | Last dance, master! LAST DANCE! | We're going down! In slow motion! With glitter!
+OWNER_EATS | Kebab break! | Eat! Never drink on an empty stomach!
+ENEMY_EATS | He brought his own snacks to MY party?! | He's at the buffet again! Greedy bastard!
+ENEMY_PRAYS | He's praying for a slow song!
+ENEMY_RUNS | You can't leave! You haven't paid your tab!
+PET_MISSES | I'm not drunk! The FLOOR is drunk! | That was choreography.
+EFFECT | And a one, and a two, and an OW! | Shake it!
+SPECIAL | EVERYBODY ON THE FLOOR! NOW! | This is my jam!
+WEAK | I've lost a bun! Has anybody seen my bun?! | The room's spinning! Am I bleeding or winning?
+DEFEATED | Call me... a carriage... | Worst... afterparty... ever...
+KILL_PLAYER | Somebody mop up that noob! We're still dancing! | He's out cold! Draw something on his face!
+WINS | Encore! Send the next one! | And THAT'S how you clear a dance floor!
+OWNER_DIES | He passed out! Lightweight!
+OWNER_DIES_PLAYER | Great moves, killer! Afterparty at yours?
+OWNER_DIES_WEAK | Knocked out by THAT? Water for this man. Only water.
+TELEPORT | Next pub! NEXT PUB!
+PRAYER_OUT | The gods have left the party!
+SKULL | Ooh, a party hat! A bony one!
+RUN_OUT | Tired? It's not even four in the morning!
+GOOD_DROP | DRINKS ARE ON US! | Somebody dropped their wallet! Finders, drinkers!
+BAD_DROP | That's a used straw. You killed him for a straw.
+LEVEL | Another year older! Oh, a level! SAME THING! SHOTS! | Everybody sing! Nobody knows the words? LOUDER!
+BANK | All that gold and not one disco ball?
+AFK | He's asleep! Quick, the feather and the shaving cream! | Party's over when HE falls asleep standing up.
+SKILL | Work? At this hour? It's only Wednesday! | Do it to the beat! And one, and two!
+CARRY | I'm not the cloakroom! Two gold per item!
+RANDOM | I haven't slept since the Second Age. I'm FINE. | I'm banned from every pub in Lletya. It has one. | Blue isn't my skin. It's my third day out. | They asked me to turn it down. I turned THEM down.
+"""
+
+    private const val ANNIHILATION = """
+APPEARS | Darkness... has a new name. It's a long one. | I am the end of all things. Good afternoon.
+PUT_AWAY | Ah. The void. It has a zip. | You cannot contain the end! Ow, my crown.
+FIGHTS | Your suffering will be brief. Mine was in chapters. | Kneel before oblivion. Or stand. It's a free void.
+FIGHTS_PLAYER | I will erase your name, noob. And your bank PIN. | Pathetic mortal. Your loot will scream too.
+PLAYER_ATTACKS | You dare strike my master? Only the night may do that! | I shall write a poem about your death. It won't rhyme.
+NPC_ATTACKS | A beast. As empty inside as I am. | It hungers. I know that hunger. It's nearly noon.
+BOSS | At last. A darkness almost as dark as my cape.
+OWNER_ZERO | Zero. The number of my friends. | Zero again. Even the void sighs. | The abyss looked at you. It looked away.
+OWNER_BIG_HIT | YES! Feed the abyss! | Beautiful. I almost felt something.
+OWNER_HURT | Pain is an old friend. He owes me money. | Embrace the agony, master. Not THAT tightly. | You are bleeding very loudly.
+OWNER_LOW | Eat, mortal! Or join me in eternal night! It's damp! | EAT! I'm not good at goodbyes! | If you die, who feeds my cat?!
+NO_FOOD | No food. No hope. No refunds.
+BOTH_LOW | We fall together, master! How dramatic! | The end is here! I thought I'd be happier!
+OWNER_EATS | Consume. Consume. Chew. | A shark. Even the sea bows to your stomach.
+ENEMY_EATS | He clings to life with a fork. How sad. | Your last supper has bones in it, noob. Choke.
+ENEMY_PRAYS | No light shall answer you. I unscrewed it.
+ENEMY_RUNS | You can't run from the end! Slow down, my cape's caught!
+PET_MISSES | I spared him. I am complicated. | My soul was elsewhere. So was my arrow.
+EFFECT | Feel the cold hand of doom. | Your light flickers.
+SPECIAL | TOTAL! ANNIHI... it's a long word. DIE! | The final chapter!
+WEAK | At last I feel something! It's a broken rib! | My blood is black! No, wait. It's red. Damn it.
+DEFEATED | The void... it's... beige... | Feed... Mister Whiskers...
+KILL_PLAYER | Another soul for my collection. It's a small jar. | Sleep now, noob. I'll take your boots.
+WINS | All things end. That one ended badly. | And so the darkness wins again. Yawn.
+OWNER_DIES | He is gone. I told him everything ends. He laughed.
+OWNER_DIES_PLAYER | You bring death. I bring luggage. Shall we?
+OWNER_DIES_WEAK | Killed by THAT. There goes my poem.
+TELEPORT | We vanish into the shadows! And purple sparkles.
+PRAYER_OUT | Your light has gone out. Welcome to my world.
+SKULL | You wear death above your head. It suits you. Slimming.
+RUN_OUT | Rest. The end will wait for you. It always does.
+GOOD_DROP | Treasure! Hollow, meaningless... GIVE IT HERE! | At last, a reason to go on! I mean... whatever.
+BAD_DROP | This drop is as empty as my diary.
+LEVEL | You grow stronger. So does your ego. | One step closer to doom. Congratulations. I baked.
+BANK | So much wealth. So little black.
+AFK | He stares into the abyss. The abyss is making tea. | Is he dead? I had such a good speech ready.
+SKILL | You toil. Time passes. I approve of the misery. | Such pointless labour. I love it.
+CARRY | I bear the weight of the world. And your cabbages.
+RANDOM | I was born in shadow. My mum forgot the candles. | Nobody understands me. I mumble. | My heart is a tomb. My kitchen is quite nice. | I don't cry. My helmet leaks.
+"""
+
+    private const val MORRIGAN = """
+APPEARS | WHAT? OH! HELLO! | WHY IS IT SO QUIET?! IS EVERYBODY DEAD?!
+PUT_AWAY | IN THE FLAG? OH, THE BAG! | CAREFUL! IT'S STILL LOADED!
+FIGHTS | FIRE IN THE HOLE! WHICH HOLE? HIS! | STAND BACK! NO, FURTHER! NO, FURTHER!
+FIGHTS_PLAYER | YOUR LOOT OR YOUR LEGS, NOOB! WHAT? BOTH? FINE! | HE SAID SOMETHING ABOUT MY MOTHER! PROBABLY!
+PLAYER_ATTACKS | HE HIT YOU! AT LEAST I THINK IT WAS A HIT! | DUCK! NO, NOT A DUCK! GET DOWN!
+NPC_ATTACKS | IT'S BITING YOU! I'LL AIM FOR THE MIDDLE! | HOLD STILL! BOTH OF YOU!
+BOSS | THAT'S BIG! I CAN'T MISS THAT! WATCH ME!
+OWNER_ZERO | HERO? NO, HE SAID ZERO! | ZERO AGAIN! USE MORE GUNPOWDER! | HAVE YOU TRIED A BIGGER HOLE AT THE FRONT?
+OWNER_BIG_HIT | NOW THAT ONE I HEARD! | BOOM! LOVELY! WHERE DID HIS HAT GO?
+OWNER_HURT | YOU'RE BLEEDING! WHAT? YES, BLEEDING! | STOP SCREAMING! OH, THAT'S MY EARS! | PUT SOME GUNPOWDER ON IT! WORKS EVERY TIME!
+OWNER_LOW | EAT! I SAID EAT! NOT FEET! EAT! | EAT SOMETHING OR I'LL SHOOT IT INTO YOU! | YOU'RE NEARLY DEAD! WHAT? NO, NOT NEARLY FED!
+NO_FOOD | NO FOOD?! I'VE GOT A FUSE! IT'S CHEWY!
+BOTH_LOW | WE'RE BOTH DYING! WHAT? FLYING? THAT TOO, SOON! | LIGHT THE BIG ONE, MASTER! WE'LL TAKE THE WHOLE HILL!
+OWNER_EATS | IS THAT A SHARK? AIM IT AWAY FROM ME! | GOOD! SOAK UP THE SHRAPNEL!
+ENEMY_EATS | HE'S EATING! I'LL SEASON IT! WITH LEAD! | KNOCK THAT FISH OUT OF HIS FACE!
+ENEMY_PRAYS | IS HE TALKING? I CAN'T HEAR HIM! NOBODY CAN!
+ENEMY_RUNS | COME BACK! IT'S NO FUN AT LONG RANGE!
+PET_MISSES | I GOT HIM! WHAT DO YOU MEAN, THAT WAS A SHED? | THE BARREL'S BENT! SO IS MY BACK!
+EFFECT | BANG! AGAIN! | HAHA! LOOK AT HIS EYEBROWS! HE HASN'T GOT ANY!
+SPECIAL | THIS ONE GOES UP TO ELEVEN! | SAY HELLO TO THE WHOLE BARREL, NOOB!
+WEAK | I'VE BEEN HIT! OR I SAT ON THE FUSE! | I CAN SEE THROUGH MY OWN LEG!
+DEFEATED | WHO... TURNED OFF... THE BANGING... | BURY ME... IN SEVERAL PLACES...
+KILL_PLAYER | HE'S GONE! NO, REALLY! WHERE IS HE?! | COLLECT HIS LOOT! AND HIS KNEES! CHECK THE ROOF!
+WINS | NEXT! AND TELL HIM TO BRING A HELMET! | THAT'S ANOTHER HOLE IN THE LAWN!
+OWNER_DIES | MASTER? MASTER?! SPEAK UP!
+OWNER_DIES_PLAYER | YOU! KILLER! DO YOU LIKE FIREWORKS?
+OWNER_DIES_WEAK | KILLED BY A WHAT?! THAT LITTLE THING?! HAHAHA!
+TELEPORT | WAIT! I'D ALREADY LIT IT!
+PRAYER_OUT | OUT OF PRAYER? OUT OF CARE? SAME HERE!
+SKULL | THEY PUT A TARGET ON YOUR HEAD! I LOVE IT!
+RUN_OUT | TIRED? SIT ON THE BARREL! I'LL LIGHT IT!
+GOOD_DROP | IS THAT GOLD? OR IS IT ON FIRE? | WE'RE RICH! BUY ALL THE GUNPOWDER!
+BAD_DROP | IT WAS PROBABLY NICE BEFORE I SHOT IT!
+LEVEL | A DEVIL? WHERE?! OH, A LEVEL! | CONGRATULATIONS! TWENTY-ONE GUN SALUTE! RUN!
+BANK | I DON'T DO BANKS! LAST TIME THE ROOF CAME OFF!
+AFK | HE'S NOT MOVING! SHALL I WAKE HIM? HEHEHE! | HELLOOO! ANYBODY HOME? I'LL KNOCK! WITH THIS!
+SKILL | THAT TAKES TOO LONG! LET ME BLOW IT UP! | YOU MISSED A BIT! I NEVER MISS BITS! I MAKE THEM!
+CARRY | YOU PUT WHAT IN MY PACK? MATCHES?! IDEAL!
+RANDOM | WHAT? | I USED TO HAVE TEN TOES! THEN I GOT CURIOUS! | THE DOCTOR SAYS I NEED QUIET! WHAT DID HE SAY? | I CAN PLAY THE DRUMS! ONCE PER DRUM!
+"""
+
+    private const val ZURIEL = """
+APPEARS | You may begin. I've been ready since Tuesday. | Slowly, now. My knees arrive later.
+PUT_AWAY | At last. A nap. | Wake me in a century. No sooner.
+FIGHTS | Let us not rush this. He certainly won't. | Oh, very well. Hold this thought while I kill him.
+FIGHTS_PLAYER | Take your time, noob. I've taken it already. | I shall have your loot, young man. Eventually.
+PLAYER_ATTACKS | Somebody is hurting you. I'll look into it. | How impatient. The young always hit first.
+NPC_ATTACKS | It's chewing on you. Most things do, I've noticed. | Back in my day the monsters knocked first.
+BOSS | Ah. I knew his grandfather. Also a horrible man.
+OWNER_ZERO | Zero. No hurry. We've only got one life. | Zero again. I've seen glaciers with more spirit. | Shall I come back when you've found the pointy end?
+OWNER_BIG_HIT | Good heavens. That nearly woke me up. | Oh, splendid. Do that again next year.
+OWNER_HURT | Careful. That bit was important. | You're losing blood. You'll want that later. | I had a master like you once. Briefly.
+OWNER_LOW | Eat. And for once in your life, DO hurry. | EAT, you daft boy! I'm too old for a new master! | Chew first, die later!
+NO_FOOD | No food? I have a toffee. It's from the God Wars.
+BOTH_LOW | So this is how it ends. Louder than I'd hoped. | I'm too old for this, and you're too stupid!
+OWNER_EATS | Thirty chews per bite. I'm counting. | Good lad. Sit up straight.
+ENEMY_EATS | He's eating. I'll wait. It'll take him ages now. | Enjoy it, noob. Every last... slow... bite.
+ENEMY_PRAYS | They won't answer. They never return my letters.
+ENEMY_RUNS | Off he goes. Look at him. Like treacle.
+PET_MISSES | My glasses are in my other robe. | Bah. In a hurry. That's what you get.
+EFFECT | Slower... slower... there we are. | Why the rush? Stay a while.
+SPECIAL | Miasma! Mind the smell! | This may take a moment. It will take all of yours.
+WEAK | I appear to be dying. How very tiresome. | Ow. My hip. My OTHER hip.
+DEFEATED | Finally... some peace... | I should have... retired...
+KILL_PLAYER | There. He's stopped rushing about. | Dead at his age. What a waste. What a lovely cape.
+WINS | Done already? I hadn't finished my sentence. | And I never even stood up straight.
+OWNER_DIES | Hm? Oh. He's dead. When did that happen?
+OWNER_DIES_PLAYER | You, young killer. Do you have a comfortable chair?
+OWNER_DIES_WEAK | Killed by that? I've got older things in my beard.
+TELEPORT | Ooh! My lunch stayed behind!
+PRAYER_OUT | Out of prayer. We used to walk to the altar. Uphill.
+SKULL | A skull. In my day you had to earn one of those.
+RUN_OUT | Nobody ever died of walking. Well. One or two.
+GOOD_DROP | Ooh! I'll have that buried with me. | Very nice. I had two of those. In the First Age.
+BAD_DROP | I've picked better things out of my teeth.
+LEVEL | Another level. You'll be adequate by next winter. | Well done. I reached that at the age of six.
+BANK | You kept EVERYTHING? You remind me of my late wife.
+AFK | Good idea. Let's all sit down. | He's asleep. Finally, a sensible hobby.
+SKILL | That's the spirit. Slow and pointless. | An honest day's work. I had one once. Never again.
+CARRY | At my age! With my back! You heartless little toad!
+RANDOM | I'm not slow. You're all just very temporary. | What was I saying? What were YOU saying? Who are you? | I invented a spell to make mornings slower. | It's not a stick. It's a STAFF. And I need it to stand.
+"""
+
+    private const val DEADMAN = """
+APPEARS | Deadman's open. Deposits only. | Let's see. Who's paying today?
+PUT_AWAY | I'm keeping the key. | This bag is a safe zone. I hate safe zones.
+FIGHTS | Business hours. | Nothing personal. It's about your stuff.
+FIGHTS_PLAYER | You bring the loot, I bring the shovel. | Empty your pockets, noob. Now your bank.
+PLAYER_ATTACKS | He hit you first. Now it's legal. I liked it illegal. | Ah, a volunteer!
+NPC_ATTACKS | A monster. No bank, no interest. Kill it anyway. | It hits you for free? I'd charge.
+BOSS | Big guy. Big pockets. Let's audit him.
+OWNER_ZERO | Zero. That's coming off your wages. | Zero again? You're costing me money. | At this rate I'll have to loot YOU.
+OWNER_BIG_HIT | Cha-ching! | There goes his down payment!
+OWNER_HURT | Mind the armour. It's worth more than you. | You're losing value, master. | Bleed next to your items, not ON them.
+OWNER_LOW | EAT! You're not insured! | Eat, you broke bastard! I know what's in your bank! | One more hit and half your bank is HIS! EAT!
+NO_FOOD | No food. Right. Tell me your bank PIN. Quickly.
+BOTH_LOW | We're going under! Hide the good stuff! | If we drop, we drop EVERYTHING! Think of the items!
+OWNER_EATS | That shark was eight hundred coins. Chew properly. | Eat. A dead customer never pays.
+ENEMY_EATS | He's eating my profit! | Every shark you eat is one I don't get, noob.
+ENEMY_PRAYS | He's asking for credit. Denied.
+ENEMY_RUNS | You can't run from debt!
+PET_MISSES | First one's free. | That was a sample. The real one costs you.
+EFFECT | A little interest for me. | I take a cut. Of you.
+SPECIAL | FINAL NOTICE! | Payment due! ALL OF IT!
+WEAK | I'm losing blood AND money! | Who gets my keys if I die? Not YOU!
+DEFEATED | Closed... until further notice... | Don't... open... the chest...
+KILL_PLAYER | Sit, noob. Your bank is under new management. | Five keys? Happy bloody birthday to me!
+WINS | Paid in full. | Account closed.
+OWNER_DIES | There goes your bank. I hope you kept the receipts.
+OWNER_DIES_PLAYER | Congratulations! I come with the loot!
+OWNER_DIES_WEAK | You lost it all to THAT? I need to sit down.
+TELEPORT | Running from the bill, are we?
+PRAYER_OUT | Out of prayer. The gods want cash up front.
+SKULL | Skulled. My favourite kind of customer.
+RUN_OUT | Out of energy? Time is money. You're out of both.
+GOOD_DROP | NOW we're in business! | Mine. I mean ours. I mean mine.
+BAD_DROP | I'm not even writing that down.
+LEVEL | A level! That raises your bounty! | Growth! Shareholders love it!
+BANK | Mm-hm. Mm-hm. I could be out of here in four trips.
+AFK | He's not moving. Does that count as abandoned property? | Unattended items may be removed. Items include HIM.
+SKILL | Honest work? In THIS economy? | Fine. But I want ten percent.
+CARRY | Storage fee: everything I like.
+RANDOM | I sleep with one eye open. The other one counts coins. | There are safe zones for people who like being poor. | I've got a key for every noob I've met. It's a big ring. | They call me Deadman because of my smile.
+"""
+
     private val TEXTS: Map<UniquePet, String> =
         mapOf(
             UniquePet.LIL_CHICKEN to CHICKEN,
@@ -708,6 +1133,16 @@ RANDOM | I left the candles on when I died. It bothers me. | Somebody is standin
             UniquePet.FEAR_REAPER to REAPER,
             UniquePet.SPOOKY_QUEEN to SPOOKY,
             UniquePet.GHOST_QUEEN to GHOST,
+            UniquePet.AMLODD to AMLODD,
+            UniquePet.CADARN to CADARN,
+            UniquePet.CRWYS to CRWYS,
+            UniquePet.IORWERTH to IORWERTH,
+            UniquePet.MEILYR to MEILYR,
+            UniquePet.TRAHAEARN to TRAHAEARN,
+            UniquePet.ANNIHILATION to ANNIHILATION,
+            UniquePet.MORRIGAN to MORRIGAN,
+            UniquePet.ZURIEL to ZURIEL,
+            UniquePet.DEADMAN to DEADMAN,
         )
 
     val LINES: Map<FightingPet, Map<Moment, List<String>>> = TEXTS.entries.associate { (pet, text) -> pet to BarrowsPetLines.parse(text) }
@@ -730,11 +1165,69 @@ RANDOM | I left the candles on when I died. It bothers me. | Somebody is standin
             UniquePet.FEAR_REAPER to "AHHHHH!",
             UniquePet.SPOOKY_QUEEN to "She is measuring you for a coffin.",
             UniquePet.GHOST_QUEEN to "You can see right through her. She has a ballista.",
+            UniquePet.AMLODD to "He has never lost a war. He has never finished one either.",
+            UniquePet.CADARN to "Whatever you do, do not mention the pigtails.",
+            UniquePet.CRWYS to "This isn't even his final form.",
+            UniquePet.IORWERTH to "Dead for centuries. Still fabulous.",
+            UniquePet.MEILYR to "Wipe your feet before you pet him.",
+            UniquePet.TRAHAEARN to "The party has been going on since the Second Age.",
+            UniquePet.ANNIHILATION to "The end of all things. He knits.",
+            UniquePet.MORRIGAN to "WHAT?",
+            UniquePet.ZURIEL to "In no hurry whatsoever.",
+            UniquePet.DEADMAN to "He knows exactly what's in your bank.",
         )
 
     /** Two of them who meet; pairs without a row say hello ([BarrowsPetTalk.Script.greets]). */
     val QUARRELS: List<Quarrel> =
         listOf(
+            quarrel(
+                UniquePet.CADARN, UniquePet.IORWERTH,
+                "Who said you could wear pigtails?", "Omigosh, who said YOU could?", "...Yours are nicer.",
+            ),
+            quarrel(
+                UniquePet.MORRIGAN, UniquePet.ZURIEL,
+                "LOVELY WEATHER, ZURIEL!", "I've been dead inside since the First Age.", "YES! VERY SUNNY!",
+            ),
+            quarrel(
+                UniquePet.MEILYR, UniquePet.TRAHAEARN,
+                "You've got something on your cape.", "That's last night.", "It's MOVING.",
+            ),
+            quarrel(
+                UniquePet.AMLODD, UniquePet.CRWYS,
+                "You there! Join my army!", "I fight alone!", "So does my army, sadly.",
+            ),
+            quarrel(
+                UniquePet.ANNIHILATION, UniquePet.IORWERTH,
+                "I am death itself.", "Hiii! I'm, like, actual death?", "...I am mostly death.",
+            ),
+            quarrel(
+                UniquePet.DEADMAN, UniquePet.MORRIGAN,
+                "Nice cannon. What is it worth?", "THURSDAY!", "...I'll give you Thursday for it.",
+            ),
+            quarrel(
+                UniquePet.DEADMAN, UniquePet.ZURIEL,
+                "That staff. Is it insured?", "Against what, young man?", "Me.",
+            ),
+            quarrel(
+                UniquePet.TRAHAEARN, UniquePet.ANNIHILATION,
+                "Smile! It's a party!", "I am smiling. Under the helmet.", "I KNEW it!",
+            ),
+            quarrel(
+                UniquePet.CRWYS, UniquePet.CADARN,
+                "Your hair has great power!", "Finally, somebody who gets it!", "Mine is bigger, though.",
+            ),
+            quarrel(
+                UniquePet.AMLODD, UniquePet.MEILYR,
+                "Soldier! Why are you hiding?", "There's MUD out there!", "It's a TRENCH, soldier!",
+            ),
+            quarrel(
+                UniquePet.MORRIGAN, UniquePet.GHOST_QUEEN,
+                "DID SOMEBODY SAY 'BOO'?", "I've been screaming for an hour.", "NO? MUST BE THE WIND!",
+            ),
+            quarrel(
+                UniquePet.DEADMAN, UniquePet.DURIAL321,
+                "I like your work.", "It was a bug.", "It was BEAUTIFUL.",
+            ),
             quarrel(
                 UniquePet.SPOOKY_QUEEN, UniquePet.GHOST_QUEEN,
                 "There can only be one queen here.", "Then why do I have the bigger weapon?", "Because you've got no hands to clap with, dear.",

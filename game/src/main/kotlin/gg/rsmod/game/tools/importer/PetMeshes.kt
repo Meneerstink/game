@@ -79,7 +79,15 @@ object PetMeshes {
         mesh: TexturedMesh667,
         keep: (Int) -> Boolean,
     ): TexturedMesh667 {
-        val faces = mesh.faces.indices.filter { f -> mesh.faces[f].all(keep) }
+        return faces(mesh) { f -> mesh.faces[f].all(keep) }
+    }
+
+    /** The faces that pass [keep], with the vertices they need. */
+    fun faces(
+        mesh: TexturedMesh667,
+        keep: (Int) -> Boolean,
+    ): TexturedMesh667 {
+        val faces = mesh.faces.indices.filter(keep)
         require(faces.isNotEmpty()) { "nothing left after the cut" }
         val spaces = faces.filter { mesh.texture[it] != 0 && mesh.space[it] != 0 }.map { mesh.space[it] - 1 }.toSortedSet().toList()
         val vertices = (faces.flatMap { mesh.faces[it].toList() } + spaces.filter { mesh.spaces[it].type == 0 }.flatMap { mesh.spaces[it].def.toList() }).toSortedSet().toList()

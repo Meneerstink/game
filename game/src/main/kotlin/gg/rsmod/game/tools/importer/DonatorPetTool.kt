@@ -158,6 +158,17 @@ object DonatorPetTool {
             232 to doubleArrayOf(-37.0, -8.0, -25.0), 236 to doubleArrayOf(37.0, -8.0, -25.0),
         )
 
+    private fun gear(
+        key: String,
+        name: String,
+        scale: Int,
+        bas: Int = GearMeshes.PLAIN_BAS,
+        zoom: Int = 4000,
+        yan: Int = 1900,
+    ) = Pet(
+        key, name, QueenMeshes.SOURCE, scale, zoom, yan = yan, unique = true, bas = bas, figure = { m -> GearMeshes.figure(key, m) }, head = { m -> GearMeshes.head(key, m) },
+    )
+
     /** The bull's head of Revenant maledictus by its labels, 83 = the lower jaw. */
     private val DICK_HEAD = setOf(77, 78, 80, 81, 83, 84, 85, 86, 87, 88, 91, 92, 93, 94, 95, 97, 98, 175)
 
@@ -266,6 +277,17 @@ object DonatorPetTool {
                 figure = { m -> QueenMeshes.ghost(m, QueenMeshes.GHOSTLY) }, head = { m -> QueenMeshes.ghostHead(m) }, icon = QueenMeshes::grounded,
                 faded = { m -> QueenMeshes.ghost(m, QueenMeshes.FADED) },
             ),
+            // GEARPETS-2712 (owner 2026-12-27): ten in gear on the human skeleton ([GearMeshes]).
+            gear("amlodd", "Amlodd", 80),
+            gear("cadarn", "Cadarn", 80),
+            gear("crwys", "Crwys", 80),
+            gear("iorwerth", "Iorwerth", 80),
+            gear("meilyr", "Meilyr", 80),
+            gear("trahaearn", "Trahaearn", 80),
+            gear("annihilation", "Annihilation", 80),
+            gear("morrigan", "Morrigan", 80, bas = GearMeshes.CANNON_BAS),
+            gear("zuriel", "Zuriel", 80, bas = GearMeshes.STAFF_BAS),
+            gear("deadman", "Deadman", 80),
         )
 
     val ALL = PETS + UNIQUE

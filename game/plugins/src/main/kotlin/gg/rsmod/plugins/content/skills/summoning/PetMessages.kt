@@ -58,6 +58,9 @@ object PetMessages {
             UniquePet.FEAR_REAPER to Line("{e} trembles with fear and loses some Attack.", "{b}'s {pet} makes you tremble. Your Attack drops."),
             UniquePet.SPOOKY_QUEEN to Line("The hand of your {pet} pulls at {e} and drains some Defence.", "A cold hand grabs your ankle. Your Defence drops."),
             UniquePet.GHOST_QUEEN to Line("The pup of your {pet} brings you {n} hitpoints.", "The pup of {b}'s {pet} runs off with {n} hitpoints."),
+            UniquePet.IORWERTH to Line("Your {pet} sips {e}'s blood and heals {n}.", "{b}'s {pet} sips your blood and heals {n}."),
+            UniquePet.ZURIEL to Line("Your {pet} slows {e} down with his miasma.", "{b}'s {pet} slows you down with his miasma."),
+            UniquePet.DEADMAN to Line("Your {pet} takes his cut of {e}'s blood and heals {n}.", "{b}'s {pet} takes his cut of your blood and heals {n}."),
         )
 
     val SPECIALS: Map<FightingPet, Line> =
@@ -81,6 +84,8 @@ object PetMessages {
             UniquePet.FEAR_REAPER to Line("Your {pet} scares {e} half to death!", "{b}'s {pet} jumps right in your face!"),
             UniquePet.SPOOKY_QUEEN to Line("Your {pet} raises the dead against {e}!", "{b}'s {pet} raises the dead against you!"),
             UniquePet.GHOST_QUEEN to Line("Your {pet} fades away. Nothing can hurt her now!", "{b}'s {pet} fades away. You can't hurt her now!"),
+            UniquePet.MORRIGAN to Line("Your {pet} takes aim and blows {e} up!", "{b}'s {pet} takes aim and blows you up!"),
+            UniquePet.DEADMAN to Line("Your {pet} strikes {e} with the lightning of the Voidwaker!", "{b}'s {pet} strikes you with the lightning of the Voidwaker!"),
         )
 
     /** Guthan when his master had nothing to heal, Torag against a monster (it has no run energy). */

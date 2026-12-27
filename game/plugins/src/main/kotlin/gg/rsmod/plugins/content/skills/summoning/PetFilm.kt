@@ -87,7 +87,7 @@ class PetFilm(val kind: Kind, val line: String? = null) {
                 // Seen as the set's own light, or as his little one that jumps at the enemy.
                 Effect.DRAIN -> pet is BarrowsPets.Brother || pet.companion != null
                 Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.DEFILER, Effect.LEECH_PRAYER, Effect.LEECH_BLOOD, Effect.COWS,
-                Effect.HOPELESS, Effect.FETCH,
+                Effect.HOPELESS, Effect.FETCH, Effect.MIASMA,
                 -> false
             }
 
