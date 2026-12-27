@@ -84,7 +84,9 @@ class PetFilm(val kind: Kind, val line: String? = null) {
         fun showsEffect(pet: FightingPet): Boolean =
             when (pet.effect) {
                 Effect.ICE, Effect.POISON, Effect.DRAIN, Effect.INFESTATION -> true
-                Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.DEFILER, Effect.LEECH_PRAYER, Effect.LEECH_BLOOD, Effect.COWS -> false
+                Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.DEFILER, Effect.LEECH_PRAYER, Effect.LEECH_BLOOD, Effect.COWS,
+                Effect.HOPELESS, Effect.FETCH,
+                -> false
             }
 
         /** The films that can be made of [pet]. */
