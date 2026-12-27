@@ -104,7 +104,7 @@ class PhotoPetsTests {
         for (p in places) {
             val at = assertNotNull(p.at, p.key)
             assertTrue(at.x > 0 && p.key.matches(Regex("[a-z0-9-]+")), "${p.key}: the key is in the name of the photo")
-            val (cx, cz) = assertNotNull(p.spot("cam"), p.key)
+            val (cx, cz) = assertNotNull(p.spot("view"), p.key)
             assertTrue(cx != 0 || cz != 0, p.key)
             val (mx, mz) = assertNotNull(p.spot("me"), p.key)
             assertTrue(maxOf(Math.abs(mx), Math.abs(mz)) == 1, "${p.key}: his owner stands right beside him")
@@ -122,7 +122,7 @@ class PhotoPetsTests {
             val cz = Math.round(Math.sin(Math.toRadians(degrees.toDouble())) * 10).toInt()
             val own = assertNotNull(PhotoPetPlaces.own("at:3270:3140:0:$cx:$cz"))
             assertEquals(gg.rsmod.game.model.Tile(3270, 3140), own.at)
-            assertEquals(cx to cz, own.spot("cam"))
+            assertEquals(cx to cz, own.spot("view"))
             val (mx, mz) = own.spot("me")!!
             assertTrue(maxOf(Math.abs(mx), Math.abs(mz)) == 1 && mx * cx + mz * cz > 0, "$degrees: his owner is on the side of the camera")
             val (fx, fz) = own.spot("foe")!!

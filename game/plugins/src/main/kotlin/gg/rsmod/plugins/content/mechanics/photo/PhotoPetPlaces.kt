@@ -35,7 +35,7 @@ object PhotoPetPlaces {
         val camera = Math.atan2(dz.toDouble(), dx.toDouble())
         fun beside(degrees: Int, far: Double): String = (camera + Math.toRadians(degrees.toDouble())).let { "${Math.round(Math.cos(it) * far)} ${Math.round(Math.sin(it) * far)}" }
         return PhotoScenes.parse(
-            listOf("[own]", "name=My spot", "at=$x $z $height", "cam=$dx $dz", "me=${beside(-45, 1.0)}", "foe=${beside(80, 5.0)}", "walk=${beside(80, 7.0)}"),
+            listOf("[own]", "name=My spot", "at=$x $z $height", "view=$dx $dz", "me=${beside(-45, 1.0)}", "foe=${beside(80, 5.0)}", "walk=${beside(80, 7.0)}"),
         ).scenes.single()
     }
 

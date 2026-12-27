@@ -332,7 +332,7 @@ internal object PhotoPets {
             fun spot(name: String, otherwise: Pair<Int, Int>) = (place?.spot(name) ?: otherwise).let { (x, z) -> middle!!.transform(x, z, 0) }
             val mark = if (middle == null) Familiar.placementTile(player, pet.variant!!.npc) else PhotoStudio.openNear(player, middle) ?: return@queue no("There is no room on that place.")
             val me = if (middle == null) player.tile else PhotoStudio.openNear(player, spot("me", 1 to 0), not = mark) ?: return@queue no("There is no room on that place.")
-            val stage = Stage(pet, scene, place?.label ?: "Where I stand", mark, me, middle?.let { spot("foe", 4 to 0) }, middle?.let { spot("walk", 6 to 0) }?.let { PhotoStudio.openNear(player, it) }, place?.spot("cam"))
+            val stage = Stage(pet, scene, place?.label ?: "Where I stand", mark, me, middle?.let { spot("foe", 4 to 0) }, middle?.let { spot("walk", 6 to 0) }?.let { PhotoStudio.openNear(player, it) }, place?.spot("view"))
             stage.wanted = monster
             player.attr[STAGE] = stage
             val why = bringBack(player, stage)
