@@ -154,6 +154,12 @@ class UniquePetsTests {
     }
 
     @Test
+    fun `all eighteen fighting pets have a voice of their own`() {
+        val shared = FightingPet.ALL.groupBy { it.voice }.filterValues { it.size > 1 }
+        assertEquals(emptyMap<Int, List<FightingPet>>(), shared, "a voice each")
+    }
+
+    @Test
     fun `everybody has all his lines and nobody shares one`() {
         assertEquals(FightingPet.ALL.toSet(), BarrowsPetTalk.SCRIPTS.keys)
         for (pet in UniquePet.values()) {

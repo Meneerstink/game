@@ -64,22 +64,22 @@ enum class UniquePet(
     ),
     DURIAL321(
         "Durial321", 14463, StyleType.SLASH, FamiliarSkillFocus.CONTROLLED, 95, 5, 4, 1, 1658, 424, 836, BreachMonsters.SFX_WHIP,
-        Sfx.FOOT_TRAMP_1, Sfx.VANSTROM_LAUGHS, Effect.ICE, Special.NONE, scale = 80, props = listOf(Items.ABYSSAL_WHIP, Items.GREEN_PARTYHAT),
+        Sfx.FOOT_TRAMP_1, Sfx.HUMAN_ROAR, Effect.ICE, Special.NONE, scale = 80, props = listOf(Items.ABYSSAL_WHIP, Items.GREEN_PARTYHAT),
     ),
     LIL_DICK(
         "Lil' Dick", RevenantMaledictus.NPC, StyleType.RANGED, FamiliarSkillFocus.RANGED, 90, 4, 3, 8, RevenantMaledictus.ANIM_STANDARD, -1,
-        RevenantMaledictus.ANIM_DEATH, Sfx.BIGGHOST_ATTACK, Sfx.FOOT_TRAMP_1, Sfx.BIGGHOST_LAUGH, Effect.LEECH_PRAYER, Special.NONE, scale = 30,
+        RevenantMaledictus.ANIM_DEATH, Sfx.BIGGHOST_ATTACK, Sfx.FOOT_TRAMP_1, Sfx.GRIM_GIANT_TAUNT, Effect.LEECH_PRAYER, Special.NONE, scale = 30,
         props = listOf(Items.BONES, Items.DOG_BONE), projectile = RevenantMaledictus.GFX_STANDARD, projectileType = ProjectileType.MAGIC,
         defendSound = Sfx.BIGGHOST_HIT, deathSound = Sfx.BIGGHOST_DEATH, rise = RevenantMaledictus.ANIM_SPAWN,
     ),
     SMALL_MARK(
         "Small Mark", 14464, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 93, 5, 3, 8, 1979, 424, 836, 106,
-        Sfx.FOOT_TRAMP_1, Sfx.BIGGHOST_APPEAR, Effect.LEECH_BLOOD, Special.NONE, scale = 80, props = listOf(Items.BLOOD_RUNE, Items.ANCIENT_STAFF),
+        Sfx.FOOT_TRAMP_1, Sfx.SUROK_MONKSPELL, Effect.LEECH_BLOOD, Special.NONE, scale = 80, props = listOf(Items.BLOOD_RUNE, Items.ANCIENT_STAFF),
         impactGraphic = 377, impactHeight = 0, impactSound = BreachMonsters.SFX_BLOOD_BARRAGE_IMPACT,
     ),
     I_DSCIM_YOU(
         "I DSCIM YOU", 14469, StyleType.SLASH, FamiliarSkillFocus.ATTACK, 94, 5, 3, 1, 390, 424, 836, 2500,
-        Sfx.FOOT_TRAMP_1, Sfx.ZOMBIE_MOAN, Effect.NONE, Special.SEVER, scale = 80, props = listOf(Items.DRAGON_SCIMITAR, Items.ABYSSAL_WHIP),
+        Sfx.FOOT_TRAMP_1, Sfx.BRAWLER_CRY, Effect.NONE, Special.SEVER, scale = 80, props = listOf(Items.DRAGON_SCIMITAR, Items.ABYSSAL_WHIP),
     ),
     COW1337(
         "Cow1337", 5210, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 97, 7, 5, 1, 440, 424, 836, Sfx.HALBERD_SWIPE,
@@ -92,23 +92,23 @@ enum class UniquePet(
     ),
     BATTLEMAGE_SARA(
         "Battlemage Sara", 913, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 88, 5, 4, 7, 811, 424, 836, -1,
-        Sfx.FOOT_TRAMP_1, Sfx.BIGGHOST_APPEAR, Effect.NONE, Special.GOD_DRAIN, scale = 80, props = listOf(Items.SARADOMIN_STAFF, Items.ZAMORAK_CAPE),
+        Sfx.FOOT_TRAMP_1, Sfx.WOM_BLESS, Effect.NONE, Special.GOD_DRAIN, scale = 80, props = listOf(Items.SARADOMIN_STAFF, Items.ZAMORAK_CAPE),
         drains = Skills.PRAYER, impactGraphic = 3159, impactHeight = 100, impactSound = 1659,
     ),
     BATTLEMAGE_ZAMMY(
         "Battlemage Zammy", 912, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 88, 5, 4, 7, 811, 424, 836, -1,
-        Sfx.FOOT_TRAMP_1, Sfx.VANSTROM_LAUGHS, Effect.NONE, Special.GOD_DRAIN, scale = 80, props = listOf(Items.ZAMORAK_STAFF, Items.SARADOMIN_CAPE),
+        Sfx.FOOT_TRAMP_1, Sfx.DEMON_APPROACH, Effect.NONE, Special.GOD_DRAIN, scale = 80, props = listOf(Items.ZAMORAK_STAFF, Items.SARADOMIN_CAPE),
         drains = Skills.MAGIC, impactGraphic = 3161, impactHeight = 0, impactSound = 1655,
     ),
     BATTLEMAGE_GUTHIX(
         "Battlemage Guthix", 914, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 88, 5, 4, 7, 211, 193, 196, -1,
-        Sfx.FOOT_TRAMP_1, Sfx.GNOME_ATTACK, Effect.NONE, Special.GOD_DRAIN, scale = 100, props = listOf(Items.GUTHIX_STAFF, Items.GUTHIX_CAPE),
+        Sfx.FOOT_TRAMP_1, Sfx.BULLROARER, Effect.NONE, Special.GOD_DRAIN, scale = 100, props = listOf(Items.GUTHIX_STAFF, Items.GUTHIX_CAPE),
         drains = Skills.DEFENCE, impactGraphic = 3160, impactHeight = 100, impactSound = 1653,
         defendSound = Sfx.GNOME_HIT, deathSound = Sfx.GNOME_DEATH,
     ),
     STRANGER(
         "Stranger", 1919, StyleType.STAB, FamiliarSkillFocus.ATTACK, 95, 5, 3, 1, 377, 424, 836, 2517,
-        Sfx.FOOT_TRAMP_1, Sfx.SKELETONS_HISS, Effect.POISON, Special.DOUBLE_STAB, scale = 80, props = listOf(Items.DRAGON_DAGGER, Items.BLOOD_DIAMOND),
+        Sfx.FOOT_TRAMP_1, Sfx.TOL_WOLF_WHISTLE2, Effect.POISON, Special.DOUBLE_STAB, scale = 80, props = listOf(Items.DRAGON_DAGGER, Items.BLOOD_DIAMOND),
     ),
     ;
 
