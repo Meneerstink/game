@@ -283,7 +283,7 @@ CHAT | >Where do you come from? | (sad)From a hole near Varrock. A boy cried the
 CHAT | >Can I do anything to make you happy? | (confused)What does that word mean? | >It's when you smile. | (evil)Oh. I can smile. | >Please stop smiling.
 CHAT | >There's a bug on your back. | (happy)That's my parasite. He never leaves. | >Doesn't it hurt? | (sad)Of course it does. It's love.
 CHAT | (worried)Do you hear that dripping? | >No. | (evil)Good. It isn't for you yet.
-CHAT | >Were you at the foot of my bed last night? | (think)No. | >Are you sure? | (evil)I was under it.
+CHAT | >Were you at the foot of my bed last night? | (think)Not at the foot. | >Are you sure? | (evil)I was under it.
 HURT | (sad)It's only a body. I've got two more. | >You could rest. | (evil)I tried that. They dug me up again.
 HOME | (worried)This is where the ground opened. | >Do you want to go back? | (sad)It never closed, master. It's still open. It's looking at you.
 WEARING | (think)Black. You're dressed for a funeral. | >It's just my gear. | (evil)It's just your funeral.

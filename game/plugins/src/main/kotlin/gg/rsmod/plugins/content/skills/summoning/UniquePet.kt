@@ -123,7 +123,7 @@ enum class UniquePet(
     // numbers no higher than the twelve above. The two monsters are those of A Soul's Bane, with their own moves.
     HOPELESS_CREATURE(
         "Hopeless creature", 3655, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 86, 5, 3, 1, 3823, 3826, PetShapes.FALLS, Sfx.ZOMBIE_ATTACK,
-        -1, Sfx.ZOMBIE_MOAN, Effect.HOPELESS, Special.DESPAIR, scale = 72, props = listOf(Items.SHARK, Items.KNIFE),
+        -1, Sfx.ZOMBIE_ATMOSPHERIC1, Effect.HOPELESS, Special.DESPAIR, scale = 72, props = listOf(Items.SHARK, Items.KNIFE),
         defendSound = Sfx.ZOMBIE_HIT, deathSound = Sfx.ZOMBIE_DEATH, risesAs = "hopeless_rise", companion = PetCompanions.Kind.PARASITE, arrival = Sfx.SUMMON_ZOMBIE,
     ),
     FEAR_REAPER(
@@ -133,9 +133,9 @@ enum class UniquePet(
     ),
     SPOOKY_QUEEN(
         "Lil' Spooky Queen", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 5, 4, 7, 15769, 424, 836, 122,
-        -1, Sfx.BIGGHOST_LAUGH, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.ZANIKS_CROSSBOW),
+        -1, Sfx.VANSTROM_LAUGHS, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.ZANIKS_CROSSBOW),
         drains = Skills.DEFENCE, graphic = 3151, graphicHeight = 96, projectile = 3152, projectileType = ProjectileType.MAGIC, impactGraphic = 3153, impactHeight = 96,
-        impactSound = 124, risesAs = "spooky_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.HAND, arrival = Sfx.VANSTROM_LAUGHS,
+        impactSound = 124, risesAs = "spooky_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.HAND, arrival = Sfx.BIGGHOST_LAUGH,
     ),
     GHOST_QUEEN(
         "Lil' Ghost Queen", 90, StyleType.RANGED, FamiliarSkillFocus.RANGED, 94, 5, 4, 8, OsrsSeq.BALLISTA_ATTACK, OsrsSeq.BALLISTA_DEFEND, 836, 2700,
