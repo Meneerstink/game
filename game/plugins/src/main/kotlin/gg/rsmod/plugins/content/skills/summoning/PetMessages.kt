@@ -41,6 +41,10 @@ object PetMessages {
             UniquePet.COW1337 to Line("Your {pet} slaughters the cow! Cows never learn.", null),
             UniquePet.SMALL_MARK to Line("Your {pet} drinks {e}'s blood and heals {n}.", "{b}'s {pet} drinks your blood and heals {n}."),
             UniquePet.STRANGER to Line("Your {pet} poisons {e}!", "{b}'s {pet} has poisoned you!"),
+            UniquePet.HOPELESS_CREATURE to Line("Your {pet} feeds on {e}'s meal and heals {n}.", "{b}'s {pet} feeds on your meal and heals {n}."),
+            UniquePet.FEAR_REAPER to Line("{e} trembles with fear and loses some Attack.", "{b}'s {pet} makes you tremble. Your Attack drops."),
+            UniquePet.SPOOKY_QUEEN to Line("The hand of your {pet} pulls at {e} and drains some Defence.", "A cold hand grabs your ankle. Your Defence drops."),
+            UniquePet.GHOST_QUEEN to Line("The pup of your {pet} brings you {n} hitpoints.", "The pup of {b}'s {pet} runs off with {n} hitpoints."),
         )
 
     val SPECIALS: Map<FightingPet, Line> =
@@ -59,6 +63,11 @@ object PetMessages {
             UniquePet.BATTLEMAGE_ZAMMY to Line("Your {pet} drains {e}'s Magic!", "{b}'s {pet} drains your Magic!"),
             UniquePet.BATTLEMAGE_GUTHIX to Line("Your {pet} drains {e}'s Defence!", "{b}'s {pet} drains your Defence!"),
             UniquePet.STRANGER to Line("Your {pet} stabs {e} twice!", "{b}'s {pet} stabs you twice!"),
+            UniquePet.HOPELESS_CREATURE to
+                Line("Your {pet} takes all hope from {e}! Attack, Strength and Defence drop by {n}.", "{b}'s {pet} takes all your hope! Attack, Strength and Defence drop by {n}."),
+            UniquePet.FEAR_REAPER to Line("Your {pet} scares {e} half to death!", "{b}'s {pet} jumps right in your face!"),
+            UniquePet.SPOOKY_QUEEN to Line("Your {pet} raises the dead against {e}!", "{b}'s {pet} raises the dead against you!"),
+            UniquePet.GHOST_QUEEN to Line("Your {pet} fades away. Nothing can hurt her now!", "{b}'s {pet} fades away. You can't hurt her now!"),
         )
 
     /** Guthan when his master had nothing to heal, Torag against a monster (it has no run energy). */
@@ -80,7 +89,7 @@ object PetMessages {
         n: Int = 0,
     ): String {
         // One point is no "points".
-        val one = if (n == 1) text.replace("{n} prayer points", "1 prayer point") else text
+        val one = if (n == 1) text.replace("{n} prayer points", "1 prayer point").replace("{n} hitpoints", "1 hitpoint") else text
         return one.replace("{pet}", pet.petName).replace("{e}", enemy).replace("{b}", owner).replace("{n}", n.toString())
     }
 
@@ -92,7 +101,7 @@ object PetMessages {
         n: Int = 0,
     ) {
         owner.message(fill(line.ours, pet, name(target), name(owner), n))
-        if (target is Player && line.theirs != null) target.message(fill(line.theirs, pet, name(target), name(owner), n))
+        if (target is Player && target !== owner && line.theirs != null) target.message(fill(line.theirs, pet, name(target), name(owner), n))
     }
 
     fun effect(
@@ -116,6 +125,15 @@ object PetMessages {
             }
         send(line, owner, pet, target, n)
     }
+
+    /** The Hopeless creature died once and gets up again. */
+    val RISES = Line("Your {pet} dies... and crawls back up, smaller than before.", "{b}'s {pet} dies... and crawls back up.")
+
+    fun rises(
+        owner: Player,
+        pet: FightingPet,
+        enemy: Pawn?,
+    ) = send(RISES, owner, pet, enemy ?: owner)
 
     fun freezes(
         owner: Player,

@@ -266,7 +266,7 @@ object PetVoices {
         player: Player,
         npc: Npc,
     ) {
-        val sound = Pets.variantOfNpc(npc.id)?.let { stepSound(it) } ?: return
+        val sound = Pets.variantOfNpc(npc.id)?.let { stepSound(it) }?.takeIf { it >= 0 } ?: return
         val last = player.attr[LAST_PET_TILE]
         player.attr[LAST_PET_TILE] = npc.tile
         if (last == null || last == npc.tile) return

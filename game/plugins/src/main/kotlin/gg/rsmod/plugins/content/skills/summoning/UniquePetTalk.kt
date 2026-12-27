@@ -5,7 +5,7 @@ import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Line
 import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Script
 
 /**
- * PETS-9-2712: the conversations of the twelve unique pets (their characters: [UniquePetLines]). One row per conversation; the sentences are split
+ * PETS-9-2712: the conversations of the unique pets (their characters: [UniquePetLines]). One row per conversation; the sentences are split
  * by `|`, `>` in front means that the player says it, `(angry)` and the like is the pet's face. HURT when he is wounded, HOME at the place he comes
  * from, WEARING when his owner wears what he cares about, FIRST and LAST for the two items that can be used on him ([FightingPet.props]),
  * STRANGER to somebody else, GREET to another pet, HUSH and LOUD when he is asked to be quiet and allowed to shout again.
@@ -275,6 +275,94 @@ HOMES | 12845 12590 12589 12846 13878
 WORN | Ghostly | Black desert | Desert | Shadow | Dragon dagger | Ring of visibility
 """
 
+    private const val HOPELESS = """
+CHAT | >Why do you crawl? | (sad)My legs gave up. | >When? | (evil)Just before the rest of me did.
+CHAT | >What's under all that hair? | (think)Do you want to see? | >Yes? | (evil)That's what the last one said. | >What happened to him? | (evil)He saw.
+CHAT | (sad)I've died so many times, master. | >How many? | Today?
+CHAT | >Where do you come from? | (sad)From a hole near Varrock. A boy cried there for years. | >And you were his friend? | (evil)I was what he cried about.
+CHAT | >Can I do anything to make you happy? | (confused)What does that word mean? | >It's when you smile. | (evil)Oh. I can smile. | >Please stop smiling.
+CHAT | >There's a bug on your back. | (happy)That's my parasite. He never leaves. | >Doesn't it hurt? | (sad)Of course it does. It's love.
+CHAT | (worried)Do you hear that dripping? | >No. | (evil)Good. It isn't for you yet.
+CHAT | >Were you at the foot of my bed last night? | (think)Not at the foot. | >Are you sure? | (evil)I was under it.
+HURT | (sad)It's only a body. I've got two more. | >You could rest. | (evil)I tried that. They dug me up again.
+HOME | (worried)This is where the ground opened. | >Do you want to go back? | (sad)It never closed, master. It's still open. It's looking at you.
+WEARING | (think)Black. You're dressed for a funeral. | >It's just my gear. | (evil)It's just your funeral.
+FIRST | (think)Eat it. In front of me. | >Why? | (evil)I can taste it through you.
+LAST | (happy)Oh! For my hair? | >You want a haircut? | (worried)...No. There's something behind the hair that shouldn't get out.
+STRANGER | (evil)Lie down next to me. Just for a minute.
+GREET | (sad)You've still got legs. How nice for you.
+HUSH | (evil)Quiet is worse, master. You'll see.
+LOUD | (sad)You missed me. Nobody has ever missed me.
+HOMES | 13109
+WORN | Black | Ghostly | Shade | Skeleton | Mourner
+"""
+
+    private const val REAPER = """
+CHAT | (evil)Guess what I'm wearing under this cloak. | >What? | (laugh)NOTHING! There's nothing under here! Look!
+CHAT | >Do you ever get scared? | (think)Once. I walked past a mirror. | >And? | (worried)I screamed. It screamed back. We don't talk about it.
+CHAT | >What's your real job? | (happy)I live in dark holes and jump out of them. | >That's a job? | (angry)It's a CAREER.
+CHAT | (evil)Knock knock. | >Who's there? | ... | >Who's there? | (evil)That's what makes it scary.
+CHAT | >Why is your mouth so big? | (evil)To make people stop asking.
+CHAT | (happy)I counted your hairs while you slept! | >That's really creepy. | (think)You've lost four since Tuesday.
+CHAT | >What's the scariest thing you know? | (think)A big empty house at night. | >That's not that bad. | (evil)And then one of the chairs is warm.
+CHAT | >Could you not scream in my ear? | (sad)It's the only thing I'm good at. | >You're good at hitting things too. | (happy)You're just saying that because you're scared.
+HURT | (worried)That hurt! Is it dark in here or is it me? | >It's daytime. | (worried)Oh no.
+HOME | (happy)My hole! My lovely dark hole! | >You used to live down there? | (evil)Go on, put your head in. I'll count to three.
+WEARING | (laugh)A mask! You scared me! | >Did I really? | (evil)No. But look who's standing next to you.
+FIRST | (worried)Put that down. Turn it round. TURN IT ROUND! | >It's only a mirror. | (worried)It's got a FACE in it, master!
+LAST | (angry)Blow that out. | >It's just a candle. | (evil)The dark is so much closer when it goes out. Try it.
+STRANGER | (laugh)BOO! Ha! Your knees went!
+GREET | (evil)Did you see me coming? No? Good.
+HUSH | (evil)Fine. I'll just stand very close and breathe.
+LOUD | (laugh)AAAAAAAH! Oh, I needed that!
+HOMES | 13109
+WORN | Mask | Reaper | Death | Scythe | Slayer helmet
+"""
+
+    private const val SPOOKY = """
+CHAT | >Who's that on your staff? | (happy)My husband. | >I'm sorry for your loss. | (evil)I'm not. He finally listens.
+CHAT | >There's a hand following you. | (happy)Isn't he sweet? | >Whose hand is it? | (think)I asked for his hand in marriage. He misunderstood.
+CHAT | >How do you raise the dead? | You shout at the ground until somebody complains. | >That works? | (evil)Try it at a graveyard. At midnight. Alone.
+CHAT | (think)What size is your ribcage, master? | >Why do you want to know? | (happy)No reason! | (evil)Breathe in for me.
+CHAT | >Why do you float? | (angry)A queen does not touch the ground. The ground is for staff. | >Your staff? | (evil)Under the ground, dear. My staff is under it.
+CHAT | >Did you make that crossbow yourself? | (happy)Bone, every bit of it. | >Which animal? | (laugh)Animal! You're adorable.
+CHAT | (happy)I'm throwing a party tonight. Everybody will be there. | >Everybody? | (evil)The whole cemetery.
+CHAT | >Why are your eyes red? | (sad)I cried for a week when my cat died. | >I'm sorry. | (evil)Then I remembered what I do for a living. He's fine now. Mostly.
+HURT | (angry)Someone get a needle and thread. | >Do you want a bandage? | (evil)A bandage? I want the arm of the one who did this.
+HOME | (happy)Draynor Manor! I had my first grave here! | >You were buried here? | (evil)No, dear. I DUG here.
+WEARING | (happy)Bones! You're finally dressing up for me! | >Do I look scary? | (think)You look like Tuesday's leftovers. I love it.
+FIRST | (happy)Oh, that's Gerald! Where did you find him? | >On the ground. | (angry)Gerald! I told you to stay in the box!
+LAST | (happy)A second one? For my other hand? | >You haven't got another hand free. | (evil)I've got one on the floor, dear.
+STRANGER | (evil)What good posture. I could use a spine like that.
+GREET | (happy)Alive or dead, dear? I can't tell with you.
+HUSH | (evil)As silent as the grave. I'll go and check on them.
+LOUD | (laugh)HAHAHAHA! Wake up, everybody! And I do mean everybody!
+HOMES | 12340
+WORN | Skeleton | Necromancer | Bone | Skull | Dragonbone | Zamorak
+"""
+
+    private const val GHOST = """
+CHAT | >How did you die? | (think)I leaned in to see if it was loaded. | >The ballista? | (sad)It was loaded.
+CHAT | >Is that a ghost dog? | (happy)He's a good boy! He's been dead for years! | >Does he bite? | (laugh)He tries! It goes right through!
+CHAT | (sad)I've been to all the castles. They're all the same. | >What do you do there? | (evil)I stand at the end of the corridor. That's all it takes.
+CHAT | >Are you wearing a bed sheet? | (angry)It's a ROBE. | >It's got a label on it. | (sad)...It was a very nice bed.
+CHAT | >What is it like on the other side? | (think)Like waiting for a boat. | >And then? | (evil)Then the lights go out, and you hear somebody else waiting too.
+CHAT | (happy)Watch this! | >Watch what? | (happy)I walked through a wall! | >There's no wall here. | (worried)...Then what did I just walk through?
+CHAT | >Why such a big weapon? | (angry)Have you ever tried to be taken seriously in white?
+CHAT | (worried)Master? Who is the man behind you? | >There's no man behind me. | (think)Oh. He's gone now. | (evil)No. There he is.
+HURT | (sad)I'm coming undone at the seams. | >I can sew. | (worried)Through ME?
+HOME | (happy)Port Phasmatys! Finally some normal people! | >They're all dead here. | (angry)That's what I SAID.
+WEARING | (happy)You look half dead! It's gorgeous! | >Is that a compliment? | (happy)Coming from me? The very best one.
+FIRST | (worried)Careful! Don't look into the front of it! | >Why not? | (sad)Personal experience.
+LAST | (happy)You can hear me without it, you know. | >I can? | (evil)You're a lot closer to our side than you think.
+STRANGER | (evil)You just walked through me. Now I know everything.
+GREET | (happy)Can you see me? Oh good. It gets lonely.
+HUSH | (evil)Then I'll only move your furniture.
+LOUD | (happy)WhoooOOOooo! Sorry. I've been saving that.
+HOMES | 14646 14647 14645
+WORN | Ghost | Ghostly | White | Ectoplasm | Robin hood | Bedsheet
+"""
+
     private val TEXTS: Map<UniquePet, String> =
         mapOf(
             UniquePet.LIL_CHICKEN to CHICKEN,
@@ -289,6 +377,10 @@ WORN | Ghostly | Black desert | Desert | Shadow | Dragon dagger | Ring of visibi
             UniquePet.BATTLEMAGE_ZAMMY to ZAMMY,
             UniquePet.BATTLEMAGE_GUTHIX to GUTHIX,
             UniquePet.STRANGER to STRANGER,
+            UniquePet.HOPELESS_CREATURE to HOPELESS,
+            UniquePet.FEAR_REAPER to REAPER,
+            UniquePet.SPOOKY_QUEEN to SPOOKY,
+            UniquePet.GHOST_QUEEN to GHOST,
         )
 
     private val FACES =

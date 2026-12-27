@@ -56,9 +56,9 @@ class UniquePetsTests {
 
     @Test
     fun `his numbers, never higher than a Barrows pet, 6 ticks`() {
-        assertEquals(12, UniquePet.values().size)
-        assertEquals(listOf(4, 6, 5, 4, 5, 5, 7, 6, 5, 5, 5, 5), UniquePet.values().map { it.maxHit })
-        assertEquals(listOf(3, 4, 4, 3, 3, 3, 5, 4, 4, 4, 4, 3), UniquePet.values().map { it.maxHitPlayers })
+        assertEquals(16, UniquePet.values().size)
+        assertEquals(listOf(4, 6, 5, 4, 5, 5, 7, 6, 5, 5, 5, 5, 5, 6, 5, 5), UniquePet.values().map { it.maxHit })
+        assertEquals(listOf(3, 4, 4, 3, 3, 3, 5, 4, 4, 4, 4, 3, 3, 4, 4, 4), UniquePet.values().map { it.maxHitPlayers })
         assertTrue(UniquePet.values().all { it.speed == 6 })
         val strongest = BarrowsPets.Brother.values().maxOf { it.maxHitPlayers }
         assertTrue(UniquePet.values().all { it.maxHitPlayers < strongest })
@@ -154,7 +154,7 @@ class UniquePetsTests {
     }
 
     @Test
-    fun `all eighteen fighting pets have a voice of their own`() {
+    fun `all fighting pets have a voice of their own`() {
         val shared = FightingPet.ALL.groupBy { it.voice }.filterValues { it.size > 1 }
         assertEquals(emptyMap<Int, List<FightingPet>>(), shared, "a voice each")
     }

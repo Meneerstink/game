@@ -7,6 +7,7 @@ import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantMaledictus
+import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.mechanics.pvp.breach.BreachMonsters
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Effect
@@ -34,7 +35,7 @@ enum class UniquePet(
     override val range: Int,
     override val attackAnimation: Int,
     override val blockAnimation: Int,
-    override val deathAnimation: Int,
+    private val death: Int,
     override val attackSound: Int,
     override val stepSound: Int,
     override val voice: Int,
@@ -53,6 +54,11 @@ enum class UniquePet(
     override val defendSound: Int = BreachMonsters.SFX_HUMAN_HIT,
     override val deathSound: Int = BreachMonsters.SFX_HUMAN_DEATH,
     private val rise: Int? = null,
+    /** Movements of his own (pet_stances.tsv): how he comes up out of the ground, how he falls. */
+    private val risesAs: String? = null,
+    private val fallsAs: String? = null,
+    override val companion: PetCompanions.Kind? = null,
+    private val arrival: Int? = null,
 ) : FightingPet {
     LIL_CHICKEN(
         "Lil' Chicken", 3375, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 78, 4, 3, 1, 2302, 2302, 2301, Sfx.EVIL_CHICKEN_ATTACK,
@@ -112,6 +118,31 @@ enum class UniquePet(
         "Stranger", 1919, StyleType.STAB, FamiliarSkillFocus.ATTACK, 95, 5, 3, 1, 377, 424, 836, 2517,
         Sfx.FOOT_TRAMP_1, Sfx.TOL_WOLF_WHISTLE2, Effect.POISON, Special.DOUBLE_STAB, scale = 80, props = listOf(Items.DRAGON_DAGGER, Items.BLOOD_DIAMOND),
     ),
+
+    // QUEENS-2712 (owner 2026-12-27: "pets zo eng mogelijk ze moeten zichzelf verkopen", "jij hebt de leiding voor de 4 pets"): his four choices, the
+    // numbers no higher than the twelve above. The two monsters are those of A Soul's Bane, with their own moves.
+    HOPELESS_CREATURE(
+        "Hopeless creature", 3655, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 86, 5, 3, 1, 3823, 3826, PetShapes.FALLS, Sfx.ZOMBIE_ATTACK,
+        -1, Sfx.ZOMBIE_ATMOSPHERIC1, Effect.HOPELESS, Special.DESPAIR, scale = 72, props = listOf(Items.SHARK, Items.KNIFE),
+        defendSound = Sfx.ZOMBIE_HIT, deathSound = Sfx.ZOMBIE_DEATH, risesAs = "hopeless_rise", companion = PetCompanions.Kind.PARASITE, arrival = Sfx.SUMMON_ZOMBIE,
+    ),
+    FEAR_REAPER(
+        "Fear reaper", 3649, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 92, 6, 4, 1, 3812, 3811, 3813, Sfx.BANE_REAPER_ATTACK,
+        -1, Sfx.HEARTBEAT_BREATHING, Effect.DRAIN, Special.JUMPSCARE, scale = 64, props = listOf(Items.MIRROR_SHIELD, Items.LIT_CANDLE),
+        drains = Skills.ATTACK, defendSound = Sfx.BANE_REAPER_HIT, deathSound = Sfx.BANE_REAPER_DEATH, rise = PetShapes.SCARE, arrival = Sfx.SCREAM,
+    ),
+    SPOOKY_QUEEN(
+        "Lil' Spooky Queen", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 5, 4, 7, 15769, 424, 836, 122,
+        -1, Sfx.BANSHEE_ATTACK, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.ZANIKS_CROSSBOW),
+        drains = Skills.DEFENCE, graphic = 3151, graphicHeight = 96, projectile = 3152, projectileType = ProjectileType.MAGIC, impactGraphic = 3153, impactHeight = 96,
+        impactSound = 124, risesAs = "spooky_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.HAND, arrival = Sfx.BIGGHOST_LAUGH,
+    ),
+    GHOST_QUEEN(
+        "Lil' Ghost Queen", 90, StyleType.RANGED, FamiliarSkillFocus.RANGED, 94, 5, 4, 8, OsrsSeq.BALLISTA_ATTACK, OsrsSeq.BALLISTA_DEFEND, 836, 2700,
+        -1, Sfx.HALLOWEEN_GHOST_ATTACK, Effect.FETCH, Special.FADE, scale = 80, props = listOf(Items.HEAVY_BALLISTA_OR, Items.GHOSTSPEAK_AMULET),
+        projectile = OsrsGfx.DRAGON_JAVELIN_TRAVEL, projectileType = ProjectileType.JAVELIN, defendSound = Sfx.HALLOWEEN_GHOST_HIT,
+        deathSound = Sfx.HALLOWEEN_GHOST_DEATH, risesAs = "ghost_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.PUP, arrival = Sfx.BIGGHOST_APPEAR,
+    ),
     ;
 
     override val key: String get() = name
@@ -121,6 +152,8 @@ enum class UniquePet(
     override val attackAnimations: List<Int> get() = if (this == COW1337) listOf(2067, 2066) else listOf(attackAnimation)
 
     /** He comes out ready to fight and drops where he stands when he is put away, as the brothers rise and fall apart. */
-    override val riseAnimation: Int get() = rise ?: attackAnimation
+    override val riseAnimation: Int get() = risesAs?.let { PetShapes.motion(it) } ?: rise ?: attackAnimation
+    override val deathAnimation: Int get() = fallsAs?.let { PetShapes.motion(it) } ?: death
+    override val outSound: Int get() = arrival ?: super.outSound
     override val fallAnimation: Int get() = deathAnimation
 }

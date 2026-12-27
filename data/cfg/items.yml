@@ -182122,25 +182122,133 @@
   examine: "This hood has been hewn from bedsheets."
   tradeable: true
   weight: 0.0
-  equipment: null
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 3686
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
 - id: 15423
   name: "Christmas ghost top"
   examine: "This robe top has been hewn from bedsheets and wrapped in chains."
   tradeable: true
   weight: 0.0
-  equipment: null
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 3687
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
 - id: 15424
   name: "Christmas ghost top"
   examine: "This robe top has been hewn from bedsheets and wrapped in chains."
   tradeable: true
   weight: 0.0
-  equipment: null
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 3688
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
 - id: 15425
   name: "Christmas ghost bottoms"
   examine: "These robe bottoms have been hewn from bedsheets and wrapped in chains."
   tradeable: true
   weight: 0.0
-  equipment: null
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 3689
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
 - id: 15426
   name: "Candy cane"
   examine: "Minty and refreshing, but not very effective as a weapon."
@@ -320728,6 +320836,30 @@
 - id: 26457
   name: "Stranger"
   examine: "You didn't see him."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26466
+  name: "Hopeless creature"
+  examine: "It died twice today. It doesn't seem to help."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26468
+  name: "Fear reaper"
+  examine: "AHHHHH!"
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26470
+  name: "Lil' Spooky Queen"
+  examine: "She is measuring you for a coffin."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26472
+  name: "Lil' Ghost Queen"
+  examine: "You can see right through her. She has a ballista."
   tradeable: false
   weight: 1.0
   equipment: null

@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 class PhotoPetsTests {
     @Test
     fun `every pet can be filmed coming out, following, talking, fighting and leaving, and has something to say`() {
-        assertEquals(18, FightingPet.ALL.size)
+        assertEquals(22, FightingPet.ALL.size)
         for (pet in FightingPet.ALL) {
             val kinds = PetFilm.kinds(pet)
             assertTrue(kinds.containsAll(listOf(Kind.SPAWN, Kind.FOLLOW, Kind.TALK, Kind.ATTACK, Kind.DESPAWN)), pet.petName)
@@ -54,7 +54,7 @@ class PhotoPetsTests {
         val without = FightingPet.ALL.filter { Kind.SPECIAL !in PetFilm.kinds(it) }
         assertEquals(setOf<FightingPet>(UniquePet.LIL_CHICKEN, UniquePet.DURIAL321, UniquePet.LIL_DICK, UniquePet.SMALL_MARK, UniquePet.COW1337), without.toSet())
         val effects = FightingPet.ALL.filter { Kind.EFFECT in PetFilm.kinds(it) }
-        assertEquals(setOf(Brother.AHRIM, Brother.GUTHAN, Brother.KARIL, Brother.TORAG, UniquePet.DURIAL321, UniquePet.STRANGER), effects.toSet())
+        assertEquals(setOf(Brother.AHRIM, Brother.GUTHAN, Brother.KARIL, Brother.TORAG, UniquePet.DURIAL321, UniquePet.STRANGER, UniquePet.SPOOKY_QUEEN), effects.toSet())
         assertEquals("Cow", PhotoPets.monsterFor(UniquePet.COW1337))
     }
 
@@ -106,9 +106,9 @@ class PhotoPetsTests {
             assertTrue(at.x > 0 && p.key.matches(Regex("[a-z0-9-]+")), "${p.key}: the key is in the name of the photo")
             val (cx, cz) = assertNotNull(p.spot("view"), p.key)
             assertTrue(cx != 0 || cz != 0, p.key)
-            val (mx, mz) = assertNotNull(p.spot("me"), p.key)
-            assertTrue(maxOf(Math.abs(mx), Math.abs(mz)) == 1, "${p.key}: his owner stands right beside him")
-            assertTrue(mx * cx + mz * cz >= 0, "${p.key}: he looks to the side of the camera")
+            val (mx, mz) = PhotoPetPlaces.beside(cx to cz)
+            assertTrue(Math.abs(mx) + Math.abs(mz) == 1, "${p.key}: his owner stands right beside him, not at a corner")
+            assertTrue(mx * cx + mz * cz >= Math.hypot(cx.toDouble(), cz.toDouble()) * 0.7, "${p.key}: he looks to the side of the camera")
             val (fx, fz) = assertNotNull(p.spot("foe"), p.key)
             assertTrue(Math.hypot(fx.toDouble(), fz.toDouble()) in 3.5..7.0, "${p.key}: the monster stands a little way off")
             assertNotNull(p.spot("walk"), p.key)
@@ -123,8 +123,8 @@ class PhotoPetsTests {
             val own = assertNotNull(PhotoPetPlaces.own("at:3270:3140:0:$cx:$cz"))
             assertEquals(gg.rsmod.game.model.Tile(3270, 3140), own.at)
             assertEquals(cx to cz, own.spot("view"))
-            val (mx, mz) = own.spot("me")!!
-            assertTrue(maxOf(Math.abs(mx), Math.abs(mz)) == 1 && mx * cx + mz * cz > 0, "$degrees: his owner is on the side of the camera")
+            val (mx, mz) = PhotoPetPlaces.beside(own.spot("view")!!)
+            assertTrue(Math.abs(mx) + Math.abs(mz) == 1 && mx * cx + mz * cz > 0, "$degrees: his owner is on the side of the camera")
             val (fx, fz) = own.spot("foe")!!
             assertTrue(Math.hypot(fx.toDouble(), fz.toDouble()) in 3.5..7.0, "$degrees")
             assertTrue(own.light.isEmpty(), "his own light stays")
@@ -138,7 +138,12 @@ class PhotoPetsTests {
         every { owner.attr } returns AttributeMap()
         PetFilm.mark(owner, gg.rsmod.game.model.Tile(3272, 2851))
         assertEquals(gg.rsmod.game.model.Tile(3272, 2851), PetFilm.markOf(owner))
+        every { owner.tile } returns gg.rsmod.game.model.Tile(3273, 2851)
+        assertTrue(PetFilm.onStage(owner), "no monster of the map picks a fight on the stage")
+        every { owner.tile } returns gg.rsmod.game.model.Tile(3293, 2851)
+        assertTrue(!PetFilm.onStage(owner), "he walked away: everything as always")
         PetFilm.mark(owner, null)
+        assertTrue(!PetFilm.onStage(owner))
         assertNull(PetFilm.markOf(owner))
     }
 

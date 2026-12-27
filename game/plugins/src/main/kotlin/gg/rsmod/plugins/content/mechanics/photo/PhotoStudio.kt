@@ -244,8 +244,8 @@ object PhotoStudio {
         val master = familiarOwner(attacker)
         if (master != null) return familiarMayAttack(attacker as Npc, master, target)
         val real = attacker as? Player ?: (attacker as? Npc)?.owner
-        // PETTOOL-2712: the pet that is being filmed fights the photo monster of its own film.
-        if (from == null && attacker is Npc && target is Npc && real != null && target.attr[PHOTO_MONSTER] === real && PetFilm.of(real) != null) return near(attacker, target)
+        // PETTOOL-2712: the pet that is being filmed fights the photo monster of its own film; his owner gives the order, so he counts as well.
+        if (from == null && target is Npc && real != null && target.attr[PHOTO_MONSTER] === real && PetFilm.of(real) != null) return near(attacker, target)
         if (from == null && real != null && target is Npc && (target.attr[PHOTO_MONSTER] != null || familiarOwner(target) != null)) return false
         if (attacker is Npc && attacker.attr[PHOTO_MONSTER] != null && target is Player && to == null) return false
         if (from == null && to == null) return true

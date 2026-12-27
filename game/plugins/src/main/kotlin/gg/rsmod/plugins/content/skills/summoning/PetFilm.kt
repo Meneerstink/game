@@ -44,6 +44,11 @@ class PetFilm(val kind: Kind, val line: String? = null) {
 
         fun markOf(player: Player): Tile? = player.attr[MARK]
 
+        /** On the stage of the Photo Studio: no monster of the map picks a fight with him there, and his pet only fights in its own film. */
+        fun onStage(player: Player): Boolean = player.attr[MARK]?.isWithinRadius(player.tile, STAGE_RADIUS) == true
+
+        private const val STAGE_RADIUS = 12
+
         private val FILM = AttributeKey<PetFilm>()
 
         fun of(player: Player?): PetFilm? = player?.attr?.get(FILM)
@@ -78,8 +83,12 @@ class PetFilm(val kind: Kind, val line: String? = null) {
          */
         fun showsEffect(pet: FightingPet): Boolean =
             when (pet.effect) {
-                Effect.ICE, Effect.POISON, Effect.DRAIN, Effect.INFESTATION -> true
-                Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.DEFILER, Effect.LEECH_PRAYER, Effect.LEECH_BLOOD, Effect.COWS -> false
+                Effect.ICE, Effect.POISON, Effect.INFESTATION -> true
+                // Seen as the set's own light, or as his little one that jumps at the enemy.
+                Effect.DRAIN -> pet is BarrowsPets.Brother || pet.companion != null
+                Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.DEFILER, Effect.LEECH_PRAYER, Effect.LEECH_BLOOD, Effect.COWS,
+                Effect.HOPELESS, Effect.FETCH,
+                -> false
             }
 
         /** The films that can be made of [pet]. */

@@ -4,7 +4,7 @@
 # group= name= text=    how the list shows it
 # at= x z height        the mark of the pet; everything below is in tiles from there (east, north)
 # view= dx dz           the side the camera is on (only the direction counts; how far depends on the size of the pet)
-# me= dx dz             his owner, right beside him: the pet looks at him, so this makes the three-quarter view
+# (his owner is placed by itself: right beside him, on the side of the camera)
 # foe= dx dz            the monster
 # walk= dx dz           where the walk goes in a film of following
 # light=                as in photo-scenes.txt: sky=0-3 (sunset night mist); strength=0-100; snow=1; filter=0-6; corners=1; blur=0-3
@@ -15,8 +15,7 @@ name=Oasis near Sophanem
 text=The lake behind him, palm trees on the other side
 at=3272 2851 0
 view=-10 -2
-me=-1 1
-foe=0 -5
+foe=0 -4
 walk=0 -7
 light=sky=1; strength=45; filter=2; corners=1
 
@@ -26,8 +25,7 @@ name=Bend of the River Elid
 text=The river winds around him
 at=3376 3018 0
 view=10 -4
-me=1 -1
-foe=3 4
+foe=2 3
 walk=4 6
 light=sky=0; strength=0; filter=1; corners=1
 
@@ -37,8 +35,7 @@ name=River Elid at sunset
 text=The east bank in warm evening light
 at=3394 3036 0
 view=10 3
-me=1 -1
-foe=-1 5
+foe=-1 4
 walk=-1 7
 light=sky=1; strength=80; filter=2; corners=1
 
@@ -48,8 +45,7 @@ name=River and pyramid
 text=The river in front, the ancient pyramid far away
 at=3273 2906 0
 view=10 3
-me=1 -1
-foe=-1 5
+foe=-1 4
 walk=-1 7
 light=sky=1; strength=60; filter=2; corners=1
 
@@ -59,8 +55,7 @@ name=Desert coast
 text=The sea south of Nardah
 at=3404 2871 0
 view=-3 10
-me=1 1
-foe=-5 -1
+foe=-4 -1
 walk=-7 -1
 light=sky=0; strength=0; filter=1; corners=1
 
@@ -70,10 +65,9 @@ name=The Barrows
 text=The hills where the brothers are buried
 at=3565 3289 0
 view=0 -12
-me=-1 -1
-foe=5 -1
+foe=4 -1
 walk=7 -1
-light=sky=2; strength=40; filter=4; corners=1
+light=sky=3; strength=35; filter=1; corners=1
 
 [catherby]
 group=By the water
@@ -81,21 +75,19 @@ name=Catherby at sunrise
 text=The beach in the first light
 at=2850 3431 0
 view=6 6
-me=1 0
-foe=-3 4
+foe=-2 3
 walk=-4 6
 light=sky=1; strength=60; filter=2; corners=1
 
-[harbour]
-group=By the water
-name=Port Sarim at sunset
-text=The harbour in golden light
-at=3028 3218 0
-view=-8 3
-me=-1 1
-foe=-3 -4
-walk=-4 -6
-light=sky=1; strength=90; filter=2; corners=1
+[icemountain]
+group=Snow
+name=Ice Mountain at sunset
+text=Warm light on the snow
+at=3005 3478 0
+view=10 3
+foe=-1 4
+walk=-1 6
+light=sky=1; strength=50; snow=1; filter=2; corners=1
 
 [lunar]
 group=By the water
@@ -103,21 +95,19 @@ name=Lunar Isle
 text=Blue night on the island
 at=2111 3915 0
 view=4 -9
-me=-1 -1
-foe=5 1
+foe=4 1
 walk=7 2
-light=sky=2; strength=70; filter=3; corners=1
+light=sky=2; strength=25; filter=1; corners=1
 
 [neitiznot]
 group=Snow
-name=Neitiznot
-text=Snow in the evening
-at=2337 3803 0
-view=4 -7
-me=0 -1
-foe=5 2
-walk=7 2
-light=sky=2; strength=45; snow=1; filter=2; corners=1
+name=Snow by the northern sea
+text=The islands north of Neitiznot on a winter night
+at=2341 3853 0
+view=2 10
+foe=4 1
+walk=7 1
+light=sky=2; strength=15; snow=1; filter=1; corners=1
 
 [druids]
 group=Green
@@ -125,8 +115,7 @@ name=The druid circle
 text=The stone circle at Taverley in the mist
 at=2925 3483 0
 view=5 -7
-me=0 -1
-foe=5 2
+foe=4 1
 walk=6 3
 light=sky=3; strength=40; filter=1; corners=1
 
@@ -136,18 +125,16 @@ name=Darkmeyer at night
 text=The city of the vampyres
 at=3628 3364 0
 view=4 -10
-me=-1 -1
-foe=5 1
+foe=4 1
 walk=7 1
-light=sky=2; strength=80; filter=3; corners=1
+light=sky=2; strength=20; filter=1; corners=1
 
 [wilderness]
 group=Dark
 name=The Wilderness
-text=Low red light just over the ditch
+text=Red evening light just over the ditch
 at=3103 3548 0
 view=6 -8
-me=0 -1
-foe=4 2
+foe=3 2
 walk=6 3
-light=sky=1; strength=55; filter=4; corners=1
+light=sky=1; strength=80; filter=2; corners=1

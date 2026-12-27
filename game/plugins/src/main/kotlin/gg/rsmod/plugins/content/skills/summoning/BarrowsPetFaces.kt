@@ -53,6 +53,11 @@ object BarrowsPetFaces {
             UniquePet.BATTLEMAGE_ZAMMY -> Faces(calm = 9850, angry = 9785, sad = 9760, laugh = 9841, worried = 9827)
             UniquePet.BATTLEMAGE_GUTHIX -> Faces(calm = 9844, angry = 9789, sad = 9757, laugh = 9840, worried = 9836)
             UniquePet.STRANGER -> Faces(calm = 9838, angry = 9781, sad = 9764, laugh = 9840, worried = 9775)
+            // QUEENS-2712: heads cut from their own bodies. The creature hardly moves, the reaper never keeps still.
+            UniquePet.HOPELESS_CREATURE -> Faces(calm = 9838, angry = 9781, sad = 9761, laugh = 9842, worried = 9775)
+            UniquePet.FEAR_REAPER -> Faces(calm = 9788, angry = 9792, sad = 9760, laugh = 9841, worried = 9773)
+            UniquePet.SPOOKY_QUEEN -> Faces(calm = 9832, angry = 9785, sad = 9761, laugh = 9840, worried = 9836)
+            UniquePet.GHOST_QUEEN -> Faces(calm = 9844, angry = 9789, sad = 9757, laugh = 9840, worried = 9827)
             else -> null
         }
 
