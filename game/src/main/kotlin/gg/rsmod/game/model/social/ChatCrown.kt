@@ -5,7 +5,7 @@ import gg.rsmod.game.model.entity.Player
 /**
  * The crown in front of a player's name on every kind of chat line. 1 = player moderator (silver) and 2 = staff (gold), as in 2011.
  * TIERS-2612 (owner 2026-12-26: "ik wil originele mod kroontje maar andere kleur"): [MEMBER] = 78 Member (white), [LEGENDARY] = 78 Legendary
- * (purple with gold); the client (RspsCrowns) draws those two. Staff keep the staff crown.
+ * (the ice blue of the 78 Tokens); the client (RspsCrowns) draws those two. Staff keep the staff crown.
  */
 object ChatCrown {
     const val NONE = 0

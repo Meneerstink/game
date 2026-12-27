@@ -320623,3 +320623,39 @@
   examine: "Used to store and drink multiple potions."
   tradeable: false
   weight: 0.453
+
+- id: 26429
+  name: "78 Token"
+  examine: "The currency of the 78 Legacy Store. Your balance is kept on your account."
+  tradeable: false
+  weight: 0.0
+
+- id: 26430
+  name: "null"
+  examine: "The currency of the 78 Legacy Store."
+  tradeable: false
+  weight: 0.0
+
+- id: 26431
+  name: "null"
+  examine: "The currency of the 78 Legacy Store."
+  tradeable: false
+  weight: 0.0
+
+- id: 26432
+  name: "null"
+  examine: "The currency of the 78 Legacy Store."
+  tradeable: false
+  weight: 0.0
+
+- id: 26433
+  name: "null"
+  examine: "The currency of the 78 Legacy Store."
+  tradeable: false
+  weight: 0.0
+
+- id: 26434
+  name: "null"
+  examine: "The currency of the 78 Legacy Store."
+  tradeable: false
+  weight: 0.0

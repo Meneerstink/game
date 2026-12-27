@@ -75,7 +75,7 @@ object Membership {
     /** 78 Member, or 78 Legendary (which holds everything of a Member). */
     fun member(player: Player): Boolean = CharacterCreatorRules.rights(player).memberColours
 
-    /** The crown before his name in the chat: purple with gold for Legendary, white for Member (owner 2026-12-26, colours 16 and 13). */
+    /** The crown before his name in the chat: the ice blue of the 78 Tokens for Legendary, white for Member (owner 2026-12-26). */
     fun crown(player: Player): Int =
         when {
             legendary(player) -> ChatCrown.LEGENDARY
