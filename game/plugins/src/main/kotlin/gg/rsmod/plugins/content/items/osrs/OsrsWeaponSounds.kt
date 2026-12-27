@@ -111,7 +111,7 @@ object OsrsWeaponSounds {
             PICKAXE, Items.BRONZE_PICKAXE, Items.IRON_PICKAXE, Items.STEEL_PICKAXE, Items.MITHRIL_PICKAXE, Items.ADAMANT_PICKAXE,
             Items.RUNE_PICKAXE, Items.DRAGON_PICKAXE, Items.GILDED_DRAGON_PICKAXE,
         )
-        register(LANCE, Items.DRAGON_HUNTER_LANCE, *OsrsMeleeWeapons.DRAGON_HASTAS) // hasta: the Zamorakian hasta's capture, the same three
+        register(LANCE, Items.DRAGON_HUNTER_LANCE, OsrsMeleeWeapons.ZAMORAKIAN_HASTA, *OsrsMeleeWeapons.DRAGON_HASTAS) // the Zamorakian hasta's capture
         register(SOULREAPER, OsrsMeleeWeapons.SOULREAPER_AXE)
         register(BLUDGEON, OsrsMeleeWeapons.ABYSSAL_BLUDGEON)
         register(HALBERD, OsrsMeleeWeapons.CRYSTAL_HALBERD, OsrsMeleeWeapons.CRYSTAL_HALBERD_INACTIVE)

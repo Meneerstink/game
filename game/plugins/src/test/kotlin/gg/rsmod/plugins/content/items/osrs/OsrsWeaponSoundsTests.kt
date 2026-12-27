@@ -49,7 +49,8 @@ class OsrsWeaponSoundsTests {
                 val framed = DEFINITIONS.getNullable(AnimDef::class.java, seq)?.hasFrameSounds == true
                 val cue =
                     OsrsWeaponLooks.attackSound(id, seq) != null || row.weaponType in rangedCue || row.attackAudio > -1 ||
-                        id in OsrsWeaponSounds.COVERED || id in noSwing
+                        id in OsrsWeaponSounds.COVERED || id in noSwing ||
+                        gg.rsmod.game.model.combat.StyleType.values().all { OsrsWeaponSounds.ofClass(row.weaponType, it) != null }
                 if (!framed && !cue) out += "$id ${row.name} type=${row.weaponType} seq=$seq"
             }
         }
