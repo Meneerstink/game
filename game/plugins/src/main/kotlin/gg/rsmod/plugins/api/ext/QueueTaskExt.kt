@@ -482,6 +482,30 @@ suspend fun QueueTask.chatNpc(
 }
 
 /**
+ * PRAATFILM-2712: one box of a conversation in a film of the Photo Studio: the same box as [chatNpc] and [chatPlayer], but nobody clicks. It
+ * stays until the next one takes its place, so the chatbox is never empty in between; [closeFilmChat] after the last. [npc] = -1: the player.
+ */
+fun Player.filmChat(
+    text: String,
+    npc: Int,
+    face: FacialExpression,
+) {
+    val page = balanceDialogueLines(arrayOf(text), DIALOG_LINE_CHARS).take(MAX_DIALOG_LINES).ifEmpty { listOf("") }
+    val box = (if (npc >= 0) 240 else 63) + page.size
+    openInterface(interfaceId = box, parent = 752, child = 13)
+    if (npc >= 0) setComponentNpcHead(interfaceId = box, component = 2, npc = npc) else setComponentPlayerHead(interfaceId = box, component = 2)
+    setComponentAnim(interfaceId = box, component = 2, anim = if (npc >= 0) face.chatheadAnimation(world, npc) else face.animationId)
+    setComponentText(interfaceId = box, component = 3, text = if (npc >= 0) Npc.typeNames[npc] ?: world.definitions.get(NpcDef::class.java, npc).name else Misc.formatForDisplay(username))
+    page.forEachIndexed { i, line -> setComponentText(interfaceId = box, component = i + 4, text = line) }
+    // "Click here to continue" is no part of a film.
+    setComponentText(interfaceId = box, component = page.size + 4, text = "")
+}
+
+fun Player.closeFilmChat() {
+    if (interfaces.isOccupied(752, 13)) closeComponent(parent = 752, child = 13)
+}
+
+/**
  * Send a dialog with your player's head model.
  *
  * @param message
