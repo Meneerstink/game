@@ -38,6 +38,8 @@ import gg.rsmod.plugins.content.items.osrs.Tonalztics
 import gg.rsmod.plugins.content.items.potion.Potion
 import gg.rsmod.plugins.content.items.potion.RemovedPotions
 import gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics
+import gg.rsmod.plugins.content.mechanics.moderation.AdminItemSorting.Category
+import gg.rsmod.plugins.content.mechanics.moderation.AdminItemSorting.Section
 import gg.rsmod.plugins.content.mechanics.photo.PhotoStudio
 import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem
@@ -56,39 +58,41 @@ import java.io.File
  * [RemovedPotions] took out. The client shows names and icons from its own cache, so only ids travel ([lines]).
  */
 object AdminItems {
-    /** Order = the number the client gets; never reorder without the client (RspsAdminItems.CATEGORIES). */
-    enum class Category {
-        MELEE, RANGED, MAGIC, AMMO, HEAD, BODY, LEGS, SHIELD, GLOVES, BOOTS, CAPE, NECK, RING, COSMETIC, RUNES, FOOD, POTIONS, SUMMONING, OTHER,
-        TELEPORTS, KITS, PETS, CLUES, TOOLS, MATERIALS,
-    }
-
-    /** One item of the list. [low] = low level gear (hidden in the window until asked for), [osrs] = imported from OSRS. */
-    data class Entry(val id: Int, val category: Category, val low: Boolean, val osrs: Boolean)
+    /**
+     * One item of the list. [searchOnly] = a worn down, poisoned, locked or half empty copy, or a thing nobody browses for: no button on the
+     * left shows it, the search does. [osrs] = imported from OSRS.
+     */
+    data class Entry(val id: Int, val category: Category, val section: Section, val searchOnly: Boolean, val osrs: Boolean)
 
     /** The first item this server added to the 667 cache; everything from here on is OSRS content. */
     const val FIRST_OSRS_ID = 22_324
-    /** Gear that needs less than this in every combat skill is low level. */
-    const val HIGH_LEVEL = 60
     /** "Everything shown to the bank" stops here, so one click never floods a bank. */
     const val MAX_BATCH = 200
     private const val MESSAGES_PER_CYCLE = 40
 
-    private val LOW_NAME = Regex(
-        "^(bronze|iron|steel|black|white|mithril|adamant|rune|leather|hardleather|studded|wooden|oak|willow|maple|training|initiate|" +
-            "proselyte|green d'hide|blue d'hide|snakeskin|wizard|xerician|amulet of accuracy)\\b.*",
+    /** Barrows gear and the like, worn down to a part of its charges. */
+    private val WORN_DOWN = Regex(".* (0|20|25|40|50|60|75|80)$|.* \\d+/10$|worn-out .*")
+    private val POISONED = Regex(".*\\((p|p\\+|p\\+\\+|kp|deg|damaged|mangled)\\)$", RegexOption.IGNORE_CASE)
+    /** Copies of an item that also exists whole: "(2)" next to "(4)", "(uncharged)". */
+    private val DOSES = Regex("^(.*?) ?\\((\\d+)\\)$")
+    private val PART = Regex("^(uncharged )(.*)$|^(.*?) ?\\((uncharged|empty|u)\\)(.*)$", RegexOption.IGNORE_CASE)
+    /** Stealing Creation's own gear: it only exists inside that game. */
+    private val CLASS_GEAR = Regex(".*\\(class \\d\\).*", RegexOption.IGNORE_CASE)
+    /** Owner 27-12 "inactive items uit de 78 item tool": the crystal gear, Arclight ... without a charge; the working one is in the list. */
+    private val INACTIVE = Regex(".*\\(inactive\\).*", RegexOption.IGNORE_CASE)
+    /**
+     * 667 gear the owner does not want: the Glacor boots (N271, again 27-12) and, chosen 27-12, the Elemental Workshop gear and the loose 667
+     * weapons; the locked Elite void has the 667 Elite void knight set beside it. The Conquest sets (Battle-mage, Trickster, Vanguard) and Sacred clay stay.
+     */
+    private val UNWANTED = Regex(
+        "(steadfast|glaiven|ragefire) boots|(elemental|mind|body|cosmic|chaos) (helmet|body|shield|gloves|boots)|brackish blade|sagaie|bolas|balmung|blisterwood (staff|stake|polearm)|" +
+            "elite void (top|robe) \\(l\\)",
         RegexOption.IGNORE_CASE,
     )
-    /** Owner 25-12 'veel low level rommel': worn down, broken and weakly poisoned copies, heraldic paint and arrow parts of low metals. */
-    private val LEFTOVER = Regex(
-        ".*( (0|25|50|75)|\\((broken|damaged|mangled|deg|p|p\\+|h[1-5]|t|g)\\))$|.*\\((broken|damaged|mangled)\\).*",
-        RegexOption.IGNORE_CASE,
-    )
+    private val LOCKED = Regex(" ?\\(l\\)", RegexOption.IGNORE_CASE)
+    private val JUNK_NAME = Regex("^(picture|[^\\p{L}\\d]+)$|.*\\(bugged\\).*", RegexOption.IGNORE_CASE)
     private val BROKEN = Regex("^(broken|damaged) .*|.*\\((broken|damaged|mangled)\\).*|.* 0$", RegexOption.IGNORE_CASE)
     private val WEAR_OPTIONS = setOf("wear", "wield", "equip", "hold", "ride")
-    private val LOW_METAL = Regex("^(bronze|iron|steel|black|mithril|adamant|rune)\\b.*", RegexOption.IGNORE_CASE)
-    /** Imported javelins carry the level of the ballista: these metals are low whatever level they ask for. */
-    private val ALWAYS_LOW = Regex("^(bronze|iron|steel|mithril|adamant)\\b.*", RegexOption.IGNORE_CASE)
-    private val AMMO_PART = Regex(".*(tips?|heads?|bolts? ?\\(unf\\)|unfinished bolts?)$", RegexOption.IGNORE_CASE)
     // Owner 25-12 'alle ornament kits ... alle food potions teleports en meer': what carries no slot is sorted by its name.
     private val TELEPORT = Regex(
         ".*(teleport|teletab|tele tab).*|.*(house|bones to \\w+) tablet|(games necklace|ring of duell?ing|amulet of glory|skills necklace|combat bracelet|" +
@@ -133,17 +137,80 @@ object AdminItems {
     @Volatile
     private var cached: List<Entry>? = null
 
-    fun entries(definitions: DefinitionSet): List<Entry> =
-        cached ?: (0 until definitions.getCount(ItemDef::class.java)).mapNotNull { id ->
-            definitions.getNullable(ItemDef::class.java, id)?.let { entry(it) }
-        }.also { cached = it }
+    fun entries(definitions: DefinitionSet): List<Entry> = cached ?: build(definitions).also { cached = it }
+
+    private fun build(definitions: DefinitionSet): List<Entry> {
+        val defs = (0 until definitions.getCount(ItemDef::class.java)).mapNotNull { definitions.getNullable(ItemDef::class.java, it) }.filter { isListed(it) }.let { withoutLocked(it) }
+        val names = defs.mapTo(HashSet()) { it.name.trim().lowercase() }
+        val fullest = HashMap<String, Int>()
+        for (def in defs) DOSES.matchEntire(def.name.trim().lowercase())?.let { fullest.merge(it.groupValues[1], it.groupValues[2].toInt(), ::maxOf) }
+        // The copy the Grand Exchange trades is the real one; between equals the oldest id.
+        val first = HashMap<String, Int>()
+        for (def in defs.sortedWith(compareByDescending<ItemDef> { it.grandExchange }.thenBy { it.id })) first.putIfAbsent(copyKey(def), def.id)
+        val order = defs.map { def ->
+            val category = categoryOf(def)
+            val copy = isPartOf(def, names, fullest) || first[copyKey(def)] != def.id
+            def to Entry(def.id, category, AdminItemSorting.section(category, requirement(def)), copy || category.group == AdminItemSorting.Group.SEARCH_ONLY, def.id >= FIRST_OSRS_ID)
+        }
+        // As the window shows them: list by list, best gear first, then by name.
+        return order.sortedWith(compareBy({ it.second.category }, { it.second.section }, { it.first.name.trim().lowercase() }, { it.first.id })).map { it.second }
+    }
+
+    /** Owner 27-12: no "(l)" copies (locked by Trouver) of what the list already has; the imbued "(i)" items stay. */
+    internal fun withoutLocked(defs: List<ItemDef>): List<ItemDef> {
+        val names = defs.mapTo(HashSet()) { it.name.trim().lowercase() }
+        return defs.filterNot { def ->
+            val name = def.name.trim().lowercase()
+            LOCKED.containsMatchIn(name) && LOCKED.replace(name, "").trim().let { it in names || it.replace("(", " (").replace("  ", " ") in names }
+        }
+    }
+
+    /** Two items with this key are the same thing twice. Worn things of one name can differ in colour, so those also compare their looks. */
+    private fun copyKey(def: ItemDef): String {
+        val osrs = def.id >= FIRST_OSRS_ID
+        val name = def.name.trim().lowercase()
+        return if (def.equipSlot < 0) "$osrs|$name" else if (def.grandExchange) "$osrs|$name|${def.id}" else "$osrs|$name|${def.equipSlot}|${def.maleWornModel}|${def.bonuses.joinToString(",")}"
+    }
+
+    private fun isPartOf(def: ItemDef, names: Set<String>, fullest: Map<String, Int>): Boolean {
+        val name = def.name.trim().lowercase()
+        if (def.equipSlot >= 0 && (WORN_DOWN.matches(name) || CLASS_GEAR.matches(name)) || POISONED.matches(name)) return true
+        if (name.endsWith(" 100") && name.removeSuffix(" 100") in names) return true
+        DOSES.matchEntire(name)?.let { if (it.groupValues[2].toInt() < fullest.getValue(it.groupValues[1])) return true }
+        val part = PART.matchEntire(name) ?: return false
+        val whole = if (part.groupValues[1].isNotEmpty()) part.groupValues[2] else part.groupValues[3] + part.groupValues[5]
+        return whole.trim() in names || (part.groupValues[3] + " " + part.groupValues[5]).trim() in names
+    }
 
     /** [def] as an item of the list, or null when nobody should be able to spawn it. */
     fun entry(def: ItemDef): Entry? {
-        if (!spawnable(def) || isBroken(def) || isUnwearable(def)) return null
+        if (!isListed(def)) return null
         val category = categoryOf(def)
-        val osrs = def.id >= FIRST_OSRS_ID
-        return Entry(def.id, category, isLow(def, category, osrs), osrs)
+        val name = def.name.trim().lowercase()
+        val part = def.equipSlot >= 0 && WORN_DOWN.matches(name) || POISONED.matches(name)
+        return Entry(def.id, category, AdminItemSorting.section(category, requirement(def)), part || category.group == AdminItemSorting.Group.SEARCH_ONLY, def.id >= FIRST_OSRS_ID)
+    }
+
+    private fun isListed(def: ItemDef): Boolean = spawnable(def) && !isBroken(def) && !isUnwearable(def) && !isDead(def)
+
+    /**
+     * Owner 27-12 "dode items eruit halen": a nameless "Picture", worn things without a look on the body, and the [dead] list: old 667 things
+     * that nothing in this server gives, takes, uses or trades (searched on 27-12 in the sources and data files; a line can be taken out by hand).
+     */
+    fun isDead(def: ItemDef): Boolean =
+        JUNK_NAME.matches(def.name.trim()) || INACTIVE.matches(def.name.trim()) || UNWANTED.matches(def.name.trim()) || (def.equipSlot in VISIBLE_SLOTS && def.maleWornModel < 0) ||
+            (def.id in dead && def.equipSlot < 0 && !def.grandExchange && def.id !in foods && def.id !in drinks && def.id !in summoning && !Pets.isPetItem(def.id))
+
+    private val VISIBLE_SLOTS = setOf(EquipmentType.HEAD, EquipmentType.CHEST, EquipmentType.LEGS, EquipmentType.SHIELD, EquipmentType.CAPE, EquipmentType.GLOVES, EquipmentType.BOOTS)
+        .map { it.id }.toSet()
+
+    /** Lines "id" or "first-last", # = remark. */
+    private val dead: Set<Int> by lazy {
+        val file = listOf("./data/cfg/item_tool_dead.txt", "../../data/cfg/item_tool_dead.txt").map(::File).firstOrNull { it.exists() } ?: return@lazy emptySet()
+        file.readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.flatMapTo(HashSet()) { line ->
+            val ends = line.split('-').map { it.trim().toInt() }
+            ends.first()..ends.last()
+        }
     }
 
     /** Owner 26-12 'uit de item tool haal je de items die broken zijn': "(broken)", "Broken ...", Barrows and PvP gear worn down to 0. */
@@ -179,83 +246,47 @@ object AdminItems {
                 MATERIAL.matches(name) -> return Category.MATERIALS
             }
         }
-        val plain = def.bonuses.all { it == 0 }
-        return when (def.equipSlot) {
-            EquipmentType.WEAPON.id -> if (plain && requirement(def) == 0) Category.COSMETIC else weaponStyle(def)
-            EquipmentType.AMMO.id -> Category.AMMO
-            EquipmentType.CAPE.id -> Category.CAPE
-            EquipmentType.AMULET.id -> Category.NECK
-            EquipmentType.RING.id -> Category.RING
-            EquipmentType.HEAD.id -> if (plain) Category.COSMETIC else Category.HEAD
-            EquipmentType.CHEST.id -> if (plain) Category.COSMETIC else Category.BODY
-            EquipmentType.LEGS.id -> if (plain) Category.COSMETIC else Category.LEGS
-            EquipmentType.SHIELD.id -> if (plain) Category.COSMETIC else Category.SHIELD
-            EquipmentType.GLOVES.id -> if (plain) Category.COSMETIC else Category.GLOVES
-            EquipmentType.BOOTS.id -> if (plain) Category.COSMETIC else Category.BOOTS
-            else ->
-                when {
-                    def.name.endsWith(" rune") && def.stacks -> Category.RUNES
-                    def.equipSlot >= 0 -> Category.COSMETIC
-                    else -> Category.OTHER
-                }
-        }
-    }
-
-    private fun weaponStyle(def: ItemDef): Category {
-        val melee = maxOf(def.bonuses[0], def.bonuses[1], def.bonuses[2])
-        val magic = def.bonuses[3]
-        val ranged = def.bonuses[4]
-        val needs = { skill: Int -> def.skillReqs?.getOrDefault(skill.toByte(), 0.toByte())?.toInt() ?: 0 }
-        return when {
-            ranged > 0 && ranged >= maxOf(melee, magic) -> Category.RANGED
-            magic > 0 && (magic >= melee || needs(Skills.MAGIC) > needs(Skills.ATTACK)) -> Category.MAGIC
-            melee <= 0 && needs(Skills.RANGED) > 0 -> Category.RANGED
-            melee <= 0 && needs(Skills.MAGIC) > 0 -> Category.MAGIC
-            else -> Category.MELEE
-        }
+        return if (def.equipSlot >= 0) AdminItemSorting.gear(def) else Category.OTHER
     }
 
     /** The highest combat level [def] asks for (0 = none). */
-    private fun requirement(def: ItemDef): Int = def.skillReqs?.let { reqs -> COMBAT_SKILLS.maxOf { reqs.getOrDefault(it.toByte(), 0.toByte()).toInt() } } ?: 0
+    fun requirement(def: ItemDef): Int = def.skillReqs?.let { reqs -> COMBAT_SKILLS.maxOf { reqs.getOrDefault(it.toByte(), 0.toByte()).toInt() } } ?: 0
 
-    private fun isLow(def: ItemDef, category: Category, osrs: Boolean): Boolean {
-        val name = def.name.trim()
-        if (category == Category.COSMETIC) return LOW_METAL.matches(name) || LEFTOVER.matches(name)
-        if (category == Category.MATERIALS) return LOW_METAL.matches(name) && AMMO_PART.matches(name)
-        if (category == Category.OTHER) return ALWAYS_LOW.matches(name) || LEFTOVER.matches(name) || (LOW_METAL.matches(name) && AMMO_PART.matches(name))
-        if (category > Category.RING) return false // food, potions, teleports, kits, pets ... are never low level
-        if (LEFTOVER.matches(name) || ALWAYS_LOW.matches(name)) return true
-        if (category > Category.BOOTS) return false
-        val needs = requirement(def)
-        if (needs > 0) return needs < HIGH_LEVEL
-        // An OSRS item without a level is only low by its name: its bonuses may be small on purpose.
-        return LOW_NAME.matches(name) || (!osrs && category != Category.AMMO && def.bonuses.maxOrNull()!! < 10)
-    }
+    /** `admgrp|<n>|<tab>`, `admcat|<n>|<tab n>|<heading>|<button>`, `admsec|<key>|<heading>`: the names the window shows. */
+    internal fun menuLines(): List<String> =
+        AdminItemSorting.Group.values().filter { it.label.isNotEmpty() }.map { "admgrp|${it.ordinal}|${it.label}" } +
+            Category.values().filter { it.label.isNotEmpty() }.map { "admcat|${it.ordinal}|${it.group.ordinal}|${it.part}|${it.label}" } +
+            Section.values().filter { it.label.isNotEmpty() }.map { "admsec|${it.key}|${it.label}" }
 
     /**
-     * The list as hud payloads: `admitems|<category letter><flags>|<id>,<step>,...` - ids in base 36, every id after the first as the
-     * step from the one before. Flags: 1 = low level, 2 = OSRS.
+     * The list as hud payloads: `admitems|<category, 2 characters base 36><flags><section>|<id>,<step>,...` - ids in base 36 in the order the
+     * window shows them, every id after the first as the step (also back) from the one before. Flags: 1 = only the search, 2 = OSRS.
      */
     internal fun lines(entries: List<Entry>): List<String> {
         val out = mutableListOf<String>()
-        entries.groupBy { "${'a' + it.category.ordinal}${(if (it.low) 1 else 0) + (if (it.osrs) 2 else 0)}" }.toSortedMap().forEach { (group, items) ->
-            val head = "admitems|$group|"
-            val line = StringBuilder()
-            var last = 0
-            for (id in items.map { it.id }.sorted()) {
-                val next = (id - last).toString(36)
-                if (line.isNotEmpty() && head.length + line.length + next.length + 1 > MAX_LINE) {
-                    out += head + line
-                    line.setLength(0)
-                    line.append(id.toString(36))
-                } else {
-                    if (line.isNotEmpty()) line.append(',')
-                    line.append(next)
-                }
-                last = id
-            }
-            if (line.isNotEmpty()) out += head + line
+        entries.groupBy { it.category.ordinal.toString(36).padStart(2, '0') + ((if (it.searchOnly) 1 else 0) + (if (it.osrs) 2 else 0)) + it.section.key }.forEach { (group, items) ->
+            out += steps("admitems|$group|", items.map { it.id })
         }
+        return out
+    }
+
+    internal fun steps(head: String, ids: List<Int>): List<String> {
+        val out = mutableListOf<String>()
+        val line = StringBuilder()
+        var last = 0
+        for (id in ids) {
+            val next = (id - last).toString(36)
+            if (line.isNotEmpty() && head.length + line.length + next.length + 1 > MAX_LINE) {
+                out += head + line
+                line.setLength(0)
+                line.append(id.toString(36))
+            } else {
+                if (line.isNotEmpty()) line.append(',')
+                line.append(next)
+            }
+            last = id
+        }
+        if (line.isNotEmpty()) out += head + line
         return out
     }
 
@@ -266,12 +297,21 @@ object AdminItems {
         if (PhotoStudio.mayDirect(player)) ClientHud.send(player, "admintool|1")
     }
 
+    /** In his chatbox and at the bottom of the Item Tool: what really happened, also when it did not work. */
+    internal fun tell(player: Player, text: String) {
+        player.message(text)
+        ClientHud.send(player, "admsay|" + text.replace(TAGS, "").replace('|', ' ').take(200))
+    }
+
+    private val TAGS = Regex("<[^>]*>")
+
     /** One button of the client's Item Tool: `hud admin <action> [args]`. */
     fun panel(player: Player, args: List<String>) {
         if (!PhotoStudio.mayDirect(player)) return
         when (args.getOrNull(0)) {
             null, "open" -> ClientHud.send(player, "admintool|open")
             "list" -> sendList(player)
+            "state" -> AdminCommands.sendState(player)
             // give <inv|bank|wear> <n|c|-> <amount> <id> [id ...]: n = noted, c = fully charged.
             "give" -> {
                 val amount = (args.getOrNull(3)?.toLongOrNull() ?: 1L).coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
@@ -283,6 +323,9 @@ object AdminItems {
                 for (slot in 0 until player.inventory.capacity) player.inventory[slot] = null
                 player.message("Your inventory is empty.")
             }
+            // ITEMTOOL-2712: the tabs Monsters and Admin.
+            "spawn" -> AdminMonsters.spawn(player, args.drop(1).mapNotNull { it.toIntOrNull() })
+            "cmd" -> args.getOrNull(1)?.toIntOrNull()?.let { AdminCommands.run(player, it, args.drop(2)) }
             // Right click on the world map -> Teleport here (owner 25-12 "als ik op de worldmap klik rechtermuisknop teleport ik ernaar toe").
             "tele" -> {
                 val x = args.getOrNull(1)?.toIntOrNull() ?: return
@@ -294,11 +337,14 @@ object AdminItems {
 
     private fun sendList(player: Player) {
         if (player.attr[SENDING] == true) return
-        val lines = lines(entries(player.world.definitions))
         val sets = GearPresets.ALL.mapIndexed { i, preset -> "admset|$i|" + preset.title.replace('|', ' ').take(120) }
         player.attr[SENDING] = true
         player.world.queue {
             try {
+                // Sorting some 15,000 items takes seconds the first time: not on the game thread.
+                val made = java.util.concurrent.CompletableFuture.supplyAsync { menuLines() + lines(entries(player.world.definitions)) + AdminMonsters.lines(player) }
+                while (!made.isDone) wait(1)
+                val lines = made.join() + AdminCommands.lines()
                 ClientHud.send(player, "admitems|start")
                 (lines + sets).chunked(MESSAGES_PER_CYCLE).forEach { part ->
                     if (!player.isOnline) return@queue
@@ -306,6 +352,7 @@ object AdminItems {
                     wait(1)
                 }
                 ClientHud.send(player, "admitems|end")
+                AdminCommands.sendState(player)
             } finally {
                 player.attr.remove(SENDING)
             }
@@ -343,8 +390,8 @@ object AdminItems {
         }
         Trace.log(Trace.Cat.ITEM) { "admintool give ${player.username} $where $form x$amount: ${ids.joinToString(",")} given=$given" }
         val place = when (where) { "bank" -> "in your bank"; "wear" -> "worn"; else -> "in your inventory" }
-        if (given == 1) player.message("$last $place.") else if (given > 1) player.message("$given different items $place.")
-        if (failed.isNotEmpty()) player.message("<col=ff0000>Not given:</col> ${failed.take(5).joinToString(", ")}${if (failed.size > 5) " and ${failed.size - 5} more" else ""}.")
+        if (given == 1) tell(player, "$last $place.") else if (given > 1) tell(player, "$given different items $place.")
+        if (failed.isNotEmpty()) tell(player, "<col=ff0000>Not given:</col> ${failed.take(5).joinToString(", ")}${if (failed.size > 5) " and ${failed.size - 5} more" else ""}.")
     }
 
     /** How many arrived. A charged item is its own item with its own charges, so those go one by one. */
