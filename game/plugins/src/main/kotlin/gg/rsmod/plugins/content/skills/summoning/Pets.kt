@@ -403,6 +403,7 @@ object Pets {
         FightingPet.of(npc.id)?.companion?.let { PetCompanions.appear(player, npc, it) }
         player.attr[PET_ITEM_ATTR] = variant.item
         Familiar.updateHud(player)
+        gg.rsmod.plugins.content.mechanics.photo.PhotoPets.out(player, npc)
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.SUMMON) { "pet ${variant.name} npc ${npc.id}#${npc.index} out for ${player.username}" }
         return npc
     }

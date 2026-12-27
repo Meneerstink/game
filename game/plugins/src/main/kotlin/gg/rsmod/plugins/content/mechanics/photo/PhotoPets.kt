@@ -82,12 +82,18 @@ internal object PhotoPets {
 
     private fun plain(text: String, room: Int): String = text.replace('|', ' ').let { if (it.length <= room) it else it.take(room - 3).trimEnd() + "..." }
 
+    /** Owner 2026-12-27: his camera goes to the same view of the next pet that comes out, so the client has to know which npc that is. */
+    fun out(player: Player, npc: Npc) {
+        if (PhotoStudio.mayDirect(player)) send(player, "out|${npc.index}")
+    }
+
     private fun list(player: Player) {
         val now = Pets.current(player)?.let { FightingPet.of(it.id) }
         send(player, "list")
         FightingPet.ALL.filter { it.variant != null }.forEach { send(player, "pet|${it.key.lowercase()}|${it.petName}|${if (it === now) 1 else 0}") }
         PhotoPetPlaces.ALL.forEach { send(player, "place|${it.key}|${plain(it.category, 30)}|${plain(it.label, 60)}|${plain(it.text, 110)}") }
         send(player, "listed")
+        Pets.current(player)?.let { out(player, it) }
     }
 
     /** What can be filmed of [pet] and what he can say in it. */
