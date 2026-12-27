@@ -137,25 +137,26 @@ internal object PhotoPets {
     /**
      * Owner 2026-12-27: "1 knop erbij waarbij de combat pet spawnd, lopen ook paar seconden, een npc attackt 5 seconden, daarna zijn special aan of
      * uit vinken en dan pick je hem weer up", "dan moet je ook nog seconden instellen". Each part has its own time: the fight counts from his
-     * first attack, whatever coming out and walking took. In the order of the client: `<special 0/1>,<seconds of walking>,<seconds of fighting>`.
+     * first attack, whatever coming out and walking took. In the order of the client: `<special 0/1>,<walk>,<fight>,<coming out>,<going away>`, in
+     * seconds. Getting up and falling apart take three; longer is standing still, or the empty spot at the end.
      */
-    internal class Show(val special: Boolean, walk: Int, fight: Int) {
+    internal class Show(val special: Boolean, walk: Int, fight: Int, out: Int, gone: Int) {
+        val out = out.coerceIn(3, 6)
+        val gone = gone.coerceIn(3, 6)
         val walk = walk.coerceIn(0, 8)
         val fight = fight.coerceIn(2, 20)
 
         /** The longest it can take, with [ROOM] to spare: the film ends when he is gone, never before. */
-        val seconds: Int get() = toSeconds(1 + ROOM + OUT + ticks(walk) + REACH + ticks(fight) + (if (special) SWING + SEEN else 0) + GONE)
+        val seconds: Int get() = toSeconds(1 + ROOM + ticks(out) + ticks(walk) + REACH + ticks(fight) + (if (special) SWING + SEEN else 0) + ticks(gone))
 
         companion object {
-            /** Ticks: the glow and getting up, the way to the monster, until the next swing, to see the special move, to fall apart. */
-            const val OUT = 5
+            /** Ticks: the way to the monster, to spare, until the next swing, to see the special move. */
             const val REACH = 14
             const val ROOM = 5
             const val SWING = 8
             const val SEEN = 5
-            const val GONE = 5
 
-            fun of(text: String?): Show = text.orEmpty().split(',').map { it.toIntOrNull() }.let { Show(it.getOrNull(0) != 0, it.getOrNull(1) ?: 3, it.getOrNull(2) ?: 5) }
+            fun of(text: String?): Show = text.orEmpty().split(',').map { it.toIntOrNull() }.let { Show(it.getOrNull(0) != 0, it.getOrNull(1) ?: 3, it.getOrNull(2) ?: 5, it.getOrNull(3) ?: 3, it.getOrNull(4) ?: 3) }
         }
     }
 
@@ -365,7 +366,7 @@ internal object PhotoPets {
         if (found?.why != null) return found.why
         found?.let { Pets.drop(player, player.inventory[it.slot]!!.id, it.slot) }
         val pet = Pets.current(player)?.takeIf { FightingPet.of(it.id) === job.pet } ?: return "${job.pet.petName} could not come out: your chatbox says why."
-        wait(Show.OUT)
+        wait(ticks(show.out))
         if (!going()) return null
         job.goal?.let { goal ->
             player.resetFacePawn()
@@ -392,7 +393,7 @@ internal object PhotoPets {
         pet.removeCombatTarget()
         quiet(monster)
         Pets.current(player)?.let { Pets.pickUp(player, it) }
-        wait(Show.GONE)
+        wait(ticks(show.gone))
         return null
     }
 
