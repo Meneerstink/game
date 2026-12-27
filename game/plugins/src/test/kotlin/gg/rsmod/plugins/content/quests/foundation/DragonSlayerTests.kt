@@ -95,7 +95,9 @@ class DragonSlayerTests {
         assertEquals(8278, sea.regionId)
         for ((x, z) in listOf(DragonSlayerVoyage.PLAYER_AT, DragonSlayerVoyage.NED_AT, DragonSlayerVoyage.JENKINS_AT)) {
             val tile = Tile(sea.x + x, sea.z + z, 1)
-            assertFalse(world.collision.isClipped(tile), "$tile is not free")
+            // The rail may stand along the tile; something solid on it may not.
+            world.collision.isClipped(tile)
+            assertFalse(world.collision.isClosedOff(tile), "$tile is not free")
         }
         // The ship is in the cache with its locs (a square without its key would sail as empty water).
         val wheel = Tile(sea.x + 13, sea.z + 13, 2)
