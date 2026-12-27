@@ -19,7 +19,7 @@ import java.io.File
  *
  * PETS-9-2712 (owner 2026-12-27 "ok helemaal akkoord met de pets"): [UNIQUE], twelve more on the same path, each with its own size, some with
  * a weapon or a talking head made by [PetMeshes]. `build [--only <key>]` makes only what is missing; `meshes [--apply]` rewrites the icon,
- * weapon and head meshes of those that exist (tuning after a screenshot).
+ * weapon and head meshes of those that exist (tuning after a screenshot); `figures [--apply]` then their npcs.
  *
  * NOTE: these rows sit AFTER the range [BurdenTrinketTool] numbers by index (npcs 14672.., items 24237..); that tool's `npcs` /
  * `items` verbs refuse to renumber, they must not be "fixed" to cover these eight.
@@ -49,8 +49,10 @@ object DonatorPetTool {
         val without: Set<Int> = emptySet(),
         /** The BAS (how it stands and walks) when not the source's own. */
         val bas: Int = -1,
-        /** A weapon the npc has not in its hands, made for its skeleton. */
+        /** A weapon the npc has not in its hands, made for its skeleton (with a [figure] only the inventory icon shows it). */
         val weapon: ((Meshes) -> TexturedMesh667)? = null,
+        /** The whole npc, weapon and all, on the human skeleton; takes the place of every body model and of the made weapon. */
+        val figure: ((Meshes) -> TexturedMesh667)? = null,
         /** A dialogue head for an npc without one, cut from its body; [heads] = models of the cache that serve as they are. */
         val head: ((Meshes) -> TexturedMesh667)? = null,
         val heads: List<Int> = emptyList(),
@@ -114,6 +116,46 @@ object DonatorPetTool {
     /** Perdu's money bag (model 57402), the only thing on label 14 of the dwarf skeleton: the joint his sword hand turns about. */
     private val PERDU_HAND = doubleArrayOf(-96.0, -274.0, 0.0)
 
+    /** How a player with an Armadyl godsword stands and walks: upright, both hands on the hilt (item 11694, param 644). */
+    private const val GODSWORD_BAS = 1579
+
+    /** How a player with the Colossal blade stands, walks and runs: HUMAN_WEAPON_GIANT01, imported from OSRS (OsrsBas.COLOSSAL_BLADE). */
+    private const val COLOSSAL_BLADE_BAS = 2370
+
+    private val HEAD_ONLY = mapOf(PetMeshes.REST to 1)
+
+    /** The gnome skeleton (base 2649) on the human one (base 0), joint by joint; the right side is x below zero. */
+    private val GNOME_RIG =
+        mapOf(
+            // Right arm: shoulder, upper arm, elbow, forearm, wrist, hand. Then the left one.
+            30 to 21, 25 to 21, 28 to 20, 27 to 17, 22 to 17, 24 to 19, 23 to 19, 20 to 207, 21 to 196,
+            55 to 25, 49 to 25, 52 to 26, 50 to 23, 46 to 23, 47 to 22, 48 to 22, 44 to 204, 45 to 195,
+            // Neck, trunk, waist, hips.
+            29 to 2, 32 to 8, 54 to 8, 138 to 8, 53 to 8, 31 to 8, 136 to 8, 255 to 8, 146 to 86, 148 to 29,
+            145 to 41, 235 to 41, 166 to 41, 144 to 41, 159 to 41, 165 to 41, 70 to 41, 156 to 41,
+            // Right leg: hip, thigh, knee, shin, ankle, heel, foot, toes. Then the left one.
+            43 to 42, 40 to 42, 42 to 42, 41 to 44, 37 to 31, 39 to 32, 35 to 48, 36 to 45, 33 to 232, 34 to 234,
+            66 to 40, 63 to 40, 65 to 40, 64 to 43, 60 to 37, 61 to 38, 58 to 47, 59 to 46, 56 to 236, 57 to 237,
+        )
+
+    /** The dwarf skeleton (base 297) on the human one. */
+    private val DWARF_TRUNK = mapOf(0 to 2, 3 to 8, 2 to 8, 16 to 86, 37 to 29, 15 to 29, 17 to 29, 27 to 29)
+    private val DWARF_ARMS = mapOf(11 to 21, 12 to 17, 13 to 19, 10 to 207, 9 to 196, 7 to 25, 4 to 23, 5 to 22, 6 to 204, 8 to 195)
+    private val DWARF_LEGS =
+        mapOf(
+            37 to 29, 15 to 29, 17 to 29, 27 to 29, 18 to 41, 28 to 41,
+            29 to 44, 31 to 31, 30 to 32, 32 to 45, 33 to 234,
+            19 to 43, 20 to 37, 21 to 38, 22 to 46, 23 to 237,
+        )
+
+    /** The joints a dwarf has no vertices for: hips, ankles and the balls of the feet, right and left. */
+    private val DWARF_JOINTS =
+        mapOf(
+            42 to doubleArrayOf(-45.0, -285.0, -6.0), 40 to doubleArrayOf(45.0, -285.0, -6.0),
+            48 to doubleArrayOf(-40.0, -45.0, 5.0), 47 to doubleArrayOf(40.0, -45.0, 5.0),
+            232 to doubleArrayOf(-37.0, -8.0, -25.0), 236 to doubleArrayOf(37.0, -8.0, -25.0),
+        )
+
     /** The bull's head of Revenant maledictus by its labels, 83 = the lower jaw. */
     private val DICK_HEAD = setOf(77, 78, 80, 81, 83, 84, 85, 86, 87, 88, 91, 92, 93, 94, 95, 97, 98, 175)
 
@@ -133,8 +175,13 @@ object DonatorPetTool {
                 icon = { mesh -> PetMeshes.moved(mesh) { v -> doubleArrayOf(v[2], v[1], -v[0]) } },
             ),
             Pet(
-                "crazy_gnome", "Crazy Gnome", 159, 110, 2850, unique = true,
-                // 23 moves with his right hand and is no joint itself, so the sword leaves his animations as they are.
+                "crazy_gnome", "Crazy Gnome", 159, 65, 2850, unique = true, bas = GODSWORD_BAS,
+                figure = { m ->
+                    PetMeshes.onHumanRig(
+                        listOf(PetMeshes.Limb(m.read(62816), HEAD_ONLY)) + listOf(62820, 62814, 62819, 62815).map { PetMeshes.Limb(m.read(it), GNOME_RIG) },
+                        scale = 1.7, weapon = m.read(27731), hilt = doubleArrayOf(-126.0, -356.0, -6.0), weaponScale = 1.4,
+                    )
+                },
                 weapon = { m -> PetMeshes.inHand(m.read(27731), grip = 60, degrees = -55.0, hand = doubleArrayOf(-76.0, -168.0, -8.0), label = 23, shorten = 48) },
             ),
             Pet("durial321", "Durial321", 14463, 80, 3700, unique = true),
@@ -148,7 +195,19 @@ object DonatorPetTool {
                 // Beside the bull the model carries the shields, stones and portals of his attacks.
                 icon = { mesh -> PetMeshes.cut(mesh) { kotlin.math.abs(mesh.vertices[it][0]) < 1000 } },
             ),
-            Pet("small_mark", "Small Mark", 14464, 80, 3450, unique = true),
+            Pet(
+                // SPELER-20261227-11: his dialogue head (62586) is bare, he wears a wizard's hat (62554). A head of the classic rig is his body's
+                // four times as large; 15 is its skull, which the hat sits on.
+                "small_mark", "Small Mark", 14464, 80, 3450, unique = true,
+                head = { m ->
+                    PetMeshes.rigged(
+                        listOf(
+                            PetMeshes.Limb(m.read(62586)),
+                            PetMeshes.Limb(PetMeshes.moved(m.read(62554), 4.0, doubleArrayOf(0.0, 2848.0, 96.0)), mapOf(PetMeshes.REST to 15)),
+                        ),
+                    )
+                },
+            ),
             Pet(
                 // He carries his dragon scimitar already (model 63350).
                 "i_dscim_you", "I DSCIM YOU", 14469, 80, 3450, unique = true,
@@ -156,8 +215,19 @@ object DonatorPetTool {
             ),
             Pet("cow1337", "Cow1337", 5210, 80, 3450, unique = true),
             Pet(
-                // Standing and walking as every dwarf does: his own BAS has no walking animation, he would glide behind his owner.
-                "enraged_perdu", "Enraged Perdu", 14394, 96, 3000, unique = true, without = setOf(57402), bas = 2,
+                "enraged_perdu", "Enraged Perdu", 14394, 73, 3000, unique = true, without = setOf(57402), bas = COLOSSAL_BLADE_BAS,
+                figure = { m ->
+                    PetMeshes.onHumanRig(
+                        listOf(
+                            PetMeshes.Limb(m.read(57317), HEAD_ONLY), PetMeshes.Limb(m.read(57351), HEAD_ONLY), PetMeshes.Limb(m.read(57381), DWARF_TRUNK),
+                            PetMeshes.Limb(m.read(57399), DWARF_ARMS), PetMeshes.Limb(m.read(57442), mapOf(PetMeshes.REST to 8)),
+                            PetMeshes.Limb(m.read(57461), DWARF_LEGS), PetMeshes.Limb(m.read(57462), DWARF_LEGS),
+                        ),
+                        scale = 1.32, weapon = m.read(64838), hilt = doubleArrayOf(-128.0, -362.0, -3.0),
+                        // As large as leaves the point on the ground: he drags it along, as in OSRS (owner: the walk and run of the OSRS Wiki).
+                        weaponScale = 0.95, joints = DWARF_JOINTS,
+                    )
+                },
                 weapon = { m -> PetMeshes.counterweight(PetMeshes.inHand(m.read(64838), 120, -20.0, doubleArrayOf(-96.0, -272.0, -10.0), 14), PERDU_HAND, 14) },
             ),
             Pet(
@@ -297,7 +367,8 @@ object DonatorPetTool {
             if (heads.isNotEmpty() && (s.opcode == 60 || s.opcode == 242)) continue
             if (pet.bas >= 0 && s.opcode == 127) continue
             if (s.opcode == 1 && (weapon != null || pet.without.isNotEmpty())) {
-                out.write(modelList(models(source).filter { it !in pet.without } + listOfNotNull(weapon), 1, ModelArchive.NPC_WIDE_MODELS))
+                val own = if (pet.figure != null) emptyList() else models(source).filter { it !in pet.without }
+                out.write(modelList(own + listOfNotNull(weapon), 1, ModelArchive.NPC_WIDE_MODELS))
                 continue
             }
             out.write(renamed, s.start, s.end - s.start)
@@ -510,6 +581,8 @@ object DonatorPetTool {
             check(weapon.colour.none { it in colours }) { "${pet.name}: his recolours would touch the weapon" }
             out["weapon"] = weapon
         }
+        // Under the weapon's own model id: a pet has one made model beside its icon and head.
+        pet.figure?.let { out["weapon"] = it(m) }
         pet.head?.let { out["head"] = it(m) }
         val body = models(npc).filter { it !in pet.without }.map { m.read(it) } + listOfNotNull(weapon?.let { bare(it) })
         out["model"] = PetMeshes.recoloured(pet.icon(TexturedMesh667.merge(body, opaque = false)), colours)
@@ -788,17 +861,24 @@ object DonatorPetTool {
         commit(mutations, apply, "CAMERA")
     }
 
-    /** Rewrites the made meshes of the [UNIQUE] pets that exist: same model ids, new shape. */
+    /** Rewrites the made meshes of the [UNIQUE] pets that exist: same model ids, new shape. A head that is new to a pet gets a free id. */
     private fun remesh(apply: Boolean) {
         val ids = madeIds()
         val mutations = ArrayList<CacheMutation>()
+        val added = LinkedHashMap<String, ByteArray>()
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
         try {
             for (pet in UNIQUE) {
                 val npc = requireNotNull(library.data(INDEX_NPC, pet.sourceNpc ushr 7, pet.sourceNpc and 0x7F)) { "npc ${pet.sourceNpc} missing" }
                 if (ids.keys.none { it.endsWith(":${pet.key}") }) continue
                 for ((role, bytes) in madeMeshes(pet, npc, meshes(library))) {
-                    val model = requireNotNull(ids[meshIdentity(pet, role)]) { "${pet.name} has no $role yet" }
+                    val identity = meshIdentity(pet, role)
+                    val model = ids[identity]
+                    if (model == null) {
+                        check(role == "head") { "${pet.name} has no $role yet" }
+                        added[identity] = bytes
+                        continue
+                    }
                     val current = requireNotNull(ModelArchive.read(library, model)) { "model $model missing" }
                     if (bytes.contentEquals(current)) continue
                     println("PLAN model $model (${pet.name}, $role) ${current.size} -> ${bytes.size} bytes")
@@ -808,7 +888,49 @@ object DonatorPetTool {
         } finally {
             library.close()
         }
-        commit(mutations, apply, "MESHES")
+        val assetMap = File(OsrsItemImportTool.ASSET_MAP)
+        val rows = StringBuilder()
+        if (added.isNotEmpty()) {
+            val census = ModelNamespaceCensusTool.census(OsrsItemImportTool.TARGETS[0], OsrsItemImportTool.TARGETS[1], assetMap)
+            check(census.physicalDivergentIds.isEmpty() && census.referencedDivergentIds.isEmpty()) { "target caches diverge" }
+            val candidates = OsrsItemImportTool.meshModelCandidates(census)
+            val reserved = HashSet<Int>()
+            rows.append("  - name: dialogue heads of pets that already existed (DonatorPetTool meshes)\n    status: IMPORTED_BY_PET_TOOL\n    models:\n")
+            for ((identity, bytes) in added) {
+                val model = ModelIdAllocator.resolveFromCandidates(identity, "head", emptyMap(), candidates, reserved).also { reserved += it }
+                println("PLAN new model $model ($identity) ${bytes.size} bytes")
+                mutations += CacheMutation(ModelArchive.MODELS, model, 0, bytes, "PETS-9-2712 $identity")
+                rows.append("      - role: head\n        upstream_id: $identity\n        local_id: $model\n")
+            }
+        }
+        if (commit(mutations, apply, "MESHES") && added.isNotEmpty()) assetMap.appendText((if (assetMap.readText().endsWith("\n")) "" else "\n") + rows)
+    }
+
+    /** Rewrites the follower and its Upgraded copy of the [UNIQUE] pets whose looks changed: a [Pet.figure] with its size and stance, a new head. */
+    private fun figures(apply: Boolean) {
+        val ids = madeIds()
+        val mutations = ArrayList<CacheMutation>()
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        try {
+            for (pet in UNIQUE) {
+                val source = requireNotNull(library.data(INDEX_NPC, pet.sourceNpc ushr 7, pet.sourceNpc and 0x7F)) { "npc ${pet.sourceNpc} missing" }
+                val npc = rows(CLASSIC_PETS_TABLE).first { it[0] == pet.name }[2].trim().toInt()
+                val upgraded = rows(UPGRADES_TABLE).first { it[0].trim().toInt() == npc }[1].trim().toInt()
+                val plain = petNpcBytes(source, pet, weapon = ids[meshIdentity(pet, "weapon")], head = ids[meshIdentity(pet, "head")])
+                for ((id, next) in listOf(npc to plain, upgraded to upgradedNpcBytes(plain, pet))) {
+                    val current = requireNotNull(library.data(INDEX_NPC, id ushr 7, id and 0x7F)) { "npc $id missing" }
+                    val before = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(current)) }
+                    val after = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(next)) }
+                    check(before.name == after.name && before.size == after.size && before.options.toList() == after.options.toList()) { "npc $id changes more than its looks" }
+                    if (next.contentEquals(current)) continue
+                    println("PLAN npc $id '${after.name}' ${current.size} -> ${next.size} bytes")
+                    mutations += CacheMutation(INDEX_NPC, id ushr 7, id and 0x7F, next, "PETS-9-2712 npc $id on the human skeleton", CacheItemProbeTool.sha1(current))
+                }
+            }
+        } finally {
+            library.close()
+        }
+        commit(mutations, apply, "FIGURES")
     }
 
     /** Rewrites the merged icon meshes in place (the model id comes from the item's wide model opcode). */
@@ -858,11 +980,12 @@ object DonatorPetTool {
         when (args.getOrNull(0)) {
             "build" -> build("--apply" in args, args.indexOf("--only").takeIf { it >= 0 }?.let { args[it + 1] })
             "meshes" -> remesh("--apply" in args)
+            "figures" -> figures("--apply" in args)
             "options" -> options("--apply" in args)
             "camera" -> camera("--apply" in args)
             "heads" -> heads("--apply" in args)
             "icon" -> icon("--apply" in args, "--see-through" in args)
-            else -> error("Usage: build [--apply] [--only <key>] | meshes [--apply] | options [--apply] | camera [--apply] | icon [--apply] [--see-through]")
+            else -> error("Usage: build [--apply] [--only <key>] | meshes [--apply] | figures [--apply] | options [--apply] | camera [--apply] | icon [--apply] [--see-through]")
         }
     }
 }

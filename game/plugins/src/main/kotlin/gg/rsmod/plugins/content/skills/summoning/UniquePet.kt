@@ -3,9 +3,11 @@ package gg.rsmod.plugins.content.skills.summoning
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.api.ProjectileType
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantMaledictus
+import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.mechanics.pvp.breach.BreachMonsters
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Effect
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Special
@@ -58,8 +60,8 @@ enum class UniquePet(
         defendSound = Sfx.CHICKEN_HIT, deathSound = Sfx.CHICKEN_DEATH,
     ),
     CRAZY_GNOME(
-        "Crazy Gnome", 159, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 85, 6, 4, 1, 192, 193, 196, 3846,
-        Sfx.FOOT_TRAMP_1, Sfx.GNOME_ATTACK, Effect.NONE, Special.GODSWORD, scale = 110, props = listOf(Items.ARMADYL_GODSWORD, Items.GNOMEBALL),
+        "Crazy Gnome", 159, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 85, 6, 4, 1, Anims.ATTACK_GODSWORD_SLASH, Anims.BLOCK_GODSWORD, 836, 3846,
+        Sfx.FOOT_TRAMP_1, Sfx.GNOME_ATTACK, Effect.NONE, Special.GODSWORD, scale = 65, props = listOf(Items.ARMADYL_GODSWORD, Items.GNOMEBALL),
         defendSound = Sfx.GNOME_HIT, deathSound = Sfx.GNOME_DEATH,
     ),
     DURIAL321(
@@ -82,12 +84,12 @@ enum class UniquePet(
         Sfx.FOOT_TRAMP_1, Sfx.BRAWLER_CRY, Effect.NONE, Special.SEVER, scale = 80, props = listOf(Items.DRAGON_SCIMITAR, Items.ABYSSAL_WHIP),
     ),
     COW1337(
-        "Cow1337", 5210, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 97, 7, 5, 1, 440, 424, 836, Sfx.HALBERD_SWIPE,
+        "Cow1337", 5210, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 97, 7, 5, 1, 2067, 424, 836, Sfx.DHAROK_ATTACK,
         Sfx.DAGGANOTH_PLATE_BODY, Sfx.MILK_COW, Effect.COWS, Special.NONE, scale = 80, props = listOf(Items.RUNE_HALBERD, Items.BUCKET_OF_MILK),
     ),
     ENRAGED_PERDU(
-        "Enraged Perdu", 14394, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 91, 6, 4, 1, 99, 100, 102, 3454,
-        Sfx.FOOT_TRAMP_1, Sfx.DWARF_WHISTLE, Effect.NONE, Special.BERSERK, scale = 96, props = listOf(Items.COLOSSAL_BLADE, Items.HAMMER),
+        "Enraged Perdu", 14394, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 91, 6, 4, 1, OsrsSeq.ELDER_MAUL_ATTACK, OsrsSeq.ELDER_MAUL_DEFEND, 836, 3454,
+        Sfx.FOOT_TRAMP_1, Sfx.DWARF_WHISTLE, Effect.NONE, Special.BERSERK, scale = 73, props = listOf(Items.COLOSSAL_BLADE, Items.HAMMER),
         defendSound = Sfx.DWARF_HIT, deathSound = Sfx.DWARF_DEATH,
     ),
     BATTLEMAGE_SARA(
@@ -115,8 +117,8 @@ enum class UniquePet(
     override val key: String get() = name
     override val speed: Int get() = 6
 
-    /** The rune halberd's jab and swipe. */
-    override val attackAnimations: List<Int> get() = if (this == COW1337) listOf(440, 428) else listOf(attackAnimation)
+    /** SPELER-20261227-10: Cow1337 swings his greataxe as Dharok does, down and across. */
+    override val attackAnimations: List<Int> get() = if (this == COW1337) listOf(2067, 2066) else listOf(attackAnimation)
 
     /** He comes out ready to fight and drops where he stands when he is put away, as the brothers rise and fall apart. */
     override val riseAnimation: Int get() = rise ?: attackAnimation

@@ -752,8 +752,8 @@ object BarrowsPets {
 
     private fun move(brother: FightingPet): Move? =
         when (brother.special) {
-            // The Judgement: a gnome cannot make a man's swing, so his own with the godsword's light and sound (synth 3865).
-            Special.GODSWORD -> Move(null, 2113, 0, 3865)
+            // The Judgement as a player makes it (armadyl_godsword.plugin.kts); the swing carries its own sound (synth 3865).
+            Special.GODSWORD -> Move(11989, 2113, 0, 3865)
             Special.SEVER -> Move(12031, 2118, 0, SEVER_SOUND)
             Special.DOUBLE_STAB -> Move(Anims.DRAGON_DAGGER_SPECIAL, Gfx.DRAGON_DAGGER_SPECIAL, 92, Sfx.PUNCTURE)
             else -> null

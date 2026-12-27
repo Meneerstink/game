@@ -56,13 +56,16 @@ object BarrowsPetFaces {
             else -> null
         }
 
-    /** His plain talking pose: ordinary lines, and his head in Follower Details. */
+    /** His plain talking pose: ordinary lines, and for nearly all of them the head in Follower Details ([panel]). */
     fun calm(brother: FightingPet): Int = faces(brother)?.calm ?: FacialExpression.NORMAL.classic
+
+    /** His head in Follower Details: as he talks, but Small Mark laughs - the plain classic pose hardly opens the mouth (SPELER-20261227-11). */
+    fun panel(brother: FightingPet): Int = if (brother == UniquePet.SMALL_MARK) FacialExpression.LAUGH.classic else calm(brother)
 
     /** Every pose he can play (their widest frame decides how large his head is drawn: pet_chathead_extents.tsv). */
     fun all(brother: FightingPet): List<Int> =
         faces(brother)?.all ?: BarrowsPetTalk.scriptOf(brother).let { s -> s.chats.flatten() + s.hurt + s.barrows + s.wearing + s.weapon + s.prop + s.stranger }
-            .filter { it.pet }.map { it.face.classic }.distinct()
+            .filter { it.pet }.map { it.face.classic }.plus(panel(brother)).distinct()
 
     fun animation(
         brother: FightingPet,
