@@ -72,6 +72,6 @@ class OsrsKitsImportTests {
         // Audit round 2026-09-17b: OSRS Wiki "Dark bow" - "attackrange = 10", "the maximum possible attack range of
         // 10, so the longrange attack style will not increase its attack range" - every dark bow variant, not the
         // 9-tile value the earlier kits2 fix used.
-        assertTrue("in Bows.CRYSTAL_BOWS, in Bows.DARK_BOWS -> 10" in rangedStrategy, "every dark bow variant has the sourced 10-tile range")
+        assertTrue(Regex("""in Bows\.CRYSTAL_BOWS,[^\n]*\bin Bows\.DARK_BOWS -> 10""").containsMatchIn(rangedStrategy), "every dark bow variant has the sourced 10-tile range")
     }
 }

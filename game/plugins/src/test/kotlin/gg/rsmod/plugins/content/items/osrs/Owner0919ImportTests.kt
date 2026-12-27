@@ -62,7 +62,11 @@ class Owner0919ImportTests {
     @Test
     fun `the Zaros god book counts as a god book`() {
         assertTrue(Items.BOOK_OF_DARKNESS in CombatConfigs.BOOKS, "Book of Darkness is the sixth god book")
-        assertEquals(6, CombatConfigs.BOOKS.size)
+        // The six god books and the ornamented one of each (OSRS-ONTBREKEND-2012).
+        val (ornamented, plain) = CombatConfigs.BOOKS.partition { it in OsrsOrnaments2012.BASE_OF }
+        assertEquals(6, plain.toSet().size)
+        assertEquals(plain.toSet(), ornamented.map { OsrsOrnaments2012.base(it) }.toSet())
+        assertEquals(12, CombatConfigs.BOOKS.size)
     }
 
     @Test
