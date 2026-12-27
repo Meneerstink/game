@@ -8,7 +8,8 @@ on_npc_option(Npcs.GUILDMASTER, "Talk-to") {
             wrap = true)
         when (options(
             "What is this place?",
-            "Can I have a quest?"
+            "Can I have a quest?",
+            if (gg.rsmod.plugins.content.quests.foundation.bracket.DragonSlayer.isFinished(player)) "Can I have another key to Melzar's Maze?" else ""
         )) {
             FIRST_OPTION -> {
                 chatPlayer("What is this place?",
@@ -27,6 +28,16 @@ on_npc_option(Npcs.GUILDMASTER, "Talk-to") {
                 chatNpc("Not right now.",
                     facialExpression = FacialExpression.CALM_TALK,
                     wrap = true)
+            }
+            THIRD_OPTION -> {
+                chatPlayer("Can I have another key to Melzar's Maze?")
+                if (player.inventory.contains(Items.MAZE_KEY)) {
+                    chatNpc("You already have one with you.")
+                } else if (player.inventory.add(Items.MAZE_KEY, 1).hasSucceeded()) {
+                    itemMessageBox("The Guildmaster hands you a key.", item = Items.MAZE_KEY)
+                } else {
+                    chatNpc("You have no room for it. Come back when you do.")
+                }
             }
         }
     }

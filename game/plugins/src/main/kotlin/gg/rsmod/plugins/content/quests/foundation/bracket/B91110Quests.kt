@@ -39,6 +39,8 @@ object B91110Quests {
             BracketNpc(XNpcs.GARTH, Tile(3667, 3216, 0), Direction.SOUTH, listOf("Serafina was the bravest of us all.")),
             BracketNpc(XNpcs.MYSTERIOUS_STRANGER, Tile(3672, 3225, 0), Direction.SOUTH, listOf("...")),
             BracketNpc(Npcs.SARIUS_GUILE, Tile(3575, 3331, 0), Direction.SOUTH, listOf("Knowledge is the best weapon.")),
+            BracketNpc(Npcs.KLARENSE, null, Direction.SOUTH, listOf("The Lady Lumbridge is for sale, in case you're interested.")),
+            BracketNpc(Npcs.CABIN_BOY_JENKINS, null, Direction.SOUTH, listOf("Ahoy! What d'ye think of the ship then?")),
             BracketNpc(Npcs.WORMBRAIN, null, Direction.SOUTH, listOf("Whut you want?")),
         )
 }

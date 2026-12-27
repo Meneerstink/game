@@ -117,7 +117,11 @@ object QuestHelperInfo {
             "Black Knights' Fortress" to listOf(QuestItemNeed(2, 1, Items.CABBAGE)),
             "Secrets of the North" to listOf(QuestItemNeed(1, 100, Items.COINS_995)),
             "The Fremennik Exiles" to listOf(QuestItemNeed(4, 1, Items.MOLTEN_GLASS), QuestItemNeed(4, 100, Items.ASTRAL_RUNE), QuestItemNeed(5, 2, Items.KEG_OF_BEER)),
-            "Dragon Slayer" to listOf(QuestItemNeed(6, 2000, Items.COINS_995)),
+            "Dragon Slayer" to
+                listOf(
+                    QuestItemNeed(3, 1, Items.WIZARDS_MIND_BOMB), QuestItemNeed(3, 1, Items.SILK), QuestItemNeed(3, 1, Items.LOBSTER_POT, Items.CRAYFISH_CAGE), QuestItemNeed(3, 1, Items.BOWL_UNFIRED),
+                    QuestItemNeed(4, 2000, Items.COINS_995), QuestItemNeed(5, 1, Items.HAMMER), QuestItemNeed(5, 3, Items.PLANK), QuestItemNeed(5, 90, Items.STEEL_NAILS),
+                ),
             "A Taste of Hope" to listOf(QuestItemNeed(5, 1, Items.EMERALD)),
             "Fishing Contest" to listOf(QuestItemNeed(1, 1, Items.SPADE), QuestItemNeed(2, 1, Items.FISHING_ROD), QuestItemNeed(2, 1, Items.GARLIC), QuestItemNeed(2, 5, Items.COINS_995)),
             "Murder Mystery" to listOf(QuestItemNeed(1, 1, Items.EMPTY_POT, Items.POT_OF_FLOUR)),
