@@ -47,7 +47,7 @@ object SummoningStoreUi {
     private val BUY_AMOUNTS = listOf(1, 5, 10)
     private const val BUY_X = 3
 
-    const val TAGLINE = "Familiar pouches, scrolls and supplies"
+    const val TAGLINE = "Pouches, scrolls and supplies"
 
     /** Pikkupstix's Summoning Shop window is the one showing. */
     fun active(player: Player): Boolean = player.attr[ACTIVE] == true && player.isInterfaceVisible(Ui.INTERFACE_ID)
