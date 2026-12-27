@@ -1,14 +1,24 @@
 package gg.rsmod.plugins.content.skills.summoning
 
 import gg.rsmod.game.fs.def.AnimDef
+import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.fs.def.NpcDef
+import gg.rsmod.game.model.Direction
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.collision.CollisionManager
+import gg.rsmod.game.model.collision.CollisionUpdate
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.region.ChunkSet
+import gg.rsmod.plugins.api.ext.NpcChatheadFit
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import io.mockk.every
 import io.mockk.mockk
+import org.junit.AfterClass
+import org.junit.BeforeClass
 import java.io.File
 import java.nio.file.Paths
 import kotlin.test.Test
@@ -20,6 +30,25 @@ import kotlin.test.assertTrue
 
 /** PETS-9-2712 (owner 2026-12-27): the twelve unique pets, who may have them, what they say and what the chatbox says. */
 class UniquePetsTests {
+    companion object {
+        private val DIR = Paths.get("..", "..", "data", "cfg", "pets").toFile()
+
+        @BeforeClass
+        @JvmStatic
+        fun load() {
+            Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File(DIR, "pets_667.tsv"))
+            Pets.installUpgrades(Pets.parseUpgrades(File(DIR, "pet_upgrades.tsv").readLines()))
+            Pets.installItemUpgrades(Pets.parseUpgrades(File(DIR, "pet_item_upgrades.tsv").readLines()))
+            PetVoices.load(File(DIR, "pet_voices.tsv"))
+        }
+
+        @AfterClass
+        @JvmStatic
+        fun reset() {
+            Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File("does-not-exist"))
+        }
+    }
+
     private val access = PetAccess.parse(File(Paths.get("..", "..", "data", "cfg", "pets").toFile(), "pet_access.tsv").readLines())
 
     @Test
@@ -143,5 +172,89 @@ class UniquePetsTests {
         assertEquals("Your Lil' Dick drains 1 prayer point from Zezima.", PetMessages.fill(dick.ours, UniquePet.LIL_DICK, "Zezima", "Anudd", 1))
         val ahrim = PetMessages.SPECIALS.getValue(BarrowsPets.Brother.AHRIM)
         assertEquals("Anudd's Lil' Ahrim curses you! Your Strength drops by 10.", PetMessages.fill(ahrim.theirs!!, BarrowsPets.Brother.AHRIM, "Zezima", "Anudd", 10))
+    }
+
+    @Test
+    fun `each is a pet with an item, a small follower of his size, a head and both Upgraded copies`() {
+        val defs = SummoningTestCache.definitions
+        for (pet in UniquePet.values()) {
+            val name = pet.petName
+            val v = assertNotNull(pet.variant, "$name is not in pets_667.tsv")
+            assertEquals(name, defs.get(ItemDef::class.java, v.item).name)
+            val npc = defs.get(NpcDef::class.java, v.npc)
+            assertEquals(name, npc.name)
+            assertEquals(1, npc.size, "$name stands on one tile")
+            val source = defs.get(NpcDef::class.java, pet.source)
+            assertEquals(pet.scale, npc.width, "$name is drawn in another size than his shots expect (npc ${source.id} is ${source.width})")
+            assertEquals(listOf("Talk-to", "Attack", "Pick-up"), npc.options.filterNotNull().filter { it.isNotBlank() && it != "Examine" }, name)
+            assertTrue(npc.chatheadModels?.isNotEmpty() == true, "$name has no head to talk with")
+            val upNpc = defs.get(NpcDef::class.java, assertNotNull(Pets.upgradedNpc(v.npc), name))
+            assertEquals("Upgraded $name", upNpc.name)
+            assertTrue("Store" in upNpc.options && "Attack" in upNpc.options && "Pick-up" in upNpc.options, "Upgraded $name ops ${upNpc.options.toList()}")
+            val upItem = assertNotNull(Pets.upgradedItems.firstOrNull { Pets.baseItemOf(it) == v.item }, "$name has no Upgraded item")
+            assertEquals("Upgraded $name", defs.get(ItemDef::class.java, upItem).name)
+            assertNotNull(PetVoices.idleVoiceOf(v.npc), "$name has no voice")
+            for (id in listOf(v.npc, upNpc.id)) assertEquals(pet, FightingPet.of(id))
+        }
+    }
+
+    @Test
+    fun `every head fits the chat and Follower Details, in poses that exist`() {
+        for (pet in UniquePet.values()) {
+            BarrowsPetFaces.all(pet).forEach { assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, it), "${pet.petName}: pose $it") }
+            val npc = pet.variant!!.npc
+            for (id in listOf(npc, Pets.upgradedNpc(npc)!!)) {
+                for (surface in listOf(NpcChatheadFit.DIALOGUE, NpcChatheadFit.PANEL)) {
+                    val name = "${pet.petName} ${surface.name}"
+                    val extents = assertNotNull(NpcChatheadFit.extents(surface, id), name)
+                    val fit = NpcChatheadFit.fit(surface, extents)
+                    val scale = surface.zoom.toDouble() / fit.zoom
+                    val x = fit.x + surface.boxWidth / 2
+                    val y = fit.y + surface.boxHeight / 2
+                    assertTrue(y - extents.up * scale >= surface.frameY1 && y + extents.down * scale <= surface.frameY2, "$name: too high or too low")
+                    assertTrue(x - extents.left * scale >= surface.frameX1 && x + extents.right * scale <= surface.frameX2, "$name: too far to a side")
+                }
+            }
+        }
+    }
+
+    // ---- where he stands in a fight ----
+
+    private fun field(vararg blocked: Tile): CollisionManager {
+        val collision = CollisionManager(ChunkSet(mockk(relaxed = true)))
+        collision.applyUpdate(
+            CollisionUpdate.Builder().apply {
+                setType(CollisionUpdate.Type.ADD)
+                blocked.forEach { putTile(it, false, *Direction.NESW) }
+            }.build(),
+        )
+        return collision
+    }
+
+    @Test
+    fun `he steps out from under his owner, to a tile he can fight from`() {
+        val owner = Tile(3200, 3200)
+        val east = Tile(3201, 3200)
+        val open = field()
+        for (melee in listOf(true, false)) {
+            val spot = assertNotNull(BarrowsPets.besideSpot(open, owner, east, 1, melee, range = 1))
+            assertTrue(spot != owner && spot != east && maxOf(Math.abs(spot.x - east.x), Math.abs(spot.z - east.z)) == 1, "melee=$melee: $spot")
+        }
+        val far = assertNotNull(BarrowsPets.besideSpot(open, owner, Tile(3205, 3200), 1, melee = false, range = 7))
+        assertTrue(far != owner && BarrowsPets.inSight(open, far, Tile(3205, 3200), 1, 7))
+        val closedIn = field(*(-1..1).flatMap { x -> (-1..1).map { z -> Tile(3200 + x, 3200 + z) } }.filter { it != owner }.toTypedArray())
+        assertNull(BarrowsPets.besideSpot(closedIn, owner, Tile(3205, 3200), 1, melee = false, range = 7), "no room: he stays")
+    }
+
+    @Test
+    fun `a pet that shoots sees his target from every side, not through a rock and not on top of it`() {
+        val target = Tile(3200, 3200)
+        val open = field()
+        for (from in listOf(Tile(3193, 3200), Tile(3207, 3200), Tile(3200, 3193), Tile(3200, 3207), Tile(3194, 3194))) {
+            assertTrue(BarrowsPets.inSight(open, from, target, 1, 7), "$from")
+            assertFalse(BarrowsPets.inSight(open, from, target, 1, 5), "$from is too far for 5")
+        }
+        assertFalse(BarrowsPets.inSight(open, target, target, 1, 7), "on top of it")
+        assertFalse(BarrowsPets.inSight(field(Tile(3198, 3200)), Tile(3196, 3200), target, 1, 7), "a rock in between")
     }
 }

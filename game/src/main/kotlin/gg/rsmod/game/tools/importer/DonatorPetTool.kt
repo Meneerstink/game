@@ -106,7 +106,9 @@ object DonatorPetTool {
                 headRecolours = mapOf(0x28AB to 0x2894, 0x28A3 to 0x2910, 0x289A to 0x290C, 0x2916 to 0x2A08, 0x2912 to 0x2B84, 0x298E to 0x2B82) + VERAC_FACE,
             ),
             Pet("goblin", "Pet goblin", 4261, 100, 2200),
-            Pet("sheep", "Pet sheep", 43, 100, 1600),
+            // SPELER-20261226-6 (owner: "pet sheep geen summoning animatie in summoning tab"): the sheep of the farms has no head, the same
+            // sheep that talks (npc 1529, the same two models) has 20271.
+            Pet("sheep", "Pet sheep", 43, 100, 1600, headModel = 20271),
         )
 
     /** Perdu's money bag (model 57402), the only thing on label 14 of the dwarf skeleton: the joint his sword hand turns about. */
@@ -729,6 +731,32 @@ object DonatorPetTool {
         commit(mutations, apply, "OPTIONS")
     }
 
+    /** Gives a pet that was made without a head its [Pet.headModel], and Talk-to with it: the follower and its Upgraded copy, in place. */
+    private fun heads(apply: Boolean) {
+        val mutations = ArrayList<CacheMutation>()
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        try {
+            for (pet in PETS.filter { it.headModel >= 0 }) {
+                val npc = rows(CLASSIC_PETS_TABLE).first { it[0] == pet.name }[2].trim().toInt()
+                val upgraded = rows(UPGRADES_TABLE).first { it[0].trim().toInt() == npc }[1].trim().toInt()
+                val plain = arrayOf("Talk-to", null, "Pick-up", null, null)
+                for ((id, options) in listOf(npc to plain, upgraded to BurdenTrinketTool.upgradedOptions(plain.toList()))) {
+                    val current = requireNotNull(library.data(INDEX_NPC, id ushr 7, id and 0x7F)) { "npc $id missing" }
+                    if (hasChathead(current)) continue
+                    val named = NpcOptionsTool.withOptions(current, options)
+                    val next = named.copyOf(named.size - 1) + byteArrayOf(60, 1, (pet.headModel ushr 8).toByte(), pet.headModel.toByte(), 0)
+                    val after = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(next)) }
+                    check(after.name.endsWith(pet.name) && after.chatheadModels?.toList() == listOf(pet.headModel)) { "npc $id does not decode back" }
+                    println("PLAN npc $id '${after.name}' head ${pet.headModel}, ${after.options.toList().take(5)}")
+                    mutations += CacheMutation(INDEX_NPC, id ushr 7, id and 0x7F, next, "SPELER-20261226-6 npc $id head", CacheItemProbeTool.sha1(current))
+                }
+            }
+        } finally {
+            library.close()
+        }
+        commit(mutations, apply, "HEADS")
+    }
+
     /** Rewrites the icon camera of the 16 items from [PETS]. */
     private fun camera(apply: Boolean) {
         val mapped = ImportBatchOrchestrator.readExistingMapping(File(OsrsItemImportTool.ASSET_MAP)).itemLocalIdBySourceIdentity
@@ -832,6 +860,7 @@ object DonatorPetTool {
             "meshes" -> remesh("--apply" in args)
             "options" -> options("--apply" in args)
             "camera" -> camera("--apply" in args)
+            "heads" -> heads("--apply" in args)
             "icon" -> icon("--apply" in args, "--see-through" in args)
             else -> error("Usage: build [--apply] [--only <key>] | meshes [--apply] | options [--apply] | camera [--apply] | icon [--apply] [--see-through]")
         }

@@ -403,14 +403,20 @@ object BarrowsPets {
                 continue
             }
             pet.facePawn(target)
-            if (!pet.moveToAttackRange(task, target, brother.range, brother.combatClass != CombatClass.MELEE)) {
+            // A pet that shoots stays where he has his target in sight: the shared range check only knows the target's east and north side, and
+            // sent him back onto his owner's tile from any other.
+            val shoots = brother.combatClass != CombatClass.MELEE
+            val inSight = shoots && inSight(pet.world.collision, pet.tile, target.tile, target.getSize(), brother.range)
+            if (!inSight && !pet.moveToAttackRange(task, target, brother.range, shoots)) {
+                // Near enough but something stands in between: no route "to within range" exists then, so he walks round it, up to the target.
+                if (shoots && !pet.hasMoveDestination() && pet.getCombatTarget() === target) pet.moveToAttackRange(task, target, 1, projectile = false)
                 task.wait(1)
                 target = pet.getCombatTarget() ?: break
                 continue
             }
             if (!stepped && pet.tile == owner.tile && !owner.hasMoveDestination()) {
                 stepped = true
-                val spot = besideSpot(pet.world.collision, pet.tile, target.tile, target.getSize(), brother.combatClass == CombatClass.MELEE)
+                val spot = besideSpot(pet.world.collision, pet.tile, target.tile, target.getSize(), !shoots, brother.range)
                 if (spot != null) {
                     pet.walkTo(spot)
                     task.wait(1)
@@ -438,6 +444,7 @@ object BarrowsPets {
         target: Tile,
         targetSize: Int,
         melee: Boolean,
+        range: Int = 1,
     ): Tile? =
         STEPS.filter { collision.canTraverse(from, it, projectile = false, water = false) }.map { from.step(it) }.firstOrNull { spot ->
             val onTarget = spot.x in target.x until target.x + targetSize && spot.z in target.z until target.z + targetSize
@@ -445,9 +452,28 @@ object BarrowsPets {
                 if (melee) {
                     MeleeReach.bordersWithoutWall(collision, spot, 1, 1, target, targetSize, targetSize)
                 } else {
-                    collision.raycast(spot, 1, 1, target, targetSize, targetSize, projectile = true)
+                    // Within his own reach, or he would walk straight back (Lil' Chicken casts from one tile).
+                    inSight(collision, spot, target, targetSize, range)
                 }
         }
+
+    /** Whether a pet that shoots hits [target] from [from]: at most [range] tiles away, nothing in between, not on top of it. */
+    fun inSight(
+        collision: CollisionManager,
+        from: Tile,
+        target: Tile,
+        targetSize: Int,
+        range: Int,
+    ): Boolean =
+        from.height == target.height &&
+            maxOf(away(from.x, target.x, targetSize), away(from.z, target.z, targetSize)) in 1..range &&
+            collision.raycast(from, 1, 1, target, targetSize, targetSize, projectile = true)
+
+    private fun away(
+        from: Int,
+        target: Int,
+        size: Int,
+    ): Int = maxOf(target - from, from - (target + size - 1), 0)
 
     private val STEPS =
         listOf(

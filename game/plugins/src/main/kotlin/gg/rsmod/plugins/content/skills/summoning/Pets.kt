@@ -716,6 +716,24 @@ object Pets {
     /** N414: the pets [player] had once and has nowhere now - Perdu gives each back for free. */
     fun lost(player: Player): List<String> = ownedOnce(player).filter { !owns(player, it) }.sortedBy { baseItem(it) }
 
+    /** PETS-9-2712: a bought pet whose payment went back - gone everywhere, Perdu does not have it either. What it carried stays the player's. */
+    fun takeBack(
+        player: Player,
+        pet: String,
+    ) {
+        val items = variantsOf(pet).flatMap { listOfNotNull(it.item, upgradedItemOf[it.item]) }.toSet()
+        if (itemOf(player) in items) {
+            BeastOfBurden.stowPetCargo(player)
+            clear(player, visibly = true)
+        }
+        BeastOfBurden.rescuePetCargo(player, pet)
+        BurdenTrinkets.release(player, pet)
+        player.containers.values.forEach { held -> items.forEach { id -> held.remove(id, held.getItemCount(id).coerceAtLeast(1), assureFullRemoval = false) } }
+        val left = player.attr[OWNED_ATTR].orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() }.filter { variantOfItem(it)?.pet != pet }
+        player.attr[OWNED_ATTR] = left.joinToString(",")
+        gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.ITEM) { "pet $pet taken back from ${player.username}" }
+    }
+
     /** The Collection Log item a pet [item] of [pet] fills: itself when it has its own slot, else the pet's base item (P18). */
     internal fun logItem(
         player: Player,
