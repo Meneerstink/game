@@ -188,8 +188,184 @@ object OsrsDecalLiftTool {
         return withPieces(m, cloth, pieces.map { Triple(it.source, it.on, it.points) })
     }
 
+    /** The longest edge of a draped emblem, the raster and the reach of the smoothing (fine units). */
+    private const val DRAPE_EDGE = 24.0
+    private const val DRAPE_CELL = 4.0
+    private const val DRAPE_REACH = 3
+    private const val DRAPE_CLEARANCE = 9.0
+
+    /**
+     * SPELER-20261226-16 (owner 2026-12-26: 'visuele bug op alle ma2 capes ancient capes nu is t embleem flikkert en is niet volledig'). The
+     * emblem of the Ancient and Guthix imbued capes lay up to 12 units inside the cloth. [fitSheet] cuts a picture along the folds, which
+     * leaves slits in a thin ring. Here the emblem is one whole piece of cloth of its own: cut into small faces that share their corners, and
+     * laid over the folds [clearance] in front of the highest cloth close by, so nothing of the cape comes through and no slit opens. Every
+     * corner bends with the cloth vertex next to it (its label), so the emblem follows the cape while its owner walks.
+     */
+    fun drapeSheet(original: ModelData, clearance: Double = DRAPE_CLEARANCE): ModelData? {
+        val m = fineCloth(original) ?: return null
+        val pr = m.facePriority!!
+        val top = pr.maxOrNull()!!
+        val sheet = (0 until m.faceCount).filter { pr[it] == top }
+        val cloth = (0 until m.faceCount).filter { pr[it] < top }
+        val normal = normals(m)
+        val dir = DoubleArray(3)
+        sheet.forEach { f -> normal[f]?.let { n -> area(m, f).let { w -> for (k in 0..2) dir[k] += n[k] * w } } }
+        val len = sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2])
+        check(len > 0) { "the sheet has no direction" }
+        for (k in 0..2) dir[k] /= len
+        val u = doubleArrayOf(-dir[2], 0.0, dir[0]).also { a -> val l = sqrt(a[0] * a[0] + a[2] * a[2]); a[0] /= l; a[2] /= l }
+        val w = doubleArrayOf(dir[1] * u[2] - dir[2] * u[1], dir[2] * u[0] - dir[0] * u[2], dir[0] * u[1] - dir[1] * u[0])
+        fun at(v: Int, a: DoubleArray) = m.vertexX[v] * a[0] + m.vertexY[v] * a[1] + m.vertexZ[v] * a[2]
+        fun corners(f: Int) = intArrayOf(m.faceA[f], m.faceB[f], m.faceC[f])
+        fun flat(f: Int) = corners(f).map { doubleArrayOf(at(it, u), at(it, w), at(it, dir)) }
+
+        // The highest cloth under every cell of the picture.
+        val picture = sheet.flatMap { flat(it) }
+        val margin = 2 * DRAPE_REACH * DRAPE_CELL
+        val u0 = picture.minOf { it[0] } - margin; val w0 = picture.minOf { it[1] } - margin
+        val cols = ceil((picture.maxOf { it[0] } + margin - u0) / DRAPE_CELL).toInt() + 1
+        val rows = ceil((picture.maxOf { it[1] } + margin - w0) / DRAPE_CELL).toInt() + 1
+        val none = Double.NEGATIVE_INFINITY
+        val lowest = picture.minOf { it[2] } - SHEET_REACH
+        var high = Array(rows) { DoubleArray(cols) { none } }
+        for (g in cloth) {
+            val (a, b, c) = flat(g)
+            val d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+            if (abs(d) < 1e-6) continue
+            for (y in 0 until rows) for (x in 0 until cols) {
+                val px = u0 + x * DRAPE_CELL - a[0]; val py = w0 + y * DRAPE_CELL - a[1]
+                val s = (px * (c[1] - a[1]) - (c[0] - a[0]) * py) / d
+                val t = ((b[0] - a[0]) * py - px * (b[1] - a[1])) / d
+                if (s < -1e-6 || t < -1e-6 || s + t > 1 + 1e-6) continue
+                val h = a[2] + s * (b[2] - a[2]) + t * (c[2] - a[2])
+                if (h > lowest && h > high[y][x]) high[y][x] = h
+            }
+        }
+        fun spread(from: Array<DoubleArray>, of: (List<Double>) -> Double) =
+            Array(rows) { y ->
+                DoubleArray(cols) { x ->
+                    val near = ArrayList<Double>()
+                    for (dy in -DRAPE_REACH..DRAPE_REACH) for (dx in -DRAPE_REACH..DRAPE_REACH) {
+                        if (dx * dx + dy * dy <= DRAPE_REACH * DRAPE_REACH) from.getOrNull(y + dy)?.getOrNull(x + dx)?.takeIf { it > none }?.let { near += it }
+                    }
+                    if (near.isEmpty()) none else of(near)
+                }
+            }
+        // Highest close by, then the mean of that: never below the cloth itself, without its creases.
+        high = spread(spread(high) { it.maxOrNull()!! }) { it.average() }
+        fun height(p: DoubleArray): Double {
+            val x = (p[0] - u0) / DRAPE_CELL; val y = (p[1] - w0) / DRAPE_CELL
+            val around = listOf(floor(x) to floor(y), floor(x) + 1 to floor(y), floor(x) to floor(y) + 1, floor(x) + 1 to floor(y) + 1)
+                .mapNotNull { (cx, cy) -> high.getOrNull(cy.toInt())?.getOrNull(cx.toInt())?.takeIf { it > none }?.let { it to (1 - abs(x - cx)) * (1 - abs(y - cy)) } }
+            val weight = around.sumOf { it.second }
+            check(weight > 0) { "a part of the emblem lies beside the cape" }
+            return around.sumOf { it.first * it.second } / weight
+        }
+
+        // Cut every edge that is too long in its middle: the same edge is cut the same way in both its faces.
+        val pieces = ArrayList<Pair<Int, List<DoubleArray>>>()
+        fun cut(source: Int, t: List<DoubleArray>) {
+            val far = (0..2).maxByOrNull { i -> edge(t[i], t[(i + 1) % 3]) }!!
+            if (edge(t[far], t[(far + 1) % 3]) <= DRAPE_EDGE) { pieces += source to t; return }
+            val half = doubleArrayOf((t[far][0] + t[(far + 1) % 3][0]) / 2, (t[far][1] + t[(far + 1) % 3][1]) / 2)
+            cut(source, listOf(t[far], half, t[(far + 2) % 3])); cut(source, listOf(half, t[(far + 1) % 3], t[(far + 2) % 3]))
+        }
+        sheet.forEach { f -> cut(f, flat(f).map { doubleArrayOf(it[0], it[1]) }) }
+        val outline = pieces.map { (source, t) ->
+            Triple(source, -1, t.map { p -> (height(p) + clearance).let { h -> IntArray(3) { k -> (p[0] * u[k] + p[1] * w[k] + h * dir[k]).roundToInt() } } })
+        }
+        val rows0 = labelRows(original)
+        return withPieces(m, cloth, outline) { p -> rowOf(rows0, p[1].toDouble()) }
+    }
+
+    /** The cloth vertices the cape bends by, near its emblem: height -> vertex (behind the back, where the emblem hangs). */
+    private fun labelRows(m: ModelData): List<Pair<Int, Int>> {
+        val pr = m.facePriority!!; val top = pr.maxOrNull()!!
+        fun corners(f: Int) = intArrayOf(m.faceA[f], m.faceB[f], m.faceC[f])
+        val sheet = (0 until m.faceCount).filter { pr[it] == top }.flatMap { corners(it).toList() }
+        val x0 = sheet.minOf { m.vertexX[it] } - DRAPE_EDGE; val x1 = sheet.maxOf { m.vertexX[it] } + DRAPE_EDGE
+        val z0 = sheet.minOf { m.vertexZ[it] } - SHEET_REACH; val z1 = sheet.maxOf { m.vertexZ[it] } + SHEET_REACH
+        return (0 until m.faceCount).filter { pr[it] < top }.flatMap { corners(it).toList() }.distinct()
+            .filter { m.vertexX[it] >= x0 && m.vertexX[it] <= x1 && m.vertexZ[it] >= z0 && m.vertexZ[it] <= z1 }
+            .groupBy { m.vertexY[it] }.map { (y, v) -> y to v.groupBy { m.vertexLabel?.get(it) ?: -1 }.maxByOrNull { it.value.size }!!.value.first() }
+    }
+
+    private fun rowOf(rows: List<Pair<Int, Int>>, y: Double) = rows.minByOrNull { abs(it.first - y) }!!.second
+
+    /**
+     * The cape bends by rigid rows of vertices, up to 140 units apart: between two rows the cloth is a straight line, which no emblem made of
+     * vertices of its own can follow - in a walk the cloth came through it (test client 2026-12-27). Here the cloth around the emblem gets
+     * vertices every [DRAPE_EDGE] units, each on the row next to it; the emblem uses the same rows, so both bend in the same places. The shape
+     * of the cape at rest stays exactly as it was. Null when [m] has no emblem.
+     */
+    private fun fineCloth(m: ModelData): ModelData? {
+        val pr = m.facePriority ?: return null
+        val top = pr.maxOrNull() ?: return null
+        fun corners(f: Int) = intArrayOf(m.faceA[f], m.faceB[f], m.faceC[f])
+        val sheet = (0 until m.faceCount).filter { pr[it] == top }.flatMap { corners(it).toList() }
+        if (sheet.size == 3 * m.faceCount) return null
+        val rows = labelRows(m)
+        if (rows.isEmpty()) return m
+        // Only the cloth under the emblem: the sides of the cape keep their one straight line (cut as well they showed a dent at the hip).
+        val low = doubleArrayOf(sheet.minOf { m.vertexX[it] } - 4.0, sheet.minOf { m.vertexY[it] } - 4.0)
+        val high = doubleArrayOf(sheet.maxOf { m.vertexX[it] } + 4.0, sheet.maxOf { m.vertexY[it] } + 4.0)
+        val z0 = sheet.minOf { m.vertexZ[it] } - SHEET_REACH
+        val at = ArrayList<DoubleArray>(); val from = ArrayList<Int>()
+        for (v in 0 until m.vertexCount) { at += doubleArrayOf(m.vertexX[v].toDouble(), m.vertexY[v].toDouble(), m.vertexZ[v].toDouble()); from += v }
+        val halves = HashMap<Pair<Int, Int>, Int>()
+        fun length(a: Int, b: Int) = sqrt((0..2).sumOf { (at[a][it] - at[b][it]) * (at[a][it] - at[b][it]) })
+        // Whether an edge is cut depends on that edge alone, so both its faces cut it.
+        fun crosses(a: Int, b: Int): Boolean {
+            var s = 0.0; var e = 1.0
+            for (k in 0..1) {
+                val p = at[a][k]; val d = at[b][k] - p
+                if (abs(d) < 1e-9) { if (p < low[k] || p > high[k]) return false; continue }
+                val t = (low[k] - p) / d; val u = (high[k] - p) / d
+                s = maxOf(s, minOf(t, u)); e = minOf(e, maxOf(t, u))
+            }
+            return s < e
+        }
+        fun cuttable(a: Int, b: Int) = length(a, b) > DRAPE_EDGE && minOf(at[a][2], at[b][2]) > z0 && crosses(a, b)
+        fun half(a: Int, b: Int) =
+            halves.getOrPut(minOf(a, b) to maxOf(a, b)) {
+                val p = DoubleArray(3) { (at[a][it] + at[b][it]) / 2 }
+                at += p; from += rowOf(rows, p[1]); at.size - 1
+            }
+        val faces = ArrayList<IntArray>()
+        fun cut(f: Int, t: IntArray) {
+            val k = (0..2).filter { cuttable(t[it], t[(it + 1) % 3]) }.maxByOrNull { length(t[it], t[(it + 1) % 3]) }
+            if (k == null) { faces += intArrayOf(t[0], t[1], t[2], f); return }
+            val h = half(t[k], t[(k + 1) % 3])
+            cut(f, intArrayOf(t[k], h, t[(k + 2) % 3])); cut(f, intArrayOf(h, t[(k + 1) % 3], t[(k + 2) % 3]))
+        }
+        for (f in 0 until m.faceCount) if (pr[f] < top) cut(f, corners(f)) else faces += corners(f) + f
+        val out = ModelData(at.size, faces.size, m.texSpaceCount)
+        at.forEachIndexed { i, p -> out.vertexX[i] = p[0].roundToInt(); out.vertexY[i] = p[1].roundToInt(); out.vertexZ[i] = p[2].roundToInt() }
+        faces.forEachIndexed { i, f -> out.faceA[i] = f[0]; out.faceB[i] = f[1]; out.faceC[i] = f[2]; out.faceColour[i] = m.faceColour[f[3]] }
+        looks(m, out, faces.map { it[3] }, from)
+        out.texSpaceDefA = m.texSpaceDefA?.copyOf(); out.texSpaceDefB = m.texSpaceDefB?.copyOf(); out.texSpaceDefC = m.texSpaceDefC?.copyOf()
+        return out
+    }
+
+    /** Everything of [m] that is not a shape, on [out]: per face from [faces], per vertex (its label) from [vertices]. */
+    private fun looks(m: ModelData, out: ModelData, faces: List<Int>, vertices: List<Int>) {
+        fun bytes(b: ByteArray?) = b?.let { ByteArray(faces.size) { i -> it[faces[i]] } }
+        out.shadingType = bytes(m.shadingType)
+        out.facePriority = bytes(m.facePriority)
+        out.globalPriority = m.globalPriority
+        out.version = m.version
+        out.faceAlpha = bytes(m.faceAlpha)
+        out.faceLabel = m.faceLabel?.let { l -> IntArray(faces.size) { l[faces[it]] } }
+        out.vertexLabel = m.vertexLabel?.let { l -> IntArray(vertices.size) { l[vertices[it]] } }
+        out.faceTexture = m.faceTexture?.let { t -> ShortArray(faces.size) { t[faces[it]] } }
+        out.faceTexSpace = bytes(m.faceTexSpace)
+        out.texMappingType = m.texMappingType?.copyOf()
+    }
+
+    private fun edge(a: DoubleArray, b: DoubleArray) = sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]))
+
     /** [m] with its [cloth] as it is and, instead of the sheet, [pieces] = (sheet face it comes from, cloth face it lies on, its outline). */
-    private fun withPieces(m: ModelData, cloth: List<Int>, pieces: List<Triple<Int, Int, List<IntArray>>>): ModelData {
+    private fun withPieces(m: ModelData, cloth: List<Int>, pieces: List<Triple<Int, Int, List<IntArray>>>, anchor: ((IntArray) -> Int)? = null): ModelData {
         val used = cloth.flatMap { listOf(m.faceA[it], m.faceB[it], m.faceC[it]) }.toMutableSet()
         // Texture spaces point at vertices too.
         listOf(m.texSpaceDefA, m.texSpaceDefB, m.texSpaceDefC).forEach { d -> d?.forEach { v -> (v.toInt() and 0xFFFF).let { if (it < m.vertexCount) used += it } } }
@@ -202,7 +378,7 @@ object OsrsDecalLiftTool {
                 val x = (m.vertexX[v] - p[0]).toLong(); val y = (m.vertexY[v] - p[1]).toLong(); val z = (m.vertexZ[v] - p[2]).toLong()
                 return x * x + y * y + z * z
             }
-            val with = listOf(m.faceA[on], m.faceB[on], m.faceC[on]).minByOrNull { away(it) }!!
+            val with = anchor?.invoke(p) ?: listOf(m.faceA[on], m.faceB[on], m.faceC[on]).minByOrNull { away(it) }!!
             return index.getOrPut(listOf(p[0], p[1], p[2], m.vertexLabel?.get(with) ?: -1)) { points += intArrayOf(p[0], p[1], p[2], with); kept.size + points.size - 1 }
         }
         val faces = ArrayList<IntArray>() // a, b, c, the face its looks come from
@@ -216,17 +392,7 @@ object OsrsDecalLiftTool {
         kept.forEachIndexed { i, v -> out.vertexX[i] = m.vertexX[v]; out.vertexY[i] = m.vertexY[v]; out.vertexZ[i] = m.vertexZ[v] }
         points.forEachIndexed { i, p -> out.vertexX[kept.size + i] = p[0]; out.vertexY[kept.size + i] = p[1]; out.vertexZ[kept.size + i] = p[2] }
         faces.forEachIndexed { i, f -> out.faceA[i] = f[0]; out.faceB[i] = f[1]; out.faceC[i] = f[2]; out.faceColour[i] = m.faceColour[f[3]] }
-        fun bytes(b: ByteArray?) = b?.let { ByteArray(faces.size) { i -> it[faces[i][3]] } }
-        out.shadingType = bytes(m.shadingType)
-        out.facePriority = bytes(m.facePriority)
-        out.globalPriority = m.globalPriority
-        out.version = m.version
-        out.faceAlpha = bytes(m.faceAlpha)
-        out.faceLabel = m.faceLabel?.let { l -> IntArray(faces.size) { l[faces[it][3]] } }
-        out.vertexLabel = m.vertexLabel?.let { l -> IntArray(origin.size) { l[origin[it]] } }
-        out.faceTexture = m.faceTexture?.let { t -> ShortArray(faces.size) { t[faces[it][3]] } }
-        out.faceTexSpace = bytes(m.faceTexSpace)
-        out.texMappingType = m.texMappingType?.copyOf()
+        looks(m, out, faces.map { it[3] }, origin)
         fun space(d: ShortArray?) = d?.let { a -> ShortArray(a.size) { (moved[a[it].toInt() and 0xFFFF] ?: 0).toShort() } }
         out.texSpaceDefA = space(m.texSpaceDefA); out.texSpaceDefB = space(m.texSpaceDefB); out.texSpaceDefC = space(m.texSpaceDefC)
         return out
@@ -552,9 +718,10 @@ object OsrsDecalLiftTool {
         val locs = mode.endsWith("-loc")
         val sheet = mode.endsWith("-sheet")
         val fit = mode.endsWith("-fit")
-        val worn = mode.endsWith("-worn") || sheet || fit
+        val drape = mode.endsWith("-drape")
+        val worn = mode.endsWith("-worn") || sheet || fit || drape
         val rule = if (locs) LOC_RULE else if (worn) wornRule() else ITEM_RULE
-        require(!worn || args.size > 1) { "plan-worn|apply-worn|plan-sheet|apply-sheet|plan-fit|apply-fit needs model ids" }
+        require(!worn || args.size > 1) { "plan-worn|apply-worn|plan-sheet|apply-sheet|plan-fit|apply-fit|plan-drape|apply-drape needs model ids" }
         val only =
             if (locs) {
                 val listed = File(args[1]).readText().split(Regex("[^0-9]+")).mapNotNull { it.toIntOrNull() }
@@ -571,11 +738,11 @@ object OsrsDecalLiftTool {
                 val model = runCatching { Rev667ModelDecoder.decode(current) }.getOrNull() ?: return@forEach
                 // Never write a mesh this codec cannot reproduce byte for byte.
                 if (!Rev667ModelEncoder.encode(model).contentEquals(current)) return@forEach
-                if (fit) {
-                    val fitted = fitSheet(model) ?: return@forEach
+                if (fit || drape) {
+                    val fitted = (if (drape) drapeSheet(model) else fitSheet(model)) ?: return@forEach
                     println("DECAL model $id: sheet fitted to the cloth, ${model.faceCount} -> ${fitted.faceCount} faces, ${model.vertexCount} -> ${fitted.vertexCount} vertices")
                     mutations += CacheMutation(
-                        MODEL_INDEX, id, 0, Rev667ModelEncoder.encode(fitted), "model $id: the skull follows the cape",
+                        MODEL_INDEX, id, 0, Rev667ModelEncoder.encode(fitted), "model $id: the emblem follows the cape",
                         expectedCurrentSha1 = CacheItemProbeTool.sha1(current),
                     )
                     return@forEach

@@ -141,16 +141,26 @@ class OsrsDecalLiftCacheTests {
         assertNull(OsrsDecalLiftTool.liftSheet(fitted, 3.0), "nowhere inside the cloth")
         val highest = skull.flatMap { listOf(fitted.faceA[it], fitted.faceB[it], fitted.faceC[it]) }.maxOf { fitted.vertexZ[it] }
         assertTrue(highest <= (0..5).maxOf { m.vertexZ[it] } + 8, "never further out than the ridge itself + the small gap: $highest")
+
+        // SPELER-20261226-16: draped over the cloth it is one piece (its small faces share their corners), clear of the ridge.
+        val draped = assertNotNull(OsrsDecalLiftTool.drapeSheet(withEmblem))
+        val emblem = (0 until draped.faceCount).filter { draped.facePriority!![it] == draped.facePriority!!.maxOrNull()!! }
+        val corners = emblem.flatMap { listOf(draped.faceA[it], draped.faceB[it], draped.faceC[it]) }
+        assertTrue(draped.faceCount - emblem.size >= 4, "the cloth under it is cut finer, never less")
+        assertNull(OsrsDecalLiftTool.liftSheet(draped, 3.0), "nowhere inside the cloth")
+        assertTrue(emblem.size == 1 || corners.toSet().size < corners.size, "the pieces hang together")
+        assertEquals(corners.toSet().size, corners.map { Triple(draped.vertexX[it], draped.vertexY[it], draped.vertexZ[it]) }.toSet().size, "no corner twice: no slit")
+        assertTrue(corners.maxOf { draped.vertexZ[it] } <= (0..5).maxOf { m.vertexZ[it] } + 12, "close to the cloth")
     }
 
     /** SPELER-20261225-9/-10: the worn Deadman imbued capes (Guthix, Zamorak, Saradomin, ancient share them): male, female. */
     @Test
-    fun `the skull of the worn Deadman imbued capes is nowhere inside the cape in both caches`() {
+    fun `the emblem of the worn imbued capes is nowhere inside the cape in both caches`() {
         for (cache in OsrsItemImportTool.TARGETS.filter { File(it).isDirectory }) {
             val library = CacheLibrary(cache)
             try {
-                val cut = listOf(66789, 66790).filter { OsrsDecalLiftTool.liftSheet(Rev667ModelDecoder.decode(assertNotNull(ModelArchive.read(library, it), "model $it")), 3.0) != null }
-                assertTrue(cut.isEmpty(), "$cache: the cape comes through the skull of $cut - run OsrsDecalLiftTool apply-fit")
+                val cut = listOf(66789, 66790, 66081, 66082, 33760, 33765, 33792, 33794).filter { OsrsDecalLiftTool.liftSheet(Rev667ModelDecoder.decode(assertNotNull(ModelArchive.read(library, it), "model $it")), 3.0) != null }
+                assertTrue(cut.isEmpty(), "$cache: the cape comes through the skull of $cut - run OsrsDecalLiftTool apply-fit (skulls) or apply-drape (imbued god capes)")
             } finally {
                 library.close()
             }

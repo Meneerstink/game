@@ -124,7 +124,7 @@ object DonatorPetTool {
     val UNIQUE =
         listOf(
             Pet(
-                "lil_chicken", "Lil' Chicken", 3375, 30, 4000, unique = true, yan = 1900,
+                "lil_chicken", "Lil' Chicken", 3375, 30, 4600, unique = true, yan = 1900,
                 head = { m ->
                     val body = m.read(7728)
                     val labels = PetMeshes.labels(body)
