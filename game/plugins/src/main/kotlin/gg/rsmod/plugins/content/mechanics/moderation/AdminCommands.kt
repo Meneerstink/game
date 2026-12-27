@@ -9,7 +9,6 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.service.log.LoggerService
 import gg.rsmod.plugins.api.ext.hasStorageBit
-import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.cmd.TestSpawnRegistry
 
 /**
@@ -73,7 +72,7 @@ object AdminCommands {
             "devmode", on = { it.attr[DEVELOPER_MODE] == true },
         ),
         Button(Group.OBJECTS, "Undo last change", "Takes back the last thing you removed, moved, turned or placed", "undoedit"),
-        Button(Group.OBJECTS, "Find object number", "Shows objects with this name and their numbers in the console", "objsearch", ask = "Name of the object?"),
+        Button(Group.OBJECTS, "Find object number", "Shows objects with this name and their numbers in your chatbox", "objsearch", ask = "Name of the object?"),
         Button(Group.OBJECTS, "Place object here", "Puts an object on your own tile; it stays until you take it back", "place", ask = "Number of the object?"),
 
         Button(Group.MONSTERS, "Kill nearest monster", "The nearest monster within 15 tiles dies the normal way, with its drops", run = ::killNearest),
@@ -102,14 +101,14 @@ object AdminCommands {
             val given = if (button.group == Group.PLAYERS && answer.isNotEmpty()) listOf(answer.joinToString("_")) else answer
             val args = (words.drop(1) + given).toTypedArray()
             if (!player.world.plugins.executeCommand(player, words[0], args.takeIf { it.isNotEmpty() })) {
-                player.message("You can't use ${button.label}.")
+                AdminItems.tell(player, "You can't use ${button.label}.")
             } else {
                 player.world.getService(LoggerService::class.java, searchSubclasses = true)?.logCommand(player, words[0], *args)
             }
         }
         if (button.on != null) {
             val on = button.on.invoke(player)
-            player.message("${button.label}: ${if (on) "on" else "off"}.")
+            AdminItems.tell(player, "${button.label}: ${if (on) "on" else "off"}.")
         }
         sendState(player)
     }
@@ -119,7 +118,7 @@ object AdminCommands {
             .filter { it.def.isAttackable() && !it.isDead() && it.owner == null && it.tile.isWithinRadius(player.tile.x, player.tile.z, player.tile.height, 15) }
             .minByOrNull { it.tile.getDistance(player.tile) }
         if (npc == null) {
-            player.message("No monster within 15 tiles.")
+            AdminItems.tell(player, "No monster within 15 tiles.")
             return
         }
         player.world.plugins.executeCommand(player, "killnpc", arrayOf(npc.id.toString()))
@@ -127,7 +126,7 @@ object AdminCommands {
 
     private fun removeSpawned(player: Player) {
         val (npcs, objects) = clear(player.world)
-        player.message("Removed $npcs spawned monsters and $objects test objects.")
+        AdminItems.tell(player, "Removed $npcs spawned monsters and $objects test objects.")
     }
 
     private fun clear(world: World): Pair<Int, Int> = TestSpawnRegistry.clear(world)

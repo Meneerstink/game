@@ -297,12 +297,21 @@ object AdminItems {
         if (PhotoStudio.mayDirect(player)) ClientHud.send(player, "admintool|1")
     }
 
+    /** In his chatbox and at the bottom of the Item Tool: what really happened, also when it did not work. */
+    internal fun tell(player: Player, text: String) {
+        player.message(text)
+        ClientHud.send(player, "admsay|" + text.replace(TAGS, "").replace('|', ' ').take(200))
+    }
+
+    private val TAGS = Regex("<[^>]*>")
+
     /** One button of the client's Item Tool: `hud admin <action> [args]`. */
     fun panel(player: Player, args: List<String>) {
         if (!PhotoStudio.mayDirect(player)) return
         when (args.getOrNull(0)) {
             null, "open" -> ClientHud.send(player, "admintool|open")
             "list" -> sendList(player)
+            "state" -> AdminCommands.sendState(player)
             // give <inv|bank|wear> <n|c|-> <amount> <id> [id ...]: n = noted, c = fully charged.
             "give" -> {
                 val amount = (args.getOrNull(3)?.toLongOrNull() ?: 1L).coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
@@ -381,8 +390,8 @@ object AdminItems {
         }
         Trace.log(Trace.Cat.ITEM) { "admintool give ${player.username} $where $form x$amount: ${ids.joinToString(",")} given=$given" }
         val place = when (where) { "bank" -> "in your bank"; "wear" -> "worn"; else -> "in your inventory" }
-        if (given == 1) player.message("$last $place.") else if (given > 1) player.message("$given different items $place.")
-        if (failed.isNotEmpty()) player.message("<col=ff0000>Not given:</col> ${failed.take(5).joinToString(", ")}${if (failed.size > 5) " and ${failed.size - 5} more" else ""}.")
+        if (given == 1) tell(player, "$last $place.") else if (given > 1) tell(player, "$given different items $place.")
+        if (failed.isNotEmpty()) tell(player, "<col=ff0000>Not given:</col> ${failed.take(5).joinToString(", ")}${if (failed.size > 5) " and ${failed.size - 5} more" else ""}.")
     }
 
     /** How many arrived. A charged item is its own item with its own charges, so those go one by one. */

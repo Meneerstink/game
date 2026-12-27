@@ -6,7 +6,6 @@ import gg.rsmod.game.model.Trace
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
-import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.cmd.TestLib
 import gg.rsmod.plugins.content.cmd.TestSpawnRegistry
 import gg.rsmod.plugins.content.drops.DropTableFactory
@@ -85,13 +84,13 @@ object AdminMonsters {
         val id = args.getOrNull(0) ?: return
         val def = world.definitions.getNullable(NpcDef::class.java, id)
         if (def == null || entries(world).none { it.id == id }) {
-            player.message("That monster is not in the list.")
+            AdminItems.tell(player, "That monster is not in the list.")
             return
         }
         spawned.removeIf { !world.npcs.contains(it) }
         val amount = (args.getOrNull(1) ?: 1).coerceIn(1, MAX_AMOUNT).coerceAtMost(MAX_ALIVE - spawned.size)
         if (amount <= 0) {
-            player.message("There are already $MAX_ALIVE spawned monsters. Remove them first.")
+            AdminItems.tell(player, "There are already $MAX_ALIVE spawned monsters. Remove them first.")
             return
         }
         val size = def.size.coerceAtLeast(1)
@@ -111,7 +110,7 @@ object AdminMonsters {
             done++
         }
         Trace.log(Trace.Cat.INTERACT) { "admintool spawn ${player.username} npc $id x$amount done=$done at ${player.tile.x},${player.tile.z}" }
-        player.message(if (done == 0) "No room here for ${def.name}: go to an open place." else "Spawned ${if (done > 1) "$done x " else ""}${def.name}.")
+        AdminItems.tell(player, if (done == 0) "No room here for ${def.name}: go to an open place." else "Spawned ${if (done > 1) "$done x " else ""}${def.name}.")
     }
 
     /** South-west tiles for a [size] x [size] monster, nearest first, never on top of the player. */
