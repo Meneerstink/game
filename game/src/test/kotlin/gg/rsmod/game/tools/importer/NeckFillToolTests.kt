@@ -17,9 +17,9 @@ class NeckFillToolTests {
     private fun points(model: ModelData) = (0 until model.vertexCount).map { Triple(model.vertexX[it], model.vertexY[it], model.vertexZ[it]) }
 
     @Test
-    fun `the neck starts on the edge of the 667 torso's own neck, for woman and man`() = cache { library ->
-        for ((woman, torso) in listOf(true to 456, false to 292)) {
-            val body = Rev667ModelDecoder.decode(ModelArchive.read(library, torso)!!)
+    fun `the neck starts on the lower edge of the 667 heads, for woman and man`() = cache { library ->
+        for ((woman, head) in listOf(true to 403, false to 230)) {
+            val body = Rev667ModelDecoder.decode(ModelArchive.read(library, head)!!)
             val scale = if (body.version < 13) 4 else 1
             val edge = points(body).map { (x, y, z) -> Triple(x * scale, y * scale, z * scale) }.toSet()
             val neck = NeckFillTool.neck(woman)

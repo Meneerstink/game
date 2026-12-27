@@ -124,7 +124,8 @@ object SkillGuideExactOsrsTool {
         return out
     }
 
-    fun done(read: (Int) -> ByteArray): Boolean = SkillGuideOverviewTool.tabNames(read, 1).firstOrNull() == INTRO
+    /** The cache already holds exactly the rows of osrs_exact.tsv (27-12: the file grew, so the first tab's name alone says nothing). */
+    fun done(read: (Int) -> ByteArray): Boolean = SkillGuideOverviewTool.tabNames(read, 1).firstOrNull() == INTRO && plan(read) {}.isEmpty()
 
     fun plan(read: (Int) -> ByteArray, guide: Map<Int, List<Tab>> = load(), log: (String) -> Unit = ::println): Map<Int, ByteArray> {
         val out = LinkedHashMap<Int, ByteArray>()
