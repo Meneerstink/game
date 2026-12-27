@@ -41,7 +41,8 @@ class EquipmentDegradationTests {
         val expected =
             // Barrows, Moon armour and the Amulet of the damned left this table for the OSRS points (CombatPoints, owner 2026-10-04).
             // Owner 2026-10-11 (OSRS Deadman Mode, DeadmanGear): Vesta/Statius/Zuriel/Morrigan never degrade (corrupt is removed) and no Torva rows (OSRS Torva never degrades); the Zaryte bow (and the removed Pernix/Virtus) keep theirs.
-            ChaoticWeapon.values().size + (NexArmour.values().size - NexArmour.TORVA.size) * 2
+            // Fist of Guthix (DONOR-2312): 17 pieces x five stages.
+            ChaoticWeapon.values().size + (NexArmour.values().size - NexArmour.TORVA.size) * 2 + 17 * 5
         assertEquals(9, MoonArmour.values().size)
         assertEquals(expected, DegradeTable.rows.size)
         assertEquals(DegradeTable.rows.size, DegradeTable.rows.map { it.id }.toSet().size, "one row per item id")

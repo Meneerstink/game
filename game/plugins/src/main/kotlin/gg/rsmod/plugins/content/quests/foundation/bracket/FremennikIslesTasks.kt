@@ -601,13 +601,13 @@ object FremennikIslesTasks {
             player.message("Only the champion of Neitiznot may lead the attack on this cave.")
             return
         }
-        player.moveTo(CAVE_LANDING)
+        player.moveTo(CAVE_LANDING) // NOT-QUEST-TRAVEL: a cave or bridge on the spot
     }
 
     /** The bridge inside the cave to the troll king (21316/21317). */
     fun crossToKing(player: Player) {
         if (player.tile.z < BRIDGE_NORTH.z) {
-            player.moveTo(BRIDGE_NORTH)
+            player.moveTo(BRIDGE_NORTH) // NOT-QUEST-TRAVEL: a cave or bridge on the spot
             return
         }
         if (!FremennikIsles.reached(player, Progress.KING)) {
@@ -615,20 +615,20 @@ object FremennikIslesTasks {
             player.message(if (left == 1) "You have one more troll to kill before you can kill the Troll King." else "You have $left more trolls to kill before you can kill the Troll King.")
             return
         }
-        player.moveTo(BRIDGE_SOUTH)
+        player.moveTo(BRIDGE_SOUTH) // NOT-QUEST-TRAVEL: a cave or bridge on the spot
     }
 
     /** The bridge from the king's lair to the rest of the cave (21318/21319): only once he is dead. */
     fun crossPastKing(player: Player) {
         if (player.tile.x > RUNITE_WEST.x) {
-            player.moveTo(RUNITE_WEST)
+            player.moveTo(RUNITE_WEST) // NOT-QUEST-TRAVEL: a cave or bridge on the spot
             return
         }
         if (!FremennikIsles.reached(player, Progress.HEAD)) {
             player.message("You cannot get past the Troll King while he lives.")
             return
         }
-        player.moveTo(RUNITE_EAST)
+        player.moveTo(RUNITE_EAST) // NOT-QUEST-TRAVEL: a cave or bridge on the spot
     }
 
     fun onKilled(player: Player, npc: Npc) {

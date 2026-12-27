@@ -318,7 +318,7 @@ object FremennikTasks {
         // The saved state first: without it stage 4 would read as an account of the old short version.
         FremennikCouncil.set(player, "CELLAR")
         FremennikTrials.setStage(player, 4)
-        player.moveTo(KOSCHEI_LANDING)
+        player.moveTo(KOSCHEI_LANDING) // NOT-QUEST-TRAVEL: the ladder to Koschei's cellar
         player.queue {
             wait(3)
             if (FremennikTrials.stage(player) == 4 && player.tile.height == KOSCHEI_LANDING.height) QuestFights.start(player, FremennikTrials, 4)

@@ -371,7 +371,7 @@ object Biohazard : ShortQuest(
             player.faceTile(if (to == WALL_WEST) Tile(2558, 3267) else Tile(2557, 3267))
             player.animate(Anims.LADDER_CLIMB)
             wait(2)
-            player.moveTo(to)
+            player.moveTo(to) // NOT-QUEST-TRAVEL: the rope ladder over the wall
             player.message("You climb over the wall with the rope ladder.")
             if (progress(player) == Progress.CROSS) advance(player, Progress.HQ)
         }

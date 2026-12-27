@@ -245,25 +245,33 @@ object HolyGrail : ShortQuest(
         }
     }
 
-    fun blowWhistle(player: Player) {
+    suspend fun blowWhistle(task: QueueTask) {
+        val player = task.player
         val current = progress(player)
         when {
             player.tile.regionId in fisherRealmRegions -> {
-                if (current in listOf(Progress.FISHERMAN, Progress.BELL, Progress.KING)) advance(player, Progress.TITAN)
-                player.moveTo(BRIMHAVEN_TOWER)
+                whistleTo(task, BRIMHAVEN_TOWER) {
+                    if (current in listOf(Progress.FISHERMAN, Progress.BELL, Progress.KING)) advance(player, Progress.TITAN)
+                }
             }
             player.tile.height == 0 && player.tile.x in 2740..2743 && player.tile.z in 3234..3237 -> {
                 if (canUseFairyRing(player)) {
-                    player.moveTo(RESTORED_REALM)
+                    whistleTo(task, RESTORED_REALM)
                 } else if (stage(player) == 3 && current != Progress.NAPKIN) {
-                    if (current in listOf(Progress.WHISTLES, Progress.FISHERMAN, Progress.BELL, Progress.KING)) {
-                        advance(player, Progress.TITAN)
+                    whistleTo(task, FAILED_REALM) {
+                        if (current in listOf(Progress.WHISTLES, Progress.FISHERMAN, Progress.BELL, Progress.KING)) advance(player, Progress.TITAN)
                     }
-                    player.moveTo(FAILED_REALM)
                 } else player.message("The whistle does not respond to you yet.")
             }
             else -> player.message("The whistle makes a faint sound.")
         }
+    }
+
+    /** The whistle's journey: asks first when it ends in a Dangerous area; [leaving] only happens when the player goes. */
+    private suspend fun whistleTo(task: QueueTask, tile: Tile, leaving: () -> Unit = {}) {
+        if (!gg.rsmod.plugins.content.mechanics.pvp.DangerWarning.confirmQuestTravel(task, tile)) return
+        leaving()
+        task.player.moveTo(tile)
     }
 
     fun canUseFairyRing(player: Player): Boolean = stage(player) >= 4
@@ -283,7 +291,7 @@ object HolyGrail : ShortQuest(
         if (current != Progress.TITAN && !(current == Progress.WHISTLES && player.attr[progressKey] == null)) return
         player.message("You have defeated the Black Knight Titan.")
         advance(player, Progress.FISHERMAN)
-        if (player.tile.isWithinRadius(TITAN_BRIDGE, 3) && player.tile.x >= TITAN_BRIDGE.x) player.moveTo(Tile(2790, 4722))
+        if (player.tile.isWithinRadius(TITAN_BRIDGE, 3) && player.tile.x >= TITAN_BRIDGE.x) player.moveTo(Tile(2790, 4722)) // NOT-QUEST-TRAVEL: a step inside the Fisher Realm
     }
 
     suspend fun QueueTask.ringBell() {
@@ -294,7 +302,7 @@ object HolyGrail : ShortQuest(
             return
         }
         chatNpc("I heard the bell. Come inside.", npc = Npcs.GRAIL_MAIDEN)
-        player.moveTo(Tile(2762, 4692))
+        player.moveTo(Tile(2762, 4692)) // NOT-QUEST-TRAVEL: a step inside the Fisher Realm
         if (progress(player) == Progress.BELL) advance(player, Progress.KING)
     }
 

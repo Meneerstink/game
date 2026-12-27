@@ -22,7 +22,7 @@ for (koftik in listOf(Npcs.KOFTIK_973, Npcs.KOFTIK_974, Npcs.KOFTIK_975, Npcs.KO
 }
 
 on_obj_option(obj = Objs.CAVE_ENTRANCE_36000, option = "Enter") { UndergroundPassCaves.enter(player) }
-on_obj_option(obj = Objs.UNDERGROUND_PASS_EXIT, option = "Leave") { player.moveTo(UndergroundPassCaves.SURFACE) }
+on_obj_option(obj = Objs.UNDERGROUND_PASS_EXIT, option = "Leave") { player.moveTo(UndergroundPassCaves.SURFACE) } // NOT-QUEST-TRAVEL: a cave entrance
 
 UndergroundPassCaves.ARROWS.forEach { (arrow, unlit, lit) ->
     on_item_on_item(Items.DAMP_CLOTH, arrow) { UndergroundPassCaves.wrapArrow(player, arrow, unlit) }
@@ -59,7 +59,7 @@ on_login {
 on_timer(UndergroundPassCaves.watchTimer) { UndergroundPassCaves.watch(player) }
 
 on_item_on_obj(obj = Objs.MUD_3216, item = Items.SPADE) { UndergroundPassCaves.digThroughMud(player) }
-on_obj_option(obj = Objs.CAVE, option = "Enter") { player.moveTo(2393, 9651, 0) }
+on_obj_option(obj = Objs.CAVE, option = "Enter") { player.moveTo(2393, 9651, 0) } // NOT-QUEST-TRAVEL: a cave entrance
 for (cage in listOf(Objs.CAGE_3266, Objs.CAGE_3268)) {
     on_obj_option(obj = cage, option = "Pick-lock") { obstacle { UndergroundPassCaves.run { pickCage(it) } } }
     on_obj_option(obj = cage, option = "Search") { player.message("You find nothing useful.") }

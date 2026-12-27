@@ -54,7 +54,7 @@ on_obj_option(Objs.LEVER_91, "Pull") {
         player.message("You slip and fall to the pit below.")
         player.animate(770)
         wait(2)
-        player.moveTo(TempleOfIkov.PIT)
+        player.moveTo(TempleOfIkov.PIT) // NOT-QUEST-TRAVEL: an obstacle inside the temple
         player.animate(-1)
         player.hit(20)
     }
@@ -95,14 +95,14 @@ listOf(TempleOfIkov.BRIDGE_EAST.x, TempleOfIkov.BRIDGE_WEST.x + 1).forEach { x -
                 player.faceTile(to)
                 player.animate(WALK)
                 wait(1)
-                player.moveTo(player.tile.step(direction))
+                player.moveTo(player.tile.step(direction)) // NOT-QUEST-TRAVEL: an obstacle inside the temple
             }
             if (heavy) {
                 player.message("The bridge gives way under your weight!")
                 player.animate(4280)
                 player.forceChat("Ow! Hot! Hot!")
                 wait(2)
-                player.moveTo(TempleOfIkov.SHALLOW_LAVA)
+                player.moveTo(TempleOfIkov.SHALLOW_LAVA) // NOT-QUEST-TRAVEL: an obstacle inside the temple
                 player.hit(20)
                 player.message("Good thing that lava was shallow!")
             }

@@ -13,6 +13,8 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.mechanics.pvp.AreaState
+import gg.rsmod.plugins.content.mechanics.pvp.DangerWarning
 import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
 import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 import gg.rsmod.plugins.content.quests.foundation.LunarDiplomacy
@@ -111,7 +113,7 @@ object LunarWorld {
     private suspend fun QueueTask.fadeTo(tile: Tile, arrived: () -> Unit = {}) {
         player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(3)
-        player.moveTo(tile)
+        player.moveTo(tile) // NOT-QUEST-TRAVEL: every caller asks confirmQuestTravel first
         arrived()
         player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(3)
@@ -133,11 +135,21 @@ object LunarWorld {
 
     fun cancelDeparture(player: Player) = player.attr.remove(departKey)
 
+    /**
+     * Owner 2026-09-26/27: a Dangerous landing always asks first (interface 382), a safe one never. Its own task: the 7-second
+     * countdown starts after the answer.
+     */
+    fun ferry(player: Player, route: Route) {
+        if (!AreaState.isDangerous(route.landing)) return cross(player, route)
+        player.queue(TaskPriority.WEAK) { if (DangerWarning.confirmQuestTravel(this, route.landing)) cross(player, route) }
+    }
+
     /** An ordinary crossing: behind the Deadman 7-second transport rule. */
-    fun ferry(player: Player, route: Route) =
+    private fun cross(player: Player, route: Route) {
         DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
             player.lockingQueue(TaskPriority.WEAK, lockState = LockState.FULL) { fadeTo(route.landing) }
         }
+    }
 
     /** Inside a conversation: nothing else may move the player, and a broken off scene unlocks him. */
     private suspend fun scene(task: QueueTask, player: Player, run: suspend QueueTask.() -> Unit) {
@@ -149,10 +161,12 @@ object LunarWorld {
         player.lock = before
     }
 
-    suspend fun sailToCove(task: QueueTask, player: Player) =
+    suspend fun sailToCove(task: QueueTask, player: Player) {
+        if (!DangerWarning.confirmQuestTravel(task, Route.COVE.landing)) return
         scene(task, player) {
             fadeTo(Route.COVE.landing) { if (stage(player) == LunarTalk.SEAL) LunarDiplomacy.moveOn(player, LunarTalk.SAILED) }
         }
+    }
 
     suspend fun sailCircle(task: QueueTask, player: Player) =
         scene(task, player) {
@@ -161,8 +175,10 @@ object LunarWorld {
             if (stage(player) == LunarTalk.SAILED) LunarDiplomacy.moveOn(player, LunarTalk.CIRCLED)
         }
 
-    suspend fun sailToIsle(task: QueueTask, player: Player) =
+    suspend fun sailToIsle(task: QueueTask, player: Player) {
+        if (!DangerWarning.confirmQuestTravel(task, Route.LUNAR_ISLE.landing)) return
         scene(task, player) { fadeTo(Route.LUNAR_ISLE.landing) { LunarDiplomacy.moveOn(player, LunarTalk.LUNAR_ISLE) } }
+    }
 
     /** The first walk into the Moon Clan's town. */
     fun enterTown(player: Player) {
