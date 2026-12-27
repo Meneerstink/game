@@ -114,7 +114,7 @@ object QuestHelperInfo {
             "Devious Minds" to listOf(QuestItemNeed(1, 1, Items.MITHRIL_2H_SWORD), QuestItemNeed(1, 1, Items.BOW_STRING)),
             "Making Friends with My Arm" to listOf(QuestItemNeed(2, 1, Items.BOLT_OF_CLOTH), QuestItemNeed(4, 1, Items.CADAVA_BERRIES)),
             "The General's Shadow" to listOf(QuestItemNeed(2, 40, Items.COINS_995)),
-            "Black Knights' Fortress" to listOf(QuestItemNeed(2, 1, Items.CABBAGE)),
+            "Black Knights' Fortress" to listOf(QuestItemNeed(1, 1, Items.BRONZE_MED_HELM), QuestItemNeed(1, 1, Items.IRON_CHAINBODY), QuestItemNeed(2, 1, Items.CABBAGE)),
             "Secrets of the North" to listOf(QuestItemNeed(1, 100, Items.COINS_995)),
             "The Fremennik Exiles" to listOf(QuestItemNeed(4, 1, Items.MOLTEN_GLASS), QuestItemNeed(4, 100, Items.ASTRAL_RUNE), QuestItemNeed(5, 2, Items.KEG_OF_BEER)),
             "Dragon Slayer" to

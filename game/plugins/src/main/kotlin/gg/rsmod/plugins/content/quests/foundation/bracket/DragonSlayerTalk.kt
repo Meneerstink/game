@@ -141,6 +141,11 @@ object DragonSlayerTalk {
                 else -> return
             }
             DragonSlayer.hearTopic(player, topic)
+            // Step 2 ends with the last subject: no searching the menu for the way out.
+            if (DragonSlayer.stage(player) == DragonSlayer.GUILDMASTER && DragonSlayer.fullyBriefed(player)) {
+                me("Okay, I'll get going!", mood = FacialExpression.HAPPY)
+                return
+            }
         }
     }
 
