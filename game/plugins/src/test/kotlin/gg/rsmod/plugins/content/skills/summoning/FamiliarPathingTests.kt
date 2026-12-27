@@ -299,6 +299,7 @@ class FamiliarPathingTests {
                 }
             }
             val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+            every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
             every { player.tile } answers { owner }
             every { player.getSize() } returns 1
             every { player.world } returns world
@@ -337,6 +338,7 @@ class FamiliarPathingTests {
         val world = newWorld()
         val owner = Tile(3200, 3200, 1)
         val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         every { player.tile } answers { owner }
         every { player.getSize() } returns 1
         every { player.world } returns world
@@ -372,6 +374,7 @@ class FamiliarPathingTests {
             }
             val owner = Tile(3200, 3200, 0)
             val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+            every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
             every { player.tile } answers { owner }
             every { player.getSize() } returns 1
             every { player.world } returns world
@@ -412,6 +415,7 @@ class FamiliarPathingTests {
                 val queue = io.mockk.mockk<MovementQueue>(relaxed = true)
                 every { queue.peekSteps(any()) } answers { pending.take(firstArg<Int>()).map { MovementQueue.Step(it, type, true) } }
                 val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+                every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
                 every { player.tile } answers { owner }
                 every { player.getSize() } returns 1
                 every { player.world } returns world
@@ -560,6 +564,7 @@ class FamiliarPathingTests {
         val world = newWorld()
         val owner = Tile(3200, 3200, 0)
         val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         every { player.tile } answers { owner }
         every { player.getSize() } returns 1
         every { player.world } returns world
@@ -587,6 +592,7 @@ class FamiliarPathingTests {
         val world = newWorld()
         val owner = Tile(3200, 3200, 0)
         val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         every { player.tile } answers { owner }
         every { player.getSize() } returns 1
         every { player.world } returns world

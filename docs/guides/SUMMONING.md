@@ -227,12 +227,12 @@ All six have 300 hitpoints, attack once every **6 ticks** (3.6 seconds) and figh
 
 | Pet | Max hit (monsters) | Max hit (players) | Effect | Special move |
 | --- | ---: | ---: | --- | --- |
-| Lil' Ahrim | 8 | 6 | 20% chance to lower Strength by 5. 1 cast in 8 is an ice spell; it hits as hard as his normal attack and freezes for about 5 seconds. | Lowers Strength by up to 10. |
-| Lil' Dharok | 10 | 9 | His lowest hit rises from 0 to 3 as he loses hitpoints. | Up to 5 extra damage, more as he loses hitpoints. |
-| Lil' Guthan | 7 | 5 | 25% chance to heal himself for the damage he does. | Heals himself for 30 and you for 10. |
-| Lil' Karil | 6 | 4 | 25% chance to lower Ranged by 5. | Lowers Ranged by up to 10. |
-| Lil' Torag | 7 | 5 | 25% chance to lower Defence by 5. | Lowers Defence by up to 10 and takes 10% run energy from a player. |
-| Lil' Verac | 7 | 5 | 25% chance to hit through armour and protection prayers. | Always hits. |
+| Blighted Ahrim | 8 | 6 | 20% chance to lower Strength by 5. 1 cast in 8 is an ice spell; it hits as hard as his normal attack and freezes for about 5 seconds. | Lowers Strength by up to 10. |
+| 1 HP Dharok | 10 | 9 | His lowest hit rises from 0 to 3 as he loses hitpoints. | Up to 5 extra damage, more as he loses hitpoints. |
+| Vampire Guthan | 7 | 5 | 25% chance to heal himself for the damage he does. | Heals himself for 30 and you for 10. |
+| Karil the Silent | 6 | 4 | 25% chance to lower Ranged by 5. | Lowers Ranged by up to 10. |
+| Tank Torag | 7 | 5 | 25% chance to lower Defence by 5. | Lowers Defence by up to 10 and takes 10% run energy from a player. |
+| Verac the Merciless | 7 | 5 | 25% chance to hit through armour and protection prayers. | Always hits. |
 
 ## Healing
 

@@ -842,7 +842,12 @@ object DonatorPetTool {
                 val npc = row[2].trim().toInt()
                 val upItem = itemUpgradeRows.first { it[0].trim().toInt() == item }[1].trim().toInt()
                 val upNpc = upgradeRows.first { it[0].trim().toInt() == npc }[1].trim().toInt()
-                for ((id, name) in listOf(npc to pet.name, upNpc to "Upgraded ${pet.name}")) {
+                // The other bodies of a pet carry its name too ([QueenPetTool]): the Haunted Queen while she fades away.
+                val shapes =
+                    rows(QueenPetTool.FORMS_TABLE).filter { pet.name == "Haunted Queen" && it[0].startsWith("ghost_faded") }.map {
+                        it[1].trim().toInt() to (if (it[0].endsWith("_upgraded")) "Upgraded ${pet.name}" else pet.name)
+                    }
+                for ((id, name) in listOf(npc to pet.name, upNpc to "Upgraded ${pet.name}") + shapes) {
                     val current = requireNotNull(library.data(INDEX_NPC, id ushr 7, id and 0x7F)) { "npc $id missing" }
                     val before = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(current)) }
                     if (before.name == name) continue

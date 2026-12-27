@@ -117,6 +117,7 @@ class FamiliarFollowSimulationTests {
         every { queue.peekFirstStep() } answers { queued(1).firstOrNull() }
         every { queue.hasDestination() } answers { queued(1).isNotEmpty() }
         val player = mockk<Player>(relaxed = true)
+        every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
         every { player.tile } answers { ownerTile }
         every { player.getSize() } returns 1
         every { player.world } returns world
