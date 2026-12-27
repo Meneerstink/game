@@ -527,12 +527,15 @@ gg.rsmod.game.CommandServerCommands.handlers["opobj"] = { w, a ->
 }
 // `dropclick <name> <item id>` (AUDIT-2612): the Drop option of the inventory itself (IfButton1Handler), so an item that refuses the floor
 // (a pet that starts to follow) or asks first does what it does for a player. `dropheld` below is the bare floor drop.
+// The button a player clicks for Drop: the fifth option, unless the item names one of its first four "Drop" (Bloated toad: the first).
+fun dropOpcode(w: World, item: Int): Int =
+    listOf(61, 64, 4, 18).getOrNull(w.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item)?.inventoryMenu?.take(4)?.indexOfFirst { it.equals("drop", ignoreCase = true) } ?: -1) ?: 10
 gg.rsmod.game.CommandServerCommands.handlers["dropclick"] = { w, a ->
     val p = w.getPlayerForName(a.getOrNull(0)?.replace("_", " ") ?: "") as? gg.rsmod.game.model.entity.Client
     val item = a.getOrNull(1)?.toIntOrNull()
     val slot = if (p != null && item != null) p.inventory.rawItems.indexOfFirst { it?.id == item } else -1
     if (p == null || item == null || slot < 0) "usage: dropclick <name> <item id> (item in the inventory)"
-    else if (p.gameSystem.inject(gg.rsmod.game.message.impl.IfButtonMessage(679 shl 16, 4, slot, item, 10))) "drop click on $item (slot $slot) for ${p.username}"
+    else if (p.gameSystem.inject(gg.rsmod.game.message.impl.IfButtonMessage(679 shl 16, 4, slot, item, dropOpcode(w, item)))) "drop click on $item (slot $slot) for ${p.username}"
     else "no handler"
 }
 // `dropheld <name> <item id>` (DUPE-GROND-HARDSTOP, 06-12): the real floor drop (OpHeld5Handler.drop, what the 667 Drop button runs:

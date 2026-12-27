@@ -26,6 +26,24 @@ class OpNpc2RoutingTests {
         assertFalse(OpNpc2Handler.routesToAttack("Trade"))
     }
 
+    /** 27-12: the client sends the slot the cache puts "Attack" in; these birds have it fifth and could not be shot. */
+    @Test
+    fun `the birds of the chompy hunt have their Attack in the fifth slot`() {
+        val cache = CacheLibrary(File("../data/cache").path)
+        try {
+            val definitions = DefinitionSet()
+            definitions.load(cache, NpcDef::class.java, emptyList())
+            for (bird in listOf(1550, 3476)) {
+                val options = definitions.get(NpcDef::class.java, bird).options
+                assertEquals(listOf(4), options.indices.filter { NpcAttackOption.isAttack(options[it]) }, "npc $bird")
+            }
+            assertFalse(NpcAttackOption.isAttack("Pluck"))
+            assertFalse(NpcAttackOption.isAttack(null))
+        } finally {
+            cache.close()
+        }
+    }
+
     @Test
     fun `the Quest Tutor's Quest choices is its second option and is not an attack`() {
         val cache = CacheLibrary(File("../data/cache").path)
