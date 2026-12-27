@@ -1717,6 +1717,11 @@
   usage: "::income [months back]"
   description: "What the website store sold this month, or some months back."
   example: "::income 1"
+- name: visitors
+  rank: admin
+  usage: "::visitors [days]"
+  description: "Per day how many people saw the website, downloaded, logged in and bought something."
+  example: "::visitors 7"
 - name: orders
   rank: admin
   usage: "::orders [name]"

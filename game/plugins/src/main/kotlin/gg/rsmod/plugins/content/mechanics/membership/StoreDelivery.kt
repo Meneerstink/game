@@ -107,7 +107,9 @@ object StoreDelivery {
                 "%,d 78 Tokens have been added to your account".format(java.util.Locale.US, product.tokens).takeIf { product.tokens > 0 },
                 "your items are in your inventory${if (banked) " and bank" else ""}".takeIf { product.items.isNotEmpty() },
             ).joinToString(" and ")
-            player.message("<col=00ff00>Thank you for your purchase! ${product.name}: $got.</col>")
+            // A token pack is called after its tokens: once is enough.
+            val name = if (product.items.isEmpty() && product.name.endsWith("78 Tokens")) "" else "${product.name}: "
+            player.message("<col=00ff00>Thank you for your purchase! $name$got.</col>")
         }
     }
 

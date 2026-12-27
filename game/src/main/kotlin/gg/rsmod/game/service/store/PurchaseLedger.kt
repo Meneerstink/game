@@ -6,6 +6,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset
 
@@ -110,6 +111,12 @@ class PurchaseLedger(
             kept.map { it.account }.toSet().size,
         )
     }
+
+    /** How many accounts bought something on [day] (UTC). */
+    @Synchronized
+    fun buyers(day: LocalDate): Int =
+        state.orders.filter { it.status != Status.CANCELLED && it.status != Status.TAKE_BACK && Instant.ofEpochMilli(it.at).atOffset(ZoneOffset.UTC).toLocalDate() == day }
+            .map { it.account }.toSet().size
 
     class Sales(
         val products: Map<String, Int>,

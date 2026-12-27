@@ -2,13 +2,15 @@ package gg.rsmod.plugins.content.mechanics.membership
 
 import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.plugins.content.inter.gameframe.AccountManagement
+import gg.rsmod.game.service.log.ActivityLog
 import gg.rsmod.game.service.store.PurchaseLedger
+import gg.rsmod.game.service.store.VisitorCounter
 
 /*
  * TIERS-2612 (owner 2026-12-26): what the webshop sells arrives by itself (StoreDelivery). Staff can also hand it out, to a player who
  * is online, and look after the orders:
  *   ::givemember <name>            ::givelegendary <name> <months>            ::givestarter <name>
- *   ::income [months back]
+ *   ::income [months back]        ::visitors [days, 7]
  *   ::orders [name]   ::moveorder <last 10 characters of the order> <name>   ::storeorder <name> <product> (test server only)
  */
 
@@ -41,6 +43,25 @@ on_command("income", Privilege.ADMIN_POWER) {
     val money = sales.cents.entries.joinToString(", ") { (currency, cents) -> "${currency.uppercase()} ${"%,d.%02d".format(java.util.Locale.ROOT, cents / 100, cents % 100)}" }.ifEmpty { "nothing yet" }
     player.message("Website income $month: $money from ${sales.buyers} buyer(s), before tax and payment costs.")
     sales.products.entries.sortedByDescending { it.value }.forEach { (product, count) -> player.message("$count x $product") }
+}
+
+on_command("visitors", Privilege.ADMIN_POWER) {
+    val counter = VisitorCounter.instance
+    if (counter == null) {
+        player.message("Visitors are not counted on this server.")
+        return@on_command
+    }
+    val days = player.getCommandArgs().firstOrNull()?.toLongOrNull()?.coerceIn(1, 31) ?: 7
+    val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+    player.message("Per day: website > download > in game | store > buy window > payment page > paid")
+    for (back in 0 until days) {
+        val day = today.minusDays(back)
+        val n = counter.on(day)
+        player.message(
+            "$day: ${n[VisitorCounter.Step.SITE]} > ${n[VisitorCounter.Step.DOWNLOAD]} > ${ActivityLog.accounts(day) ?: "?"} | " +
+                "${n[VisitorCounter.Step.STORE]} > ${n[VisitorCounter.Step.CHECKOUT]} > ${n[VisitorCounter.Step.PAYMENT]} > ${PurchaseLedger.instance?.buyers(day) ?: 0}",
+        )
+    }
 }
 
 // The client opens no web pages for the server (AccountManagement), so the store is a chat line.
