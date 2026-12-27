@@ -130,4 +130,15 @@ class PoweredStavesTests {
         assertEquals(7, PoweredStaves.ATTACK_RANGE)
         assertEquals(2.0, PoweredStaves.MAGIC_XP_PER_DAMAGE)
     }
+
+    @Test
+    fun `every powered staff is heard when it casts and when the spell arrives`() {
+        val strategy = gg.rsmod.plugins.content.combat.strategy.PoweredStaffCombatStrategy
+        PoweredStaves.Staff.values().filterNot { it.zorya }.forEach { staff ->
+            // Tumeken's shadow casts with the frame sound of its own sequence.
+            assertEquals(if (staff.shadow) null else 178, strategy.castSound(staff), "$staff cast")
+            assertEquals(if (staff.revenant) null else 1460, strategy.arrivalSound(staff, landHit = true), "$staff impact")
+            assertEquals(227, strategy.arrivalSound(staff, landHit = false), "$staff splash")
+        }
+    }
 }

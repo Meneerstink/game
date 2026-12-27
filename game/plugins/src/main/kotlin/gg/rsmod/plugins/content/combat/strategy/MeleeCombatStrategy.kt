@@ -10,6 +10,7 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.WeaponType
 import gg.rsmod.plugins.api.ext.addXp
 import gg.rsmod.plugins.api.ext.getEquipment
+import gg.rsmod.plugins.api.ext.getWeaponType
 import gg.rsmod.plugins.api.ext.hasWeaponType
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.content.combat.Combat
@@ -30,10 +31,10 @@ object MeleeCombatStrategy : CombatStrategy {
         val source = gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.presentationBase(weapon.id)
         gg.rsmod.plugins.content.items.osrs.OsrsWeaponLooks.attackSound(source, animation)?.let { return it }
         if (player.world.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, animation)?.hasFrameSounds == true) return null
-        val cue = gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.swingSound(
-            weapon.id, runCatching { CombatConfigs.getCombatStyle(player) }.getOrDefault(gg.rsmod.game.model.combat.StyleType.SLASH))
+        val style = runCatching { CombatConfigs.getCombatStyle(player) }.getOrDefault(gg.rsmod.game.model.combat.StyleType.SLASH)
+        val cue = gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.swingSound(weapon.id, style)
             ?: player.world.definitions.get(ItemDef::class.java, source).attackAudio
-        return cue.takeIf { it >= 0 }
+        return cue.takeIf { it >= 0 } ?: gg.rsmod.plugins.content.items.osrs.OsrsWeaponSounds.ofClass(player.getWeaponType(), style)
     }
     override fun getAttackRange(pawn: Pawn): Int {
         var baseDistance = 1

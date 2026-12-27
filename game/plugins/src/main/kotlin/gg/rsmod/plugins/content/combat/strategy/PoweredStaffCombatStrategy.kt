@@ -12,6 +12,7 @@ import gg.rsmod.plugins.content.combat.createProjectile
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
+import gg.rsmod.plugins.content.combat.soundToBystanders
 import gg.rsmod.plugins.content.combat.venom
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.items.osrs.PoweredStaves
@@ -65,6 +66,28 @@ object PoweredStaffCombatStrategy : CombatStrategy {
         }
     }
 
+    /**
+     * 27-12 (server logs: 'silent swing' of the tridents, Sanguinesti staff and Eye of Ayak): every powered staff cast without a sound. OSRS
+     * packet captures (donor scimgg src/audio/coreAudioRules.ts:252-272, 398-440): the tridents, Sanguinesti staff, Eye of Ayak and Accursed
+     * sceptre cast with shadow_cast 178, Tumeken's shadow with the frame sound of its own sequence; a cast that lands plays 1460 as an area
+     * sound (range 10) on the target when the projectile arrives, a splash 227. Thammaron's sceptre: as the Accursed one (ADAPTED, not captured).
+     */
+    const val CAST_SOUND = gg.rsmod.plugins.api.cfg.Sfx.SHADOW_CAST
+    const val IMPACT_SOUND = gg.rsmod.plugins.api.cfg.Sfx.CONTACT_DARKNESS_IMPACT
+
+    fun castSound(staff: PoweredStaves.Staff): Int? = CAST_SOUND.takeUnless { staff.shadow || staff.zorya }
+
+    /** What the target's side hears when the projectile arrives; the captures give the revenant sceptres no impact of their own. */
+    fun arrivalSound(
+        staff: PoweredStaves.Staff,
+        landHit: Boolean,
+    ): Int? =
+        when {
+            !landHit -> gg.rsmod.plugins.content.combat.strategy.magic.SpellSounds.SPLASH
+            staff.revenant -> null
+            else -> IMPACT_SOUND
+        }
+
     override fun getAttackRange(pawn: Pawn): Int {
         val player = pawn as? Player ?: return PoweredStaves.ATTACK_RANGE
         val base = PoweredStaves.attackRangeFor(PoweredStaves.wielded(player))
@@ -110,6 +133,10 @@ object PoweredStaffCombatStrategy : CombatStrategy {
         player.stopMovement()
         if (look.castGfx.id >= 0) player.graphic(look.castGfx)
         player.animate(look.castAnimation)
+        castSound(staff)?.let {
+            player.playSound(it)
+            player.soundToBystanders(it)
+        }
 
         val projectile = player.createProjectile(target, gfx = look.projectile, type = ProjectileType.MAGIC)
         if (look.projectile >= 0) world.spawn(projectile)
@@ -121,6 +148,13 @@ object PoweredStaffCombatStrategy : CombatStrategy {
             if (look.impactGfx.id >= 0) target.graphic(Graphic(look.impactGfx.id, look.impactGfx.height, projectile.lifespan))
         } else {
             target.graphic(Graphic(85, 96, projectile.lifespan))
+        }
+        arrivalSound(staff, landHit)?.let {
+            world.spawn(
+                gg.rsmod.game.model.entity.AreaSound(
+                    target.tile, it, gg.rsmod.plugins.content.combat.PLAYER_COMBAT_SOUND_RADIUS, volume = 1, delay = projectile.lifespan,
+                ),
+            )
         }
 
         // Sanguinesti: successful hits have a 1/5 chance of +8 damage and healing half the damage dealt.

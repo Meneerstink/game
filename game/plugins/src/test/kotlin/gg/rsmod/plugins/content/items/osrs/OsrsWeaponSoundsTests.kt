@@ -68,6 +68,24 @@ class OsrsWeaponSoundsTests {
         assertEquals(emptyList(), silentSwings(), "silent imported weapon swings")
     }
 
+    /** 27-12: the Soulreaper axe swung silently; so did 667 weapons that no table names (Dragon mace, Dragon halberd, hatchets). */
+    @Test
+    fun `the Soulreaper axe has its captured sounds and every melee weapon class has one to fall back on`() {
+        val style = gg.rsmod.game.model.combat.StyleType.values().toList()
+        val s = gg.rsmod.game.model.combat.StyleType.SLASH
+        val c = gg.rsmod.game.model.combat.StyleType.CRUSH
+        assertEquals(1321, OsrsWeaponSounds.melee(OsrsMeleeWeapons.SOULREAPER_AXE, s))
+        assertEquals(1316, OsrsWeaponSounds.melee(OsrsMeleeWeapons.SOULREAPER_AXE, c))
+        assertEquals(1309, OsrsWeaponSounds.melee(OsrsMeleeWeapons.ABYSSAL_BLUDGEON, c))
+        assertEquals(2524, OsrsWeaponSounds.ofClass(15, s), "halberd")
+        assertEquals(2508, OsrsWeaponSounds.ofClass(8, c), "mace")
+        assertEquals(2498, OsrsWeaponSounds.ofClass(2, s), "hatchet")
+        // Staff, axe, sceptre, pickaxe, dagger, longsword, two-handed, mace, claws, hammers, spear, halberd, scythe, bladed staff.
+        val silent = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 22, 26).filter { type -> style.any { OsrsWeaponSounds.ofClass(type, it) == null } }
+        assertEquals(emptyList(), silent, "weapon classes without a sound")
+        assertEquals(null, OsrsWeaponSounds.ofClass(0, s), "bare hands keep the sound of their own sequence")
+    }
+
     @Test
     fun `category sounds follow the xrsps attack-type fallback`() {
         val g = gg.rsmod.plugins.api.cfg.Items
