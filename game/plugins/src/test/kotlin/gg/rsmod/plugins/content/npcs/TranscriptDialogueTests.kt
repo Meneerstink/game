@@ -4,6 +4,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import gg.rsmod.plugins.api.cfg.FacialExpression
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -111,5 +112,36 @@ class TranscriptDialogueTests {
     private companion object {
         /** Real second speakers on the OSRS Wiki pet pages: Ikkle Hydra's four heads, Scurry's rats, the voice in Butch's talk. */
         val PET_SIDE_SPEAKERS = setOf("Right-most head", "Left-most head", "2nd head from the left", "Central head", "Chewy", "Nibbles", "Mysterious Voice")
+    }
+
+    @Test
+    fun `the open spots of a transcript are filled in for the player who talks`() {
+        // SPELER-20261227-1 (owner 27-12): Wisp said "You can trust me, [player name]."
+        fun him(text: String) = TranscriptWords.fill(text, "Anudd", female = false)
+        fun her(text: String) = TranscriptWords.fill(text, "Anudd", female = true)
+        assertEquals("You can trust me, Anudd.", him("You can trust me, [player name]."))
+        assertEquals("Good day to you, sir.", him("Good day to you, [sir/madam]."))
+        assertEquals("Good day to you, madam.", her("Good day to you, [sir/madam]."))
+        assertEquals("Keep yer voice down lad", him("Keep yer voice down [lass/lad]"))
+        assertEquals("little city woman?", her("little city [man/woman/person]?"))
+        assertEquals("She says she's looking for her quest!", her("[He/She] says [he's/she's] looking for [his/her] quest!"))
+        assertEquals("You want help, JalYt-Ket-Anudd?", him("You want help, [Title]-[Caste]-Player?"))
+        assertEquals("a real menu line stays", "[Previous options]", him("[Previous options]"))
+    }
+
+    @Test
+    fun `no conversation still names a player or a form of address between brackets`() {
+        val left = ArrayList<String>()
+        val address = Regex("(?i)\\[[^\\]]*(player name|fremennik name|sir|madam|lad|lass|lady|woman|girl|sister|she|her)\\b[^\\]]*]")
+        fun walk(id: String, el: com.google.gson.JsonElement) {
+            when {
+                el.isJsonArray -> el.asJsonArray.forEach { walk(id, it) }
+                el.isJsonObject -> el.asJsonObject.entrySet().forEach { walk(id, it.value) }
+                el.isJsonPrimitive && el.asJsonPrimitive.isString ->
+                    listOf(true, false).map { TranscriptWords.fill(el.asString, "Anudd", it) }.filter { address.containsMatchIn(it) }.forEach { left += "$id $it" }
+            }
+        }
+        root.entrySet().forEach { (id, row) -> walk(id, row.asJsonObject["nodes"]) }
+        assertTrue(left.distinct().take(20).joinToString("\n"), left.all { "Fight Pits champion" in it })
     }
 }

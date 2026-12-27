@@ -59,7 +59,7 @@ class BarrowsPetsTests {
                 assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, anim), "${brother.petName}: animation $anim")
             }
         }
-        val fighters = BarrowsPets.Brother.values().map { it.variant!!.npc }.toSet()
+        val fighters = (BarrowsPets.Brother.values().toList<FightingPet>() + UniquePet.values()).map { it.variant!!.npc }.toSet()
         Pets.variants.filter { it.npc !in fighters }.forEach { assertFalse(BarrowsPets.canFight(it.npc), it.name) }
     }
 

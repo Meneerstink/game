@@ -446,7 +446,7 @@ object BarrowsPets {
         melee: Boolean,
         range: Int = 1,
     ): Tile? =
-        STEPS.filter { collision.canTraverse(from, it, projectile = false, water = false) }.map { from.step(it) }.firstOrNull { spot ->
+        STEPS.filter { collision.canStep(from, it) }.map { from.step(it) }.firstOrNull { spot ->
             val onTarget = spot.x in target.x until target.x + targetSize && spot.z in target.z until target.z + targetSize
             !onTarget &&
                 if (melee) {
@@ -806,7 +806,7 @@ object BarrowsPets {
                                 if (brother.impactGraphic >= 0) target.graphic(brother.impactGraphic, brother.impactHeight)
                                 if (brother.impactSound >= 0) FamiliarAudio.play(owner, brother.impactSound, at = target.tile)
                             }
-                            FamiliarCombat.creditExperience(owner, brother.focus, dealt)
+                            if (owner.attr[XP_LOCK] != true) FamiliarCombat.creditExperience(owner, brother.focus, dealt)
                             when {
                                 specialLands && i == carries -> applySpecial(owner, pet, target, brother)
                                 specialLands -> {}
@@ -915,6 +915,14 @@ object BarrowsPets {
         player.attr[RESTING]?.let { PetMessages.recovered(player, it) }
         player.attr.remove(RESTING)
     }
+
+    /**
+     * SPELER-20261226-2 (owner 26-12: "optie lock exp voor de barrows pets"): what a fighting pet hits gives its owner no combat
+     * experience, for an account that wants to keep a level. Turned on and off with Talk-to, for every fighting pet, kept with the account.
+     */
+    val XP_LOCK = AttributeKey<Boolean>(persistenceKey = "fighting_pet_xp_lock")
+    const val XP_LOCKED = "Your fighting pets no longer give you combat experience."
+    const val XP_UNLOCKED = "Your fighting pets give you combat experience again."
 
     /** Seconds the player's defeated pet still rests, 0 when any fighting pet may come out. */
     fun restSeconds(player: Player): Int {

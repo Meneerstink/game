@@ -4,6 +4,7 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import gg.rsmod.game.fs.def.NpcDef
+import gg.rsmod.game.model.Gender
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.queue.QueueTask
@@ -110,21 +111,22 @@ object TranscriptDialogue {
                 when (n["t"].asString) {
                     "npc" -> {
                         lineSound(ctx.npc.id, n["x"].asString)?.let { task.player.playSound(it) }
-                        task.chatNpc(n["x"].asString, facialExpression = expression(n))
+                        task.chatNpc(words(task, n["x"].asString), facialExpression = expression(n))
                         Flow.NEXT
                     }
                     "player" -> {
-                        task.chatPlayer(n["x"].asString, facialExpression = expression(n))
+                        task.chatPlayer(words(task, n["x"].asString), facialExpression = expression(n))
                         Flow.NEXT
                     }
                     "other" -> {
                         val speaker = n["s"].asString
                         val other = npcByName(ctx.npc.world, speaker)
-                        task.chatNpc(n["x"].asString, npc = other ?: ctx.npc.id, facialExpression = expression(n), title = speaker)
+                        task.chatNpc(words(task, n["x"].asString), npc = other ?: ctx.npc.id, facialExpression = expression(n), title = speaker)
                         Flow.NEXT
                     }
                     "msg" -> {
-                        val lines = TextWrapping.wrap(n["x"].asString)?.toList() ?: listOf(n["x"].asString)
+                        val text = words(task, n["x"].asString)
+                        val lines = TextWrapping.wrap(text)?.toList() ?: listOf(text)
                         lines.chunked(4).forEach { task.messageBox(*it.toTypedArray()) }
                         Flow.NEXT
                     }
@@ -165,7 +167,7 @@ object TranscriptDialogue {
         ctx.optionStack += node
         try {
             while (true) {
-                val texts = choices.map { it.asJsonArray[0].asString }.take(MAX_OPTIONS)
+                val texts = choices.map { words(task, it.asJsonArray[0].asString) }.take(MAX_OPTIONS)
                 val picked = task.options(*texts.toTypedArray(), title = node["title"]?.asString ?: "Select an Option")
                 if (picked < 1 || picked > texts.size) return Flow.END
                 val flow = run(task, ctx, choices[picked - 1].asJsonArray[1].asJsonArray)
@@ -177,6 +179,12 @@ object TranscriptDialogue {
             ctx.optionStack.removeAt(ctx.optionStack.size - 1)
         }
     }
+
+    /** SPELER-20261227-1: "[player name]" and "[sir/madam]" as this player hears them. */
+    private fun words(
+        task: QueueTask,
+        text: String,
+    ): String = TranscriptWords.fill(text, task.player.username, task.player.appearance.gender == Gender.FEMALE)
 
     private const val MAX_OPTIONS = 5
 

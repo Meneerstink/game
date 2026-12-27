@@ -14,7 +14,10 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.region.ChunkSet
 import gg.rsmod.plugins.api.ext.NpcChatheadFit
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
+import gg.rsmod.plugins.content.mechanics.deadman.BossDeadmanPoints
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
+import gg.rsmod.plugins.content.mechanics.pvp.BossNpcs
+import gg.rsmod.plugins.content.mechanics.pvp.breach.BreachMonsters
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.AfterClass
@@ -114,6 +117,19 @@ class UniquePetsTests {
             every { it.getMaximumLifepoints() } returns 300
             every { it.getCurrentLifepoints() } returns hitpoints
         }
+
+    @Test
+    fun `no fighting pet counts as a boss or a breach monster, whatever it is called`() {
+        // Durial321 and I DSCIM YOU are also breach monsters (OPDRACHT 5): those count on their npc id, bosses also on their name.
+        for (pet in BarrowsPets.Brother.values().toList<FightingPet>() + UniquePet.values()) {
+            assertEquals(0, BossDeadmanPoints.perKill(pet.petName), pet.petName)
+            assertFalse(pet.petName.lowercase() in BossNpcs.NAMES, pet.petName)
+            for (id in listOf(pet.variant!!.npc, Pets.upgradedNpc(pet.variant!!.npc)!!)) {
+                assertFalse(BreachMonsters.ROSTER.any { it.id == id }, "${pet.petName} $id")
+                assertFalse(id in BossNpcs.IDS, "${pet.petName} $id")
+            }
+        }
+    }
 
     @Test
     fun `the godsword and an enraged Perdu add three at most`() {
@@ -225,7 +241,7 @@ class UniquePetsTests {
         collision.applyUpdate(
             CollisionUpdate.Builder().apply {
                 setType(CollisionUpdate.Type.ADD)
-                blocked.forEach { putTile(it, false, *Direction.NESW) }
+                blocked.forEach { putTile(it, true, *Direction.NESW) }
             }.build(),
         )
         return collision

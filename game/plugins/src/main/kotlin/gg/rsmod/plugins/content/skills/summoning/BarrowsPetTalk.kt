@@ -8,6 +8,7 @@ import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.cfg.FacialExpression
 import gg.rsmod.plugins.api.ext.chatNpc
 import gg.rsmod.plugins.api.ext.chatPlayer
+import gg.rsmod.plugins.api.ext.messageBox
 import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.player
 import gg.rsmod.plugins.content.skills.summoning.BarrowsPets.Brother
@@ -593,11 +594,17 @@ object BarrowsPetTalk {
             return
         }
         val quiet = player.attr[QUIET] == true
-        when (options("Talk.", if (quiet) "You may shout again." else "Stop shouting for a while.", title = brother.petName)) {
+        val locked = player.attr[BarrowsPets.XP_LOCK] == true
+        val menu = arrayOf("Talk.", if (quiet) "You may shout again." else "Stop shouting for a while.", if (locked) "Unlock combat experience." else "Lock combat experience.")
+        when (options(*menu, title = brother.petName)) {
             1 -> say(pet, next(player, pet, brother))
             2 -> {
                 player.attr[QUIET] = !quiet
                 say(pet, listOf(if (quiet) p("You may shout again.") else p("Could you stop shouting?"), if (quiet) scriptOf(brother).loud else scriptOf(brother).hushed))
+            }
+            3 -> {
+                player.attr[BarrowsPets.XP_LOCK] = !locked
+                messageBox(if (locked) BarrowsPets.XP_UNLOCKED else BarrowsPets.XP_LOCKED)
             }
         }
     }
