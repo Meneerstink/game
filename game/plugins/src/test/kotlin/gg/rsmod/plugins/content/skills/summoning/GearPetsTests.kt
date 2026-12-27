@@ -113,6 +113,7 @@ class GearPetsTests {
         val pet = mockk<Npc>(relaxed = true).also {
             every { it.world } returns world
             every { it.attr } returns attributes
+            every { it.owner } returns mockk<Player>(relaxed = true).also { owner -> every { owner.attr } returns AttributeMap() }
         }
         // The roll of one in five: 0 of 0..99 always passes.
         every { world.random(any<Int>()) } returns 0

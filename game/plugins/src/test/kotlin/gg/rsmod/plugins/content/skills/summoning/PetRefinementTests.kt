@@ -53,7 +53,8 @@ class PetRefinementTests {
                 assertTrue(reach(anim) >= NpcCombatAudio.PET_HEARING_TILES || pet.attackSound >= 0 || pet.impactSound >= 0, "${pet.petName}: attack $anim is silent")
             }
             val move = BarrowsPets.move(pet) ?: continue
-            assertTrue(move.sound >= 0, "${pet.petName}: his special is silent")
+            // Or in the animation itself, far enough to be heard of a pet (the bang of the Hand cannon).
+            assertTrue(move.sound >= 0 || move.animation?.let { reach(it) >= NpcCombatAudio.PET_HEARING_TILES } == true, "${pet.petName}: his special is silent")
         }
         // The swings that were silent: their own sound reaches one or two tiles.
         for (pet in listOf(UniquePet.CRAZY_GNOME, UniquePet.I_DSCIM_YOU, UniquePet.COW1337, BarrowsPets.Brother.DHAROK)) {
