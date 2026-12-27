@@ -99,7 +99,7 @@ class DragonSlayerTests {
         ok(pocket(DragonSlayer.MAGIC_DOOR_EAST).near(DragonSlayer.THALZAR_CHEST), "magic door -> chest")
         ok(!pocket(DragonSlayer.MAGIC_DOOR_WEST).near(DragonSlayer.THALZAR_CHEST, 0), "the chest is open without the door")
         ok(pocket(DragonSlayer.SHIP_QUAY).size > 500, "the quay is closed off")
-        ok(pocket(Tile(3049, 3208, 0)).near(DragonSlayer.SHIP_HOLE), "ladder -> hole in the hold")
+        ok(pocket(Tile(3048, 3208, 0)).near(DragonSlayer.SHIP_HOLE), "ladder -> hole in the hold")
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 

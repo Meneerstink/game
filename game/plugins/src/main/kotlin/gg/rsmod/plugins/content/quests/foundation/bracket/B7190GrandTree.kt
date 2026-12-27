@@ -310,7 +310,7 @@ object TheGrandTree : ShortQuest(
                 if (stage != SHIPYARD) {
                     null
                 } else if (player.tile.height == ERRDO_POST.height) {
-                    ({ if (with(GrandTreeTalk) { errdoFlight() }) fly(player) })
+                    ({ if (with(GrandTreeTalk) { errdoFlight() } && gg.rsmod.plugins.content.mechanics.pvp.DangerWarning.confirmQuestTravel(this, CRASH)) fly(player) })
                 } else {
                     ({ with(GrandTreeTalk) { errdoAgain() } })
                 }
@@ -408,7 +408,7 @@ object TheGrandTree : ShortQuest(
         task.wait(1)
         player.animate(Anims.LADDER_CLIMB, idleOnly = true)
         task.wait(2)
-        player.moveTo(to)
+        player.moveTo(to) // NOT-QUEST-TRAVEL: a ladder, the cell or a guard on the spot
         task.wait(1)
     }
 
@@ -420,7 +420,7 @@ object TheGrandTree : ShortQuest(
         with(GrandTreeTalk) { task.play(Npcs.GNOME_GUARD, "!Come with me!") }
         player.animate(Anims.LADDER_CLIMB, idleOnly = true)
         task.wait(2)
-        player.moveTo(PLAYERS_CELL)
+        player.moveTo(PLAYERS_CELL) // NOT-QUEST-TRAVEL: a ladder, the cell or a guard on the spot
         player.message("The guard locks you up in the cell next to Charlie's.")
         task.wait(1)
     }
@@ -432,7 +432,7 @@ object TheGrandTree : ShortQuest(
         task.speech()
         if (!player.tile.sameAs(PLAYERS_CELL)) return
         val door = player.world.getObject(CELL_DOOR, ObjectType.LENGTHWISE_WALL)
-        if (door == null || !DoorCrossing.enter(task, player, door, openedId = OPEN_CELL_DOOR)) player.moveTo(CELL_DOOR)
+        if (door == null || !DoorCrossing.enter(task, player, door, openedId = OPEN_CELL_DOOR)) player.moveTo(CELL_DOOR) // NOT-QUEST-TRAVEL: a ladder, the cell or a guard on the spot
     }
 
     const val OPEN_CELL_DOOR = 5173
@@ -443,7 +443,7 @@ object TheGrandTree : ShortQuest(
             player.lockingQueue(TaskPriority.WEAK) {
                 player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
                 wait(3)
-                player.moveTo(CRASH)
+                player.moveTo(CRASH) // NOT-QUEST-TRAVEL: confirmQuestTravel asked before the flight
                 player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
                 wait(2)
                 player.closeMainInterface()
@@ -462,7 +462,7 @@ object TheGrandTree : ShortQuest(
     private const val FADE_IN = 170
 
     suspend fun toOffice(task: QueueTask) {
-        task.player.moveTo(OFFICE)
+        task.player.moveTo(OFFICE) // NOT-QUEST-TRAVEL: a ladder, the cell or a guard on the spot
         task.wait(1)
     }
 
@@ -489,7 +489,7 @@ object TheGrandTree : ShortQuest(
 
     suspend fun smuggle(task: QueueTask) {
         task.wait(1)
-        task.player.moveTo(STRONGHOLD_GATE)
+        task.player.moveTo(STRONGHOLD_GATE) // NOT-QUEST-TRAVEL: a ladder, the cell or a guard on the spot
         task.wait(1)
     }
 
@@ -562,7 +562,7 @@ object TheGrandTree : ShortQuest(
         player.lockingQueue(TaskPriority.STRONG, LockState.FULL) {
             player.animate(Anims.LADDER_CLIMB, idleOnly = true)
             wait(2)
-            player.moveTo(BELOW_TRAPDOOR)
+            player.moveTo(BELOW_TRAPDOOR) // NOT-QUEST-TRAVEL: a ladder, the cell or a guard on the spot
             if (isFinished(player) || stage(player) != DEMON || QuestFights.active(player) != null) return@lockingQueue
             wait(1)
             for (call in listOf("Hello?", "Anybody?", "Glough?")) {

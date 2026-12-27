@@ -96,7 +96,7 @@ object ExilesWorld {
     private suspend fun QueueTask.fadeTo(tile: Tile) {
         player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(3)
-        player.moveTo(tile)
+        player.moveTo(tile) // NOT-QUEST-TRAVEL: every caller asks confirmQuestTravel first
         player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(3)
         player.closeMainInterface()

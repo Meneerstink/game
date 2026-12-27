@@ -44,7 +44,7 @@ on_logout {
     HolyGrail.dismissPercival(player)
 }
 
-on_item_option(Items.MAGIC_WHISTLE, "Blow") { HolyGrail.blowWhistle(player) }
+on_item_option(Items.MAGIC_WHISTLE, "Blow") { player.queue { HolyGrail.blowWhistle(this) } }
 on_item_option(Items.MAGIC_GOLD_FEATHER, "Blow-on") { HolyGrail.blowFeather(player) }
 on_item_option(Items.GRAIL_BELL, "Ring") { player.queue { HolyGrail.run { ringBell() } } }
 on_obj_option(Objs.SACKS, "Prod") { HolyGrail.openSack(player, player.getInteractingGameObj().tile, open = false) }

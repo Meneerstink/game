@@ -113,7 +113,7 @@ object LunarWorld {
     private suspend fun QueueTask.fadeTo(tile: Tile, arrived: () -> Unit = {}) {
         player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(3)
-        player.moveTo(tile)
+        player.moveTo(tile) // NOT-QUEST-TRAVEL: every caller asks confirmQuestTravel first
         arrived()
         player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
         wait(3)

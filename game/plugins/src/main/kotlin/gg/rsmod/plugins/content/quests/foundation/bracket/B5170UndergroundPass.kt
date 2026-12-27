@@ -337,7 +337,7 @@ object UndergroundPass : ShortQuest(
         chatPlayer("Iban had you under his influence, but he is dead. I", "destroyed him.")
         chatNpc("The voices... they've stopped! Thank you for saving", "me.", facialExpression = FacialExpression.HAPPY)
         chatNpc("The King must know. Follow me, I'll lead you out.", facialExpression = FacialExpression.CALM_TALK)
-        player.moveTo(UndergroundPassCaves.SURFACE)
+        player.moveTo(UndergroundPassCaves.SURFACE) // NOT-QUEST-TRAVEL: the cave exit
     }
 
     /** Koftik in the great cavern, once, on the way to the dwarves (Darkan showKoftikDwarfWarning). */

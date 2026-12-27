@@ -73,7 +73,7 @@ object DragonSlayer : ShortQuest(
     val MAGIC_DOOR_EAST = Tile(3051, 9840, 0)
     val THALZAR_CHEST = Tile(3057, 9841, 0)
     val MELZAR_CHEST = Tile(2935, 9657, 0)
-    val SHIP_QUAY = Tile(3047, 3204, 0)
+    val SHIP_QUAY = Tile(3046, 3203, 0)
     val SHIP_HOLE = Tile(3047, 3207, 0)
     val CRANDOR_BEACH = Tile(2849, 3239, 0)
     val ELVARG_LAIR = Tile(2854, 9636, 0)

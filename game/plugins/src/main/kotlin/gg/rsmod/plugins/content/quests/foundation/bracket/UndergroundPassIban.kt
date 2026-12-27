@@ -377,7 +377,7 @@ object UndergroundPassIban {
     suspend fun QueueTask.openTempleDoor(door: GameObject) {
         if (player.tile.x >= door.tile.x) {
             if (Regicide.started(player)) {
-                player.moveTo(RegicideWorld.WELL_EAST)
+                player.moveTo(RegicideWorld.WELL_EAST) // NOT-QUEST-TRAVEL: inside the pass
                 return
             }
             if (UndergroundPass.reached(player, Progress.LATHAS)) {
@@ -456,7 +456,7 @@ object UndergroundPassIban {
             if (!inDanger(player, iban) || !player.tile.sameAs(impact) || player.isLocked()) return@queue
             player.hit(ThreadLocalRandom.current().nextInt(10, 16))
             player.message("Iban's magic hurls you back to the temple entrance.")
-            player.moveTo(TEMPLE_ENTRANCE)
+            player.moveTo(TEMPLE_ENTRANCE) // NOT-QUEST-TRAVEL: inside the pass
         }
     }
 
@@ -496,7 +496,7 @@ object UndergroundPassIban {
             wait(2)
             player.message("The temple walls begin to collapse and you are thrown from the platform.")
             wait(2)
-            player.moveTo(DEFEAT_EXIT)
+            player.moveTo(DEFEAT_EXIT) // NOT-QUEST-TRAVEL: inside the pass
         }
     }
 }
