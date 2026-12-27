@@ -236,7 +236,7 @@ CHAT | (worried)Shh. The tree is telling a story. | >What's it about? | (sad)A m
 CHAT | >What does balance mean, exactly? | (think)For every nap there is another nap.
 CHAT | >How old are you? | (think)Do you see that oak? | >Yes? | I knew it when it was a nut. | (sad)So did the squirrel that forgot it.
 CHAT | (angry)Somebody cut down a yew in Edgeville. | >That happens all the time. | (angry)I KNOW. I haven't slept since. | (worried)Well. A bit. This morning. And after lunch.
-CHAT | >Are you on Sara's side or Zammy's? | (think)Yes. | >That's not an answer. | That's balance.
+CHAT | >Are you on Sara's side or Zammy's? | (think)Both. Neither. Yes. | >That's not an answer. | That's balance.
 CHAT | >Did you just yawn in the middle of a fight? | (think)I inhaled strategically.
 CHAT | (happy)I made you a tea. From the forest. | >What's in it? | (think)Forest.
 CHAT | >What do you want for your birthday? | (happy)A seed. | >Just one? | (evil)You'd be surprised what one seed can do to a castle.
