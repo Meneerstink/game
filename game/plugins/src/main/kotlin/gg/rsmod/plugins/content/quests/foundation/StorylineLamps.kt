@@ -5,6 +5,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.messageBox
 import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.player
 import gg.rsmod.plugins.content.mechanics.ownership.Possessions
@@ -15,8 +16,8 @@ import gg.rsmod.plugins.content.quests.tab.QuestTab
  * QUEST-LAMP (owner 22-12-2026, "begin maar"): the quest lamps of OSRS Deadman.
  *
  * - The plain "Quest lamp" (Armageddon): one per new combat bracket with a storyline choice. Rubbing it opens "Choose a storyline to
- *   complete" with the two storylines of the lowest bracket still open. The Combat Brackets window makes the same choice
- *   ([QuestBrackets.choose]); a choice made there uses up a lamp too, so a player never holds more lamps than choices.
+ *   complete" with the two storylines of the lowest bracket still open. A storyline in the Quest List makes the same choice
+ *   ([fromQuestList]); a choice made there uses up a lamp too, so a player never holds more lamps than choices.
  * - The named lamps (Annihilation) are sold in Nigel's Skull Store and complete exactly their own storyline, also after the free choice.
  *
  * Only accounts that follow the brackets ([QuestBrackets.applies]) use them; older accounts have every quest already.
@@ -110,11 +111,45 @@ object StorylineLamps {
             trim(player)
             return
         }
+        choose(task, step) { player.inventory.contains(Items.QUEST_LAMP) }
+    }
+
+    /** "Choose a storyline to complete": the storylines of [step] the player does not have yet; [allowed] is asked again after the answer. */
+    private suspend fun choose(task: QueueTask, step: QuestBrackets.Step, allowed: () -> Boolean = { true }) {
+        val player = task.player
         val open = step.options.indices.filter { !QuestBrackets.hasStoryline(player, step.bracket, it + 1) }
         val picked = task.options(*open.map { MENU.getValue(step.options[it].label) }.toTypedArray(), title = TITLE)
         val option = open.getOrNull(picked - 1) ?: return
-        if (!player.inventory.contains(Items.QUEST_LAMP)) return
+        if (!allowed()) return
         if (QuestBrackets.choose(player, step.bracket, option + 1, WISH) == QuestBrackets.Result.CHOSEN) QuestTab.refresh(player)
+    }
+
+    /**
+     * A "Story: ..." row of the Quest List (SPELER-20261227-5, owner: "linkt die nog door naar de verlopen gui die eruit moet"; it opened the
+     * old Combat Brackets window): the lamp's own menu while this bracket's choice is open, else which quests it holds and how you get it.
+     */
+    suspend fun fromQuestList(task: QueueTask, bracket: Bracket, index: Int) {
+        val player = task.player
+        val step = QuestBrackets.step(bracket)
+        if (step in QuestBrackets.openChoices(player) && !QuestBrackets.hasStoryline(player, bracket, index + 1)) {
+            choose(task, step)
+            return
+        }
+        val (quests, state) = listLines(player, bracket, index) ?: return
+        task.messageBox(quests, state)
+    }
+
+    /** What a storyline row that can not be chosen says: its quests, and why. */
+    fun listLines(player: Player, bracket: Bracket, index: Int): Pair<String, String>? {
+        val step = QuestBrackets.step(bracket)
+        val story = step.options.getOrNull(index) ?: return null
+        val state =
+            when {
+                !QuestBrackets.applies(player) || QuestBrackets.hasStoryline(player, bracket, index + 1) -> "You have completed this storyline."
+                step !in QuestBrackets.reached(player) -> "You can choose it with a quest lamp from combat level ${bracket.levels.first}."
+                else -> "You chose the other storyline. Nigel sells the ${Lamp.values().first { it.bracket == bracket && it.option == index + 1 }.label}."
+            }
+        return "${story.label.substringBefore(" #")}: ${story.quests.joinToString(", ")}." to state
     }
 
     /** Rub on a bought lamp: its own storyline, no question (OSRS). */

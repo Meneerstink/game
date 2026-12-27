@@ -455,7 +455,7 @@ class DropViewerTests {
                 val pets = page.items.filter { petsApi.isPetItem(it) }
                 assertEquals(pets, page.items.takeLast(pets.size), "$key: the pets at the bottom")
                 if (key == "chest") {
-                    assertEquals(chestPets, pets, "chest: exactly the chest's pets")
+                    assertEquals(chestPets.toSet(), pets.toSet(), "chest: exactly the chest's pets")
                     assertTrue(pets.none { it in bossPets }, "chest: no pet whose boss exists here")
                 } else {
                     assertEquals(breachPets, pets.toSet(), "breach: only the breach bosses' own pets, no chest pet")

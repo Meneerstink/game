@@ -10,6 +10,7 @@ import gg.rsmod.game.model.attr.NEW_ACCOUNT_ATTR
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.timer.RESET_PAWN_FACING_TIMER
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea
 import gg.rsmod.plugins.content.magic.TeleportType
@@ -86,6 +87,9 @@ object DeathsDelegate {
         }
         player.facePawn(npc)
         npc.facePawn(player)
+        // SPELER-20261227-6 (owner: 'kijkt je aan, als je in gesprek gaat kijkt die weg'): a Talk-to click before the welcome started the
+        // 25-cycle timer that turns an npc back; it ran out in the middle of his speech.
+        npc.timers.remove(RESET_PAWN_FACING_TIMER)
         return npc
     }
 
@@ -107,9 +111,10 @@ object DeathsDelegate {
         player.resetFacePawn()
         teleportOn(this)
         wait(3)
-        // Only after the landing animation: an unlock resets a looping animation (Pawn.lock setter).
-        player.lock = LockState.NONE
+        // SPELER-20261227-7 (owner: 'een nieuwe player mag de nigel tutorial niet wegklikken'): the welcome lock holds until Nigel is done
+        // as well. It ends after the landing animation: an unlock resets a looping animation (Pawn.lock setter).
         gg.rsmod.plugins.content.mechanics.deadman.NigelDialogue.greetNewPlayer(this)
+        player.lock = LockState.NONE
         // DMM-STARTPLEK-KEUZE: then, as OSRS Deadman: Annihilation after the tutorial, the start-location menu.
         if (!pending(player)) DmmStartLocation.open(player)
     }

@@ -124,6 +124,7 @@ object SkillGuideExactOsrsTool {
         return out
     }
 
+    /** The guide has the exact OSRS layout. A grown osrs_exact.tsv is brought in with --refresh. */
     fun done(read: (Int) -> ByteArray): Boolean = SkillGuideOverviewTool.tabNames(read, 1).firstOrNull() == INTRO
 
     fun plan(read: (Int) -> ByteArray, guide: Map<Int, List<Tab>> = load(), log: (String) -> Unit = ::println): Map<Int, ByteArray> {

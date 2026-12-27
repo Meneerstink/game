@@ -18,6 +18,10 @@ class ItemDef(
     var members = false
     var maleWornModel = -1
     var maleWornModel2 = -1
+
+    /** The second model worn next to the first one: opcode 24 (man) and 26 (woman). */
+    var maleSecondModel = -1
+    var femaleSecondModel = -1
     val groundMenu = Array<String?>(5) { null }
     val inventoryMenu = Array<String?>(5) { null }
     val equipmentMenu = Array<String?>(8) { null }
@@ -107,13 +111,15 @@ class ItemDef(
                 // N462: 78 wide model opcode (int model ids above 0xFFFF, archive 37; tools/importer/ModelArchive).
                 when (buf.readUnsignedByte().toInt()) {
                     23 -> maleWornModel = buf.readInt()
+                    24 -> maleSecondModel = buf.readInt()
                     25 -> maleWornModel2 = buf.readInt()
+                    26 -> femaleSecondModel = buf.readInt()
                     else -> buf.readInt()
                 }
             }
-            24 -> buf.readUnsignedShort()
+            24 -> maleSecondModel = buf.readUnsignedShort()
             25 -> maleWornModel2 = buf.readUnsignedShort()
-            26 -> buf.readUnsignedShort()
+            26 -> femaleSecondModel = buf.readUnsignedShort()
             in 30 until 35 -> {
                 groundMenu[opcode - 30] = buf.readString()
                 if (groundMenu[opcode - 30]!!.lowercase() == "null") {

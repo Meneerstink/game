@@ -17,6 +17,10 @@ import com.displee.cache.CacheLibrary
  * own markers 2752 / 7389 / 15531 with their map element (loc opcode 107, one short) pointing at the copy ([MARKERS]).
  * `PlayerHouse` places these markers instead of Jagex's.
  *
+ * The mounted glory (SPELER-20261227-3, owner: "glory in poh wordt niet getoond als glory icoon op de minimap"): this revision has a ring
+ * icon but no amulet, so [GLORY_ART] is drawn on the disc of Jagex's ring icon (sprite 1304) in its own palette, with an element and an
+ * invisible marker of its own ([GLORY_SPRITE], [GLORY_ELEMENT], [GLORY_MARKER]).
+ *
  * One [CacheTransaction] over both production caches (servers stopped). Re-running writes the same bytes (NO_OP).
  * Usage: `./gradlew :game:runPohMinimapIconTool --args="plan|apply"`
  */
@@ -33,6 +37,61 @@ object PohMinimapIconTool {
 
     /** Jagex marker loc -> the house's marker loc (the first ids after the OSRS "poh-house" locs, 62927). */
     val MARKERS = linkedMapOf(2752 to 62928, 7389 to 62929, 15531 to 62930)
+
+    private const val SPRITE_INDEX = 8
+
+    /** First free ids of the live cache on 2026-12-27 (sprite group, map element, loc). */
+    const val GLORY_SPRITE = 8251
+    const val GLORY_ELEMENT = 1281
+    const val GLORY_MARKER = 74306
+
+    private val GLORY_PALETTE =
+        linkedMapOf('#' to 0x000001, 'o' to 0xC0C0C0, 's' to 0xA0A0A0, 'Y' to 0xF5F96D, 'y' to 0xE9DD04, 'd' to 0xB5A146, 'k' to 0xC49A2B,
+            'P' to 0xD060F0, 'p' to 0x9030B8, 'L' to 0xF0B0FF)
+
+    /** 15x15 like every map icon: a gold chain with a dragonstone on Jagex's grey disc; '.' is transparent. */
+    val GLORY_ART =
+        listOf(
+            ".....#####.....",
+            "...##ooooo##...",
+            "..#ooooooooo#..",
+            ".#ooyoooooyoo#.",
+            ".#oYdoooooydo#.",
+            "#ooysoooooysoo#",
+            "#ooydoooooydoo#",
+            "#oooydoooydsoo#",
+            "#oooYydoyydsoo#",
+            "#ooosYyyyddsoo#",
+            ".#oooyLPpkooo#.",
+            ".#oooyPPpksoo#.",
+            "..#oooypksoo#..",
+            "...##ookso##...",
+            ".....#####.....",
+        )
+
+    /** The glory icon as a 667 sprite group: one frame, row-major, palette, no alpha channel (as Jagex's own icons). */
+    fun glorySprite(): ByteArray {
+        val size = GLORY_ART.size
+        require(GLORY_ART.all { it.length == size }) { "the icon must be square" }
+        val index = GLORY_PALETTE.keys.withIndex().associate { (i, c) -> c to i + 1 }
+        val out = java.io.ByteArrayOutputStream()
+        out.write(0)
+        GLORY_ART.forEach { row -> row.forEach { out.write(if (it == '.') 0 else index.getValue(it)) } }
+        GLORY_PALETTE.values.forEach { c -> out.write(c shr 16); out.write(c shr 8); out.write(c) }
+        fun p2(v: Int) { out.write(v shr 8); out.write(v) }
+        p2(size); p2(size); out.write(GLORY_PALETTE.size)
+        p2(0); p2(0); p2(size); p2(size); p2(1)
+        return out.toByteArray()
+    }
+
+    /** An element stream that starts with its sprite (opcode 1, one short), with another sprite. */
+    fun withSprite(bytes: ByteArray, sprite: Int): ByteArray {
+        check(bytes[0].toInt() == 1) { "the element does not start with its sprite" }
+        return bytes.copyOf().also {
+            it[1] = (sprite ushr 8).toByte()
+            it[2] = sprite.toByte()
+        }
+    }
 
     /** Jagex's element stream with its randomise flag (`08 01`) set to fixed (`08 00`); exactly one such pair must exist. */
     fun fixedElement(bytes: ByteArray): ByteArray {
@@ -87,7 +146,21 @@ object PohMinimapIconTool {
                         println("MARKER $jagex -> $copy element $element -> ${FIXED_ELEMENTS.getValue(element)}")
                         CacheMutation(LOC_INDEX, copy ushr 8, copy and 0xFF, bytes, "poh marker loc $jagex -> $copy", existing?.let(CacheItemProbeTool::sha1))
                     }
-                elements + locs
+                fun mutation(index: Int, group: Int, file: Int, bytes: ByteArray, label: String): CacheMutation {
+                    val existing = library.data(index, group, file)
+                    check(existing == null || existing.contentEquals(bytes)) { "$label: $index/$group/$file already holds something else; refusing" }
+                    println("GLORY $label")
+                    return CacheMutation(index, group, file, bytes, label, existing?.let(CacheItemProbeTool::sha1))
+                }
+                val altar = library.data(CONFIG_INDEX, MAP_ELEMENT_GROUP, 575) ?: error("element 575 missing")
+                val marker = library.data(LOC_INDEX, 2752 ushr 8, 2752 and 0xFF) ?: error("loc 2752 missing")
+                val glory =
+                    listOf(
+                        mutation(SPRITE_INDEX, GLORY_SPRITE, 0, glorySprite(), "poh glory icon sprite $GLORY_SPRITE"),
+                        mutation(CONFIG_INDEX, MAP_ELEMENT_GROUP, GLORY_ELEMENT, withSprite(fixedElement(altar), GLORY_SPRITE), "poh glory map element $GLORY_ELEMENT"),
+                        mutation(LOC_INDEX, GLORY_MARKER ushr 8, GLORY_MARKER and 0xFF, withMapElement(marker, 575, GLORY_ELEMENT), "poh glory marker loc $GLORY_MARKER"),
+                    )
+                elements + locs + glory
             } finally {
                 library.close()
             }

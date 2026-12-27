@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.activity.cox
 
 import gg.rsmod.game.RspsPaths
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.openInterface
@@ -43,6 +44,9 @@ object CoxPartyTab {
     const val PROGRESS = 23
     const val START = 24
 
+    /** The raid whose party tab this player has open (not saved: a login starts without it). */
+    val RAID = AttributeKey<Long>()
+
     fun progressText(progress: Int, leader: Boolean): String = when (progress) {
         0 -> if (leader) "" else "Waiting for your leader to begin the raid..."
         1 -> "Your party is exploring the upper level..."
@@ -63,6 +67,7 @@ object CoxPartyTab {
         // OSRS: the raiding party replaces the chat-channel (Friends Chat) tab; the Clan Chat slot is empty (CLAN-OF-FC-WEG).
         player.openInterface(iface, InterfaceDestination.FRIEND_CHAT_TAB)
         player.setInterfaceEvents(iface, START, -1..-1, 0x2)
+        player.attr[RAID] = raid.id
         update(player, raid)
     }
 
@@ -98,6 +103,7 @@ object CoxPartyTab {
 
     /** Back to the Friends Chat tab (1109) when leaving the chambers; its server-written texts are written again. */
     fun close(player: Player) {
+        player.attr.remove(RAID)
         if (CoxInterfaces.of(CoxInterfaces.PARTY_TAB) == null) return
         player.openInterface(InterfaceDestination.FRIEND_CHAT_TAB)
         gg.rsmod.plugins.content.inter.friends.FriendsChatTab.reopened(player)

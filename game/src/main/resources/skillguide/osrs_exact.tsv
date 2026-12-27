@@ -47,6 +47,9 @@
 1	1	Weapons	50	10146	Orange salamander<br>Requires: <col=000080>Level 50 Ranged, Magic</col>	
 1	1	Weapons	50	4153	Granite maul<br>Requires: <col=000080>Level 50 Strength</col>	
 1	1	Weapons	50	14679	Granite mace<br>Requires: <col=000080>Level 50 Strength</col>	
+1	1	Weapons	55	26077	Sulphur blades	
+1	1	Weapons	55	26076	Glacial temotli	
+1	1	Weapons	55	26074	Earthbound tecpatl	
 1	1	Weapons	60	1215	Dragon weapons	
 1	1	Weapons	60	23739	Burning claws	
 1	1	Weapons	60	6523	Obsidian melee weapons	
@@ -56,9 +59,11 @@
 1	1	Weapons	60	10147	Red salamander<br>Requires: <col=000080>Level 60 Ranged, Magic</col>	
 1	1	Weapons	60	10887	Barrelchest Anchor<br>Requires: <col=000080>Level 40 Strength, The Great Brain Robbery</col>	
 1	1	Weapons	60	20671	Brackish Blade	
+1	1	Weapons	60	26073	Arkan blade	
 1	1	Weapons	65	23614	3rd Age weapons	
 1	1	Weapons	65	22337	Belle's Folly	
 1	1	Weapons	65	24649	Keris partisan<br>Requires: <col=000080>Beneath Cursed Sands</col>	
+1	1	Weapons	65	26215	Sarachnis cudgel	
 1	1	Weapons	70	11730	Saradomin sword	
 1	1	Weapons	70	11716	Zamorakian spear	
 1	1	Weapons	70	4151	Abyssal whip & dagger	
@@ -83,10 +88,14 @@
 1	1	Weapons	75	22950	Staff of Balance<br>Requires: <col=000080>Level 75 Magic</col>	
 1	1	Weapons	75	24936	Elder maul<br>Requires: <col=000080>Level 75 Strength</col>	
 1	1	Weapons	75	15403	Balmung<br>Requires: <col=000080>Level 75 Strength, Blood Runs Deep</col>	
+1	1	Weapons	75	26038	Blessed Saradomin sword	
+1	1	Weapons	75	26071	Vesta's blighted longsword	
 1	1	Weapons	77	23738	Emberlight	
 1	1	Weapons	78	22636	Dragon hunter lance	
 1	1	Weapons	80	22680	Noxious Halberd	
 1	1	Weapons	80	24651	Variants of Keris partisan<br>Requires: <col=000080>Beneath Cursed Sands</col>	
+1	1	Weapons	80	26040	Ghrazi rapier	
+1	1	Weapons	80	26048	Blade of Saeldor	
 1	1	Weapons	82	22670	Osmumten's Fang	
 1	1	Weapons	85	21371	Abyssal vine whip<br>Requires: <col=000080>Level 80 Slayer</col>	
 1	1	Weapons	99	20767	Max cape<br>Requires: <col=000080>Level 99 in every skill</col>	
@@ -117,15 +126,19 @@
 2	1	Weapons	50	23128	Eclipse Atlatl<br>Ammo: Atlatl darts<br>Requires: <col=000080>Level 50 Attack, Level 75 Ranged</col>	
 2	1	Weapons	50	4153	Granite maul<br>Requires: <col=000080>Level 50 Attack</col>	
 2	1	Weapons	50	14679	Granite mace<br>Requires: <col=000080>Level 50 Attack</col>	
+2	1	Weapons	50	26067	Granite longsword<br>Requires: <col=000080>Level 50 Attack</col>	
 2	1	Weapons	60	22971	Ancient sceptre<br>Requires: <col=000080>Level 50 Attack, Level 70 Magic, Secrets of the North</col>	
 2	1	Weapons	60	22976	Upgraded Ancient Sceptre<br>Requires: <col=000080>Level 50 Attack, Level 75 Magic, Desert Treasure II - The Fallen Empire</col>	
 2	1	Weapons	60	6528	TzHaar-Ket-Om	
 2	1	Weapons	60	22638	Dragon warhammer	
 2	1	Weapons	70	4718	Dharok's greataxe<br>Requires: <col=000080>Level 70 Attack</col>	
 2	1	Weapons	70	4747	Torag's hammers<br>Requires: <col=000080>Level 70 Attack</col>	
+2	1	Weapons	70	26058	Abyssal bludgeon<br>Requires: <col=000080>Level 70 Attack</col>	
 2	1	Weapons	75	24936	Elder maul<br>Requires: <col=000080>Level 75 Attack</col>	
 2	1	Weapons	75	23135	Dual Macuahuitl<br>Requires: <col=000080>Level 70 Attack</col>	
 2	1	Weapons	75	15403	Balmung<br>Requires: <col=000080>Level 75 Attack, Blood Runs Deep</col>	
+2	1	Weapons	80	26070	Soulreaper axe<br>Requires: <col=000080>Level 80 Attack</col>	
+2	1	Weapons	90	26042	Scythe of Vitur<br>Requires: <col=000080>Level 80 Attack</col>	
 2	2	Armour	42	8839	Void Knight equipment<br>Requires: <col=000080>Level 22 Prayer, Level 42 Ranged, Magic, Defence, Attack, Hitpoints</col>	
 2	2	Armour	42	19712	Void knight deflector	
 2	2	Armour	50	10589	Granite armour<br>Requires: <col=000080>Level 50 Defence</col>	
@@ -242,6 +255,7 @@
 3	4	Armour	40	1099	Green dragonhide chaps	
 3	4	Armour	40	1135	Green dragonhide body<br>Requires: <col=000080>Level 40 Defence, Dragon Slayer I</col>	
 3	4	Armour	40	12936	Green dragonhide coif<br>Requires: <col=000080>Level 40 Defence</col>	
+3	4	Armour	40	26028	Green dragonhide shield<br>Requires: <col=000080>Level 40 Defence</col>	
 3	4	Armour	42	8839	Void Knight equipment<br>Requires: <col=000080>Level 22 Prayer, Level 42 Magic, Defence, Strength, Attack, Hitpoints</col>	
 3	4	Armour	42	19712	Void knight deflector	
 3	4	Armour	50	10499	Ava's accumulator<br>Requires: <col=000080>Animal Magnetism</col>	
@@ -249,6 +263,7 @@
 3	4	Armour	50	2493	Blue dragonhide chaps	
 3	4	Armour	50	2499	Blue dragonhide body<br>Requires: <col=000080>Level 40 Defence</col>	
 3	4	Armour	50	12943	Blue dragonhide coif<br>Requires: <col=000080>Level 40 Defence</col>	
+3	4	Armour	50	26029	Blue dragonhide shield<br>Requires: <col=000080>Level 40 Defence</col>	
 3	4	Armour	60	10555	Penance skirt<br>Requires: <col=000080>Level 40 Defence</col>	
 3	4	Armour	60	2489	Red dragonhide vambraces	
 3	4	Armour	60	2495	Red dragonhide chaps	
@@ -256,6 +271,7 @@
 3	4	Armour	60	23840	Mixed hide legs	
 3	4	Armour	60	23838	Mixed hide top, cape, and boots<br>Requires: <col=000080>Level 50 Defence</col>	
 3	4	Armour	60	12950	Red dragonhide coif<br>Requires: <col=000080>Level 40 Defence</col>	
+3	4	Armour	60	26030	Red dragonhide shield<br>Requires: <col=000080>Level 40 Defence</col>	
 3	4	Armour	65	10330	3rd Age range armour<br>Requires: <col=000080>Level 45 Defence</col>	
 3	4	Armour	65	10334	Third-Age range coif<br>Requires: <col=000080>Level 45 Defence</col>	
 3	4	Armour	65	10332	Third-Age range legs<br>Requires: <col=000080>Level 45 Defence</col>	
@@ -275,6 +291,7 @@
 3	4	Armour	70	22954	Dragonfire ward<br>Requires: <col=000080>Level 75 Defence</col>	
 3	4	Armour	70	12957	Black dragonhide coif<br>Requires: <col=000080>Level 40 Defence</col>	
 3	4	Armour	70	4738	Karil's leather skirt<br>Requires: <col=000080>Level 70 Defence</col>	
+3	4	Armour	70	26031	Black dragonhide shield<br>Requires: <col=000080>Level 40 Defence</col>	
 3	4	Armour	75	22662	Dizana's Quiver<br>Storage: Bolts or Arrows	
 3	4	Armour	75	23092	Eclipse set<br>Requires: <col=000080>Level 50 Defence</col>	
 3	4	Armour	75	22913	Pegasian boots<br>Requires: <col=000080>Level 75 Defence</col>	
@@ -325,6 +342,7 @@
 4	4	Armour	20	12971	Combat robe top<br>Requires: <col=000080>Level 10 Defence</col>	
 4	4	Armour	20	12978	Combat robe bottom<br>Requires: <col=000080>Level 10 Defence</col>	
 4	4	Armour	20	15488	Hexcrest<br>Requires: <col=000080>Level 10 Defence</col>	
+4	4	Armour	20	26035	Xerician armour<br>Requires: <col=000080>Level 10 Defence</col>	
 4	4	Armour	40	22862	Elder chaos druid robes	
 4	4	Armour	40	4091	Mystic robes<br>Requires: <col=000080>Level 20 Defence</col>	
 4	4	Armour	40	7399	Enchanted robes<br>Requires: <col=000080>Level 20 Defence</col>	
@@ -350,6 +368,7 @@
 4	4	Armour	70	22328	Occult necklace	
 4	4	Armour	70	14497	Dagon'hai robes<br>Requires: <col=000080>Level 40 Defence</col>	
 4	4	Armour	70	4712	Ahrim's robes<br>Requires: <col=000080>Level 70 Defence</col>	
+4	4	Armour	70	25998	Boots of Brimstone<br>Requires: <col=000080>Level 70 Defence, Level 70 Ranged</col>	
 4	4	Armour	75	22911	Eternal boots<br>Requires: <col=000080>Level 75 Defence</col>	
 4	4	Armour	75	23095	Frostmoon robes<br>Requires: <col=000080>Level 50 Defence</col>	
 4	4	Armour	75	22878	Ancestral robes<br>Requires: <col=000080>Level 65 Defence</col>	
@@ -416,6 +435,7 @@
 4	6	Weapons	80	25493	Soulflame Horn	
 4	6	Weapons	82	23083	Nightmare Staff (with orb)<br>Requires: <col=000080>Level 50 Hitpoints</col>	
 4	6	Weapons	82	22713	Sanguinesti staff	
+4	6	Weapons	83	26021	Eye of Ayak	
 4	6	Weapons	85	24658	Tumeken's Shadow	
 4	6	Weapons	85	25647	Zorya's Tome	
 4	7	Equipment	1	1907	Wizard's Mind Bomb<br>will temporarily increase your Magic level by 2 levels.	
@@ -548,6 +568,8 @@
 5	1	Armour	75	26019	Virtus robes<br>Requires: <col=000080>Level 78 Magic</col>	
 5	1	Armour	75	22913	Pegasian boots<br>Requires: <col=000080>Level 75 Ranged</col>	
 5	1	Armour	75	22915	Primordial boots<br>Requires: <col=000080>Level 75 Strength</col>	
+5	1	Armour	75	26032	Justiciar armour	
+5	1	Armour	75	26000	Guardian boots	
 5	1	Armour	80	22361	Ferocious Gloves<br>Requires: <col=000080>Level 80 Attack</col>	
 5	1	Armour	80	20135	Torva armour	
 5	1	Armour	80	22380	Fortified Masori armour<br>Requires: <col=000080>Level 80 Ranged</col>	
@@ -712,6 +734,12 @@
 7	1	Standard Prayers	@keep			
 7	2	Ancient Curses	@keep			
 7	3	Ruinous Powers	@keep			
+7	4	Equipment	1	3840	Holy book	
+7	4	Equipment	1	3842	Unholy book	
+7	4	Equipment	1	3844	Book of balance	
+7	4	Equipment	1	19613	Book of war	
+7	4	Equipment	1	19615	Book of law	
+7	4	Equipment	1	23846	Book of darkness	
 7	4	Equipment	10	5574	Initiate armour<br>Requires: <col=000080>Level 20 Defence, Recruitment Drive</col>	
 7	4	Equipment	10	6613	White warhammer<br>Requires: <col=000080>Level 10 Strength</col>	
 7	4	Equipment	20	9672	Proselyte armour<br>Requires: <col=000080>Level 30 Defence, The Slug Menace</col>	
@@ -735,18 +763,23 @@
 7	4	Equipment	60	19327	Bat staff<br>Requires: <col=000080>Level 40 Magic, Attack, Level 20 Defence</col>	
 7	4	Equipment	60	19329	Wolf staff<br>Requires: <col=000080>Level 40 Magic, Attack, Level 20 Defence</col>	
 7	4	Equipment	60	19331	Cat staff<br>Requires: <col=000080>Level 40 Magic, Attack, Level 20 Defence</col>	
+7	4	Equipment	60	25999	Devout boots	
 7	4	Equipment	65	19308	Third-Age druidic staff	
 7	4	Equipment	65	19311	Third-Age druidic cloak	
 7	4	Equipment	65	19314	Third-Age druidic wreath	
 7	4	Equipment	65	19317	Third-Age Druidic robe top	
 7	4	Equipment	65	19320	Third-Age Druidic robe bottoms	
 7	4	Equipment	70	13738	Arcane & Spectral spirit shields<br>Requires: <col=000080>Level 65 Magic, Level 75 Defence</col>	
+7	4	Equipment	70	26203	Dragonbone necklace	
+7	4	Equipment	70	26205	Bonecrusher necklace	
+7	4	Equipment	70	26004	Soul cape	
 7	4	Equipment	75	13742	Elysian spirit shield<br>Requires: <col=000080>Level 75 Defence</col>	
 7	4	Equipment	75	13740	Divine spirit shield<br>Requires: <col=000080>Level 75 Defence, Summer's End</col>	
 7	4	Equipment	80	22933	Elidinis' Ward<br>Requires: <col=000080>Level 80 Defence, Magic</col>	
 7	4	Equipment	99	9759	Skillcape<br>See Brother Jered in the Edgeville Monastery	
 7	5	Other	2	11948	Repair somebody else's gravestone	
 7	5	Other	31	13253	Monastery	
+7	5	Other	70	26233	Use superior dragon bones	
 7	5	Other	85	13754	Bless spirit shields<br>Requires: <col=000080>Summer's End</col>	
 7	5	Other	90	22935	Fortify Elidinis' Ward<br>Requires: <col=000080>Level 90 Smithing</col>	
 7	5	Other	90	13746	Create arcane spirit shields<br>Requires: <col=000080>Level 85 Smithing, Summer's End</col>	
@@ -764,17 +797,26 @@
 8	1	Courses	1	2150	Gnome Stronghold Agility Course	
 8	1	Courses	1	751	Gnomeball game	
 8	1	Courses	1	2996	Low-level Agility Arena obstacles	
+8	1	Courses	1	26389	Draynor Village Rooftop Course	
 8	1	Courses	20	2996	Medium-level Agility Arena obstacles	
+8	1	Courses	20	26389	Al Kharid Rooftop Course	
 8	1	Courses	25	964	Werewolf Skullball game	
 8	1	Courses	30	6970	Agility Pyramid	
 8	1	Courses	30	10595	Penguin Agility Course	
+8	1	Courses	30	26389	Varrock Rooftop Course	
 8	1	Courses	35	1365	Barbarian Outpost Agility Course	
 8	1	Courses	40	2996	High-level Agility Arena obstacles	
+8	1	Courses	40	26389	Canifis Rooftop Course	
 8	1	Courses	48	4024	Ape Atoll Agility Course	
+8	1	Courses	50	26389	Falador Rooftop Course	
 8	1	Courses	52	964	Wilderness Course	
 8	1	Courses	60	4179	Werewolf Agility Course	
+8	1	Courses	60	26389	Seers' Village Rooftop Course	
 8	1	Courses	70	4550	Caves south of Dorgesh-Kaan	
+8	1	Courses	70	26389	Pollnivneach Rooftop Course	
 8	1	Courses	75	22750	Prifddinas Agility Course	
+8	1	Courses	80	26389	Rellekka Rooftop Course	
+8	1	Courses	90	26389	Ardougne Rooftop Course	
 8	2	Areas	10	6518	Rope-swing to Moss Giant Island	
 8	2	Areas	12	6518	Stepping stones in Karamja Dungeon	
 8	2	Areas	22	6520	Pipe contortion in Karamja Dungeon	
@@ -955,6 +997,7 @@
 8	5	Other	50	23003	Crystal bows<br>Requires: <col=000080>Level 70 Ranged, Roving Elves</col>	
 8	5	Other	50	22737	Crystal armour<br>Requires: <col=000080>Level 70 Defence, Song of the Elves</col>	
 8	5	Other	50	4211	Crystal equipment	
+8	5	Other	50	26068	Crystal halberd<br>Requires: <col=000080>Level 70 Attack</col>	
 8	5	Other	55	3251	Possibility of stealing double loot from a knight<br>Requires: <col=000080>Level 65 Thieving</col>	
 8	5	Other	60	14683	Statues in Bandos's Throne Room<br>Requires: <col=000080>The Chosen Commander</col>	
 8	5	Other	70	25469	Ring of Endurance	
@@ -1013,6 +1056,7 @@
 9	1	Potions	75	20040	Zamorak's favour<br>Samaden & Zamorak vine	
 9	1	Potions	76	3138	Magic potion<br>Lantadyme & potato cactus	
 9	1	Potions	77	3961	Stamina potion<br>Amylase & super energy potion	
+9	1	Potions	77	23302	Stamina potion<br>Amylase & super energy potion	
 9	1	Potions	78	247	Zamorak brew<br>Torstol & jangerberries	
 9	1	Potions	79	6051	Antidote++<br>Coconut milk, irit leaf & magic tree roots	
 9	1	Potions	80	245	Bastion potion<br>Cadantine & wine of Zamorak mixed in a vial of blood	
@@ -1194,9 +1238,12 @@
 11	2	Armour	9	1167	Leather cowl	
 11	2	Armour	11	1063	Leather vambraces	
 11	2	Armour	14	1129	Leather body	
+11	2	Armour	14	26035	Xerician hat	
 11	2	Armour	15	3327	Snail helmet	
 11	2	Armour	15	7539	Crab shell armour	
+11	2	Armour	17	26037	Xerician robe	
 11	2	Armour	18	1095	Leather chaps	
+11	2	Armour	22	26036	Xerician top	
 11	2	Armour	28	1131	Hard leather body	
 11	2	Armour	32	10077	Spiked vambraces	
 11	2	Armour	35	6259	Broodoo shield	
@@ -1219,11 +1266,13 @@
 11	2	Armour	61	3385	Splitbark helm	
 11	2	Armour	62	3387	Splitbark body	
 11	2	Armour	62	3389	Splitbark legs	
+11	2	Armour	62	26028	Green dragonhide shield	
 11	2	Armour	63	1135	Green dragonhide body	
 11	2	Armour	66	2487	Blue dragonhide vambraces	
 11	2	Armour	68	2493	Blue dragonhide chaps	
 11	2	Armour	68	23844	Mixed hide cape	
 11	2	Armour	69	23842	Mixed hide boots	
+11	2	Armour	69	26029	Blue dragonhide shield	
 11	2	Armour	71	2499	Blue dragonhide body	
 11	2	Armour	71	23840	Mixed hide legs	
 11	2	Armour	72	23838	Mixed hide body	
@@ -1231,12 +1280,14 @@
 11	2	Armour	75	2495	Red dragonhide chaps	
 11	2	Armour	76	25500	Hueycoatl hide vambraces	
 11	2	Armour	76	25497	Hueycoatl hide coif	
+11	2	Armour	76	26030	Red dragonhide shield	
 11	2	Armour	77	2501	Red dragonhide body	
 11	2	Armour	77	25499	Hueycoatl hide chaps	
 11	2	Armour	78	25498	Hueycoatl hide body	
 11	2	Armour	79	2491	Black dragonhide vambraces	
 11	2	Armour	82	2497	Black dragonhide chaps	
 11	2	Armour	83	22969	Confliction gauntlets	
+11	2	Armour	83	26031	Black dragonhide shield	
 11	2	Armour	84	2503	Black dragonhide body	
 11	2	Armour	90	22380	Break down Armadylean armour and fortify Masori armour	
 11	3	Spinning	1	1759	Spin wool into balls of wool	
@@ -1341,6 +1392,7 @@
 11	8	Crystal	80	25468	Eternal teleport crystal<br>Requires: <col=000080>Level 80 Smithing</col>	
 11	8	Crystal	82	22733	Bow of Faerdhinen<br>Requires: <col=000080>Level 82 Smithing</col>	
 11	8	Crystal	82	22736	Bow of Faerdhinen (c)<br>Requires: <col=000080>Level 82 Smithing</col>	
+11	8	Crystal	82	26048	Blade of Saeldor<br>Requires: <col=000080>Level 82 Smithing</col>	
 11	9	Other	1	20382	Cracked mining urn	
 11	9	Other	1	21347	Lapis lazuli brooch	
 11	9	Other	2	20352	Cracked cooking urn	
@@ -1499,8 +1551,10 @@
 13	1	Rocks	35	6977	Sandstone	
 13	1	Rocks	40	444	Gold	
 13	1	Rocks	40	1629	Gem rocks	
+13	1	Rocks	42	26425	Volcanic sulphur	
 13	1	Rocks	45	6983	Granite	
 13	1	Rocks	55	447	Mithril ore	
+13	1	Rocks	65	26361	Lovakite ore	
 13	1	Rocks	70	449	Adamantite ore	
 13	1	Rocks	70	1761	Soft clay	
 13	1	Rocks	75	23023	Ancient essence<br>Requires: <col=000080>Secrets of the North</col>	
@@ -1534,6 +1588,7 @@
 14	1	Smelting	20	2355	Silver	
 14	1	Smelting	30	2353	Steel<br>2 coal & 1 iron ore	
 14	1	Smelting	40	2357	Gold	
+14	1	Smelting	45	26362	Lovakite<br>2 coal & 1 lovakite ore	
 14	1	Smelting	50	2359	Mithril<br>4 coal & 1 mithril ore	
 14	1	Smelting	70	2361	Adamant<br>6 coal & 1 adamantite ore	
 14	1	Smelting	85	2363	Runite<br>8 coal & 1 runite ore	
@@ -1553,6 +1608,7 @@
 14	2	Bronze	6	9420	Bronze crossbow limbs<br>1 bar	
 14	2	Bronze	6	1291	Bronze longswords<br>2 bars	
 14	2	Bronze	6	3072	Bronze javelin tips<br>1 bar makes 5	
+14	2	Bronze	6	22554	Bronze javelin tips<br>1 bar makes 5	
 14	2	Bronze	7	1155	Bronze full helms<br>2 bars	
 14	2	Bronze	7	864	Bronze throwing knives<br>1 bar makes 5	
 14	2	Bronze	8	1173	Bronze square shields<br>2 bars	
@@ -1580,6 +1636,7 @@
 14	3	Iron	20	40	Iron arrowheads<br>1 bar makes 15	
 14	3	Iron	21	1293	Iron longswords<br>2 bars	
 14	3	Iron	21	3082	Iron javelin tips<br>1 bar makes 5	
+14	3	Iron	21	22559	Iron javelin tips<br>1 bar makes 5	
 14	3	Iron	22	1153	Iron full helms<br>2 bars	
 14	3	Iron	22	863	Iron throwing knives<br>1 bar makes 5	
 14	3	Iron	23	1175	Iron square shields<br>2 bars	
@@ -1612,6 +1669,7 @@
 14	4	Steel	36	1295	Steel longswords<br>2 bars	
 14	4	Steel	36	3090	Steel javelin tips<br>1 bar makes 5	
 14	4	Steel	36	2370	Steel studs<br>1 bar	
+14	4	Steel	36	22564	Steel javelin tips<br>1 bar makes 5	
 14	4	Steel	37	1157	Steel full helms<br>2 bars	
 14	4	Steel	37	865	Steel throwing knives<br>1 bar makes 5	
 14	4	Steel	38	1177	Steel square shields<br>2 bars	
@@ -1640,6 +1698,7 @@
 14	5	Mithril	56	9427	Mithril crossbow limbs<br>1 bar	
 14	5	Mithril	56	1299	Mithril longswords<br>2 bars	
 14	5	Mithril	56	3246	Mithril javelin tips<br>1 bar makes 5	
+14	5	Mithril	56	22569	Mithril javelin tips<br>1 bar makes 5	
 14	5	Mithril	57	1159	Mithril full helms<br>2 bars	
 14	5	Mithril	57	866	Mithril throwing knives<br>1 bar makes 5	
 14	5	Mithril	58	1181	Mithril square shields<br>2 bars	
@@ -1668,6 +1727,7 @@
 14	6	Adamant	76	9429	Adamant crossbow limbs<br>1 bar	
 14	6	Adamant	76	1301	Adamant longswords<br>2 bars	
 14	6	Adamant	76	3909	Adamant javelin tips<br>1 bar makes 5	
+14	6	Adamant	76	22574	Adamant javelin tips<br>1 bar makes 5	
 14	6	Adamant	77	1161	Adamant full helms<br>2 bars	
 14	6	Adamant	77	867	Adamant throwing knives<br>1 bar makes 5	
 14	6	Adamant	78	1183	Adamant square shields<br>2 bars	
@@ -1695,6 +1755,7 @@
 14	7	Rune	91	9431	Rune crossbow limbs<br>1 bar	
 14	7	Rune	91	1303	Rune longswords<br>2 bars	
 14	7	Rune	91	3917	Rune javelin tips<br>1 bar makes 5	
+14	7	Rune	91	22579	Rune javelin tips<br>1 bar makes 5	
 14	7	Rune	92	1163	Rune full helms<br>2 bars	
 14	7	Rune	92	868	Rune throwing knives<br>1 bar makes 5	
 14	7	Rune	93	1185	Rune square shields<br>2 bars	
@@ -1797,6 +1858,8 @@
 15	3	Rod	38	10138	Rainbow fish<br>Fly fishing rod & stripy feathers	
 15	3	Rod	38	5001	Cave eel<br>Fishing rod & fishing bait	
 15	3	Rod	53	2148	Lava eel<br>Oily fishing rod & fishing bait	
+15	3	Rod	82	26334	Anglerfish<br>Fishing rod & sandworms	
+15	3	Rod	87	26339	Sacred eel<br>Fishing rod & fishing bait	
 15	4	Harpoon	35	359	Tuna<br>Harpoon	
 15	4	Harpoon	50	371	Swordfish<br>Harpoon	
 15	4	Harpoon	76	383	Shark<br>Harpoon	
@@ -1806,6 +1869,7 @@
 15	7	Barbarian	-1	7620	To start fishing like a Barbarian, talk to Otto Godblessed when you have at least level 48 Fishing, level 15 Agility and level 15 Strength.	
 15	7	Barbarian	48	11328	Leaping trout<br>Barbarian rod & most bait types<br>Requires: <col=000080>Level 15 Strength, Agility</col>	
 15	7	Barbarian	55	359	Tuna (barehanded)<br>Requires: <col=000080>Level 35 Strength</col>	
+15	7	Barbarian	55	26399	Harpoonfish (barehanded)<br>Requires: <col=000080>Level 35 Strength</col>	
 15	7	Barbarian	58	11330	Leaping salmon<br>Barbarian rod & most bait types<br>Requires: <col=000080>Level 30 Strength, Agility</col>	
 15	7	Barbarian	70	11332	Leaping sturgeon<br>Barbarian rod & most bait types<br>Requires: <col=000080>Level 45 Strength, Agility</col>	
 15	7	Barbarian	70	371	Swordfish (barehanded)<br>Requires: <col=000080>Level 50 Strength</col>	
@@ -1817,7 +1881,11 @@
 15	8	Equipment	1	309	Fly fishing rod	
 15	8	Equipment	1	301	Lobster pot	
 15	8	Equipment	1	3157	Karambwan vessel<br>Requires: <col=000080>Tai Bwo Wannai Trio</col>	
+15	8	Equipment	34	26345	Angler's outfit	
 15	8	Equipment	48	11323	Barbarian rod<br>Requires: <col=000080>Level 15 Agility, Strength</col>	
+15	8	Equipment	61	26206	Dragon harpoon	
+15	8	Equipment	71	26341	Crystal harpoon	
+15	8	Equipment	75	26343	Infernal harpoon<br>Requires: <col=000080>Level 85 Cooking</col>	
 15	8	Equipment	99	9798	Skillcape<br>See the Master Fisher in the Fishing Guild	
 15	9	Raids	1	24760	Pysk fish	
 15	9	Raids	15	24762	Suphi fish	
@@ -1828,6 +1896,7 @@
 15	9	Raids	90	24772	Kyren fish	
 15	10	Other	1	13431	Crayfish cage	
 15	10	Other	1	13435	Crayfish - Crayfish cage	
+15	10	Other	35	26400	Fighting Tempoross	
 15	10	Other	65	3142	Karambwan<br>Karambwan vessel	
 15	10	Other	70	20891	Small cast net<br>Requires: <col=000080>Completing Deadliest Catch</col>	
 15	10	Other	70	20892	Big cast net<br>Requires: <col=000080>Completing Deadliest Catch</col>	
@@ -1875,6 +1944,7 @@
 16	1	Meats	48	18175	Blue crab	
 16	1	Meats	53	2149	Lava eel	
 16	1	Meats	62	7946	Monkfish	
+16	1	Meats	72	26339	Dissect sacred eels	
 16	1	Meats	80	385	Shark	
 16	1	Meats	82	397	Sea turtle	
 16	1	Meats	83	23888	Halibut	
@@ -2045,6 +2115,7 @@
 17	1	Burning	65	3446	Yew pyre logs	
 17	1	Burning	75	1513	Magic logs	
 17	1	Burning	80	3448	Magic pyre logs	
+17	1	Burning	90	26363	Redwood logs	
 17	2	Barbarian	11	3438	Normal pyre ships<br>Requires: <col=000080>Level 11 Crafting</col>	
 17	2	Barbarian	11	2862	Achey pyre ships<br>Requires: <col=000080>Level 11 Crafting</col>	
 17	2	Barbarian	21	1511	Normal logs (barbarian technique)	
@@ -2095,6 +2166,7 @@
 18	1	Trees	30	1519	Willow trees	
 18	1	Trees	35	6285	Dense jungle	
 18	1	Trees	35	6333	Teak trees	
+18	1	Trees	42	26365	Juniper trees	
 18	1	Trees	45	1517	Maple trees	
 18	1	Trees	45	3239	Hollow trees	
 18	1	Trees	50	6332	Mahogany trees	
@@ -2109,6 +2181,7 @@
 18	1	Trees	83	21349	Straight root	
 18	1	Trees	83	21350	Curly root	
 18	1	Trees	83	21369	Mutated root	
+18	1	Trees	90	26363	Redwood trees	
 18	2	Axes	1	1351	Bronze axe	
 18	2	Axes	1	1349	Iron axe	
 18	2	Axes	1	21340	Dwarven Army Axe	
@@ -2268,6 +2341,7 @@
 20	1	Monsters	40	5089	Sea snakes	
 20	1	Monsters	40	10591	Terror dogs	
 20	1	Monsters	42	6709	Fever spiders	
+20	1	Monsters	44	26462	Sulphur lizards	
 20	1	Monsters	45	4140	Infernal mages	
 20	1	Monsters	47	11047	Brine rats	
 20	1	Monsters	50	4141	Bloodvelds	
@@ -2280,16 +2354,21 @@
 20	1	Monsters	59	11779	Wild jade vine<br>Requires: <col=000080>Back to My Roots</col>	
 20	1	Monsters	60	4144	Aberrant Spectres	
 20	1	Monsters	61	12501	'Rum'-pumped crab	
+20	1	Monsters	62	26459	Wyrms	
+20	1	Monsters	63	26464	Spiritual rangers	
 20	1	Monsters	65	4145	Dust devils	
+20	1	Monsters	68	26465	Spiritual warriors	
 20	1	Monsters	70	4146	Kurask	
 20	1	Monsters	72	6811	Skeletal wyverns	
 20	1	Monsters	73	15499	Jungle strykewyrm	
 20	1	Monsters	75	4147	Gargoyles	
 20	1	Monsters	77	15498	Desert strykewyrm	
+20	1	Monsters	77	26463	Brutal black dragons	
 20	1	Monsters	78	15125	Aquanites	
 20	1	Monsters	80	4148	Nechryael	
 20	1	Monsters	80	21366	Mutated jadinko baby	
 20	1	Monsters	83	24646	Spiritual mages	
+20	1	Monsters	84	26460	Drakes	
 20	1	Monsters	85	4149	Abyssal demons & Sires	
 20	1	Monsters	86	21367	Mutated jadinko guard	
 20	1	Monsters	87	3272	Cave kraken	
@@ -2298,6 +2377,7 @@
 20	1	Monsters	91	21368	Mutated jadinko male	
 20	1	Monsters	93	5349	Smoke devil	
 20	1	Monsters	93	15500	Ice strykewyrm	
+20	1	Monsters	95	26461	Hydras & the Alchemical Hydra	
 20	2	Equipment	1	4551	Spiny helmet<br>Requires: <col=000080>Level 5 Defence</col>	
 20	2	Equipment	1	4162	Rock hammer & Rock Thrownhammer	
 20	2	Equipment	1	15490	Focus sight<br>Requires: <col=000080>Level 20 Ranged, Level 10 Defence</col>	
@@ -2312,28 +2392,31 @@
 20	2	Equipment	37	7159	Insulated boots	
 20	2	Equipment	39	10952	Slayer bell	
 20	2	Equipment	42	6720	Slayer gloves	
+20	2	Equipment	44	25997	Boots of Stone	
 20	2	Equipment	55	4170	Slayer's staff<br>Requires: <col=000080>Level 50 Magic</col>	
 20	2	Equipment	55	24640	Slayer's staff (e)<br>Requires: <col=000080>Level 75 Magic</col>	
 20	2	Equipment	55	4158	Leaf-bladed spear and sword<br>Requires: <col=000080>Level 50 Attack</col>	
 20	2	Equipment	55	4150	Broad arrows<br>Requires: <col=000080>Level 50 Ranged</col>	
 20	2	Equipment	55	4296	Broad bolts<br>Requires: <col=000080>Level 61 Ranged</col>	
 20	2	Equipment	55	13280	Broad-tipped bolts<br>Requires: <col=000080>Level 50 Ranged</col>	
+20	2	Equipment	55	26072	Leaf-bladed battleaxe<br>Requires: <col=000080>Level 65 Attack</col>	
 20	2	Equipment	57	7421	Fungicide spray	
 20	2	Equipment	60	4168	Nose peg	
+20	2	Equipment	60	26182	V's shield<br>Requires: <col=000080>Level 40 Defence</col>	
 20	2	Equipment	65	3902	Amethyst broad bolts<br>Requires: <col=000080>Level 61 Ranged</col>	
 20	2	Equipment	70	12862	Dragon slayer gloves	
 20	2	Equipment	80	21371	Abyssal vine whip<br>Requires: <col=000080>Level 85 Attack</col>	
 20	2	Equipment	99	9786	Skillcape<br>See the Shilo Village Slayer Master	
-20	3	Slayer Masters	1	4155	Wilderness master	
-20	3	Slayer Masters	1	4155	Draynor Village master<br>Requires: <col=000080>A Porcine of Interest</col>	
-20	3	Slayer Masters	1	4155	Burthorpe master<br>Requires: <col=000080>Level 3 Combat</col>	
-20	3	Slayer Masters	1	4155	Canifis master<br>Requires: <col=000080>Level 20 Combat</col>	
-20	3	Slayer Masters	1	4155	Edgeville Dungeon master<br>Requires: <col=000080>Level 40 Combat</col>	
-20	3	Slayer Masters	1	4155	Zanaris master<br>Requires: <col=000080>Level 70 Combat</col>	
-20	3	Slayer Masters	1	4155	Mount Karuulm master<br>Requires: <col=000080>Level 75 Combat</col>	
-20	3	Slayer Masters	1	4155	Gnome Stronghold master<br>Requires: <col=000080>Level 85 Combat</col>	
-20	3	Slayer Masters	50	4155	Shilo Village master<br>Requires: <col=000080>Level 100 Combat</col>	
-20	3	Slayer Masters	70	4155	Wyrmscraig master<br>Requires: <col=000080>Level 100 Combat</col>	
+20	3	Slayer Masters	1	4155	Krystilia (Edgeville, Wilderness tasks)	
+20	3	Slayer Masters	1	4155	Spria (Draynor Village)<br>Requires: <col=000080>Level 3 Combat</col>	
+20	3	Slayer Masters	1	4155	Turael (Burthorpe)<br>Requires: <col=000080>Level 3 Combat</col>	
+20	3	Slayer Masters	1	4155	Mazchna (Canifis)<br>Requires: <col=000080>Level 20 Combat</col>	
+20	3	Slayer Masters	1	4155	Vannaka (Edgeville Dungeon)<br>Requires: <col=000080>Level 40 Combat</col>	
+20	3	Slayer Masters	1	4155	Chaeldar (Zanaris)<br>Requires: <col=000080>Level 70 Combat</col>	
+20	3	Slayer Masters	1	4155	Konar quo Maten (Mount Karuulm)<br>Requires: <col=000080>Level 75 Combat</col>	
+20	3	Slayer Masters	35	4155	Sumona (Pollnivneach)<br>Requires: <col=000080>Level 85 Combat</col>	
+20	3	Slayer Masters	50	4155	Duradel (Shilo Village)<br>Requires: <col=000080>Level 100 Combat</col>	
+20	3	Slayer Masters	75	4155	Kuradal (Grand Exchange)<br>Requires: <col=000080>Level 110 Combat</col>	
 20	3	Slayer Masters	99	20767	Max cape<br>Requires: <col=000080>Level 99 in every skill</col>	
 21	0	Introduction	-1	7620	Farming allows you to grow various flowers, vegetables, trees, herbs and more in farming patches across Gielinor.	
 21	0	Introduction	-1	7620	To get started, you'll need some seeds and a seed dibber, as well as a rake to remove weeds from the patch you want to use.	
@@ -2499,6 +2582,12 @@
 22	2	Skills	63	8327	Marble fireplace	
 22	2	Skills	66	8394	Banner easel	
 22	2	Skills	77	8379	Workbench with lathe	
+22	2	Skills	80	26297	Ancient Altar	
+22	2	Skills	80	26298	Lunar Altar	
+22	2	Skills	80	26299	Dark Altar	
+22	2	Skills	90	26300	Occult Altar (upgrade from Ancient)	
+22	2	Skills	90	26301	Occult Altar (upgrade from Lunar)	
+22	2	Skills	90	26302	Occult Altar (upgrade from Dark)	
 22	3	Surfaces	1	8309	Crude wooden chair	
 22	3	Surfaces	8	8310	Wooden chair	
 22	3	Surfaces	10	8115	Wooden dining table	
@@ -2592,12 +2681,15 @@
 22	4	Storage	78	9833	Mahogany wardrobe (costume room)	
 22	4	Storage	80	9825	Mahogany fancy dress box	
 22	4	Storage	81	9820	Gilded mahogany cape rack	
+22	4	Storage	81	26306	Basic jewellery box	
 22	4	Storage	82	9828	Mahogany armour case	
 22	4	Storage	84	9841	Mahogany treasure chest	
 22	4	Storage	86	9838	Mahogany toy box	
+22	4	Storage	86	26307	Fancy jewellery box	
 22	4	Storage	87	9834	Gilded mahogany wardrobe (costume room)	
 22	4	Storage	87	8044	Gilded mahogany wardrobe (bedroom)	
 22	4	Storage	90	9821	Marble cape rack	
+22	4	Storage	91	26308	Ornate jewellery box	
 22	4	Storage	96	9835	Marble wardrobe (costume room)	
 22	4	Storage	99	9822	Magic stone cape rack	
 22	5	Decorative	2	8316	Brown rug	
@@ -2666,10 +2758,18 @@
 22	6	Trophies	78	8089	Gilded mounted head display	
 22	6	Trophies	78	8296	Large map	
 22	6	Trophies	78	11604	Mounted huge halibut	
+22	6	Trophies	80	26313	Quest list	
+22	6	Trophies	80	26310	Mounted emblem	
+22	6	Trophies	80	26311	Mounted coins	
+22	6	Trophies	80	26312	Cape hanger	
 22	6	Trophies	82	22659	Mounted Vorkath head	
 22	6	Trophies	82	11605	Mounted purplefin	
+22	6	Trophies	83	26303	Mahogany adventure log	
 22	6	Trophies	86	8107	Wall-mounted kiteshield	
 22	6	Trophies	86	11606	Mounted swift marlin	
+22	6	Trophies	87	26309	Boss lair display	
+22	6	Trophies	88	26304	Gilded adventure log	
+22	6	Trophies	93	26305	Marble adventure log	
 22	7	Games	30	8162	Hoop-and-stick game	
 22	7	Games	32	8023	Boxing ring	
 22	7	Games	34	8028	Boxing glove rack	
@@ -2714,12 +2814,17 @@
 22	8	Garden	63	8198	Stone wall	
 22	8	Garden	64	8205	Small box hedge	
 22	8	Garden	65	8192	Gazebo	
+22	8	Garden	65	26319	Restoration pool	
+22	8	Garden	65	26324	Zen theme	
+22	8	Garden	65	26318	Topiary bush	
 22	8	Garden	66	8213	Sunflower	
 22	8	Garden	66	8210	Rosemary	
+22	8	Garden	66	26329	Teak garden bench	
 22	8	Garden	67	8199	Iron railings	
 22	8	Garden	67	15225	Polar pet habitat	
 22	8	Garden	68	8206	Topiary hedge	
 22	8	Garden	70	8172	Dungeon entrance	
+22	8	Garden	70	26320	Revitalisation pool	
 22	8	Garden	71	8214	Marigolds	
 22	8	Garden	71	8211	Daffodils	
 22	8	Garden	71	8200	Picket fence	
@@ -2729,13 +2834,26 @@
 22	8	Garden	75	6063	Spirit tree	
 22	8	Garden	75	8194	Large fountain	
 22	8	Garden	75	8201	Garden fence	
+22	8	Garden	75	26325	Otherworldly theme	
+22	8	Garden	75	26327	Redwood fence	
 22	8	Garden	76	8208	Tall fancy hedge	
 22	8	Garden	76	8215	Roses	
 22	8	Garden	76	8212	Bluebells	
 22	8	Garden	77	15226	Volcanic pet habitat	
+22	8	Garden	77	26330	Gnome bench	
 22	8	Garden	79	8202	Marble wall	
 22	8	Garden	80	8209	Tall box hedge	
+22	8	Garden	80	26333	Obelisk	
+22	8	Garden	80	26321	Rejuvenation pool	
 22	8	Garden	81	8195	Posh fountain	
+22	8	Garden	83	26328	Obsidian fence	
+22	8	Garden	85	26316	Fairy ring	
+22	8	Garden	85	26322	Fancy rejuvenation pool	
+22	8	Garden	85	26326	Volcanic theme	
+22	8	Garden	88	26331	Marble garden bench (decoration only)	
+22	8	Garden	90	26323	Ornate rejuvenation pool	
+22	8	Garden	95	26317	Spirit tree & fairy ring	
+22	8	Garden	98	26332	Obsidian garden bench (decoration only)	
 22	9	Dungeon	61	8370	Throne room floor decoration	
 22	9	Dungeon	65	8297	Oak cage	
 22	9	Dungeon	65	8302	Oubliette spikes	
@@ -2990,6 +3108,7 @@
 23	12	Other	4	10057	Feldip weasel fur clothing<br>Habitat: Jungle	
 23	12	Other	10	10061	Desert devil fur clothing<br>Habitat: Desert	
 23	12	Other	15	24777	Chambers of Xeric - Prael bat	
+23	12	Other	15	26338	Dig for sandworms<br>Habitat: Piscarillius Beach	
 23	12	Other	24	10132	Lucky rabbit foot	
 23	12	Other	27	9974	Giant eagles<br>Habitat: Various	
 23	12	Other	27	9975	White rabbits<br>Habitat: Woodland<br>Use a ferret to flush a rabbit out of its hole	

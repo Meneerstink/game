@@ -153,4 +153,8 @@ object OsrsGfx {
     const val VMQ4_ARKAN_BLADE_SPECIAL_SPOTANIM = 3584 // OSRS 3336
     const val VMQ4_ARKAN_BLADE_SPECIAL_SPOTANIM_F = 3585 // OSRS 3337
     const val VFX_SUNSPEAR_SPECIAL = 3586 // OSRS 3941
+
+    // Batch heart-fx (SPELER-20261226-17; gameval SpotanimID): invigorating the imbued / saturated heart.
+    const val IMBUED_HEART_IMPACT = 3683 // OSRS 1316
+    const val SATURATED_HEART_IMPACT = 3684 // OSRS 2288 IMBUED_HEART_IMPACT03
 }

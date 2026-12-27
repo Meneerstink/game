@@ -36,6 +36,9 @@ object OsrsFxImportTool {
         mapOf(
             // Energy Drain's OSRS target effect. Keep it separate from the 667 spot 341 used by the tentacle.
             "energy-drain-spot" to listOf(341),
+            // SPELER-20261226-17 (owner: 'de imbued en saturated hearts hebben geen geluid en animatie'): gameval IMBUED_HEART_IMPACT 1316 and
+            // _IMPACT03 2288 (saturated), with HUMAN_CAST_SELFIMBUE 8970 on the player (OpenRune HeartEffectService).
+            "heart-fx" to listOf(1316, 2288),
             "n72c-geomancy" to listOf(1285), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
             // DONATOR-WAPENS-CHECK/10: SpotanimID LEAGUE_5_THE_GODSWORD_TRAIL_1..5 (3048-3052; their seqs THE_GODSWORD_*TRAIL* 11888-11892).
             "dogsword-fx" to (3048..3052).toList(),
@@ -330,6 +333,7 @@ object OsrsFxImportTool {
      */
     val SEQ_BATCHES: Map<String, List<Int>> =
         mapOf(
+            "heart-fx" to listOf(8970), // see the spotanims of the same batch
             "dmm-armageddon-tele" to (11446..11450).toList(), // see the spotanims of the same batch
             // DONOR-2312-BAZEN-KLEIN: scenery animations of the boss-zulrah / boss-cerberus / boss-kraken region batches.
             // Locs of the Abyssal Nexus (vents, lungs, tentacle shapes) and of the crash site cavern.

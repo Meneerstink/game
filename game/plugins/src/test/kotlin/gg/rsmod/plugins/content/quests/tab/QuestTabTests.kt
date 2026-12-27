@@ -188,15 +188,30 @@ class QuestTabTests {
     }
 
     @Test
-    fun `DMM-TAB - Combat Brackets lists the photo's quests per bracket, storylines with their quest count`() {
+    fun `DMM-TAB - each bracket has the photo's quests`() {
         val b = gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.values()
         assertEquals(listOf(14, 7, 5, 3, 7), b.map { CombatBracketsUi.bracketQuests(it).size })
         assertEquals(
             listOf("RFD: King Awowogei", "Tree Gnome Village", "The Grand Tree", "Monkey Madness", "Troll Stronghold"),
             CombatBracketsUi.bracketQuests(b[2]),
         )
-        val step = gg.rsmod.plugins.content.quests.foundation.QuestBrackets.step(b[2])
-        assertEquals(listOf("Gnome storyline (4 quests)", "Mahjarrat storyline (6 quests)"), step.options.map { CombatBracketsUi.storylineName(it) })
+    }
+
+    /** SPELER-20261227-5: a storyline row says what it holds and why it can not be chosen; that fits the five lines of a message box. */
+    @Test
+    fun `a storyline of the quest list tells its quests and how to get it`() {
+        val lamps = gg.rsmod.plugins.content.quests.foundation.StorylineLamps
+        val player = Account(isNew = false).player
+        gg.rsmod.plugins.content.quests.foundation.QuestBrackets.STEPS.forEach { step ->
+            step.options.forEachIndexed { i, story ->
+                val (quests, state) = lamps.listLines(player, step.bracket, i)!!
+                assertTrue(story.quests.all { it in quests }, quests)
+                assertTrue(state.isNotEmpty())
+                val lines = gg.rsmod.plugins.api.ext.wrapMessageBox(arrayOf(quests, "You chose the other storyline. Nigel sells the Mahjarrat 1 quest lamp."))
+                assertTrue(lines.size <= 5 && lines.all { it.length <= 80 }, "$quests: $lines")
+            }
+        }
+        assertEquals(null, lamps.listLines(player, gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.values()[1], -1))
     }
 
     @Test

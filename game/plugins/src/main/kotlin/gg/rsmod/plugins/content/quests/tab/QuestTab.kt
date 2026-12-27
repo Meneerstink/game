@@ -338,7 +338,13 @@ object QuestTab {
         if (selected(player) != Tab.QUESTS || !player.interfaces.isVisible(Tab.QUESTS.panel)) return
         val clicked = player.attr[QUEST_ROWS]?.getOrNull(row) ?: return
         when (clicked.kind) {
-            ROW_HEAD, ROW_STORY -> CombatBracketsUi.open(player, clicked.bracket)
+            // SPELER-20261227-5: a header leads to the brackets page of the Info window, a storyline to its own choice.
+            ROW_HEAD -> openInfo(player, Subject.BRACKETS)
+            ROW_STORY -> {
+                val bracket = DeadmanBrackets.Bracket.values()[clicked.bracket]
+                val index = QuestBrackets.step(bracket).options.indexOfFirst { it.label == clicked.key }
+                player.queue(gg.rsmod.game.model.queue.TaskPriority.STRONG) { gg.rsmod.plugins.content.quests.foundation.StorylineLamps.fromQuestList(this, bracket, index) }
+            }
             ROW_QUEST -> QuestTabDetails.open(player, clicked.key)
         }
     }
@@ -417,10 +423,10 @@ object QuestTab {
         drawDeadman(player)
     }
 
-    /** The Bracket Info button: the Combat Brackets window. */
+    /** The Bracket Info button: the brackets page of the Info window. */
     fun bracketInfo(player: Player) {
         if (selected(player) != Tab.DEADMAN || !player.interfaces.isVisible(Tab.DEADMAN.panel)) return
-        CombatBracketsUi.open(player)
+        openInfo(player, Subject.BRACKETS)
     }
 
     /** The Sigils Info button: the Attuned Sigils window (SIGIL-INFO-UI, owner design 21-11). */
@@ -599,8 +605,11 @@ object QuestTab {
     fun subjectLabel(subject: Subject, selected: Subject): String =
         if (subject == selected) "<col=ffffff>${QuestTabInfo.title(subject)}</col>" else QuestTabInfo.title(subject)
 
+    /** The tabs with a way into the Info window: Deadman, and the bracket headers of the quest list. */
+    private val INFO_FROM = setOf(Tab.QUESTS, Tab.DEADMAN)
+
     fun openInfo(player: Player, subject: Subject = Subject.LOYALTY) {
-        if (selected(player) != Tab.DEADMAN || !player.interfaces.isVisible(Tab.DEADMAN.panel)) return
+        if (selected(player).let { it !in INFO_FROM || !player.interfaces.isVisible(it.panel) }) return
         player.openInterface(INFO, InterfaceDestination.MAIN_SCREEN)
         N108Ui.reset(player, INFO)
         player.setInterfaceEvents(INFO, I.CLOSE, -1..-1, EVENTS_OP1)
