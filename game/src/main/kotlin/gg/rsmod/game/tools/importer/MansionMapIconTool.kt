@@ -73,7 +73,7 @@ object MansionMapIconTool {
     /** Category ids 2600+ and the structs / scripts after the cache's last ones (2757 / 5380) are unused in rev 667. */
     val CATEGORIES =
         listOf(
-            Category(2600, "Donator Store", StoreMapIconTool.DONATOR_SPRITE, 2758, 5381, listOf(StoreMapIconTool.DONATOR_ELEMENT)),
+            Category(2600, "78 Store", StoreMapIconTool.DONATOR_SPRITE, 2758, 5381, listOf(StoreMapIconTool.DONATOR_ELEMENT)),
             Category(2601, "Deadman Store", StoreMapIconTool.DEADMAN_SPRITE, 2759, 5382, listOf(StoreMapIconTool.DEADMAN_ELEMENT)),
             Category(2602, "Gambling", 1377, 2760, 5383, listOf(GAMBLING_ELEMENT)),
             Category(2603, "Mansion", RoyalHallLocTool.ICON_SPRITE, 2761, 5384, listOf(RoyalHallLocTool.ICON_ELEMENT)),

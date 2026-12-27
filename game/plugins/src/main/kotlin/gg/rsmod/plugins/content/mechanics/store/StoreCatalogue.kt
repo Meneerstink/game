@@ -48,9 +48,23 @@ object StoreCatalogue {
         val title: String,
         val currency: Currency,
     ) {
-        DONATOR("Donator Shop", Currency.DONATOR),
+        DONATOR("78 Store", Currency.DONATOR),
         DEADMAN("Deadman Shop", Currency.DEADMAN),
-        LOYALTY("Loyalty Shop", Currency.LOYALTY),
+        LOYALTY("78 Store", Currency.LOYALTY),
+    }
+
+    /**
+     * The tabs of the window. STORE-SAMEN-2712 (owner 2026-12-27: "Donator store loyalty store in 1 store zetten. noem het de 78 store"):
+     * the Donator and the Loyalty stock stand together in the 78 Store and every item keeps its own currency; the Deadman tab stays apart.
+     */
+    enum class Store(val title: String, val shops: List<Shop>) {
+        SEVENTY_EIGHT("78 Store", listOf(Shop.DONATOR, Shop.LOYALTY)),
+        DEADMAN("Deadman Store", listOf(Shop.DEADMAN)),
+        ;
+
+        companion object {
+            fun of(shop: Shop): Store = values().first { shop in it.shops }
+        }
     }
 
     enum class Tier(val label: String) {
@@ -98,18 +112,33 @@ object StoreCatalogue {
         }
 
     /** The buttons a shop shows: All, then every category it has stock in, in [Section] order. */
-    fun sections(shop: Shop): List<Section> = listOf(Section.ALL) + Section.values().filter { s -> s != Section.ALL && entries(shop).any { section(it) == s } }
+    fun sections(store: Store): List<Section> = listOf(Section.ALL) + Section.values().filter { s -> s != Section.ALL && entries(store).any { section(it) == s } }
 
-    /** A shop's entries in one category; [Section.ALL] puts the best and most expensive category first. */
+    /**
+     * A tab's entries in one category; [Section.ALL] runs through the categories in [Section] order. Within a category the 78 Token items
+     * come first, then the Loyalty Point items, each from expensive to cheap (prices in two currencies cannot be compared).
+     */
     fun entries(
-        shop: Shop,
-        section: Section,
-    ): List<Entry> =
-        if (section == Section.ALL) {
-            entries(shop).sortedWith(compareBy<Entry> { section(it).ordinal }.thenByDescending { it.price }.thenBy { it.category })
-        } else {
-            entries(shop).filter { section(it) == section }
+        store: Store,
+        section: Section = Section.ALL,
+    ): List<Entry> = BY_STORE.getValue(store).let { all -> if (section == Section.ALL) all else all.filter { section(it) == section } }
+
+    private val BY_STORE: Map<Store, List<Entry>> by lazy {
+        Store.values().associateWith { store ->
+            store.shops.flatMap { entries(it) }
+                // A max cape look for both currencies is one card in the 78 Store; its other price is [otherPrice].
+                .filterNot { it.shop == Shop.LOYALTY && tokenOffer(it) != null }
+                .sortedWith(compareBy<Entry>({ section(it).ordinal }, { store.shops.indexOf(it.shop) }).thenByDescending { it.price }.thenBy { it.category })
         }
+    }
+
+    private fun tokenOffer(entry: Entry): Entry? =
+        ENTRIES.firstOrNull { it.kind == Kind.UNLOCK && entry.kind == Kind.UNLOCK && it.shop == Shop.DONATOR && it.purchaseItem == entry.purchaseItem }
+
+    /** The same look for Loyalty Points, when [entry] is a max cape look for 78 Tokens; null = [entry] has one price. */
+    fun otherPrice(entry: Entry): Entry? =
+        if (entry.kind != Kind.UNLOCK || entry.shop != Shop.DONATOR) null
+        else ENTRIES.firstOrNull { it.kind == Kind.UNLOCK && it.shop == Shop.LOYALTY && it.purchaseItem == entry.purchaseItem }
 
     enum class Kind {
         /** An ornament / colour kit, paint, mix or upgrade kit: bought alone, attached by the player to the base item. */

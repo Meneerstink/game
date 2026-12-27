@@ -65,16 +65,14 @@ class StoreCatalogueTests {
                 assertTrue(a.price >= b.price, "$shop: ${a.purchaseItem} (${a.price}) must be before ${b.purchaseItem} (${b.price})")
             }
         }
-        StoreCatalogue.Shop.values().forEach { shop ->
-            val all = StoreCatalogue.entries(shop, StoreCatalogue.Section.ALL)
-            assertEquals(
-                all.map { StoreCatalogue.section(it).ordinal }.sorted(),
-                all.map { StoreCatalogue.section(it).ordinal },
-                "$shop All tab category order",
-            )
+        StoreCatalogue.Store.values().forEach { store ->
+            val all = StoreCatalogue.entries(store)
+            assertEquals(all.map { StoreCatalogue.section(it).ordinal }.sorted(), all.map { StoreCatalogue.section(it).ordinal }, "$store All category order")
             StoreCatalogue.Section.values().filter { it != StoreCatalogue.Section.ALL }.forEach { section ->
-                StoreCatalogue.entries(shop, section).zipWithNext().forEach { (a, b) ->
-                    assertTrue(a.price >= b.price, "$shop $section: ${a.purchaseItem} must precede ${b.purchaseItem}")
+                StoreCatalogue.entries(store, section).zipWithNext().forEach { (a, b) ->
+                    // 78 Tokens first, then Loyalty Points; the dearest first within one currency.
+                    assertTrue(store.shops.indexOf(a.shop) <= store.shops.indexOf(b.shop), "$store $section: ${a.shop} before ${b.shop}")
+                    if (a.shop == b.shop) assertTrue(a.price >= b.price, "$store $section: ${a.purchaseItem} must precede ${b.purchaseItem}")
                 }
             }
         }
@@ -249,18 +247,36 @@ class StoreCatalogueTests {
     /** Owner 2026-10-10 "per categorie": every entry sits in exactly one category button, and All shows each entry once. */
     @Test
     fun `every shop splits into its category buttons without losing or doubling an entry`() {
-        StoreCatalogue.Shop.values().forEach { shop ->
-            val all = StoreCatalogue.entries(shop)
-            val sections = StoreCatalogue.sections(shop)
+        StoreCatalogue.Store.values().forEach { store ->
+            val all = StoreCatalogue.entries(store)
+            val sections = StoreCatalogue.sections(store)
             assertEquals(StoreCatalogue.Section.ALL, sections.first())
-            assertTrue(sections.size <= gg.rsmod.game.tools.importer.StoreInterfaceImportTool.SECTION_COUNT, "$shop: ${sections.size} buttons")
-            val split = sections.drop(1).flatMap { StoreCatalogue.entries(shop, it) }
-            assertEquals(all.size, split.size, "$shop")
-            assertEquals(all.toSet(), split.toSet(), "$shop")
-            assertEquals(all.toSet(), StoreCatalogue.entries(shop, StoreCatalogue.Section.ALL).toSet())
-            assertEquals(all.size, StoreCatalogue.entries(shop, StoreCatalogue.Section.ALL).size)
-            sections.drop(1).forEach { assertTrue(StoreCatalogue.entries(shop, it).isNotEmpty(), "$shop shows an empty $it button") }
+            assertTrue(sections.size <= gg.rsmod.game.tools.importer.StoreInterfaceImportTool.SECTION_COUNT, "$store: ${sections.size} buttons")
+            val split = sections.drop(1).flatMap { StoreCatalogue.entries(store, it) }
+            assertEquals(all.size, split.size, "$store")
+            assertEquals(all.toSet(), split.toSet(), "$store")
+            sections.drop(1).forEach { assertTrue(StoreCatalogue.entries(store, it).isNotEmpty(), "$store shows an empty $it button") }
         }
+    }
+
+    /** STORE-SAMEN-2712 (owner 2026-12-27): the Donator and Loyalty stock in one 78 Store, every item in its own currency, Deadman apart. */
+    @Test
+    fun `the 78 Store holds the whole Token and Loyalty stock and a look for both only once`() {
+        val store = StoreCatalogue.entries(StoreCatalogue.Store.SEVENTY_EIGHT)
+        assertEquals(store.size, store.map { it.purchaseItem }.toSet().size, "every item once")
+        val stock = StoreCatalogue.ENTRIES.filter { it.shop != Shop.DEADMAN }
+        assertEquals(stock.map { it.purchaseItem }.toSet(), store.map { it.purchaseItem }.toSet())
+        // Nothing lost: each entry is a card of its own or the second price of one.
+        assertEquals(stock.toSet(), (store + store.mapNotNull { StoreCatalogue.otherPrice(it) }).toSet())
+        store.forEach { card ->
+            val other = StoreCatalogue.otherPrice(card) ?: return@forEach
+            assertEquals(Kind.UNLOCK, card.kind)
+            assertEquals(StoreCatalogue.Currency.DONATOR to StoreCatalogue.Currency.LOYALTY, card.currency to other.currency)
+        }
+        assertTrue(store.any { StoreCatalogue.otherPrice(it) != null })
+        assertEquals(StoreCatalogue.entries(Shop.DEADMAN).toSet(), StoreCatalogue.entries(StoreCatalogue.Store.DEADMAN).toSet())
+        assertEquals(listOf("78 Store", "Deadman Store"), StoreCatalogue.Store.values().map { it.title })
+        assertEquals(StoreCatalogue.Store.SEVENTY_EIGHT, StoreCatalogue.Store.of(Shop.LOYALTY))
     }
 
     @Test
