@@ -36,6 +36,9 @@ object PhotoScenes {
         fun value(name: String): String? = values[name]?.lastOrNull()
         private fun all(name: String): List<String> = values[name].orEmpty()
 
+        /** "name= dx dz": a spot from the middle; null = not given. */
+        fun spot(name: String): Pair<Int, Int>? = value(name)?.words()?.map { it.toInt() }?.let { it[0] to it[1] }
+
         val category: String = value("group") ?: "Other"
         val label: String = value("name") ?: key
         val text: String = value("text") ?: ""

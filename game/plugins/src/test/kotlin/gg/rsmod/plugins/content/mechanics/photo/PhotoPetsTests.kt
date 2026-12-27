@@ -1,0 +1,161 @@
+package gg.rsmod.plugins.content.mechanics.photo
+
+import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk
+import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Moment
+import gg.rsmod.plugins.content.skills.summoning.BarrowsPets.Brother
+import gg.rsmod.plugins.content.skills.summoning.FightingPet
+import gg.rsmod.plugins.content.skills.summoning.PetFilm
+import gg.rsmod.plugins.content.skills.summoning.PetFilm.Kind
+import gg.rsmod.plugins.content.skills.summoning.UniquePet
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** PETTOOL-2712 (owner 2026-12-27: "een knop moet dit allemaal doen en filmen en dan in meerdere filmpjes"): the films of the fighting pets. */
+class PhotoPetsTests {
+    @Test
+    fun `every pet can be filmed coming out, following, talking, fighting and leaving, and has something to say`() {
+        assertEquals(18, FightingPet.ALL.size)
+        for (pet in FightingPet.ALL) {
+            val kinds = PetFilm.kinds(pet)
+            assertTrue(kinds.containsAll(listOf(Kind.SPAWN, Kind.FOLLOW, Kind.TALK, Kind.ATTACK, Kind.DESPAWN)), pet.petName)
+            for (kind in kinds) {
+                val lines = PhotoPets.choices(pet, kind)
+                assertTrue(lines.isNotEmpty(), "${pet.petName} $kind")
+                // One console message carries at most 200 characters; the tab cuts what is longer than 120.
+                lines.forEach { assertFalse('{' in it || '|' in it, it) }
+            }
+        }
+    }
+
+    @Test
+    fun `every line of his dialogue can be chosen`() {
+        for (pet in FightingPet.ALL) {
+            val script = BarrowsPetTalk.scriptOf(pet)
+            val labels = PhotoPets.choices(pet, Kind.TALK)
+            assertEquals(labels.size, labels.toSet().size, "${pet.petName}: no choice twice")
+            assertTrue(labels.size in 10..200, "${pet.petName}: ${labels.size} lines, the tab takes 200")
+            (script.chats.flatten() + script.hurt + script.barrows + script.wearing + script.weapon + script.prop + script.stranger + script.hushed + script.loud)
+                .filter { it.pet }.forEach { line -> assertTrue(labels.any { it.endsWith(": ${line.text}") }, "${pet.petName}: ${line.text}") }
+        }
+    }
+
+    @Test
+    fun `only who has a special move or an effect to see gets that film`() {
+        val without = FightingPet.ALL.filter { Kind.SPECIAL !in PetFilm.kinds(it) }
+        assertEquals(setOf<FightingPet>(UniquePet.LIL_CHICKEN, UniquePet.DURIAL321, UniquePet.LIL_DICK, UniquePet.SMALL_MARK, UniquePet.COW1337), without.toSet())
+        val effects = FightingPet.ALL.filter { Kind.EFFECT in PetFilm.kinds(it) }
+        assertEquals(setOf(Brother.AHRIM, Brother.GUTHAN, Brother.KARIL, Brother.TORAG, UniquePet.DURIAL321, UniquePet.STRANGER), effects.toSet())
+        assertEquals("Cow", PhotoPets.monsterFor(UniquePet.COW1337))
+    }
+
+    @Test
+    fun `the special is forced once, then he attacks as always`() {
+        val film = PetFilm(Kind.SPECIAL)
+        assertTrue(film.holds, "he waits for the camera")
+        assertTrue(film.forces(Kind.SPECIAL))
+        assertFalse(film.forces(Kind.EFFECT))
+        film.shown()
+        assertFalse(film.forces(Kind.SPECIAL))
+        assertFalse(PetFilm(Kind.ATTACK).forces(Kind.SPECIAL), "an ordinary attack stays ordinary")
+    }
+
+    @Test
+    fun `in a film he says the chosen line and nothing else`() {
+        val owner = mockk<Player>(relaxed = true)
+        every { owner.attr } returns AttributeMap()
+        val pet = mockk<Npc>(relaxed = true)
+        every { pet.owner } returns owner
+        PetFilm.start(owner, PetFilm(Kind.SPAWN, "Hello there."))
+        assertFalse(BarrowsPetTalk.shout(pet, Brother.KARIL, Moment.RANDOM))
+        assertTrue(BarrowsPetTalk.shout(pet, Brother.KARIL, Moment.APPEARS))
+        verify(exactly = 1) { pet.forceChat(any<String>()) }
+        verify { pet.forceChat("Hello there.") }
+        PetFilm.stop(owner)
+        assertNull(PetFilm.of(owner))
+        assertNull(PetFilm(Kind.ATTACK, "Mine!").says(Moment.FIGHTS), "the fight starts before the camera runs: the studio says it")
+    }
+
+    @Test
+    fun `a conversation is cut to the length of the film but the pet always gets a word in`() {
+        for (pet in FightingPet.ALL) for (talk in PhotoPets.talks(pet)) for (seconds in listOf(2, 4, 6, 10)) {
+            val chat = talk.lines
+            val short = PhotoPets.shortTalk(chat, seconds)
+            assertTrue(short.first().pet && talk.label.endsWith(short.first().text), "${pet.petName} $seconds: the chosen line comes first")
+            assertTrue(short.size == 1 || short == chat.take(short.size), "from the beginning")
+            assertTrue(short.size == 1 || short.sumOf { PhotoPets.readTicks(it.text) } <= seconds * 5 / 3, "${pet.petName} $seconds: ${short.map { it.text }}")
+        }
+    }
+
+    @Test
+    fun `every place has a camera, room for his owner and a monster at a distance`() {
+        val places = PhotoPetPlaces.places(java.io.File("../../data/cfg/photo-pet-places.txt"))
+        assertTrue(places.size >= 10, "${places.size} places")
+        assertEquals(places.size, places.map { it.key }.toSet().size)
+        for (p in places) {
+            val at = assertNotNull(p.at, p.key)
+            assertTrue(at.x > 0 && p.key.matches(Regex("[a-z0-9-]+")), "${p.key}: the key is in the name of the photo")
+            val (cx, cz) = assertNotNull(p.spot("view"), p.key)
+            assertTrue(cx != 0 || cz != 0, p.key)
+            val (mx, mz) = assertNotNull(p.spot("me"), p.key)
+            assertTrue(maxOf(Math.abs(mx), Math.abs(mz)) == 1, "${p.key}: his owner stands right beside him")
+            assertTrue(mx * cx + mz * cz >= 0, "${p.key}: he looks to the side of the camera")
+            val (fx, fz) = assertNotNull(p.spot("foe"), p.key)
+            assertTrue(Math.hypot(fx.toDouble(), fz.toDouble()) in 3.5..7.0, "${p.key}: the monster stands a little way off")
+            assertNotNull(p.spot("walk"), p.key)
+        }
+    }
+
+    @Test
+    fun `a spot of his own gets room for owner and monster around the camera he had`() {
+        for (degrees in 0 until 360 step 15) {
+            val cx = Math.round(Math.cos(Math.toRadians(degrees.toDouble())) * 10).toInt()
+            val cz = Math.round(Math.sin(Math.toRadians(degrees.toDouble())) * 10).toInt()
+            val own = assertNotNull(PhotoPetPlaces.own("at:3270:3140:0:$cx:$cz"))
+            assertEquals(gg.rsmod.game.model.Tile(3270, 3140), own.at)
+            assertEquals(cx to cz, own.spot("view"))
+            val (mx, mz) = own.spot("me")!!
+            assertTrue(maxOf(Math.abs(mx), Math.abs(mz)) == 1 && mx * cx + mz * cz > 0, "$degrees: his owner is on the side of the camera")
+            val (fx, fz) = own.spot("foe")!!
+            assertTrue(Math.hypot(fx.toDouble(), fz.toDouble()) in 3.5..7.0, "$degrees")
+            assertTrue(own.light.isEmpty(), "his own light stays")
+        }
+        listOf("here", "oasis", "at:1:2", "at:3270:3140:9:1:1", "at:3270:3140:0:x:1").forEach { assertNull(PhotoPetPlaces.own(it), it) }
+    }
+
+    @Test
+    fun `on the stage he comes out on his mark`() {
+        val owner = mockk<Player>(relaxed = true)
+        every { owner.attr } returns AttributeMap()
+        PetFilm.mark(owner, gg.rsmod.game.model.Tile(3272, 2851))
+        assertEquals(gg.rsmod.game.model.Tile(3272, 2851), PetFilm.markOf(owner))
+        PetFilm.mark(owner, null)
+        assertNull(PetFilm.markOf(owner))
+    }
+
+    /** Owner 2026-12-27: the pets we are working on now and those of later are in the tool by themselves. */
+    @Test
+    fun `every fighting pet is in the tool, also one that is still closed`() {
+        val rows = java.io.File("../../data/cfg/pets/pet_access.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.substringBefore('\t').trim() }
+        val names = FightingPet.ALL.map { it.petName }
+        assertTrue(rows.filter { it in names }.toSet() == names.toSet(), "missing in the tool or in pet_access.tsv: ${names - rows.toSet()}")
+        val follower = java.io.File("../../data/cfg/pets").listFiles()!!.filter { it.name.startsWith("pets") && it.name.endsWith(".tsv") }.joinToString("\n") { it.readText() }
+        for (pet in FightingPet.ALL) {
+            assertTrue(pet.petName in follower, "${pet.petName} has no row as a pet: the tool leaves him out")
+            val kinds = PetFilm.kinds(pet)
+            assertTrue(kinds.containsAll(listOf(Kind.SPAWN, Kind.FOLLOW, Kind.TALK, Kind.ATTACK, Kind.DESPAWN)), pet.petName)
+            for (kind in kinds.filter { PetFilm.momentOf(it) != null || it == Kind.TALK }) {
+                assertTrue(PhotoPets.choices(pet, kind).isNotEmpty(), "${pet.petName}: nothing to say in a film of $kind")
+            }
+        }
+    }
+}
