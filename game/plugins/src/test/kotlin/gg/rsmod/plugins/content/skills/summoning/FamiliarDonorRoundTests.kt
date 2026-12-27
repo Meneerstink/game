@@ -85,19 +85,26 @@ class FamiliarDonorRoundTests {
 
     @Test
     fun `only the honey badger, the talon beast and the spirit dagannoth sometimes hit more than once`() {
-        assertEquals(2, FamiliarCombat.hitsPerAttack(SummoningPouchData.HONEY_BADGER, 0))
-        assertEquals(3, FamiliarCombat.hitsPerAttack(SummoningPouchData.TALON_BEAST, 0))
-        SummoningPouchData.values.forEach { assertEquals(1, FamiliarCombat.hitsPerAttack(it, 1), it.name) }
-        val several = SummoningPouchData.values.filter { FamiliarCombat.hitsPerAttack(it, 0) > 1 }
+        assertEquals(2, FamiliarCombat.hitsPerAttack(SummoningPouchData.HONEY_BADGER, 0, onPlayer = false))
+        assertEquals(3, FamiliarCombat.hitsPerAttack(SummoningPouchData.TALON_BEAST, 0, onPlayer = false))
+        SummoningPouchData.values.forEach { assertEquals(1, FamiliarCombat.hitsPerAttack(it, 1, onPlayer = false), it.name) }
+        val several = SummoningPouchData.values.filter { FamiliarCombat.hitsPerAttack(it, 0, onPlayer = false) > 1 }
         assertEquals(setOf(SummoningPouchData.HONEY_BADGER, SummoningPouchData.TALON_BEAST, SummoningPouchData.SPIRIT_DAGANNOTH), several.toSet())
-        assertEquals(2, FamiliarCombat.hitsPerAttack(SummoningPouchData.SPIRIT_DAGANNOTH, 0))
+        assertEquals(2, FamiliarCombat.hitsPerAttack(SummoningPouchData.SPIRIT_DAGANNOTH, 0, onPlayer = false))
+    }
+
+    @Test
+    fun `against players only the spirit dagannoth hits more than once`() {
+        val several = SummoningPouchData.values.filter { FamiliarCombat.hitsPerAttack(it, 0, onPlayer = true) > 1 }
+        assertEquals(listOf(SummoningPouchData.SPIRIT_DAGANNOTH), several)
+        SummoningPouchData.values.forEach { assertFalse(FamiliarCombat.tramples(it, moved = true, onPlayer = true), it.name) }
     }
 
     @Test
     fun `the graahk strikes twice only when it had to walk to its target`() {
-        assertTrue(FamiliarCombat.tramples(SummoningPouchData.SPIRIT_GRAAHK, moved = true))
-        assertFalse(FamiliarCombat.tramples(SummoningPouchData.SPIRIT_GRAAHK, moved = false))
-        assertFalse(FamiliarCombat.tramples(SummoningPouchData.SPIRIT_LARUPIA, moved = true))
+        assertTrue(FamiliarCombat.tramples(SummoningPouchData.SPIRIT_GRAAHK, moved = true, onPlayer = false))
+        assertFalse(FamiliarCombat.tramples(SummoningPouchData.SPIRIT_GRAAHK, moved = false, onPlayer = false))
+        assertFalse(FamiliarCombat.tramples(SummoningPouchData.SPIRIT_LARUPIA, moved = true, onPlayer = false))
     }
 
     @Test
