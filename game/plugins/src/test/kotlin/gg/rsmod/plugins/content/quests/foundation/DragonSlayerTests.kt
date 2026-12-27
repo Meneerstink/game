@@ -22,6 +22,7 @@ import gg.rsmod.game.model.varp.VarpSet
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.quests.foundation.bracket.DragonSlayer
+import gg.rsmod.plugins.content.quests.foundation.bracket.DragonSlayerVoyage
 import gg.rsmod.plugins.testutil.RealMapWorld
 import io.mockk.every
 import io.mockk.mockk
@@ -85,6 +86,23 @@ class DragonSlayerTests {
             if (option !in world.definitions.get(ObjectDef::class.java, id).options) problems += "$id has no $option"
         }
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
+    @Test
+    fun `the ship at sea has a deck where the captain, the boy and the player stand`() {
+        val world = RealMapWorld.world
+        val sea = DragonSlayerVoyage.SEA
+        assertEquals(8278, sea.regionId)
+        for ((x, z) in listOf(DragonSlayerVoyage.PLAYER_AT, DragonSlayerVoyage.NED_AT, DragonSlayerVoyage.JENKINS_AT)) {
+            val tile = Tile(sea.x + x, sea.z + z, 1)
+            assertFalse(world.collision.isClipped(tile), "$tile is not free")
+        }
+        // The ship is in the cache with its locs (a square without its key would sail as empty water).
+        val wheel = Tile(sea.x + 13, sea.z + 13, 2)
+        world.collision.isClipped(wheel)
+        assertTrue(world.chunks.getOrCreate(wheel).getEntities<GameObject>(wheel, EntityType.STATIC_OBJECT).any { it.id == 252 })
+        val copy = DragonSlayerVoyage.chunks()
+        assertEquals(1, copy.regionSize)
     }
 
     @Test

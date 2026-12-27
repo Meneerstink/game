@@ -36,7 +36,7 @@ import gg.rsmod.plugins.content.quests.striked
  * Maze, the magic door of the Dwarven Mine, Wormbrain), the Lady Lumbridge (bought from Klarense, three planks in her hull) and Ned as her
  * captain. The steps 3-6 only say how far that is ([advance]); what counts is what the player has. Eight steps as before (completedValue
  * 9): the old step 7 and 8 mean the same, and a player of the old steps 3-6 keeps the map pieces he has.
- * Not built: the camera scene of the voyage (its ship at sea, map square 8224, is not in the 667 cache).
+ * The voyage itself: [DragonSlayerVoyage].
  */
 object DragonSlayer : ShortQuest(
     name = "Dragon Slayer",

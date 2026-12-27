@@ -1,8 +1,6 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
-import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.queue.QueueTask
-import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.cfg.FacialExpression
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
@@ -12,9 +10,6 @@ import gg.rsmod.plugins.content.quests.foundation.FoundationRewards
 
 /** QUESTS-VOLLEDIG/18: the conversations of [DragonSlayer] (donors Darkan quests/dragonslayer, 2009scape varrock/quest/dragonslayer). */
 object DragonSlayerTalk {
-    private const val FADE_IN = 115
-    private const val FADE_OUT = 170
-
     private suspend fun QueueTask.me(vararg lines: String, mood: FacialExpression = FacialExpression.CALM_TALK) = chatPlayer(*lines, facialExpression = mood)
 
     private suspend fun QueueTask.say(npc: Int, vararg lines: String, mood: FacialExpression = FacialExpression.CALM_TALK) =
@@ -458,36 +453,7 @@ object DragonSlayerTalk {
     /** The voyage. Owner 27-09: a Dangerous landing always asks first; nothing is lost when the player stays. */
     private suspend fun QueueTask.voyage() {
         if (!DangerWarning.confirmQuestTravel(this, DragonSlayer.CRANDOR_BEACH)) return
-        say(Npcs.NED, "Ah, it's good to feel the salt spray on my face once", "again! And this is a mighty fine ship. She don't look", "much but she handles like a dream.", mood = FacialExpression.HAPPY)
-        me("How much longer until we reach Crandor?")
-        say(Npcs.NED, "Not long now! According to the chart, we'd be able to", "see Crandor if it wasn't for the clouds on the horizon.", mood = FacialExpression.HAPPY)
-        messageBox("Clouds surround the ship.")
-        say(Npcs.CABIN_BOY_JENKINS, "Looks like there's a storm coming up, cap'n. Soon we", "won't be able to see anything!", mood = FacialExpression.WORRIED)
-        me("Did you see that? I thought I saw something above us.", mood = FacialExpression.SCARED)
-        say(Npcs.NED, "It's the dragon!", mood = FacialExpression.SCARED)
-        say(Npcs.CABIN_BOY_JENKINS, "We're going to sink!", mood = FacialExpression.SCARED)
-        if (!DragonSlayer.nedWaits(player)) return
-        val before = player.lock
-        player.lock = LockState.FULL
-        terminateAction = {
-            player.resetCamera()
-            player.lock = LockState.NONE
-        }
-        player.shakeCamera(frequency = 12, index = 3, time = 25, center = 12, amplitude = 25)
-        wait(3)
-        player.openInterface(FADE_IN, InterfaceDestination.MAIN_SCREEN_FULL)
-        wait(3)
-        player.resetCamera()
-        // NOT-QUEST-TRAVEL: confirmQuestTravel asked at the start of the voyage.
-        player.moveTo(DragonSlayer.CRANDOR_BEACH)
-        DragonSlayer.wrecked(player)
-        player.openInterface(FADE_OUT, InterfaceDestination.MAIN_SCREEN_FULL)
-        wait(3)
-        player.closeMainInterface()
-        terminateAction = null
-        player.lock = before
-        messageBox("You are knocked unconscious and later awake on an ash-strewn", "beach.")
-        me("The volcano must be the way down to Elvarg's lair.", mood = FacialExpression.THINKING)
+        DragonSlayerVoyage.sail(this)
     }
 
     // ------------------------------------------------------------------------------------------------ the Duke
