@@ -66,7 +66,7 @@ class OsrsBowsImportTests {
         val strategy = File("src/main/kotlin/gg/rsmod/plugins/content/combat/strategy/RangedCombatStrategy.kt").readText()
         assertTrue("RevenantBows.NO_ETHER_MESSAGE" in strategy && "VenatorBow.bounceMaxHit(maxHit)" in strategy && "Tonalztics.afterThrow" in strategy)
         val formula = File("src/main/kotlin/gg/rsmod/plugins/content/combat/formula/RangedCombatFormula.kt").readText()
-        assertEquals(2, Regex("RevenantBows.wildernessBuff").findAll(formula).count(), "accuracy and max hit")
+        assertEquals(2, Regex("RevenantBows.damageAndAccuracyFactor").findAll(formula).count(), "accuracy and max hit")
         assertEquals(2, Regex("ScorchingBow.demonbane").findAll(formula).count(), "accuracy and max hit")
         val specials = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/osrs_bow_specials.plugin.kts").readText()
         assertTrue("Items.WEBWEAVER_BOW" in specials && "Items.SCORCHING_BOW" in specials && "Tonalztics.DIVISION_ENERGY" in specials)

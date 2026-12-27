@@ -41,7 +41,7 @@ class DarkBowTests {
     @Test
     fun `every dark bow variant has the sourced 10-tile range, not 9`() {
         val strategy = File("src/main/kotlin/gg/rsmod/plugins/content/combat/strategy/RangedCombatStrategy.kt").readText()
-        assertTrue("in Bows.CRYSTAL_BOWS, in Bows.DARK_BOWS -> 10" in strategy)
+        assertTrue(Regex("""in Bows\.CRYSTAL_BOWS,[^\n]*\bin Bows\.DARK_BOWS -> 10""").containsMatchIn(strategy))
         val bowsFile = File("src/main/kotlin/gg/rsmod/plugins/content/combat/strategy/ranged/weapon/Bows.kt").readText()
         assertTrue(Bows.DARK_BOWS.none { it in Bows.LONG_BOWS }, "dark bows must not also fall into the 9-tile long-bow lookup")
         assertTrue("DARK_BOWS.toTypedArray()" !in bowsFile, "dark bows no longer spliced into LONG_BOWS")

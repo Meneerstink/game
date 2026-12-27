@@ -12,6 +12,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.items.combine.CombinationData
 import org.junit.AfterClass
 import org.junit.BeforeClass
+import java.io.File
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -102,13 +103,14 @@ class OsrsEquipment2ImportTests {
     @Test
     fun `ornament kits combine and dismantle for the whole roster, rancour is a crafting upgrade`() {
         val kits = CombinationData.values().associateBy { it.resultItem }
+        // Every ornament without a CombinationData row (ToA ornaments N640, the OSRS-ONTBREKEND-2012 ones) attaches through this loop.
+        val pilot = File("src/main/kotlin/gg/rsmod/plugins/content/items/osrs/osrs_pilot_items.plugin.kts").readText()
+        assertTrue("OsrsOrnamentKits.ALL.filter { it.ornamented !in combinationResults }.forEach" in pilot, "ornaments without a combination row attach too")
         OsrsOrnamentKits.ALL.forEach { o ->
-            // The imported ToA ornaments (fang (or), the Keris partisans) have local ids and attach through osrs_pilot_items.plugin.kts
-            // (N640), not through a CombinationData row.
             kits[o.ornamented]?.let { assertEquals(setOf(o.kit, o.base), it.items.toSet(), "combine for ${o.ornamented}") }
-                ?: assertTrue(o.pvpConvert.not(), "${o.ornamented} has no combination row, so it must be a ToA ornament (pvpConvert = false)")
-            // The detach option is the item's own cache option: "Dismantle" (OSRS imports) or "Split" (667 native (or)/(sp), fury (or)).
-            assertTrue(o.detachOption in DEFINITIONS.get(ItemDef::class.java, o.ornamented).inventoryMenu, "${o.ornamented} has ${o.detachOption}")
+            // The detach option is the item's own cache option: "Dismantle" (OSRS imports; whip (or) "Dismantle kit") or "Split" (667 native (or)/(sp), fury (or)).
+            val menu = DEFINITIONS.get(ItemDef::class.java, o.ornamented).inventoryMenu.filterNotNull()
+            assertTrue(menu.any { it.startsWith(o.detachOption, ignoreCase = true) }, "${o.ornamented} has ${o.detachOption}: $menu")
         }
         val rancour = kits.getValue(Items.AMULET_OF_RANCOUR)
         assertEquals(setOf(Items.ETCHED_ARAXYTE_FANG, Items.AMULET_OF_TORTURE), rancour.items.toSet())
