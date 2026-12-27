@@ -325,7 +325,6 @@ object AdminItems {
             }
             // ITEMTOOL-2712: the tabs Monsters and Admin.
             "spawn" -> AdminMonsters.spawn(player, args.drop(1).mapNotNull { it.toIntOrNull() })
-            "object" -> AdminObjects.place(player, args.drop(1).mapNotNull { it.toIntOrNull() })
             "cmd" -> args.getOrNull(1)?.toIntOrNull()?.let { AdminCommands.run(player, it, args.drop(2)) }
             // Right click on the world map -> Teleport here (owner 25-12 "als ik op de worldmap klik rechtermuisknop teleport ik ernaar toe").
             "tele" -> {
