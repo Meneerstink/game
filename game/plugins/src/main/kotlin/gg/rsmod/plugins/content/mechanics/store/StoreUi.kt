@@ -461,6 +461,7 @@ object StoreUi : KLogging() {
             INTERFACE_ID,
             l.buyText,
             when {
+                alreadyUnlocked(player, entry) -> "Unlocked"
                 // Owner 2026-10-10 "onduidelijk wat je koopt": say how many points are missing instead of a Buy that only refuses.
                 !affordable && other != null -> "Not enough points"
                 !affordable -> "Need ${(entry.price - balance).format()} more"
@@ -473,6 +474,12 @@ object StoreUi : KLogging() {
             },
         )
     }
+
+    /** A look of the max cape this player bought before: nothing left to buy. */
+    private fun alreadyUnlocked(
+        player: Player,
+        entry: Entry,
+    ): Boolean = entry.kind == Kind.UNLOCK && entry.purchaseItem in gg.rsmod.plugins.content.items.osrs.MaxCapeLooks.unlocked(player)
 
     /** The card's text lines for [entry] at carousel position [index] (colours as text tags). */
     class Card(val subtitle: String, val requirement: String, val owned: String, val tradeable: String, val effect: String)
@@ -537,8 +544,8 @@ object StoreUi : KLogging() {
                 // N407 point 20: a bought pet comes out at once when no follower is out (Pets.award), else the backpack/bank.
                 Kind.ITEM -> if (StoreCatalogue.section(entry) == Section.PETS) "Follows you, or into your backpack" else "Goes straight to your inventory"
                 Kind.UNLOCK ->
-                    if (entry.purchaseItem in gg.rsmod.plugins.content.items.osrs.MaxCapeLooks.unlocked(player)) {
-                        "Unlocked - use Customise on your max cape"
+                    if (alreadyUnlocked(player, entry)) {
+                        "Unlocked - Customise your max cape"
                     } else {
                         "Look only - Customise on your max cape"
                     }
@@ -602,7 +609,7 @@ object StoreUi : KLogging() {
         val other = StoreCatalogue.otherPrice(entry)
         when {
             // A look with two prices asks which currency pays; the answer is the confirmation.
-            other != null && entry.purchaseItem !in gg.rsmod.plugins.content.items.osrs.MaxCapeLooks.unlocked(player) ->
+            other != null && !alreadyUnlocked(player, entry) ->
                 player.queue(gg.rsmod.game.model.queue.TaskPriority.WEAK) {
                     val offers = listOf(entry, other)
                     val choice = options(*(offers.map { "${it.price.format()} ${it.currency.plural}" } + "Never mind.").toTypedArray(), title = "Pay with")
@@ -636,6 +643,10 @@ object StoreUi : KLogging() {
         // Re-checked at the purchase: the screen can still be open after walking out of the safe zone or into a fight.
         if (gg.rsmod.plugins.content.mechanics.pvp.RemoteAccess.refuse(player, "use the store")) return
         val entry = offer ?: selected(player) ?: return
+        if (alreadyUnlocked(player, entry)) {
+            player.message("You have already unlocked that look.")
+            return
+        }
         val currency = entry.currency
         val balance = player.attr[currency.attr] ?: 0
         if (balance < entry.price) {
