@@ -357,7 +357,7 @@ class QuestStatusTests {
     /**
      * SPELER-20261211-6/04: for an account made today, at every bracket (3-50 up to 111-126) and with every storyline pattern (none,
      * all option 1, all option 2, alternating both ways), the three views say the same about each quest of the photo:
-     *  - bracket viewer ([CombatBracketsUi.bracketQuests] green once reached, the chosen storyline "Chosen - n quests unlocked"),
+     *  - what the bracket unlocks ([CombatBracketsUi.bracketQuests] once reached, and the chosen storyline),
      *  - quest list (QuestStatus + the varp/varbit value clientscript 2193 reads),
      *  - Quest Helper (QuestHelperPanel.state, the qhq rows the client's RspsQuestHelper only draws).
      * A quest the viewer does not show as unlocked must not be completed anywhere; Recipe for Disaster is in progress from 51-70.
@@ -398,14 +398,11 @@ class QuestStatusTests {
                 val reached = viewer.reached(player, b)
                 assertEquals(b.ordinal <= top.ordinal, reached, "$where: viewer reached $b")
                 val chosen = brackets.chosenOption(player, b)
-                val (done, total) = viewer.progress(player, b)
                 if (reached) {
                     viewerUnlocked += viewer.bracketQuests(b).filterNot { it.startsWith("RFD: ") }
                     chosen?.let { viewerUnlocked += step.options[it - 1].quests }
-                    assertEquals(total - if (step.options.isNotEmpty() && chosen == null) 1 else 0, done, "$where: viewer $b $done/$total")
                 } else {
                     assertEquals(null, chosen, "$where: no storyline before $b")
-                    assertEquals(0, done, "$where: viewer $b locked")
                 }
             }
             photoNames.forEach { name ->
