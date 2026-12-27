@@ -443,6 +443,7 @@ object Familiar {
     ): Tile {
         val size = player.world.definitions.get(NpcDef::class.java, npcId).size.coerceAtLeast(1)
         val ownerSize = player.getSize().coerceAtLeast(1)
+        PetFilm.markOf(player)?.takeIf { it.isWithinRadius(player.tile, 3) && bodyOpen(player, it, size) }?.let { return it }
         val sides = mutableListOf(-size to 0, ownerSize to 0, 0 to -size, 0 to ownerSize)
         sides.shuffle()
         for ((x, z) in sides) {
