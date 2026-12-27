@@ -809,3 +809,23 @@
 16097	panel	70	60	65	65	Queen of Bones
 16099	dialogue	70	75	65	65	Haunted Queen
 16099	panel	70	60	65	65	Haunted Queen
+16111	dialogue	64	48	50	42	Amlodd
+16111	panel	72	41	52	46	Amlodd
+16113	dialogue	66	114	112	97	Cadarn
+16113	panel	72	96	120	81	Cadarn
+16115	dialogue	80	92	79	57	Crwys
+16115	panel	87	86	86	55	Crwys
+16117	dialogue	52	45	74	67	Iorwerth
+16117	panel	60	36	79	67	Iorwerth
+16119	dialogue	65	50	41	44	Meilyr
+16119	panel	70	40	43	43	Meilyr
+16121	dialogue	60	91	72	58	Trahaearn
+16121	panel	68	79	76	56	Trahaearn
+16123	dialogue	92	63	71	62	Annihilation
+16123	panel	100	55	78	63	Annihilation
+16125	dialogue	51	53	66	54	Morrigan
+16125	panel	56	45	71	51	Morrigan
+16127	dialogue	55	61	59	45	Zuriel
+16127	panel	60	55	65	45	Zuriel
+16129	dialogue	61	54	100	60	Deadman
+16129	panel	70	45	114	57	Deadman

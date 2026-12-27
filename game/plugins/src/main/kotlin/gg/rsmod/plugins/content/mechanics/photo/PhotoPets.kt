@@ -8,6 +8,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.plugins.api.ext.closeFilmChat
 import gg.rsmod.plugins.api.ext.closeModalInterface
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.combat.removeCombatTarget
@@ -37,11 +38,12 @@ import gg.rsmod.plugins.content.skills.summoning.UniquePet
  * takes it away, `pet strike` ends it. The places are in data/cfg/photo-pet-places.txt ([PhotoPetPlaces]).
  */
 internal object PhotoPets {
-    private class Job(val number: Int, val film: PetFilm, val pet: FightingPet, val seconds: Int, val talk: List<BarrowsPetTalk.Line>, val scene: PhotoStudio.Scene) {
+    private class Job(val number: Int, val film: PetFilm, val pet: FightingPet, val seconds: Int, val talk: Words?, val scene: PhotoStudio.Scene) {
         var monster: Npc? = null
         var ready = false
         /** Where he walks to in a film of following. */
         var goal: Tile? = null
+        var show: Show? = null
     }
 
     private val JOB = AttributeKey<Job>()
@@ -80,19 +82,26 @@ internal object PhotoPets {
 
     private fun plain(text: String, room: Int): String = text.replace('|', ' ').let { if (it.length <= room) it else it.take(room - 3).trimEnd() + "..." }
 
+    /** Owner 2026-12-27: his camera goes to the same view of the next pet that comes out, so the client has to know which npc that is. */
+    fun out(player: Player, npc: Npc) {
+        if (PhotoStudio.mayDirect(player)) send(player, "out|${npc.index}")
+    }
+
     private fun list(player: Player) {
         val now = Pets.current(player)?.let { FightingPet.of(it.id) }
         send(player, "list")
         FightingPet.ALL.filter { it.variant != null }.forEach { send(player, "pet|${it.key.lowercase()}|${it.petName}|${if (it === now) 1 else 0}") }
         PhotoPetPlaces.ALL.forEach { send(player, "place|${it.key}|${plain(it.category, 30)}|${plain(it.label, 60)}|${plain(it.text, 110)}") }
         send(player, "listed")
+        Pets.current(player)?.let { out(player, it) }
     }
 
     /** What can be filmed of [pet] and what he can say in it. */
     private fun pick(player: Player, pet: FightingPet) {
         send(player, "pick|${pet.key.lowercase()}|${PetFilm.kinds(pet).joinToString(",") { it.name.lowercase() }}|${monsterFor(pet)}")
         for (kind in PetFilm.kinds(pet)) {
-            choices(pet, kind).forEach { send(player, "line|${kind.name.lowercase()}|${plain(it, 120)}") }
+            if (kind == Kind.TALK) talks(pet).forEach { send(player, "line|talk|${plain(it.label, 120)}|${toSeconds(words(it.lines, 0).ticks)}") }
+            else choices(pet, kind).forEach { send(player, "line|${kind.name.lowercase()}|${plain(it, 120)}") }
         }
         send(player, "picked|${pet.key.lowercase()}")
     }
@@ -101,8 +110,8 @@ internal object PhotoPets {
     internal class Talk(val label: String, val lines: List<BarrowsPetTalk.Line>)
 
     /**
-     * Owner 2026-12-27: "de interact optie met de pet specifieke teksten laat me ook kiezen uit zijn dialog": every line he has in a conversation,
-     * the ones he only says when he is hurt, at home or shown something as well. A film begins with the chosen line.
+     * Owner 2026-12-27: "de interact optie met de pet specifieke teksten laat me ook kiezen uit zijn dialog": every conversation he has, the ones
+     * he only has when he is hurt, at home or shown something as well. Whole, so with the question a joke needs, or from a later line of his.
      */
     internal fun talks(pet: FightingPet): List<Talk> {
         val script = BarrowsPetTalk.scriptOf(pet)
@@ -111,7 +120,9 @@ internal object PhotoPets {
                 "Hurt" to script.hurt, "At home" to script.barrows, "Your armour" to script.wearing, "His weapon" to script.weapon, "An item" to script.prop,
                 "Stranger" to listOf(script.stranger), "Be quiet" to listOf(script.hushed), "Talk again" to listOf(script.loud),
             )
-        return all.flatMap { (name, chat) -> chat.indices.filter { chat[it].pet }.map { Talk("$name: ${chat[it].text}", chat.drop(it)) } }
+        return all.flatMap { (name, chat) ->
+            listOf(Talk("$name: ${chat.first().text}", chat)) + chat.indices.drop(1).filter { chat[it].pet }.map { Talk("$name, from: ${chat[it].text}", chat.drop(it)) }
+        }
     }
 
     /** What he can say in a film: a line of his dialogue, else one above his head. */
@@ -123,11 +134,53 @@ internal object PhotoPets {
     /** Game ticks that [line] stays up: long enough to read. */
     internal fun readTicks(line: String): Int = (3 + line.length / 30).coerceAtMost(6)
 
-    /** As much of [chat] as fits in a film of [seconds], always one line of his own; the first tick is before he speaks. */
-    internal fun shortTalk(chat: List<BarrowsPetTalk.Line>, seconds: Int): List<BarrowsPetTalk.Line> {
-        var left = seconds * 5 / 3 - 1
-        val fits = chat.takeWhile { line -> left > 0 && readTicks(line.text).let { left -= it; left >= -1 } }
-        return if (fits.any { it.pet }) fits else listOf(chat.first { it.pet })
+    /** What is said and how long that takes; the last line stays until the end of it. */
+    internal class Words(val lines: List<BarrowsPetTalk.Line>, val ticks: Int)
+
+    /**
+     * Owner 2026-12-27: "kan er ook een andere timer voor interact bij". 0 [seconds] = the whole conversation, so that everything can be read; else
+     * as many lines as fit, never half a line and always one of his own.
+     */
+    internal fun words(chat: List<BarrowsPetTalk.Line>, seconds: Int): Words {
+        val room = if (seconds <= 0) Int.MAX_VALUE else ticks(seconds.coerceAtMost(30))
+        var used = 0
+        val fits = chat.takeWhile { line -> used += readTicks(line.text); used <= room }
+        val said = if (fits.any { it.pet }) fits else chat.take(chat.indexOfFirst { it.pet } + 1)
+        val needs = said.sumOf { readTicks(it.text) }
+        return Words(said, if (seconds <= 0) needs else maxOf(needs, room))
+    }
+
+    /** `<which line>,<seconds>`, the seconds 0 or left out = the whole conversation. */
+    private fun wordsOf(pet: FightingPet, line: Int?, seconds: Int?): Words = words(talks(pet).let { it.getOrElse(line ?: 0) { _ -> it.first() }.lines }, seconds ?: 0)
+
+    private fun toSeconds(ticks: Int): Int = (ticks * 3 + 4) / 5
+
+    private fun ticks(seconds: Int): Int = (seconds * 5 + 2) / 3
+
+    /**
+     * Owner 2026-12-27: "1 knop erbij waarbij de combat pet spawnd, lopen ook paar seconden, een npc attackt 5 seconden, daarna zijn special aan of
+     * uit vinken en dan pick je hem weer up", "dan moet je ook nog seconden instellen". Each part has its own time: the fight counts from his
+     * first attack, whatever coming out and walking took. In the order of the client: `<special 0/1>,<walk>,<fight>,<coming out>,<going away>` in
+     * seconds, and when he has to talk as well `,<which line>,<seconds>` ([wordsOf]). Getting up and falling apart take three; longer is standing still, or the empty spot at the end.
+     */
+    internal class Show(val special: Boolean, walk: Int, fight: Int, out: Int, gone: Int, val words: Words? = null) {
+        val out = out.coerceIn(3, 6)
+        val gone = gone.coerceIn(3, 6)
+        val walk = walk.coerceIn(0, 8)
+        val fight = fight.coerceIn(2, 20)
+
+        /** The longest it can take, with [ROOM] to spare: the film ends when he is gone, never before. */
+        val seconds: Int get() = toSeconds(1 + ROOM + ticks(out) + (words?.ticks ?: 0) + ticks(walk) + REACH + ticks(fight) + (if (special) SWING + SEEN else 0) + ticks(gone))
+
+        companion object {
+            /** Ticks: the way to the monster, to spare, until the next swing, to see the special move. */
+            const val REACH = 14
+            const val ROOM = 5
+            const val SWING = 8
+            const val SEEN = 5
+
+            fun of(text: String?, pet: FightingPet? = null): Show = text.orEmpty().split(',').map { it.toIntOrNull() }.let { Show(it.getOrNull(0) != 0, it.getOrNull(1) ?: 3, it.getOrNull(2) ?: 5, it.getOrNull(3) ?: 3, it.getOrNull(4) ?: 3, if (pet != null && it.size > 5) wordsOf(pet, it[5], it.getOrNull(6)) else null) }
+        }
     }
 
     // ---- 1. in place --------------------------------------------------------------------------------------------------------
@@ -146,11 +199,13 @@ internal object PhotoPets {
         val pick = args.getOrNull(3)?.toIntOrNull() ?: -1
         val seconds = (args.getOrNull(4)?.toIntOrNull() ?: 4).coerceIn(1, 30)
         val monster = args.drop(5).joinToString(" ").trim().ifEmpty { monsterFor(pet) }
-        val talk = if (kind == Kind.TALK) talks(pet).let { shortTalk(it.getOrElse(pick) { _ -> it.first() }.lines, seconds) } else emptyList()
+        val talk = if (kind == Kind.TALK) args.getOrNull(3).orEmpty().split(',').map { it.toIntOrNull() }.let { wordsOf(pet, it.getOrNull(0), it.getOrNull(1)) } else null
         val job = Job(number, PetFilm(kind, if (kind == Kind.TALK) null else PetFilm.lines(pet, kind).getOrNull(pick)), pet, seconds, talk, scene)
+        if (kind == Kind.SHOW) job.show = Show.of(args.getOrNull(3), pet)
         player.attr[JOB] = job
         PetFilm.start(player, job.film)
         player.closeModalInterface()
+        player.closeFilmChat()
         player.interruptQueues()
         player.removeCombatTarget()
         BarrowsPets.endRest(player)
@@ -167,12 +222,14 @@ internal object PhotoPets {
             val out = Pets.current(player)
             val spot = out?.tile ?: Familiar.placementTile(player, pet.variant!!.npc)
             // What he looks at, in half tiles (the middle of a tile or of a big monster): the camera stands beside that line.
-            job.goal = if (kind == Kind.FOLLOW) stage?.walk ?: PhotoStudio.strollTile(player, STROLL) else null
+            if (kind == Kind.FOLLOW) job.goal = stage?.walk ?: PhotoStudio.strollTile(player, STROLL)
             val foe = job.monster
             val look = foe?.tile ?: job.goal ?: player.tile
             val size = foe?.getSize() ?: 1
-            send(player, "ready|$number|${out?.index ?: -1}|${spot.x}|${spot.z}|${look.x * 2 + size}|${look.z * 2 + size}|${foe?.getSize() ?: 0}|${sideOf(stage)}")
-            wait(FORGOTTEN)
+            // How long it takes; 0 = as long as the client likes.
+            val long = job.show?.seconds ?: talk?.let { toSeconds(it.ticks + 2 + Show.ROOM) } ?: 0
+            send(player, "ready|$number|${out?.index ?: -1}|${spot.x}|${spot.z}|${look.x * 2 + size}|${look.z * 2 + size}|${foe?.getSize() ?: 0}|${sideOf(stage)}|$long")
+            wait(FORGOTTEN + ticks(long))
             if (player.attr[JOB] === job) {
                 end(player)
                 restore(player)
@@ -186,7 +243,7 @@ internal object PhotoPets {
 
     /** Null = everything stands ready, else what is wrong. */
     private suspend fun QueueTask.prepare(player: Player, job: Job, monster: String): String? {
-        val spawn = job.film.kind == Kind.SPAWN
+        val spawn = job.film.kind == Kind.SPAWN || job.film.kind == Kind.SHOW
         val stage = player.attr[STAGE]
         if (stage != null) {
             if (job.film.kind !in FIGHTS) takeAway(stage)
@@ -218,6 +275,7 @@ internal object PhotoPets {
 
     private suspend fun QueueTask.stand(player: Player, job: Job, name: String): String? {
         if (job.film.kind == Kind.SPAWN) return null
+        job.show?.let { return beforeShow(player, job, it, name) }
         val pet = Pets.current(player)?.takeIf { FightingPet.of(it.id) === job.pet } ?: return "${job.pet.petName} is not out."
         val full = pet.getMaximumLifepoints()
         pet.setCurrentLifepoints(if (PetFilm.needsWounds(job.pet, job.film.kind)) full * 2 / 5 else full)
@@ -244,6 +302,21 @@ internal object PhotoPets {
         }
         return "${job.pet.petName} can't get to the monster: stand on an open spot."
     }
+
+    /** [Kind.SHOW]: where they walk to, and the monster waits near the end of it, so nothing has to appear while the camera runs. */
+    private fun beforeShow(player: Player, job: Job, show: Show, name: String): String? {
+        val tiles = ticks(show.walk)
+        job.goal = if (tiles < 2) null else PhotoStudio.strollTile(player, tiles)
+        // Past the end of the walk, not on the way there: they would walk right through him.
+        val spot = job.goal?.let { beyond(player.tile, it) }
+        job.monster = PhotoStudio.filmMonster(player, job.scene, name, spot, job.goal ?: player.tile) ?: return "There is no room for '$name' here, or no monster with that name."
+        return null
+    }
+
+    /** [PAST] tiles further than [goal], seen from [start]; they are on one straight line. */
+    internal fun beyond(start: Tile, goal: Tile): Tile = goal.transform(Integer.signum(goal.x - start.x) * PAST, Integer.signum(goal.z - start.z) * PAST, 0)
+
+    private const val PAST = 4
 
     private class Found(val slot: Int, val why: String?)
 
@@ -289,17 +362,88 @@ internal object PhotoPets {
                     if (player.attr[JOB] === job) job.film.line?.let { pet?.forceChat(it) }
                 }
                 Kind.TALK -> if (pet != null) {
-                    PetVoices.play(player, pet)
-                    for (line in job.talk) {
-                        if (player.attr[JOB] !== job) return@queue
-                        player.interruptQueues()
-                        player.queue { with(BarrowsPetTalk) { sayForFilm(pet, line) } }
-                        wait(readTicks(line.text))
-                    }
+                    if (!speak(player, job, pet, job.talk ?: return@queue)) return@queue
+                    wait(1)
+                    if (player.attr[JOB] === job) send(player, "done|${job.number}")
+                }
+                Kind.SHOW -> {
+                    val why = show(player, job)
+                    if (player.attr[JOB] !== job) return@queue
+                    if (why != null) refuse(player, job.number, why) else send(player, "done|${job.number}")
                 }
             }
             if (job.film.kind == Kind.SPAWN && Pets.current(player) == null && player.attr[JOB] === job) refuse(player, job.number, "${job.pet.petName} could not come out: your chatbox says why.")
         }
+    }
+
+    /** His voice and the conversation; false = stopped. The last box stays. */
+    private suspend fun QueueTask.speak(player: Player, job: Job, pet: Npc, words: Words): Boolean {
+        PetVoices.play(player, pet)
+        var left = words.ticks
+        for ((i, line) in words.lines.withIndex()) {
+            BarrowsPetTalk.sayForFilm(player, pet, line)
+            val stays = if (i == words.lines.lastIndex) left else readTicks(line.text)
+            left -= stays
+            wait(stays)
+            if (player.attr[JOB] !== job) return false
+        }
+        return true
+    }
+
+    /** He comes out, talks, walks along, fights, does his special move and is picked up. Null = it went well. */
+    private suspend fun QueueTask.show(player: Player, job: Job): String? {
+        val show = job.show ?: return null
+        fun going() = player.attr[JOB] === job
+        val found = slotOf(player, job.pet)
+        if (found?.why != null) return found.why
+        found?.let { Pets.drop(player, player.inventory[it.slot]!!.id, it.slot) }
+        val pet = Pets.current(player)?.takeIf { FightingPet.of(it.id) === job.pet } ?: return "${job.pet.petName} could not come out: your chatbox says why."
+        wait(ticks(show.out))
+        if (!going()) return null
+        show.words?.let { words ->
+            player.facePawn(pet)
+            pet.facePawn(player)
+            if (!speak(player, job, pet, words)) return null
+            player.closeFilmChat()
+            pet.resetFacePawn()
+        }
+        job.goal?.let { goal ->
+            player.resetFacePawn()
+            player.walkTo(goal, MovementQueue.StepType.FORCED_WALK)
+            for (tick in 0..ticks(show.walk)) {
+                if (player.tile == goal) break
+                wait(1)
+                if (!going()) return null
+            }
+        }
+        val monster = job.monster?.takeIf { player.world.npcs.contains(it) } ?: return "The monster is gone."
+        pet.attr[PHOTO_ACTOR_ATTR] = true
+        player.faceTile(monster.tile)
+        if (!BarrowsPets.command(player, monster, silent = true)) return "${job.pet.petName} can't fight here: go to another place."
+        if (!attacked(player, job, 0, Show.REACH)) return if (going()) "${job.pet.petName} can't get to the monster: stand on an open spot." else null
+        wait(ticks(show.fight))
+        if (!going()) return null
+        if (show.special && Kind.SPECIAL in PetFilm.kinds(job.pet)) {
+            if (PetFilm.needsWounds(job.pet, Kind.SPECIAL)) pet.setCurrentLifepoints(pet.getMaximumLifepoints() * 2 / 5)
+            job.film.specialNext()
+            if (attacked(player, job, job.film.attacks, Show.SWING)) wait(Show.SEEN)
+            if (!going()) return null
+        }
+        pet.removeCombatTarget()
+        quiet(monster)
+        Pets.current(player)?.let { Pets.pickUp(player, it) }
+        wait(ticks(show.gone))
+        return null
+    }
+
+    /** Waits until he attacked more than [before] times, at most [ticks]. */
+    private suspend fun QueueTask.attacked(player: Player, job: Job, before: Int, ticks: Int): Boolean {
+        for (tick in 0 until ticks) {
+            if (job.film.attacks > before) return true
+            wait(1)
+            if (player.attr[JOB] !== job) return false
+        }
+        return job.film.attacks > before
     }
 
     // ---- the stage --------------------------------------------------------------------------------------------------------------
@@ -473,7 +617,7 @@ internal object PhotoPets {
         player.attr.remove(JOB)
         PetFilm.stop(player)
         job.monster?.let { if (player.attr[STAGE]?.monster === it) quiet(it) else PhotoStudio.removeMonster(job.scene, it) }
-        if (job.film.kind == Kind.TALK) player.interruptQueues()
+        if (job.film.kind == Kind.TALK || job.show?.words != null) player.closeFilmChat()
         player.resetFacePawn()
         Pets.current(player)?.let { pet ->
             pet.removeCombatTarget()

@@ -14,18 +14,28 @@ import gg.rsmod.plugins.content.skills.summoning.FightingPet.Special
  * nothing changes. Only PhotoPets (the studio, so the owner alone) puts it there.
  */
 class PetFilm(val kind: Kind, val line: String? = null) {
-    enum class Kind { SPAWN, FOLLOW, TALK, ATTACK, SPECIAL, EFFECT, DESPAWN }
+    enum class Kind { SPAWN, FOLLOW, TALK, ATTACK, SPECIAL, EFFECT, DESPAWN, SHOW }
 
     /** He stands ready beside his target and waits until the camera runs. */
     var holds = true
     var inPlace = false
-    private var due = kind == Kind.SPECIAL || kind == Kind.EFFECT
+    private var due: Kind? = kind.takeIf { it == Kind.SPECIAL || it == Kind.EFFECT }
+
+    /** Attacks he made in this film. */
+    var attacks = 0
+        private set
 
     /** The next attack is the special move or the effect this film is about: once, what comes after it is an ordinary attack. */
-    fun forces(wanted: Kind): Boolean = due && kind == wanted
+    fun forces(wanted: Kind): Boolean = due == wanted
+
+    /** [Kind.SHOW]: his next attack is his special move. */
+    fun specialNext() {
+        due = Kind.SPECIAL
+    }
 
     fun shown() {
-        due = false
+        due = null
+        attacks++
     }
 
     /**
@@ -66,7 +76,7 @@ class PetFilm(val kind: Kind, val line: String? = null) {
             when (kind) {
                 Kind.SPAWN -> Moment.APPEARS
                 Kind.FOLLOW -> Moment.RANDOM
-                Kind.TALK -> null
+                Kind.TALK, Kind.SHOW -> null
                 Kind.ATTACK -> Moment.FIGHTS
                 Kind.SPECIAL -> Moment.SPECIAL
                 Kind.EFFECT -> Moment.EFFECT
@@ -87,7 +97,7 @@ class PetFilm(val kind: Kind, val line: String? = null) {
                 // Seen as the set's own light, or as his little one that jumps at the enemy.
                 Effect.DRAIN -> pet is BarrowsPets.Brother || pet.companion != null
                 Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.DEFILER, Effect.LEECH_PRAYER, Effect.LEECH_BLOOD, Effect.COWS,
-                Effect.HOPELESS, Effect.FETCH,
+                Effect.HOPELESS, Effect.FETCH, Effect.MIASMA,
                 -> false
             }
 

@@ -24,11 +24,11 @@ import kotlin.test.assertTrue
 class PhotoPetsTests {
     @Test
     fun `every pet can be filmed coming out, following, talking, fighting and leaving, and has something to say`() {
-        assertEquals(22, FightingPet.ALL.size)
+        assertEquals(32, FightingPet.ALL.size)
         for (pet in FightingPet.ALL) {
             val kinds = PetFilm.kinds(pet)
             assertTrue(kinds.containsAll(listOf(Kind.SPAWN, Kind.FOLLOW, Kind.TALK, Kind.ATTACK, Kind.DESPAWN)), pet.petName)
-            for (kind in kinds) {
+            for (kind in kinds - Kind.SHOW) {
                 val lines = PhotoPets.choices(pet, kind)
                 assertTrue(lines.isNotEmpty(), "${pet.petName} $kind")
                 // One console message carries at most 200 characters; the tab cuts what is longer than 120.
@@ -52,7 +52,8 @@ class PhotoPetsTests {
     @Test
     fun `only who has a special move or an effect to see gets that film`() {
         val without = FightingPet.ALL.filter { Kind.SPECIAL !in PetFilm.kinds(it) }
-        assertEquals(setOf<FightingPet>(UniquePet.LIL_CHICKEN, UniquePet.DURIAL321, UniquePet.LIL_DICK, UniquePet.SMALL_MARK, UniquePet.COW1337), without.toSet())
+        val gear = listOf(UniquePet.AMLODD, UniquePet.CADARN, UniquePet.CRWYS, UniquePet.IORWERTH, UniquePet.MEILYR, UniquePet.TRAHAEARN, UniquePet.ANNIHILATION, UniquePet.ZURIEL)
+        assertEquals(setOf<FightingPet>(UniquePet.LIL_CHICKEN, UniquePet.DURIAL321, UniquePet.LIL_DICK, UniquePet.SMALL_MARK, UniquePet.COW1337) + gear, without.toSet())
         val effects = FightingPet.ALL.filter { Kind.EFFECT in PetFilm.kinds(it) }
         assertEquals(setOf(Brother.AHRIM, Brother.GUTHAN, Brother.KARIL, Brother.TORAG, UniquePet.DURIAL321, UniquePet.STRANGER, UniquePet.SPOOKY_QUEEN), effects.toSet())
         assertEquals("Cow", PhotoPets.monsterFor(UniquePet.COW1337))
@@ -86,14 +87,48 @@ class PhotoPetsTests {
     }
 
     @Test
-    fun `a conversation is cut to the length of the film but the pet always gets a word in`() {
-        for (pet in FightingPet.ALL) for (talk in PhotoPets.talks(pet)) for (seconds in listOf(2, 4, 6, 10)) {
-            val chat = talk.lines
-            val short = PhotoPets.shortTalk(chat, seconds)
-            assertTrue(short.first().pet && talk.label.endsWith(short.first().text), "${pet.petName} $seconds: the chosen line comes first")
-            assertTrue(short.size == 1 || short == chat.take(short.size), "from the beginning")
-            assertTrue(short.size == 1 || short.sumOf { PhotoPets.readTicks(it.text) } <= seconds * 5 / 3, "${pet.petName} $seconds: ${short.map { it.text }}")
+    fun `a film of a conversation is long enough for all of it`() {
+        for (pet in FightingPet.ALL) for (talk in PhotoPets.talks(pet)) {
+            assertTrue(talk.label.endsWith(talk.lines.first().text), "${pet.petName}: the chosen line comes first")
+            assertTrue(talk.lines.any { it.pet }, "${pet.petName}: ${talk.label}")
+            val whole = PhotoPets.words(talk.lines, 0)
+            assertEquals(talk.lines, whole.lines, "${pet.petName}: all of it")
+            assertTrue(whole.ticks == talk.lines.sumOf { PhotoPets.readTicks(it.text) } && whole.ticks <= 75, "${pet.petName} ${whole.ticks}: ${talk.label}")
+            for (seconds in listOf(3, 5, 10, 15)) {
+                val some = PhotoPets.words(talk.lines, seconds)
+                assertTrue(some.lines == talk.lines.take(some.lines.size) && some.lines.any { it.pet }, "${pet.petName} $seconds: ${talk.label}")
+                assertTrue(some.ticks * 3 >= seconds * 5 - 5 && some.ticks >= some.lines.sumOf { PhotoPets.readTicks(it.text) }, "${pet.petName} $seconds: his own time, every line can be read")
+            }
         }
+    }
+
+    @Test
+    fun `the whole show has a time for every part`() {
+        val show = PhotoPets.Show.of("1,3,5")
+        assertTrue(show.special && show.walk == 3 && show.fight == 5)
+        val without = PhotoPets.Show.of("0,3,5")
+        assertFalse(without.special)
+        assertTrue(show.seconds > without.seconds, "the special move takes time of its own")
+        assertEquals(3, PhotoPets.Show.of("0,3,8").seconds - without.seconds, "longer fighting makes the film as much longer")
+        assertTrue(PhotoPets.Show.of("1,99,99,99,99").seconds + 45 <= 120, "with the longest conversation never longer than the client records")
+        assertEquals(5, PhotoPets.Show.of(null).fight)
+        val slow = PhotoPets.Show.of("0,3,5,5,6")
+        assertTrue(slow.out == 5 && slow.gone == 6 && slow.seconds == without.seconds + 5, "coming out and going away have a time as well")
+        val talks = PhotoPets.Show.of("0,3,5,3,3,0,5", Brother.KARIL)
+        assertTrue(assertNotNull(talks.words).lines.any { it.pet } && talks.seconds > without.seconds, "talking has a time of its own")
+        assertNull(PhotoPets.Show.of("0,3,5,3,3", Brother.KARIL).words, "only when it is asked for")
+        val start = gg.rsmod.game.model.Tile(3300, 3140)
+        assertEquals(gg.rsmod.game.model.Tile(3309, 3140), PhotoPets.beyond(start, start.transform(5, 0, 0)), "the monster is not on their way")
+        assertEquals(gg.rsmod.game.model.Tile(3300, 3131), PhotoPets.beyond(start, start.transform(0, -5, 0)))
+        val film = PetFilm(Kind.SHOW)
+        assertFalse(film.forces(Kind.SPECIAL), "first he fights as always")
+        film.shown()
+        film.specialNext()
+        assertTrue(film.forces(Kind.SPECIAL))
+        film.shown()
+        assertFalse(film.forces(Kind.SPECIAL), "once")
+        assertEquals(2, film.attacks)
+        for (pet in FightingPet.ALL) assertTrue(Kind.SHOW in PetFilm.kinds(pet), pet.petName)
     }
 
     @Test

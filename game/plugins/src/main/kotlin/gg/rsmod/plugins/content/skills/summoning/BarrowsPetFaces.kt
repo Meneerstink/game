@@ -58,6 +58,13 @@ object BarrowsPetFaces {
             UniquePet.FEAR_REAPER -> Faces(calm = 9788, angry = 9792, sad = 9760, laugh = 9841, worried = 9773)
             UniquePet.SPOOKY_QUEEN -> Faces(calm = 9832, angry = 9785, sad = 9761, laugh = 9840, worried = 9836)
             UniquePet.GHOST_QUEEN -> Faces(calm = 9844, angry = 9789, sad = 9757, laugh = 9840, worried = 9827)
+            // GEARPETS-2712: whole faces of the character customizer. Amlodd, Iorwerth, Meilyr and Annihilation have an OSRS head.
+            UniquePet.CADARN -> Faces(calm = 9788, angry = 9792, sad = 9760, laugh = 9841, worried = 9773)
+            UniquePet.CRWYS -> Faces(calm = 9847, angry = 9789, sad = 9757, laugh = 9840, worried = 9827, happy = 9850)
+            UniquePet.TRAHAEARN -> Faces(calm = 9850, angry = 9785, sad = 9761, laugh = 9841, worried = 9836)
+            UniquePet.MORRIGAN -> Faces(calm = 9844, angry = 9792, sad = 9757, laugh = 9841, worried = 9827)
+            UniquePet.ZURIEL -> Faces(calm = 9832, angry = 9785, sad = 9761, laugh = 9840, worried = 9836)
+            UniquePet.DEADMAN -> Faces(calm = 9838, angry = 9781, sad = 9764, laugh = 9840, worried = 9775)
             else -> null
         }
 

@@ -10,8 +10,13 @@ import gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantMaledictus
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.mechanics.pvp.breach.BreachMonsters
+import gg.rsmod.plugins.content.mechanics.weapons.HandCannon
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Effect
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Special
+
+/** GEARPETS-2712: what the pets with a Bow of Faerdhinen (c) have in common; its arrow has the colour of the clan ([CrystalColours.Clan]). */
+private const val CRYSTAL_BOW_SOUND = Sfx.CRYSTAL_BOW2
+private const val HUMAN = 90
 
 /**
  * PETS-9-2712 (owner 2026-12-27: "ok helemaal akkoord met de pets"): twelve pets that fight exactly as the Barrows pets do - 300 hitpoints, an
@@ -60,6 +65,7 @@ enum class UniquePet(
     override val companion: PetCompanions.Kind? = null,
     private val arrival: Int? = null,
     override val iceCycles: Int = 0,
+    override val dance: Int = -1,
 ) : FightingPet {
     LIL_CHICKEN(
         "Lil' Chicken", 3375, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 78, 4, 3, 1, 2302, 2302, 2301, Sfx.EVIL_CHICKEN_ATTACK,
@@ -144,6 +150,60 @@ enum class UniquePet(
         projectile = OsrsGfx.DRAGON_JAVELIN_TRAVEL, projectileType = ProjectileType.JAVELIN, defendSound = Sfx.HALLOWEEN_GHOST_HIT,
         deathSound = Sfx.HALLOWEEN_GHOST_DEATH, risesAs = "ghost_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.PUP, arrival = Sfx.BIGGHOST_APPEAR,
         iceCycles = BarrowsPets.ICE_CYCLES,
+    ),
+
+    // GEARPETS-2712 (owner 2026-12-27): ten dressed in gear, their looks his approved plate, the numbers his answers: 5 on a monster and 4 on a
+    // player, Morrigan and Deadman 6 and 4; an effect only where the gear has one (the Amulet of blood fury, Miasmic Barrage), a special only
+    // where the weapon has one (Hand cannon, Voidwaker); the four funny ones dance now and then.
+    AMLODD(
+        "Amlodd", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 92, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        Sfx.FOOT_TRAMP_1, Sfx.BARBASSAULT_HORN, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.CRYSTAL_OF_AMLODD, Items.BLUE_PARTYHAT),
+        graphic = OsrsGfx.FAERDHINEN_AMLODD_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_AMLODD_TRAVEL, projectileType = ProjectileType.ARROW,
+    ),
+    CADARN(
+        "Cadarn", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 91, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        Sfx.FOOT_TRAMP_1, Sfx.BARBARIAN_GRUNT_ATTACK, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.SHEARS, Items.PINK_DYE),
+        graphic = OsrsGfx.FAERDHINEN_CADARN_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_CADARN_TRAVEL, projectileType = ProjectileType.ARROW, dance = 2414,
+    ),
+    CRWYS(
+        "Crwys", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 93, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        Sfx.FOOT_TRAMP_1, Sfx.GRIM_GIANT_ROAR, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.BANANA, Items.BLUE_DYE),
+        graphic = OsrsGfx.FAERDHINEN_CRWYS_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_CRWYS_TRAVEL, projectileType = ProjectileType.ARROW, dance = 4280,
+    ),
+    IORWERTH(
+        "Iorwerth", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 94, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        Sfx.FOOT_TRAMP_1, Sfx.TOL_WHISTLE_RUNESCAPE, Effect.LEECH_BLOOD, Special.NONE, scale = 80, props = listOf(Items.HAND_MIRROR, Items.BONES),
+        graphic = OsrsGfx.FAERDHINEN_IORWERTH_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_IORWERTH_TRAVEL, projectileType = ProjectileType.ARROW, dance = 2106,
+    ),
+    MEILYR(
+        "Meilyr", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 92, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        Sfx.FOOT_TRAMP_1, Sfx.MOURNING_SNEEZE, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.BUCKET_OF_WATER, Items.DIRTY_LAUNDRY),
+        graphic = OsrsGfx.FAERDHINEN_ARROW_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_ARROW_TRAVEL, projectileType = ProjectileType.ARROW,
+    ),
+    TRAHAEARN(
+        "Trahaearn", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 90, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        Sfx.FOOT_TRAMP_1, Sfx.HOWL1, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.BEER, Items.LYRE),
+        graphic = OsrsGfx.FAERDHINEN_TRAHAEARN_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_TRAHAEARN_TRAVEL, projectileType = ProjectileType.ARROW, dance = 3543,
+    ),
+    ANNIHILATION(
+        "Annihilation", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 95, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        Sfx.FOOT_TRAMP_1, Sfx.DEMON_ATTACK, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.BLACK_CANDLE, Items.BALL_OF_WOOL),
+        graphic = OsrsGfx.FAERDHINEN_ARROW_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_ARROW_TRAVEL, projectileType = ProjectileType.ARROW,
+    ),
+    MORRIGAN(
+        "Morrigan", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 96, 6, 4, 8, HandCannon.FIRE_ANIMATION, Anims.BLOCK_UNARMED, 836, -1,
+        Sfx.FOOT_TRAMP_1, Sfx.TOB_BLOAT_SHOUT, Effect.NONE, Special.AIMED_SHOT, scale = 80, props = listOf(Items.HAND_CANNON, Items.GUNPOWDER),
+        graphic = HandCannon.FIRE_GRAPHIC, projectile = HandCannon.SHOT_GRAPHIC, projectileType = ProjectileType.HAND_CANNON,
+    ),
+    ZURIEL(
+        "Zuriel", HUMAN, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 5, 4, 8, 10518, Anims.BLOCK_SHIELD, 836, 5371,
+        Sfx.FOOT_TRAMP_1, Sfx.SHADE_SIGH, Effect.MIASMA, Special.NONE, scale = 80, props = listOf(Items.ZURIELS_STAFF, Items.CUP_OF_TEA),
+        // Miasmic Barrage (CombatSpell.MIASMIC_BARRAGE, SpellSounds); it has nothing that flies.
+        graphic = 1853, impactGraphic = 1854, impactHeight = 0, impactSound = 5369,
+    ),
+    DEADMAN(
+        "Deadman", HUMAN, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 97, 6, 4, 1, 390, Anims.BLOCK_SHIELD, 836, 2500,
+        Sfx.DAGGANOTH_PLATE_BODY, Sfx.WATCHTOWER_SHAMAN_CRY, Effect.LEECH_BLOOD, Special.DISRUPT, scale = 80, props = listOf(Items.VOIDWAKER, Items.COINS_995),
     ),
     ;
 
