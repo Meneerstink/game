@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 class PhotoPetsTests {
     @Test
     fun `every pet can be filmed coming out, following, talking, fighting and leaving, and has something to say`() {
-        assertEquals(22, FightingPet.ALL.size)
+        assertEquals(32, FightingPet.ALL.size)
         for (pet in FightingPet.ALL) {
             val kinds = PetFilm.kinds(pet)
             assertTrue(kinds.containsAll(listOf(Kind.SPAWN, Kind.FOLLOW, Kind.TALK, Kind.ATTACK, Kind.DESPAWN)), pet.petName)
@@ -52,7 +52,8 @@ class PhotoPetsTests {
     @Test
     fun `only who has a special move or an effect to see gets that film`() {
         val without = FightingPet.ALL.filter { Kind.SPECIAL !in PetFilm.kinds(it) }
-        assertEquals(setOf<FightingPet>(UniquePet.LIL_CHICKEN, UniquePet.DURIAL321, UniquePet.LIL_DICK, UniquePet.SMALL_MARK, UniquePet.COW1337), without.toSet())
+        val gear = listOf(UniquePet.AMLODD, UniquePet.CADARN, UniquePet.CRWYS, UniquePet.IORWERTH, UniquePet.MEILYR, UniquePet.TRAHAEARN, UniquePet.ANNIHILATION, UniquePet.ZURIEL)
+        assertEquals(setOf<FightingPet>(UniquePet.LIL_CHICKEN, UniquePet.DURIAL321, UniquePet.LIL_DICK, UniquePet.SMALL_MARK, UniquePet.COW1337) + gear, without.toSet())
         val effects = FightingPet.ALL.filter { Kind.EFFECT in PetFilm.kinds(it) }
         assertEquals(setOf(Brother.AHRIM, Brother.GUTHAN, Brother.KARIL, Brother.TORAG, UniquePet.DURIAL321, UniquePet.STRANGER, UniquePet.SPOOKY_QUEEN), effects.toSet())
         assertEquals("Cow", PhotoPets.monsterFor(UniquePet.COW1337))
