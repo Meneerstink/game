@@ -258,6 +258,9 @@ object DmmItems {
         val boost = heartBoost(base, saturated)
         player.skills.alterCurrentLevel(Skills.MAGIC, boost, boost)
         player.timers[HEART_COOLDOWN] = if (saturated) SATURATED_COOLDOWN_TICKS else IMBUED_COOLDOWN_TICKS
+        // SPELER-20261226-17: OSRS plays the self-imbue cast (its frames carry the sound) and the heart's own flash.
+        player.animate(gg.rsmod.plugins.content.items.osrs.OsrsSeq.HUMAN_CAST_SELFIMBUE)
+        player.graphic(if (saturated) gg.rsmod.plugins.content.items.osrs.OsrsGfx.SATURATED_HEART_IMPACT else gg.rsmod.plugins.content.items.osrs.OsrsGfx.IMBUED_HEART_IMPACT)
         player.message("You feel your magical power surge.")
     }
     /** Ring of wealth (i): 25487 uncharged, 25488 (i5) .. 25492 (i1); each teleport uses a charge (same destinations as the plain ring). */

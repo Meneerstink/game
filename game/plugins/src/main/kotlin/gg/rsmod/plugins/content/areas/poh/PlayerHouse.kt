@@ -544,6 +544,9 @@ object PlayerHouse {
     const val ALTAR_MARKER = 62928
     const val PORTAL_MARKER = 62930
 
+    /** The mounted glory's own icon, an amulet (SPELER-20261227-3; PohMinimapIconTool). */
+    const val GLORY_MARKER = 74306
+
     /** Marble teleport portals (2009scape Decoration MARBLE_*_PORTAL). */
     const val VARROCK_PORTAL = 13629
     const val FALADOR_PORTAL = 13631
@@ -985,6 +988,7 @@ object PlayerHouse {
      */
     private fun furnishPortalChamber(room: RoomFrame) {
         room.spawn(GLORY, 5, 3, 1, 0)
+        room.spawn(GLORY_MARKER, 22, 0, 3, 1)
     }
 
     /**

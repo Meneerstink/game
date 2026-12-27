@@ -24,7 +24,7 @@ import gg.rsmod.plugins.content.skills.summoning.Pets
  *    give at the bottom (N268, owner 2026-10-24; a breach monster's chest-list roll gives the chest's pets too).
  *  - Clues: five complete OSRS cache-enum pages plus shared rewards ([ClueLogPages]).
  *  - Minigames (N276): Pest Control, the Void Knight reward items as OSRS lists them (+ the 2011 deflector this server sells).
- *  - Other: the five Beast of burden trinkets (N423), every pet.
+ *  - Other: the five Beast of burden trinkets (N423), every pet in OSRS' order.
  */
 object CollectionLogPages {
     enum class Category(val title: String) { BOSSES("Bosses"), RAIDS("Raids"), CLUES("Clues"), MINIGAMES("Minigames"), OTHER("Other"), DEADMAN("Deadman") }
@@ -47,20 +47,20 @@ object CollectionLogPages {
         mapOf(
             "king black dragon" to listOf("Prince black dragon", "Kbd heads", "Dragon pickaxe", "Draconic visage"),
             "kalphite queen" to listOf("Kalphite princess", "Kq head", "Jar of sand", "Dragon 2h sword", "Dragon chainbody", "Dragon pickaxe"),
-            "chaos elemental" to listOf("Pet chaos elemental", "Dragon 2h sword", "Dragon pickaxe"),
+            "chaos elemental" to listOf("Pet chaos elemental", "Dragon pickaxe", "Dragon 2h sword"),
             // N522: OSRS Wiki Collection log "Chaos Fanatic" / "Crazy Archaeologist" (3 items each).
-            "chaos fanatic" to listOf("Odium shard 1", "Malediction shard 1", "Pet chaos elemental"),
+            "chaos fanatic" to listOf("Pet chaos elemental", "Odium shard 1", "Malediction shard 1"),
             "crazy archaeologist" to listOf("Odium shard 2", "Malediction shard 2", "Fedora"),
-            // N522: OSRS Wiki Collection log "Scorpia" (3 items).
-            "scorpia" to listOf("Odium shard 3", "Malediction shard 3", "Scorpia's offspring"),
+            // N522: OSRS Collection log "Scorpia" (cache 2686).
+            "scorpia" to listOf("Scorpia's offspring", "Odium shard 3", "Malediction shard 3", "Dragon 2h sword"),
             // N522 bundle 5: OSRS Wiki Collection log "Callisto and Artio" / "Vet'ion and Calvar'ion" (6 items each; Artio and Calvar'ion
             // share the page, [PAIRS]).
             "callisto" to listOf("Callisto cub", "Tyrannical ring", "Dragon pickaxe", "Dragon 2h sword", "Claws of Callisto", "Voidwaker hilt"),
             "vet'ion" to listOf("Vet'ion Jr.", "Ring of the gods", "Dragon pickaxe", "Dragon 2h sword", "Skull of Vet'ion", "Voidwaker blade"),
             // N522: OSRS Wiki Collection log "Venenatis and Spindel" (6 items).
-            "venenatis" to listOf("Venenatis spiderling", "Fangs of Venenatis", "Voidwaker gem", "Dragon 2h sword", "Dragon pickaxe", "Treasonous ring"),
+            "venenatis" to listOf("Venenatis spiderling", "Treasonous ring", "Dragon pickaxe", "Dragon 2h sword", "Fangs of Venenatis", "Voidwaker gem"),
             "corporeal beast" to listOf("Pet dark core", "Elysian sigil", "Spectral sigil", "Arcane sigil", "Holy elixir", "Spirit shield", "Jar of spirits"),
-            "giant mole" to listOf("Baby mole", "Mole skin", "Mole claw"),
+            "giant mole" to listOf("Baby mole", "Mole skin", "Mole claw", "Immaculate mole skin"),
             "general graardor" to listOf("Pet general graardor", "Bandos chestplate", "Bandos tassets", "Bandos boots", "Bandos hilt", "Godsword shard 1", "Godsword shard 2", "Godsword shard 3"),
             "commander zilyana" to listOf("Pet zilyana", "Armadyl crossbow", "Saradomin hilt", "Saradomin sword", "Saradomin's light", "Godsword shard 1", "Godsword shard 2", "Godsword shard 3"),
             "kree'arra" to listOf("Pet kree'arra", "Armadyl helmet", "Armadyl chestplate", "Armadyl chainskirt", "Armadyl hilt", "Godsword shard 1", "Godsword shard 2", "Godsword shard 3"),
@@ -69,7 +69,7 @@ object CollectionLogPages {
             "dagannoth kings" to listOf("Pet dagannoth prime", "Pet dagannoth supreme", "Pet dagannoth rex", "Berserker ring", "Archers' ring", "Seers' ring", "Warrior ring", "Dragon hatchet", "Seercull", "Mud battlestaff"),
             // OSRS Wiki 'Collection log' 23-12-2026 (Hydra leather is the item the gloves are made of).
             "alchemical hydra" to listOf("Ikkle Hydra", "Hydra's claw", "Hydra tail", "Hydra leather", "Hydra's fang", "Hydra's eye", "Hydra's heart", "Dragon knife", "Dragon thrownaxe", "Jar of chemicals", "Alchemical hydra heads"),
-            "sarachnis" to listOf("Sraracha", "Jar of eyes", "Giant egg sac(full)", "Sarachnis cudgel"),
+            "sarachnis" to listOf("Sraracha", "Jar of eyes", "Giant egg sac(full)", "Sarachnis cudgel", "Pristine spider silk"),
             "skotizo" to listOf("Skotos", "Jar of darkness", "Dark claw", "Dark totem", "Uncut onyx", "Ancient shard"),
             "tztok-jad" to listOf("Tzrek-jad", "Fire cape"),
             // DONOR-2312-BAZEN-KLEIN: OSRS Wiki Collection log "Zulrah" (10 items).
@@ -124,6 +124,48 @@ object CollectionLogPages {
             "callisto" to ("artio" to "Callisto and Artio"),
             "vet'ion" to ("calvar'ion" to "Vet'ion and Calvar'ion"),
         )
+
+    /**
+     * SPELER-20261226-19 (owner: "collection log volledig checken op sorteren van items zeker bij deadman kopje"): one order for both Deadman
+     * pages, so a set always stands in the same place - per warrior the head, body, legs and then the weapons, the robes, the other
+     * weapons and the trinkets. OSRS has no page for either; its own pages keep a set together the same way.
+     */
+    val DEADMAN_ORDER: List<Int> by lazy {
+        val trinkets = gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.values().mapNotNull { it.local }
+        listOf(
+            Items.VESTAS_CHAINBODY, Items.VESTAS_PLATESKIRT, Items.VESTAS_LONGSWORD, Items.VESTAS_SPEAR,
+            Items.STATIUSS_FULL_HELM, Items.STATIUSS_PLATEBODY, Items.STATIUSS_PLATELEGS, Items.STATIUSS_WARHAMMER,
+            Items.MORRIGANS_COIF, Items.MORRIGANS_LEATHER_BODY, Items.MORRIGANS_LEATHER_CHAPS, Items.MORRIGANS_THROWING_AXE, Items.MORRIGANS_JAVELIN,
+            Items.ZURIELS_HOOD, Items.ZURIELS_ROBE_TOP, Items.ZURIELS_ROBE_BOTTOM, Items.ZURIELS_STAFF,
+            Items.ELDER_CHAOS_HOOD, Items.ELDER_CHAOS_TOP, Items.ELDER_CHAOS_ROBE,
+            Items.MYSTIC_ROBE_TOP, Items.MYSTIC_ROBE_BOTTOM,
+            Items.SARADOMIN_BODY, Items.SARADOMIN_CHAPS, Items.ZAMORAK_BODY, Items.ZAMORAK_CHAPS, Items.ARMADYL_BODY, Items.ARMADYL_CHAPS,
+            Items.ANCIENT_STAFF, Items.MASTER_WAND, Items.MAGES_BOOK, Items.HEAVY_BALLISTA,
+            Items.VOIDWAKER_BLADE, Items.VOIDWAKER_GEM, Items.VOIDWAKER_HILT,
+            Items.TRINKET_OF_FAIRIES, Items.TRINKET_OF_UNDEAD,
+        ) + trinkets
+    }
+
+    /** OSRS Collection log "All Pets" in the cache's order (cache 2686); our other pets follow by name. */
+    val PET_ORDER: List<String> =
+        listOf(
+            "Abyssal orphan", "Ikkle Hydra", "Callisto cub", "Hellpuppy", "Pet Chaos Elemental", "Pet Zilyana", "Pet dark core",
+            "Pet Dagannoth Prime", "Pet Dagannoth Supreme", "Pet Dagannoth Rex", "TzRek-Jad", "Pet General Graardor", "Baby Mole", "Noon",
+            "Jal-Nib-Rek", "Kalphite Princess", "Prince Black Dragon", "Pet Kraken", "Pet Kree'arra", "Pet K'ril Tsutsaroth", "Scorpia's offspring",
+            "Skotos", "Pet Smoke Devil", "Venenatis spiderling", "Vet'ion jr.", "Vorki", "Phoenix", "Pet Snakeling", "Olmlet", "Lil' Zik",
+            "Bloodhound", "Pet Penance Queen", "Heron", "Rock golem", "Beaver", "Baby chinchompa", "Giant Squirrel", "Tangleroot", "Rocky",
+            "Rift guardian", "Herbi", "Chompy chick", "Sraracha", "Smolcano", "Youngllef", "Little Nightmare", "Lil' Creator", "Tiny tempor",
+            "Nexling", "Abyssal protector", "Tumeken's guardian", "Muphin", "Wisp", "Baron", "Butch", "Lil'viathan", "Scurry", "Smol Heredit",
+            "Quetzin", "Nid", "Huberte", "Moxi", "Bran", "Yami", "Dom", "Soup", "Gull", "Beef", "Maggot marquess", "Mr McGroot", "Aggy",
+        ).map { it.lowercase() }
+
+    /** [pets] in OSRS' order, the ones OSRS does not list behind them by name. */
+    fun sortPets(pets: List<Int>, name: (Int) -> String): List<Int> =
+        pets.sortedWith(compareBy({ PET_ORDER.indexOf(name(it).lowercase()).let { at -> if (at < 0) PET_ORDER.size else at } }, { name(it).lowercase() }))
+
+    /** Weapons and armour first, both parts in [DEADMAN_ORDER]; what that list does not name keeps its place behind it. */
+    fun sortDeadman(items: List<Int>, isGear: (Int) -> Boolean): List<Int> =
+        items.distinct().sortedWith(compareBy({ !isGear(it) }, { DEADMAN_ORDER.indexOf(it).let { at -> if (at < 0) DEADMAN_ORDER.size else at } }))
 
     @Volatile private var built: List<Page>? = null
 
@@ -210,13 +252,13 @@ object CollectionLogPages {
         pages.sortWith(compareBy { it.name.lowercase() })
         // ---- Deadman: N268 (owner 2026-10-24) weapons and armour first, then the rest, the pets at the bottom; N316 the chest has only
         // the pets without a boss here; N306 the breach page has the breach bosses' own pets, no chest pets.
-        val chestPets = DeadmanChestLoot.pets().map { it.second }.distinct()
-        fun gearFirst(items: List<Int>) = items.distinct().sortedBy { if (DropGroups.category(world, it) == DropGroups.Group.GEAR) 0 else 1 }
+        val chestPets = sortPets(DeadmanChestLoot.pets().map { it.second }.distinct(), ::name)
+        fun gearFirst(items: List<Int>) = sortDeadman(items) { DropGroups.category(world, it) == DropGroups.Group.GEAR }
         val chestItems = (gearFirst(DeadmanChestLoot.FIXED.map { it.item } + PrayerScrolls.SCROLLS.toList() + Items.RUINOUS_POWERS) + chestPets).distinct()
         pages += Page("chest", Category.DEADMAN, "Deadman's Chest", listOf("chest"), chestItems, "Deadman's Chests opened")
         val breaches = sources.filter { it.kind == DropSources.Kind.BREACH }
         val breachKeys = breaches.map { it.key }
-        val breachPets = breaches.flatMap { it.npcs.toList() }.mapNotNull { Pets.dropFor(it)?.pet }.distinct().mapNotNull { Pets.baseItem(it) }.sortedBy { name(it) }
+        val breachPets = breaches.flatMap { it.npcs.toList() }.mapNotNull { Pets.dropFor(it)?.pet }.distinct().mapNotNull { Pets.baseItem(it) }.let { sortPets(it, ::name) }
         val breachItems = (gearFirst(BreachLoot.MEGA_RARE + BreachLoot.RARE.map { it.item } + listOfNotNull(BreachIds.ARCHAIC_EMBLEM_TIER_5.takeIf { it > 0 && !gg.rsmod.plugins.content.mechanics.deadman.BreachRetirement.enabled }) + PrayerScrolls.SCROLLS.toList() + Items.RUINOUS_POWERS) + breachPets).distinct()
         pages += Page("breach", Category.DEADMAN, "Breaches", breachKeys, breachItems, "Breach monster kills")
         // ---- Clues: enum order and every item, including shared rewards and milestone cases.
@@ -260,7 +302,7 @@ object CollectionLogPages {
             if (mages.isNotEmpty()) pages += Page("fire_ruby", Category.OTHER, "Fire ruby", mages.map { it.key }, listOf(ruby))
         }
         // ---- Other: every pet.
-        val pets = Pets.infos.keys.mapNotNull { Pets.baseItem(it) }.distinct().sortedBy { name(it) }
+        val pets = sortPets(Pets.infos.keys.mapNotNull { Pets.baseItem(it) }.distinct(), ::name)
         if (pets.isNotEmpty()) pages += Page("pets", Category.OTHER, "All Pets", emptyList(), pets)
         // Never without a log: when these pages cannot be built, the others still are.
         runCatching { CollectionLogOsrsPages.addTo(pages, player) }.onFailure { gg.rsmod.game.model.Trace.crash("collection log OSRS pages", it) }
