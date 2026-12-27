@@ -133,13 +133,27 @@ class AdminItemsTests {
             combat = setOf(1, 2, 10_000, 12_345, AdminMonsters.FIRST_OSRS_ID + 5, 15_180, 16_080), drops = setOf(2), slayer = { it > AdminMonsters.FIRST_OSRS_ID },
         )
         assertEquals(listOf(50, AdminMonsters.FIRST_OSRS_ID + 5, 12_345, 2), list.map { it.id })
-        assertEquals(listOf(AdminMonsters.Category.BOSSES, AdminMonsters.Category.SLAYER, AdminMonsters.Category.OTHER), list.take(3).map { it.category })
+        assertEquals(listOf(AdminMonsters.Category.BOSSES, AdminMonsters.Category.SLAYER, AdminMonsters.Category.PEOPLE), list.take(3).map { it.category })
         assertTrue(AdminMonsters.lines(list).contains("admnpc|01b|${(AdminMonsters.FIRST_OSRS_ID + 5).toString(36)}".replace("|01b|", "|11b|")))
         // A 3 x 3 monster next to the player never stands on him, and the nearest places come first.
         val from = Tile(3200, 3200)
         val places = AdminMonsters.around(from, 3).toList()
         assertTrue(places.none { from.x in it.x..it.x + 2 && from.z in it.z..it.z + 2 })
         assertTrue(places.take(12).all { from.x in it.x - 1..it.x + 3 && from.z in it.z - 1..it.z + 3 })
+    }
+
+    @Test
+    fun `every monster stands with its own kind`() {
+        val kinds = mapOf(
+            "Green dragon" to "DRAGONS", "Skeletal Wyvern" to "DRAGONS", "Lesser demon" to "DEMONS", "Imp Champion" to "DEMONS", "Skeleton Mage" to "UNDEAD", "Undead cow" to "UNDEAD",
+            "Revenant ork" to "UNDEAD", "Vampyre Juvinate" to "UNDEAD", "Hill Giant" to "GIANTS", "Troll general" to "GIANTS", "Giant rat" to "ANIMALS", "Giant bat" to "ANIMALS",
+            "Shadow spider" to "CRAWLIES", "Goblin guard" to "SMALL_FOLK", "Fire elemental" to "ELEMENTALS", "Animated Rune Armour" to "ELEMENTALS", "Guard" to "PEOPLE",
+            "Sir Bedivere" to "PEOPLE", "Dark wizard" to "PEOPLE", "Tentacle" to "OTHER",
+        )
+        assertEquals(kinds, kinds.keys.associateWith { AdminMonsters.kind(it).name })
+        assertTrue(AdminMonsters.Category.values().size <= 36, "one character per category")
+        val words = AdminMonsters.Category.values().flatMap { it.words }
+        assertEquals(emptyList(), words.groupBy { it }.filter { it.value.size > 1 }.keys.toList())
     }
 
     @Test

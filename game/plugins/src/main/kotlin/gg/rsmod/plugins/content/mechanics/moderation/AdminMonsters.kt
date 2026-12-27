@@ -16,7 +16,55 @@ import gg.rsmod.plugins.content.quests.tab.DropSources
  * that can be attacked, once per name and level; what is spawned here is tracked like `::npc`, so one button takes all of it away again.
  */
 object AdminMonsters {
-    enum class Category(val label: String) { BOSSES("Bosses"), SLAYER("Slayer monsters"), OTHER("Other monsters") }
+    /** The buttons, in this order; [words] = the words in a name that belong to it, see [kind]. */
+    enum class Category(val label: String, words: String = "") {
+        BOSSES("Bosses"),
+        SLAYER("Slayer monsters"),
+        DRAGONS("Dragons", "dragon wyvern drake wyrm elvarg vorkath"),
+        DEMONS("Demons", "demon imp hellhound icefiend pyrefiend pyrelord waterfiend nechryael bloodveld delrith agrith-naar nezikchened tstanon balfrug skotizo"),
+        UNDEAD(
+            "Undead and vampyres",
+            "skeleton skeletal zombie ghost ghostly ghoul shade shadow mummy ankou banshee spectre undead revenant wraith corpse spirit soul soulless risen ghast vampyre vampire vyrewatch " +
+                "vyrelord vyrelady juvinate skraeling draugen spectral skogre zogre skoblin hand blighted wretched infested tainted corrupted defiled werewolf nazastarool",
+        ),
+        GIANTS("Giants, ogres and trolls", "giant troll ogre ogress jogre mogre cyclops cyclossus ork ourg hobgoblin minotaur titan"),
+        SMALL_FOLK("Goblins, dwarves and gnomes", "goblin dwarf gnome cannoneer crossbowdwarf leprechaun"),
+        ELEMENTALS("Elementals, armour, TzHaar", "elemental golem tzhaar-ket tzhaar-xil tzhaar-hur tzhaar-mej tz-kih tz-kek tok-xil ket-zek yt-mejkot toktz-ket-dill glacyte glacor armour"),
+        CRAWLIES(
+            "Spiders, insects and crabs",
+            "spider scorpion locust lancer rider kalphite scarab scarabs scabarite crab lobster cockroach crawler bug mosquito swarm wasp ant slug rockslug snail larva fly worm bloodworm " +
+                "strykewyrm drone leech",
+        ),
+        ANIMALS(
+            "Animals and birds",
+            "rat wolf bear dog cow calf chicken rooster bat snake frog lizard unicorn foal goat ram sheep rabbit bunny boar bird duck duckling monkey crocodile jackal fox lynx stag kebbit " +
+                "chinchompa penguin seagull turkey vulture terrorbird toucan parrot pheasant cub mouse tortoise dagannoth jadinko beast roc hatchling young hound gull pig albatross yak yeti ugthanki unicow phoenix firebird",
+        ),
+        PEOPLE(
+            "People and soldiers",
+            "man woman guard warrior knight wizard mage ranger archer monk druid druidess priest bandit pirate thief rogue barbarian paladin soldier trooper farmer mercenary mugger " +
+                "highwayman hero necromancer assassin outlaw captain sergeant colonel general commander cultist thug mourner bouncer miner worker gardener jailer forester tribesman fighter servant " +
+                "berserker champion looter axeman watchman fremennik savage nomad agent sir h.a.m. brawler villager citizen witch summoner brute officer foreman warlord stranger outsider",
+        ),
+        OTHER("Quest monsters and others"),
+        ;
+
+        val words = words.split(' ').filter { it.isNotEmpty() }.toSet()
+    }
+
+    /** The kind of a monster by its name; what the lists do not know = [Category.OTHER]. */
+    internal fun kind(name: String): Category {
+        val words = name.trim().lowercase().split(' ').map { it.trim('(', ')', ',', '\'') }
+        val first = words.firstOrNull() ?: return Category.OTHER
+        // "Undead cow", "Skeleton Mage", "Revenant ork" and "Animated Rune Armour": the first word says more than the last.
+        if (first in Category.UNDEAD.words && first !in LAST_ONLY) return Category.UNDEAD
+        // The last word that says something: "Giant rat" is a rat. What it is goes before what it does: a "Goblin guard" is a goblin.
+        for (word in words.asReversed()) Category.values().firstOrNull { it != Category.PEOPLE && word in it.words }?.let { return it }
+        return if (words.any { it in Category.PEOPLE.words }) Category.PEOPLE else Category.OTHER
+    }
+
+    /** "Shadow spider", "Spirit scorpion", "Skeletal Wyvern", "Corpse Spider": here the last word says what it is. */
+    private val LAST_ONLY = setOf("shadow", "spirit", "hand", "soul", "skeletal", "corpse")
 
     enum class Section(val key: Char, val label: String, val from: Int) {
         L200('a', "Level 200 and higher", 200), L100('b', "Level 100 to 199", 100), L50('c', "Level 50 to 99", 50), L1('d', "Level 1 to 49", 1), NONE('e', "No level shown", Int.MIN_VALUE),
@@ -40,10 +88,10 @@ object AdminMonsters {
         val combat = world.plugins.allNpcCombatDefs()
         val drops = DropTableFactory.tableIds().toSet()
         val defs = (0 until world.definitions.getCount(NpcDef::class.java)).mapNotNull { world.definitions.getNullable(NpcDef::class.java, it) }
-        return build(defs, combat.keys, drops) { combat[it]?.slayerAssignment != null }.also { cached = it }
+        return build(defs, combat.keys, drops) { (combat[it]?.slayerReq ?: 0) > 1 }.also { cached = it }
     }
 
-    /** [combat] = the npcs with fight stats of their own, [drops] = with a drop table, [slayer] = a slayer task. */
+    /** [combat] = the npcs with fight stats of their own, [drops] = with a drop table, [slayer] = needs a Slayer level. */
     internal fun build(defs: List<NpcDef>, combat: Set<Int>, drops: Set<Int>, slayer: (Int) -> Boolean): List<Entry> {
         val listed = defs.filter { def ->
             val name = def.name.trim()
@@ -58,7 +106,7 @@ object AdminMonsters {
             val category = when {
                 def.name.trim().lowercase() in DropSources.BOSS_NAMES -> Category.BOSSES
                 slayer(def.id) -> Category.SLAYER
-                else -> Category.OTHER
+                else -> kind(def.name)
             }
             Entry(def.id, category, Section.values().first { def.combatLevel >= it.from }, def.id >= FIRST_OSRS_ID)
         }
@@ -68,14 +116,14 @@ object AdminMonsters {
     private fun isDead(def: NpcDef, combat: Set<Int>, drops: Set<Int>): Boolean =
         def.id !in drops && def.name.trim().lowercase() !in DropSources.BOSS_NAMES && (def.id !in combat || DUNGEONEERING.any { def.id in it })
 
-    private val DUNGEONEERING = listOf(9_725..10_985, 11_708..12_100, 12_436..12_890)
+    private val DUNGEONEERING = listOf(9_725..10_985, 11_086..11_225, 11_708..12_100, 12_436..13_023)
 
-    /** `admncat|<n>|<button>`, `admnsec|<key>|<heading>`, `admnpc|<category><0/1 OSRS><section>|<id>,<step>,...`: as [AdminItems.lines]. */
+    /** `admncat|<n>|<button>`, `admnsec|<key>|<heading>`, `admnpc|<category, base 36><0/1 OSRS><section>|<id>,<step>,...`: as [AdminItems.lines]. */
     fun lines(player: Player): List<String> = lines(entries(player.world))
 
     internal fun lines(entries: List<Entry>): List<String> =
         Category.values().map { "admncat|${it.ordinal}|${it.label}" } + Section.values().map { "admnsec|${it.key}|${it.label}" } +
-            entries.groupBy { "${it.category.ordinal}${if (it.osrs) 1 else 0}${it.section.key}" }.toSortedMap()
+            entries.groupBy { "${it.category.ordinal.toString(36)}${if (it.osrs) 1 else 0}${it.section.key}" }.toSortedMap()
                 .flatMap { (group, monsters) -> AdminItems.steps("admnpc|$group|", monsters.map { it.id }) }
 
     /** `hud admin spawn <npc> <amount> <comes back 0/1> <stands still 0/1>`: around the player, on tiles it can stand on. */

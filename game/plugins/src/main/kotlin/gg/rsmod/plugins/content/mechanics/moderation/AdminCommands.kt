@@ -72,8 +72,6 @@ object AdminCommands {
             "devmode", on = { it.attr[DEVELOPER_MODE] == true },
         ),
         Button(Group.OBJECTS, "Undo last change", "Takes back the last thing you removed, moved, turned or placed", "undoedit"),
-        Button(Group.OBJECTS, "Find object number", "Shows objects with this name and their numbers in your chatbox", "objsearch", ask = "Name of the object?"),
-        Button(Group.OBJECTS, "Place object here", "Puts an object on your own tile; it stays until you take it back", "place", ask = "Number of the object?"),
 
         Button(Group.MONSTERS, "Kill nearest monster", "The nearest monster within 15 tiles dies the normal way, with its drops", run = ::killNearest),
         Button(Group.MONSTERS, "Remove spawned monsters", "Takes away everything you spawned with this tool", confirm = true, run = ::removeSpawned),
