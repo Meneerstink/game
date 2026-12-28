@@ -55,6 +55,10 @@
 14477	15674	18522	TzTok-Jad-Rek death
 14477	15672	9276	TzTok-Jad-Rek range
 14477	15676	9300	TzTok-Jad-Rek magic
+14671	15677	12316	Zemouregal attack
+14671	15680	11526	Zemouregal block
+14671	15679	12075	Zemouregal death
+14671	15678	18523	Zemouregal summon
 15072	16188	4925	Grizzly bear attack
 15072	16189	4927	Grizzly bear block
 15072	16190	4929	Grizzly bear death
@@ -91,6 +95,9 @@
 15202	17290	1579	Desert Lizard attack
 15202	17291	1580	Desert Lizard block
 15202	17292	1581	Desert Lizard death
+15338	17826	260	Monstrous Basilisk attack
+15338	18049	261	Monstrous Basilisk block
+15338	17827	264	Monstrous Basilisk death
 15383	18034	9125	Crushing hand attack
 15383	18035	9127	Crushing hand block
 15383	18036	9126	Crushing hand death

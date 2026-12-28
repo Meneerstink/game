@@ -126,8 +126,9 @@ object RevenantCaveRevenants {
      * UITERLIJK-667 (owner 28-12-2026): "de 667 precies op de plekken van waar de osrs nu staan en de osrs versies verwijder je uit de map maar
      * mochten we laterterug zetten dan kan dat". true = the caves are filled with the npcs that have the rev-667 revenant model
      * ([LOOK]: copies of the OSRS npcs, same fight, drops, size and level); false = the OSRS ones stand there again. Nothing else to change.
+     * Later that day he chose "OSRS-revenants" (his question: "kun je de osrs revenant behouden"), so it is off; the copies stay in the cache.
      */
-    const val REVENANTS_667 = true
+    const val REVENANTS_667 = false
 
     /** OSRS revenant -> its copy with the rev-667 look (`data/cfg/look667/newnpcs.tsv`). */
     val LOOK: Map<Int, Int> = LookAnims.copies()
