@@ -243,6 +243,7 @@ object DmmItems {
         if (slot == -1) return
         if (inv.remove(gg.rsmod.plugins.api.cfg.Items.ANCIENT_ESSENCE, SATURATE_ESSENCE, assureFullRemoval = true).hasFailed()) return
         inv[slot] = gg.rsmod.game.model.item.Item(SATURATED_HEART)
+        player.addXp(gg.rsmod.plugins.api.Skills.MAGIC, 500.0) // OSRS Wiki "Saturated heart"
         player.message("You infuse the imbued heart with ancient essence. It becomes a saturated heart.")
     }
 

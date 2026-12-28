@@ -70,12 +70,12 @@ class OsrsRaidUpgradesTests {
     }
 
     @Test
-    fun `Justiciar and Xerician are sold by Nigel`() {
+    fun `Justiciar is sold by Nigel, Xerician is made from the fabric of Kourend`() {
         val sold = NigelWares.Gear.values().associate { it.item to it.price }
         OsrsRaidUpgrades.JUSTICIAR.forEach { assertEquals(8_000, sold[it]) }
-        assertEquals(300, sold[OsrsRaidUpgrades.XERICIAN_HAT])
-        assertEquals(500, sold[OsrsRaidUpgrades.XERICIAN_TOP])
-        assertEquals(400, sold[OsrsRaidUpgrades.XERICIAN_ROBE])
+        // AUDIT-KEUZES-2612/3 (owner 28-12)
+        val made = gg.rsmod.plugins.content.skills.crafting.leather.LeatherData.XERICIAN_FABRIC.products.map { it.resultItem }
+        listOf(OsrsRaidUpgrades.XERICIAN_HAT, OsrsRaidUpgrades.XERICIAN_TOP, OsrsRaidUpgrades.XERICIAN_ROBE).forEach { assertTrue(it !in sold && it in made, "$it") }
     }
 
     @Test

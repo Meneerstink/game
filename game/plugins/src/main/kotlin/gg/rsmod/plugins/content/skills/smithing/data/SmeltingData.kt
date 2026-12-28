@@ -33,7 +33,7 @@ enum class SmeltingData(
         product = Items.BLURITE_BAR,
         primaryOre = Items.BLURITE_ORE,
         secondaryCount = 0,
-        levelRequired = 8,
+        levelRequired = 13, // OSRS Wiki "Blurite bar"
         experience = 8.0,
     ),
     IRON(

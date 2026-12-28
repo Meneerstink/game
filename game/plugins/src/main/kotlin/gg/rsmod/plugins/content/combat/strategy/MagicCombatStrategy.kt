@@ -110,7 +110,7 @@ object MagicCombatStrategy : CombatStrategy {
             // lowered". Without this a drain curse recast every 5 ticks on a drained target (runes used, no effect). Message: Void
             // DrainSpells ("lowered" for Confuse and Weaken, "weakened" for the rest).
             val drain = spell.effect as? SpellEffect.StatDrain
-            if (drain != null && !StatDrainRule.canDrain(target, spell)) {
+            if (drain != null && !StatDrainRule.mayCast(target, spell)) {
                 val skill = Skills.getSkillName(pawn.world, drain.skill).lowercase()
                 val verb = if (spell == CombatSpell.CONFUSE || spell == CombatSpell.WEAKEN) "lowered" else "weakened"
                 pawn.message("Your foe's $skill has already been $verb.")

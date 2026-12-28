@@ -46,6 +46,33 @@ object StatDrainRule {
         }
     }
 
+    /**
+     * SKILLS-2812: whether a player may cast [spell] on [target]. 5% of a stat below 20 is 0, so Confuse, Weaken and Curse refused every
+     * weak monster (the ones Magic is trained on from level 3) as "already lowered". Void compares with the unfloored 5%: a stat that is
+     * not lowered can always be cast on; the drain is then nothing, the experience stays.
+     */
+    fun mayCast(
+        target: Pawn,
+        spell: CombatSpell,
+    ): Boolean {
+        if (canDrain(target, spell)) return true
+        val effect = spell.effect as? SpellEffect.StatDrain ?: return false
+        val (base, current) =
+            when (target) {
+                is Player -> target.skills.getMaxLevel(effect.skill) to target.skills.getCurrentLevel(effect.skill)
+                is Npc -> npcSkill(effect.skill)?.let { target.stats.getMaxLevel(it) to target.stats.getCurrentLevel(it) } ?: return false
+                else -> return false
+            }
+        return untouched(base, current, effect.percent)
+    }
+
+    /** The floored drain of [percent] is nothing and the stat stands at its base. */
+    fun untouched(
+        base: Int,
+        current: Int,
+        percent: Int,
+    ): Boolean = drainAmount(base, percent) == 0 && current >= base
+
     fun npcSkill(skill: Int): Int? =
         when (skill) {
             Skills.ATTACK -> NpcSkills.ATTACK

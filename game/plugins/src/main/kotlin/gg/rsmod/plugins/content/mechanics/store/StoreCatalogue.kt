@@ -430,7 +430,9 @@ object StoreCatalogue {
         listOf(Items.INFERNAL_CAPE, Items.DIZANAS_QUIVER_UNCHARGED, Items.BELLES_FOLLY)
             .forEach { list += itemEntry(l, it, 50_000, "High-end rewards") }
         // Owner 2026-09-20: "remove the crown of helious out of the shop" - the Crown of Helios is not sold here.
+        // AUDIT-KEUZES-2612/1 (owner 28-12 "Volg alle 8 adviezen"): the five other halos (OSRS: Last Man Standing) next to them, same price.
         listOf(Items.GUTHIX_HALO to 2_500, Items.SARADOMIN_HALO to 2_500, Items.ZAMORAK_HALO to 2_500,
+            23858 to 2_500, 23859 to 2_500, 23860 to 2_500, 23861 to 2_500, 23862 to 2_500, // Armadyl, Bandos, Seren, Ancient, Brassica
             // N321: the wearable Herald cape the Herald of Lumbridge gives (21435); 21434 has no options in this cache.
             Items.ROYAL_CROWN to 15_000, Items.HERALD_CAPE_21435 to 7_500, Items.TOP_HAT to 5_000,
             Items.REINDEER_HAT to 500, Items.BUNNY_EARS to 5_000)

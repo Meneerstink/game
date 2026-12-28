@@ -36,6 +36,10 @@ object CookingAction {
             player.message("You can't cook this on a fire; you need a range or oven.")
             return
         }
+        if (data.fireOnly && !usingFire) {
+            player.message("You need to roast this over a fire.")
+            return
+        }
         val (low, high) = burnCurve(data, usingFire, player.getInteractingGameObj().id, player.hasEquipped(EquipmentType.GLOVES, Items.COOKING_GAUNTLETS))
         val maxCount = minOf(amount, inventory.getItemCount(data.raw))
         task.wait(if (amount > 1) 2 else 1)

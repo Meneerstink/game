@@ -34,7 +34,10 @@ class OsrsMeleeWeaponsTests {
         val notSold = setOf(
             OsrsMeleeWeapons.SCYTHE_OF_VITUR, OsrsMeleeWeapons.HOLY_SCYTHE_OF_VITUR, OsrsMeleeWeapons.SANGUINE_SCYTHE_OF_VITUR,
             OsrsMeleeWeapons.BLADE_OF_SAELDOR_INACTIVE, OsrsMeleeWeapons.CRYSTAL_HALBERD_INACTIVE,
+            // AUDIT-KEUZES-2612/3 + 4 (owner 28-12): the Abyssal Sire and the Grotesque Guardians give these; the spear left OSRS.
+            OsrsMeleeWeapons.ABYSSAL_BLUDGEON, OsrsMeleeWeapons.GRANITE_HAMMER, OsrsMeleeWeapons.SUNLIGHT_SPEAR,
         )
+        notSold.forEach { assertTrue(it !in sold, "Nigel no longer sells $it") }
         (OsrsMeleeWeapons.ALL - notSold).forEach { assertTrue(it in sold, "Nigel sells $it") }
         OsrsMeleeWeapons.SCYTHE_UNCHARGED_FOR.values.forEach { assertTrue(it in sold, "uncharged scythe $it sold") }
         NigelWares.Gear.values().filter { it.item in OsrsMeleeWeapons.ALL }.forEach { assertTrue(it.price in 1_000..25_000, it.name) }

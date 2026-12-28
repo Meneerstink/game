@@ -136,6 +136,9 @@ on_item_on_item(item1 = Items.MOKHAIOTL_CLOTH, item2 = Items.TORMENTED_BRACELET)
     player.inventory.remove(Items.TORMENTED_BRACELET, 1)
     player.inventory.remove(Items.DEMON_TEAR, 10_000)
     player.inventory.add(Items.CONFLICTION_GAUNTLETS, 1)
+    // OSRS Wiki recipe table: 500 Crafting and 100 Smithing experience.
+    player.addXp(Skills.CRAFTING, 500.0)
+    player.addXp(Skills.SMITHING, 100.0)
     ItemAttachSounds.attached(player, Items.MOKHAIOTL_CLOTH, Items.TORMENTED_BRACELET)
 }
 

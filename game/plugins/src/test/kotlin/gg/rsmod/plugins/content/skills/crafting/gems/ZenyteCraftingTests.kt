@@ -7,11 +7,11 @@ import kotlin.test.assertEquals
 /** DONORS-HERCONTROLE-ALLES-1712 (crafting): zenyte chain naast Friendscape Crafting.kt + Zenyte CraftingDefinitions/UncutZenyteCreationAction. */
 class ZenyteCraftingTests {
     @Test
-    fun `uncut zenyte cuts at 89 for 200 xp (Friendscape crafting_cut_zenyte, Zenyte GemCuttingData)`() {
+    fun `uncut zenyte cuts at 89 for 50 xp (OSRS Wiki 28-12-2026)`() {
         val gem = GemData.gemDefinitions.getValue(Items.UNCUT_ZENYTE)
         assertEquals(Items.ZENYTE, gem.cut)
         assertEquals(89, gem.levelRequirement)
-        assertEquals(200.0, gem.experience)
+        assertEquals(50.0, gem.experience)
         assertEquals(-1, gem.lowChance, "zenyte never crushes")
     }
 

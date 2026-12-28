@@ -86,4 +86,13 @@ class DrainSpellConditionsTests {
         // Below level 20 a 5% drain floors to 0: nothing to drain (same as the player cast path).
         assertFalse(StatDrainRule.canDrain(10, 10, 5))
     }
+
+    @Test
+    fun `a weak monster can be cursed again and again, a drained one cannot`() {
+        assertTrue(StatDrainRule.untouched(12, 12, 5))
+        assertFalse(StatDrainRule.untouched(12, 11, 5))
+        assertFalse(StatDrainRule.untouched(40, 40, 5), "a drain of 2 follows the normal rule")
+        assertTrue(StatDrainRule.canDrain(40, 40, 5))
+        assertFalse(StatDrainRule.canDrain(40, 38, 5))
+    }
 }

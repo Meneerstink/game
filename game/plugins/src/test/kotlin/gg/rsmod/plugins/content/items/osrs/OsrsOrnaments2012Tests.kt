@@ -48,12 +48,13 @@ class OsrsOrnaments2012Tests {
     }
 
     @Test
-    fun `the Deadman Shop sells every kit and Nigel the Mystic dusk set`() {
+    fun `the Deadman Shop sells every kit and the Brimstone chest the Mystic dusk set`() {
         val store = File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/store/StoreCatalogue.kt").readText()
         assertTrue("OsrsOrnaments2012.KITS" in store)
         assertEquals(11, OsrsOrnaments2012.KITS.distinct().size)
         val nigel = NigelWares.Gear.values().map { it.item }.toSet()
-        OsrsOrnaments2012.MYSTIC_DUSK.forEach { assertTrue(it in nigel, "Nigel sells $it") }
+        OsrsOrnaments2012.MYSTIC_DUSK.forEach { assertTrue(it !in nigel, "Nigel sells $it") } // AUDIT-KEUZES-2612/3 (owner 28-12)
+        assertEquals(OsrsOrnaments2012.MYSTIC_DUSK, gg.rsmod.plugins.content.skills.slayer.BrimstoneChest.DUSK)
     }
 
     @Test

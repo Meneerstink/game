@@ -11,7 +11,12 @@ package gg.rsmod.plugins.content.skills.cooking
  * already registers that pair through CombinationData.PIE_SHELL (item_combination.plugin.kts),
  * and PluginRepository.bindItemOnItem throws on a second binding of the same pair at boot.
  */
+// SKILLS-2812, OSRS Wiki recipe tables: filling the shell already asks the level of the pie (apple 30, redberry 10).
 on_item_on_item(item1 = Items.COOKING_APPLE, item2 = Items.PIE_SHELL) {
+    if (player.skills.getCurrentLevel(Skills.COOKING) < 30) {
+        player.message("You need a Cooking level of 30 to make this.")
+        return@on_item_on_item
+    }
     player.inventory.remove(Items.COOKING_APPLE)
     player.inventory.remove(Items.PIE_SHELL)
     player.inventory.add(Items.UNCOOKED_APPLE_PIE)
@@ -19,6 +24,10 @@ on_item_on_item(item1 = Items.COOKING_APPLE, item2 = Items.PIE_SHELL) {
 }
 
 on_item_on_item(item1 = Items.REDBERRIES, item2 = Items.PIE_SHELL) {
+    if (player.skills.getCurrentLevel(Skills.COOKING) < 10) {
+        player.message("You need a Cooking level of 10 to make this.")
+        return@on_item_on_item
+    }
     player.inventory.remove(Items.REDBERRIES)
     player.inventory.remove(Items.PIE_SHELL)
     player.inventory.add(Items.UNCOOKED_BERRY_PIE)

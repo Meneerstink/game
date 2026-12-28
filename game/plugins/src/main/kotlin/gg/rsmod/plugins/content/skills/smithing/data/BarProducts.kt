@@ -187,7 +187,7 @@ enum class BarProducts(
     /**
      * Iron Split
      */
-    IRON_SPIT(BarType.IRON, SmithingType.TYPE_IRON_SPIT, 7225, 16),
+    IRON_SPIT(BarType.IRON, SmithingType.TYPE_IRON_SPIT, 7225, 17),
 
     /**
      * Iron Arrow Tips
