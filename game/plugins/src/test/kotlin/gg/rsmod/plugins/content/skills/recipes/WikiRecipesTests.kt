@@ -92,7 +92,6 @@ class WikiRecipesTests {
     @Test
     fun `a kebbit spike becomes twelve bolts with a chisel`() {
         assertEquals(listOf(12, 32), of(Items.KEBBIT_BOLTS).single().let { listOf(it.amount, it.level) })
-        assertEquals(listOf(12, 42), of(Items.LONG_KEBBIT_BOLTS).single().let { listOf(it.amount, it.level) })
         assertEquals(listOf(Items.CHISEL to Items.KEBBIT_SPIKE), of(Items.KEBBIT_BOLTS).single().pairs)
     }
 

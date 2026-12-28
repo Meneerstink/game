@@ -153,8 +153,6 @@ object WikiRecipes {
             }
             add(Recipe(Items.KEBBIT_BOLTS, linkedMapOf(Items.KEBBIT_SPIKE to 1), amount = 12, tool = Items.CHISEL, skill = Skills.FLETCHING, level = 32,
                 xp = 5.8, ticks = 3, line = "You carve the kebbit spike into bolts."))
-            add(Recipe(Items.LONG_KEBBIT_BOLTS, linkedMapOf(Items.LONG_KEBBIT_SPIKE to 1), amount = 12, tool = Items.CHISEL, skill = Skills.FLETCHING, level = 42,
-                xp = 7.9, line = "You carve the kebbit spike into bolts."))
             addAll(GnomeCooking.RECIPES)
         }
 
