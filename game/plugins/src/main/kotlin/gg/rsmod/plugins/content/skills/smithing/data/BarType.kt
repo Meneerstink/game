@@ -16,7 +16,7 @@ enum class BarType(
     ),
     BLURITE(
         item = Items.BLURITE_BAR,
-        experience = 16.0,
+        experience = 17.5, // OSRS Wiki "Blurite limbs" and "Blurite bolts (unf)"
         barName = "Blurite Smithing",
         levelRequired = 8,
     ),

@@ -23,7 +23,7 @@ private val doughTypes =
         DoughType(dough = Items.BREAD_DOUGH),
         DoughType(dough = Items.PASTRY_DOUGH, xp = 1.0),
         DoughType(dough = Items.PIZZA_BASE, level = 35),
-        DoughType(dough = Items.PITTA_DOUGH, level = 35, xp = 1.0),
+        DoughType(dough = Items.PITTA_DOUGH, level = 58), // OSRS Wiki "Pitta dough": 58, no experience (was the 35 of the pizza)
     )
 
 private val waterContainers =

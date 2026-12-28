@@ -22,7 +22,12 @@ on_item_on_item(item1 = Items.CHOPPED_GARLIC, item2 = Items.GNOME_SPICE) {
     player.filterableMessage("You add the spices to the garlic to make a spicy sauce.")
 }
 
+// SKILLS-2812, OSRS Wiki "Chilli con carne": Cooking 11, no experience for the mixing.
 on_item_on_item(item1 = Items.COOKED_MEAT, item2 = Items.SPICY_SAUCE) {
+    if (player.skills.getCurrentLevel(Skills.COOKING) < 11) {
+        player.message("You need a Cooking level of 11 to make this.")
+        return@on_item_on_item
+    }
     if (!player.inventory.contains(Items.KNIFE)) {
         player.message("You need a knife to chop the meat.")
         return@on_item_on_item
@@ -30,7 +35,6 @@ on_item_on_item(item1 = Items.COOKED_MEAT, item2 = Items.SPICY_SAUCE) {
     player.inventory.remove(Items.COOKED_MEAT)
     player.inventory.remove(Items.SPICY_SAUCE)
     player.inventory.add(Items.CHILLI_CON_CARNE)
-    player.addXp(Skills.COOKING, 25.0)
     player.filterableMessage("You chop up the meat and add it to the sauce in the bowl.")
 }
 

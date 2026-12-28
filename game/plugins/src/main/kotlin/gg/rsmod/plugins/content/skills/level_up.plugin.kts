@@ -136,9 +136,9 @@ set_level_up_logic {
     val totalArray = Skills.TOTAL_MILESTONE_ARRAY
     val lastTotal = player.attr[LAST_TOTAL_LEVEL] ?: player.skills.calculateTotalLevel
     val currentTotal = player.skills.calculateTotalLevel
-    if (currentTotal == 2475) {
+    if (currentTotal == Skills.MAX_TOTAL_LVL) {
         player.message(
-            "<col=800000>Congratulations! Your total level is now 2475! You've achieved the highest total level possible!",
+            "<col=800000>Congratulations! Your total level is now ${Skills.MAX_TOTAL_LVL}! You've achieved the highest total level possible!",
             type = ChatMessageType.GAME_MESSAGE,
         )
     }

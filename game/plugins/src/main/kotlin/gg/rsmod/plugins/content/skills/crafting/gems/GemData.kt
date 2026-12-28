@@ -71,7 +71,7 @@ enum class GemData(
     // DONORS-HERCONTROLE-ALLES-1712 (crafting): uncut zenyte had no cutting route. Donor Friendscape Crafting.kt dbrow
     // crafting_cut_zenyte (level 89, xp 2000/10 = 200) + Zenyte CraftingDefinitions.GemCuttingData.ZENYTE (89, 200). OSRS seq 7185
     // (human_zenytecutting) is not in this cache: the onyx cut (2717, the same chisel motion) stands in.
-    ZENYTE(uncut = Items.UNCUT_ZENYTE, cut = Items.ZENYTE, experience = 200.0, levelRequirement = 89, animation = 2717),
+    ZENYTE(uncut = Items.UNCUT_ZENYTE, cut = Items.ZENYTE, experience = 50.0, /* OSRS Wiki "Zenyte" */ levelRequirement = 89, animation = 2717),
     ;
 
     companion object {

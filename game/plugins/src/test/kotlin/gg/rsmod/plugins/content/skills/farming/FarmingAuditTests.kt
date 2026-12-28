@@ -32,6 +32,16 @@ class FarmingAuditTests {
             state.plantSeed(seed)
         }
 
+    /** 28-12: the oak had five stages, so the tree that was ready stayed "growing" for one more round and could still fall ill. */
+    @Test
+    fun `a crop that is ready does not grow on`() {
+        for (seed in Seed.values()) {
+            val ready = listOfNotNull(seed.harvest.healthCheckVarbit, seed.harvest.fullLivesHarvestableVarbit)
+            assertTrue(seed.growableVarbits.none { it in ready }, "$seed ${seed.growableVarbits} $ready")
+        }
+        assertEquals(4, Seed.Oak.growth.growthStages)
+    }
+
     @Test
     fun `gardeners ask the OSRS payment for sweetcorn, strawberries and watermelons`() {
         fun pay(seed: Seed): Pair<Int, Int> = seed.growth.protectionPayment!!.let { item: Item -> item.id to item.amount }
