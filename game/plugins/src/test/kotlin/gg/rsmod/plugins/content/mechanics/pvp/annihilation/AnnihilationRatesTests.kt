@@ -648,6 +648,8 @@ class AnnihilationRatesTests {
             weight: Double,
             top: Boolean,
             guaranteed: Boolean,
+            /** A nested table that is rolled more than once when it is hit (Kurask herbs 3x): the chance of at least one. */
+            rolls: Int = 1,
         ) {
             val entries = table.entries
             if (entries.isEmpty()) return
@@ -667,12 +669,12 @@ class AnnihilationRatesTests {
                 }
             }
             for ((i, entry) in entries.withIndex()) {
-                val chance = if (guaranteed) weight else weight * boosted[i]
+                val chance = if (guaranteed) weight else weight * (if (rolls == 1) boosted[i] else 1 - Math.pow(1 - boosted[i], rolls.toDouble()))
                 when (val drop = entry.drop) {
                     is DropEntry.ItemDrop -> add("${drop.item.id}|${drop.item.amount}", chance)
                     is DropEntry.ItemRangeDrop -> add("${drop.item.id}|${drop.quantityRange.first}-${drop.quantityRange.last}", chance)
                     is DropEntry.MultiDrop -> drop.items.forEach { add("${it.id}|${it.amount}", chance) }
-                    is DropEntry.TableDrop -> walk(drop.table, chance, top = false, guaranteed = false)
+                    is DropEntry.TableDrop -> walk(drop.table, chance, top = false, guaranteed = false, rolls = drop.rolls)
                     DropEntry.NothingDrop -> Unit
                 }
             }

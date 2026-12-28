@@ -52,7 +52,7 @@ on_command("visitors", Privilege.ADMIN_POWER) {
         return@on_command
     }
     val days = player.getCommandArgs().firstOrNull()?.toLongOrNull()?.coerceIn(1, 31) ?: 7
-    val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+    val today = gg.rsmod.plugins.api.TestClock.utcNow().toLocalDate()
     player.message("Per day: website > download > in game | store > buy window > payment page > paid")
     for (back in 0 until days) {
         val day = today.minusDays(back)

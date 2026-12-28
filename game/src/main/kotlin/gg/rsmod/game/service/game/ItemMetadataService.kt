@@ -62,9 +62,11 @@ class ItemMetadataService : Service {
     private fun weaponType(
         def: ItemDef,
         equipment: Equipment,
+        lentParams: Map<Int, Any>?,
     ): Int {
         if (equipment.weaponType != -1 || equipment.equipSlot != WEAPON_SLOT) return equipment.weaponType
-        return (def.params[CLIENT_WEAPON_TYPE] as? Int)?.takeIf { it !in NOT_FROM_THE_ITEM } ?: equipment.weaponType
+        val type = (def.params[CLIENT_WEAPON_TYPE] ?: lentParams?.get(CLIENT_WEAPON_TYPE)) as? Int
+        return type?.let { if (it == PENANCE_TRIDENT) BLADED_STAFF else it }?.takeIf { it !in NOT_FROM_THE_ITEM } ?: equipment.weaponType
     }
 
     private fun load(
@@ -99,7 +101,9 @@ class ItemMetadataService : Service {
 
                 def.attackSpeed = equipment.attackSpeed
                 def.attackAudio = equipment.attackAudio
-                def.weaponType = weaponType(def, equipment)
+                // WAPENS-667-VANAF-50-2812: the lent form of a weapon (Staff of light 15502) has no params of its own in the cache.
+                def.weaponType =
+                    weaponType(def, equipment, if (def.lendTemplateId > 0) definitions.getNullable(ItemDef::class.java, def.lendId)?.params else null)
                 def.appearanceId = equipment.equipId
                 def.removeHead = equipment.removeHead
                 def.removeBeard = equipment.removeBeard
@@ -262,7 +266,11 @@ class ItemMetadataService : Service {
         /** The combat styles the client shows for the weapon (clientscript 1142). */
         private const val CLIENT_WEAPON_TYPE = 686
 
-        /** Not taken over: thrown weapons without a projectile here (18: Sagaie, Bolas, Blisterwood stake) and styles the server has not (25, 27). */
-        private val NOT_FROM_THE_ITEM = setOf(18, 25, 27)
+        /** The Penance tridents: clientscript 1142 shows the same Jab / Swipe / Fend for 25 as for the bladed staffs. */
+        private const val PENANCE_TRIDENT = 25
+        private const val BLADED_STAFF = 26
+
+        /** Not taken over: a thrown weapon says so in items.yml (18: it needs a projectile and a speed there) and styles the server has not (27). */
+        private val NOT_FROM_THE_ITEM = setOf(18, 27)
     }
 }

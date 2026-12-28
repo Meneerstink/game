@@ -97,18 +97,27 @@ object DeadmanHud {
     /** Third 381:2 field while the player stands in a multicombat area (client draws the crossed swords under the bracket). */
     const val MULTI_FLAG = "M"
 
-    /**
-     * The full component-381:2 payload: label, separator, bracket and - only in a multicombat area -
-     * a third field [MULTI_FLAG]. OSRS has no single-way icon, so a single-way area sends two fields.
-     */
+    /** The same in a singles-plus area (OSRS sprite 442:1). */
+    const val SINGLES_PLUS_FLAG = "P"
+
+    /** SPELER-20261227-20: the field for the combat icon of [tile]; a single-way tile has none and the client draws its single icon. */
+    fun combatFlag(
+        multi: Boolean,
+        singlesPlus: Boolean,
+    ): String = if (multi) "$FIELD_SEPARATOR$MULTI_FLAG" else if (singlesPlus) "$FIELD_SEPARATOR$SINGLES_PLUS_FLAG" else ""
+
+    /** The full component-381:2 payload: label, separator, bracket and [combatFlag]. */
     fun zoneText(player: Player): String {
         // DMM-HUD-OSRS (owner 04-12, his OSRS photo 'Schermafbeelding 2026-12-04 163402', video B0aty 1cCnKkMGLPc): while a new player's
         // protection runs, outside a guarded area the box reads [skull] / orange "Protection" / white "56min" (client DeadmanSkullHud).
         // DMM-HUD-OSRS/02 (05-12, same video 3:20 + 8:00-9:40): inside a guarded area OSRS keeps "Protection" + minutes, under the
         // crossed-out skull - not "Guarded" + bracket. Third field [GUARDED_FLAG] tells the client to draw that icon.
         val protection = protectionText(player)
-        if (protection != null) return protectionZoneText(protection, guarded = stateOf(player) == State.GUARDED)
-        return zoneText(zoneLabel(player), hudCombatLevel(player), player.zoneTile().isMulti(player.world))
+        val tile = player.zoneTile()
+        val multi = tile.isMulti(player.world)
+        val singlesPlus = !multi && gg.rsmod.plugins.content.combat.SinglesPlus.contains(tile)
+        if (protection != null) return protectionZoneText(protection, guarded = stateOf(player) == State.GUARDED, multi, singlesPlus)
+        return zoneText(zoneLabel(player), hudCombatLevel(player), multi, singlesPlus)
     }
 
     /** OSRS HUD label of a player under beginner protection (in a guarded area too, then with [GUARDED_FLAG]). */
@@ -121,7 +130,9 @@ object DeadmanHud {
     fun protectionZoneText(
         minutes: String,
         guarded: Boolean,
-    ): String = TEXT_PROTECTION + FIELD_SEPARATOR + minutes + if (guarded) "$FIELD_SEPARATOR$GUARDED_FLAG" else ""
+        multi: Boolean = false,
+        singlesPlus: Boolean = false,
+    ): String = TEXT_PROTECTION + FIELD_SEPARATOR + minutes + (if (guarded) "$FIELD_SEPARATOR$GUARDED_FLAG" else "") + combatFlag(multi, singlesPlus)
 
     /** The beginner protection left as OSRS writes it under "Protection": whole minutes rounded up ("56min"), or null without it. */
     fun protectionText(player: Player): String? {
@@ -139,7 +150,8 @@ object DeadmanHud {
         label: String,
         combatLevel: Int,
         multi: Boolean,
-    ): String = label + FIELD_SEPARATOR + bracketText(combatLevel) + if (multi) "$FIELD_SEPARATOR$MULTI_FLAG" else ""
+        singlesPlus: Boolean = false,
+    ): String = label + FIELD_SEPARATOR + bracketText(combatLevel) + combatFlag(multi, singlesPlus)
 
     /** Remaining skull time as shown on the HUD, or null when not PK-skulled. */
     fun skullText(player: Player): String? {

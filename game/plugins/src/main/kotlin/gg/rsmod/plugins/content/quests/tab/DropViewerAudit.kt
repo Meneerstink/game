@@ -97,6 +97,8 @@ object DropViewerAudit {
                     }
                     DropSources.Kind.TOA -> if (l.item != gg.rsmod.plugins.content.activity.toa.core.ToaLootItems.local(gg.rsmod.plugins.content.activity.toa.core.ToaLoot.TUMEKENS_GUARDIAN)) bad("pet ${l.name} is not Tumeken's guardian")
                     DropSources.Kind.COX -> if (l.item != gg.rsmod.plugins.content.activity.cox.CoxLootItems.local(gg.rsmod.plugins.content.activity.cox.CoxLoot.OLMLET)) bad("pet ${l.name} is not the Olmlet")
+                    // Their own pets, rolled by the reward itself: Tiny tempor (Tempoross), the Bloodhound (78 casket and its Mimic).
+                    DropSources.Kind.TEMPOROSS, DropSources.Kind.CLUE, DropSources.Kind.MIMIC -> Unit
                     else -> bad("pet ${l.name} on a ${s.kind} entry")
                 }
             }

@@ -286,7 +286,8 @@ object CombatConfigs {
                     }
                 pawn.hasWeaponType(WeaponType.AXE) ->
                     when (option) {
-                        CombatStyle.FIRST, CombatStyle.FOURTH -> Anims.ATTACK_CRUSH
+                        // Chop, Hack and Block are slashes (395), Smash is the crush (401): OSRS battleaxe and Darkan config.json agree.
+                        CombatStyle.THIRD -> Anims.ATTACK_CRUSH
                         else -> Anims.ATTACK_HACK
                     }
                 pawn.hasWeaponType(WeaponType.LONG_SWORD) ->
@@ -324,7 +325,7 @@ object CombatConfigs {
                 pawn.hasWeaponType(WeaponType.SPEAR) ->
                     when (option) {
                         CombatStyle.SECOND -> 440 // spear swipe, see CombatAnimation.SPEAR
-                        CombatStyle.THIRD -> Anims.ATTACK_SPEAR_CRUSH
+                        CombatStyle.THIRD -> Anims.ATTACK_SPEAR_SLASH // 429 = the pound of the spear (Darkan, OSRS MELEE_SPEAR_CRUSH); 414 is a staff bash
                         else -> Anims.ATTACK_SPEAR_STAB
                     }
                 pawn.hasWeaponType(WeaponType.HALBERD) ->

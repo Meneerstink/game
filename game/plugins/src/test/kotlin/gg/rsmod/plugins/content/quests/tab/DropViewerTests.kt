@@ -50,11 +50,12 @@ class DropViewerTests {
             assertTrue(page.key == "slayer" || (page.key == "fire_ruby" && page.items == listOf(ruby)))
             val droppers = DropSources.all(account.player).filter { ruby in DropSources.itemChances(DropSources.view(account.player, it, 1.0)) }
             assertTrue(droppers.isNotEmpty())
-            assertTrue(droppers.all { source -> source.npcs.any { it in mages } })
+            // The superior of the Infernal Mage rolls her table three times (GIDSEN-DROPS-LOG-2812).
+            assertTrue(droppers.all { source -> source.npcs.any { it in mages || it == 15390 } })
             assertTrue(droppers.all { it.key in page.sources || it.key in page.logSources })
             assertEquals(emptyList(), CollectionLog.record(account.player, "chest", listOf(ruby to 1)))
             assertFalse(CollectionLog.has(account.player, ruby))
-            assertEquals(listOf(ruby), CollectionLog.record(account.player, droppers.first().key, listOf(ruby to 1)))
+            assertEquals(listOf(ruby), CollectionLog.record(account.player, droppers.first { d -> d.npcs.any { it in mages } }.key, listOf(ruby to 1)))
             assertEquals(1, CollectionLog.entries(account.player).getValue(ruby).count)
         } finally {
             CollectionLogPages.reset()
@@ -587,6 +588,82 @@ class DropViewerTests {
         timers.resume(SKULL_ICON_DURATION_TIMER)
         every { account.player.tile } returns Tile(3212, 3428, 0)
         assertFalse(DeadmanTasks.skulledMinuteCounts(account.player), "inside Varrock")
+    }
+
+    /** GIDSEN-DROPS-LOG-2812: a monster this game never spawns is no entry; the list holds only monsters that exist in the cache. */
+    @Test
+    fun `a monster that never stands in the world is not in the Drop Viewer`() {
+        val defs = DEFINITIONS.getAllKeys(gg.rsmod.game.fs.def.NpcDef::class.java).mapNotNull { DEFINITIONS.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, it) }
+        val known = defs.mapTo(HashSet()) { "${it.name}|${it.combatLevel}" }
+        assertEquals(emptyList(), DropSources.NEVER_SPAWNED.filter { it !in known }, "names or levels that no npc has")
+        val hidden = defs.first { it.name == "A Doubt" && it.combatLevel == 78 }.id
+        DropTableFactory.register(DropTableFactory.build { main { total(2); obj(Items.RUNE_PLATEBODY, slots = 1); nothing(1) } }, hidden)
+        DropSources.reset()
+        try {
+            assertTrue(DropSources.all(Account().player).none { hidden in it.npcs })
+        } finally {
+            DropSources.reset()
+        }
+    }
+
+    /** GIDSEN-DROPS-LOG-2812: a superior rolls the table of its normal kind three times (SlayerSuperiors.drop); the viewer shows that too. */
+    @Test
+    fun `a superior Slayer monster shows the three rolls of its normal kind`() {
+        val superiors = gg.rsmod.plugins.content.skills.slayer.SlayerSuperiors
+        superiors.registerDrops()
+        DropTableFactory.register(DropTableFactory.build {
+            guaranteed { obj(Items.BIG_BONES) }
+            main { total(4); obj(Items.RUNE_PLATEBODY, slots = 1); nothing(3) }
+        }, 1615)
+        val account = Account()
+        DropSources.reset()
+        try {
+            val source = DropSources.all(account.player).single { 15401 in it.npcs }
+            val view = DropSources.view(account.player, source, 1.0)
+            assertTrue(view.always.any { it.item == Items.BIG_BONES })
+            val fold = view.lines.single { it.tag == DropSources.Tag.TABLE }
+            assertEquals("3 rolls", fold.sub)
+            assertEquals(1 - 0.75 * 0.75 * 0.75, fold.kids.single { it.item == Items.RUNE_PLATEBODY }.normal, 1e-9)
+            assertTrue(view.lines.any { it.item == superiors.UNIQUES.first() }, "the uniques stay")
+        } finally {
+            DropSources.reset()
+        }
+    }
+
+    /** GIDSEN-DROPS-LOG-2812: the Kalphite Queen's first form never dies, so her longer row in drop-tables.json is not her loot. */
+    @Test
+    fun `a boss shows the hand-written table of the form that dies`() {
+        val bulk = gg.rsmod.plugins.content.npcs.bulk.BulkNpcDropTables.registered
+        DropTableFactory.register(DropTableFactory.build { main { total(3); obj(Items.RUNE_PLATEBODY, slots = 1); obj(Items.BIG_BONES, slots = 1); nothing(1) } }, 1158)
+        DropTableFactory.register(DropTableFactory.build { main { total(2); obj(Items.JAR_OF_SAND, slots = 1); nothing(1) } }, 1160)
+        val had = 1158 in bulk
+        bulk += 1158
+        DropSources.reset()
+        try {
+            assertEquals(1160, DropSources.all(Account().player).single { 1160 in it.npcs }.tableNpc)
+        } finally {
+            if (!had) bulk -= 1158
+            DropSources.reset()
+        }
+    }
+
+    @Test
+    fun `drops beside the table are in the Drop Viewer - defenders of the cyclopes and the keys of a Slayer task`() {
+        DropTableFactory.register(DropTableFactory.build { guaranteed { obj(Items.BIG_BONES) } }, 4292)
+        val account = Account()
+        DropSources.reset()
+        try {
+            val cyclops = DropSources.all(account.player).single { 4292 in it.npcs }
+            val lines = DropSourcesExtra.lines(account.player.world, cyclops)
+            assertEquals(1.0 / 50, lines.single { it.item == Items.RUNE_DEFENDER }.normal, 1e-9)
+            assertEquals(1.0 / 100, lines.single { it.item == Items.DRAGON_DEFENDER }.normal, 1e-9)
+            val demon = DropSources.Source("npc:x", "Hill Giant", 117, intArrayOf(117), 28, DropSources.Group.MONSTERS, DropSources.Kind.NPC, 117)
+            val larran = DropSourcesExtra.lines(account.player.world, demon).single { it.item == gg.rsmod.plugins.content.skills.slayer.LarransChests.KEY }
+            assertEquals(DropSourcesExtra.KRYSTILIA, larran.sub)
+            assertEquals(gg.rsmod.plugins.content.skills.slayer.LarransChests.keyChance(28, false), larran.normal, 1e-9)
+        } finally {
+            DropSources.reset()
+        }
     }
 
     /** The live server only has the folders a release carries (Build-Release.ps1: cfg, xteas, rsa); the window crashed on 23-12 because its photo list was elsewhere. */
