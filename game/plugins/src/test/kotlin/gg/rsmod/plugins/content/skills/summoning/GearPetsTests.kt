@@ -109,7 +109,11 @@ class GearPetsTests {
     @Test
     fun `miasma slows a player for a moment and never adds up`() {
         val timers = TimerMap()
-        val target = mockk<Player>(relaxed = true).also { every { it.timers } returns timers }
+        val target = mockk<Player>(relaxed = true).also {
+            every { it.timers } returns timers
+            every { it.attr } returns AttributeMap()
+        }
+        val owner = mockk<Player>(relaxed = true).also { every { it.attr } returns AttributeMap() }
         val attributes = AttributeMap()
         val world = mockk<World>(relaxed = true)
         val pet = mockk<Npc>(relaxed = true).also {
@@ -120,10 +124,10 @@ class GearPetsTests {
         // The roll of one in five: 0 of 0..99 always passes.
         every { world.random(any<Int>()) } returns 0
         every { world.randomDouble() } returns 0.0
-        BarrowsPets.applyEffect(mockk(relaxed = true), pet, target, UniquePet.ZURIEL, dealt = 3)
+        BarrowsPets.applyEffect(owner, pet, target, UniquePet.ZURIEL, dealt = 3)
         assertEquals(BarrowsPets.MIASMA_TICKS, timers[MIASMIC_TIMER])
         timers.remove(MIASMIC_TIMER)
-        BarrowsPets.applyEffect(mockk(relaxed = true), pet, target, UniquePet.ZURIEL, dealt = 3)
+        BarrowsPets.applyEffect(owner, pet, target, UniquePet.ZURIEL, dealt = 3)
         assertTrue(!timers.has(MIASMIC_TIMER), "not again straight away")
     }
 }
