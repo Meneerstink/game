@@ -164,6 +164,17 @@ object GearMeshes {
     /** Blood red about him: "verander de gloedkleur van holy smoke". */
     private val BLACK_BONES = ankou(hsl(0, 7, 36), 130, 0, 0, -80)
 
+    /** The skull of his dialogue head is not see-through as the mask is: as black as his other bones. */
+    private val BLACK_SKULL: (TexturedMesh667) -> TexturedMesh667 = { mesh ->
+        BLACK_BONES(
+            PetMeshes.painted(mesh) { face ->
+                val colour = mesh.colour[face]
+                val alpha = mesh.alpha?.get(face)?.toInt()?.and(0xFF) ?: 0
+                (if (colour shr 10 in 10..16) hsl(0, 0, ((colour and 127) - 80).coerceIn(4, 124)) else colour) to alpha
+            },
+        )
+    }
+
     /** Red eyes deep in the hood. */
     private val HOOD_LIGHT = Light(936, 968, hsl(0, 7, 50), hsl(3, 7, 64), height = -740, depth = -62, apart = 13, glows = false)
 
@@ -188,7 +199,7 @@ object GearMeshes {
             "holy_smoke" to
                 Look(
                     ankouSet(BLACK_BONES, 8) + Part(BLESSED_SWORD) + Part(INFERNAL_CAPE),
-                    head = listOf(Part(ANKOU_HEAD, shape = BLACK_BONES)),
+                    head = listOf(Part(ANKOU_HEAD, shape = BLACK_SKULL)),
                     skin = 8,
                     light = Light(hsl(0, 7, 50), hsl(0, 7, 80), hsl(0, 7, 34), hsl(0, 7, 60)),
                 ),
