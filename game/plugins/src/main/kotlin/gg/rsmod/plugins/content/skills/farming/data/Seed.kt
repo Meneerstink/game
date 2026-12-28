@@ -794,41 +794,6 @@ enum class Seed(
     ),
 
     /**
-     * AUDIT-KEUZES-2612/5 (owner 28-12 "Volg alle 8 adviezen"), OSRS Wiki "Snape grass seed": 61 Farming, 82 xp to plant and per harvest,
-     * 5 jangerberries, 7 stages of 10 minutes, harvest lives 148 to 195 of 256. The values are those of the OSRS allotment
-     * (RuneLite PatchImplementation): the free states of the rev-667 table (cache step SnapeGrassPatchTool).
-     */
-    SnapeGrass(
-        seedId = gg.rsmod.plugins.content.drops.global.Seeds.SNAPE_GRASS_SEED,
-        produce = Item(Items.SNAPE_GRASS),
-        seedType = SeedType.Allotment,
-        SeedPlant(level = 61, plantXp = 82.0, plantedVarbit = 128, baseLives = 3),
-        SeedGrowth(
-            growthStages = 7,
-            canDisease = true,
-            diseaseSlots = 30,
-            protectionPayment = Item(Items.JANGERBERRIES, amount = 5),
-            waterVarbit = 63,
-            diseaseVarbit = 195,
-            diedVarbit = 192,
-            diseaseVarbits = listOf(-1, 196, 197, 198, 202, 203, 204),
-            diedVarbits = listOf(-1, 193, 194, 195, 209, 210, 211),
-        ),
-        SeedHarvest(
-            harvestXp = 82.0,
-            minLiveSaveBaseSlots = 148,
-            maxLiveSaveBaseSlots = 195,
-            harvestOption = "harvest",
-            fullLivesHarvestableVarbit = 138,
-            choppableVarbit = null,
-            choppedDownVarbit = null,
-            clearableVarbit = null,
-            healthCheckVarbit = null,
-            healthCheckXp = null,
-        ),
-    ),
-
-    /**
      * Hops
      */
     Barley(
@@ -1641,8 +1606,8 @@ enum class Seed(
                 it until it + growth.growthStages
             }
         )?.toList()
-    val diseasedVarbits = growth.diseaseVarbits ?: (growth.diseaseVarbit until growth.diseaseVarbit + growth.growthStages).toList()
-    val diedVarbits = growth.diedVarbits ?: (growth.diedVarbit until growth.diedVarbit + growth.growthStages).toList()
+    val diseasedVarbits = (growth.diseaseVarbit until growth.diseaseVarbit + growth.growthStages).toList()
+    val diedVarbits = (growth.diedVarbit until growth.diedVarbit + growth.growthStages).toList()
     val harvestableVarbits =
         if (seedType.harvest.livesReplenish) {
             harvest.fullLivesHarvestableVarbit - plant.baseLives + 1..harvest.fullLivesHarvestableVarbit
@@ -1666,9 +1631,8 @@ enum class Seed(
         listOfNotNull(
             growableVarbits,
             wateredVarbits,
-            // A first stage that cannot fall ill has no value of its own: that number is another crop's (snape grass 134 and 198).
-            diseasedVarbits.drop(if (seedType.growth.canDiseaseOnFirstStage) 0 else 1),
-            diedVarbits.drop(if (seedType.growth.canDiseaseOnFirstStage) 0 else 1),
+            diseasedVarbits,
+            diedVarbits,
             harvestableVarbits,
             producingVarbits,
             listOfNotNull(

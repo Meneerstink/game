@@ -17,7 +17,6 @@ object FlowerProtection {
                     Seed.Sweetcorn,
                     Seed.Strawberry,
                     Seed.Watermelon,
-                    Seed.SnapeGrass,
                 ),
         )
 

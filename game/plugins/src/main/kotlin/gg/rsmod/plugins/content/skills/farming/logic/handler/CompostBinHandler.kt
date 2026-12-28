@@ -225,7 +225,6 @@ class CompostBinHandler(
                 Items.CALQUAT_FRUIT,
                 Items.PUNGENT_VINE,
                 Items.WATERMELON,
-                Items.SNAPE_GRASS, // OSRS Wiki "Supercompost"
                 Items.BITTERCAP_MUSHROOM,
                 Items.OAK_ROOTS,
                 Items.WILLOW_ROOTS,
