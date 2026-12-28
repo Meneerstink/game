@@ -48,7 +48,9 @@ object DonatorPetTool {
         /** Body models of the source npc the pet leaves out. */
         val without: Set<Int> = emptySet(),
         /** The BAS (how it stands and walks) when not the source's own. */
-        val bas: Int = -1,
+        bas: Int = -1,
+        /** Its name in the table of [QueenPetTool.bas] when that tool made the BAS. */
+        madeStance: String? = null,
         /** A weapon the npc has not in its hands, made for its skeleton (with a [figure] only the inventory icon shows it). */
         val weapon: ((Meshes) -> TexturedMesh667)? = null,
         /** The whole npc, weapon and all, on the human skeleton; takes the place of every body model and of the made weapon. */
@@ -63,6 +65,9 @@ object DonatorPetTool {
         /** QUEENS-2712: the see-through body of a pet that can fade away ([QueenPetTool.FORMS]). */
         val faded: ((Meshes) -> TexturedMesh667)? = null,
     ) {
+        /** Read when the tool asks for it: the server loads this object too and must open no file for that (HostPathTests). */
+        val bas: Int by lazy { madeStance?.let { QueenPetTool.bas(it) } ?: bas }
+
         /**
          * BARROWS-PETS-2 (owner 2026-12-26: they fight players, so players fight them back): the brothers have an Attack option - without
          * it another player could only reach them with a spell. The server refuses it on your own pet and where the owners may not fight.
@@ -269,11 +274,11 @@ object DonatorPetTool {
                 head = { m -> QueenMeshes.reaperHead(m) },
             ),
             Pet(
-                "spooky_queen", "Queen of Bones", QueenMeshes.SOURCE, 80, 4000, unique = true, bas = QueenPetTool.bas("spooky_queen"),
+                "spooky_queen", "Queen of Bones", QueenMeshes.SOURCE, 80, 4000, unique = true, madeStance = "spooky_queen",
                 figure = { m -> QueenMeshes.spooky(m) }, head = { m -> QueenMeshes.spookyHead(m) }, icon = QueenMeshes::grounded,
             ),
             Pet(
-                "ghost_queen", "Haunted Queen", QueenMeshes.SOURCE, 80, 4000, unique = true, bas = QueenPetTool.bas("ghost_queen"),
+                "ghost_queen", "Haunted Queen", QueenMeshes.SOURCE, 80, 4000, unique = true, madeStance = "ghost_queen",
                 figure = { m -> QueenMeshes.ghost(m, QueenMeshes.GHOSTLY) }, head = { m -> QueenMeshes.ghostHead(m) }, icon = QueenMeshes::grounded,
                 faded = { m -> QueenMeshes.ghost(m, QueenMeshes.FADED) },
             ),

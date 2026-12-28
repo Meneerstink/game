@@ -328,7 +328,8 @@ object MeleeCombatFormula : CombatFormula {
                 StyleType.MAGIC_MELEE -> BonusSlot.ATTACK_STAB
                 else -> throw IllegalStateException("Invalid combat style. $combatStyle")
             }
-        return (pawn.getBonus(bonus) + gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.attackBonus(pawn, bonus)).toDouble()
+        val keris = if (bonus == BonusSlot.ATTACK_STAB && pawn is Player) gg.rsmod.plugins.content.items.osrs.KerisOfAmascut.outsideToaStab(pawn) else 0
+        return (pawn.getBonus(bonus) - keris + gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.attackBonus(pawn, bonus)).toDouble()
     }
 
     private fun getEquipmentDefenceBonus(

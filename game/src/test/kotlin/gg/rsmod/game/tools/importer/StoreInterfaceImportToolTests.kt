@@ -50,7 +50,7 @@ class StoreInterfaceImportToolTests {
         val boxes =
             mapOf(
                 "close" to intArrayOf(close.x, close.y, close.width, close.height),
-                "tabs" to intArrayOf(a.TAB_X, a.TAB_Y, a.TAB_PITCH * 2 + a.TAB_WIDTH, a.TAB_HEIGHT),
+                "tabs" to intArrayOf(a.TAB_X, a.TAB_Y, a.TAB_PITCH * (ui.TAB_COUNT - 1) + a.TAB_WIDTH, a.TAB_HEIGHT),
                 "categories" to intArrayOf(a.SECTION_X, a.SECTION_Y, a.SECTION_PITCH * 5 + a.SECTION_WIDTH, a.SECTION_HEIGHT),
                 "strip" to intArrayOf(a.STRIP_X, a.STRIP_Y, a.STRIP_WIDTH, a.STRIP_HEIGHT),
                 "grid" to intArrayOf(a.GRID_X, a.GRID_Y, a.GRID_WIDTH, a.GRID_HEIGHT),

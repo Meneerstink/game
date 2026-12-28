@@ -142,6 +142,8 @@ class MeleeCombatFormulaTests {
         val third = listOf(Items.KERIS, Items.KERIS_P, Items.KERIS_P_10583, Items.KERIS_P_10584) + listOf(25979, 25981, 27287, 27291).map(::partisan)
         for ((weapon, factor) in third.map { it to 1.33 } + (partisan(30891) to 1.15) + (Items.DRAGON_DAGGER to 1.0)) {
             val player = newPlayer(strengthLevel = 99, strengthBonus = 20, weapon = weapon)
+            // OSRS Wiki: +108 stab inside the Tombs of Amascut, +58 outside.
+            assertEquals(if (weapon == partisan(30891)) 50 else 0, gg.rsmod.plugins.content.items.osrs.KerisOfAmascut.outsideToaStab(player), "weapon $weapon")
             // The bonus the formula sees: the partisan of amascut loses 22 of it outside the Tombs.
             val base = kotlin.math.floor(0.5 + 107.0 * (64.0 + player.getStrengthBonus()) / 640.0)
             assertEquals(kotlin.math.floor(base * factor), MeleeCombatFormula.getMaxHit(player, kalphite, 1.0, 1.0), 1e-9, "weapon $weapon")

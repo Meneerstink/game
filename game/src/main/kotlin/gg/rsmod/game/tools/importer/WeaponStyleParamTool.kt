@@ -75,6 +75,8 @@ object WeaponStyleParamTool {
             26023 to ("Holy sanguinesti staff" to 1),
             26024 to ("Holy sanguinesti staff (uncharged)" to 1),
             26025 to ("Dinh's blazing bulwark" to 29),
+            // RUN-2512-REST 28-12: imported without any client param. OSRS Wiki infobox combatstyle = Stab Sword.
+            26206 to ("Dragon harpoon" to 5),
         )
 
     const val RENDER_PARAM = 644
@@ -87,7 +89,7 @@ object WeaponStyleParamTool {
 
     /**
      * The other client params of the GEAR-TRACE 03 weapons, copied from the twin that was imported with them: Heavy ballista 22536,
-     * Sanguinesti staff 22713 / Accursed sceptre 23929 (Eye of Ayak) and Dinh's bulwark 24938. 749/750 and 751/752 = the required skill
+     * Sanguinesti staff 22713 / Accursed sceptre 23929 (Eye of Ayak), Dinh's bulwark 24938 and Infernal harpoon 26343. 749/750 and 751/752 = the required skill
      * and level pairs, with the levels of items.yml.
      */
     val LOOKS: Map<Int, Map<Int, Int>> =
@@ -98,6 +100,8 @@ object WeaponStyleParamTool {
             26023 to mapOf(RENDER_PARAM to 28, 749 to 6, 750 to 82),
             26024 to mapOf(RENDER_PARAM to 28, 749 to 6, 750 to 82),
             26025 to mapOf(SPECIAL_PARAM to 1, 749 to 0, 750 to 75, 751 to 1, 752 to 75),
+            // As the Infernal harpoon 26343; 770/771 = the Fishing level it catches with (Wiki: 61).
+            26206 to mapOf(RENDER_PARAM to 1381, SPECIAL_PARAM to 1, 749 to 0, 750 to 60, 770 to 10, 771 to 61),
         )
 
     /** The int params [main] writes for [id]. */

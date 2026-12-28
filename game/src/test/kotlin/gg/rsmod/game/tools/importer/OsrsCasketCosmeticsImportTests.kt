@@ -32,6 +32,12 @@ class OsrsCasketCosmeticsImportTests {
             "Black d'hide body (t)" to "[{'skill': 1, 'level': 40}, {'skill': 4, 'level': 70}]",
             "Black d'hide chaps (g)" to "[{'skill': 4, 'level': 70}]",
             "Black d'hide chaps (t)" to "[{'skill': 4, 'level': 70}]",
+            // OSRS Wiki, each of the five pages: "require 40 Magic and 20 Defence to wear".
+            "Hood of darkness" to "[{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]",
+            "Robe top of darkness" to "[{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]",
+            "Robe bottom of darkness" to "[{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]",
+            "Gloves of darkness" to "[{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]",
+            "Boots of darkness" to "[{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]",
         )
 
     @Test

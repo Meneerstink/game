@@ -22,7 +22,7 @@ class OsrsEquipmentStatsAuditTests {
                 // with no wear slot there are no equipment stats to compare.
                 (m.field == "entry" && SOURCE.getValue(m.upstreamId).let { it.name == "null" || it.wearPos1 == -1 }) ||
                     m.localId in IMPORTED_EXCEPTIONS.keys && m.field == "equipment" ||
-                    m.localId in CORRUPTED_WEAPONS
+                    m.localId in CORRUPTED_WEAPONS || m.isWikiValue()
             }
         assertTrue(mismatches.isEmpty(), "imported items differ from OSRS:\n" + mismatches.joinToString("\n"))
     }
@@ -33,7 +33,7 @@ class OsrsEquipmentStatsAuditTests {
         val offenders =
             OsrsEquipmentStatsAudit.auditByName(YML, SOURCE, MAPPING.keys, ambiguous)
                 .flatMap { it.diffs }
-                .filter { it.field in OsrsEquipmentStatsAudit.RANGED_MAGIC_FIELDS && it.localId !in OsrsEquipmentStatsAudit.RANGED_MAGIC_EXCLUDED }
+                .filter { it.field in OsrsEquipmentStatsAudit.RANGED_MAGIC_FIELDS && it.localId !in OsrsEquipmentStatsAudit.RANGED_MAGIC_EXCLUDED && !it.isWikiValue() }
         assertTrue(offenders.isEmpty(), "ranged strength / magic damage differ from OSRS:\n" + offenders.joinToString("\n"))
     }
 
@@ -43,7 +43,7 @@ class OsrsEquipmentStatsAuditTests {
         val offenders =
             OsrsEquipmentStatsAudit.auditByName(YML, SOURCE, MAPPING.keys, ambiguous)
                 .flatMap { it.diffs }
-                .filter { it.localId !in OsrsEquipmentStatsAudit.ALL_FIELDS_EXCLUDED && it.osrs != null }
+                .filter { it.localId !in OsrsEquipmentStatsAudit.ALL_FIELDS_EXCLUDED && it.osrs != null && !it.isWikiValue() }
         assertTrue(offenders.isEmpty(), "stats differ from OSRS (owner decision (d)):\n" + offenders.joinToString("\n"))
         // Owner decisions (f)/(g): salamanders and 667 thrown javelins stay excluded.
         assertTrue((10146..10149).all { it in OsrsEquipmentStatsAudit.ALL_FIELDS_EXCLUDED } && (825..830).all { it in OsrsEquipmentStatsAudit.ALL_FIELDS_EXCLUDED })
@@ -97,6 +97,32 @@ class OsrsEquipmentStatsAuditTests {
          * carries the lower OSRS Wiki values from docs/dmm2-research (item pages read 2026-11-16), the cache params differ from those.
          */
         private val CORRUPTED_WEAPONS = setOf(24958, 24960, 24962, 24964, 24966, 24967, 24976)
+
+        /**
+         * OSRS changed these after the pinned build (or the build holds only one of two states): the value of the OSRS Wiki infobox,
+         * read again on 2026-12-28. Only exactly this value passes.
+         */
+        private val WIKI: Map<Pair<Int, String>, Int> =
+            mapOf(
+                (3194 to "defence_slash") to 1, (3194 to "defence_crush") to 2, // Steel halberd
+                (6760 to "attack_speed") to 6, (6762 to "attack_speed") to 6, (6764 to "attack_speed") to 6, // the three mjolnirs
+                (7439 to "melee_strength") to 26, // Spatula
+                (7539 to "defence_stab") to 5, (7539 to "defence_slash") to 4, // Crab helmet
+                (8856 to "defence_ranged") to 7, // Defensive shield
+                (9341 to "ranged_strength") to 122, // Dragon bolts
+                (10858 to "attack_speed") to 6, // Shadow sword
+                (23916 to "defence_slash") to 1, (23918 to "defence_slash") to 1, // Viggora's chainmace
+                (23919 to "defence_slash") to 0, (23921 to "defence_slash") to 0, // Ursine chainmace
+                // The autocast sceptres (a): the OSRS dps calculator (GearDpsCalcBonusTests).
+                (23925 to "attack_speed") to 5, (23926 to "attack_speed") to 5, (23930 to "attack_speed") to 5, (23931 to "attack_speed") to 5,
+                // Keris partisan of amascut: the numbers inside the Tombs; KerisOfAmascut takes the difference off elsewhere.
+                (24653 to "attack_stab") to 108, (24653 to "melee_strength") to 67,
+                (24951 to "defence_magic") to -2, // Deadman's legs
+                (24956 to "attack_speed") to 4, // Starter staff
+                (25710 to "attack_speed") to 5, // Western banner 2
+            )
+
+        private fun OsrsEquipmentStatsAudit.Mismatch.isWikiValue(): Boolean = local != null && WIKI[localId to field] == local
 
         private lateinit var YML: List<com.fasterxml.jackson.databind.JsonNode>
         private lateinit var SOURCE: Map<Int, ModernItemDef>
