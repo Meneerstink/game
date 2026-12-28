@@ -166,6 +166,9 @@ class PetMessagesTests {
             assertTrue(all.you.none { it.startsWith(PetMessages.THEIRS + "Zezima") }, pet.petName)
             assertEquals(BarrowsPetTalk.examineOf(pet), all.examine)
         }
+        // Every pet that can cast ice tells it: Ahrim, Cold Blooded and Holy Smoke were left out.
+        val freezers = FightingPet.ALL.filter { pet -> PetMessages.examples("Zezima", pet).you.any { "has frozen your opponent!" in it } }.map { it.petName }
+        assertEquals(setOf("Blighted Ahrim", "Durial321", "Haunted Queen", "Cold Blooded", "Holy Smoke"), freezers.toSet())
         val deadman = PetMessages.examples("Zezima", UniquePet.DEADMAN)
         assertTrue(PetMessages.OURS + "Deadman strikes your opponent with Voidwaker lightning!" in deadman.you)
         assertTrue(PetMessages.THEIRS + "Zezima's Deadman strikes you with Voidwaker lightning!" in deadman.opponent)

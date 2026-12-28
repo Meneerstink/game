@@ -257,7 +257,7 @@ object PetMessages {
     ): Examples {
         val fight = mutableListOf(FIGHTS to 0)
         EFFECTS[pet]?.let { fight += it to exampleOfEffect(pet) }
-        if (pet.iceCycles > 0 || pet.effect == FightingPet.Effect.ICE) fight += FREEZES to 0
+        if (pet.iceCycles > 0 || pet.effect == FightingPet.Effect.ICE || pet.ice != null || pet == BarrowsPets.Brother.AHRIM) fight += FREEZES to 0
         SPECIALS[pet]?.let { fight += it to exampleOfSpecial(pet) }
         if (pet == UniquePet.HOPELESS_CREATURE) fight += RISES to 0
         val you = fight.mapNotNull { (line, n) -> line.ours?.let { coloured(OURS, fill(it, pet, "your opponent", owner, n)) } }
