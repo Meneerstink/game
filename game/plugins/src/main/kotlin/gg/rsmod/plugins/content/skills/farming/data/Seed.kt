@@ -1389,7 +1389,7 @@ enum class Seed(
         seedType = SeedType.Tree,
         SeedPlant(level = 15, plantXp = 14.0, plantedVarbit = 8, baseLives = 0),
         SeedGrowth(
-            growthStages = 5,
+            growthStages = 4, // OSRS Wiki: 160 minutes, 4 x 40; value 12 is already "check health"
             canDisease = true,
             diseaseSlots = 17,
             protectionPayment = Item(Items.TOMATOES_5),
