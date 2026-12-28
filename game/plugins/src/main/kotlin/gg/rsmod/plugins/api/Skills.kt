@@ -40,6 +40,9 @@ object Skills {
     const val MIN_COMBAT_LVL = 3
     const val MAX_COMBAT_LVL = 126
 
+    /** Every skill at 99; Dungeoneering is removed and does not count (SkillSet.calculateTotalLevel): 24 x 99. */
+    const val MAX_TOTAL_LVL = 2376
+
     // Sets the current slayer master milestone
     const val SLAYER_MASTER_MILESTONE_VARBIT = 5395
 
