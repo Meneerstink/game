@@ -71,12 +71,19 @@ on_world_init {
 }
 
 // PETS-9-2712 (owner 2026-12-27: "zo kan hij ze live bekijken"): every fighting pet, closed ones too. The normal way in, so it is owned like a
-// bought one. `::fightpet` lists them, `::fightpet durial321` gives one, `::fightpet all` every one that is still missing.
+// bought one. `::fightpet` lists them, `::fightpet durial321` gives one, `::fightpet all` every one that is still missing,
+// `::fightpet bank` the same straight into the bank, with the ones in the backpack.
 on_command("fightpet", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
     val text = player.getCommandArgs().joinToString(" ")
     if (text.isBlank()) {
         FightingPet.ALL.forEach { player.message("${it.petName}: ${PetAccess.of(it).name.lowercase()}${if (it.variant == null) " (not in the cache yet)" else ""}") }
-        player.message("Usage: ::fightpet <name | all>")
+        player.message("Usage: ::fightpet <name | all | bank>")
+        return@on_command
+    }
+    // Owner 28-12: "een commando waarbij ik alle combat pets in me bank kan plaatsen".
+    if (text.equals("bank", ignoreCase = true)) {
+        val (placed, noRoom) = Pets.toBank(player, FightingPet.ALL.mapNotNull { it.variant })
+        player.message("$placed combat pets put in your bank." + if (noRoom > 0) " No room for $noRoom more." else "")
         return@on_command
     }
     val pets = if (text.equals("all", ignoreCase = true)) FightingPet.ALL else listOfNotNull(FightingPet.find(text))

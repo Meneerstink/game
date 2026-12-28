@@ -64,6 +64,9 @@ object OsrsWeaponSounds {
     val HALBERD = Category(stab = Sfx.STAFF_STAB, slash = Sfx.SCYTHE_SLASH)
     val STAB_SWORD = Category(stab = Sfx.STABSWORD_STAB, slash = Sfx.STABSWORD_SLASH)
     val TWO_HANDED = Category(stab = Sfx.TWOHAND_STAB, slash = Sfx.TWOHAND_SLASH, crush = Sfx.TWOHAND_CRUSH)
+
+    /** The Ivandis flail lashes like a whip (28-12: its own swing 9097 has no sound of its own). */
+    val FLAIL = Category(stab = Sfx.WHIP, slash = Sfx.WHIP, crush = Sfx.WHIP)
     val SCYTHE = Category(stab = Sfx.SCYTHE_STAB, slash = Sfx.SCYTHE_SLASH, crush = Sfx.SCYTHE_DOUBLE)
 
     /**
@@ -87,6 +90,7 @@ object OsrsWeaponSounds {
             WeaponType.SPEAR -> SPEAR
             WeaponType.HALBERD -> HALBERD
             WeaponType.SCYTHE -> SCYTHE
+            WeaponType.FLAIL -> FLAIL
             else -> null
         }?.of(style)
 

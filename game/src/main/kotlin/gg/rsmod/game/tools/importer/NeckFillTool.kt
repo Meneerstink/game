@@ -36,6 +36,19 @@ object NeckFillTool {
             23124, 23141, 23151, 23438, 23450, 23452, 23474, 23488, 23492, 23530, 23540, 23568, 23574, 23578, 23672, 23680, 23838, 25027, 25029, 25031,
             25033, 25180, 25184, 25794, 25795, 25800, 25801, 25806, 25807, 25812, 25813, 25818, 25819, 25824, 25825, 25830, 25831)
 
+    /**
+     * 28-12 (owner: "kijk of ze bij meer items spelen"): the bodies imported after the first list, measured by looking through the drawn player
+     * from four sides (work/run-2812/soorten/gaten.py): the woman's neck was open in every one of them.
+     */
+    val WOMAN_BODIES_2 =
+        listOf(
+            24950, 25002, 25003, 25043, 25045, 25051, 25053, 25055, 25057, 25059, 25063, 25067, 25071, 25076, 25078, 25088, 25098,
+            25108, 25126, 25128, 25130, 25140, 25168, 25188, 25192, 25196, 25226, 25228, 25234, 25236, 25238, 25242, 25246, 25250,
+            25303, 25313, 25323, 25329, 25338, 25396, 25398, 25400, 25402, 25404, 25418, 25420, 25422, 25424, 25426, 25428, 25432,
+            25434, 25436, 25438, 25440, 25498, 25699, 25760, 25763, 26019, 26033, 26036, 26098, 26106, 26109, 26114, 26117, 26132,
+            26141, 26145, 26146, 26392, 26406,
+        )
+
     /** The same for the man; the Musketeer tabard (23554) shows its own neck. */
     val MAN_BODIES =
         listOf(22374, 22380, 22739, 22740, 22874, 23093, 23096, 23099, 23102, 23105, 23108, 23112, 23118, 23124, 23141, 23151, 23450, 23452,
@@ -47,6 +60,23 @@ object NeckFillTool {
      * The last two lost their bare forearm to the neck on 27-12 (WornArmsTests, 28-12).
      */
     val MAN_BODIES_WITH_ARMS = listOf(22853, 22856, 22862, 22878, 22884, 23540, 23568)
+
+    /** The body of the Ancient, Armadyl and Bandos platebody (25234 / 25236 / 25238): its bare forearm is part of the model. */
+    const val GOD_PLATEBODY = 67017
+    private const val SLEEVE_END = -500
+    private val SHORT_FOREARM = -464..-460
+
+    /**
+     * 28-12: that forearm begins at y -460 while the sleeve of the same armour (66910) ends at -483, so one looked through the arm above both
+     * wrists. Up to [SLEEVE_END], as [ARMS] has it. Null when nothing is left to do.
+     */
+    fun closeWrist(model: ModelData): ModelData? {
+        val labels = model.vertexLabel ?: return null
+        val short = (0 until model.vertexCount).filter { labels[it] in setOf(19, 22) && model.vertexY[it] in SHORT_FOREARM && Math.abs(model.vertexX[it]) >= 100 }
+        if (short.isEmpty()) return null
+        short.forEach { model.vertexY[it] = SLEEVE_END }
+        return model
+    }
 
     /** Three rings of x, y, z: the head's edge (front, right, back, left), just above the necklines, and hidden in the chest. */
     private val WOMAN_RINGS =
@@ -142,7 +172,7 @@ object NeckFillTool {
         return linkedMapOf<Int, Int>().apply {
             if (id in MAN_BODIES) put(free(24, 78, MAN), MAN)
             if (id in MAN_BODIES_WITH_ARMS) put(78, MAN_WITH_ARMS)
-            if (id in WOMAN_BODIES) put(free(26, 79, WOMAN), WOMAN)
+            if (id in WOMAN_BODIES || id in WOMAN_BODIES_2) put(free(26, 79, WOMAN), WOMAN)
         }
     }
 
@@ -166,7 +196,12 @@ object NeckFillTool {
                 check(existing == null || existing.contentEquals(bytes)) { "model $id already holds something else; refusing" }
                 if (existing == null) mutations += CacheMutation(ModelArchive.MODELS, id, 0, bytes, "neck model $id (${model.vertexCount} points, ${model.faceCount} faces)", null)
             }
-            for (id in (WOMAN_BODIES + MAN_BODIES + MAN_BODIES_WITH_ARMS).distinct().sorted()) {
+            val body = ModelArchive.read(library, GOD_PLATEBODY) ?: error("model $GOD_PLATEBODY missing")
+            closeWrist(Rev667ModelDecoder.decode(body))?.let {
+                println("MODEL $GOD_PLATEBODY forearm up to the sleeve")
+                mutations += CacheMutation(ModelArchive.MODELS, GOD_PLATEBODY, 0, Rev667ModelEncoder.encode(it), "forearm of the god platebodies up to the sleeve", CacheItemProbeTool.sha1(body))
+            }
+            for (id in (WOMAN_BODIES + WOMAN_BODIES_2 + MAN_BODIES + MAN_BODIES_WITH_ARMS).distinct().sorted()) {
                 val current = library.data(ITEM_INDEX, id ushr 8, id and 0xFF) ?: error("item $id missing")
                 val slots = slots(id, current)
                 val wanted = fill(current, slots)

@@ -613,7 +613,7 @@ object TheDigSite : ShortQuest(
         if (!player.inventory.remove(item).hasSucceeded()) return
         player.forceChat(if (item == Items.NITROGLYCERIN) "Ow! The nitroglycerin exploded!" else "Ow! The liquid exploded!")
         player.message("You were injured by the burning liquid.")
-        val hit = (damage * 10).coerceAtMost(player.getCurrentLifepoints() - 1)
+        val hit = damage.coerceAtMost(player.getCurrentLifepoints() - 1)
         if (hit > 0) player.hit(hit, HitType.REGULAR_HIT)
     }
 

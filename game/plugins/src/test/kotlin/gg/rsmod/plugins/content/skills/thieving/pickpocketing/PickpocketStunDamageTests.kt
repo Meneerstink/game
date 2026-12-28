@@ -5,8 +5,9 @@ import kotlin.test.assertEquals
 
 /**
  * DONORS-HERCONTROLE-ALLES-1712 (systeemkaart SKILLS): stun damage when caught pickpocketing, OSRS Wiki "Pickpocketing"
- * table (damage column) and Zenyte PocketData (min/max damage), hitpoints x10 on this server (Man 1 hp = 10).
- * Rogue was 2 (0.2 hp) and Menaphite Thug 40; Hero is left out (Project Rebalance changed it, see HERC-THIEVING-REBALANCE).
+ * table (damage column) and Zenyte PocketData (min/max damage). A hit counts whole hitpoints of 99: until 28-12 all were ten times
+ * too high (seen on the test server: a failed attempt on a Man took 10 of 99).
+ * Hero is left out (Project Rebalance changed it, see HERC-THIEVING-REBALANCE).
  */
 class PickpocketStunDamageTests {
     private val osrs =
@@ -31,9 +32,9 @@ class PickpocketStunDamageTests {
         )
 
     @Test
-    fun `stun damage matches the OSRS pickpocketing table in tenths of hitpoints`() {
+    fun `stun damage matches the OSRS pickpocketing table in whole hitpoints`() {
         osrs.forEach { (target, hp) ->
-            assertEquals(hp.first * 10..hp.last * 10, target.damage, "${target.name} stun damage")
+            assertEquals(hp, target.damage, "${target.name} stun damage")
         }
     }
 
