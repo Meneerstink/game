@@ -44688,12 +44688,12 @@
   weight: 2.267
   equipment:
     equip_slot: 3
-    equip_type: -1
+    equip_type: 5
     appearance_id: 761
     remove_head: false
     remove_beard: false
     remove_arms: false
-    weapon_type: -1
+    weapon_type: 14
     attack_speed: 5
     attack_stab: 47
     attack_slash: 42
