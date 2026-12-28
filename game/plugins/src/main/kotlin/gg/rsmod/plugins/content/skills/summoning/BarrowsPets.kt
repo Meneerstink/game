@@ -18,6 +18,7 @@ import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.game.model.timer.FROZEN_TIMER
 import gg.rsmod.game.model.timer.MIASMIC_IMMUNITY_TIMER
 import gg.rsmod.game.model.timer.MIASMIC_TIMER
+import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ProjectileType
 import gg.rsmod.plugins.api.Skills
@@ -100,16 +101,24 @@ object BarrowsPets {
 
     /** Dharok: his lowest possible hit rises to this as his hitpoints run out (a third of his maximum, as it was with 6 of 17). */
     const val DHAROK_MIN_HIT = 3
-    const val EFFECT_DRAIN = 5
+    /** PETNERF-2812 (owner 2026-12-28: "ze drainen teveel"): 2 levels, the specials of Ahrim, Karil and Torag 3. */
+    const val EFFECT_DRAIN = 2
+
+    /**
+     * Owner 2026-12-28: "mag nooit een potion boost van de tegenstander annuleren ... dit mag eens per 1.5 minuut" and "de poppetjes moeten altijd
+     * drainen": boosted, brewed or neither, but the same enemy loses levels to a pet once in these 150 ticks (90 seconds), whichever pet it is.
+     */
+    const val DRAIN_REST = 150
+    val DRAIN_REST_TIMER = TimerKey(resetOnDeath = true)
 
     /** The special move: every 200 cycles (2 minutes). */
     const val SPECIAL_CYCLES = 200
-    const val SPECIAL_DRAIN = 10
+    const val SPECIAL_DRAIN = 3
     const val SPECIAL_RUN_ENERGY = 10.0
-    const val SPECIAL_OWNER_HEAL = 10
+    const val SPECIAL_OWNER_HEAL = 3
 
-    /** A tenth of his hitpoints. */
-    const val SPECIAL_SELF_HEAL = HITPOINTS / 10
+    /** PETNERF-2812 (owner 2026-12-28: "Hij +10, jij +3"): was 30 and 10. */
+    const val SPECIAL_SELF_HEAL = 10
 
     /** Dharok's special: this much on top of his maximum when he is almost gone. */
     const val SPECIAL_DHAROK_EXTRA = 5
@@ -122,7 +131,10 @@ object BarrowsPets {
     const val PRAYER_DRAIN = 2
 
     /** The Hopeless creature: what a meal of his enemy gives him, and how far his despair lowers Attack, Strength and Defence. */
-    const val FEEDS = 10
+    const val FEEDS = 3
+
+    /** PETNERF-2812: at most once in 50 ticks (30 seconds), however fast he eats. */
+    const val FEED_REST = 50
     const val DESPAIR_DRAIN = 3
 
     /** GEARPETS-2712, Zuriel's miasma: 10 ticks = 6 seconds, then as long without as after the spell itself (MagicCombatStrategy). */
@@ -710,6 +722,8 @@ object BarrowsPets {
         return when (brother.special) {
             Special.HEAL -> pet.getCurrentLifepoints() < pet.getMaximumLifepoints() || owner.getCurrentLifepoints() < owner.getMaximumLifepoints()
             Special.SEVER -> target !is Player || protects(target)
+            // Waits until his enemy may lose levels again.
+            Special.DRAIN -> target == null || !target.timers.has(DRAIN_REST_TIMER)
             Special.GOD_DRAIN -> target !is Player || brother.drains != Skills.PRAYER || target.getCurrentPrayerPoints() > 0
             else -> true
         }
@@ -734,7 +748,7 @@ object BarrowsPets {
                 PetMessages.special(owner, brother, target, if (master) 1 else 0)
             }
             Special.DRAIN -> {
-                val drained = drainTo(target, brother.drains, SPECIAL_DRAIN)
+                val drained = weaken(target, brother.drains, SPECIAL_DRAIN)
                 var tired = false
                 if (brother == Brother.TORAG && target is Player) {
                     tired = target.runEnergy > 0.0
@@ -787,6 +801,24 @@ object BarrowsPets {
                 if (dealt > 0 && owner.isOnline && owner.attr[XP_LOCK] != true) FamiliarCombat.creditExperience(owner, brother.focus, dealt)
             },
         )
+    }
+
+    /** [MONSTER_FLOOR] levels: a long fight never takes more than this from a monster, a player gets his levels back faster than they go. */
+    private const val MONSTER_FLOOR = 10
+
+    /** The Barrows drain: [amount] of [skill], also from a boost, once in [DRAIN_REST] per enemy. Returns what went. */
+    fun weaken(
+        target: Pawn,
+        skill: Int,
+        amount: Int,
+    ): Int {
+        if (target.timers.has(DRAIN_REST_TIMER)) return 0
+        val before = SpecialAttackSupport.currentLevel(target, skill)
+        val room = if (target is Player) before else before - (SpecialAttackSupport.baseLevel(target, skill) - MONSTER_FLOOR)
+        SpecialAttackSupport.drain(target, skill, minOf(amount, room))
+        val drained = (before - SpecialAttackSupport.currentLevel(target, skill)).coerceAtLeast(0)
+        if (drained > 0) target.timers[DRAIN_REST_TIMER] = DRAIN_REST
+        return drained
     }
 
     /** [skill] of [target] to at most [amount] below its own level: a fight never drains it further and further. Returns what went. */
@@ -851,14 +883,14 @@ object BarrowsPets {
      * Blighted Ahrim's ice (owner 2026-12-26: "laat ahrims pet ook om de zoveel momenten ice barrage casten en ice blitz puur random"): one
      * in [ICE_CHANCE] of his casts, by pure chance, is an Ice Blitz or an Ice Barrage instead of Fire Surge - as often the one as the
      * other. Animation and graphics are the spell's own ([CombatSpell]), the sounds too ([SpellSounds]).
-     * Weakened on purpose (owner, the same evening: "generfd", then "de freeze nerfen naar 5 seconden"): one target, his ordinary damage
+     * Weakened on purpose (owner, the same evening: "generfd", then "de freeze nerfen naar 5 seconden", 2026-12-28 "ja alles naar 3 sec"): one target, his ordinary damage
      * (8 at most, 6 on a player; the real spells 26 and 30) and a freeze of [ICE_FREEZE_TICKS] that never adds to another freeze and never stands in
      * the way of one (Pawn.petFreeze; the real spells hold 24 and 32 ticks).
      */
     const val ICE_CHANCE = 8
 
-    /** 8 ticks = 4.8 seconds. */
-    const val ICE_FREEZE_TICKS = 8
+    /** 5 ticks = 3 seconds, for every pet with ice. */
+    const val ICE_FREEZE_TICKS = 5
     val ICE_SPELLS = listOf(CombatSpell.ICE_BLITZ, CombatSpell.ICE_BARRAGE)
 
     /** Durial321 (owner 2026-12-27: "1 op 12 Ice Barrage, 5 sec, stapelt nooit"). */
@@ -1093,12 +1125,10 @@ object BarrowsPets {
             }
             Effect.DRAIN -> {
                 if (!forced && !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
-                val level = SpecialAttackSupport.currentLevel(target, brother.drains)
-                if (level < SpecialAttackSupport.baseLevel(target, brother.drains)) return
-                SpecialAttackSupport.drain(target, brother.drains, EFFECT_DRAIN)
+                if (weaken(target, brother.drains, EFFECT_DRAIN) <= 0) return
                 val little = brother.companion
                 if (little != null) PetCompanions.pounce(owner, pet, little, target) else if (brother is Brother) drainGraphic(owner, target, brother)
-                if (SpecialAttackSupport.currentLevel(target, brother.drains) < level) PetMessages.effect(owner, brother, target)
+                PetMessages.effect(owner, brother, target)
             }
             Effect.LEECH_PRAYER -> {
                 if (target !is Player || !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
@@ -1209,12 +1239,13 @@ object BarrowsPets {
     ) {
         val enemy = pet.getCombatTarget() as? Player ?: return
         val meal = enemy.attr[ATE] ?: return
-        if (pet.world.currentCycle - meal > 2 || pet.attr[FED] == meal) return
-        pet.attr[FED] = meal
+        val now = pet.world.currentCycle
+        if (now - meal > 2 || now - (pet.attr[FED] ?: -FEED_REST) < FEED_REST) return
         val before = pet.getCurrentLifepoints()
         val after = minOf(pet.getMaximumLifepoints(), before + FEEDS)
         if (after <= before || pet.isDead()) return
         pet.setCurrentLifepoints(after)
+        pet.attr[FED] = now
         brother.companion?.let { PetCompanions.pounce(owner, pet, it, enemy) }
         PetMessages.effect(owner, brother, enemy, after - before)
         BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.EFFECT)
