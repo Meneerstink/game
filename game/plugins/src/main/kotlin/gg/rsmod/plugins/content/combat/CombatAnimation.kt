@@ -423,6 +423,12 @@ enum class CombatAnimation(
             return combatAnimation.combatstyle.find { it.combatStyle == combatStyle }
         }
 
+        /**
+         * The swing of one weapon (Dharok's greataxe, Saradomin sword) is not the swing of its type: axes and two-handed swords have no entry
+         * here (CombatConfigs) and took the first weapon of their type. Unarmed and the knife are the entries of their type.
+         */
+        private fun CombatAnimation.forWholeType(): Boolean = itemIds.isEmpty() || this == UNARMED || this == KNIFE
+
         fun getItemAnimation(
             itemId: Int = -1,
             weaponType: Int = -1,
@@ -432,7 +438,7 @@ enum class CombatAnimation(
             var matchingCombatAnimation = CombatAnimation.values().find { itemId in it.itemIds }
             // if fail to find by idMatching, check by weaponType
             if (matchingCombatAnimation == null) {
-                matchingCombatAnimation = CombatAnimation.values().find { it.weaponType.id == weaponType }
+                matchingCombatAnimation = CombatAnimation.values().find { it.weaponType.id == weaponType && it.forWholeType() }
             }
             // if fail to find by weaponTypeMatching, check by equiptype
             if (matchingCombatAnimation == null) {

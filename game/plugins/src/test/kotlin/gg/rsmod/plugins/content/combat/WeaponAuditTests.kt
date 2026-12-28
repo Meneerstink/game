@@ -152,6 +152,9 @@ class WeaponAuditTests {
                 15502 to listOf(15072, 15071, 414), 22207 to listOf(15072, 15071, 414), 4159 to listOf(428, 440, 429, 428),
             )
         assertEquals(expected, expected.mapValues { (id, _) -> weapon(id).swings.map { it.anim } })
+        // The own swing of one weapon is not the swing of its whole type: rune battleaxe and dragon 2h sword.
+        assertEquals(listOf(395, 395, 401, 395), weapon(1373).swings.map { it.anim })
+        assertTrue(weapon(7158).swings.none { it.anim in 7041..7049 })
         for (id in listOf(4755, 4985)) assertEquals(setOf(2062), weapon(id).swings.map { it.anim }.toSet())
         assertEquals(setOf(5865), weapon(10887).swings.map { it.anim }.toSet())
         for (id in listOf(21364, 21365, 21581)) assertEquals(setOf("RANGED"), weapon(id).swings.map { it.combatClass }.toSet())
