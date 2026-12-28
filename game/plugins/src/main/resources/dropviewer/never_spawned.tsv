@@ -1,0 +1,127 @@
+# Drop Viewer: monsters with an old 667 drop table that this game never spawns (28-12, spawns.json + every npc reference in the content).
+# name<TAB>combat level. A line here is only hidden while no npc of it stands in the world.
+A Doubt	78
+Abyssal demon	0
+Air elemental	34
+Angry giant rat	45
+Asyn Shade	100
+Baby Roc	75
+Baby red dragon	65
+Bandit champion	70
+Bat	3
+Black Knight	32
+Bush snake	35
+Chronozon	170
+Crab	21
+Crab	23
+Dagannoth	100
+Dagannoth	135
+Dagannoth mother	100
+Earth elemental	35
+Earth warrior	59
+Evil spirit	150
+Experiment No.2	109
+Ferocious barbarian spirit	166
+Fiyr Shade	120
+Frogeel	103
+Gargoyle	0
+Ghast	79
+Ghast	109
+Ghast	139
+Giant Roc	172
+Giant Sea Snake	149
+Giant lobster	32
+Glod	138
+Gnome Archer	5
+Gnome Driver	5
+Goblin guard	42
+Guard dog	43
+Hazeel Cultist	13
+Hobgoblin	54
+Ice warrior	62
+Icefiend	18
+Icelord	51
+Imp	3
+Jubster	87
+Kebbit	13
+King Roald	47
+Large mosquito	13
+Loar Shade	40
+Locust rider	68
+Locust rider	98
+Locust rider	106
+Monkey Zombie	82
+Monkey Zombie	129
+Mosquito swarm	17
+Mosquito swarm	20
+Mouse	95
+Mummy	96
+Nail beast	69
+Nail beast	98
+Nail beast	141
+Newtroost	19
+Penance Fighter	30
+Penance Fighter	32
+Penance Fighter	37
+Penance Fighter	42
+Penance Fighter	47
+Penance Fighter	56
+Penance Fighter	61
+Penance Fighter	68
+Penance Fighter	77
+Penance Ranger	21
+Penance Ranger	25
+Penance Ranger	32
+Penance Ranger	38
+Penance Ranger	43
+Penance Ranger	51
+Penance Ranger	57
+Penance Ranger	64
+Penance Ranger	72
+Phrin Shade	60
+Pirate	57
+Pyrelord	70
+Rat	0
+Red dragon	142
+Riyl Shade	80
+Rowdy slave	10
+Scarab mage	66
+Scarab mage	93
+Scarab swarm	96
+Sea troll	65
+Sea troll	79
+Sea troll	87
+Sea troll	101
+Skeletal miner	42
+Skeleton	13
+Skeleton heavy	132
+Skeleton hero	149
+Slash Bash	111
+Spidine	42
+Stag	15
+Summoned Zombie	13
+Swordchick	46
+The Kendal	70
+The Shaikahan	83
+Tough Guy	75
+Tree spirit	14
+Troll general	106
+Ulfric	100
+Undead Lumberjack	30
+Undead Lumberjack	35
+Undead Lumberjack	40
+Undead Lumberjack	45
+Undead Lumberjack	50
+Undead Lumberjack	55
+Undead Lumberjack	60
+Undead Lumberjack	64
+Undead Lumberjack	70
+Undead one	61
+Unicow	25
+Vampyre Juvinate	50
+Water elemental	34
+Waterfiend	134
+Werewolf	88
+Wizard	12
+Zombie	23
+Zombie	39

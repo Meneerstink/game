@@ -31,6 +31,7 @@ on_world_init_late {
             } else {
                 DropTableFactory.register(DropTableFactory.withExtras(npc, table), npc)
                 bulkDropIds += npc
+                BulkNpcDropTables.registered += npc
             }
         }
         logger.info(

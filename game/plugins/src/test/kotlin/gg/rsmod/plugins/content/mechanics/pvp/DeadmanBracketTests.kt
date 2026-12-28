@@ -40,6 +40,9 @@ class DeadmanBracketTests {
         // with the "G" flag for the crossed-out skull - never "Guarded" + bracket while protected.
         assertEquals("Protection|56min", DeadmanHud.protectionZoneText("56min", guarded = false))
         assertEquals("Protection|2min|G", DeadmanHud.protectionZoneText("2min", guarded = true))
+        // SPELER-20261227-20: the combat icon belongs to every spot, also in a singles-plus area and under protection.
+        assertEquals("Level: 28|111-126|P", DeadmanHud.zoneText("Level: 28", 126, multi = false, singlesPlus = true))
+        assertEquals("Protection|2min|G|M", DeadmanHud.protectionZoneText("2min", guarded = true, multi = true))
     }
 
     @Test

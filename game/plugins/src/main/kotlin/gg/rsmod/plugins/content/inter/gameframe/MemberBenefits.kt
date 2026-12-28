@@ -43,7 +43,7 @@ object MemberBenefits {
                 "A white crown before your name in every chat, 800 bank spaces instead of 516, and ten skin colours that only members can wear. Choose yours with the character customization on the Account Management tab.",
             ),
             BARROWS_PETS,
-            Reward("Legendary: 900 tokens", "Every month 900 tokens for the 78 Store, and a purple and gold crown before your name in every chat. A 78 Legendary Member also gets everything a 78 Member gets."),
+            Reward("Legendary: 900 tokens", "Every month 900 tokens for the 78 Store, and an ice blue crown before your name in every chat. A 78 Legendary Member also gets everything a 78 Member gets."),
         )
 
     private const val EVENTS_OP1 = 0x2

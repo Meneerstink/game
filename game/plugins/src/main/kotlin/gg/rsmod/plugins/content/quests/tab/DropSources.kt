@@ -6,6 +6,7 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.content.npcs.bulk.BulkNpcDropTables
 import gg.rsmod.plugins.content.activity.tempoross.TemporossFight
 import gg.rsmod.plugins.content.activity.tempoross.TemporossRewards
 import gg.rsmod.plugins.content.areas.kourend.KourendItems
@@ -102,6 +103,16 @@ object DropSources {
             "obor", "bryophyta",
         )
 
+    /**
+     * GIDSEN-DROPS-LOG-2812 (owner 28-12: go through the whole Drop Viewer): monsters with an old 667 drop table that this game never
+     * spawns ("name|level"); nobody can find or kill them, so the viewer leaves them out while none of them stands in the world.
+     */
+    val NEVER_SPAWNED: Set<String> by lazy {
+        requireNotNull(javaClass.getResourceAsStream("/dropviewer/never_spawned.tsv")) { "missing dropviewer/never_spawned.tsv" }
+            .bufferedReader(Charsets.UTF_8).readLines().filter { it.isNotBlank() && !it.startsWith("#") }
+            .map { it.trim().replace('\t', '|') }.toSet()
+    }
+
     @Volatile private var built: List<Source>? = null
 
     /** Every entry; built once from the registered tables ([player] only builds the tables, see [DropTableFactory.tables]). */
@@ -154,10 +165,14 @@ object DropSources {
             if (key in byName) sameName.getOrPut(key) { ArrayList() } += id
         }
         for ((key, ids) in byName) {
-            val table = ids.maxByOrNull { id -> DropTableFactory.tables(player, id)?.sumOf { it.entries.size } ?: 0 } ?: continue
+            // A hand-written table is the one a kill rolls: the Kalphite Queen's first form has a (longer) row in drop-tables.json, but only turns into
+            // the second one, so her entry had neither the jar nor the pet (GIDSEN-DROPS-LOG-2812).
+            val real = if (npcName(world, ids.first()).lowercase() in BOSS_NAMES) ids.filterNot { it in BulkNpcDropTables.registered }.ifEmpty { ids } else ids
+            val table = real.maxByOrNull { id -> DropTableFactory.tables(player, id)?.sumOf { it.entries.size } ?: 0 } ?: continue
             val name = npcName(world, table)
             val boss = name.lowercase() in BOSS_NAMES
             val all = (ids + sameName[key].orEmpty()).distinct().sorted().toIntArray()
+            if ("$name|${npcLevel(world, table)}" in NEVER_SPAWNED && all.none { DropViewerPlaces.spawnOf(world, it) != null }) continue
             out += Source("npc:$table", name, table, all, npcLevel(world, table), if (boss) Group.BOSSES else Group.MONSTERS, Kind.NPC, table)
         }
         // TzTok-Jad: no table, the Fire cape comes from the Fight Caves.
@@ -350,11 +365,44 @@ object DropSources {
                 if (main) DropTableFactory.mainTableWeight(source.tableNpc, tables, rate) else boneWeight,
                 if (main) DropTableFactory.mainTableWeight(source.tableNpc, tables, 1.0) else normalBoneWeight, "t:${table.name}", lines)
         }
+        superiorRolls(player, source, rate)?.let { rolls ->
+            always += rolls.always
+            lines += rolls.lines
+        }
         petLine(world, source.tableNpc, rate)?.let { lines += it }
+        lines += DropSourcesExtra.lines(world, source)
         lines += trinketLines(world, source.tableNpc)
         lines += gg.rsmod.plugins.content.scrolls.ClueNpcSources.lines(player, source.tableNpc)
         return View(mergeAlways(always), sorted(world, merge(lines)))
     }
+
+    /**
+     * GIDSEN-DROPS-LOG-2812: a superior Slayer monster also gives three rolls on the table of its normal kind (SlayerSuperiors.drop, as in
+     * OSRS); the viewer only showed the four uniques. One folded line, the chances in it are those of three rolls.
+     */
+    private fun superiorRolls(player: Player, source: Source, rate: Double): View? {
+        val superior = gg.rsmod.plugins.content.skills.slayer.SlayerSuperiors.BY_ID[source.tableNpc] ?: return null
+        val inferior = built.orEmpty().filter { it.kind == Kind.NPC && it.name.lowercase() in superior.inferiors }.maxByOrNull { it.level } ?: return null
+        val rolls = ArrayList<Line>()
+        fun thrice(line: Line): Line =
+            Line("superior/${line.key}", line.item, line.name, line.quantity, atLeastOnce(line.your, 3), atLeastOnce(line.normal, 3), line.tag, line.kids.map(::thrice), line.note, line.sub)
+        val tables = DropTableFactory.tables(player, inferior.tableNpc)?.filterNot { it.name.equals(GUARANTEED_TABLE_NAME, ignoreCase = true) } ?: return null
+        for (table in tables) {
+            val main = table.name == "main"
+            walk(player.world, table, DropTableFactory.lineChances(table, rate), DropTableFactory.lineChances(table, 1.0),
+                if (main) DropTableFactory.mainTableWeight(inferior.tableNpc, tables, rate) else 1.0,
+                if (main) DropTableFactory.mainTableWeight(inferior.tableNpc, tables, 1.0) else 1.0, "t:${table.name}", rolls)
+        }
+        val always = DropTableFactory.tables(player, inferior.tableNpc)?.firstOrNull { it.name.equals(GUARANTEED_TABLE_NAME, ignoreCase = true) }
+            ?.let { DropTableFactory.guaranteedItems(it) }.orEmpty().mapIndexed { at, item -> Line("superior:a:$at", item.id, itemName(player.world, item.id), item.amount.toString(), 1.0, 1.0) }
+        val kids = sorted(player.world, merge(rolls).map(::thrice))
+        if (kids.isEmpty()) return View(always, emptyList())
+        val fold = Line("superior", kids.maxByOrNull { it.normal }?.item ?: -1, "${inferior.name} drops", "1", 1.0, 1.0, Tag.TABLE, kids, sub = "3 rolls")
+        return View(always, listOf(fold))
+    }
+
+    /** The chance of a line in one roll, over [rolls] rolls. */
+    fun atLeastOnce(chance: Double, rolls: Int): Double = if (rolls == 1) chance else 1 - Math.pow(1 - chance.coerceIn(0.0, 1.0), rolls.toDouble())
 
     /** The top-damage reward and participation supplies, in the existing viewer row format. */
     private fun maledictusView(player: Player, source: Source, rate: Double): View {
@@ -436,21 +484,28 @@ object DropSources {
         normalWeight: Double,
         path: String,
         out: MutableList<Line>,
+        /** GIDSEN-DROPS-LOG-2812: a nested table that is rolled [rolls] times when it is hit; [reach] = the way from that table to this one. */
+        rolls: Int = 1,
+        reach: Double = 1.0,
     ) {
         for ((at, entry) in table.entries.withIndex()) {
-            val y = yourWeight * your[at]
-            val n = normalWeight * normal[at]
+            val y = yourWeight * atLeastOnce(reach * your[at], rolls)
+            val n = normalWeight * atLeastOnce(reach * normal[at], rolls)
             when (val drop = entry.drop) {
                 is DropEntry.ItemDrop -> out += Line("$path/$at", drop.item.id, itemName(world, drop.item.id), drop.item.amount.toString(), y, n)
                 is DropEntry.ItemRangeDrop -> out += Line("$path/$at", drop.item.id, itemName(world, drop.item.id), "${drop.quantityRange.first}-${drop.quantityRange.last}", y, n)
                 is DropEntry.MultiDrop -> drop.items.forEachIndexed { i, it -> out += Line("$path/$at.$i", it.id, itemName(world, it.id), it.amount.toString(), y, n) }
                 is DropEntry.TableDrop -> {
                     val inner = DropTableFactory.lineChances(drop.table, 1.0)
+                    // The viewer counted one roll of a table that rolls twice (Nechryael's seeds showed half their chance).
+                    fun nested(into: MutableList<Line>) =
+                        if (rolls == 1) walk(world, drop.table, inner, inner, y, n, "$path/$at", into, drop.rolls)
+                        else walk(world, drop.table, inner, inner, yourWeight, normalWeight, "$path/$at", into, rolls * drop.rolls, reach * normal[at])
                     if (drop.label == null) {
-                        walk(world, drop.table, inner, inner, y, n, "$path/$at", out)
+                        nested(out)
                     } else {
                         val kids = ArrayList<Line>()
-                        walk(world, drop.table, inner, inner, y, n, "$path/$at", kids)
+                        nested(kids)
                         val sortedKids = sorted(world, merge(kids))
                         val icon = TABLE_ICONS[drop.label] ?: sortedKids.firstOrNull()?.item ?: -1
                         out += Line("$path/$at", icon, drop.label, "1", y, n, Tag.TABLE, sortedKids)

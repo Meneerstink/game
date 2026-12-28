@@ -113,7 +113,7 @@ object RangedCombatStrategy : CombatStrategy {
                     in BLOWPIPES -> 5
                     Items.ARMADYL_CROSSBOW, Items.ZARYTE_CROSSBOW, Items.HUNTERS_CROSSBOW, in KARILS_CROSSBOWS -> 8
                     Items.DRAGON_THROWNAXE, Items.MORRIGANS_THROWING_AXE -> 4
-                    in MORRIGANS_JAVELINS -> 5
+                    in MORRIGANS_JAVELINS, Items.SAGAIE, Items.BOLAS, Items.BLISTERWOOD_STAKE -> 5
                     else -> DEFAULT_ATTACK_RANGE
                 }
 
