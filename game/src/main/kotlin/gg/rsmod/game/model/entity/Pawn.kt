@@ -907,6 +907,9 @@ abstract class Pawn(
         idleOnly: Boolean = false,
         priority: Boolean = true,
     ) {
+        // UITERLIJK-667: a monster with a rev-667 model shows its rev-667 movement for this sequence.
+        @Suppress("NAME_SHADOWING")
+        val id = if (this is Npc) gg.rsmod.game.model.LookAnims.of(this.id, id) else id
         // Audit T-13: the protection window is counted in game cycles (it compared milliseconds with ticks).
         if (!priority && lastAnimation > world.currentCycle) {
             if (this is Npc) gg.rsmod.game.model.AvTrace.log { "anim NPC index=$index npc=${(this as Npc).id} id=$id SKIPPED(protected until ${lastAnimation})" }
