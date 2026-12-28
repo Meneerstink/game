@@ -91,3 +91,11 @@ for (id in intArrayOf(FishingItems.CRYSTAL_HARPOON, FishingItems.CRYSTAL_HARPOON
 on_item_on_item(item1 = FishingItems.SMOULDERING_STONE, item2 = KourendItems.DRAGON_HARPOON) { Harpoons.makeInfernal(player) }
 on_item_on_item(item1 = FishingItems.SMOULDERING_STONE, item2 = FishingItems.INFERNAL_HARPOON_UNCHARGED) { Harpoons.rechargeInfernal(player, FishingItems.SMOULDERING_STONE) }
 on_item_on_item(item1 = KourendItems.DRAGON_HARPOON, item2 = FishingItems.INFERNAL_HARPOON_UNCHARGED) { Harpoons.rechargeInfernal(player, KourendItems.DRAGON_HARPOON) }
+
+// Eat on the two eels (OSRS Wiki Sacred eel, Infernal eel): neither is food.
+on_item_option(FishingItems.SACRED_EEL, "eat") {
+    player.message("You've seen what these eels did to the Zul-Andra tribe. Eating one yourself seems remarkably unwise. Try using a knife to extract the contents.")
+}
+on_item_option(FishingItems.INFERNAL_EEL, "eat") {
+    player.message("Removing the eel from the lava has caused it to harden. You don't want to test your teeth against one of these.")
+}

@@ -151,3 +151,8 @@ Altar.values.forEach { altar ->
 on_item_option(item = Items.ELEMENTAL_TALISMAN, option = "locate") {
     player.message("You cannot tell which direction the talisman is pulling...")
 }
+
+// 28-12: the Wrath talisman (OSRS 22118) had no answer either; its altar stands south of the Myths' Guild, which this world does not have.
+on_item_option(item = 26231, option = "locate") {
+    player.message("You cannot tell which direction the talisman is pulling...")
+}

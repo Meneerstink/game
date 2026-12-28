@@ -60,3 +60,8 @@ on_item_on_obj(obj = Objs.STRANGE_ALTAR, item = ExilesTalk.V_SIGIL) { ExilesWorl
 if (world.definitions.getNullable(ItemDef::class.java, ExilesTalk.LETTER)?.inventoryMenu?.any { it == "Read" } == true) {
     on_item_option(ExilesTalk.LETTER, "Read") { ExilesWorld.readLetter(player) }
 }
+for ((item, inspected) in listOf(ExilesTalk.VENOM_GLAND to "box-inspecting-the-gland", ExilesTalk.FANG to "rockslide-inspecting-the-fang")) {
+    if (world.definitions.getNullable(ItemDef::class.java, item)?.inventoryMenu?.any { it == "Investigate" } == true) {
+        on_item_option(item, "Investigate") { ExilesWorld.investigate(player, inspected) }
+    }
+}
