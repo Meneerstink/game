@@ -61,6 +61,23 @@ object NeckFillTool {
      */
     val MAN_BODIES_WITH_ARMS = listOf(22853, 22856, 22862, 22878, 22884, 23540, 23568)
 
+    /** The body of the Ancient, Armadyl and Bandos platebody (25234 / 25236 / 25238): its bare forearm is part of the model. */
+    const val GOD_PLATEBODY = 67017
+    private const val SLEEVE_END = -500
+    private val SHORT_FOREARM = -464..-460
+
+    /**
+     * 28-12: that forearm begins at y -460 while the sleeve of the same armour (66910) ends at -483, so one looked through the arm above both
+     * wrists. Up to [SLEEVE_END], as [ARMS] has it. Null when nothing is left to do.
+     */
+    fun closeWrist(model: ModelData): ModelData? {
+        val labels = model.vertexLabel ?: return null
+        val short = (0 until model.vertexCount).filter { labels[it] in setOf(19, 22) && model.vertexY[it] in SHORT_FOREARM && Math.abs(model.vertexX[it]) >= 100 }
+        if (short.isEmpty()) return null
+        short.forEach { model.vertexY[it] = SLEEVE_END }
+        return model
+    }
+
     /** Three rings of x, y, z: the head's edge (front, right, back, left), just above the necklines, and hidden in the chest. */
     private val WOMAN_RINGS =
         listOf(
@@ -178,6 +195,11 @@ object NeckFillTool {
                 val existing = if (id in ModelArchive.physicalIds(library)) ModelArchive.read(library, id) else null
                 check(existing == null || existing.contentEquals(bytes)) { "model $id already holds something else; refusing" }
                 if (existing == null) mutations += CacheMutation(ModelArchive.MODELS, id, 0, bytes, "neck model $id (${model.vertexCount} points, ${model.faceCount} faces)", null)
+            }
+            val body = ModelArchive.read(library, GOD_PLATEBODY) ?: error("model $GOD_PLATEBODY missing")
+            closeWrist(Rev667ModelDecoder.decode(body))?.let {
+                println("MODEL $GOD_PLATEBODY forearm up to the sleeve")
+                mutations += CacheMutation(ModelArchive.MODELS, GOD_PLATEBODY, 0, Rev667ModelEncoder.encode(it), "forearm of the god platebodies up to the sleeve", CacheItemProbeTool.sha1(body))
             }
             for (id in (WOMAN_BODIES + WOMAN_BODIES_2 + MAN_BODIES + MAN_BODIES_WITH_ARMS).distinct().sorted()) {
                 val current = library.data(ITEM_INDEX, id ushr 8, id and 0xFF) ?: error("item $id missing")

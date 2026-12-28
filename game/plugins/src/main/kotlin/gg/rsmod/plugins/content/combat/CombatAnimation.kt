@@ -143,10 +143,11 @@ enum class CombatAnimation(
         equipType = EquipmentType.WEAPON,
     ),
 
+    // 28-12: flowers, bouquets, the basket of eggs, the carrot and the like swing like a hammer; stab and slash of the hammer do not exist (-1).
     HAMMER_EXTRA(
-        style(CombatStyle.FIRST, Animations.WARHAMMER.stab),
-        style(CombatStyle.SECOND, Animations.WARHAMMER.slash),
-        style(CombatStyle.THIRD, Animations.WARHAMMER.stab),
+        style(CombatStyle.FIRST, Animations.WARHAMMER.crush),
+        style(CombatStyle.SECOND, Animations.WARHAMMER.crush),
+        style(CombatStyle.THIRD, Animations.WARHAMMER.crush),
         blockAnimation = Animations.WARHAMMER.block,
         weaponType = WeaponType.HAMMER_EXTRA,
         equipType = EquipmentType.WEAPON,
@@ -411,6 +412,25 @@ enum class CombatAnimation(
         blockAnimation = Animation(378),
         weaponType = WeaponType.DAGGER,
         itemIds = listOf(Items.BRACKISH_BLADE),
+    ),
+    // 28-12: the rubber chicken and the Ivandis flail have their own swing and block in the 667 cache: sequences 1833 / 1834 and 9097 / 9048
+    // hold item 4566 and 13117 themselves (seq opcode 7); 2009scape item_configs.json gives the same numbers. The flail punched and kicked.
+    RUBBER_CHICKEN_OWN(
+        style(CombatStyle.FIRST, Animation(1833)),
+        style(CombatStyle.SECOND, Animation(1833)),
+        style(CombatStyle.THIRD, Animation(1833)),
+        blockAnimation = Animation(1834),
+        weaponType = WeaponType.HAMMER_EXTRA,
+        itemIds = listOf(Items.RUBBER_CHICKEN, 10732),
+    ),
+    IVANDIS_FLAIL_OWN(
+        style(CombatStyle.FIRST, Animation(9097)),
+        style(CombatStyle.SECOND, Animation(9097)),
+        style(CombatStyle.THIRD, Animation(9097)),
+        style(CombatStyle.FOURTH, Animation(9097)),
+        blockAnimation = Animation(9048),
+        weaponType = WeaponType.FLAIL,
+        itemIds = (Items.IVANDIS_FLAIL_30..13146).toList(),
     ),
     // (Declared last on purpose: getItemAnimation's weapon-type fallback takes the FIRST entry of a type, which must stay LONGSWORD.)
     ;

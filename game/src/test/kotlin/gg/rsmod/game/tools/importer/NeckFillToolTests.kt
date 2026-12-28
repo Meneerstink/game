@@ -56,4 +56,20 @@ class NeckFillToolTests {
         assertEquals(0, once.last().toInt())
         assertContentEquals(masori.copyOf(masori.size - 1), once.copyOf(masori.size - 1))
     }
+
+    @Test
+    fun `the forearm of the god platebodies reaches the sleeve`() = cache { library ->
+        val before = Rev667ModelDecoder.decode(ModelArchive.read(library, NeckFillTool.GOD_PLATEBODY)!!)
+        val body = NeckFillTool.closeWrist(before) ?: before
+        val arms = Rev667ModelDecoder.decode(ModelArchive.read(library, NeckFillTool.ARMS)!!)
+        val scale = if (arms.version < 13) 4 else 1
+        val wanted = points(arms).map { (x, y, z) -> Triple(x * scale, y * scale, z * scale) }.toSet()
+        assertTrue(points(body).toSet().containsAll(wanted), "missing ${wanted - points(body).toSet()}")
+        assertEquals(null, NeckFillTool.closeWrist(body))
+    }
+
+    @Test
+    fun `no body is in two lists of the woman`() {
+        assertTrue(NeckFillTool.WOMAN_BODIES.none { it in NeckFillTool.WOMAN_BODIES_2 })
+    }
 }
