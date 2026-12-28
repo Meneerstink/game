@@ -38,7 +38,8 @@ class WorldMapAreasTests {
             val source = mockk<DropSources.Source> { every { this@mockk.name } returns name }
             return WorldMapAreas.visible(world, DropViewerPlaces.mapTile(world, source, DropViewerPlaces.Place(tile, 0, multi = false, safe = false)))
         }
-        assertEquals(Tile(2873, 3447), map("Cerberus", Tile(1302, 1314)))
+        // Taverley Dungeon has a world map of its own, so the hole to the lair is shown there.
+        assertEquals(Tile(2873, 9847), map("Cerberus", Tile(1302, 1314)))
         assertEquals(Tile(3214, 3782), map("Corporeal Beast", Tile(2986, 4383, 2)))
         assertEquals(Tile(3565, 3289), map("Cerberus", Tile(3565, 3289)))
     }
