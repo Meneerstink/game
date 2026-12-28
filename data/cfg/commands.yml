@@ -1777,3 +1777,48 @@
   usage: "::legendlook <0-8>"
   description: "Test tool (CHARCUST-SETS-1912): wear one of the Legendary looks of the character creator; no number or an unknown one = off."
   example: "::legendlook 4"
+- name: deadmanpoints
+  rank: player
+  usage: "::deadmanpoints"
+  description: "Open the Deadman Points window."
+  example: "::deadmanpoints"
+- name: uitab
+  rank: player
+  usage: "::uitab"
+  description: "Internal: the Tab key in an open Collection Log (sent by the client, never typed by hand)."
+  example: "::uitab"
+- name: finale
+  rank: player
+  usage: "::finale [open [minutes] [lowest level] [highest level] | start | stop | prize [item id] [amount]]"
+  description: "Deadman finale: sign up or withdraw. With a word behind it, admins only: open the sign-up, start or stop the finale, set the prize."
+  example: "::finale"
+- name: champions
+  rank: admin
+  usage: "::champions <mask>"
+  description: "Test server only: set which champions you have beaten (1023 = the first ten), to test Leon d'Cour."
+  example: "::champions 1023"
+- name: eviltree
+  rank: admin
+  usage: "::eviltree [type] [place] | grow | fell"
+  description: "Start the Evil Tree event now; grow turns the sapling evil, fell brings the grown tree down."
+  example: "::eviltree yew varrock"
+- name: fogmin
+  rank: admin
+  usage: "::fogmin <2-16>"
+  description: "Set how many players Fist of Guthix needs before it starts."
+  example: "::fogmin 2"
+- name: tempoross
+  rank: admin
+  usage: "::tempoross permits|energy|essence|points|wave|lightning|torrent|storm [number]"
+  description: "Test tool: give yourself reward permits or steer the Tempoross fight you are in."
+  example: "::tempoross points 2000"
+- name: superior
+  rank: admin
+  usage: "::superior <npc id>"
+  description: "Bring out the superior of a Slayer monster for you, as after a lucky task kill."
+  example: "::superior 1615"
+- name: fightpet
+  rank: admin
+  usage: "::fightpet [name | all]"
+  description: "Get a fighting pet, closed ones too; without a name it lists them all with who may have them."
+  example: "::fightpet durial321"
