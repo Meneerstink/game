@@ -144,7 +144,7 @@ object DeadmanHud {
 
     /** DMM-ARMAGEDDON D8: a bracket never goes down, so the box shows the highest bracket reached (lowest level of it at least). */
     fun hudCombatLevel(player: Player): Int =
-        maxOf(player.combatLevel, DeadmanBrackets.of(player).levels.first)
+        player.photoCombatLevel ?: maxOf(player.combatLevel, DeadmanBrackets.of(player).levels.first)
 
     fun zoneText(
         label: String,

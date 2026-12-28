@@ -22,6 +22,8 @@ object TestSpawnRegistry {
         npcs.add(npc)
     }
 
+    fun isTracked(npc: Npc): Boolean = npc in npcs
+
     fun trackObject(obj: GameObject) {
         objects.add(obj)
     }

@@ -143,6 +143,19 @@ class AdminItemsTests {
     }
 
     @Test
+    fun `the places of a monster are its groups, the largest first`() {
+        val few = listOf(Tile(3000, 3000), Tile(3004, 3002))
+        val many = listOf(Tile(2800, 9500), Tile(2810, 9500), Tile(2820, 9500), Tile(2835, 9500))
+        val upstairs = Tile(2800, 9500, 1)
+        val places = AdminMonsters.places(few + upstairs + many)
+        assertEquals(3, places.size, "$places")
+        assertTrue(places[0] in many.subList(1, 3), "in the middle of the largest group: ${places[0]}")
+        assertTrue(places[1] in few)
+        assertEquals(upstairs, places[2])
+        assertEquals(emptyList(), AdminMonsters.places(emptyList()))
+    }
+
+    @Test
     fun `every monster stands with its own kind`() {
         val kinds = mapOf(
             "Green dragon" to "DRAGONS", "Skeletal Wyvern" to "DRAGONS", "Lesser demon" to "DEMONS", "Imp Champion" to "DEMONS", "Skeleton Mage" to "UNDEAD", "Undead cow" to "UNDEAD",

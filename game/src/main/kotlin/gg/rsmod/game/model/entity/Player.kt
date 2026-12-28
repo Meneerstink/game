@@ -271,6 +271,12 @@ abstract class Player(
      */
     var combatLevel = 3
 
+    /**
+     * Photo Studio (owner 2026-12-28 "me combat kunnen wijzigen, dat de hud mee veranderd, reset weer bij log out"): the level everybody sees, null =
+     * the real one. Never saved, and no rule reads it: who may fight whom keeps following [combatLevel].
+     */
+    var photoCombatLevel: Int? = null
+
     var prayerPoints = 10.0
 
     val enabledSkillTarget = BooleanArray(25)

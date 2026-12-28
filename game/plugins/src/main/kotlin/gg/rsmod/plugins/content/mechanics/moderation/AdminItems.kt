@@ -147,13 +147,16 @@ object AdminItems {
         // The copy the Grand Exchange trades is the real one; between equals the oldest id.
         val first = HashMap<String, Int>()
         for (def in defs.sortedWith(compareByDescending<ItemDef> { it.grandExchange }.thenBy { it.id })) first.putIfAbsent(copyKey(def), def.id)
+        // Owner 28-12 "sorteer alles beter": in a list of gear the best comes first, so the highest level and then the best numbers.
+        val best = HashMap<Int, Int>()
         val order = defs.map { def ->
             val category = categoryOf(def)
+            if (category.isGear) best[def.id] = requirement(def) * 10_000 + AdminItemSorting.power(def)
             val copy = isPartOf(def, names, fullest) || first[copyKey(def)] != def.id
             def to Entry(def.id, category, AdminItemSorting.section(category, requirement(def)), copy || category.group == AdminItemSorting.Group.SEARCH_ONLY, def.id >= FIRST_OSRS_ID)
         }
         // As the window shows them: list by list, best gear first, then by name.
-        return order.sortedWith(compareBy({ it.second.category }, { it.second.section }, { it.first.name.trim().lowercase() }, { it.first.id })).map { it.second }
+        return order.sortedWith(compareBy({ it.second.category }, { it.second.section }, { -(best[it.first.id] ?: 0) }, { it.first.name.trim().lowercase() }, { it.first.id })).map { it.second }
     }
 
     /** Owner 27-12: no "(l)" copies (locked by Trouver) of what the list already has; the imbued "(i)" items stay. */
@@ -325,6 +328,8 @@ object AdminItems {
             }
             // ITEMTOOL-2712: the tabs Monsters and Admin.
             "spawn" -> AdminMonsters.spawn(player, args.drop(1).mapNotNull { it.toIntOrNull() })
+            "unspawn" -> AdminMonsters.remove(player, args.getOrNull(1))
+            "goto" -> args.getOrNull(1)?.toIntOrNull()?.let { AdminMonsters.teleport(player, it) }
             "cmd" -> args.getOrNull(1)?.toIntOrNull()?.let { AdminCommands.run(player, it, args.drop(2)) }
             // Right click on the world map -> Teleport here (owner 25-12 "als ik op de worldmap klik rechtermuisknop teleport ik ernaar toe").
             "tele" -> {
@@ -359,7 +364,7 @@ object AdminItems {
         }
     }
 
-    private fun teleport(player: Player, tile: Tile) {
+    internal fun teleport(player: Player, tile: Tile) {
         if (tile.x !in 0..16_383 || tile.z !in 0..16_383) return
         player.closeFullscreenInterface()
         player.animate(Anims.RESET)

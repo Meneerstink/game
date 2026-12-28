@@ -4,11 +4,13 @@ import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.Trace
 import gg.rsmod.game.model.World
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.content.cmd.TestLib
 import gg.rsmod.plugins.content.cmd.TestSpawnRegistry
 import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.mechanics.photo.PhotoBosses
 import gg.rsmod.plugins.content.quests.tab.DropSources
 
 /**
@@ -80,6 +82,9 @@ object AdminMonsters {
 
     private val spawned = LinkedHashSet<Npc>()
 
+    /** What the last click put down. */
+    private var lastClick = emptyList<Npc>()
+
     @Volatile
     private var cached: List<Entry>? = null
 
@@ -143,6 +148,7 @@ object AdminMonsters {
         }
         val size = def.size.coerceAtLeast(1)
         val taken = HashSet<Tile>()
+        val now = mutableListOf<Npc>()
         var done = 0
         for (tile in around(player.tile, size)) {
             if (done == amount) break
@@ -154,12 +160,101 @@ object AdminMonsters {
             if (!world.spawn(npc)) break
             taken += body
             spawned += npc
+            now += npc
             TestSpawnRegistry.trackNpc(npc)
             done++
         }
+        if (now.isNotEmpty()) lastClick = now
         Trace.log(Trace.Cat.INTERACT) { "admintool spawn ${player.username} npc $id x$amount done=$done at ${player.tile.x},${player.tile.z}" }
         AdminItems.tell(player, if (done == 0) "No room here for ${def.name}: go to an open place." else "Spawned ${if (done > 1) "$done x " else ""}${def.name}.")
     }
+
+    /**
+     * Owner 2026-12-28 "een knop remove npc als je em hebt gespawnd": `hud admin unspawn last` = what the last click put down, `all`, or a number =
+     * every one of that kind. Only what this tool spawned.
+     */
+    fun remove(player: Player, what: String?) {
+        val world = player.world
+        spawned.removeIf { !world.npcs.contains(it) }
+        val gone = when {
+            what == "all" -> spawned.toList()
+            what?.toIntOrNull() != null -> spawned.filter { it.id == what.toInt() }
+            else -> lastClick.filter { it in spawned }.ifEmpty { spawned.lastOrNull()?.let { listOf(it) }.orEmpty() }
+        }
+        if (gone.isEmpty()) {
+            AdminItems.tell(player, "There is no monster of the Item Tool to remove.")
+            return
+        }
+        gone.forEach { npc ->
+            npc.respawns = false
+            world.remove(npc)
+        }
+        spawned.removeAll(gone.toSet())
+        lastClick = emptyList()
+        val names = gone.map { world.definitions.get(NpcDef::class.java, it.id).name }.distinct()
+        AdminItems.tell(player, "Removed ${if (gone.size > 1) "${gone.size} x " else ""}${names.singleOrNull() ?: "monsters"}.${if (spawned.isEmpty()) "" else " ${spawned.size} left."}")
+    }
+
+    /** The place of the last teleport: the monster and which of its places. */
+    private val PLACE = AttributeKey<Pair<Int, Int>>()
+
+    /**
+     * Owner 2026-12-28 "ik wil ook dat je de itemtool een optie geeft om naar zijn locatie te teleporteren": to where this monster lives, the place with
+     * the most of them first; the same monster again = its next place. `hud admin goto <npc>`.
+     */
+    fun teleport(player: Player, id: Int) {
+        val world = player.world
+        val def = world.definitions.getNullable(NpcDef::class.java, id)
+        if (def == null || entries(world).none { it.id == id }) {
+            AdminItems.tell(player, "That monster is not in the list.")
+            return
+        }
+        val places = places(homes(world, def))
+        if (places.isEmpty()) {
+            // Raid bosses only exist in a raid: the Photo Studio opens one of his own.
+            val raid = PhotoBosses.ALL.firstOrNull { it.tile == null && it.label.substringAfter(": ").equals(def.name.trim(), ignoreCase = true) }
+            if (raid == null || !PhotoBosses.teleport(player, raid.key)) AdminItems.tell(player, "${def.name} has no place in the world: it only comes in a quest, a raid or a fight of its own. You can spawn it.")
+            return
+        }
+        val at = player.attr[PLACE]?.takeIf { it.first == id }?.let { (it.second + 1) % places.size } ?: 0
+        player.attr[PLACE] = id to at
+        val home = places[at]
+        val spot = around(home, 1).firstOrNull { TestLib.standable(world, it) } ?: home
+        AdminItems.teleport(player, spot)
+        AdminItems.tell(player, "Teleported to ${def.name}${if (places.size > 1) ", place ${at + 1} of ${places.size}: choose it again for the next place" else ""}.")
+    }
+
+    /** Where the world itself put the monsters with this name and level; not what somebody spawned, a pet, or a room that exists for a moment. */
+    private fun homes(world: World, def: NpcDef): List<Tile> {
+        val defs = world.definitions
+        val named = world.npcs.entries.filterNotNull().filter { npc ->
+            npc.owner == null && npc !in spawned && !TestSpawnRegistry.isTracked(npc) && defs.getNullable(NpcDef::class.java, npc.id)?.name?.trim().equals(def.name.trim(), ignoreCase = true) &&
+                world.instanceAllocator.getMap(npc.spawnTile) == null
+        }
+        fun level(npc: Npc) = defs.get(NpcDef::class.java, npc.id).combatLevel
+        return named.filter { it.id == def.id }.ifEmpty { named.filter { level(it) == def.combatLevel } }.ifEmpty { named }.map { it.spawnTile }
+    }
+
+    /** One tile per group of [homes] that belong together, the largest group first: the one with the others closest around it. */
+    internal fun places(homes: List<Tile>): List<Tile> {
+        val left = homes.sortedWith(compareBy({ it.height }, { it.x }, { it.z })).toMutableList()
+        val groups = mutableListOf<List<Tile>>()
+        while (left.isNotEmpty()) {
+            val group = mutableListOf(left.removeAt(0))
+            var i = 0
+            while (i < group.size) {
+                val near = left.filter { it.height == group[i].height && it.isWithinRadius(group[i], TOGETHER) }
+                left.removeAll(near.toSet())
+                group += near
+                i++
+            }
+            groups += group
+        }
+        return groups.sortedByDescending { it.size }.map { group -> group.minByOrNull { a -> group.sumOf { b -> maxOf(kotlin.math.abs(a.x - b.x), kotlin.math.abs(a.z - b.z)) } }!! }
+    }
+
+    /** Monsters this near each other are one place. */
+    private const val TOGETHER = 20
 
     /** South-west tiles for a [size] x [size] monster, nearest first, never on top of the player. */
     internal fun around(from: Tile, size: Int): Sequence<Tile> =
