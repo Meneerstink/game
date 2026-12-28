@@ -137,9 +137,14 @@ object BarrowsPets {
     const val FEED_REST = 50
     const val DESPAIR_DRAIN = 3
 
-    /** GEARPETS-2712, Zuriel's miasma; PETNERF-2812 (owner 2026-12-28): 5 ticks = 3 seconds, and once in 150 ticks (90 seconds). */
+    /**
+     * GEARPETS-2712, Zuriel's miasma; PETNERF-2812 (owner 2026-12-28): 5 ticks = 3 seconds. The spell itself is kept off for [MIASMA_REST] after it, as after the
+     * spell; a pet slows the same enemy again after [MIASMA_PET_REST] = 90 seconds, on a timer of his own so his owner's real spell is not kept off.
+     */
     const val MIASMA_TICKS = 5
-    const val MIASMA_REST = 150 - MIASMA_TICKS
+    const val MIASMA_REST = 15
+    const val MIASMA_PET_REST = 150
+    val MIASMA_PET_TIMER = TimerKey(resetOnDeath = true)
 
     /** Owner 2026-12-27: the four funny ones dance "zeldzaam", about once in ten minutes with nothing to do. */
     const val DANCE_CHANCE = 1000
@@ -1145,9 +1150,10 @@ object BarrowsPets {
             // slowed or was just now is left alone.
             Effect.MIASMA -> {
                 if (target !is Player || target.isDead() || !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
-                if (target.timers.has(MIASMIC_TIMER) || target.timers.has(MIASMIC_IMMUNITY_TIMER)) return
+                if (target.timers.has(MIASMIC_TIMER) || target.timers.has(MIASMIC_IMMUNITY_TIMER) || target.timers.has(MIASMA_PET_TIMER)) return
                 target.timers[MIASMIC_TIMER] = MIASMA_TICKS
                 target.timers[MIASMIC_IMMUNITY_TIMER] = MIASMA_TICKS + MIASMA_REST
+                target.timers[MIASMA_PET_TIMER] = MIASMA_PET_REST
                 PetMessages.effect(owner, brother, target)
             }
             // Her pup runs to the enemy and brings back what she hit, for her owner.
