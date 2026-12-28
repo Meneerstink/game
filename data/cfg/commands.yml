@@ -317,6 +317,11 @@
   rank: admin
   usage: "::empty [all]"
   description: "Empty your inventory; 'all' also removes everything you wear."
+- name: emptybank
+  rank: owner
+  usage: "::emptybank confirm"
+  description: "Delete everything in your own bank for good (without 'confirm' it only says how much that is)."
+  example: "::emptybank confirm"
 - name: setcharges
   rank: admin
   usage: "::setcharges forging|binding|clay <n>"
@@ -1819,6 +1824,6 @@
   example: "::superior 1615"
 - name: fightpet
   rank: admin
-  usage: "::fightpet [name | all]"
-  description: "Get a fighting pet, closed ones too; without a name it lists them all with who may have them."
+  usage: "::fightpet [name | all | bank]"
+  description: "Get a fighting pet, closed ones too; 'bank' puts every one you miss straight into your bank; without a name it lists them all with who may have them."
   example: "::fightpet durial321"

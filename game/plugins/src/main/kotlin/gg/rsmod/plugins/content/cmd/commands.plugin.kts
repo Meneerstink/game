@@ -98,6 +98,17 @@ on_command("empty", Privilege.ADMIN_POWER) {
     }
 }
 
+// Owner 28-12: "is er een commando om mijn bank leeg te maken?". Only with `confirm`, there is no way back.
+on_command("emptybank", Privilege.OWNER_POWER) {
+    val filled = player.bank.rawItems.count { it != null }
+    if (player.getCommandArgs().firstOrNull()?.lowercase() != "confirm") {
+        player.message("This deletes all $filled stacks in your bank for good. Type ::emptybank confirm to do it.")
+        return@on_command
+    }
+    gg.rsmod.plugins.content.inter.bank.BankTabs.empty(player)
+    player.message("Your bank is empty: $filled stacks deleted.")
+}
+
 on_command("pnpc", Privilege.ADMIN_POWER) {
     val args = player.getCommandArgs()
     tryWithUsage(player, args, "Invalid format! Example of proper command <col=42C66C>::pnpc 1</col>") { values ->

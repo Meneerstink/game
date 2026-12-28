@@ -774,6 +774,29 @@ object Pets {
         return if (item in slots) item else baseItem(pet)?.takeIf { it in slots } ?: item
     }
 
+    /** Every one of [variants] the player misses goes straight into the bank, the ones in the backpack too: how many, and how many had no room. */
+    fun toBank(
+        player: Player,
+        variants: List<Variant>,
+    ): Pair<Int, Int> {
+        var placed = 0
+        var noRoom = 0
+        variants.forEach { v ->
+            val carried = player.inventory.getItemCount(v.item) > 0
+            if (!carried && owns(player, v.pet)) return@forEach
+            if (!player.bank.hasSpace && player.bank.getItemCount(v.item) == 0) {
+                noRoom++
+                return@forEach
+            }
+            if (carried) player.inventory.remove(v.item, 1)
+            player.bank.add(v.item, 1, assureFullInsertion = true)
+            PetMorphs.unlock(player, v)
+            recordOwned(player, listOf(v.pet))
+            placed++
+        }
+        return placed to noRoom
+    }
+
     enum class Award { DUPLICATE, FOLLOWER, BACKPACK, BANK, LOST }
 
     /** Where a pet reward goes (OSRS Wiki Pet, "Obtaining a pet"; the bank replaces Probita here). */

@@ -244,6 +244,13 @@ class BankTabs {
             player.setVarbit(BANK_TAB_ROOT_VARBIT + tab, newValue)
         }
 
+        /** `::emptybank confirm`: every item gone, no tabs left, the main tab in view. */
+        fun empty(player: Player) {
+            player.bank.removeAll()
+            for (tab in 1..MAX_BANK_TABS) player.setVarbit(BANK_TAB_ROOT_VARBIT + tab, 0)
+            player.setVarbit(SELECTED_TAB_VARBIT, 1)
+        }
+
         fun selectedTab(player: Player) = player.getVarbit(SELECTED_TAB_VARBIT) - 1
     }
 }
