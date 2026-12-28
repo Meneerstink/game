@@ -589,6 +589,22 @@ class DropViewerTests {
         assertFalse(DeadmanTasks.skulledMinuteCounts(account.player), "inside Varrock")
     }
 
+    /** GIDSEN-DROPS-LOG-2812: a monster this game never spawns is no entry; the list holds only monsters that exist in the cache. */
+    @Test
+    fun `a monster that never stands in the world is not in the Drop Viewer`() {
+        val defs = DEFINITIONS.getAllKeys(gg.rsmod.game.fs.def.NpcDef::class.java).mapNotNull { DEFINITIONS.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, it) }
+        val known = defs.mapTo(HashSet()) { "${it.name}|${it.combatLevel}" }
+        assertEquals(emptyList(), DropSources.NEVER_SPAWNED.filter { it !in known }, "names or levels that no npc has")
+        val hidden = defs.first { it.name == "A Doubt" && it.combatLevel == 78 }.id
+        DropTableFactory.register(DropTableFactory.build { main { total(2); obj(Items.RUNE_PLATEBODY, slots = 1); nothing(1) } }, hidden)
+        DropSources.reset()
+        try {
+            assertTrue(DropSources.all(Account().player).none { hidden in it.npcs })
+        } finally {
+            DropSources.reset()
+        }
+    }
+
     /** The live server only has the folders a release carries (Build-Release.ps1: cfg, xteas, rsa); the window crashed on 23-12 because its photo list was elsewhere. */
     @Test
     fun `the boss photo list is in the folder that goes to the live server`() {
