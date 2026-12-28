@@ -383,6 +383,11 @@ object FamiliarCombat {
             }
             return true
         }
+        // PETMELD-2812: a pet is no familiar.
+        if (BarrowsPets.canFight(familiar.id)) {
+            if (!silent) player.message(PetMessages.ONLY_MULTI)
+            return false
+        }
         if (!playerMulti) {
             if (!silent) player.message("Your familiar cannot fight unless it is in a multi-way combat area.")
             return false

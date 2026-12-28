@@ -162,7 +162,7 @@ GREET | (think)Are you a cow? Be honest.
 HUSH | (evil)Good idea. They have big ears.
 LOUD | (happy)Good. I have a LOT to say about cows.
 HOMES | 12851 12850 12595 11313 11314
-WORN | Leather | Hard leather | Studded | Cow | Rune halberd
+WORN | Leather | Hard leather | Studded | Cow | Dharok's greataxe
 """
 
     private const val PERDU = """

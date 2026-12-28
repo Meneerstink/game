@@ -10,8 +10,10 @@ class SpotAnimDef(
     private var rotation = 0
     private lateinit var textureToReplace: ShortArray
     private lateinit var textureToFind: ShortArray
-    private var scaleXZ = 128
-    private var scaleY = 128
+    var scaleXZ = 128
+        private set
+    var scaleY = 128
+        private set
     private var animationId = -1
 
     /** The sequence this graphic plays (conformance: its frame sounds are the graphic's sound). */
