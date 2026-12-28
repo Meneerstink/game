@@ -78,7 +78,7 @@ object SlayerTaskTable {
 
     /** Exact category membership, including bulk definitions without a single primary assignment. */
     fun matches(assignment: SlayerAssignment, npc: Npc): Boolean {
-        if (gg.rsmod.plugins.content.skills.summoning.FamiliarAudio.isFamiliarNpc(npc.id)) return false
+        if (gg.rsmod.plugins.content.skills.summoning.FamiliarAudio.isFamiliarNpc(npc.id) || gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(npc.id)) return false
         return npc.combatDef.slayerAssignment == assignment || npc.def.name.lowercase() in variants[assignment].orEmpty() || SlayerBossTasks.matches(assignment, npc)
     }
 

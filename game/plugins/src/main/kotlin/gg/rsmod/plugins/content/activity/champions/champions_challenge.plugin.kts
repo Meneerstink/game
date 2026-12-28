@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.activity.champions
 import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.plugins.content.combat.scripts.impl.*
 import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
+import gg.rsmod.plugins.content.skills.summoning.BarrowsPets
 import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_ATTR
 
 // Champions' Challenge: the cellar of the Champions' Guild (OSRS Wiki; donors 2009scape cchallenge, Void-634). Rules in ChampionsChallenge.kt.
@@ -51,7 +52,7 @@ on_obj_option(Objs.CHAMPION_STATUE_10557, "Climb-down") {
         val refusal =
             when {
                 champion == null -> "You need to arrange a challenge with me before you enter the arena."
-                player.attr[FAMILIAR_ATTR]?.get()?.isSpawned() == true -> "Sorry, but I'm not going to let you down there with that follower."
+                player.attr[FAMILIAR_ATTR]?.get()?.isSpawned() == true || BarrowsPets.isOut(player) -> "Sorry, but I'm not going to let you down there with that follower."
                 else -> ChampionsChallenge.entryRefusal(player, champion)
             }
         if (refusal != null) {

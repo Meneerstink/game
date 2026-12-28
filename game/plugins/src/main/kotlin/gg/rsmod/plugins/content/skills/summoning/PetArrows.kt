@@ -12,4 +12,22 @@ object PetArrows {
     const val CADARN = 3688
     const val CRWYS = 3689
     const val AMLODD = 3690
+
+    /**
+     * SPELER-20261228-1 (owner 2026-12-28: "elke range en mage combat pet controleren ... omdat de pets klein zijn"): every other graphic a pet
+     * shows on himself is made for a man too - a swing past his blade, a cast above his head. The same graphic at the pet's size, by its own id.
+     */
+    private val SMALL =
+        mapOf(
+            // The Judgement (drawn at the gnome's 65/128), Sever, Puncture, Power of Death, Concentrated Shot, the Voidwaker.
+            2113 to 3691, 2118 to 3692, 252 to 3693, 2982 to 3694, 3000 to 3695, 3006 to 3698,
+            // The Hand cannon's shot and its aimed one; the casts of the Queen of Bones, Zuriel and Ahrim; Ice Blitz; Guthan's healing.
+            2138 to 3696, 2141 to 3697, 3151 to 3699, 1853 to 3700, 366 to 3701, 398 to 3702, 3075 to 3703,
+        )
+
+    /** The graphic a pet shows for [graphic]. */
+    fun onPet(graphic: Int): Int = SMALL[graphic] ?: graphic
+
+    /** The copies of tools/importer/PetArrowTool, for its test: source to copy. */
+    val copies: Map<Int, Int> get() = SMALL
 }

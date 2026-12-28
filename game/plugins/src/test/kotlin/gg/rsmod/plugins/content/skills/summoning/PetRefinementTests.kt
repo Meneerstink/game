@@ -79,7 +79,7 @@ class PetRefinementTests {
     fun `the Ghost Queen has an Ice Blitz every two minutes, the others have none`() {
         assertEquals(listOf<FightingPet>(UniquePet.GHOST_QUEEN), FightingPet.ALL.filter { it.iceCycles > 0 })
         assertEquals(200, UniquePet.GHOST_QUEEN.iceCycles)
-        assertTrue(BarrowsPets.ICE_FREEZE_TICKS * 600 <= 5000, "no pet freezes longer than five seconds")
+        assertEquals(3000, BarrowsPets.ICE_FREEZE_TICKS * 600, "every pet freezes for three seconds")
         var cycle = 1000
         val world = mockk<World>(relaxed = true)
         every { world.currentCycle } answers { cycle }

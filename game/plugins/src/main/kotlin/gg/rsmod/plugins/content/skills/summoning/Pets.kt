@@ -8,6 +8,8 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.content.combat.removeCombatTarget
+import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
+import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
 import java.io.File
 import java.lang.ref.WeakReference
 
@@ -463,6 +465,8 @@ object Pets {
             return true
         }
         if (FightingPet.of(variant) != null) {
+            // PETS-NALOPEN-2812 (owner 2026-12-28 "zelfde regels als summmoning"): where a familiar can't be summoned (a duel without Summoning).
+            if (ActivityRestrictions.refuse(player, RestrictedAction.SUMMON)) return true
             val rest = BarrowsPets.restSeconds(player)
             if (rest > 0) {
                 // The one that was defeated: no other fighting pet comes out while it rests either.
@@ -903,10 +907,28 @@ object Pets {
     /** Farther than this from its owner (or on another plane) the pet was left behind by a teleport, not by running. */
     const val TELEPORT_DISTANCE = 30
 
+    /** The index of the pet the client was last told is its player's own, absent = none. */
+    private val OWN_SENT = AttributeKey<Int>()
+
+    /**
+     * PETS-RECHTSKLIK-ORB-2812 (owner 2026-12-28: "ook de attack optie verwijderen als een owner rechtermuisknop op zijn pet doet"): npc options are the
+     * same for everybody, so the client is told which npc is his own and leaves Attack out there (MiniMenu, RspsOwnPet).
+     */
+    internal fun tellOwn(
+        player: Player,
+        npc: Npc?,
+    ) {
+        val index = npc?.index ?: 0
+        if (index == (player.attr[OWN_SENT] ?: 0)) return
+        player.attr[OWN_SENT] = index
+        gg.rsmod.game.model.hud.ClientHud.send(player, "mypet|$index")
+    }
+
     /** Once per cycle (familiar tick): follow like a familiar, without a familiar's arrival effect on a recovery teleport. */
     fun tick(player: Player) {
         BarrowsPets.restTick(player)
         val npc = current(player)
+        tellOwn(player, npc)
         if (npc == null) {
             // PETFIJN-2712: whatever took the npc out of the world, the pet itself is still his: out again, or back into the backpack.
             val item = itemOf(player)

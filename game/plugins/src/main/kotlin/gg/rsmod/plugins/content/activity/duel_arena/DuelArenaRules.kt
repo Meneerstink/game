@@ -12,6 +12,7 @@ import gg.rsmod.plugins.api.ext.giveOrDrop
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.mechanics.pvp.RemoteAccess
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
+import gg.rsmod.plugins.content.skills.summoning.BarrowsPets
 import gg.rsmod.plugins.content.skills.summoning.Familiar
 
 /**
@@ -148,7 +149,8 @@ object DuelArenaRules {
             if (DuelRule.NO_MELEE in rules && DuelRule.NO_MAGIC in rules) return "You have to be able to use atleast one combat style in a duel."
             if (!holdsFunWeapon(player)) return "You need a fun weapon, such as a rubber chicken or flowers, for this duel."
         }
-        if (DuelRule.ENABLE_SUMMONING !in rules && (Familiar.current(player) != null || Familiar.current(match.other(player)) != null)) {
+        // PETS-NALOPEN-2812 (owner 2026-12-28: a combat pet follows "zelfde regels als summmoning").
+        if (DuelRule.ENABLE_SUMMONING !in rules && listOf(player, match.other(player)).any { Familiar.current(it) != null || BarrowsPets.isOut(it) }) {
             return "Summoning has been disabled during this duel!"
         }
         var count = 0
