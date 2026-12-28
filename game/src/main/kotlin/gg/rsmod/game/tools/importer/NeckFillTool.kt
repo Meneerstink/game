@@ -38,12 +38,15 @@ object NeckFillTool {
 
     /** The same for the man; the Musketeer tabard (23554) shows its own neck. */
     val MAN_BODIES =
-        listOf(22374, 22380, 22739, 22740, 22862, 22874, 23093, 23096, 23099, 23102, 23105, 23108, 23112, 23118, 23124, 23141, 23151, 23450, 23452,
-            23492, 23568, 25027, 25029, 25031, 25033, 25180, 25184, 25794, 25795, 25800, 25801, 25806, 25807, 25812, 25813, 25818, 25819, 25824, 25825,
+        listOf(22374, 22380, 22739, 22740, 22874, 23093, 23096, 23099, 23102, 23105, 23108, 23112, 23118, 23124, 23141, 23151, 23450, 23452,
+            23492, 25027, 25029, 25031, 25033, 25180, 25184, 25794, 25795, 25800, 25801, 25806, 25807, 25812, 25813, 25818, 25819, 25824, 25825,
             25830, 25831)
 
-    /** Light/dark infinity, (twisted) ancestral and the mummy's body: the man's third slot holds [ARMS]. */
-    val MAN_BODIES_WITH_ARMS = listOf(22853, 22856, 22878, 22884, 23540)
+    /**
+     * Light/dark infinity, (twisted) ancestral, the mummy's body, the Elder chaos top and the Rangers' tunic: the man's third slot holds [ARMS].
+     * The last two lost their bare forearm to the neck on 27-12 (WornArmsTests, 28-12).
+     */
+    val MAN_BODIES_WITH_ARMS = listOf(22853, 22856, 22862, 22878, 22884, 23540, 23568)
 
     /** Three rings of x, y, z: the head's edge (front, right, back, left), just above the necklines, and hidden in the chest. */
     private val WOMAN_RINGS =

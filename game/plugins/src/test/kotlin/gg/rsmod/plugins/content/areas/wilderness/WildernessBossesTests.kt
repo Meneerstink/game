@@ -107,7 +107,7 @@ class WildernessBossesTests {
 
     @Test
     fun `the Collection log lists the OSRS items of both bosses`() {
-        assertEquals(listOf("Odium shard 1", "Malediction shard 1", "Pet chaos elemental"), CollectionLogPages.OSRS["chaos fanatic"])
+        assertEquals(listOf("Pet chaos elemental", "Odium shard 1", "Malediction shard 1"), CollectionLogPages.OSRS["chaos fanatic"])
         assertEquals(listOf("Odium shard 2", "Malediction shard 2", "Fedora"), CollectionLogPages.OSRS["crazy archaeologist"])
     }
 
@@ -180,7 +180,7 @@ class WildernessBossesTests {
         // The pit is Wilderness (PvP rules, teleport limits, loot timers): OSRS level 53 at Scorpia, 54 at the north crevices.
         assertEquals(53, Tile(3234, 10340).getWildernessLevel())
         assertEquals(55, Tile(3232, 10352).getWildernessLevel())
-        assertEquals(listOf("Odium shard 3", "Malediction shard 3", "Scorpia's offspring"), CollectionLogPages.OSRS["scorpia"])
+        assertEquals(listOf("Scorpia's offspring", "Odium shard 3", "Malediction shard 3", "Dragon 2h sword"), CollectionLogPages.OSRS["scorpia"])
     }
 
     @Test
@@ -381,7 +381,7 @@ class WildernessBossesTests {
         assertEquals("Venenatis spiderling", Pets.dropFor(Npcs.VENENATIS_OSRS)?.pet)
         assertEquals(1.0 / 1500, Pets.dropChance(Npcs.VENENATIS_OSRS), 1e-12)
         assertEquals(
-            listOf("Venenatis spiderling", "Fangs of Venenatis", "Voidwaker gem", "Dragon 2h sword", "Dragon pickaxe", "Treasonous ring"),
+            listOf("Venenatis spiderling", "Treasonous ring", "Dragon pickaxe", "Dragon 2h sword", "Fangs of Venenatis", "Voidwaker gem"),
             CollectionLogPages.OSRS["venenatis"],
         )
     }

@@ -1930,7 +1930,14 @@ fun Player.refreshBonuses() {
         var bonusName: String = StringBuilder(names[i]).append(": ").toString()
         // RANGED-STR-JAVELINS-2712 (owner: "met javelins aan staat Ranged STR op +265"): what a shot really gets, so no ammunition this weapon
         // does not fire.
-        val bonus: Int = if (bonusIndex == BonusSlot.RANGED_STRENGTH_BONUS.id) getRangedStrengthBonus() else equipmentBonuses[bonusIndex]
+        // The Keris partisan of amascut has other numbers outside the Tombs of Amascut.
+        val bonus: Int =
+            when (bonusIndex) {
+                BonusSlot.RANGED_STRENGTH_BONUS.id -> getRangedStrengthBonus()
+                BonusSlot.STRENGTH_BONUS.id -> getStrengthBonus()
+                BonusSlot.ATTACK_STAB.id -> equipmentBonuses[bonusIndex] - gg.rsmod.plugins.content.items.osrs.KerisOfAmascut.outsideToaStab(this)
+                else -> equipmentBonuses[bonusIndex]
+            }
         // Slot 17 (magic damage) holds tenths of a percent: 5 -> "0.5", 150 -> "15".
         val value = if (bonusIndex == 17 && bonus % 10 != 0) String.format(java.util.Locale.ROOT, "%.1f", bonus / 10.0) else if (bonusIndex == 17) (bonus / 10).toString() else bonus.toString()
         bonusName = StringBuilder(bonusName).append(if (bonus >= 0) "+" else "").append(value).toString()

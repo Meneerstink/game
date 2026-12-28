@@ -168,7 +168,8 @@ abstract class WildernessNpcContractTests(private val ids: List<Int>) {
             assertTrue(itemIds.none { it in setOf(Items.LOOTING_BAG, Items.LOOTING_BAG_OPEN) })
             assertTrue(actual.none { it.item == Items.RUNITE_ORE && id == 15103 }, "Golem ore is skilling loot")
             // Missing report items are deliberately nothing(), never substituted with unrelated items.
-            val sourceItems = expected.keys.map { it.first }.toSet()
+            // The champion's scroll (OSRS Wiki Zombie pirate: 1/5,000) is on every monster of its race, not in the report.
+            val sourceItems = expected.keys.map { it.first }.toSet() + gg.rsmod.plugins.content.activity.champions.Champion.BY_SCROLL.keys
             assertTrue(itemIds.all { it in sourceItems }, "$id unexpected kill loot ${itemIds.toSet()-sourceItems}")
         }
     }

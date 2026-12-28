@@ -17,12 +17,13 @@ import gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestWorld
 object DropViewerPlaces {
     class Place(val tile: Tile, val wilderness: Int, val multi: Boolean, val safe: Boolean, val entrance: Boolean = false)
 
-    /** Bosses fought on a copy of their lair (no spawn in the world): the entrance, by the entry's name. */
+    /** Bosses fought on a copy of their lair (no spawn in the world) or in a lair on no world map: the entrance, by the entry's name. */
     private val ENTRANCES: Map<String, Tile> by lazy {
         mapOf(
             "zulrah" to gg.rsmod.plugins.content.bosses.zulrah.ZulrahFight.PIER,
             "vorkath" to gg.rsmod.plugins.content.bosses.vorkath.VorkathFight.OUTSIDE,
-            "cerberus" to gg.rsmod.plugins.content.bosses.cerberus.CerberusLair.TELEPORT_TILE,
+            "cerberus" to gg.rsmod.plugins.content.bosses.cerberus.CerberusLair.TAVERLEY,
+            "corporeal beast" to Tile(3214, 3782), // the cave in the Wilderness (corporeal_beast_lair.plugin.kts)
             "kraken" to gg.rsmod.plugins.content.bosses.kraken.KrakenCove.MOUTH,
             "dusk" to gg.rsmod.plugins.content.bosses.guardians.GuardiansFight.TOWER,
             "alchemical hydra" to gg.rsmod.plugins.content.areas.kourend.karuulm.AlchemicalHydra.OUTSIDE,
@@ -78,6 +79,12 @@ object DropViewerPlaces {
         val lair = WildernessLairs.LAIRS.firstOrNull { it.contains(tile) }
         val entrance = lair?.entrance ?: WildernessLairs.LAIR_ARRIVAL.entries.firstOrNull { it.value.regionId == tile.regionId }?.key ?: return tile
         return WildernessLairs.SURFACE.firstOrNull { it.id == entrance }?.tile ?: lair?.surfaceExit ?: tile
+    }
+
+    /** As above, for one entry: a lair that is on no world map (Cerberus, the Corporeal Beast) shows the way in ([ENTRANCES]). */
+    fun mapTile(world: World, source: DropSources.Source, place: Place): Tile {
+        val tile = mapTile(place.tile)
+        return if (WorldMapAreas.visible(world, tile) != null) tile else ENTRANCES[source.name.lowercase()] ?: tile
     }
 
     fun inWilderness(world: World, npcId: Int): Boolean = spawnOf(world, npcId)?.let { runCatching { it.getWildernessLevel() > 0 }.getOrDefault(false) } ?: false

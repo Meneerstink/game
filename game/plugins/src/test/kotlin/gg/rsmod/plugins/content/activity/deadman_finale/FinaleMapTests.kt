@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.activity.deadman_finale
 
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.collision.Landing
 import gg.rsmod.plugins.testutil.RealMapWorld
 import org.junit.Assume.assumeTrue
@@ -32,7 +33,11 @@ class FinaleMapTests {
     fun `the arena of the colosseum is shut and the ring inside it is open ground`() {
         val arena = Landing.pocket(world.collision, FinaleArea.RING.centre(), limit = 5000)
         assertEquals(870, arena.size)
-        assertTrue(FinaleArea.tiles(FinaleArea.RING).all { it in arena })
-        assertTrue(FinaleArea.gladiators().all { it.first in arena })
+        // The four pillars stand on the corners of the ring; DeadmanFinale puts nobody on a blocked tile.
+        val ring = FinaleArea.RING
+        val corners = listOf(ring.minX, ring.maxX).flatMap { x -> listOf(Tile(x, ring.minZ), Tile(x, ring.maxZ)) }
+        assertEquals(corners.toSet(), FinaleArea.tiles(ring).filter { it !in arena }.toSet())
+        assertTrue(corners.all { world.collision.isClipped(it) })
+        assertEquals(emptyList(), FinaleArea.gladiators().map { it.first }.filter { it !in arena })
     }
 }

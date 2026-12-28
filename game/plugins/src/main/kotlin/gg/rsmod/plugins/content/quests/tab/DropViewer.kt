@@ -632,7 +632,7 @@ object DropViewer {
     fun showOnMap(player: Player) {
         val source = DropSources.byKey(player, player.attr[SELECTED]) ?: return
         val place = DropViewerPlaces.of(player.world, source) ?: return
-        val tile = WorldMapAreas.visible(player.world, DropViewerPlaces.mapTile(place.tile))
+        val tile = WorldMapAreas.visible(player.world, DropViewerPlaces.mapTile(player.world, source, place))
         if (tile == null) {
             player.message("The world map doesn't show the place of ${source.name}.")
             return

@@ -34,6 +34,11 @@ test {
         rootProject.file('docs/CLUE/cache/search-bucket.json'),
         rootProject.file('docs/CLUE/cache/core-source-items.json'),
         rootProject.file('docs/CLUE/sources/Clue_scroll_(master).wiki')).withPropertyName('clueStashFixtures')
+    // As in game/plugins: cache-backed classes keep whole DefinitionSets, and the 268 classes in one JVM of 512 MB ran out of memory
+    // halfway (28-12, the first full run), so a fresh JVM every 25 classes. -PtestForks=2 runs two at a time.
+    maxHeapSize = '2g'
+    forkEvery = 25
+    maxParallelForks = (project.findProperty('testForks') ?: '1') as int
 }
 
 tasks.register('runClueStashSettingCacheTool', JavaExec) {

@@ -33,7 +33,10 @@ class OsrsWristFitTests {
             // Owner 2026-10-06 (invisible hands): the hand (labels 27/28) hangs below the end of the 667 forearm of its gender, not
             // inside it (the pre-2026-10-06 conversion put the male hand's centre exactly at the forearm's end).
             val inside = mutableListOf<String>()
-            targets.forEach { t ->
+            // The man wears the 667 Void knight gloves instead of this copy, which was fitted to the woman (WristFillTool, 27-12).
+            val worn = targets.filterNot { !it.female && it.item.startsWith("Void knight gloves") }
+            assertTrue(worn.size >= targets.size - 1, "${targets.size - worn.size} left out")
+            worn.forEach { t ->
                 val glove = Rev667ModelDecoder.decode(ModelArchive.read(library, t.local)!!, geometryOnly = true)
                 val skin = skins.getValue(t.female)
                 val labels = glove.vertexLabel ?: return@forEach

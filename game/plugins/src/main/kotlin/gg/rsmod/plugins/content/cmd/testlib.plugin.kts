@@ -337,7 +337,7 @@ CommandServerCommands.handlers["dropplaces"] = { w, a ->
         val all = gg.rsmod.plugins.content.quests.tab.DropSources.all(p)
         val bad = all.mapNotNull { source ->
             val place = gg.rsmod.plugins.content.quests.tab.DropViewerPlaces.of(w, source)
-            val tile = place?.let { gg.rsmod.plugins.content.quests.tab.DropViewerPlaces.mapTile(it.tile) }
+            val tile = place?.let { gg.rsmod.plugins.content.quests.tab.DropViewerPlaces.mapTile(w, source, it) }
             when {
                 tile == null -> "${source.group}:${source.key}:${source.name} NOPLACE"
                 gg.rsmod.plugins.content.quests.tab.WorldMapAreas.visible(w, tile) == null -> "${source.group}:${source.key}:${source.name} OFFMAP ${tile.x},${tile.z},${tile.height}"
