@@ -5,7 +5,6 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.tools.importer.ModelArchive
-import gg.rsmod.game.tools.importer.ModernModelDecoder
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -14,8 +13,8 @@ import java.util.concurrent.ConcurrentHashMap
  * man (36), which is above the back of a crocodile.
  */
 object NpcHeight {
-    /** Top of a man's head in model units (npc 1, Man). */
-    const val MAN = 200
+    /** Top of a man's head (npc 1, Man) in the client's units: 512 to a tile. */
+    const val MAN = 800
 
     /** A thing flat on the ground is still hit just above it. */
     private const val LOWEST = 6
@@ -31,13 +30,58 @@ object NpcHeight {
             val def = world.definitions.getNullable(NpcDef::class.java, npcId) ?: return@getOrPut MAN
             val highest =
                 def.models.orEmpty().filter { it != 0xFFFF }.mapNotNull { model ->
-                    runCatching {
-                        val mesh = ModernModelDecoder.decode(ModelArchive.read(world.filestore, model)!!, flattenTextures = true)
-                        -(0 until mesh.vertexCount).minOf { mesh.vertexY[it] }
-                    }.getOrNull()
+                    runCatching { topOf(ModelArchive.read(world.filestore, model)!!) }.getOrNull()
                 }.maxOrNull() ?: return@getOrPut MAN
             highest * def.tall / 128
         }
+
+    /**
+     * The highest vertex of a 667 model file, in the client's units: only the heights are read, of both file formats (Mesh.decodeNew, trailer FF FF,
+     * and Mesh.decodeOld). A mesh older than version 13 is drawn four times as large (NPCType.getModel).
+     */
+    fun topOf(data: ByteArray): Int {
+        fun u8(at: Int) = data[at].toInt() and 0xFF
+
+        fun u16(at: Int) = (u8(at) shl 8) or u8(at + 1)
+        val new = u8(data.size - 1) == 0xFF && u8(data.size - 2) == 0xFF
+        val head = data.size - if (new) 23 else 18
+        val vertices = u16(head)
+        val faces = u16(head + 2)
+        val spaces = u8(head + 4)
+        val flags = u8(head + 5)
+        val priority = if (u8(head + 6) == 255) faces else 0
+        val version: Int
+        val flagsAt: Int
+        val ys: Int
+        if (new) {
+            // globalFlags, priority, alpha, face labels, textures, vertex labels, x, y, z, indices, texture coordinates
+            val alpha = if (u8(head + 7) == 1) faces else 0
+            val labels = if (u8(head + 8) == 1) faces else 0
+            val textures = if (u8(head + 9) == 1) faces * 2 else 0
+            val bones = if (u8(head + 10) == 1) vertices else 0
+            version = if (flags and 8 != 0) u8(head - 1) else 12
+            flagsAt = spaces
+            ys = spaces + vertices + (if (flags and 1 != 0) faces else 0) + faces + priority + labels + bones + alpha + u16(head + 17) + textures + u16(head + 19) +
+                faces * 2 + u16(head + 11)
+        } else {
+            // textured, priority, alpha, face labels, vertex labels, x, y, z, indices
+            val alpha = if (u8(head + 7) == 1) faces else 0
+            val labels = if (u8(head + 8) == 1) faces else 0
+            val bones = if (u8(head + 9) == 1) vertices else 0
+            version = 12
+            flagsAt = 0
+            ys = vertices + faces + priority + labels + (if (flags == 1) faces else 0) + bones + alpha + u16(head + 16) + faces * 2 + spaces * 6 + u16(head + 10)
+        }
+        var at = ys
+        var y = 0
+        var top = 0
+        for (vertex in 0 until vertices) {
+            if (u8(flagsAt + vertex) and 2 == 0) continue
+            y += if (u8(at) < 128) u8(at++) - 64 else (u16(at) - 49152).also { at += 2 }
+            top = maxOf(top, -y)
+        }
+        return if (version < 13) top * 4 else top
+    }
 
     private fun IntArray?.orEmpty(): List<Int> = this?.toList() ?: emptyList()
 

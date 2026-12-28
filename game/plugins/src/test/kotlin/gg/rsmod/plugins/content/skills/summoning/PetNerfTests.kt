@@ -6,6 +6,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.skill.SkillSet
 import gg.rsmod.game.model.timer.TimerMap
+import gg.rsmod.game.tools.importer.PetArrowTool
 import gg.rsmod.plugins.api.NpcSkills
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.NpcHeight
@@ -82,10 +83,28 @@ class PetNerfTests {
         val man = NpcHeight.top(world, 1)
         val crocodile = NpcHeight.top(world, 1993)
         println("[78] heights: man=$man crocodile=$crocodile jackal=${NpcHeight.top(world, 1994)} guard=${NpcHeight.top(world, 5920)} dragon=${NpcHeight.top(world, 54)}")
-        assertTrue(man in 170..230, "man $man")
-        assertTrue(crocodile in 20..130, "crocodile $crocodile")
-        assertEquals(36, NpcHeight.scaled(36, 400), "a giant is hit where a man is")
+        assertTrue(man in 700..900, "man $man")
+        assertTrue(crocodile in 80..520, "crocodile $crocodile")
+        assertEquals(36, NpcHeight.scaled(36, 1600), "a giant is hit where a man is")
         assertTrue(NpcHeight.scaled(36, crocodile) < 24)
         assertEquals(6, NpcHeight.scaled(36, 1))
+    }
+
+    @Test
+    fun `what a pet shows on himself is a copy at his own size`() {
+        val copies = PetArrowTool.COPIES.associate { (id, source, _) -> source to id }
+        assertEquals(PetArrows.copies, copies.filterValues { it > PetArrows.AMLODD }, "the tool and PetArrows have the same ids")
+        assertEquals(PetArrowTool.COPIES.size, PetArrowTool.COPIES.map { it.first }.toSet().size)
+        for (pet in FightingPet.ALL) {
+            val shown = listOfNotNull(pet.graphic, BarrowsPets.move(pet)?.graphic).filter { it >= 0 }
+            for (graphic in shown) {
+                val own = PetArrows.onPet(graphic)
+                assertTrue(own in PetArrowTool.COPIES.map { it.first }, "${pet.petName} shows $graphic at a man's size")
+                assertEquals(pet.scale, PetArrowTool.COPIES.first { it.first == own }.third, "${pet.petName}: $graphic")
+            }
+        }
+        // Power of Death has a size of its own (100 of 128), counted in; the rest stays as it was.
+        val shrunk = PetArrowTool.shrunk(byteArrayOf(1, 10, 24, 5, 0, 100, 4, 0, 100, 7, 5, 0), 80)
+        assertEquals(listOf<Byte>(4, 0, 62, 5, 0, 62, 1, 10, 24, 7, 5, 0), shrunk.toList())
     }
 }

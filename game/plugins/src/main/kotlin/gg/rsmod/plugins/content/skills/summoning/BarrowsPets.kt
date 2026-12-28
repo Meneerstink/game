@@ -254,6 +254,9 @@ object BarrowsPets {
 
     fun canFight(npcId: Int): Boolean = fighter(npcId) != null
 
+    /** Whether [player] has a combat pet out: where a familiar is refused, so is he. */
+    fun isOut(player: Player): Boolean = Pets.current(player)?.let { canFight(it.id) } == true
+
     fun combatLevel(npcId: Int): Int? = fighter(npcId)?.combatLevel
 
     /** The step sound of [variant], or null when it does not fight. */
@@ -745,7 +748,7 @@ object BarrowsPets {
         when (brother.special) {
             Special.HEAL -> {
                 pet.setCurrentLifepoints(minOf(pet.getMaximumLifepoints(), pet.getCurrentLifepoints() + SPECIAL_SELF_HEAL))
-                pet.graphic(GUTHAN_GRAPHIC)
+                pet.graphic(PetArrows.onPet(GUTHAN_GRAPHIC))
                 val master = !owner.isDead() && owner.getCurrentLifepoints() < owner.getMaximumLifepoints()
                 if (master) {
                     owner.heal(SPECIAL_OWNER_HEAL)
@@ -1031,9 +1034,9 @@ object BarrowsPets {
         pet.animate(animation, priority = true)
         PetShapes.settle(pet.world, pet, animation)
         when {
-            move != null -> if (move.graphic >= 0) pet.graphic(move.graphic, brother.height(move.height))
-            ice != null -> ice.castGfx?.let { pet.graphic(it.id, brother.height(it.height)) }
-            brother.graphic >= 0 -> pet.graphic(brother.graphic, brother.height(brother.graphicHeight))
+            move != null -> if (move.graphic >= 0) pet.graphic(PetArrows.onPet(move.graphic), brother.height(move.height))
+            ice != null -> ice.castGfx?.let { pet.graphic(PetArrows.onPet(it.id), brother.height(it.height)) }
+            brother.graphic >= 0 -> pet.graphic(PetArrows.onPet(brother.graphic), brother.height(brother.graphicHeight))
         }
         // One source per sound: an animation whose own sound reaches his owner is already heard by everyone near it.
         if (attackSound >= 0 && !NpcCombatAudio.heardFromPet(pet, animation)) FamiliarAudio.play(owner, attackSound, at = pet.tile)
@@ -1127,7 +1130,7 @@ object BarrowsPets {
                 val after = minOf(pet.getMaximumLifepoints(), before + dealt)
                 if (after <= before) return
                 pet.setCurrentLifepoints(after)
-                if (brother.effect == Effect.INFESTATION) pet.graphic(GUTHAN_GRAPHIC)
+                if (brother.effect == Effect.INFESTATION) pet.graphic(PetArrows.onPet(GUTHAN_GRAPHIC))
                 PetMessages.effect(owner, brother, target, after - before)
             }
             Effect.DRAIN -> {
