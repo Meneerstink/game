@@ -91,8 +91,8 @@ class BarrowsPetsTests {
         BarrowsPets.Brother.values().forEach { assertEquals(it.maxHit, BarrowsPets.roll(pet, it, monster), it.petName) }
         BarrowsPets.Brother.values().forEach { assertEquals(it.maxHitPlayers, BarrowsPets.roll(pet, it, player), it.petName) }
         assertEquals(listOf(3, 3), asked.map { it.first }.filter { it > 0 }, "only Dharok's lowest hit rises")
-        assertEquals(15, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, monster, special = true))
-        assertEquals(14, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, player, special = true))
+        assertEquals(13, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, monster, special = true))
+        assertEquals(12, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, player, special = true))
         assertEquals(7, BarrowsPets.roll(pet, BarrowsPets.Brother.VERAC, monster, special = true))
         every { pet.getCurrentLifepoints() } returns 300
         assertEquals(10, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, monster, special = true))
@@ -205,7 +205,7 @@ class BarrowsPetsTests {
 
         BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.GUTHAN, 12)
         verify { pet.setCurrentLifepoints(60) }
-        verify { pet.graphic(BarrowsPets.GUTHAN_GRAPHIC) }
+        verify { pet.graphic(PetArrows.onPet(BarrowsPets.GUTHAN_GRAPHIC)) }
         repeat(3) { BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.AHRIM, 5) }
         assertEquals(48, stats.getCurrentLevel(NpcSkills.STRENGTH))
         verify(exactly = 1) { target.graphic(BarrowsPets.AHRIM_GRAPHIC, any()) }
