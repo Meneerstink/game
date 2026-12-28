@@ -6,7 +6,8 @@ val depletedRockSet =
     rockObjects
         .map { id ->
             world.definitions.get(ObjectDef::class.java, id).depleted
-        }.toSet()
+        }.filter { it != -1 } // -1 = no empty form; bound, it answered for every object that is hidden for this player
+        .toSet()
 
 rockObjects.forEach { rock ->
     on_obj_option(obj = rock, option = 1) {

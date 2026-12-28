@@ -1238,7 +1238,7 @@ object RoyalHallLocTool {
      * operand sizes by decoding growing prefixes: the first prefix that ends right before an opcode byte equal to [wanted]
      * and decodes cleanly with that opcode's two operand bytes is the match.
      */
-    private fun opcodePosition(id: Int, def: ByteArray, wanted: Int): Int {
+    internal fun opcodePosition(id: Int, def: ByteArray, wanted: Int): Int {
         var pos = 0
         while (pos < def.size) {
             val op = def[pos].toInt() and 0xFF
@@ -1282,6 +1282,28 @@ object RoyalHallLocTool {
             // client LocType: occlusionHeight / occlusionOffset = gsmart (1 byte below 128, else 2)
             170, 171 -> if (u8(0) < 128) 1 else 2
             173 -> 4
+            77, 92 -> { // multiloc: varbit, varp, (92: fallback,) count, count + 1 ids
+                val head = if (op == 92) 6 else 4
+                head + 1 + (u8(head) + 1) * 2
+            }
+            79 -> 6 + u8(5) * 2
+            106 -> 1 + u8(0) * 3
+            160 -> 1 + u8(0) * 2
+            249 -> {
+                var p = 1
+                repeat(u8(0)) {
+                    val text = u8(p) == 1
+                    p += 4
+                    if (text) { while (u8(p) != 0) p++; p++ } else p += 4
+                }
+                p
+            }
+            ModelArchive.LOC_WIDE_MODELS -> {
+                var p = 1
+                repeat(u8(0)) { p += 2 + u8(p + 1) * 4 }
+                p
+            }
+            ModelArchive.LOC_WIDE_TRANSFORMS -> 9 + (u8(8) + 1) * 4
             else -> error("loc $id: opcode $op at $pos is not handled by RoyalHallLocTool")
         }
     }

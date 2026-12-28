@@ -502,6 +502,7 @@ object Familiar {
         }
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.SUMMON) { "familiar ${npc.id} recalled to ${player.username}: $reason" }
         npc.teleportNpc(destination)
+        FamiliarCombat.cameBack(player, npc)
         recovered(player, npc)
         npc.facePawn(player)
     }

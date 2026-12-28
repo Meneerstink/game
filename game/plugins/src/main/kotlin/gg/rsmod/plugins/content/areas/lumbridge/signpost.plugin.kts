@@ -36,7 +36,7 @@ private val DMM_SIGNPOST_MESSAGE = "This isn't a very safe world for reading sig
 
 // OSRS Wiki Signpost and Jagex (7 Dec 2022): Read is blocked on Deadman for signposts
 // that open a full-screen display. Keep the 667 bindings and the location checks for shared IDs.
-listOf(Objs.SIGNPOST_2754, Objs.SIGNPOST_19153, Objs.SIGNPOST_31296).forEach { signpost ->
+listOf(Objs.SIGNPOST_2754, Objs.SIGNPOST_19153, Objs.SIGNPOST_31296, Objs.SIGNPOST_54040).forEach { signpost ->
     on_obj_option(signpost, "read") {
         player.message(DMM_SIGNPOST_MESSAGE)
     }

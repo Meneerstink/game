@@ -162,15 +162,27 @@ object AllSettings {
             4 to "controls.prayerTooltips",
             3 to "controls.remainingXp",
             116 to "regenmeter.enabled",
+            // Owner 28-12 "de chatbox en inventory moet transparant kunnen" (SPELER-20261228-6)
+            2 to "chatbox.transparentSidePanel",
+            11 to "chatbox.transparent",
         )
 
     /** OSRS Anti Drag works without a key held: switching it on also clears the plugin's "On shift only" (RuneLite default on). */
     fun hudToggleOn(player: Player, osrs: Int): Boolean =
-        ClientHudConfig.bool(player, HUD_TOGGLES.getValue(osrs)) && (osrs != 115 || !ClientHudConfig.bool(player, "antidrag.onShiftOnly"))
+        ClientHudConfig.bool(player, HUD_TOGGLES.getValue(osrs)) && (osrs != 115 || !ClientHudConfig.bool(player, "antidrag.onShiftOnly")) ||
+            osrs in TRANSPARENT && !ClientHudConfig.bool(player, "chatbox.enabled")
+
+    /** The sidebar's Chatbox entry switched off = both transparent (the plain 667 look). */
+    private val TRANSPARENT = setOf(2, 11)
 
     fun setHudToggle(player: Player, osrs: Int, on: Boolean) {
         ClientHudConfig.set(player, HUD_TOGGLES.getValue(osrs), on.toString())
         if (osrs == 115 && on) ClientHudConfig.set(player, "antidrag.onShiftOnly", "false")
+        if (osrs in TRANSPARENT && !on && !ClientHudConfig.bool(player, "chatbox.enabled")) {
+            // the other of the two was drawn transparent as well: keep it that way
+            ClientHudConfig.set(player, HUD_TOGGLES.getValue(13 - osrs), "true")
+            ClientHudConfig.set(player, "chatbox.enabled", "true")
+        }
         ClientHudConfig.push(player)
     }
 
@@ -461,7 +473,7 @@ object AllSettings {
             296 -> deepLeverEdgeville(player)
             312 -> tradeOptionShown(player)
             255 -> player.attr[gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING] != true
-            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 6, 128, 82, 50, 8, 4, 3, 116 -> hudToggleOn(player, osrs)
+            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 6, 128, 82, 50, 8, 4, 3, 116, 2, 11 -> hudToggleOn(player, osrs)
             217, 220, 221, 239, 223 -> QuestListSettings.on(player, QUEST_TOGGLES.getValue(osrs))
             else -> false
         }
@@ -755,7 +767,7 @@ object AllSettings {
             380 -> player.attr[SMASH_VIALS] = !smashVials(player)
             296 -> player.attr[DEEP_LEVER_EDGEVILLE] = !deepLeverEdgeville(player)
             312 -> setTradeOption(player, !tradeOptionShown(player))
-            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 6, 128, 82, 50, 8, 4, 3, 116 -> setHudToggle(player, osrs, !hudToggleOn(player, osrs))
+            115, 279, 124, 125, 129, 133, 134, 135, 136, 141, 144, 145, 385, 5, 6, 128, 82, 50, 8, 4, 3, 116, 2, 11 -> setHudToggle(player, osrs, !hudToggleOn(player, osrs))
             // "Yes, and don't ask again." of the Ferox barrier sets NO_WARNING; the row turns the warning back on (or off).
             255 -> {
                 val key = gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING
