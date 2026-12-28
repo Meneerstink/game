@@ -112,7 +112,7 @@ internal object PhotoPets {
 
     /**
      * CHATFOTO-2812: the lines of [pet] for "Chat photos"; the client puts them in the chatbox itself, so nobody has to fight. Per line
-     * `photopet|text|<pet>|<you|opponent|examine>|<line>`, then `photopet|texts|<pet>`. An open conversation would lie over the chatbox.
+     * `photopet|text|<pet>|<you|opponent|examine>|<line>`, then `photopet|texts|<pet>|<npc>|<combat level>`. An open conversation would lie over the chatbox.
      */
     private fun texts(player: Player, pet: FightingPet) {
         if (player.attr[JOB] != null) return
@@ -122,7 +122,8 @@ internal object PhotoPets {
         for ((side, lines) in listOf("you" to all.you, "opponent" to all.opponent, "examine" to listOf(all.examine))) {
             lines.forEach { send(player, "text|$key|$side|${it.replace('|', ' ')}") }
         }
-        send(player, "texts|$key")
+        // His menu: the client knows the options of the npc, not the level he gets here.
+        send(player, "texts|$key|${pet.variant!!.npc}|${pet.combatLevel}")
     }
 
     /** A place in his dialogue to begin: [label] as the tab shows it, [lines] from there to the end of that conversation. */
