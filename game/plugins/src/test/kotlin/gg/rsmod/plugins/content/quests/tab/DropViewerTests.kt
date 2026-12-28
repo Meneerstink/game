@@ -605,6 +605,30 @@ class DropViewerTests {
         }
     }
 
+    /** GIDSEN-DROPS-LOG-2812: a superior rolls the table of its normal kind three times (SlayerSuperiors.drop); the viewer shows that too. */
+    @Test
+    fun `a superior Slayer monster shows the three rolls of its normal kind`() {
+        val superiors = gg.rsmod.plugins.content.skills.slayer.SlayerSuperiors
+        superiors.registerDrops()
+        DropTableFactory.register(DropTableFactory.build {
+            guaranteed { obj(Items.BIG_BONES) }
+            main { total(4); obj(Items.RUNE_PLATEBODY, slots = 1); nothing(3) }
+        }, 1615)
+        val account = Account()
+        DropSources.reset()
+        try {
+            val source = DropSources.all(account.player).single { 15401 in it.npcs }
+            val view = DropSources.view(account.player, source, 1.0)
+            assertTrue(view.always.any { it.item == Items.BIG_BONES })
+            val fold = view.lines.single { it.tag == DropSources.Tag.TABLE }
+            assertEquals("3 rolls", fold.sub)
+            assertEquals(1 - 0.75 * 0.75 * 0.75, fold.kids.single { it.item == Items.RUNE_PLATEBODY }.normal, 1e-9)
+            assertTrue(view.lines.any { it.item == superiors.UNIQUES.first() }, "the uniques stay")
+        } finally {
+            DropSources.reset()
+        }
+    }
+
     /** The live server only has the folders a release carries (Build-Release.ps1: cfg, xteas, rsa); the window crashed on 23-12 because its photo list was elsewhere. */
     @Test
     fun `the boss photo list is in the folder that goes to the live server`() {
