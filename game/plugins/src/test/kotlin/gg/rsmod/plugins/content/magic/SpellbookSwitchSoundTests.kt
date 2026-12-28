@@ -130,7 +130,8 @@ class SpellbookSwitchSoundTests {
 
     @Test
     fun `no altar or npc route switches the book outside Spellbooks select`() {
-        val allowed = setOf("Spellbooks.kt", "SpellbookSwap.kt", "PlayerExt.kt")
+        // PhotoStudio sets the book of its own actor, the double that casts for the camera; the player keeps his.
+        val allowed = setOf("Spellbooks.kt", "SpellbookSwap.kt", "PlayerExt.kt", "PhotoStudio.kt")
         val offenders =
             File("src/main/kotlin").walkTopDown().filter { it.extension == "kt" || it.extension == "kts" }
                 .filter { it.name !in allowed }
