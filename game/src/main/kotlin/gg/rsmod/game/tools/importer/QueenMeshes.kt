@@ -63,7 +63,7 @@ object QueenMeshes {
      * ook een gloed onder haar als ze zweeft"): the round glow the cache has for the floor (model 15468 of spotanim 3235), lying still under her
      * while she goes up and down. In two sizes, so it is brightest right below her.
      */
-    private fun glowing(
+    fun glowing(
         m: DonatorPetTool.Meshes,
         body: TexturedMesh667,
         rim: Int,
@@ -101,7 +101,15 @@ object QueenMeshes {
     }
 
     /** Two red lights in the dark of the hood (owner: glowing eyes, then "rode ogen ipv blauw"), just before the black that closes it. */
-    private fun eyes(alpha: Int): TexturedMesh667 {
+    fun eyes(
+        alpha: Int,
+        glare: Int = EYE,
+        heart: Int = EYE_HEART,
+        height: Int = EYE_HEIGHT,
+        depth: Int = EYE_DEPTH,
+        apart: Int = 15,
+        width: Int = 11,
+    ): TexturedMesh667 {
         val vertices = ArrayList<IntArray>()
         val faces = ArrayList<IntArray>()
         val colour = ArrayList<Int>()
@@ -114,12 +122,12 @@ object QueenMeshes {
             ) {
                 val at = vertices.size
                 // The outer corner a little higher than the inner one: angry.
-                listOf(-w to -side * h / 2, 0 to -h, w to side * h / 2, 0 to h).forEach { (x, y) -> vertices += intArrayOf(side * 15 + x, EYE_HEIGHT + y, z) }
+                listOf(-w to -side * h / 2, 0 to -h, w to side * h / 2, 0 to h).forEach { (x, y) -> vertices += intArrayOf(side * apart + x, height + y, z) }
                 // Both ways round: a flat face is only drawn from its front.
                 listOf(intArrayOf(0, 1, 2), intArrayOf(0, 2, 3), intArrayOf(2, 1, 0), intArrayOf(3, 2, 0)).forEach { f -> faces += intArrayOf(at + f[0], at + f[1], at + f[2]); colour += shade }
             }
-            eye(11, 8, EYE_DEPTH, EYE)
-            eye(5, 4, EYE_DEPTH - 2, EYE_HEART)
+            eye(width, width * 3 / 4, depth, glare)
+            eye(5, 4, depth - 2, heart)
         }
         val count = faces.size
         return TexturedMesh667(
@@ -171,7 +179,13 @@ object QueenMeshes {
     /** On the ground again and without her glow, for the inventory icon. */
     fun grounded(mesh: TexturedMesh667) =
         // The merged mesh of an icon has no labels: the glow is what has its colours.
-        PetMeshes.moved(PetMeshes.faces(mesh) { mesh.colour[it] !in GLOW_COLOURS }, shift = doubleArrayOf(0.0, LIFT, 0.0))
+        PetMeshes.moved(unlit(mesh, GLOW_COLOURS), shift = doubleArrayOf(0.0, LIFT, 0.0))
+
+    /** [mesh] without the faces of a glow in [colours]. */
+    fun unlit(
+        mesh: TexturedMesh667,
+        colours: Set<Int>,
+    ) = PetMeshes.faces(mesh) { mesh.colour[it] !in colours }
 
     fun spookyHead(m: DonatorPetTool.Meshes) = PetMeshes.head(helmet(m)) { _, at -> at[1] > 260 && at[2] < -100 }
 

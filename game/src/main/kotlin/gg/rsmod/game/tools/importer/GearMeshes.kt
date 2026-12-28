@@ -21,7 +21,27 @@ object GearMeshes {
         /** The dialogue head: what the same helmet, hair and beard are in a conversation. */
         val head: List<Part>,
         val skin: Int? = null,
+        /** PKERPETS-2812: what is no gear - glowing eyes, the light on the floor. */
+        val light: Light? = null,
+        /** A dialogue head cut from what he wears, for a mask that has none; takes the place of [head]. */
+        val ownHead: ((DonatorPetTool.Meshes) -> TexturedMesh667)? = null,
     )
+
+    /** Two eyes in [eye] with a brighter [heart] at [height] and [depth], [apart] from the middle; the glow under him from [rim] to [middle]. */
+    private class Light(
+        val eye: Int,
+        val heart: Int,
+        val rim: Int,
+        val middle: Int,
+        val height: Int = -748,
+        val depth: Int = -54,
+        val apart: Int = 14,
+        val width: Int = 11,
+        /** Owner 2026-12-28: "sommige geef je een gloed eronder sommige niet". */
+        val glows: Boolean = true,
+    ) {
+        fun eyes() = QueenMeshes.eyes(0, eye, heart, height, depth, apart, width)
+    }
 
     // ---- colours -----------------------------------------------------------------------------------------------------------------
 
@@ -95,8 +115,116 @@ object GearMeshes {
     private val ORANGE = hair(2983, 2859)
     private val BLOND = hair(7744, 7756)
 
+    // ---- PKERPETS-2812 (owner 2026-12-28: "ik wil ze allemaal behalve claw daddy", his weapons) --------------------------------------------
+
+    private fun hsl(
+        hue: Int,
+        saturation: Int,
+        light: Int,
+    ) = (hue shl 10) or (saturation shl 7) or light
+
+    /** The Ankou set is see-through red (960) over see-through bones: the bones solid and clear, what is around them in another colour. */
+    private const val ANKOU_SHELL = 960
+    private const val ANKOU_ALPHA = 150
+
+    private fun ankou(
+        shell: Int,
+        alpha: Int,
+        boneHue: Int,
+        boneSaturation: Int,
+        /** Added to the light of the bones. */
+        boneLight: Int,
+    ): (TexturedMesh667) -> TexturedMesh667 =
+        { mesh ->
+            fun own(face: Int) = mesh.alpha?.get(face)?.toInt()?.and(0xFF) ?: 0
+            PetMeshes.painted(mesh) { face ->
+                when {
+                    own(face) != ANKOU_ALPHA -> mesh.colour[face] to own(face)
+                    mesh.colour[face] == ANKOU_SHELL -> shell to alpha
+                    else -> hsl(boneHue, boneSaturation, ((mesh.colour[face] and 127) + boneLight).coerceIn(4, 124)) to 0
+                }
+            }
+        }
+
+    /** Mask, top with its arms, leggings, gloves with the palms (4922) in [hands], socks. */
+    private fun ankouSet(
+        look: (TexturedMesh667) -> TexturedMesh667,
+        hands: Int,
+    ) = listOf(48871, 48995, 49005, 49022, 48799, 48982).map { Part(it, shape = look) } + Part(29538) + Part(74928, mapOf(4922 to hands))
+
+    private const val ANKOU_HEAD = 48956
+    private const val REAPER_HOOD = 29186
+    private const val ARCANE_SPIRIT_SHIELD = 40944
+    private const val INFERNAL_CAPE = 33528
+    private const val CAPE_OF_SKULLS = 66833
+    private const val KARILS_CROSSBOW = 6712
+    private const val DOGSWORD = 71107
+    private const val ABYSSAL_DAGGER = 35897
+    private const val ZAMORAK_GODSWORD = 27724
+    private const val BLESSED_SWORD = 71378
+    private const val SANGUINE_SCYTHE = 71398
+
+    private val PURPLE_BONES = ankou(hsl(48, 6, 56), 150, 8, 1, 20)
+    private val GREEN_BONES = ankou(hsl(22, 7, 50), 150, 10, 1, 20)
+    private val PALE_BONES = ankou(hsl(0, 0, 10), 90, 6, 1, 25)
+    private val ICE_BONES = ankou(hsl(31, 6, 60), 150, 32, 1, 24)
+    private val BLACK_BONES = ankou(hsl(2, 7, 56), 140, 0, 0, -80)
+
+    /** Red eyes deep in the hood. */
+    private val HOOD_LIGHT = Light(936, 968, hsl(0, 7, 50), hsl(3, 7, 64), height = -740, depth = -62, apart = 13, glows = false)
+
+    /** Blood red where the warlock's robes are orange, black where they are brown; a darker pumpkin. */
+    private val JACKS_ROBES = mapOf(5058 to 10, 5046 to 14, 4370 to 930, 4365 to 920)
+    private val JACKS_PUMPKIN = mapOf(6963 to 5930, 6959 to 5925, 7083 to 5940, 7073 to 5930)
+
+    /** What [QueenMeshes.unlit] leaves out of an icon. */
+    val GLOW_COLOURS: Set<Int> by lazy { LOOKS.values.mapNotNull { it.light }.filter { it.glows }.flatMap { listOf(it.rim, it.middle) }.toSet() }
+
     private val LOOKS: Map<String, Look> =
         mapOf(
+            "tele_blocked" to
+                Look(
+                    ankouSet(PURPLE_BONES, hsl(48, 5, 30)) + Part(KARILS_CROSSBOW) + Part(CAPE_OF_SKULLS),
+                    head = listOf(Part(ANKOU_HEAD, shape = PURPLE_BONES)),
+                    skin = hsl(48, 5, 30),
+                    light = Light(hsl(48, 7, 70), hsl(48, 7, 100), hsl(48, 6, 60), hsl(48, 6, 80), glows = false),
+                ),
+            "toxic_rat" to
+                Look(
+                    ankouSet(GREEN_BONES, hsl(22, 6, 30)) + Part(DOGSWORD) + Part(INFERNAL_CAPE),
+                    head = listOf(Part(ANKOU_HEAD, shape = GREEN_BONES)),
+                    skin = hsl(22, 6, 30),
+                    light = Light(hsl(21, 7, 70), hsl(21, 7, 100), hsl(22, 7, 56), hsl(22, 7, 76)),
+                ),
+            "skull_tricker" to
+                Look(
+                    ankouSet(PALE_BONES, 8).drop(1) + Part(REAPER_HOOD) + Part(ABYSSAL_DAGGER) + Part(ARCANE_SPIRIT_SHIELD) + Part(INFERNAL_CAPE),
+                    head = emptyList(),
+                    skin = 8,
+                    light = HOOD_LIGHT,
+                    ownHead = { m -> PetMeshes.head(PetMeshes.rigged(listOf(m.read(REAPER_HOOD), HOOD_LIGHT.eyes()).map { PetMeshes.Limb(it) })) },
+                ),
+            "brain_freeze" to
+                Look(
+                    ankouSet(ICE_BONES, hsl(32, 5, 30)) + Part(ZAMORAK_GODSWORD) + Part(CAPE_OF_SKULLS),
+                    head = listOf(Part(ANKOU_HEAD, shape = ICE_BONES)),
+                    skin = hsl(32, 5, 30),
+                    light = Light(hsl(31, 7, 80), hsl(31, 7, 110), hsl(31, 6, 60), hsl(31, 6, 84)),
+                ),
+            "holy_smoke" to
+                Look(
+                    ankouSet(BLACK_BONES, 8) + Part(BLESSED_SWORD) + Part(INFERNAL_CAPE),
+                    head = listOf(Part(ANKOU_HEAD, shape = BLACK_BONES)),
+                    skin = 8,
+                    light = Light(5000, 7100, hsl(1, 7, 50), hsl(5, 7, 70)),
+                ),
+            "jack" to
+                Look(
+                    listOf(Part(19177, JACKS_PUMPKIN), Part(42688, JACKS_ROBES), Part(42689, JACKS_ROBES), Part(INFERNAL_CAPE), Part(SANGUINE_SCYTHE), Part(PRIMORDIAL)),
+                    head = listOf(Part(40026, JACKS_PUMPKIN)),
+                    skin = 8,
+                    light = Light(960, 6080, hsl(1, 7, 50), hsl(4, 7, 68), height = -756, depth = -78, apart = 18, width = 14, glows = false),
+                ),
             "amlodd" to
                 Look(
                     listOf(Part(CRYSTAL_HELM, AMLODD)) + clan(AMLODD, 39607, 39469) + ZARYTE + Part(ANGUISH) +
@@ -201,12 +329,18 @@ object GearMeshes {
     fun figure(
         key: String,
         m: DonatorPetTool.Meshes,
-    ): TexturedMesh667 = LOOKS.getValue(key).let { put(m, it.worn, it.skin) }
+    ): TexturedMesh667 =
+        LOOKS.getValue(key).let { look ->
+            val body = put(m, look.worn, look.skin)
+            val light = look.light ?: return@let body
+            val seeing = PetMeshes.rigged(listOf(body, light.eyes()).map { PetMeshes.Limb(it) })
+            if (light.glows) QueenMeshes.glowing(m, seeing, light.rim, light.middle) else seeing
+        }
 
     fun head(
         key: String,
         m: DonatorPetTool.Meshes,
-    ): TexturedMesh667 = LOOKS.getValue(key).let { put(m, it.head, it.skin) }
+    ): TexturedMesh667 = LOOKS.getValue(key).let { it.ownHead?.invoke(m) ?: put(m, it.head, it.skin) }
 
     /** How a player with nothing special in his hand stands, walks and runs (808 / 819 / 824): the bow and the Voidwaker have no stance of their own. */
     const val PLAIN_BAS = 1426
@@ -214,4 +348,10 @@ object GearMeshes {
     /** Item parameter 644 of the Hand cannon and of Zuriel's staff. */
     const val CANNON_BAS = 1603
     const val STAFF_BAS = 28
+
+    /** Karil's own (npc 2028); item parameter 644 of the abyssal dagger, the blessed sword and the scythes. */
+    const val KARIL_BAS = 4
+    const val DAGGER_BAS = 2214
+    const val BLESSED_SWORD_BAS = 2215
+    const val SCYTHE_BAS = 1271
 }
