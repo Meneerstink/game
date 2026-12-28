@@ -14,19 +14,27 @@ import java.io.File
  * Table for `locs`:  id <tab> value now (0 = none) <tab> new value, in client units (512 = one tile).
  * Table for `tiles`: x <tab> z <tab> height byte now <tab> new height byte (level 0; height = byte * 32 units; -1 = derived, never written).
  *
- * Usage: `GroundHeightTool locs|tiles <table.tsv> [--apply]`
+ * Table for `states`: id <tab> states now <tab> new states: a changing object (opcode 77) whose last form also stands for the higher values.
+ *   The flour bin of Zanaris (52548) knew only 0 and 1 and vanished with more flour in it; the bins of the other mills go up to 30.
+ *
+ * Usage: `GroundHeightTool locs|tiles|states <table.tsv> [--apply]`
  */
 object GroundHeightTool {
     private const val STAND_HEIGHT = 167
+    private const val STATES = 77
 
     @JvmStatic
     fun main(args: Array<String>) {
-        require(args.size in 2..3 && args[0] in listOf("locs", "tiles")) { "Usage: locs|tiles <table.tsv> [--apply]" }
+        require(args.size in 2..3 && args[0] in listOf("locs", "tiles", "states")) { "Usage: locs|tiles|states <table.tsv> [--apply]" }
         val rows = File(args[1]).readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { line -> line.split('\t').map { it.trim() } }
         val library = CacheLibrary(FeroxImportTool.GAME_CACHE)
         val mutations =
             try {
-                if (args[0] == "locs") locs(library, rows) else tiles(library, rows)
+                when (args[0]) {
+                    "locs" -> locs(library, rows)
+                    "tiles" -> tiles(library, rows)
+                    else -> states(library, rows)
+                }
             } finally {
                 library.close()
             }
@@ -57,6 +65,32 @@ object GroundHeightTool {
             val bytes = withStandHeight(loc, data, wanted.toInt())
             CacheMutation(FeroxImportTool.LOC_INDEX, loc ushr 8, loc and 0xFF, bytes, "loc $loc stand height $now -> $wanted", CacheItemProbeTool.sha1(data))
         }
+
+    private fun states(library: CacheLibrary, rows: List<List<String>>): List<CacheMutation> =
+        rows.mapNotNull { (id, now, wanted) ->
+            val loc = id.toInt()
+            val data = library.data(FeroxImportTool.LOC_INDEX, loc ushr 8, loc and 0xFF) ?: error("loc $loc missing")
+            val at = RoyalHallLocTool.opcodePosition(loc, data, STATES)
+            check(at >= 0) { "loc $loc has no states" }
+            val current = (data[at + 5].toInt() and 0xFF) + 1
+            if (current == wanted.toInt()) return@mapNotNull null
+            check(current == now.toInt()) { "loc $loc has $current states, the table expected $now" }
+            val bytes = withStates(loc, data, wanted.toInt())
+            CacheMutation(FeroxImportTool.LOC_INDEX, loc ushr 8, loc and 0xFF, bytes, "loc $loc states $now -> $wanted", CacheItemProbeTool.sha1(data))
+        }
+
+    /** [def] whose opcode 77 has [count] states: the last one is repeated; every other byte stays as it is. */
+    internal fun withStates(id: Int, def: ByteArray, count: Int): ByteArray {
+        val at = RoyalHallLocTool.opcodePosition(id, def, STATES)
+        val now = (def[at + 5].toInt() and 0xFF) + 1
+        require(count in now..256) { "loc $id: $count states" }
+        val end = at + 6 + now * 2
+        val last = def.copyOfRange(end - 2, end)
+        val out = (0 until count - now).fold(def.copyOf(end)) { a, _ -> a + last } + def.copyOfRange(end, def.size)
+        out[at + 5] = (count - 1).toByte()
+        Rev667LocType.decode(id, out)
+        return out
+    }
 
     private fun tiles(library: CacheLibrary, rows: List<List<String>>): List<CacheMutation> =
         rows.groupBy { it[0].toInt() shr 6 to (it[1].toInt() shr 6) }.mapNotNull { (square, changes) ->

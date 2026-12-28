@@ -22,5 +22,11 @@ class GroundHeightToolTests {
     }
 
     @Test
+    fun `the last state of a changing object is repeated`() {
+        val bin = byteArrayOf(77, -1, -1, 2, 183.toByte(), 1, 0, 5, 0, 6, 17, 0)
+        assertContentEquals(byteArrayOf(77, -1, -1, 2, 183.toByte(), 3, 0, 5, 0, 6, 0, 6, 0, 6, 17, 0), GroundHeightTool.withStates(1, bin, 4))
+    }
+
+    @Test
     fun `no opcode means zero`() = assertEquals(0, GroundHeightTool.standHeight(1, plain))
 }
