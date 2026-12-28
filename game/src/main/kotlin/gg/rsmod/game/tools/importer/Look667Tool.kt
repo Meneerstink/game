@@ -195,8 +195,53 @@ object Look667Tool {
 
     fun npcName(def: ByteArray) = NpcLookCopyTool.segments(def).firstOrNull { it.first == 2 }?.second?.let { String(it, 1, it.size - 2, Charsets.ISO_8859_1) }
 
+    /**
+     * The proof that only looks changed: every item and npc definition of [before] against [after], per opcode. Prints how many definitions differ, the
+     * opcodes that differ, and every difference outside the look opcodes (names of `names.tsv` excepted).
+     */
+    fun compare(before: String, after: String) {
+        val a = CacheLibrary(before)
+        val b = CacheLibrary(after)
+        try {
+            for ((label, index, look) in listOf(Triple("items", ITEMS, ITEM_LOOK), Triple("npcs", NPCS, NPC_LOOK))) {
+                val split: (ByteArray) -> List<Pair<Int, ByteArray>> = if (index == ITEMS) ::itemSegments else NpcLookCopyTool::segments
+                var changed = 0
+                var other = 0
+                val fresh = ArrayList<Int>()
+                val gone = ArrayList<Int>()
+                val opcodes = java.util.TreeMap<Int, Int>()
+                val bits = if (index == ITEMS) 8 else 7
+                val groups = (a.index(index).archiveIds().toSet() + b.index(index).archiveIds().toSet()).sorted()
+                for (group in groups) {
+                    val files = listOf(a, b).flatMap { it.index(index).archive(group)?.fileIds()?.toList() ?: emptyList() }.toSortedSet()
+                    for (file in files) {
+                        val id = (group shl bits) + file
+                        val old = a.data(index, group, file)
+                        val new = b.data(index, group, file)
+                        if (old == null) { fresh += id; continue }
+                        if (new == null) { gone += id; continue }
+                        if (old.contentEquals(new)) continue
+                        changed++
+                        fun table(def: ByteArray) = split(def).groupBy({ it.first }, { it.second.toList() })
+                        val x = table(old)
+                        val y = table(new)
+                        val different = (x.keys + y.keys).filter { x[it] != y[it] }
+                        different.forEach { opcodes.merge(it, 1, Int::plus) }
+                        val rest = different.filter { it !in look && !(it == 2 && id in names()) }
+                        if (rest.isNotEmpty()) { other++; println("OTHER $label $id opcodes $rest") }
+                    }
+                }
+                println("$label: $changed changed, $other with something else than looks, new $fresh, gone $gone, opcodes $opcodes")
+            }
+        } finally {
+            a.close()
+            b.close()
+        }
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
+        if (args.firstOrNull() == "compare") return compare(args[1], args[2])
         val mode = args.firstOrNull { !it.startsWith("--") } ?: error("Usage: items|npcs|names|all [--apply]")
         val library = CacheLibrary(TARGETS[0])
         val mutations = LinkedHashMap<Pair<Int, Int>, CacheMutation>()
@@ -272,5 +317,6 @@ object Look667Tool {
         println("APPLIED transaction=${applied.transactionId} writes=${applied.applied} VERIFY_OK")
     }
 
+    /** The new names, by item. */
     private fun names(): Map<Int, String> = rows("names.tsv").associate { it[0].toInt() to it[2] }
 }

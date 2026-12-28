@@ -32,8 +32,9 @@ object OsrsGuidePrices {
         fun price(name: String): Int? = if (name.isBlank()) null else byName[name] ?: byKey[key(name)]
     }
 
-    /** Name spelling differences only: letter case and the 667 space before a dose / charge suffix ("Strength potion (4)" = OSRS "Strength potion(4)"). */
-    fun key(name: String): String = name.lowercase().replace(Regex("\\s+\\("), "(").replace("duelling", "dueling").trim()
+    /** Name spelling differences only: letter case and the 667 space before a dose / charge suffix ("Strength potion (4)" = OSRS "Strength potion(4)"), and
+     *  our "(OSRS)" behind an imported item that has the name of a 667 one ("Grubby key (OSRS)", UITERLIJK-667). */
+    fun key(name: String): String = name.lowercase().replace(Regex("\\s+\\("), "(").replace("duelling", "dueling").trim().removeSuffix("(osrs)")
 
     fun load(file: File = defaultFile()): Table {
         val json = FileReader(file).use { JsonParser().parse(it).asJsonObject }

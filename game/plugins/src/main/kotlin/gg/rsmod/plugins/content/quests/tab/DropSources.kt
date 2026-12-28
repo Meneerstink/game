@@ -63,7 +63,12 @@ object DropSources {
         /** The npc id whose drop table is read ([Kind.NPC]). */
         val tableNpc: Int = -1,
         val modelItem: Int = -1,
-    )
+        /** UITERLIJK-667: where the imported kind lives when the 667 monster of the same name is here too ("Kourend"); in game both keep the plain name. */
+        val place: String? = null,
+    ) {
+        /** As the viewer shows it: "Abyssal demon (Kourend)". */
+        val title: String get() = if (place == null) name else "$name ($place)"
+    }
 
     enum class Tag { NONE, PET, TABLE }
 
@@ -140,6 +145,10 @@ object DropSources {
 
     fun npcLevel(world: World, id: Int): Int = world.definitions.getNullable(NpcDef::class.java, id)?.combatLevel ?: 0
 
+    /** The highest npc id of the revision-667 cache is 14361 (Ophelia); everything above was imported from OSRS. */
+    const val FIRST_IMPORTED_NPC = 14362
+    private const val IMPORTED = "|osrs"
+
     private fun build(player: Player): List<Source> {
         val world = player.world
         val out = ArrayList<Source>()
@@ -153,6 +162,24 @@ object DropSources {
             if (name.isBlank()) continue
             byName.getOrPut("${name.lowercase()}|${npcLevel(world, id)}") { ArrayList() } += id
         }
+        // UITERLIJK-667 (owner 28-12-2026: the place behind the name when there are two kinds): a monster of the 667 world and its OSRS counterpart with
+        // drops of its own ("Abyssal demon" in the Slayer Tower and in the Catacombs of Kourend) are two entries, also at the same level.
+        val placeOf = HashMap<String, String>()
+        val names = byName.keys.groupBy { it.substringBeforeLast('|') }
+        for ((name, keys) in names) {
+            if (name in BOSS_NAMES) continue
+            val native = keys.flatMap { byName.getValue(it) }.filter { it < FIRST_IMPORTED_NPC }
+            if (native.none { DropViewerPlaces.spawnOf(world, it) != null }) continue
+            for (key in keys) {
+                val ids = byName.getValue(key)
+                val imported = ids.filter { it >= FIRST_IMPORTED_NPC }
+                val place = imported.firstNotNullOfOrNull { id -> DropViewerPlaces.spawnOf(world, id)?.let(DropViewerPlaces::land) } ?: continue
+                if (imported.size == ids.size) { placeOf[key] = place; continue }
+                byName[key] = (ids - imported.toSet()).toMutableList()
+                byName[key + IMPORTED] = imported.toMutableList()
+                placeOf[key + IMPORTED] = place
+            }
+        }
         // Every npc id with the same name and level counts for the entry's kill count, also a copy without a table of its own
         // (the farm's chickens are several ids).
         val sameName = HashMap<String, MutableList<Int>>()
@@ -162,18 +189,22 @@ object DropSources {
             val name = npcName(world, id)
             if (name.isBlank()) continue
             val key = "${name.lowercase()}|${npcLevel(world, id)}"
-            if (key in byName) sameName.getOrPut(key) { ArrayList() } += id
+            val own = if (id >= FIRST_IMPORTED_NPC && key + IMPORTED in byName) key + IMPORTED else key
+            if (own in byName) sameName.getOrPut(own) { ArrayList() } += id
         }
         for ((key, ids) in byName) {
             // A hand-written table is the one a kill rolls: the Kalphite Queen's first form has a (longer) row in drop-tables.json, but only turns into
             // the second one, so her entry had neither the jar nor the pet (GIDSEN-DROPS-LOG-2812).
             val real = if (npcName(world, ids.first()).lowercase() in BOSS_NAMES) ids.filterNot { it in BulkNpcDropTables.registered }.ifEmpty { ids } else ids
-            val table = real.maxByOrNull { id -> DropTableFactory.tables(player, id)?.sumOf { it.entries.size } ?: 0 } ?: continue
+            // With equal tables the one that stands in the world (the rev-667 revenants instead of their OSRS copies).
+            val table = real.maxWithOrNull(
+                compareBy({ id -> DropTableFactory.tables(player, id)?.sumOf { it.entries.size } ?: 0 }, { id -> DropViewerPlaces.spawnOf(world, id) != null }, { id -> -id }),
+            ) ?: continue
             val name = npcName(world, table)
             val boss = name.lowercase() in BOSS_NAMES
             val all = (ids + sameName[key].orEmpty()).distinct().sorted().toIntArray()
             if ("$name|${npcLevel(world, table)}" in NEVER_SPAWNED && all.none { DropViewerPlaces.spawnOf(world, it) != null }) continue
-            out += Source("npc:$table", name, table, all, npcLevel(world, table), if (boss) Group.BOSSES else Group.MONSTERS, Kind.NPC, table)
+            out += Source("npc:$table", name, table, all, npcLevel(world, table), if (boss) Group.BOSSES else Group.MONSTERS, Kind.NPC, table, place = placeOf[key])
         }
         // TzTok-Jad: no table, the Fire cape comes from the Fight Caves.
         world.definitions.getNullable(NpcDef::class.java, Jad.ID)?.let {

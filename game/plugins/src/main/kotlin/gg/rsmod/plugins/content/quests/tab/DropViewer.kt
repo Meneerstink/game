@@ -165,7 +165,7 @@ object DropViewer {
         if (q.length < 2) return members(player, category).map { card(player, it) }
         val out = ArrayList<Card>()
         for (c in listOf(category) + (Category.values().toList() - category)) {
-            members(player, c).filter { it.name.lowercase().contains(q) }.forEach { out += card(player, it) }
+            members(player, c).filter { it.title.lowercase().contains(q) }.forEach { out += card(player, it) }
         }
         if (q.length >= 3) {
             val index = DropSources.itemIndex(player)
@@ -234,7 +234,7 @@ object DropViewer {
         val T = DropViewerInterfaceTool
         val x = 4 + index % 3 * (T.CARD_W + T.CARD_GAP)
         val y = index / 3 * (T.CARD_H + T.CARD_GAP)
-        val (name, font) = cardName(world, s.name)
+        val (name, font) = cardName(world, s.title)
         val bar = card.total > 0
         val complete = bar && card.have >= card.total
         val picture = picture(player, s, card.item)
@@ -243,7 +243,7 @@ object DropViewer {
             T.ART.getValue(if (bar) "card.png" else "card_plain.png"), T.ART.getValue(if (bar) "card_over.png" else "card_over_plain.png"),
             picture[0], picture[1], picture[2], picture[3], picture[4], picture[5],
             card.countColour, if (bar) T.CARD_BAR_W * card.have / card.total else 0, N108Ui.fontId(world, font),
-            if (complete) "<col=0dc10d>$name</col>" else name, card.level, card.count, s.name,
+            if (complete) "<col=0dc10d>$name</col>" else name, card.level, card.count, s.title,
         )
     }
 
@@ -345,7 +345,7 @@ object DropViewer {
     private fun drawHead(player: Player, source: DropSources.Source) {
         val world = player.world
         val i = INTERFACE
-        N108Ui.text(player, i, id("TITLE"), "Drop Viewer - ${source.name}")
+        N108Ui.text(player, i, id("TITLE"), "Drop Viewer - ${source.title}")
         val (have, total) = progress(player, source)
         N108Ui.text(player, i, id("BAR_TEXT"), if (total > 0) "Collection Log: $have/$total" else "Not in the Collection Log")
         N108Ui.size(player, i, id("BAR_FILL"), if (total > 0) 458 * have / total else 0, 27)
@@ -357,7 +357,7 @@ object DropViewer {
             x -= if (x == BUTTONS_RIGHT) BUTTON_STEP - 5 else BUTTON_STEP
             N108Ui.pos(player, i, id(name), x, 75)
         }
-        N108Ui.text(player, i, id("NAME"), N108Ui.fit(world, "b12_full", source.name, x - 5 - NAME_X))
+        N108Ui.text(player, i, id("NAME"), N108Ui.fit(world, "b12_full", source.title, x - 5 - NAME_X))
         // Model: the npc; the Deadman's Chest its own loc model (N277, owner 2026-10-24 - it showed Zemouregal before).
         val chestModel = if (source.kind == DropSources.Kind.CHEST) chestModel(player) else -1
         val modelNpc = if (source.kind == DropSources.Kind.CHEST && chestModel < 0) DeadmanChestIds.guardianNpc else source.modelNpc
@@ -612,7 +612,7 @@ object DropViewer {
         }
         player.runClientScript(T.ROWS_END, y)
         player.attr[NO_DROPS] = rows.isEmpty()
-        if (rows.isEmpty()) N108Ui.text(player, INTERFACE, id("EMPTY"), "${source.name} drops nothing.")
+        if (rows.isEmpty()) N108Ui.text(player, INTERFACE, id("EMPTY"), "${source.title} drops nothing.")
     }
 
     // ------------------------------------------------------------------ search, map, log
@@ -634,7 +634,7 @@ object DropViewer {
         val place = DropViewerPlaces.of(player.world, source) ?: return
         val tile = WorldMapAreas.visible(player.world, DropViewerPlaces.mapTile(player.world, source, place))
         if (tile == null) {
-            player.message("The world map doesn't show the place of ${source.name}.")
+            player.message("The world map doesn't show the place of ${source.title}.")
             return
         }
         WorldMapPoint.open(player, tile, zoom = true)
