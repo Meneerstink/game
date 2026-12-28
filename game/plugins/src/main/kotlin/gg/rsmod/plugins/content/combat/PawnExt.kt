@@ -468,6 +468,11 @@ fun Pawn.dealHit(
         val retaliation = PvpSkull.isRetaliation(skullAttacker, target)
         hit.addAction { PvpSkull.onHitRegistered(skullAttacker, target, retaliation) }
     }
+    // PETS-NALOPEN-2812: a blow at a player's familiar or combat pet is the first blow of that fight.
+    if (skullAttacker != null && target is Npc && target.publicOwner) {
+        val aimed = getCombatTarget() === target
+        target.owner?.let { owner -> hit.addAction { PvpSkull.onFollowerAttacked(skullAttacker, owner, aimed) } }
+    }
 
     // Special attacks give the normal combat experience for their damage (SpecialAttackXp, OSRS Wiki "Combat").
     if (this is Player && executeHit) {

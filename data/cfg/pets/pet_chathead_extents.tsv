@@ -829,3 +829,9 @@
 16127	panel	60	55	65	45	Zuriel
 16129	dialogue	61	54	100	60	Deadman
 16129	panel	70	45	114	57	Deadman
+16131	dialogue	50	55	40	40	Cold Blooded
+16131	panel	51	44	37	38	Cold Blooded
+16133	dialogue	47	47	38	44	Holy Smoke
+16133	panel	49	35	39	43	Holy Smoke
+16135	dialogue	64	64	76	70	Jack the Rusher
+16135	panel	70	48	68	59	Jack the Rusher

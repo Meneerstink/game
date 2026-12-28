@@ -99,6 +99,26 @@ class PvpSkullTests {
         assertTrue(PvpSkull.isSkulled(victim))
     }
 
+    /** PETS-NALOPEN-2812: anybody could skull a player by attacking his familiar or combat pet and letting it strike back. */
+    @Test
+    fun `who attacks a follower is skulled and its owner is not when it strikes back`() {
+        val home = Tile(3140, 3640, 0)
+        val aggressor = newPlayer(tile = home, home = home)
+        val owner = newPlayer(tile = home, home = home)
+
+        PvpSkull.onFollowerAttacked(aggressor, owner, aimed = false) // caught in a barrage
+        assertFalse(PvpSkull.isSkulled(aggressor))
+        assertFalse(PvpSkull.isRetaliation(owner, aggressor))
+
+        PvpSkull.onFollowerAttacked(aggressor, owner, aimed = true)
+        assertTrue(PvpSkull.isSkulled(aggressor))
+        assertTrue(PvpSkull.isRetaliation(owner, aggressor))
+        PvpSkull.onHitRegistered(owner, aggressor) // the follower's blow counts as its owner's
+        assertFalse(PvpSkull.isSkulled(owner))
+        // A blow at the follower is none at its owner: no PvP death by a monster, no held teleport.
+        assertFalse(owner.timers.has(gg.rsmod.game.model.timer.PVP_AGGRESSOR_WINDOW_TIMER))
+    }
+
     @Test
     fun `retaliation memory expires with the aggressor window`() {
         val home = Tile(3140, 3640, 0)

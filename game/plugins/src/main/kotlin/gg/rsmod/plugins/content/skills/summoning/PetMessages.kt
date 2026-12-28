@@ -74,6 +74,9 @@ object PetMessages {
             UniquePet.IORWERTH to Line("{pet}'s blood fury heals him {n} hitpoints.", "The blood fury of {b}'s {pet} heals him {n} hitpoints."),
             UniquePet.ZURIEL to Line("{pet}'s miasma slows {e} down!", "The miasma of {b}'s {pet} slows your attacks down!"),
             UniquePet.DEADMAN to Line("{pet}'s blood fury heals him {n} hitpoints.", "The blood fury of {b}'s {pet} heals him {n} hitpoints."),
+            UniquePet.COLD_BLOODED to Line("{pet}'s dead hand grabs {e} and drains some Defence.", "The dead hand of {b}'s {pet} drains your Defence."),
+            UniquePet.HOLY_SMOKE to Line("{pet} has set {e} on fire!", "{b}'s {pet} has set you on fire!"),
+            UniquePet.JACK to Line("{pet}'s scythe drinks {e}'s blood and heals him {n}.", "The scythe of {b}'s {pet} drinks your blood and heals him {n}."),
         )
 
     val SPECIALS: Map<FightingPet, Line> =
@@ -100,6 +103,8 @@ object PetMessages {
             UniquePet.GHOST_QUEEN to Line("{pet} fades away. Nothing can hurt her now!", "{b}'s {pet} fades away. You can't hurt her now!"),
             UniquePet.MORRIGAN to Line("{pet} takes aim and blasts {e}!", "{b}'s {pet} takes aim and blasts you!"),
             UniquePet.DEADMAN to Line("{pet} strikes {e} with Voidwaker lightning!", "{b}'s {pet} strikes you with Voidwaker lightning!"),
+            UniquePet.COLD_BLOODED to Line("{pet} calls his skeletons on {e}!", "{b}'s {pet} calls his skeletons on you!"),
+            UniquePet.HOLY_SMOKE to Line("{pet} strikes {e} with holy lightning!", "{b}'s {pet} strikes you with holy lightning!"),
         )
 
     /** Guthan when his master had nothing to heal; Torag and Verac against a monster (it has no run energy and no prayers). */

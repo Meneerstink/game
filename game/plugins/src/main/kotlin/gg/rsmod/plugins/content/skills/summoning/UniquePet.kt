@@ -7,7 +7,9 @@ import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantMaledictus
+import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
+import gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.mechanics.pvp.breach.BreachMonsters
 import gg.rsmod.plugins.content.mechanics.weapons.HandCannon
@@ -67,6 +69,8 @@ enum class UniquePet(
     private val arrival: Int? = null,
     override val iceCycles: Int = 0,
     override val dance: Int = -1,
+    override val ice: CombatSpell? = null,
+    override val sweeps: Boolean = false,
 ) : FightingPet {
     LIL_CHICKEN(
         "Lil' Chicken", 3375, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 84, 4, 3, 9, 2302, 2302, 2301, Sfx.EVIL_CHICKEN_ATTACK,
@@ -205,6 +209,25 @@ enum class UniquePet(
     DEADMAN(
         "Deadman", HUMAN, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 158, 6, 4, 1, 390, Anims.BLOCK_SHIELD, 836, 2500,
         Sfx.DAGGANOTH_PLATE_BODY, Sfx.WATCHTOWER_SHAMAN_CRY, Effect.LEECH_BLOOD, Special.DISRUPT, scale = 80, props = listOf(Items.VOIDWAKER, Items.COINS_995),
+    ),
+
+    // PKERPETS-2812 (owner 2026-12-28: "angstaanjagende combatpets echte pkers"), three with his weapons. Cold Blooded: "mag ice barrage doen ... de
+    // zelfde effecten van de combat pet die we al hebben die met de skeletten" (Queen of Bones); Holy Smoke burns, casts Ice Blitz and calls the
+    // lightning of his own sword; Jack hits large monsters up to three times and heals himself now and then.
+    COLD_BLOODED(
+        "Cold Blooded", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 136, 5, 4, 7, 2075, 424, 836, 2695,
+        Sfx.FOOT_TRAMP_1, Sfx.SKELETON_RESURRECT, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.KARILS_CROSSBOW, Items.ICE_COOLER),
+        drains = Skills.DEFENCE, projectile = 27, projectileType = ProjectileType.BOLT, companion = PetCompanions.Kind.HAND, ice = CombatSpell.ICE_BARRAGE,
+    ),
+    HOLY_SMOKE(
+        "Holy Smoke", HUMAN, StyleType.SLASH, FamiliarSkillFocus.ATTACK, 156, 5, 4, 1, OsrsSeq.DH_SWORD_UPDATE_SLASH, OsrsSeq.DH_SWORD_UPDATE_DEFEND, 836, 3846,
+        Sfx.FOOT_TRAMP_1, Sfx.GHOUL_ATTACK, Effect.BURN, Special.LIGHTNING, scale = 80, props = listOf(Items.SARADOMIN_SWORD, Items.TINDERBOX_590),
+        ice = CombatSpell.ICE_BLITZ,
+    ),
+    JACK(
+        "Jack the Rusher", HUMAN, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 160, 6, 4, 1, OsrsMeleeWeapons.SCYTHE_OF_VITUR_ATTACK, OsrsSeq.HUMAN_BANNER_BLOCK, 836,
+        Sfx.SCYTHE_SLASH, Sfx.FOOT_TRAMP_1, Sfx.HUMAN_LAUGH_1, Effect.LEECH_BLOOD, Special.NONE, scale = 80, props = listOf(Items.SCYTHE, Items.PUMPKIN),
+        arrival = Sfx.GRIM_REAPER_APPEAR, sweeps = true,
     ),
     ;
 

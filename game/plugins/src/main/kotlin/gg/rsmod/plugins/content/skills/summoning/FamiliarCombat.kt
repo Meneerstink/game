@@ -189,6 +189,18 @@ object FamiliarCombat {
         return familiar.getCombatTarget() === target
     }
 
+    /** PK Skull Prevention is on and this attack of [player]'s follower would skull him: said when he gave the order himself. */
+    internal fun refusedBySkullPrevention(
+        player: Player,
+        target: Pawn,
+        silent: Boolean,
+    ): Boolean {
+        val combat = gg.rsmod.plugins.content.combat.Combat
+        if (target !is Player || !combat.skullPreventionBlocks(player, target)) return false
+        if (!silent) player.message(combat.SKULL_PREVENTION_MESSAGE)
+        return true
+    }
+
     /** Every rule on whom the familiar may attack, for a command and for an ability of its own ([strike]). */
     private fun mayAttack(
         player: Player,
@@ -201,6 +213,7 @@ object FamiliarCombat {
             return false
         }
         if (!mayFightHere(player, familiar, target, silent)) return false
+        if (refusedBySkullPrevention(player, target, silent)) return false
         // Combat.canEngage holds the owner's rules for a familiar too (Deadman guards, the PvP gate); checked here so the familiar
         // never takes a target it may not fight.
         if (!player.world.plugins.canAttack(player, target) || !gg.rsmod.plugins.content.combat.Combat.canEngage(familiar, target)) {
