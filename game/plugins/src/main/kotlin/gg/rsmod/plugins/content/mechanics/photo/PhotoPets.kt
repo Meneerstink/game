@@ -18,6 +18,7 @@ import gg.rsmod.plugins.content.skills.summoning.Familiar
 import gg.rsmod.plugins.content.skills.summoning.FightingPet
 import gg.rsmod.plugins.content.skills.summoning.PetFilm
 import gg.rsmod.plugins.content.skills.summoning.PetFilm.Kind
+import gg.rsmod.plugins.content.skills.summoning.PetMessages
 import gg.rsmod.plugins.content.skills.summoning.PetVoices
 import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.skills.summoning.UniquePet
@@ -29,7 +30,7 @@ import gg.rsmod.plugins.content.skills.summoning.UniquePet
  *     him - and he waits. Answer: `photopet|ready|<n>|<npc index, -1>|<x>|<z>|<look x>|<look z>|<monster size>`, or `photopet|no|<n>|<why>`.
  *  2. `pet go <n>`, when the camera is ready: `photopet|go|<n>` starts the picture, and one tick later he does it ([PetFilm]).
  *  3. `pet end`: everything as it was.
- * `pet list` and `pet pick <pet>` fill the tab; `pet tab` opens the Summoning tab, so it is on the film.
+ * `pet texts <pet>` gives his chat lines for "Chat photos". `pet list` and `pet pick <pet>` fill the tab; `pet tab` opens the Summoning tab, so it is on the film.
  *
  * The stage (owner 2026-12-27: "wij willen de pet 1 keer spawnen en dan met knoppen alles kunnen doen", "meerdere prachtige plekken", "een npc
  * kunnen spawnen die de pets dan attacken"): `pet stage <pet> <place|here> [monster]` goes there, lets him out on his mark and puts the monster
@@ -71,6 +72,7 @@ internal object PhotoPets {
             "end" -> { end(player); restore(player) }
             // STUDIO-SUMMONTAB-2812 (owner 2026-12-28): "Summoning tab" of the Photo Studio.
             "tab" -> gg.rsmod.plugins.content.skills.summoning.FollowerDetailsTab.open(player)
+            "texts" -> find(args.getOrNull(1))?.let { texts(player, it) }
             "stage" -> stage(player, scene, args.drop(1))
             "foe" -> foe(player, args.drop(1).joinToString(" ").trim())
             "spot" -> spot(player)
@@ -106,6 +108,21 @@ internal object PhotoPets {
             else choices(pet, kind).forEach { send(player, "line|${kind.name.lowercase()}|${plain(it, 120)}") }
         }
         send(player, "picked|${pet.key.lowercase()}")
+    }
+
+    /**
+     * CHATFOTO-2812: the lines of [pet] for "Chat photos"; the client puts them in the chatbox itself, so nobody has to fight. Per line
+     * `photopet|text|<pet>|<you|opponent|examine>|<line>`, then `photopet|texts|<pet>`. An open conversation would lie over the chatbox.
+     */
+    private fun texts(player: Player, pet: FightingPet) {
+        if (player.attr[JOB] != null) return
+        player.closeFilmChat()
+        val key = pet.key.lowercase()
+        val all = PetMessages.examples(PetMessages.name(player), pet)
+        for ((side, lines) in listOf("you" to all.you, "opponent" to all.opponent, "examine" to listOf(all.examine))) {
+            lines.forEach { send(player, "text|$key|$side|${it.replace('|', ' ')}") }
+        }
+        send(player, "texts|$key")
     }
 
     /** A place in his dialogue to begin: [label] as the tab shows it, [lines] from there to the end of that conversation. */

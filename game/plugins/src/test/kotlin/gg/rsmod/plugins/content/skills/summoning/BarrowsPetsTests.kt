@@ -114,7 +114,7 @@ class BarrowsPetsTests {
         every { pet.getMaximumLifepoints() } returns 600
         every { pet.getCurrentLifepoints() } returns 600
         BarrowsPets.onSpawn(owner, pet)
-        verify { pet.setCombatLevel(115) }
+        verify { pet.setCombatLevel(178) }
         assertEquals(0, BarrowsPets.specialPoints(owner))
         assertFalse(BarrowsPets.specialDue(owner, pet, BarrowsPets.Brother.AHRIM))
         cycle += BarrowsPets.SPECIAL_CYCLES / 2

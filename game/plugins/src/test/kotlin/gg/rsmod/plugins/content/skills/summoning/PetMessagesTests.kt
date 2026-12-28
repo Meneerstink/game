@@ -148,4 +148,27 @@ class PetMessagesTests {
             assertEquals(BarrowsPetTalk.examineOf(pet), text, "${pet.petName} ($item)")
         }
     }
+
+    /** CHATFOTO-2812: "Chat photos" shows what the game itself would send, for every pet and both sides. */
+    @Test
+    fun `the chat photos hold every line of a pet, filled in`() {
+        for (pet in FightingPet.ALL) {
+            val all = PetMessages.examples("Zezima", pet)
+            val lines = all.you + all.opponent + all.examine
+            lines.forEach { line ->
+                assertFalse('{' in line || '}' in line, "${pet.petName}: $line")
+                assertFalse(Regex("\\b0\\b").containsMatchIn(line), "${pet.petName} shows a zero: $line")
+                assertTrue(line.length < 200, "too long for one packet: $line")
+            }
+            assertEquals(lines.size, lines.toSet().size, pet.petName)
+            assertTrue(all.opponent.first().endsWith("is attacking you!"), pet.petName)
+            assertTrue(all.you.none { it.startsWith(PetMessages.THEIRS + "Zezima") }, pet.petName)
+            assertEquals(BarrowsPetTalk.examineOf(pet), all.examine)
+        }
+        val deadman = PetMessages.examples("Zezima", UniquePet.DEADMAN)
+        assertTrue(PetMessages.OURS + "Deadman strikes your opponent with Voidwaker lightning!" in deadman.you)
+        assertTrue(PetMessages.THEIRS + "Zezima's Deadman strikes you with Voidwaker lightning!" in deadman.opponent)
+        PetMessages.special(owner, BarrowsPets.Brother.KARIL, enemy, BarrowsPets.SPECIAL_DRAIN)
+        assertTrue(his.single() in PetMessages.examples("Zezima", BarrowsPets.Brother.KARIL).opponent)
+    }
 }

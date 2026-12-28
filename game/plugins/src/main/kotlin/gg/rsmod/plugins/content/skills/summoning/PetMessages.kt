@@ -4,6 +4,7 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.combat.getLastHitBy
 import gg.rsmod.util.Misc
@@ -233,4 +234,48 @@ object PetMessages {
         pet: FightingPet,
         inBackpack: Boolean,
     ) = owner.message(coloured(THEIRS, fill(if (inBackpack) TO_BACKPACK else TO_PERDU, pet, "", "")))
+
+    /** What the Photo Studio takes pictures of: [you] = the owner's chatbox, [opponent] = that of the player he fights, both in the order of a fight. */
+    class Examples(
+        val you: List<String>,
+        val opponent: List<String>,
+        val examine: String,
+    )
+
+    /**
+     * CHATFOTO-2812 (owner 2026-12-28: "chatmeldingen per pet wat de player krijgt en wat de opponent krijgt"): every line a fight with [pet] can
+     * give, the very texts and colours of the game, with the highest number that can stand in it. [owner] is the player who asks.
+     */
+    fun examples(
+        owner: String,
+        pet: FightingPet,
+    ): Examples {
+        val fight = mutableListOf(FIGHTS to 0)
+        EFFECTS[pet]?.let { fight += it to exampleOfEffect(pet) }
+        if (pet.iceCycles > 0 || pet.effect == FightingPet.Effect.ICE) fight += FREEZES to 0
+        SPECIALS[pet]?.let { fight += it to exampleOfSpecial(pet) }
+        if (pet == UniquePet.HOPELESS_CREATURE) fight += RISES to 0
+        val you = fight.mapNotNull { (line, n) -> line.ours?.let { coloured(OURS, fill(it, pet, "your opponent", owner, n)) } }
+        val opponent = fight.mapNotNull { (line, n) -> line.theirs?.let { coloured(THEIRS, fill(it, pet, "", owner, n)) } }
+        return Examples(
+            you + coloured(THEIRS, fill(TO_BACKPACK, pet, "", owner)) + coloured(GOOD, fill(RECOVERED, pet, "", owner)),
+            opponent + coloured(GOOD, fill(DEFEATED, pet, "", owner)),
+            BarrowsPetTalk.examineOf(pet),
+        )
+    }
+
+    private fun exampleOfEffect(pet: FightingPet): Int =
+        when (pet.effect) {
+            FightingPet.Effect.HOPELESS -> BarrowsPets.FEEDS
+            FightingPet.Effect.LEECH_PRAYER -> BarrowsPets.PRAYER_DRAIN
+            else -> pet.maxHitPlayers
+        }
+
+    private fun exampleOfSpecial(pet: FightingPet): Int =
+        when (pet.special) {
+            FightingPet.Special.DRAIN -> BarrowsPets.SPECIAL_DRAIN
+            FightingPet.Special.GOD_DRAIN -> if (pet.drains == Skills.PRAYER) BarrowsPets.PRAYER_DRAIN else BarrowsPets.GOD_DRAIN
+            FightingPet.Special.DESPAIR -> BarrowsPets.DESPAIR_DRAIN
+            else -> 0
+        }
 }
