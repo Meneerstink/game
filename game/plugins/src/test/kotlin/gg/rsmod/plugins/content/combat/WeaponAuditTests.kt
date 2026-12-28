@@ -138,4 +138,22 @@ class WeaponAuditTests {
         val bare = weapons.filter { w -> w.swings.isEmpty() || w.swings.any { it.anim == 422 || it.anim == 423 || it.anim < 0 || !it.exists } }
         assertEquals(emptyList(), bare.map { "${it.def.id} ${it.def.name} type ${it.def.weaponType}: ${it.swings.map { s -> s.anim }}" })
     }
+
+    /** RuneLite Weapon Animation Replacer (OSRS) and the 667 donor Darkan data/items/config.json, per style box. */
+    @Test
+    fun `weapons with their own swing use it`() {
+        val expected =
+            mapOf(
+                4718 to listOf(2067, 2067, 2066, 2067), 4889 to listOf(2067, 2067, 2066, 2067), 4726 to listOf(2080, 2081, 2082, 2080),
+                4734 to listOf(2075, 2075, 2075), 4747 to listOf(2068, 2068, 2068), 4710 to listOf(2078, 2078, 2078), 4153 to listOf(1665, 1665, 1665),
+                6528 to listOf(13691, 13691, 13691), 6522 to listOf(2614, 2614, 2614), 1215 to listOf(376, 376, 377, 376),
+                11716 to listOf(12006, 12005, 12009, 12006), 11730 to listOf(7041, 7041, 7048, 7049), 20671 to listOf(13049, 13049, 13048, 13049),
+                1377 to listOf(395, 395, 401, 395), 1249 to listOf(428, 440, 429, 428), 21364 to listOf(3236, 3236, 3236), 21365 to listOf(3128, 3128, 3128),
+                15502 to listOf(15072, 15071, 414), 22207 to listOf(15072, 15071, 414), 4159 to listOf(428, 440, 429, 428),
+            )
+        assertEquals(expected, expected.mapValues { (id, _) -> weapon(id).swings.map { it.anim } })
+        for (id in listOf(4755, 4985)) assertEquals(setOf(2062), weapon(id).swings.map { it.anim }.toSet())
+        assertEquals(setOf(5865), weapon(10887).swings.map { it.anim }.toSet())
+        for (id in listOf(21364, 21365, 21581)) assertEquals(setOf("RANGED"), weapon(id).swings.map { it.combatClass }.toSet())
+    }
 }

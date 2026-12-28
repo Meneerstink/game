@@ -286,7 +286,8 @@ object CombatConfigs {
                     }
                 pawn.hasWeaponType(WeaponType.AXE) ->
                     when (option) {
-                        CombatStyle.FIRST, CombatStyle.FOURTH -> Anims.ATTACK_CRUSH
+                        // Chop, Hack and Block are slashes (395), Smash is the crush (401): OSRS battleaxe and Darkan config.json agree.
+                        CombatStyle.THIRD -> Anims.ATTACK_CRUSH
                         else -> Anims.ATTACK_HACK
                     }
                 pawn.hasWeaponType(WeaponType.LONG_SWORD) ->
