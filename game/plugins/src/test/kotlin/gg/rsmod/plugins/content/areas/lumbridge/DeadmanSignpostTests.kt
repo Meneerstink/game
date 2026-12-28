@@ -42,7 +42,7 @@ class DeadmanSignpostTests {
         N11Fixture().use { f ->
             val message = loadSignposts(f)
             every { f.player.interfaces.displayMode } returns DisplayMode.FIXED
-            read(f, Objs.SIGNPOST, Tile(3200, 3200))
+            read(f, Objs.SIGNPOST_10090, Tile(3200, 3200))
             read(f, Objs.SIGNPOST_18493, Tile(3200, 3200))
             read(f, Objs.SIGNPOST_24263, Tile(3200, 3200))
             verify(exactly = 1) { f.player.write(match<Message> { it is IfOpenSubMessage }) }

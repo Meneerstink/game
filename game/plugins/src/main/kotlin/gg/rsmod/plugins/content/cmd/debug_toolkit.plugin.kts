@@ -1120,7 +1120,12 @@ gg.rsmod.game.CommandServerCommands.handlers["dlg"] = { w, a ->
     val pick = a.getOrNull(1)?.takeIf { it.startsWith("pick:") }?.substringAfter(":")?.replace('_', ' ')?.split('/')
     val option = if (pick != null) (if (p?.interfaces?.optionsOpen == true) ((TestOptions.texts[p] ?: emptyList()).indexOfFirst { text -> pick.any { text.contains(it, ignoreCase = true) } } + 1).coerceAtLeast(1) else null) else if (a.getOrNull(1)?.startsWith("auto") == true) (if (p?.interfaces?.optionsOpen == true) (a[1].substringAfter(":", "1").toIntOrNull() ?: 1) else null) else a.getOrNull(1)?.toIntOrNull()
     // PROJECT48 22-11: "dlg <name> make [n]" = the n-th item (default 1) of the make-x box 905/916 (produceItemBox reads component 14+).
-    if (p != null && a.getOrNull(1) == "make") {
+    // "dlg <name> count <n>" = answers an amount box (inputInt), e.g. how many bosses of a boss task.
+    if (p != null && a.getOrNull(1) == "count") {
+        val n = a.getOrNull(2)?.toIntOrNull()
+        if (n == null) "usage: dlg <name> count <n>"
+        else if (p.gameSystem.inject(gg.rsmod.game.message.impl.ResumePCountDialogMessage(n))) "dlg count $n for ${p.username}" else "no handler"
+    } else if (p != null && a.getOrNull(1) == "make") {
         val n = a.getOrNull(2)?.toIntOrNull() ?: 1
         if (p.gameSystem.inject(gg.rsmod.game.message.impl.ResumePauseButtonMessage(905, 13 + n, 1))) "dlg make $n for ${p.username}" else "no handler"
     } else if (p == null || (option != null && option !in 1..5)) "usage: dlg <name> [option 1-5|auto|make n]"

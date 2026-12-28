@@ -22,7 +22,9 @@ class CombatInterruptionPolicyTests {
         setOf("ClickMapHandler", "ClickMinimapHandler", "TeleportHandler", "OpNpcUHandler", "OpObjUHandler", "OpHeldUHandler",
             // 2026-09-18: spell/interface on an object and player menu slots 1, 5-10 are new interactions too. PKT: OpLocTHandler is
             // the one OPLOCT (42) handler for item-on-object and spell-on-object alike (OpLocUHandler is gone).
-            "OpLocTHandler", "OpPlayerExtraHandler") +
+            "OpLocTHandler", "OpPlayerExtraHandler",
+            // "Attack" in slot 1, 3, 4 or 5 of an npc: the same new target as OpNpc2Handler.
+            "NpcAttackOption") +
             (1..5).map { "OpNpc${it}Handler" } + (1..8).map { "OpPlayer${it}Handler" } +
             (1..3).map { "OpObj${it}Handler" } + (1..5).map { "OpLoc${it}Handler" }
 

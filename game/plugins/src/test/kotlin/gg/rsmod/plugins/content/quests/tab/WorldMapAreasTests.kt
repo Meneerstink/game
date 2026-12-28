@@ -31,4 +31,15 @@ class WorldMapAreasTests {
         assertEquals(Tile(3405, 3502), shown(Tile(3405, 9902)))
         assertNull(shown(Tile(2986, 4383, 2)))
     }
+
+    @Test
+    fun `a boss whose lair is on no map shows the way in`() {
+        fun map(name: String, tile: Tile): Tile? {
+            val source = mockk<DropSources.Source> { every { this@mockk.name } returns name }
+            return WorldMapAreas.visible(world, DropViewerPlaces.mapTile(world, source, DropViewerPlaces.Place(tile, 0, multi = false, safe = false)))
+        }
+        assertEquals(Tile(2873, 3447), map("Cerberus", Tile(1302, 1314)))
+        assertEquals(Tile(3214, 3782), map("Corporeal Beast", Tile(2986, 4383, 2)))
+        assertEquals(Tile(3565, 3289), map("Cerberus", Tile(3565, 3289)))
+    }
 }

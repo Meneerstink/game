@@ -157,7 +157,7 @@ object PohBuildUi {
         coins: Int,
         cost: Int,
     ): String {
-        val text = "%,d coins".format(cost)
+        val text = "%,d coins".format(java.util.Locale.US, cost)
         return if (coins < cost) "<col=$RED>$text</col>" else text
     }
 

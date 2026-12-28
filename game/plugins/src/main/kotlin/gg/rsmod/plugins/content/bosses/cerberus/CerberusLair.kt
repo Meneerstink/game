@@ -46,7 +46,7 @@ object CerberusLair {
     val LOCS_HALL = listOf(26564, 26565, 26566)
     val LOCS_TAVERLEY = mapOf(26567 to Tile(2874, 9846), 26569 to Tile(2874, 9847), 26568 to Tile(2874, 9848))
     private val HALL = Tile(1310, 1237)
-    private val TAVERLEY = Tile(2873, 9847)
+    val TAVERLEY = Tile(2873, 9847)
 
     const val SLAYER_LEVEL = 91
     const val NO_TASK = "You need a hellhound or Cerberus Slayer task to fight Cerberus."
