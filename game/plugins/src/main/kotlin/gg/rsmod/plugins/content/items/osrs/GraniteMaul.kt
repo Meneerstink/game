@@ -30,7 +30,7 @@ import gg.rsmod.plugins.content.inter.attack.AttackTab
  *   ("assuming neither click of the special attack bar triggers the homing feature").
  * - "the special attack does not give the player any attack cooldown, regardless of if it was used to initiate combat or not".
  * - "Players may no longer pre-queue the Granite maul special attack" (22 November 2018).
- * ADAPTED_TO_667: the 667 Quick Smash animation 1667, graphic 340 and sound; "next to" uses this server's melee reach; the
+ * ADAPTED_TO_667: the 667 graphic 340 and sound (the smash itself is the OSRS sequence 1667 since 28-12-2026); "next to" uses this server's melee reach; the
  * "wasteful" warning when initiating combat with the special is not shown (text not quoted on the page).
  */
 object GraniteMaul {
@@ -39,7 +39,7 @@ object GraniteMaul {
     const val HOMING_TICKS = 5
     const val DESELECT_WINDOW_TICKS = 3
     const val MAX_PREPARED = 2
-    const val ANIMATION = 1667
+    const val ANIMATION = OsrsSeq.SLAYER_GRANITE_MAUL_SPECIAL_ATTACK
     const val GRAPHIC = 340
     const val NO_ENERGY_MESSAGE = "You don't have enough power left."
 

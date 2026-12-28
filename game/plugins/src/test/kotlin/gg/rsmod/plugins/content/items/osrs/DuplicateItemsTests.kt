@@ -18,7 +18,7 @@ class DuplicateItemsTests {
     fun `Saradomin bracers from a clue is the 667 Saradomin vambraces`() {
         assertEquals(10384, ClueItems.local(10384))
         assertEquals(19398, ClueItems.local(12460)) // Ancient platebody
-        assertTrue(DuplicateItems.TO_667.size == 126)
+        assertTrue(DuplicateItems.TO_667.size == 141)
     }
 
     @Test

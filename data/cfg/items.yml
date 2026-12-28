@@ -236742,7 +236742,7 @@
     absorb_ranged: 0
     melee_strength: 0
     ranged_strength: 0
-    prayer: 5
+    prayer: 6
     magic_damage: 0
     appearance_id: 4881
     equip_slot: 7
@@ -239263,7 +239263,7 @@
     absorb_ranged: 0
     melee_strength: 0
     ranged_strength: 0
-    prayer: 0
+    prayer: 1
     magic_damage: 0
     appearance_id: 4947
     equip_slot: 9
@@ -239302,7 +239302,7 @@
     absorb_ranged: 3
     melee_strength: 0
     ranged_strength: 0
-    prayer: 0
+    prayer: 1
     magic_damage: 0
     appearance_id: 4948
     equip_slot: 4
@@ -239419,7 +239419,7 @@
     absorb_ranged: 0
     melee_strength: 0
     ranged_strength: 0
-    prayer: 0
+    prayer: 1
     magic_damage: 0
     appearance_id: 4951
     equip_slot: 9
@@ -239458,7 +239458,7 @@
     absorb_ranged: 3
     melee_strength: 0
     ranged_strength: 0
-    prayer: 0
+    prayer: 1
     magic_damage: 0
     appearance_id: 4952
     equip_slot: 4
@@ -239575,7 +239575,7 @@
     absorb_ranged: 0
     melee_strength: 0
     ranged_strength: 0
-    prayer: 0
+    prayer: 1
     magic_damage: 0
     appearance_id: 4955
     equip_slot: 9
@@ -239614,7 +239614,7 @@
     absorb_ranged: 3
     melee_strength: 0
     ranged_strength: 0
-    prayer: 0
+    prayer: 1
     magic_damage: 0
     appearance_id: 4956
     equip_slot: 4
@@ -274383,7 +274383,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 22852
-  name: "Light infinity hat"
+  name: "Light infinity hat (OSRS)"
   examine: "A mystic hat with a light recolour."
   tradeable: false
   weight: 0.453
@@ -274417,7 +274417,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 22853
-  name: "Light infinity top"
+  name: "Light infinity top (OSRS)"
   examine: "Mystical robes with a light recolour."
   tradeable: false
   weight: 2.267
@@ -274451,7 +274451,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 22854
-  name: "Light infinity bottoms"
+  name: "Light infinity bottoms (OSRS)"
   examine: "Mystical robes with a light recolour."
   tradeable: false
   weight: 1.814
@@ -274485,7 +274485,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 22855
-  name: "Dark infinity hat"
+  name: "Dark infinity hat (OSRS)"
   examine: "A mystic hat with a dark recolour."
   tradeable: false
   weight: 0.453
@@ -274519,7 +274519,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 22856
-  name: "Dark infinity top"
+  name: "Dark infinity top (OSRS)"
   examine: "Mystical robes with a dark recolour."
   tradeable: false
   weight: 2.267
@@ -274553,7 +274553,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 22857
-  name: "Dark infinity bottoms"
+  name: "Dark infinity bottoms (OSRS)"
   examine: "Mystical robes with a dark recolour."
   tradeable: false
   weight: 1.814
@@ -287850,7 +287850,7 @@
   weight: 0.0
   equipment: null
 - id: 23777
-  name: "Rune scimitar"
+  name: "Rune scimitar (OSRS)"
   examine: "A vicious, curved sword."
   tradeable: false
   weight: 1.814
@@ -287884,7 +287884,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 23778
-  name: "Rune scimitar"
+  name: "Rune scimitar (OSRS)"
   examine: "A vicious, curved sword."
   tradeable: false
   weight: 1.814
@@ -287918,7 +287918,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 23779
-  name: "Rune scimitar"
+  name: "Rune scimitar (OSRS)"
   examine: "A vicious, curved sword."
   tradeable: false
   weight: 1.814
@@ -287976,7 +287976,7 @@
   weight: 0.0
   equipment: null
 - id: 23784
-  name: "Frozen abyssal whip"
+  name: "Frozen abyssal whip (OSRS)"
   examine: "A weapon from the frozen abyss."
   tradeable: false
   weight: 0.453
@@ -288010,7 +288010,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 23785
-  name: "Volcanic abyssal whip"
+  name: "Volcanic abyssal whip (OSRS)"
   examine: "A weapon from the volcanic abyss."
   tradeable: false
   weight: 0.453
@@ -288056,7 +288056,7 @@
   weight: 0.0
   equipment: null
 - id: 23788
-  name: "Lava battlestaff"
+  name: "Lava battlestaff (OSRS)"
   examine: "It's a slightly magical but highly beautiful stick."
   tradeable: false
   weight: 2.267
@@ -288102,7 +288102,7 @@
   weight: 0.0
   equipment: null
 - id: 23791
-  name: "Steam battlestaff"
+  name: "Steam battlestaff (OSRS)"
   examine: "It's a beautiful and slightly magical stick."
   tradeable: false
   weight: 2.267
@@ -288136,7 +288136,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 23792
-  name: "Mystic steam staff"
+  name: "Mystic steam staff (OSRS)"
   examine: "It's a beautiful and slightly magical stick."
   tradeable: false
   weight: 2.267
@@ -299505,7 +299505,7 @@
   weight: 0.0
   equipment: null
 - id: 25298
-  name: "Strange device"
+  name: "Strange device (OSRS)"
   examine: "You can sense strange powers emanating from it."
   tradeable: false
   weight: 0.01
@@ -306948,7 +306948,7 @@
     equip_slot: 0
     equip_type: -1
     appearance_id: 7051
-    remove_head: false
+    remove_head: true
     remove_beard: false
     remove_arms: false
     weapon_type: -1
@@ -316700,7 +316700,7 @@
   weight: 0.0
   equipment: null
 - id: 26096
-  name: "Mystic hat (dusk)"
+  name: "Mystic hat (dusk) (OSRS)"
   examine: "A dusky magical hat."
   tradeable: true
   weight: 0.453
@@ -316734,13 +316734,13 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 26097
-  name: "Mystic hat (dusk)"
+  name: "Mystic hat (dusk) (OSRS)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 26098
-  name: "Mystic robe top (dusk)"
+  name: "Mystic robe top (dusk) (OSRS)"
   examine: "The upper half of a dusky magical robe."
   tradeable: true
   weight: 2.721
@@ -316774,13 +316774,13 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 26099
-  name: "Mystic robe top (dusk)"
+  name: "Mystic robe top (dusk) (OSRS)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 26100
-  name: "Mystic robe bottom (dusk)"
+  name: "Mystic robe bottom (dusk) (OSRS)"
   examine: "The lower half of a dusky magical robe."
   tradeable: true
   weight: 1.814
@@ -316814,13 +316814,13 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 26101
-  name: "Mystic robe bottom (dusk)"
+  name: "Mystic robe bottom (dusk) (OSRS)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 26102
-  name: "Mystic gloves (dusk)"
+  name: "Mystic gloves (dusk) (OSRS)"
   examine: "Dusky magical gloves."
   tradeable: true
   weight: 0.453
@@ -316854,13 +316854,13 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 26103
-  name: "Mystic gloves (dusk)"
+  name: "Mystic gloves (dusk) (OSRS)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
 - id: 26104
-  name: "Mystic boots (dusk)"
+  name: "Mystic boots (dusk) (OSRS)"
   examine: "Dusky magical boots."
   tradeable: true
   weight: 0.453
@@ -316894,7 +316894,7 @@
     absorb_magic: 0
     absorb_ranged: 0
 - id: 26105
-  name: "Mystic boots (dusk)"
+  name: "Mystic boots (dusk) (OSRS)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
@@ -320259,13 +320259,13 @@
   weight: 0.7
   equipment: null
 - id: 26243
-  name: "Grubby key"
+  name: "Grubby key (OSRS)"
   examine: "It looks like the key to a chest (Used to open the grubby chest in Forthos Dungeon)."
   tradeable: true
   weight: 0.001
   equipment: null
 - id: 26244
-  name: "Grubby key"
+  name: "Grubby key (OSRS)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0

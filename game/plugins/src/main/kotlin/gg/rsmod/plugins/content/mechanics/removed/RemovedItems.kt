@@ -106,7 +106,8 @@ object RemovedItems {
      * otherwise keep selling the copy nobody can wear.
      */
     val NOT_EXCHANGEABLE_IDS: Set<Int> by lazy {
-        gg.rsmod.plugins.content.items.potion.RemovedPotions.itemIds + gg.rsmod.plugins.content.mechanics.pvp.breach.BreachLoot.EXCLUDED_TRINKETS +
+        // UITERLIJK-667 (28-12): the import copy of a 667 item turns into that item at login, so the GE only sells the 667 one.
+        gg.rsmod.plugins.content.items.osrs.DuplicateItems.TO_667.keys + gg.rsmod.plugins.content.items.potion.RemovedPotions.itemIds + gg.rsmod.plugins.content.mechanics.pvp.breach.BreachLoot.EXCLUDED_TRINKETS +
             gg.rsmod.plugins.content.activity.pest_control.VoidDeflectorMigration.UNWEARABLE +
             gg.rsmod.plugins.content.items.armor.DragonChainbodyMigration.UNWEARABLE +
             // N577 deel 3 stap 2 (25-11): OSRS does not allow these on the GE (OsrsGeUntradeable, source in its KDoc).

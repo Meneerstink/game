@@ -120,7 +120,11 @@ object OsrsWeaponLooks {
         // Both sequences exist under the same id in 667 (the 667 halberd class plays 438 for the jab, which is what looked wrong).
         // "Virulence" is the NAME OF ITS SPECIAL: HUMAN_HALBERD_VIRULENCE_01-04 are special-attack sequences, not normal attacks (the
         // first build of this table misread them); _02 carries the special's sounds and is what the special plays.
-        register(Look(intArrayOf(HUMAN_SPEAR_SPIKE, HUMAN_SCYTHE_SWEEP, HUMAN_SPEAR_SPIKE, HUMAN_SPEAR_SPIKE)), Items.NOXIOUS_HALBERD)
+        // Block: the OSRS spear block HUMAN_SPEAR_BLOCK 430 (it had the 667 class block).
+        register(
+            Look(intArrayOf(HUMAN_SPEAR_SPIKE, HUMAN_SCYTHE_SWEEP, HUMAN_SPEAR_SPIKE, HUMAN_SPEAR_SPIKE), block = OsrsSeq.HUMAN_SPEAR_BLOCK),
+            Items.NOXIOUS_HALBERD,
+        )
 
         // Owner 2026-09-24: "Toxic Staff en een aantal andere wapens hebben nog bij een whack de 667 attack animatie ... FIX alle OSRS
         // GEPORTE WEAPONS". Root cause: an imported weapon without its own row fell back to the 667 weapon class, and the 667 slash-sword
@@ -250,7 +254,12 @@ object OsrsWeaponLooks {
         )
         register(Look(all(OsrsSeq.HUMAN_BOW), block = OsrsSeq.OSRS_DEFEND_RANGED), 25412)
         // Granite maul: SLAYER_GRANITE_MAUL_ATTACK 1665 (combat-logger "Granite maul").
-        register(Look(all(OsrsSeq.SLAYER_GRANITE_MAUL_ATTACK)), Items.GRANITE_MAUL_ORNATE_HANDLE)
+        // UITERLIJK-667 (owner 28-12-2026: "granite maul blijft osrs ook de attack animatie en spec animatie osrs"): the plain maul as well, and the
+        // OSRS block (SLAYER_GRANITE_MAUL_DEFEND 1666).
+        register(
+            Look(all(OsrsSeq.SLAYER_GRANITE_MAUL_ATTACK), block = OsrsSeq.SLAYER_GRANITE_MAUL_DEFEND),
+            Items.GRANITE_MAUL, Items.GRANITE_MAUL_ORNATE_HANDLE,
+        )
         // Spears (Lunge stab / Swipe slash / Pound crush / Block stab): HUMAN_SPEAR_SPIKE 428 "Spear stab", HUMAN_SCYTHE_SWEEP 440
         // "Spear slash", HUMAN_SPEAR_LUNGE 429 "Spear crush" (combat-logger).
         register(

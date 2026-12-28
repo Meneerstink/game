@@ -87,5 +87,17 @@ object DropViewerPlaces {
         return if (WorldMapAreas.visible(world, tile) != null) tile else ENTRANCES[source.name.lowercase()] ?: tile
     }
 
+    /** The part of the world an imported monster lives in, for the name of its entry ([DropSources.Source.title]); null = nowhere special. */
+    fun land(tile: Tile): String? =
+        when {
+            tile.x in KOUREND_X && tile.z % 6400 in KOUREND_Z -> "Kourend"
+            runCatching { tile.getWildernessLevel() > 0 }.getOrDefault(false) || WildernessLairs.LAIRS.any { it.contains(tile) } -> "Wilderness"
+            else -> null
+        }
+
+    /** Great Kourend and Kebos; its dungeons lie 6400 tiles further north. */
+    private val KOUREND_X = 1150..1920
+    private val KOUREND_Z = 3390..4030
+
     fun inWilderness(world: World, npcId: Int): Boolean = spawnOf(world, npcId)?.let { runCatching { it.getWildernessLevel() > 0 }.getOrDefault(false) } ?: false
 }

@@ -55,8 +55,14 @@ object QueenMeshes {
 
     private fun lifted(mesh: TexturedMesh667) = PetMeshes.moved(mesh, shift = doubleArrayOf(0.0, -LIFT, 0.0))
 
+    /** The rev-667 slayer helmet (worn by a woman) in the colours of the Hooded slayer helmet (UITERLIJK-667, look667/items.tsv 25991). */
+    private const val SLAYER_HELM = 14112
+    private val HOODED_SLAYER =
+        mapOf(19 to 7, 30 to 7, 31 to 7, 32 to 8, 36 to 9, 40 to 10, 43 to 10, 44 to 11, 48 to 11, 52 to 12, 64 to 17, 73 to 19, 82 to 22, 93 to 24,
+        10378 to 36, 10258 to 24, 10266 to 35, 3217 to 13, 3223 to 17, 3228 to 21, 7483 to 5183, 7496 to 5197, 0 to 924)
+
     /** The helmet with the bit of chin and neck under it in black: a living face inside spoils it. */
-    private fun helmet(m: DonatorPetTool.Meshes) = PetMeshes.recoloured(m.read(71276), listOf(SKIN, 0x143D, 0x144A).associateWith { 0x0008 })
+    private fun helmet(m: DonatorPetTool.Meshes) = PetMeshes.recoloured(m.read(SLAYER_HELM), HOODED_SLAYER + listOf(SKIN, 0x143D, 0x144A, 4540, 4550).associateWith { 0x0008 })
 
     /**
      * QUEEN-OF-BONES-2812 / HAUNTED-QUEEN-GLOED-2812 (owner 2026-12-28: "een soort van gouden gloed onder de queen of bones", "geef haunted queen

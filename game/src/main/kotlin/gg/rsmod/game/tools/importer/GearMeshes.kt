@@ -68,7 +68,16 @@ object GearMeshes {
 
     /** The worn cape of the Deadman imbued capes; each god has his own colours. */
     private const val DEADMAN_CAPE = 66789
-    private const val MAX_CAPE = 44252
+
+    /** UITERLIJK-667 (owner 28-12-2026): the rev-667 max cape; with it change Amlodd, Zuriel, Annihilation (helmet) and the Queen of Bones (helmet). */
+    const val MAX_CAPE = 65300
+
+    /** The rev-667 slayer helmet, worn and in the chat, in the colours of the Red slayer helmet (look667/items.tsv 25973). */
+    private const val SLAYER_HELM = 6775
+    private const val SLAYER_HELM_HEAD = 39721
+    private val RED_SLAYER =
+        mapOf(19 to 914, 30 to 914, 31 to 915, 32 to 915, 36 to 918, 40 to 920, 43 to 922, 44 to 923, 48 to 925, 52 to 928, 64 to 7584, 73 to 7588, 82
+        to 7593, 93 to 7598, 10378 to 20, 10258 to 12, 10266 to 17, 3217 to 795, 3223 to 804, 3228 to 812, 7483 to 5036, 7496 to 5045)
 
     // ---- models ------------------------------------------------------------------------------------------------------------------
 
@@ -219,7 +228,10 @@ object GearMeshes {
                                 49212 to 44250, 49239 to 44270, 52503 to 39488, 52511 to 39496, 52609 to 39439, 52610 to 39439, 52622 to 39470, 52630 to 39478,
                                 53643 to 39444, 53647 to 39470, 53653 to 39478, 53662 to 39486, 53669 to 39504,
                             ),
-                        ) + Part(MAX_CAPE, mapOf(668 to 115, 673 to 43924, 675 to 115, 784 to 115, 815 to 43924)),
+                        ) + Part(
+                            MAX_CAPE,
+                            mapOf(62995 to 112, 62987 to 104, 65186 to 110, 65200 to 116, 65214 to 122, 65464 to 43924, 65475 to 43930, 945 to 43924, 972 to 43930),
+                        ),
                     head = listOf(Part(CRYSTAL_HELM_HEAD, AMLODD)),
                 ),
             "cadarn" to
@@ -267,9 +279,9 @@ object GearMeshes {
                 ),
             "annihilation" to
                 Look(
-                    listOf(71239, 66801, 29538, 66807, 66798, ANGUISH_OR, PRIMORDIAL).map { Part(it) } + ZARYTE +
+                    listOf(Part(SLAYER_HELM, RED_SLAYER)) + listOf(66801, 29538, 66807, 66798, ANGUISH_OR, PRIMORDIAL).map { Part(it) } + ZARYTE +
                         Part(44324, mapOf(38036 to 32906, 38044 to 32910, 38053 to 32790)),
-                    head = listOf(Part(71241)),
+                    head = listOf(Part(SLAYER_HELM_HEAD, RED_SLAYER)),
                 ),
             "morrigan" to
                 Look(
@@ -284,8 +296,8 @@ object GearMeshes {
                         Part(
                             MAX_CAPE,
                             mapOf(
-                                668 to 8, 673 to 12, 675 to 16, 784 to 8, 815 to 22, 945 to 55207, 972 to 55213, 4820 to 49600, 5683 to 49575, 5706 to 49575,
-                                5708 to 49589, 5714 to 49600,
+                                62995 to 8, 62987 to 6, 65186 to 10, 65200 to 14, 65214 to 20, 65464 to 22, 65475 to 26, 945 to 55207, 972 to 55213,
+                                5669 to 49562, 5683 to 49575, 5694 to 49580, 5706 to 49587, 5708 to 49589, 5714 to 49600, 5759 to 49640,
                             ),
                         ),
                     head = listOf(Part(42606), Part(39254)),

@@ -537,6 +537,9 @@ object OsrsFxImportTool {
             // HUMAN_DHSWORD_CHOP 406, HUMAN_DHSWORD_SLASH 407, HUMAN_SPEAR_LUNGE 429, HUMAN_BOW 426, XBOWS_HUMAN_FIRE_AND_RELOAD 4230,
             // II_HUMAN_DART_THROW 6600, HUMAN_STAKE2 929, HUMAN_CHINCHOMPA_ATTACK 2779, HUMAN_CHINCHOMPA_ATTACK_PVN 7618,
             // SLAYER_GRANITE_MAUL_ATTACK 1665.
+            // UITERLIJK-667 (owner 28-12-2026: "granite maul blijft osrs ook de attack animatie en spec animatie osrs"): SLAYER_GRANITE_MAUL_SPECIAL_ATTACK
+            // 1667, and HUMAN_SPEAR_BLOCK 430 for the Noxious halberd.
+            "granite-maul-special" to listOf(1667, 430),
             "osrsweaponseq2" to listOf(395, 400, 401, 406, 407, 429, 426, 4230, 6600, 929, 2779, 7618, 1665),
             // Claws (D_CLAWS_PUNCH 1067) and whips (SLAYER_ABYSSAL_WHIP_ATTACK 1658 / _DEFEND 1659).
             "osrsweaponseq3" to listOf(1067, 1658, 1659),

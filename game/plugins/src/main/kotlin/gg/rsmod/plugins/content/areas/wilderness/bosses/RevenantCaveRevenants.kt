@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.wilderness.bosses
 
+import gg.rsmod.game.model.LookAnims
 import gg.rsmod.game.model.Tile
 import gg.rsmod.plugins.api.BonusSlot
 import gg.rsmod.game.model.combat.CombatClass
@@ -11,6 +12,7 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.HitType
+import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.*
@@ -120,7 +122,48 @@ object RevenantCaveRevenants {
                 16160, 16161, 15612, listOf(Tile(3230, 10201), Tile(3244, 10198))),
         )
 
-    val BY_ID: Map<Int, Rev> = REVS.associateBy { it.id }
+    /**
+     * UITERLIJK-667 (owner 28-12-2026): "de 667 precies op de plekken van waar de osrs nu staan en de osrs versies verwijder je uit de map maar
+     * mochten we laterterug zetten dan kan dat". true = the caves are filled with the npcs that have the rev-667 revenant model
+     * ([LOOK]: copies of the OSRS npcs, same fight, drops, size and level); false = the OSRS ones stand there again. Nothing else to change.
+     * Later that day he chose "OSRS-revenants" (his question: "kun je de osrs revenant behouden"), so it is off; the copies stay in the cache.
+     */
+    const val REVENANTS_667 = false
+
+    /** OSRS revenant -> its copy with the rev-667 look (`data/cfg/look667/newnpcs.tsv`). */
+    val LOOK: Map<Int, Int> = LookAnims.copies()
+
+    /** The npc of [rev] that stands in the caves. */
+    fun onMap(rev: Rev): Int = LOOK[rev.id]?.takeIf { REVENANTS_667 } ?: rev.id
+
+    /** Both npcs of [rev]: they fight, drop and count the same. */
+    fun npcsOf(rev: Rev): List<Int> = listOfNotNull(rev.id, LOOK[rev.id])
+
+    /** The rev-667 revenants cast and shoot with movements of their own (magic, ranged); the OSRS ones have one attack sequence. */
+    private val LOOK_CASTS: Map<Int, Pair<Int, Int>> =
+        mapOf(
+            Npcs.REVENANT_IMP_OSRS to (Anims.REVENANT_IMP_MAGE_ATTACK to Anims.REVENANT_IMP_RANGED_ATTACK),
+            Npcs.REVENANT_GOBLIN_OSRS to (Anims.REVENANT_GOBLIN_MAGE_ATTACK to Anims.REVENANT_GOBLIN_RANGED_ATTACK),
+            Npcs.REVENANT_PYREFIEND_OSRS to (Anims.REVENANT_FIEND_MAGE_ATTACK to Anims.REVENANT_FIEND_RANGED_ATTACK),
+            Npcs.REVENANT_HOBGOBLIN_OSRS to (Anims.REVENANT_HOBGOBLIN_MAGE_ATTACK to Anims.REVENANT_HOBGOBLIN_RANGED_ATTACK),
+            Npcs.REVENANT_CYCLOPS_OSRS to (Anims.REVENANT_CYCLOPS_MAGE_ATTACK to Anims.REVENANT_CYCLOPS_RANGED_ATTACK),
+            Npcs.REVENANT_HELLHOUND_OSRS to (Anims.REVENANT_HELLHOUND_MAGE_ATTACK to Anims.REVENANT_HELLHOUND_RANGED_ATTACK),
+            Npcs.REVENANT_DEMON_OSRS to (Anims.REVENANT_DMEON_MAGE_ATTACK to Anims.REVENANT_DEMON_RANGED_ATTACK),
+            Npcs.REVENANT_ORK_OSRS to (Anims.REVENANT_ORK_MAGE_ATTACK to Anims.REVENANT_ORK_RANGED_ATTACK),
+            Npcs.REVENANT_DARK_BEAST_OSRS to (Anims.REVENANT_DARK_BEAST_MAGE_ATTACK to Anims.REVENANT_DARK_BEAST_RANGED_ATTACK),
+            Npcs.REVENANT_KNIGHT_OSRS to (Anims.REVENANT_KNIGHT_MAGE_ATTACK to Anims.REVENANT_KNIGHT_RANGED_ATTACK),
+            Npcs.REVENANT_DRAGON_OSRS to (Anims.REVENANT_DRAGON_PROJ to Anims.REVENANT_DRAGON_PROJ),
+        )
+
+    fun attackAnim(npc: Int, rev: Rev, style: CombatClass): Int =
+        if (npc == rev.id) rev.attack
+        else when (style) {
+            CombatClass.MAGIC -> LOOK_CASTS.getValue(rev.id).first
+            CombatClass.RANGED -> LOOK_CASTS.getValue(rev.id).second
+            else -> rev.attack // [LookAnims] shows the rev-667 melee attack for it
+        }
+
+    val BY_ID: Map<Int, Rev> = REVS.flatMap { rev -> npcsOf(rev).map { it to rev } }.toMap()
 
     /**
      * SPELER-20261224-3 / -5 (owner: "rev imps geen geluiden", "alle revenants hebben geen attack geluiden", "echte osrs geluiden"):
@@ -148,7 +191,7 @@ object RevenantCaveRevenants {
             Npcs.REVENANT_KNIGHT_OSRS to Sounds(2503, 15, 512),
             Npcs.REVENANT_DRAGON_OSRS to Sounds(408, 410, -1),
         )
-    val ids: IntArray = REVS.map { it.id }.toIntArray()
+    val ids: IntArray = BY_ID.keys.toIntArray()
 
     // ------------------------------------------------------------------ drops
 
@@ -378,14 +421,14 @@ object RevenantCaveRevenants {
 
         private fun melee(npc: Npc, rev: Rev, target: Pawn) {
             npc.prepareAttack(CombatClass.MELEE, rev.melee, WeaponStyle.ACCURATE)
-            npc.animate(rev.attack)
+            npc.animate(attackAnim(npc.id, rev, CombatClass.MELEE))
             val land = MeleeCombatFormula.getAccuracy(npc, target) >= npc.world.randomDouble()
             npc.dealHit(target = target, maxHit = damage(target, rev.maxHit), landHit = land, delay = 1, hitType = HitType.MELEE)
         }
 
         private fun ranged(npc: Npc, rev: Rev, target: Pawn) {
             npc.prepareAttack(CombatClass.RANGED, StyleType.RANGED, WeaponStyle.ACCURATE)
-            npc.animate(rev.attack)
+            npc.animate(attackAnim(npc.id, rev, CombatClass.RANGED))
             npc.world.spawn(npc.createProjectile(target, GFX_RANGED, startHeight = 30, endHeight = 31, angle = 10, steepness = 15, delay = 41, lifespan = 41 + 51))
             val delay = RangedCombatStrategy.getHitDelay(npc.getFrontFacingTile(target), target.getCentreTile())
             val land = RangedCombatFormula.getAccuracy(npc, target) >= npc.world.randomDouble()
@@ -395,7 +438,7 @@ object RevenantCaveRevenants {
         /** Also hits up to 10 more players standing on the target's tile (OSRS Wiki "Revenants"). */
         private fun magic(npc: Npc, rev: Rev, target: Pawn) {
             npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
-            npc.animate(rev.attack)
+            npc.animate(attackAnim(npc.id, rev, CombatClass.MAGIC))
             val delay = MagicCombatStrategy.getHitDelay(npc.getFrontFacingTile(target), target.getCentreTile())
             val victims = arrayListOf(target)
             npc.world.players.forEach { p ->

@@ -154,14 +154,15 @@ class TexturedMesh667(
             fun bytes(count: Int): ByteArray = data.copyOfRange(at, at + count).also { at += count }
         }
 
-        fun decode(data: ByteArray): TexturedMesh667 {
+        /** [bare] reads a mesh with particles or billboards (the rev-667 max cape) without them; they are never carried over. */
+        fun decode(data: ByteArray, bare: Boolean = false): TexturedMesh667 {
             check(data[data.size - 1].toInt() == -1 && data[data.size - 2].toInt() == -1) { "not a decodeNew mesh" }
             val h = Reader(data, data.size - 23)
             val vertexCount = h.u16()
             val faceCount = h.u16()
             val spaceCount = h.u8()
             val globalFlags = h.u8()
-            check(globalFlags and 0x6 == 0) { "particles / billboards are not carried over" }
+            check(bare || globalFlags and 0x6 == 0) { "particles / billboards are not carried over" }
             val version = if (globalFlags and 8 != 0) data[data.size - 24].toInt() and 0xFF else 12
             val priorityFlag = h.u8()
             val alphaFlag = h.u8()
@@ -236,7 +237,7 @@ class TexturedMesh667(
             val directions = Reader(data, rotations.at + complex)
             val offsets = Reader(data, directions.at + complex)
             val end = offsets.at + complex + cubes * 2
-            check(end == data.size - 23 - (if (version != 12) 1 else 0)) { "texture spaces end at $end of ${data.size}" }
+            check(end == data.size - 23 - (if (version != 12) 1 else 0) || (bare && end < data.size - 23)) { "texture spaces end at $end of ${data.size}" }
             val spaces =
                 types.map { t ->
                     val type = t.toInt()

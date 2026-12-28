@@ -3567,4 +3567,135 @@ local_id	our_name	osrs_id	osrs_name	rule
 25748	Cemetery teleport	19627	Cemetery teleport (tablet)	roster
 25775	Wilderness crabs teleport	24251	Wilderness crabs teleport	roster
 25776	Revenant cave teleport	21802	Revenant cave teleport	roster
+25836	Vile ashes	25769	Vile ashes	roster
+25838	Abyssal ashes	25775	Abyssal ashes	roster
+25840	Light ballista	19478	Light ballista	roster
+25842	Light frame	19586	Light frame	roster
+25844	Incomplete light ballista	19595	Incomplete light ballista	roster
+25846	Unstrung light ballista	19604	Unstrung light ballista	roster
+25850	Raw dark crab	11934	Raw dark crab	roster
+25854	Dark fishing bait	11940	Dark fishing bait	roster
+25855	Opal ring	21081	Opal ring	roster
+25857	Jade ring	21084	Jade ring	roster
+25859	Topaz ring	21087	Topaz ring	roster
+25861	Opal necklace	21090	Opal necklace	roster
+25863	Jade necklace	21093	Jade necklace	roster
+25865	Topaz necklace	21096	Topaz necklace	roster
+25867	Opal amulet (u)	21099	Opal amulet (u)	roster
+25869	Jade amulet (u)	21102	Jade amulet (u)	roster
+25871	Topaz amulet (u)	21105	Topaz amulet (u)	roster
+25873	Opal amulet	21108	Opal amulet	roster
+25875	Jade amulet	21111	Jade amulet	roster
+25877	Topaz amulet	21114	Topaz amulet	roster
+25879	Opal bracelet	21117	Opal bracelet	roster
+25881	Jade bracelet	21120	Jade bracelet	roster
+25883	Topaz bracelet	21123	Topaz bracelet	roster
+25885	Ring of pursuit	21126	Ring of pursuit	roster
+25887	Ring of returning(5)	21129	Ring of returning(5)	roster
+25897	Efaritay's aid	21140	Efaritay's aid	roster
+25899	Dodgy necklace	21143	Dodgy necklace	roster
+25901	Necklace of passage(5)	21146	Necklace of passage(5)	roster
+25911	Necklace of faith	21157	Necklace of faith	roster
+25913	Amulet of bounty	21160	Amulet of bounty	roster
+25915	Amulet of chemistry	21163	Amulet of chemistry	roster
+25917	Expeditious bracelet	21177	Expeditious bracelet	roster
+25919	Flamtaer bracelet	21180	Flamtaer bracelet	roster
+25921	Bracelet of slaughter	21183	Bracelet of slaughter	roster
+25965	Jar of Sand	12885	Jar of Sand	roster
+25967	Jar of Spirits	25521	Jar of Spirits	roster
+25997	Boots of stone	23037	Boots of stone	roster
+25998	Boots of Brimstone	22951	Boots of Brimstone	roster
+25999	Devout boots	22954	Devout boots	roster
+26000	Guardian boots	21733	Guardian boots	roster
+26001	Granite boots	21643	Granite boots	roster
+26002	Aranea boots	29806	Aranea boots	roster
+26018	Virtus mask	26241	Virtus mask	roster
+26019	Virtus robe top	26243	Virtus robe top	roster
+26020	Virtus robe bottom	26245	Virtus robe bottom	roster
+26022	Eye of Ayak (uncharged)	31115	Eye of Ayak (uncharged)	roster
+26028	Green d'hide shield	22275	Green d'hide shield	roster
+26029	Blue d'hide shield	22278	Blue d'hide shield	roster
+26030	Red d'hide shield	22281	Red d'hide shield	roster
+26031	Black d'hide shield	22284	Black d'hide shield	roster
+26032	Justiciar faceguard	22326	Justiciar faceguard	roster
+26033	Justiciar chestguard	22327	Justiciar chestguard	roster
+26034	Justiciar legguards	22328	Justiciar legguards	roster
+26035	Xerician hat	13385	Xerician hat	roster
+26036	Xerician top	13387	Xerician top	roster
+26037	Xerician robe	13389	Xerician robe	roster
+26040	Ghrazi rapier	22324	Ghrazi rapier	roster
+26043	Scythe of Vitur (uncharged)	22486	Scythe of Vitur (uncharged)	roster
+26049	Blade of Saeldor (inactive)	23997	Blade of Saeldor (inactive)	roster
+26058	Abyssal bludgeon	13263	Abyssal bludgeon	roster
+26059	Zamorakian hasta	11889	Zamorakian hasta	roster
+26060	Dragon hasta	22731	Dragon hasta	roster
+26061	Dragon hasta(p)	22734	Dragon hasta(p)	roster
+26062	Dragon hasta(p+)	22737	Dragon hasta(p+)	roster
+26063	Dragon hasta(p++)	22740	Dragon hasta(p++)	roster
+26065	Dragon sword	21009	Dragon shortsword	roster
+26066	Granite hammer	21742	Granite hammer	roster
+26067	Granite longsword	21646	Granite longsword	roster
+26070	Soulreaper axe	28338	Soulreaper axe	roster
+26072	Leaf-bladed battleaxe	20727	Leaf-bladed battleaxe	roster
+26074	Earthbound tecpatl	30957	Earthbound tecpatl	roster
+26076	Glacial temotli	29889	Glacial temotli	roster
+26077	Sulphur blades	29084	Sulphur blades	roster
+26080	Shattered relics variety ornament kit	26421	Shattered relics variety ornament kit	roster
+26082	Shattered relics void ornament kit	26479	Shattered relics void ornament kit	roster
+26084	Shattered relics mystic ornament kit	26541	Shattered relics mystic ornament kit	roster
+26092	Demonic staff ornament kit	33308	Demonic staff ornament kit	roster
+26094	Demonic trident ornament kit	33311	Demonic trident ornament kit	roster
+26096	Mystic hat (dusk) (OSRS)	23047	Mystic hat (dusk)	roster
+26098	Mystic robe top (dusk) (OSRS)	23050	Mystic robe top (dusk)	roster
+26100	Mystic robe bottom (dusk) (OSRS)	23053	Mystic robe bottom (dusk)	roster
+26102	Mystic gloves (dusk) (OSRS)	23056	Mystic gloves (dusk)	roster
+26104	Mystic boots (dusk) (OSRS)	23059	Mystic boots (dusk)	roster
+26157	Eternal gem	21270	Eternal gem	roster
+26161	Fiendish ashes	25766	Fiendish ashes	roster
+26163	Malicious ashes	25772	Malicious ashes	roster
+26183	Wyrm bones	22780	Wyrm bones	roster
+26185	Drake bones	22783	Drake bones	roster
+26187	Hydra bones	22786	Hydra bones	roster
+26189	Drake's tooth	22960	Drake's tooth	roster
+26191	Drake's claw	22957	Drake's claw	roster
+26196	Hydra tail	22988	Hydra tail	roster
+26198	Hydra's claw	22966	Hydra's claw	roster
+26201	Jar of Chemicals	23064	Jar of Chemicals	roster
+26203	Dragonbone necklace	22111	Dragonbone necklace	roster
+26206	Dragon harpoon	21028	Dragon harpoon	roster
+26213	Jar of Darkness	19701	Jar of Darkness	roster
+26215	Sarachnis cudgel	23528	Sarachnis cudgel	roster
+26217	Jar of Eyes	23525	Jar of Eyes	roster
+26219	Giant egg sac(full)	23517	Giant egg sac(full)	roster
+26222	Jar of Swamp	12936	Jar of Swamp	roster
+26224	Zul-andra teleport	12938	Zul-andra teleport	roster
+26227	Skeletal visage	22006	Skeletal visage	roster
+26229	Jar of Decay	22106	Jar of Decay	roster
+26231	Wrath talisman	22118	Wrath talisman	roster
+26233	Superior dragon bones	22124	Superior dragon bones	roster
+26235	Smouldering stone	13233	Smouldering stone	roster
+26237	Jar of Souls	13245	Jar of Souls	roster
+26239	Key master teleport	13249	Key master teleport	roster
+26240	Jar of Dirt	12007	Jar of Dirt	roster
+26242	Shark lure	30900	Shark lure	roster
+26243	Grubby key (OSRS)	23499	Grubby key	roster
+26248	Jar of Miasma	13277	Jar of Miasma	roster
+26252	Black tourmaline core	21730	Black tourmaline core	roster
+26254	Granite gloves	21736	Granite gloves	roster
+26256	Granite ring	21739	Granite ring	roster
+26258	Jar of Stone	21745	Jar of Stone	roster
+26260	Jar of Smoke	25524	Jar of Smoke	roster
+26284	Hill giant club	20756	Hill giant club	roster
+26286	Bryophyta's essence	22372	Bryophyta's essence	roster
+26288	Bryophyta's staff (uncharged)	22368	Bryophyta's staff (uncharged)	roster
+26293	Dragon metal slice	22100	Dragon metal slice	roster
+26295	Dragon metal lump	22103	Dragon metal lump	roster
+26334	Raw anglerfish	13439	Raw anglerfish	roster
+26338	Sandworms	13431	Sandworms	roster
+26363	Redwood logs	19669	Redwood logs	roster
+26373	Broken dragon hasta	22963	Broken dragon hasta	roster
+26375	Xerician fabric	13383	Xerician fabric	roster
+26377	Raw boar meat	25833	Raw boar meat	roster
+26379	Cursed amulet of magic	29486	Cursed amulet of magic	roster
+26381	Lizardkicker	25826	Lizardkicker	roster
 26426	Chugging barrel (disassembled)	30002	Chugging barrel (disassembled)	roster

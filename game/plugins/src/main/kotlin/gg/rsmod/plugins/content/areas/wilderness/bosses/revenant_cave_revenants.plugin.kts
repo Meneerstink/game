@@ -18,7 +18,7 @@ val REVENANT_SLAYER_XP = mapOf(
     Npcs.REVENANT_KNIGHT_OSRS to 168.0, Npcs.REVENANT_DRAGON_OSRS to 186.0,
 )
 
-RevenantCaveRevenants.SOUNDS.forEach { (npc, s) ->
+RevenantCaveRevenants.SOUNDS.flatMap { (npc, s) -> listOfNotNull(npc, RevenantCaveRevenants.LOOK[npc]).map { it to s } }.forEach { (npc, s) ->
     gg.rsmod.plugins.content.combat.audio.NpcCombatAudio.register(
         gg.rsmod.plugins.content.combat.audio.NpcCombatAudio.Row(
             id = npc,
@@ -29,8 +29,8 @@ RevenantCaveRevenants.SOUNDS.forEach { (npc, s) ->
     )
 }
 
-RevenantCaveRevenants.REVS.forEach { rev ->
-    set_combat_def(npc = rev.id) {
+RevenantCaveRevenants.REVS.flatMap { rev -> RevenantCaveRevenants.npcsOf(rev).map { it to rev } }.forEach { (id, rev) ->
+    set_combat_def(npc = id) {
         configs {
             attackSpeed = rev.speed
             attackStyle = rev.melee
@@ -72,12 +72,12 @@ RevenantCaveRevenants.REVS.forEach { rev ->
         slayer { experience = REVENANT_SLAYER_XP.getValue(rev.id) }
     }
 
-    rev.spawns.forEach { t -> spawn_npc(npc = rev.id, x = t.x, z = t.z, walkRadius = 4, direction = Direction.SOUTH) }
+    if (id == RevenantCaveRevenants.onMap(rev)) rev.spawns.forEach { t -> spawn_npc(npc = id, x = t.x, z = t.z, walkRadius = 4, direction = Direction.SOUTH) }
 
-    DropTableFactory.register(RevenantCaveRevenants.table(rev.combat), rev.id)
+    DropTableFactory.register(RevenantCaveRevenants.table(rev.combat), id)
 
     // A charged Bracelet of ethereum makes revenants tolerant (OSRS Wiki); otherwise they are aggressive.
-    on_npc_spawn(rev.id) {
+    on_npc_spawn(id) {
         RevenantCaveRevenants.resetHeals(npc) // a new life rolls its own 8-36 heals
         // Dagrun 2026-11-06 (test client: a charged bracelet worn, the Revenant hellhound attacked anyway): npc_aggro's
         // on_global_npc_spawn sets aggroCheck = defaultAggressiveness on the same spawn and overwrote this check. One tick later

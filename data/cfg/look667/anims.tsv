@@ -1,0 +1,311 @@
+# npc	OSRS-sequence (gevechtscode)	sequence die getoond wordt	wat
+14438	15606	2853	Dagannoth Rex attack
+14438	15605	2852	Dagannoth Rex block
+14438	15609	2856	Dagannoth Rex death
+14439	15611	18506	King Black Dragon attack
+14439	15613	4638	King Black Dragon block
+14439	15612	92	King Black Dragon death
+14439	15610	18507	King Black Dragon dragonfire
+14440	15608	2855	Dagannoth Supreme attack
+14440	15605	2852	Dagannoth Supreme block
+14440	15609	2856	Dagannoth Supreme death
+14441	15607	2854	Dagannoth Prime attack
+14441	15605	2852	Dagannoth Prime block
+14441	15609	2856	Dagannoth Prime death
+14442	15614	18509	General Graardor attack
+14442	15615	7061	General Graardor block
+14442	15616	18510	General Graardor death
+14442	15617	18511	General Graardor range
+14443	15618	6964	Commander Zilyana attack
+14443	15620	18512	Commander Zilyana block
+14443	15619	6965	Commander Zilyana death
+14443	15621	18513	Commander Zilyana magic
+14444	15623	18515	K'ril Tsutsaroth attack
+14444	15622	18516	K'ril Tsutsaroth block
+14444	15624	18517	K'ril Tsutsaroth death
+14444	15625	18518	K'ril Tsutsaroth magic
+14445	15703	18519	Dharok the Wretched attack
+14445	15706	2063	Dharok the Wretched block
+14445	15707	7197	Dharok the Wretched death
+14449	15638	1537	Greater abyssal demon attack
+14449	15639	1538	Greater abyssal demon death
+14451	15646	8080	Flaming pyrelord attack
+14451	15645	8084	Flaming pyrelord block
+14451	15644	11211	Flaming pyrelord death
+14454	15704	2791	Malevolent Mage attack
+14454	15706	7187	Malevolent Mage block
+14454	15707	7185	Malevolent Mage death
+14455	15654	8569	Vitreous warped Jelly attack
+14455	15653	8571	Vitreous warped Jelly block
+14455	15655	8570	Vitreous warped Jelly death
+14457	15658	2731	Night beast attack
+14457	15659	2732	Night beast block
+14457	15660	2733	Night beast death
+14462	15675	18521	TzTok-Jad attack
+14462	15673	9278	TzTok-Jad block
+14462	15674	18522	TzTok-Jad death
+14462	15672	9276	TzTok-Jad range
+14462	15676	9300	TzTok-Jad magic
+14466	15677	12316	Zemouregal attack
+14466	15680	11526	Zemouregal block
+14466	15679	12075	Zemouregal death
+14466	15678	18523	Zemouregal summon
+14477	15675	18521	TzTok-Jad-Rek attack
+14477	15673	9278	TzTok-Jad-Rek block
+14477	15674	18522	TzTok-Jad-Rek death
+14477	15672	9276	TzTok-Jad-Rek range
+14477	15676	9300	TzTok-Jad-Rek magic
+14671	15677	12316	Zemouregal attack
+14671	15680	11526	Zemouregal block
+14671	15679	12075	Zemouregal death
+14671	15678	18523	Zemouregal summon
+15072	16188	4925	Grizzly bear attack
+15072	16189	4927	Grizzly bear block
+15072	16190	4929	Grizzly bear death
+15073	16191	5327	Poison spider attack
+15073	16192	5328	Poison spider block
+15073	16193	5329	Poison spider death
+15079	16213	6559	Skeleton Hellhound attack
+15079	16214	6557	Skeleton Hellhound block
+15079	16215	6558	Skeleton Hellhound death
+15086	16267	6579	Skeleton Hellhound attack
+15086	16268	6578	Skeleton Hellhound block
+15086	16269	6558	Skeleton Hellhound death
+15091	15698	5651	Zombie pirate attack
+15091	15697	5653	Zombie pirate block
+15091	15699	5649	Zombie pirate death
+15092	15698	5651	Zombie pirate attack
+15092	15697	5653	Zombie pirate block
+15092	15699	5649	Zombie pirate death
+15093	15698	5651	Zombie pirate attack
+15093	15697	5653	Zombie pirate block
+15093	15699	5649	Zombie pirate death
+15094	15698	5651	Zombie pirate attack
+15094	15697	5653	Zombie pirate block
+15094	15699	5649	Zombie pirate death
+15095	15698	5651	Zombie pirate attack
+15095	15697	5653	Zombie pirate block
+15095	15699	5649	Zombie pirate death
+15200	17290	1579	Desert Lizard attack
+15200	17291	1580	Desert Lizard block
+15200	17292	1581	Desert Lizard death
+15201	17290	1579	Desert Lizard attack
+15201	17291	1580	Desert Lizard block
+15201	17292	1581	Desert Lizard death
+15202	17290	1579	Desert Lizard attack
+15202	17291	1580	Desert Lizard block
+15202	17292	1581	Desert Lizard death
+15338	17826	260	Monstrous Basilisk attack
+15338	18049	261	Monstrous Basilisk block
+15338	17827	264	Monstrous Basilisk death
+15383	18034	9125	Crushing hand attack
+15383	18035	9127	Crushing hand block
+15383	18036	9126	Crushing hand death
+15384	18037	266	Chasm Crawler attack
+15384	18038	267	Chasm Crawler block
+15384	18039	265	Chasm Crawler death
+15385	18040	5498	Screaming banshee attack
+15385	18041	9451	Screaming banshee block
+15385	18042	9378	Screaming banshee death
+15386	18043	9506	Giant rockslug attack
+15386	18044	9508	Giant rockslug block
+15386	18045	9507	Giant rockslug death
+15387	18046	7762	Cockathrice attack
+15387	18047	7761	Cockathrice block
+15387	18048	7763	Cockathrice death
+15388	15646	8080	Flaming pyrelord attack
+15388	15645	8084	Flaming pyrelord block
+15388	15644	11211	Flaming pyrelord death
+15389	17826	260	Monstrous basilisk attack
+15389	18049	261	Monstrous basilisk block
+15389	17827	264	Monstrous basilisk death
+15390	15704	2791	Malevolent Mage attack
+15390	15706	7187	Malevolent Mage block
+15390	15707	7185	Malevolent Mage death
+15391	18050	9130	Insatiable Bloodveld attack
+15391	18051	9132	Insatiable Bloodveld block
+15391	18052	9131	Insatiable Bloodveld death
+15392	18050	9102	Insatiable mutated Bloodveld attack
+15392	18051	9132	Insatiable mutated Bloodveld block
+15392	18052	9131	Insatiable mutated Bloodveld death
+15393	15654	8569	Vitreous Jelly attack
+15393	15653	8571	Vitreous Jelly block
+15393	15655	8570	Vitreous Jelly death
+15395	18054	9466	Abhorrent spectre attack
+15395	16149	9468	Abhorrent spectre block
+15395	16150	9467	Abhorrent spectre death
+15396	18055	1557	Choke devil attack
+15396	18056	1555	Choke devil block
+15396	18057	1558	Choke devil death
+15397	15649	9439	King kurask attack
+15397	15647	9441	King kurask block
+15397	15648	9440	King kurask death
+15399	18058	18533	Marble gargoyle attack
+15399	18060	18534	Marble gargoyle block
+15399	18061	1532	Marble gargoyle death
+15399	18059	18533	Marble gargoyle alt
+15400	15658	2731	Night beast attack
+15400	15659	2732	Night beast block
+15400	15660	2733	Night beast death
+15401	15638	1537	Greater abyssal demon attack
+15401	15640	2309	Greater abyssal demon block
+15401	15639	1538	Greater abyssal demon death
+15402	16148	9487	Nechryarch attack
+15402	16149	9489	Nechryarch block
+15402	16150	9488	Nechryarch death
+15403	18062	9471	Spiked Turoth attack
+15403	18063	9473	Spiked Turoth block
+15403	18064	9472	Spiked Turoth death
+15435	15638	1537	Abyssal demon attack
+15435	15640	2309	Abyssal demon block
+15435	15639	1538	Abyssal demon death
+15436	16154	64	Black demon attack
+15436	16155	65	Black demon block
+15436	16156	67	Black demon death
+15437	16154	64	Black demon attack
+15437	16155	65	Black demon block
+15437	16156	67	Black demon death
+15438	16154	64	Greater demon attack
+15438	16155	65	Greater demon block
+15438	18162	68	Greater demon death
+15439	16154	64	Greater demon attack
+15439	16155	65	Greater demon block
+15439	18162	68	Greater demon death
+15440	16154	64	Greater demon attack
+15440	16155	65	Greater demon block
+15440	18162	68	Greater demon death
+15441	16154	64	Lesser demon attack
+15441	16155	65	Lesser demon block
+15441	16156	67	Lesser demon death
+15442	16154	64	Lesser demon attack
+15442	16155	65	Lesser demon block
+15442	16156	67	Lesser demon death
+15443	18055	1557	Dust devil attack
+15443	18056	1555	Dust devil block
+15443	18057	1558	Dust devil death
+15444	18166	4667	Fire giant attack
+15444	18165	4665	Fire giant block
+15444	18167	4668	Fire giant death
+15445	18166	4667	Fire giant attack
+15445	18165	4665	Fire giant block
+15445	18167	4668	Fire giant death
+15446	15611	14247	Bronze dragon attack
+15446	16161	14249	Bronze dragon block
+15446	15612	14248	Bronze dragon death
+15446	15610	18536	Bronze dragon fire
+15447	15611	14247	Iron dragon attack
+15447	16161	14249	Iron dragon block
+15447	15612	14248	Iron dragon death
+15447	15610	18536	Iron dragon fire
+15448	15611	14247	Steel dragon attack
+15448	16161	14249	Steel dragon block
+15448	15612	14248	Steel dragon death
+15448	15610	18536	Steel dragon fire
+15449	16151	6562	Hellhound attack
+15449	16152	6566	Hellhound block
+15449	16153	6576	Hellhound death
+15450	18188	18537	Ankou attack
+15450	16113	425	Ankou block
+15450	15707	836	Ankou death
+15451	15691	391	Shade attack
+15451	15692	399	Shade block
+15451	15693	843	Shade death
+15452	18170	18539	Dagannoth attack
+15452	18169	18540	Dagannoth block
+15452	18171	18541	Dagannoth death
+15453	18170	18539	Dagannoth attack
+15453	18169	18540	Dagannoth block
+15453	18171	18541	Dagannoth death
+15454	16148	4652	Hill Giant attack
+15454	16149	4651	Hill Giant block
+15454	16150	4653	Hill Giant death
+15455	17852	4658	Moss giant attack
+15455	17851	4657	Moss giant block
+15455	17853	4659	Moss giant death
+15458	17684	5485	Skeleton attack
+15458	17685	5489	Skeleton block
+15458	17686	5491	Skeleton death
+15461	18175	185	Possessed pickaxe attack
+15461	18176	186	Possessed pickaxe block
+15461	18177	188	Possessed pickaxe death
+15462	18175	185	Magic axe attack
+15462	18176	186	Magic axe block
+15462	18177	188	Magic axe death
+15463	16148	4652	Cyclops attack
+15463	16149	4651	Cyclops block
+15463	16150	4653	Cyclops death
+15464	16148	4652	Cyclops attack
+15464	16149	4651	Cyclops block
+15464	16150	4653	Cyclops death
+15465	18178	5498	Twisted Banshee attack
+15465	18180	9451	Twisted Banshee block
+15465	18179	9378	Twisted Banshee death
+15466	16160	18545	Brutal blue dragon attack
+15466	16161	12251	Brutal blue dragon block
+15466	15612	12250	Brutal blue dragon death
+15466	15610	18546	Brutal blue dragon fire
+15466	18168	14244	Brutal blue dragon cast
+15467	16160	18545	Brutal red dragon attack
+15467	16161	12251	Brutal red dragon block
+15467	15612	12250	Brutal red dragon death
+15467	15610	18546	Brutal red dragon fire
+15467	18168	14244	Brutal red dragon cast
+15468	16160	18545	Brutal black dragon attack
+15468	16161	12251	Brutal black dragon block
+15468	15612	12250	Brutal black dragon death
+15468	15610	18546	Brutal black dragon fire
+15468	18168	14244	Brutal black dragon cast
+15469	18050	9102	Mutated Bloodveld attack
+15469	18051	9132	Mutated Bloodveld block
+15469	18052	9131	Mutated Bloodveld death
+15470	15654	8569	Warped Jelly attack
+15470	15653	8571	Warped Jelly block
+15470	15655	8570	Warped Jelly death
+15471	18181	9487	Greater Nechryael attack
+15471	18184	9489	Greater Nechryael block
+15471	18183	9488	Greater Nechryael death
+15472	18185	9466	Deviant spectre attack
+15472	18187	9468	Deviant spectre block
+15472	18186	9467	Deviant spectre death
+15479	18188	18537	Dark Ankou attack
+15479	16113	425	Dark Ankou block
+15479	15707	836	Dark Ankou death
+15629	17608	1312	Sand Crab attack
+15629	17609	1313	Sand Crab block
+15629	17610	1314	Sand Crab death
+15802	17608	1312	Sand Crab attack
+15802	17609	1313	Sand Crab block
+15802	17610	1314	Sand Crab death
+16137	16142	7407	Revenant imp attack
+16137	16143	7404	Revenant imp block
+16137	16144	7408	Revenant imp death
+16138	15643	7449	Revenant goblin attack
+16138	15642	7450	Revenant goblin block
+16138	15641	7448	Revenant goblin death
+16139	15646	7481	Revenant pyrefiend attack
+16139	15645	7483	Revenant pyrefiend block
+16139	15644	7482	Revenant pyrefiend death
+16140	16145	7418	Revenant hobgoblin attack
+16140	16146	7420	Revenant hobgoblin block
+16140	16147	7419	Revenant hobgoblin death
+16141	16148	7453	Revenant cyclops attack
+16141	16149	7455	Revenant cyclops block
+16141	16150	7454	Revenant cyclops death
+16142	16151	7460	Revenant hellhound attack
+16142	16152	7462	Revenant hellhound block
+16142	16153	7461	Revenant hellhound death
+16143	16154	7474	Revenant demon attack
+16143	16155	7476	Revenant demon block
+16143	16156	7475	Revenant demon death
+16144	16157	7411	Revenant ork attack
+16144	16158	7413	Revenant ork block
+16144	16159	7412	Revenant ork death
+16145	15658	7467	Revenant dark beast attack
+16145	15659	7469	Revenant dark beast block
+16145	15660	7468	Revenant dark beast death
+16146	15783	7441	Revenant knight attack
+16146	15706	7443	Revenant knight block
+16146	15707	7442	Revenant knight death
+16147	16160	18547	Revenant dragon attack
+16147	16161	14264	Revenant dragon block
+16147	15612	14265	Revenant dragon death

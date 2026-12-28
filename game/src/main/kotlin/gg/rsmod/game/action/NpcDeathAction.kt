@@ -1,6 +1,7 @@
 package gg.rsmod.game.action
 
 import gg.rsmod.game.fs.def.AnimDef
+import gg.rsmod.game.model.LookAnims
 import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.attr.KILLER_ATTR
 import gg.rsmod.game.model.entity.Npc
@@ -71,7 +72,17 @@ object NpcDeathAction : KLogging() {
             npc.animate(def.id)
             val timer = if (npc.combatDef.waitFullDeathAnimation) completedDeathAnimationTicks(def)
                 else if (def.cycleLength >= 6) def.cycleLength - 4 else deathAnimationTicks(def)
-            wait(timer)
+            val shown = LookAnims.of(npc.id, anim)
+            if (shown == anim) {
+                wait(timer)
+            } else {
+                val (total, inSight) = LookAnims.deathTicks(timer, npc.world.definitions.get(AnimDef::class.java, shown))
+                wait(inSight)
+                if (inSight < total) {
+                    npc.invisible = true
+                    wait(total - inSight)
+                }
+            }
         }
         if (deathDelay > 0) {
             if (deathAnimation.any { it >= 0 }) npc.invisible = true

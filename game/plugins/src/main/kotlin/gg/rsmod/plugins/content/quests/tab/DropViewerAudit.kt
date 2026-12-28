@@ -42,8 +42,8 @@ object DropViewerAudit {
             if (s.name.isBlank()) bad("no name")
             if (s.kind != DropSources.Kind.CHEST && s.modelNpc <= 0 && s.modelItem < 0) bad("no model")
             if (s.kind == DropSources.Kind.CHEST && DropViewer.chestModel(player) < 0) bad("no chest model")
-            val card = DropViewer.cardName(world, s.name).first
-            if (card != s.name) cuts += "card: ${s.name}"
+            val card = DropViewer.cardName(world, s.title).first
+            if (card != s.title) cuts += "card: ${s.title}"
             val view = DropSources.view(player, s)
             val rows = DropViewer.rowsOf(player, s, view)
             // Every top-level line shows once, under a heading, and no heading is empty.
