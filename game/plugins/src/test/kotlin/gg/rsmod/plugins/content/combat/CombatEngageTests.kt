@@ -66,6 +66,28 @@ class CombatEngageTests {
         assertTrue(Combat.canEngage(attacker, familiar))
     }
 
+    /** PETS-NALOPEN-2812: the skull of a familiar's or pet's attack is the owner's, so PK Skull Prevention stops that attack too. */
+    @Test
+    fun `a follower attacks nobody while skull prevention is on`() {
+        val home = Tile(3140, 3640, 0)
+        val owner = newPlayer(tile = home, combatLevel = 100, home = home)
+        val victim = newPlayer(tile = home, combatLevel = 100, home = home)
+        val world = victim.world
+        every { world.getMultiCombatChunks() } returns setOf(home.chunkCoords.hashCode())
+        val familiar = publicFamiliar(owner, world, home)
+        familiar.attr[gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR] = java.lang.ref.WeakReference(owner)
+        val settings = gg.rsmod.plugins.content.inter.gameframe.ControlsSettings
+        io.mockk.mockkObject(settings)
+        try {
+            every { settings.skullPrevention(any()) } returns false
+            assertTrue(Combat.canEngage(familiar, victim))
+            every { settings.skullPrevention(owner) } returns true
+            assertFalse(Combat.canEngage(familiar, victim))
+        } finally {
+            io.mockk.unmockkObject(settings)
+        }
+    }
+
     /** PETS-NALOPEN-2812: a familiar in a city could be hit by a player who could not attack its owner; a combat pet could not. */
     @Test
     fun `nobody attacks the familiar of a player he may not fight`() {

@@ -597,6 +597,8 @@ object Combat {
             pawn.message(SKULL_PREVENTION_MESSAGE)
             return false
         }
+        // PETS-NALOPEN-2812: his familiar or combat pet would skull him just the same ("in any way that would cause you to become skulled").
+        if (pawn is Npc && target is Player && actingFor(pawn)?.let { skullPreventionBlocks(it, target) } == true) return false
 
         // The low-level gate is also used by instant specials and manual spells, before resources are consumed.
         if (pawn is Player && target is Player &&

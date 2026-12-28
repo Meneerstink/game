@@ -495,6 +495,7 @@ object BarrowsPets {
             return false
         }
         if (!mayFight(player, pet, target, silent)) return false
+        if (FamiliarCombat.refusedBySkullPrevention(player, target, silent)) return false
         if (!player.world.plugins.canAttack(player, target) || !Combat.canEngage(pet, target)) {
             if (!silent) player.message(PetMessages.NOT_THAT)
             return false
