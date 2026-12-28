@@ -25,6 +25,7 @@
 1	1	Weapons	30	21502	Skeletal battlestaves<br>Requires: <col=000080>Level 30 Magic</col>	
 1	1	Weapons	30	4508	Intricate decorative sword	
 1	1	Weapons	30	21536	Sceptre of the gods<br>Requires: <col=000080>Level 30 Magic</col>	
+1	1	Weapons	30	26292	Bryophyta's staff<br>Requires: <col=000080>Level 30 Magic</col>	
 1	1	Weapons	40	1213	Rune weapons	
 1	1	Weapons	40	11037	Brine sabre	
 1	1	Weapons	40	1405	Mystic staves<br>Requires: <col=000080>Level 40 Magic</col>	
@@ -37,6 +38,7 @@
 1	1	Weapons	40	19331	Cat staff<br>Requires: <col=000080>Level 40 Magic, Level 60 Prayer, Level 20 Defence</col>	
 1	1	Weapons	40	21777	Armadyl battlestaff<br>Requires: <col=000080>Level 77 Magic</col>	
 1	1	Weapons	40	13143	Ivandis Flail	
+1	1	Weapons	40	26284	Hill giant club	
 1	1	Weapons	42	8841	Void Knight mace<br>Requires: <col=000080>Level 22 Prayer, Level 42 Ranged, Defence, Strength, Hitpoints, Magic</col>	
 1	1	Weapons	42	19712	Void knight deflector	
 1	1	Weapons	50	10581	Keris dagger<br>Requires: <col=000080>Contact!</col>	
@@ -47,6 +49,9 @@
 1	1	Weapons	50	10146	Orange salamander<br>Requires: <col=000080>Level 50 Ranged, Magic</col>	
 1	1	Weapons	50	4153	Granite maul<br>Requires: <col=000080>Level 50 Strength</col>	
 1	1	Weapons	50	14679	Granite mace<br>Requires: <col=000080>Level 50 Strength</col>	
+1	1	Weapons	50	26067	Granite longsword<br>Requires: <col=000080>Level 50 Strength</col>	
+1	1	Weapons	50	13290	Leaf-bladed spear & sword<br>Requires: <col=000080>Level 55 Slayer</col>	
+1	1	Weapons	50	26079	Sunspear	
 1	1	Weapons	55	26077	Sulphur blades	
 1	1	Weapons	55	26076	Glacial temotli	
 1	1	Weapons	55	26074	Earthbound tecpatl	
@@ -60,10 +65,12 @@
 1	1	Weapons	60	10887	Barrelchest Anchor<br>Requires: <col=000080>Level 40 Strength, The Great Brain Robbery</col>	
 1	1	Weapons	60	20671	Brackish Blade	
 1	1	Weapons	60	26073	Arkan blade	
+1	1	Weapons	60	25723	The dogsword	
 1	1	Weapons	65	23614	3rd Age weapons	
 1	1	Weapons	65	22337	Belle's Folly	
 1	1	Weapons	65	24649	Keris partisan<br>Requires: <col=000080>Beneath Cursed Sands</col>	
 1	1	Weapons	65	26215	Sarachnis cudgel	
+1	1	Weapons	65	26072	Leaf-bladed battleaxe<br>Requires: <col=000080>Level 55 Slayer</col>	
 1	1	Weapons	70	11730	Saradomin sword	
 1	1	Weapons	70	11716	Zamorakian spear	
 1	1	Weapons	70	4151	Abyssal whip & dagger	
@@ -78,6 +85,9 @@
 1	1	Weapons	70	4747	Torag's hammers<br>Requires: <col=000080>Level 70 Strength</col>	
 1	1	Weapons	70	23135	Dual Macuahuitl<br>Requires: <col=000080>Level 75 Strength</col>	
 1	1	Weapons	70	21582	Blisterwood polearm<br>Requires: <col=000080>The Branches of Darkmeyer</col>	
+1	1	Weapons	70	26068	Crystal halberd<br>Requires: <col=000080>Level 35 Strength, Level 50 Agility</col>	
+1	1	Weapons	70	26058	Abyssal bludgeon<br>Requires: <col=000080>Level 70 Strength</col>	
+1	1	Weapons	70	26075	Infernal tecpatl	
 1	1	Weapons	75	23735	Arclight	
 1	1	Weapons	75	11700	Godswords	
 1	1	Weapons	75	22325	Abyssal tentacle	
@@ -92,10 +102,15 @@
 1	1	Weapons	75	26071	Vesta's blighted longsword	
 1	1	Weapons	77	23738	Emberlight	
 1	1	Weapons	78	22636	Dragon hunter lance	
+1	1	Weapons	78	13899	Vesta's longsword & spear	
+1	1	Weapons	78	13902	Statius's warhammer	
+1	1	Weapons	78	13867	Zuriel's staff<br>Requires: <col=000080>Level 78 Magic</col>	
 1	1	Weapons	80	22680	Noxious Halberd	
 1	1	Weapons	80	24651	Variants of Keris partisan<br>Requires: <col=000080>Beneath Cursed Sands</col>	
 1	1	Weapons	80	26040	Ghrazi rapier	
 1	1	Weapons	80	26048	Blade of Saeldor	
+1	1	Weapons	80	26070	Soulreaper axe<br>Requires: <col=000080>Level 80 Strength</col>	
+1	1	Weapons	80	26042	Scythe of Vitur<br>Requires: <col=000080>Level 90 Strength</col>	
 1	1	Weapons	82	22670	Osmumten's Fang	
 1	1	Weapons	85	21371	Abyssal vine whip<br>Requires: <col=000080>Level 80 Slayer</col>	
 1	1	Weapons	99	20767	Max cape<br>Requires: <col=000080>Level 99 in every skill</col>	
@@ -106,6 +121,7 @@
 1	2	Armour	99	9747	Skillcape<br>See Ajjat at the Warriors' Guild	
 2	0	Introduction	-1	7620	Your Strength level determines your max hit in combat. Whenever you hit your opponent, you will deal a random amount of damage up to your max hit.	
 2	0	Introduction	-1	7620	Most weapons have a Strength bonus that will also increase your max hit. You can view your Strength bonus (and all of your equipment's stats) by selecting 'View equipment stats' under the Worn Equipment side panel.	
+2	1	Weapons	-1	8855	You can enter the Warriors' Guild when your Attack and Strength levels add up to 130 or more, or when you reach level 99 in either Attack or Strength.	
 2	1	Weapons	1	1337	Bronze warhammer	
 2	1	Weapons	1	1335	Iron warhammer	
 2	1	Weapons	1	21340	Dwarven Army Axe	
@@ -146,6 +162,9 @@
 2	2	Armour	75	23098	Bloodrager set<br>Requires: <col=000080>Level 50 Defence</col>	
 2	2	Armour	80	22917	Avernic treads<br>Requires: <col=000080>Level 80 Defence, Ranged, Magic</col>	
 2	2	Armour	99	9750	Skillcape<br>See the custodian of the shot put room in the Warriors' Guild	
+2	2	Armour	99	20767	Max cape<br>Requires: <col=000080>Level 99 in every skill</col>	
+2	2	Armour	99	23818	Infernal max cape<br>Requires: <col=000080>Level 99 in every skill</col>	
+2	2	Armour	99	23814	Fire max cape<br>Requires: <col=000080>Level 99 in every skill</col>	
 2	3	Shortcuts	19	6515	Grapple across the River Lum to Al Kharid<br>Requires: <col=000080>Level 37 Ranged, Level 8 Agility</col>	
 2	3	Shortcuts	21	6517	Karamja crossing south of volcano<br>Requires: <col=000080>Level 42 Ranged, Level 53 Agility</col>	
 2	3	Shortcuts	22	6517	Escape from the Water Obelisk island<br>Requires: <col=000080>Level 39 Ranged, Level 36 Agility</col>	
@@ -161,14 +180,7 @@
 2	4	Barbarian	45	11332	Leaping sturgeon<br>Barbarian rod & most bait types<br>Requires: <col=000080>Level 70 Fishing, Level 45 Agility</col>	
 2	4	Barbarian	50	371	Swordfish (barehanded)<br>Requires: <col=000080>Level 70 Fishing</col>	
 2	4	Barbarian	76	383	Shark (barehanded)<br>Requires: <col=000080>Level 96 Fishing</col>	
-2	5	Prayers	-1	8855	You can enter the Warriors' Guild when your Attack and Strength levels add up to 130 or more, or when you reach level 99 in either Attack or Strength.	
-2	5	Prayers	35	11322	Tuna<br>Requires: <col=000080>Level 55 Fishing</col>	
-2	5	Prayers	50	11321	Swordfish<br>Requires: <col=000080>Level 70 Fishing</col>	
 2	5	Prayers	75	6657	Zeal<br>Increases your defence by 25%, strength by 28%, and attack by 25%.<br>Requires: <col=000080>Level 70 Defence, Level 75 Attack, Level 84 Prayer, Unlock via the Fractured Archive, also requires the Piety prayer to be unlocked.</col>	
-2	5	Prayers	76	11320	Shark<br>Requires: <col=000080>Level 96 Fishing</col>	
-2	5	Prayers	99	20767	Max cape<br>Requires: <col=000080>Level 99 in every skill</col>	
-2	5	Prayers	99	23818	Infernal max cape<br>Requires: <col=000080>Level 99 in every skill</col>	
-2	5	Prayers	99	23814	Fire max cape<br>Requires: <col=000080>Level 99 in every skill</col>	
 3	0	Introduction	-1	7620	Your Ranged level determines how accurate you are with ranged weapons, as well as how much damage they do. A higher Ranged level will result in more hits that do more damage.	
 3	0	Introduction	-1	7620	Most ranged weapons will need a specific kind of ammunition to go with them; for instance, bows will need arrows and crossbows will need bolts.	
 3	0	Introduction	-1	7620	As your Ranged level increases, you will also get access to more powerful weapons and ammunition. Typically, each ranged weapon can only handle ammo up to a certain level; for instance, an oak bow can only fire bronze, iron or steel arrows, but not mithril.	
@@ -214,6 +226,7 @@
 3	2	Thrown	75	23128	Eclipse Atlatl<br>Ammo: Atlatl darts<br>Requires: <col=000080>Level 50 Attack, Strength</col>	
 3	2	Thrown	75	22624	Toxic blowpipe	
 3	2	Thrown	75	23032	Tonalztics of Ralos	
+3	2	Thrown	78	13879	Morrigan's javelin & throwing axe	
 3	3	Crossbows	1	837	Crossbow<br>Ammo: Bronze crossbow bolts	
 3	3	Crossbows	1	767	Phoenix crossbow<br>Ammo: Bronze crossbow bolts	
 3	3	Crossbows	1	9174	Bronze crossbow<br>Ammo: Bronze crossbow bolts	
@@ -292,6 +305,7 @@
 3	4	Armour	70	12957	Black dragonhide coif<br>Requires: <col=000080>Level 40 Defence</col>	
 3	4	Armour	70	4738	Karil's leather skirt<br>Requires: <col=000080>Level 70 Defence</col>	
 3	4	Armour	70	26031	Black dragonhide shield<br>Requires: <col=000080>Level 40 Defence</col>	
+3	4	Armour	70	25998	Boots of Brimstone<br>Requires: <col=000080>Level 70 Magic, Defence, Level 44 Slayer</col>	
 3	4	Armour	75	22662	Dizana's Quiver<br>Storage: Bolts or Arrows	
 3	4	Armour	75	23092	Eclipse set<br>Requires: <col=000080>Level 50 Defence</col>	
 3	4	Armour	75	22913	Pegasian boots<br>Requires: <col=000080>Level 75 Defence</col>	
@@ -392,6 +406,7 @@
 4	6	Weapons	30	10149	Swamp lizard<br>Requires: <col=000080>Level 30 Ranged, Attack</col>	
 4	6	Weapons	30	21502	Skeletal battlestaves<br>Requires: <col=000080>Level 30 Attack</col>	
 4	6	Weapons	30	21536	Sceptre of the gods<br>Requires: <col=000080>Level 30 Attack</col>	
+4	6	Weapons	30	26292	Bryophyta's staff<br>Requires: <col=000080>Level 30 Attack</col>	
 4	6	Weapons	40	1405	Mystic staves<br>Requires: <col=000080>Level 40 Attack</col>	
 4	6	Weapons	40	19323	Dragon staff<br>Requires: <col=000080>Level 40 Attack, Level 60 Prayer, Level 20 Defence</col>	
 4	6	Weapons	40	19325	Penguin staff<br>Requires: <col=000080>Level 40 Attack, Level 60 Prayer, Level 20 Defence</col>	
@@ -420,6 +435,7 @@
 4	6	Weapons	70	23929	Accursed Sceptre	
 4	6	Weapons	70	10148	Black salamander<br>Requires: <col=000080>Level 70 Ranged, Attack</col>	
 4	6	Weapons	70	21580	Blisterwood staff<br>Requires: <col=000080>The Branches of Darkmeyer</col>	
+4	6	Weapons	70	15438	Penance trident	
 4	6	Weapons	72	23081	Nightmare Staff (without orb)<br>Requires: <col=000080>Level 50 Hitpoints</col>	
 4	6	Weapons	75	22759	Staff of the Dead<br>Requires: <col=000080>Level 75 Attack</col>	
 4	6	Weapons	75	22976	Upgraded Ancient Sceptre<br>Requires: <col=000080>Level 60 Strength, Level 50 Attack, Desert Treasure II - The Fallen Empire</col>	
@@ -431,6 +447,7 @@
 4	6	Weapons	77	23002	Purging staff<br>Requires: <col=000080>Level 50 Attack</col>	
 4	6	Weapons	77	21777	Armadyl battlestaff<br>Requires: <col=000080>Level 40 Attack</col>	
 4	6	Weapons	78	22702	Trident of the Swamp	
+4	6	Weapons	78	13867	Zuriel's staff<br>Requires: <col=000080>Level 78 Attack</col>	
 4	6	Weapons	80	22929	Kodai Wand	
 4	6	Weapons	80	25493	Soulflame Horn	
 4	6	Weapons	82	23083	Nightmare Staff (with orb)<br>Requires: <col=000080>Level 50 Hitpoints</col>	
@@ -474,6 +491,7 @@
 5	1	Armour	10	15490	Focus sight<br>Requires: <col=000080>Level 20 Ranged</col>	
 5	1	Armour	10	15488	Hexcrest<br>Requires: <col=000080>Level 20 Magic</col>	
 5	1	Armour	10	15492	Full Slayer helmet<br>Requires: <col=000080>Smoking Kills</col>	
+5	1	Armour	10	26035	Xerician armour<br>Requires: <col=000080>Level 20 Magic</col>	
 5	1	Armour	20	1143	Mithril armour	
 5	1	Armour	20	10822	Yak-hide	
 5	1	Armour	20	4091	Mystic robes<br>Requires: <col=000080>Level 40 Magic</col>	
@@ -544,6 +562,7 @@
 5	1	Armour	50	12866	Battle hood<br>Requires: <col=000080>Level 60 Magic</col>	
 5	1	Armour	50	12873	Battle robe top<br>Requires: <col=000080>Level 60 Magic</col>	
 5	1	Armour	50	12880	Battle robe bottom<br>Requires: <col=000080>Level 60 Magic</col>	
+5	1	Armour	50	11200	Dwarven helmet	
 5	1	Armour	55	10828	Helm of Neitiznot<br>Requires: <col=000080>The Fremennik Isles</col>	
 5	1	Armour	60	1149	Dragon armour	
 5	1	Armour	60	23151	Bloodbark armour<br>Requires: <col=000080>Level 60 Magic</col>	
@@ -563,6 +582,7 @@
 5	1	Armour	70	11718	Armadyl armour<br>Requires: <col=000080>Level 70 Ranged</col>	
 5	1	Armour	70	4736	Karil's leather armour<br>Requires: <col=000080>Level 70 Ranged</col>	
 5	1	Armour	70	4738	Karil's leather skirt<br>Requires: <col=000080>Level 70 Ranged</col>	
+5	1	Armour	70	25998	Boots of Brimstone<br>Requires: <col=000080>Level 70 Magic, Ranged, Level 44 Slayer</col>	
 5	1	Armour	75	23898	Serpentine helm	
 5	1	Armour	75	22911	Eternal boots<br>Requires: <col=000080>Level 75 Magic</col>	
 5	1	Armour	75	26019	Virtus robes<br>Requires: <col=000080>Level 78 Magic</col>	
@@ -570,6 +590,10 @@
 5	1	Armour	75	22915	Primordial boots<br>Requires: <col=000080>Level 75 Strength</col>	
 5	1	Armour	75	26032	Justiciar armour	
 5	1	Armour	75	26000	Guardian boots	
+5	1	Armour	78	13887	Vesta's armour	
+5	1	Armour	78	13896	Statius's armour	
+5	1	Armour	78	13870	Morrigan's armour	
+5	1	Armour	78	13858	Zuriel's robes	
 5	1	Armour	80	22361	Ferocious Gloves<br>Requires: <col=000080>Level 80 Attack</col>	
 5	1	Armour	80	20135	Torva armour	
 5	1	Armour	80	22380	Fortified Masori armour<br>Requires: <col=000080>Level 80 Ranged</col>	
@@ -601,6 +625,11 @@
 5	4	Shields	40	25382	God dragonhide shields<br>Requires: <col=000080>Level 70 Ranged</col>	
 5	4	Shields	40	18709	Profound decorative shield	
 5	4	Shields	40	18747	Faithful shield	
+5	4	Shields	40	26028	Green dragonhide shield<br>Requires: <col=000080>Level 40 Ranged</col>	
+5	4	Shields	40	26029	Blue dragonhide shield<br>Requires: <col=000080>Level 50 Ranged</col>	
+5	4	Shields	40	26030	Red dragonhide shield<br>Requires: <col=000080>Level 60 Ranged</col>	
+5	4	Shields	40	26031	Black dragonhide shield<br>Requires: <col=000080>Level 70 Ranged</col>	
+5	4	Shields	40	26182	V's shield<br>Requires: <col=000080>Level 60 Slayer, The Fremennik Exiles</col>	
 5	4	Shields	45	13734	Spirit Shield<br>Requires: <col=000080>Level 55 Prayer</col>	
 5	4	Shields	45	12929	Rune berserker shield	
 5	4	Shields	45	12922	Rune spikeshield	
@@ -1775,6 +1804,7 @@
 14	8	Crystal	80	25468	Eternal teleport crystal<br>Requires: <col=000080>Level 80 Crafting</col>	
 14	8	Crystal	82	22733	Bow of Faerdhinen<br>Requires: <col=000080>Level 82 Crafting</col>	
 14	8	Crystal	82	22736	Bow of Faerdhinen (c)<br>Requires: <col=000080>Level 82 Crafting</col>	
+14	8	Crystal	82	26048	Blade of Saeldor<br>Requires: <col=000080>Level 82 Crafting</col>	
 14	9	Other	1	20506	Bronze rails	
 14	9	Other	2	20507	Bronze base plate	
 14	9	Other	3	20511	Bronze track (40% complete)	
@@ -2949,28 +2979,29 @@
 22	11	Other	47	8092	Guild trophy	
 22	11	Other	47	15223	Jungle habitat	
 22	11	Other	48	8252	Teak staircase	
+22	11	Other	48	15234	Teak pet feeder	
+22	11	Other	48	15228	Teak pet house	
 22	11	Other	50	8328	Teak portal frame	
 22	11	Other	50	8331	Teleport focus	
 22	11	Other	50	11552	Rowboat	
 22	11	Other	50	7733	Mahogany Homes (adept)	
-22	11	Other	52	15228	Teak pet house	
-22	11	Other	52	15234	Teak pet feeder	
 22	11	Other	54	8352	Elemental sphere	
 22	11	Other	56	11553	Furnace	
 22	11	Other	59	11527	Mausoleum - Reinforce bridge<br>Requires: <col=000080>Level 69 Agility</col>	
+22	11	Other	59	15235	Mahogany pet feeder	
+22	11	Other	59	15229	Mahogany pet house	
 22	11	Other	60	8101	Gilded teak bell pull	
 22	11	Other	60	24910	Chambers of Xeric - Medium storage unit	
 22	11	Other	65	8332	Greater teleport focus	
 22	11	Other	65	8329	Mahogany portal frame	
 22	11	Other	66	8353	Crystal of power	
 22	11	Other	67	8258	Limestone spiral staircase	
-22	11	Other	67	15229	Mahogany pet house	
-22	11	Other	67	15235	Mahogany pet feeder	
 22	11	Other	68	8306	Oak oubliette ladder	
 22	11	Other	68	8364	Oak lever	
 22	11	Other	70	7736	Mahogany Homes (expert)	
 22	11	Other	70	11647	Bank chest	
 22	11	Other	70	18791	Pit dog	
+22	11	Other	70	15230	Consecrated pet house	
 22	11	Other	71	18797	Minor pit trap	
 22	11	Other	73	18792	Pit ogre	
 22	11	Other	78	8307	Teak oubliette ladder	
@@ -2979,6 +3010,7 @@
 22	11	Other	80	8330	Marble portal frame	
 22	11	Other	80	8333	Scrying pool	
 22	11	Other	80	20769	Achievement gallery	
+22	11	Other	81	15231	Desecrated pet house	
 22	11	Other	82	8255	Marble staircase	
 22	11	Other	83	18798	Major pit trap	
 22	11	Other	84	18794	Pit scabarite	
@@ -2986,8 +3018,6 @@
 22	11	Other	88	8366	Mahogany lever	
 22	11	Other	89	18795	Pit black demon	
 22	11	Other	90	24911	Chambers of Xeric - Large storage unit	
-22	11	Other	92	15230	Consecrated pet house	
-22	11	Other	92	15231	Desecrated pet house	
 22	11	Other	92	15232	Natural pet house	
 22	11	Other	96	18799	Superior pit trap	
 22	11	Other	97	8259	Marble spiral	
