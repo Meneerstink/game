@@ -9,6 +9,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Sfx
+import gg.rsmod.game.model.path.MeleeReach
 import gg.rsmod.plugins.content.combat.canEngageCombat
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import java.lang.ref.WeakReference
@@ -204,6 +205,19 @@ object PetCompanions {
     private const val SKELETON_DEATH = 5491
     private val AROUND = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1, -1 to -1, 1 to 1, -1 to 1, 1 to -1)
 
+    /** Falling apart (5491) takes 120 client cycles, four ticks; one more on the ground. They were gone in the middle of it (owner 2026-12-28). */
+    internal const val SKELETON_FALLS = 5
+
+    /** Where they climb out: beside [target], nothing in between; only where there is no such tile on a free one near it. */
+    internal fun graves(
+        collision: CollisionManager,
+        target: Tile,
+        size: Int,
+    ): List<Tile> {
+        val free = AROUND.map { (x, z) -> target.transform(if (x > 0) size else x, if (z > 0) size else z) }.filter { !collision.isClipped(it) }
+        return free.filter { MeleeReach.bordersWithoutWall(collision, it, 1, 1, target, size, size) }.ifEmpty { free }.take(SKELETONS).ifEmpty { listOf(target) }
+    }
+
     /** Up to [SKELETONS] of them climb out of the ground around [target]; each strikes once ([strike]) and falls apart. */
     fun raise(
         owner: Player,
@@ -214,9 +228,7 @@ object PetCompanions {
         val id = PetShapes.form("skeleton") ?: return
         val world = owner.world
         val size = target.getSize().coerceAtLeast(1)
-        val tiles =
-            AROUND.map { (x, z) -> target.tile.transform(if (x > 0) size else x, if (z > 0) size else z) }
-                .filter { !world.collision.isClipped(it) }.take(SKELETONS).ifEmpty { listOf(target.tile) }
+        val tiles = graves(world.collision, target.tile, size)
         val risen = tiles.map { decoration(owner, id, it) }
         risen.forEach {
             world.spawn(it)
@@ -228,13 +240,16 @@ object PetCompanions {
             try {
                 wait(2)
                 for (skeleton in risen) {
-                    skeleton.animate(SKELETON_ATTACK, priority = true)
-                    if (owner.isOnline && Pets.current(owner) === pet && !pet.isDead() && pet.canEngageCombat(target) && skeleton.tile.isWithinRadius(target.tile, size + 1)) strike()
+                    // An enemy who walked off is not hit, and nobody swings at the empty tile he left.
+                    if (skeleton.tile.isWithinRadius(target.tile, size + 1)) {
+                        skeleton.animate(SKELETON_ATTACK, priority = true)
+                        if (owner.isOnline && Pets.current(owner) === pet && !pet.isDead() && pet.canEngageCombat(target)) strike()
+                    }
                     wait(1)
                 }
                 wait(1)
                 risen.forEach { it.animate(SKELETON_DEATH, priority = true) }
-                wait(3)
+                wait(SKELETON_FALLS)
             } finally {
                 risen.forEach { world.remove(it) }
             }

@@ -29,10 +29,11 @@ import java.nio.file.Paths
  * Safe to share: [DefinitionSet] is only ever read by tests, never mutated.
  */
 object SummoningTestCache {
+    val library: CacheLibrary by lazy { CacheLibrary(System.getenv("RSPS_TEST_CACHE") ?: Paths.get("..", "..", "data", "cache").toFile().toString()) }
+
     val definitions: DefinitionSet by lazy {
-        val store = CacheLibrary(System.getenv("RSPS_TEST_CACHE") ?: Paths.get("..", "..", "data", "cache").toFile().toString())
         val definitions = DefinitionSet()
-        definitions.loadAll(store)
+        definitions.loadAll(library)
         check(definitions.getCount(ItemDef::class.java) != 0) {
             "the production cache at data/cache loaded no item definitions"
         }

@@ -14,7 +14,7 @@ object SlayerLog {
     }.toMap()
     fun record(player: Player, npc: Npc) {
         if (!npc.combatDef.completesEncounter || SlayerEquipment.requiredLevel(npc) <= 1 ||
-            gg.rsmod.plugins.content.skills.summoning.FamiliarAudio.isFamiliarNpc(npc.id)) return
+            gg.rsmod.plugins.content.skills.summoning.FamiliarAudio.isFamiliarNpc(npc.id) || gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(npc.id)) return
         val name = npc.def.name
         val counts = counts(player).toMutableMap()
         counts[name] = ((counts[name] ?: 0) + 1).coerceAtMost(65535)

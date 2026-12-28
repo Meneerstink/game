@@ -223,15 +223,15 @@ A trinket makes a pet carry as much as the familiar it is named after.
 
 ## Barrows pets
 
-All six have 300 hitpoints, attack once every **6 ticks** (3.6 seconds) and fight monsters and, in multi-way combat, players. With a burden trinket they carry and still fight. A pet that is defeated rests for 60 seconds. Every 2 minutes the next attack is a special move.
+All six have 300 hitpoints, attack once every **6 ticks** (3.6 seconds) and fight monsters and, in multi-way combat, players. With a burden trinket they carry and still fight. A pet that is defeated rests for 60 seconds. Every 2 minutes the next attack is a special move. The same enemy loses levels to a pet at most once in 90 seconds, and is frozen by a pet at most once in 90 seconds.
 
 | Pet | Max hit (monsters) | Max hit (players) | Effect | Special move |
 | --- | ---: | ---: | --- | --- |
-| Blighted Ahrim | 8 | 6 | 20% chance to lower Strength by 5. 1 cast in 8 is an ice spell; it hits as hard as his normal attack and freezes for about 5 seconds. | Lowers Strength by up to 10. |
-| 1 HP Dharok | 10 | 9 | His lowest hit rises from 0 to 3 as he loses hitpoints. | Up to 5 extra damage, more as he loses hitpoints. |
-| Vampire Guthan | 7 | 5 | 25% chance to heal himself for the damage he does. | Heals himself for 30 and you for 10. |
-| Karil the Silent | 6 | 4 | 25% chance to lower Ranged by 5. | Lowers Ranged by up to 10. |
-| Tank Torag | 7 | 5 | 25% chance to lower Defence by 5. | Lowers Defence by up to 10 and takes 10% run energy from a player. |
+| Blighted Ahrim | 8 | 6 | 20% chance to lower Strength by 2. 1 cast in 8 is an ice spell; it hits as hard as his normal attack and freezes for 3 seconds. | Lowers Strength by 3. |
+| 1 HP Dharok | 10 | 9 | His lowest hit rises from 0 to 3 as he loses hitpoints. | Up to 3 extra damage, more as he loses hitpoints. |
+| Vampire Guthan | 7 | 5 | 25% chance to heal himself for the damage he does. | Heals himself for 10 and you for 3. |
+| Karil the Silent | 6 | 4 | 25% chance to lower Ranged by 2. | Lowers Ranged by 3. |
+| Tank Torag | 7 | 5 | 25% chance to lower Defence by 2. | Lowers Defence by 3 and takes 10% run energy from a player. |
 | Verac the Merciless | 7 | 5 | 25% chance to hit through armour and protection prayers. | Always hits. |
 
 ## Healing
