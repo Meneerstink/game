@@ -579,7 +579,7 @@ CHAT | >Why are you called Cold Blooded? | (think)I don't have any blood. | >So 
 CHAT | Do you ever feel watched? | >No. Why? | (happy)Good. Then I'm still doing it right.
 CHAT | >Where do your skeletons come from? | (happy)Old customers. | >They work for you now? | (evil)They never finished paying.
 CHAT | (think)I froze a man once, just to hear the end of his story. | >Was it good? | (sad)It was about his bank tabs.
-CHAT | >Can you take off that hood? | (worried)No. | >Why not? | (evil)The last one who asked is third skeleton from the left.
+CHAT | >Can you take off that hood? | (worried)Not where people can see. | >Why not? | (evil)The last one who asked is third skeleton from the left.
 CHAT | >That's a big crossbow. | It was a gift. | >From whom? | (happy)From Karil's shed. At night.
 HURT | (worried)I have a hole in me. | >Does it hurt? | (angry)It whistles. Do you know how hard it is to hide when you WHISTLE?
 HOME | (happy)Quiet. Dark. Smells of wet stone. | >You like it here? | (evil)I left some people here.
