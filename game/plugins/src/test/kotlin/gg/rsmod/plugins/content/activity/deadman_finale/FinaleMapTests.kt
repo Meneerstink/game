@@ -32,7 +32,7 @@ class FinaleMapTests {
     fun `the arena of the colosseum is shut and the ring inside it is open ground`() {
         val arena = Landing.pocket(world.collision, FinaleArea.RING.centre(), limit = 5000)
         assertEquals(870, arena.size)
-        assertTrue(FinaleArea.tiles(FinaleArea.RING).all { it in arena })
-        assertTrue(FinaleArea.gladiators().all { it.first in arena })
+        assertEquals(emptyList(), FinaleArea.tiles(FinaleArea.RING).filter { it !in arena })
+        assertEquals(emptyList(), FinaleArea.gladiators().map { it.first }.filter { it !in arena })
     }
 }
