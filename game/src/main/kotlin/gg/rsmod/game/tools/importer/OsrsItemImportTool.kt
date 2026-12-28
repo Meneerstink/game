@@ -70,7 +70,83 @@ object OsrsItemImportTool {
         val rev667StringParams: Map<Int, String> = emptyMap(),
         /** Ledger identity when OSRS gave [upstreamId] to another item later (an import from an older cache); null = `upstream_item:<id>`. */
         val identity: String? = null,
+        /** An own item of this server made from [upstreamId]'s model and camera; needs its own [identity], the real OSRS item is not touched. */
+        val own: OwnItem? = null,
     )
+
+    /**
+     * What an own item says and looks like instead of its OSRS source: [name], the backpack [options] before Drop and [colours]
+     * (model colour -> new colour, empty = the source's own recolour). [lift] = false keeps the mesh without the decal lift: that is for
+     * emblems on cloth and pulled the glass of the Super truth serum over its cork. Untradeable, not stackable, no note, no placeholder, not worn.
+     */
+    class OwnItem(val name: String, val options: List<String>, val colours: Map<Int, Int> = emptyMap(), val lift: Boolean = true) {
+        fun applyTo(def: ModernItemDef) {
+            def.name = name
+            def.stackable = 0
+            def.tradeable = false
+            def.geTradeable = false
+            def.notedId = -1
+            def.members = false
+            def.cost = 1
+            def.countObj.fill(0)
+            def.inventoryOptions.fill(null)
+            def.params.clear() // the options and bonuses of the worn bottle
+            check(options.size <= 4) { "$name: Drop is the fifth option" }
+            options.forEachIndexed { i, option -> def.inventoryOptions[i] = option }
+            def.inventoryOptions[4] = "Drop"
+            // The bottle can be held in OSRS; here it is only an item in the backpack.
+            def.wearPos1 = -1
+            def.wearPos2 = -1
+            def.wearPos3 = -1
+            def.maleModel0 = -1
+            def.maleModel1 = -1
+            def.maleModel2 = -1
+            def.femaleModel0 = -1
+            def.femaleModel1 = -1
+            def.femaleModel2 = -1
+            def.maleHeadModel = -1
+            def.maleHeadModel2 = -1
+            def.femaleHeadModel = -1
+            def.femaleHeadModel2 = -1
+            if (colours.isNotEmpty()) {
+                check(def.colorFind.isEmpty()) { "$name: ${def.id} has a recolour of its own" }
+                def.colorFind = colours.keys.toIntArray()
+                def.colorReplace = colours.values.toIntArray()
+            }
+        }
+    }
+
+    /** STORE-ITEMS-2912: colours of the owner's picks (screens/STORE-LAMPEN-2812/kleurtabel.json), only the ones that change. */
+    private val STORE_GOLD =
+        mapOf(
+            16827 to 8783, 16848 to 8804, 16858 to 8814, 22026 to 8862, 22034 to 8870, 22170 to 9006,
+            22177 to 9013, 22464 to 9172,
+        )
+
+    private val STORE_BLOOD =
+        mapOf(
+            13537 to 31, 13541 to 32, 16734 to 30, 16827 to 575, 16848 to 596, 16858 to 606,
+            21712 to 25, 22026 to 654, 22034 to 662, 22170 to 798, 22177 to 805, 22464 to 964,
+        )
+
+    private val STORE_KEY =
+        mapOf(
+            0 to 948, 5231 to 29, 8128 to 934,
+        )
+
+    private val STORE_FORTUNE_KEY =
+        mapOf(
+            0 to 944, 5231 to 8007, 8128 to 19,
+        )
+
+    private fun storeItem(
+        source: Int,
+        key: String,
+        name: String,
+        options: List<String>,
+        colours: Map<Int, Int> = emptyMap(),
+        lift: Boolean = true,
+    ) = Spec(source, identity = "store_item:$key", own = OwnItem(name, options, colours, lift))
 
     /**
      * Rev-667 client params, evidenced from real 667 item bytes (ItemOpcodeProbe, 2026-09-13):
@@ -1249,6 +1325,19 @@ object OsrsItemImportTool {
             // QUEST-LAMP (owner 22-12): Deadman: Armageddon's generic "Quest lamp". OSRS renamed 28551 to "Fremennik quest lamp" later, so this
             // one comes from the Aug 2024 cache (RSPS_OSRS_SOURCE_CACHE=import-source/openrs2-1884/extract/cache) under its own identity.
             "quest-lamp" to listOf(Spec(28551, identity = "deadman_quest_lamp_2024")),
+            // STORE-ITEMS-2912 (owner 29-12): the look of his ten picks for the 78 Store, own items on OSRS models; what they do is decided later.
+            "store-items" to listOf(
+                storeItem(26260, "poison", "Deadman's Poison", listOf("Drink")),
+                storeItem(26260, "gold", "Deadman's Gold", listOf("Drink"), STORE_GOLD),
+                storeItem(26260, "blood", "Deadman's Blood", listOf("Drink"), STORE_BLOOD),
+                storeItem(9656, "diary", "Deadman's Diary", listOf("Read")),
+                storeItem(29531, "brew", "Deadman's Brew", listOf("Drink"), lift = false),
+                storeItem(13302, "key", "Deadman Key", emptyList(), STORE_KEY),
+                storeItem(13302, "fortune_key", "Deadman's Fortune Key", emptyList(), STORE_FORTUNE_KEY),
+                storeItem(28098, "rich_crate", "Dead Rich Crate", listOf("Open", "Rewards")),
+                storeItem(28092, "death_crate", "Death Crate", listOf("Open", "Rewards")),
+                storeItem(27622, "cold_chest", "Dead Cold Chest", listOf("Open", "Rewards")),
+            ),
             // Deadman: Annihilation's storyline lamps: Fremennik, Elf, Gnome, Mahjarrat 1, Kharidian, Myreque, Dragonkin, Mahjarrat 2 (2686).
             "storyline-lamps" to listOf(28551, 28552, 28553, 28554, 33004, 33005, 33006, 33007).map { Spec(it) },
             // DONOR-2312-BAZEN-KLEIN (owner 23-12): the drops of Zulrah, Vorkath, Cerberus and Kraken that are missing here (RuneLite gameval ItemID):
@@ -1772,7 +1861,7 @@ object OsrsItemImportTool {
             val entries = mutableListOf<Entry>()
             val countUpstreamIds = mutableSetOf<Int>()
             specs.forEach { spec ->
-                val def = decodeItem(spec.upstreamId)
+                val def = decodeItem(spec.upstreamId).also { spec.own?.applyTo(it) }
                 // Count variants are real OSRS item definitions (their own stack meshes); they are imported as
                 // nameless local items before their parent so the parent's opcodes 100-109 can point at them.
                 def.countObj.filter { it != 0 && countUpstreamIds.add(it) }.forEach { countId ->
@@ -1844,7 +1933,9 @@ object OsrsItemImportTool {
                     } else {
                         val modelIds = entry.def.modelDependencies().values.distinct()
                         val worn = wornModels(entry.def)
+                        val lift = entry.spec.own?.lift ?: true
                         fun converted(model: Int): ByteArray {
+                            if (!lift) return OsrsModelConversion.convert(reader, model, dropped, null, null)
                             // The crossbow animation dummy has no equip slot, but op7 uses its worn models as a weapon.
                             val slot = if (model in worn) {
                                 if (entry.spec.upstreamId == ASCENSION_HAND_ITEM) 3 else entry.def.wearPos1
@@ -1874,7 +1965,7 @@ object OsrsItemImportTool {
                         val models = modelIds.map { model ->
                             val piece = merged[model]
                             ImportBatchOrchestrator.ModelSource("upstream_model:$model",
-                                if (piece == null) "model" else "clue_body_forearm_${if (piece.female) "female" else "male"}",
+                                if (piece == null) (if (lift) "model" else "model_unlifted") else "clue_body_forearm_${if (piece.female) "female" else "male"}",
                                 if (piece == null) converted(model) else ClueForearmModel.appendBytes(converted(model), piece))
                         }
                         val forearm = if (removesArms(entry.def)) forearmOps(entry.def, forearmPieces - fullSlots.toSet(), ::converted) else emptyMap()

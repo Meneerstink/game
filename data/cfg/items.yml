@@ -320952,3 +320952,63 @@
   tradeable: false
   weight: 1.0
   equipment: null
+- id: 26500
+  name: "Deadman's Poison"
+  examine: "Smells like a bad idea."
+  tradeable: false
+  weight: 0.15
+  equipment: null
+- id: 26501
+  name: "Deadman's Gold"
+  examine: "Looks far too good to drink."
+  tradeable: false
+  weight: 0.15
+  equipment: null
+- id: 26502
+  name: "Deadman's Blood"
+  examine: "Still warm. Best not to ask."
+  tradeable: false
+  weight: 0.15
+  equipment: null
+- id: 26503
+  name: "Deadman's Diary"
+  examine: "The last page is missing."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26504
+  name: "Deadman's Brew"
+  examine: "It bubbles when nobody is looking."
+  tradeable: false
+  weight: 0.05
+  equipment: null
+- id: 26505
+  name: "Deadman Key"
+  examine: "It must fit something."
+  tradeable: false
+  weight: 0.01
+  equipment: null
+- id: 26506
+  name: "Deadman's Fortune Key"
+  examine: "A shiny golden key. It must fit something."
+  tradeable: false
+  weight: 0.01
+  equipment: null
+- id: 26507
+  name: "Dead Rich Crate"
+  examine: "Its last owner had good taste."
+  tradeable: false
+  weight: 1.285
+  equipment: null
+- id: 26508
+  name: "Death Crate"
+  examine: "It gives you a bad feeling."
+  tradeable: false
+  weight: 1.285
+  equipment: null
+- id: 26509
+  name: "Dead Cold Chest"
+  examine: "Freezing to the touch."
+  tradeable: false
+  weight: 0.489
+  equipment: null
