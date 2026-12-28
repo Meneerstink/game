@@ -130,7 +130,7 @@ class BarrowsPetsTests {
     }
 
     @Test
-    fun `a special drains to ten below the level, however often it comes`() {
+    fun `a special drains three levels, however often it comes`() {
         val world = mockk<World>(relaxed = true)
         val owner = mockk<Player>(relaxed = true)
         every { owner.world } returns world
@@ -139,12 +139,13 @@ class BarrowsPetsTests {
         every { pet.owner } returns owner
         every { pet.attr } returns AttributeMap()
         val target = npc(world)
+        every { target.timers } returns gg.rsmod.game.model.timer.TimerMap()
         val stats = Npc.Stats(8)
         every { target.stats } returns stats
         stats.setMaxLevel(NpcSkills.DEFENCE, 50)
         stats.setCurrentLevel(NpcSkills.DEFENCE, 45)
         repeat(3) { BarrowsPets.applySpecial(owner, pet, target, BarrowsPets.Brother.TORAG) }
-        assertEquals(40, stats.getCurrentLevel(NpcSkills.DEFENCE))
+        assertEquals(42, stats.getCurrentLevel(NpcSkills.DEFENCE))
     }
 
     @Test
@@ -190,6 +191,7 @@ class BarrowsPetsTests {
         every { pet.getMaximumLifepoints() } returns 60
         every { pet.getCurrentLifepoints() } returns 55
         val target = npc(world)
+        every { target.timers } returns gg.rsmod.game.model.timer.TimerMap()
         val stats = Npc.Stats(8)
         every { target.stats } returns stats
         stats.setMaxLevel(NpcSkills.STRENGTH, 50)
@@ -205,10 +207,10 @@ class BarrowsPetsTests {
         verify { pet.setCurrentLifepoints(60) }
         verify { pet.graphic(BarrowsPets.GUTHAN_GRAPHIC) }
         repeat(3) { BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.AHRIM, 5) }
-        assertEquals(45, stats.getCurrentLevel(NpcSkills.STRENGTH))
+        assertEquals(48, stats.getCurrentLevel(NpcSkills.STRENGTH))
         verify(exactly = 1) { target.graphic(BarrowsPets.AHRIM_GRAPHIC, any()) }
         BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.VERAC, 5)
-        assertEquals(45, stats.getCurrentLevel(NpcSkills.STRENGTH))
+        assertEquals(48, stats.getCurrentLevel(NpcSkills.STRENGTH))
     }
 
     @Test
@@ -223,7 +225,7 @@ class BarrowsPetsTests {
     }
 
     @Test
-    fun `his ice freezes for five seconds, a monster and a player`() {
+    fun `his ice freezes for three seconds, a monster and a player`() {
         val world = mockk<World>(relaxed = true)
         for (spell in BarrowsPets.ICE_SPELLS) {
             for (target in listOf(npc(world), mockk<Player>(relaxed = true))) {
@@ -232,7 +234,7 @@ class BarrowsPetsTests {
                 every { target.attr } returns AttributeMap()
                 every { target.isDead() } returns false
                 BarrowsPets.iceLands(mockk(relaxed = true), target, spell)
-                assertEquals(8, timers[gg.rsmod.game.model.timer.FROZEN_TIMER], "$spell")
+                assertEquals(5, timers[gg.rsmod.game.model.timer.FROZEN_TIMER], "$spell")
                 verify(exactly = 1) { target.graphic(spell.impactGfx!!) }
             }
         }

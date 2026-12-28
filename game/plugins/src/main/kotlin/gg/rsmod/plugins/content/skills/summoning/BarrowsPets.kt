@@ -27,6 +27,7 @@ import gg.rsmod.plugins.api.cfg.Gfx
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Sfx
+import gg.rsmod.plugins.api.ext.NpcHeight
 import gg.rsmod.plugins.api.ext.isProtectedFrom
 import gg.rsmod.plugins.api.ext.heal
 import gg.rsmod.plugins.api.ext.message
@@ -1046,7 +1047,8 @@ object BarrowsPets {
         if (type != null && projectile >= 0) {
             pet.world.spawn(
                 pet.createProjectile(
-                    target, projectile, startHeight = brother.height(type.startHeight), endHeight = type.endHeight, angle = type.angle,
+                    target, projectile, startHeight = brother.height(type.startHeight),
+                    endHeight = NpcHeight.hit(target, type.endHeight), angle = brother.height(type.angle),
                     steepness = type.steepness, delay = type.delay, lifespan = type.delay + Combat.getProjectileLifespan(pet, target.tile, type),
                 ),
             )

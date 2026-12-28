@@ -129,5 +129,11 @@ class GearPetsTests {
         timers.remove(MIASMIC_TIMER)
         BarrowsPets.applyEffect(owner, pet, target, UniquePet.ZURIEL, dealt = 3)
         assertTrue(!timers.has(MIASMIC_TIMER), "not again straight away")
+        timers.remove(gg.rsmod.game.model.timer.MIASMIC_IMMUNITY_TIMER)
+        BarrowsPets.applyEffect(owner, pet, target, UniquePet.ZURIEL, dealt = 3)
+        assertTrue(!timers.has(MIASMIC_TIMER), "the real spell may, a pet only once in ninety seconds")
+        timers.remove(BarrowsPets.MIASMA_PET_TIMER)
+        BarrowsPets.applyEffect(owner, pet, target, UniquePet.ZURIEL, dealt = 3)
+        assertEquals(5, timers[MIASMIC_TIMER], "three seconds")
     }
 }

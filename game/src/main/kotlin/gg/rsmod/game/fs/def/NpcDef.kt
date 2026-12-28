@@ -54,6 +54,10 @@ class NpcDef(
      */
     var chatheadModels: IntArray? = null
 
+    /** The body (opcode 1) and its vertical scale (opcode 98, 128 = as modelled): how tall he stands, for a projectile that flies at him. */
+    var models: IntArray? = null
+    var tall = 128
+
     var examine: String? = null
 
     /**
@@ -78,10 +82,8 @@ class NpcDef(
     ) {
         when (opcode) {
             1 -> {
-                val count = buf.readUnsignedByte()
-                for (i in 0 until count) {
-                    buf.readUnsignedShort()
-                }
+                val count = buf.readUnsignedByte().toInt()
+                models = IntArray(count) { buf.readUnsignedShort() }
             }
             2 -> name = buf.readString()
             12 -> size = buf.readUnsignedByte().toInt()
@@ -115,7 +117,7 @@ class NpcDef(
                 val count = buf.readUnsignedByte()
                 chatheadModels = IntArray(count.toInt()) { buf.readUnsignedShort().toInt() }
             }
-            241 -> repeat(buf.readUnsignedByte().toInt()) { buf.readInt() } // N462: 78 wide model opcode (int model ids above 0xFFFF, archive 37; tools/importer/ModelArchive).
+            241 -> models = IntArray(buf.readUnsignedByte().toInt()) { buf.readInt() } // N462: 78 wide model opcode (int model ids above 0xFFFF, archive 37; tools/importer/ModelArchive).
             242 -> {
                 val count = buf.readUnsignedByte()
                 chatheadModels = IntArray(count.toInt()) { buf.readInt() }
@@ -129,7 +131,7 @@ class NpcDef(
             93 -> visibleMapDot = false
             95 -> combatLevel = buf.readUnsignedShort()
             97 -> width = buf.readUnsignedShort()
-            98 -> buf.readUnsignedShort() // vertical scale (was stored as the head icon)
+            98 -> tall = buf.readUnsignedShort() // vertical scale (was stored as the head icon)
             99 -> render = true
             100 -> buf.readByte()
             101 -> buf.readByte()
