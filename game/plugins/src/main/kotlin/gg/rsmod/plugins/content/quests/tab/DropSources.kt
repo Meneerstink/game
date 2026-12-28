@@ -102,6 +102,16 @@ object DropSources {
             "obor", "bryophyta",
         )
 
+    /**
+     * GIDSEN-DROPS-LOG-2812 (owner 28-12: go through the whole Drop Viewer): monsters with an old 667 drop table that this game never
+     * spawns ("name|level"); nobody can find or kill them, so the viewer leaves them out while none of them stands in the world.
+     */
+    val NEVER_SPAWNED: Set<String> by lazy {
+        requireNotNull(javaClass.getResourceAsStream("/dropviewer/never_spawned.tsv")) { "missing dropviewer/never_spawned.tsv" }
+            .bufferedReader(Charsets.UTF_8).readLines().filter { it.isNotBlank() && !it.startsWith("#") }
+            .map { it.trim().replace('\t', '|') }.toSet()
+    }
+
     @Volatile private var built: List<Source>? = null
 
     /** Every entry; built once from the registered tables ([player] only builds the tables, see [DropTableFactory.tables]). */
@@ -158,6 +168,7 @@ object DropSources {
             val name = npcName(world, table)
             val boss = name.lowercase() in BOSS_NAMES
             val all = (ids + sameName[key].orEmpty()).distinct().sorted().toIntArray()
+            if ("$name|${npcLevel(world, table)}" in NEVER_SPAWNED && all.none { DropViewerPlaces.spawnOf(world, it) != null }) continue
             out += Source("npc:$table", name, table, all, npcLevel(world, table), if (boss) Group.BOSSES else Group.MONSTERS, Kind.NPC, table)
         }
         // TzTok-Jad: no table, the Fire cape comes from the Fight Caves.

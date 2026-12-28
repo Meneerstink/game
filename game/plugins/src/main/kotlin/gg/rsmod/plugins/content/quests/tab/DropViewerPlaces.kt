@@ -63,7 +63,8 @@ object DropViewerPlaces {
                 // CoX: the entrance steps on Mount Quidamortem (cox_raid.plugin.kts, RAIDS_ENTRANCE_STEPS 29777 at 1232,3573).
                 DropSources.Kind.COX -> Tile(1232, 3573)
                 DropSources.Kind.TEMPOROSS -> gg.rsmod.plugins.content.activity.tempoross.TemporossLobby.DOCK
-                else -> spawnOf(world, source.modelNpc)
+                // GIDSEN-DROPS-LOG-2812: any of the monster's ids - 54 entries had no map button because only the one shown was looked up.
+                else -> (spawnOf(world, source.modelNpc) ?: source.npcs.firstNotNullOfOrNull { spawnOf(world, it) })
                     ?: return ENTRANCES[source.name.lowercase()]?.takeIf { source.group == DropSources.Group.BOSSES }?.let { Place(it, 0, multi = false, safe = false, entrance = true) }
             } ?: return null
         return place(world, tile)
