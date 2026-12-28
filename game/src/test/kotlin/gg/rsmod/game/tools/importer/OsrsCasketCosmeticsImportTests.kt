@@ -38,6 +38,11 @@ class OsrsCasketCosmeticsImportTests {
             "Robe bottom of darkness" to "[{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]",
             "Gloves of darkness" to "[{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]",
             "Boots of darkness" to "[{'skill': 6, 'level': 40}, {'skill': 1, 'level': 20}]",
+            "Samurai kasa" to "[{'skill': 1, 'level': 35}]",
+            "Samurai shirt" to "[{'skill': 1, 'level': 35}]",
+            "Samurai gloves" to "[{'skill': 1, 'level': 35}]",
+            "Samurai greaves" to "[{'skill': 1, 'level': 35}]",
+            "Samurai boots" to "[{'skill': 1, 'level': 35}]",
         )
 
     @Test
