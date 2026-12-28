@@ -58,13 +58,46 @@ object QueenMeshes {
     /** The helmet with the bit of chin and neck under it in black: a living face inside spoils it. */
     private fun helmet(m: DonatorPetTool.Meshes) = PetMeshes.recoloured(m.read(71276), listOf(SKIN, 0x143D, 0x144A).associateWith { 0x0008 })
 
+    /**
+     * QUEEN-OF-BONES-2812 / HAUNTED-QUEEN-GLOED-2812 (owner 2026-12-28: "een soort van gouden gloed onder de queen of bones", "geef haunted queen
+     * ook een gloed onder haar als ze zweeft"): the round glow the cache has for the floor (model 15468 of spotanim 3235), lying still under her
+     * while she goes up and down. In two sizes, so it is brightest right below her.
+     */
+    private fun glowing(
+        m: DonatorPetTool.Meshes,
+        body: TexturedMesh667,
+        rim: Int,
+        heart: Int,
+    ): TexturedMesh667 {
+        fun ring(
+            scale: Double,
+            height: Double,
+            colour: Int,
+        ) = PetMeshes.recoloured(PetMeshes.moved(PetMeshes.fine(m.read(FLOOR_GLOW)), scale, doubleArrayOf(0.0, height, 0.0)), mapOf(0 to colour))
+        val glow = PetMeshes.rigged(listOf(limb(ring(1.45, -2.0, rim)), limb(ring(0.95, -8.0, heart))))
+        val floor = rebuilt(PetMeshes.labelled(glow) { GLOW_LABEL }, priority = ByteArray(glow.faces.size))
+        return PetMeshes.rigged(listOf(limb(floor), limb(body)))
+    }
+
+    private const val FLOOR_GLOW = 15468
+
+    /** No bone of the human skeleton moves this label, so the glow stays on the floor. */
+    private const val GLOW_LABEL = 255
+
+    /** Gold, and the pale blue of the ghost outfit. */
+    private const val GOLD = 0x1F4C
+    private const val GOLD_HEART = 0x1F60
+    private const val GHOST_BLUE = 0x7E54
+    private const val GHOST_HEART = 0x7E68
+    private val GLOW_COLOURS = setOf(GOLD, GOLD_HEART, GHOST_BLUE, GHOST_HEART)
+
     fun spooky(m: DonatorPetTool.Meshes): TexturedMesh667 {
-        return lifted(
+        val body =
             PetMeshes.rigged(
                 listOf(limb(helmet(m))) + (MYSTIC_DUSK + listOf(19192, ANCIENT_CAPE, OCCULT)).map { limb(worn(m, it)) } +
                     listOf(STAFF_OF_THE_DEAD, UNHOLY_BOOK).map { limb(held(m, it, HELD_LOW)) },
-            ),
-        )
+            )
+        return glowing(m, lifted(body), GOLD, GOLD_HEART)
     }
 
     /** Two red lights in the dark of the hood (owner: glowing eyes, then "rode ogen ipv blauw"), just before the black that closes it. */
@@ -131,11 +164,14 @@ object QueenMeshes {
         val body = veiled(PetMeshes.rigged(listOf(51319, 51321, 51318, 51320, 8385, ASSEMBLER).map { limb(worn(m, it)) }), alpha)
         // Her weapon, her amulet and her eyes stay clear until she fades away herself.
         val clear = if (alpha == FADED) FADED else 0
-        return lifted(PetMeshes.rigged(listOf(body, veiled(held(m, 44235), clear), veiled(worn(m, POWER), clear), eyes(clear / 2)).map { limb(it) }))
+        val her = lifted(PetMeshes.rigged(listOf(body, veiled(held(m, 44235), clear), veiled(worn(m, POWER), clear), eyes(clear / 2)).map { limb(it) }))
+        return if (alpha == FADED) her else glowing(m, her, GHOST_BLUE, GHOST_HEART)
     }
 
-    /** On the ground again, for the inventory icon. */
-    fun grounded(mesh: TexturedMesh667) = PetMeshes.moved(mesh, shift = doubleArrayOf(0.0, LIFT, 0.0))
+    /** On the ground again and without her glow, for the inventory icon. */
+    fun grounded(mesh: TexturedMesh667) =
+        // The merged mesh of an icon has no labels: the glow is what has its colours.
+        PetMeshes.moved(PetMeshes.faces(mesh) { mesh.colour[it] !in GLOW_COLOURS }, shift = doubleArrayOf(0.0, LIFT, 0.0))
 
     fun spookyHead(m: DonatorPetTool.Meshes) = PetMeshes.head(helmet(m)) { _, at -> at[1] > 260 && at[2] < -100 }
 
