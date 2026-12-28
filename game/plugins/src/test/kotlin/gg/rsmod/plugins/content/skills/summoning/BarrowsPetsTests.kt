@@ -1,7 +1,6 @@
 package gg.rsmod.plugins.content.skills.summoning
 
 import gg.rsmod.game.fs.def.AnimDef
-import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.entity.Npc
@@ -53,8 +52,7 @@ class BarrowsPetsTests {
             val variant = assertNotNull(brother.variant, "${brother.petName} is not in pets_667.tsv")
             assertEquals(brother, BarrowsPets.fighter(variant.npc))
             assertEquals(brother, BarrowsPets.fighter(assertNotNull(Pets.upgradedNpc(variant.npc))), "${brother.petName} carries and fights")
-            val real = SummoningTestCache.definitions.get(NpcDef::class.java, brother.source).combatLevel
-            assertEquals(real, BarrowsPets.combatLevel(variant.npc), "${brother.petName}: the real brother's combat level")
+            assertEquals(brother.combatLevel, BarrowsPets.combatLevel(variant.npc), brother.petName)
             for (anim in listOf(brother.attackAnimation, brother.blockAnimation, BarrowsPets.RISE_ANIMATION, BarrowsPets.FALL_ANIMATION)) {
                 assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, anim), "${brother.petName}: animation $anim")
             }

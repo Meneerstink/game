@@ -380,7 +380,7 @@ RANDOM | I knocked on heaven's door. With a flail. | I can hear people praying. 
         mapOf(
             Brother.AHRIM to "The eldest. He's disappointed in you too.",
             Brother.DHAROK to "Please stop healing him. He hates it.",
-            Brother.GUTHAN to "Check your inventory.",
+            Brother.GUTHAN to "He only wants a sip.",
             Brother.KARIL to "Has never missed. Has hit many wrong things.",
             Brother.TORAG to "Nobody's favourite drop. Please don't tell him.",
             Brother.VERAC to "Left the gods on read.",

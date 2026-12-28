@@ -79,7 +79,7 @@ import java.lang.ref.WeakReference
  *    fought back wherever their owner can ([mayBeAttackedBy]); Protect from Summoning stops them.
  *  - 300 hitpoints (owner, the same evening; before that 600) and their own max hits, one for monsters and one for players (his "de
  *    barrows pets ook nerfen", brother by brother; before that 10-17 on everybody). Not tied to the Steel titan any more.
- *  - the real brothers' combat levels; an attack every 6 ticks, all six of them (owner, the same evening: "en de barrows pets mogen naar
+ *  - an attack every 6 ticks, all six of them (owner, the same evening: "en de barrows pets mogen naar
  *    6 ticks"; the familiars go to 7).
  *  - with a burden trinket they carry AND fight; defeated, what they carry falls to the ground, as a familiar's does.
  *  - a special move by itself, every [SPECIAL_CYCLES] ([specialDue]); no picking up in the middle of a fight ([inFight]).
@@ -149,7 +149,7 @@ object BarrowsPets {
         override val style: StyleType,
         override val focus: FamiliarSkillFocus,
         override val speed: Int,
-        /** The real brother's combat level (OSRS Wiki; checked against npc 2025-2030 in the cache by BarrowsPetsTests). */
+        /** What the player reads behind his name, no strength (owner 2026-12-28: "combat levels zijn akkoord"): below the Steel titan (230). */
         override val combatLevel: Int,
         /** His maximum hit on a monster and on a player (owner 2026-12-26, NERF-2612). */
         override val maxHit: Int,
@@ -176,28 +176,28 @@ object BarrowsPets {
         override val impactSound: Int = -1,
     ) : FightingPet {
         AHRIM(
-            "Blighted Ahrim", Npcs.AHRIM_THE_BLIGHTED, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 6, 98, 8, 6, 8, OsrsSeq.HUMAN_CAST_SURGE, 2079, 10338,
+            "Blighted Ahrim", Npcs.AHRIM_THE_BLIGHTED, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 6, 195, 8, 6, 9, OsrsSeq.HUMAN_CAST_SURGE, 2079, 10338,
             Sfx.FOOT_TRAMP_1, Sfx.BIGGHOST_APPEAR, Effect.DRAIN, Special.DRAIN, drains = Skills.STRENGTH, graphic = OsrsGfx.FIRE_SURGE_CASTING, graphicHeight = 96,
             projectile = OsrsGfx.FIRE_SURGE_TRAVEL, projectileType = ProjectileType.MAGIC, impactGraphic = OsrsGfx.FIRE_SURGE_IMPACT, impactSound = 10337,
         ),
         DHAROK(
-            "1 HP Dharok", Npcs.DHAROK_THE_WRETCHED, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 6, 115, 10, 9, 1, 2067, 2063, Sfx.DHAROK_ATTACK,
+            "1 HP Dharok", Npcs.DHAROK_THE_WRETCHED, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 6, 210, 10, 9, 1, 2067, 2063, Sfx.DHAROK_ATTACK,
             Sfx.DAGGANOTH_PLATE_BODY, Sfx.VANSTROM_LAUGHS, Effect.WRETCHED_STRENGTH, Special.RAGE,
         ),
         GUTHAN(
-            "Vampire Guthan", Npcs.GUTHAN_THE_INFESTED, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 6, 115, 7, 5, 1, 2080, 2063, Sfx.GUTHAN_ATTACK,
+            "Vampire Guthan", Npcs.GUTHAN_THE_INFESTED, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 6, 178, 7, 5, 1, 2080, 2063, Sfx.GUTHAN_ATTACK,
             Sfx.GUTHAN_BREASTPLATE, Sfx.ZOMBIE_MOAN, Effect.INFESTATION, Special.HEAL,
         ),
         KARIL(
-            "Karil the Silent", Npcs.KARIL_THE_TAINTED, StyleType.RANGED, FamiliarSkillFocus.RANGED, 6, 98, 6, 4, 8, 2075, 424, 2695, Sfx.KARIL_SPIKEBODY,
+            "Karil the Silent", Npcs.KARIL_THE_TAINTED, StyleType.RANGED, FamiliarSkillFocus.RANGED, 6, 162, 6, 4, 7, 2075, 424, 2695, Sfx.KARIL_SPIKEBODY,
             Sfx.SKELETONS_HISS, Effect.DRAIN, Special.DRAIN, drains = Skills.RANGED, projectile = 27, projectileType = ProjectileType.BOLT,
         ),
         TORAG(
-            "Tank Torag", Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 6, 115, 7, 5, 1, 2068, 2063, Sfx.TORAG_ATTACK,
+            "Tank Torag", Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 6, 170, 7, 5, 1, 2068, 2063, Sfx.TORAG_ATTACK,
             Sfx.TORAG_BREASTPLATE, Sfx.GHOST_ATTACK2, Effect.DRAIN, Special.DRAIN, drains = Skills.DEFENCE,
         ),
         VERAC(
-            "Verac the Merciless", Npcs.VERAC_THE_DEFILED, StyleType.STAB, FamiliarSkillFocus.ATTACK, 6, 115, 7, 5, 1, 2062, 2063, Sfx.VERAC_ATTACK,
+            "Verac the Merciless", Npcs.VERAC_THE_DEFILED, StyleType.STAB, FamiliarSkillFocus.ATTACK, 6, 174, 7, 5, 1, 2062, 2063, Sfx.VERAC_ATTACK,
             Sfx.VERAC_BRASSARD, Sfx.BIGGHOST_LAUGH, Effect.DEFILER, Special.PIERCE,
         ),
         ;
@@ -376,7 +376,7 @@ object BarrowsPets {
     ): Boolean = target.tile.isWithinRadius(player.tile, Familiar.FOLLOW_RECOVERY_DISTANCE)
 
     /** As far as the pet that reaches furthest shoots. */
-    const val LEAVES_BEHIND = 8
+    const val LEAVES_BEHIND = 9
 
     // ---- fighting ---------------------------------------------------------------------------------------------------
 
@@ -399,7 +399,7 @@ object BarrowsPets {
         // PETFIJN-2712: in the moment between his last hitpoint and his fall he can't be saved into the backpack either, without his rest.
         if (pet.isDead()) return true
         if (!inFight(pet) || PetFilm.of(player) != null) return false
-        player.message("${brother.petName} is in the middle of a fight!")
+        player.message(PetMessages.fill(PetMessages.IN_FIGHT, brother, "", ""))
         return true
     }
 
@@ -442,7 +442,7 @@ object BarrowsPets {
     ): Boolean {
         val refusal =
             when {
-                !validTarget(player, target) -> "Your pet can't attack that target."
+                !validTarget(player, target) -> PetMessages.NOT_THAT
                 else -> placeRefusal(player)
             }
         if (refusal != null) {
@@ -464,12 +464,12 @@ object BarrowsPets {
             return false
         }
         if (!target.isAlive() || target === pet) {
-            if (!silent) player.message("Your pet can't attack that target.")
+            if (!silent) player.message(PetMessages.NOT_THAT)
             return false
         }
         if (!mayFight(player, pet, target, silent)) return false
         if (!player.world.plugins.canAttack(player, target) || !Combat.canEngage(pet, target)) {
-            if (!silent) player.message("You can't order your pet to attack that target.")
+            if (!silent) player.message(PetMessages.NOT_THAT)
             return false
         }
         val fresh = pet.getCombatTarget() == null
@@ -1250,8 +1250,8 @@ object BarrowsPets {
      * experience, for an account that wants to keep a level. Turned on and off with Talk-to, for every fighting pet, kept with the account.
      */
     val XP_LOCK = AttributeKey<Boolean>(persistenceKey = "fighting_pet_xp_lock")
-    const val XP_LOCKED = "Your fighting pets no longer give you combat experience."
-    const val XP_UNLOCKED = "Your fighting pets give you combat experience again."
+    const val XP_LOCKED = "Your combat pets no longer give you combat experience."
+    const val XP_UNLOCKED = "Your combat pets give you combat experience again."
 
     /** Seconds the player's defeated pet still rests, 0 when any fighting pet may come out. */
     fun restSeconds(player: Player): Int {
@@ -1272,11 +1272,7 @@ object BarrowsPets {
         // Owner 2026-12-26: what a defeated pet carries falls where he fell, as a familiar's does.
         if (Pets.isUpgradedNpc(npc.id)) BeastOfBurden.dropAtFamiliar(owner, npc.tile, brother.petName)
         val inBackpack = Pets.defeated(owner)
-        owner.message(
-            PetMessages.OURS +
-                if (inBackpack) "Your ${brother.petName} has been defeated and returns to your backpack."
-                else "Your ${brother.petName} has been defeated. You have no room, so Perdu at the Grand Exchange is looking after him.",
-        )
+        PetMessages.lost(owner, brother, inBackpack)
     }
 
     // ---- from Perdu ----------------------------------------------------------------------------------------------------

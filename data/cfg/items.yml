@@ -257722,7 +257722,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21495
   name: "Skeletal battlestaff of water"
@@ -257755,7 +257756,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21496
   name: "Skeletal battlestaff of air"
@@ -257788,7 +257790,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21497
   name: "Skeletal battlestaff of earth."
@@ -257821,7 +257824,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21498
   name: "Necromancer's fire staff"
@@ -257986,7 +257990,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21503
   name: "Necromancer's lava staff"
@@ -258052,7 +258057,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21505
   name: "Necromancer's mud staff"
@@ -258118,7 +258124,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 0, 'level': 30}, {'skill': 6, 'level': 30}]
 - id: 21507
   name: "Necromancer's steam staff"
@@ -262430,7 +262437,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 77}, {'skill': 0, 'level': 40}]
 - id: 21778
   name: "Bane ore"
@@ -319429,37 +319437,37 @@
   equipment: null
 - id: 26268
   name: "Blighted Ahrim"
-  examine: "A tiny Ahrim the Blighted. He still mutters spells."
+  examine: "The eldest. He's disappointed in you too."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26270
   name: "1 HP Dharok"
-  examine: "A tiny Dharok the Wretched. Mind the greataxe."
+  examine: "Please stop healing him. He hates it."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26272
   name: "Vampire Guthan"
-  examine: "A tiny Guthan the Infested, spear and all."
+  examine: "He only wants a sip."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26274
   name: "Karil the Silent"
-  examine: "A tiny Karil the Tainted. He never misses a step."
+  examine: "Has never missed. Has hit many wrong things."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26276
   name: "Tank Torag"
-  examine: "A tiny Torag the Corrupted with his two hammers."
+  examine: "Nobody's favourite drop. Please don't tell him."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26278
   name: "Verac the Merciless"
-  examine: "A tiny Verac the Defiled, swinging his flail."
+  examine: "Left the gods on read."
   tradeable: false
   weight: 1.0
   equipment: null
@@ -320781,7 +320789,7 @@
   equipment: null
 - id: 26439
   name: "Durial321"
-  examine: "I should really bank my party hat."
+  examine: "He should really bank that party hat."
   tradeable: false
   weight: 1.0
   equipment: null
