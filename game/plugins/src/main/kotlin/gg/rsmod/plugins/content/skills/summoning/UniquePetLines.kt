@@ -1142,7 +1142,7 @@ SPECIAL | Boys! Dig yourselves out! We've got work! | Rise and shine, you lazy b
 WEAK | I felt that. I hate feeling things. | My ribs! I only have twenty-four!
 DEFEATED | So this is... how the others felt... | Cold... finally...
 KILL_PLAYER | Crossed off the list. Next noob. | Dead on time. I'm a professional.
-WINS | Job done. Send the bill. | Didn't even need the second bolt.
+WINS | Cold case closed. By me. | Didn't even need the second bolt.
 OWNER_DIES | You died? Who signs my invoice now?
 OWNER_DIES_PLAYER | Nice shot, noob. I'm not for hire. Well. How much?
 OWNER_DIES_WEAK | Killed by THAT? I'm not putting that on my record.
