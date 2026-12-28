@@ -13,6 +13,7 @@ import java.io.File
  *  - `data/cfg/look667/seqs.tsv`: new sequence, rev-667 sequence, the sequence whose frame sounds it carries (`-` = silent). A rev-667 movement
  *    often plays sounds of its own; the sounds of a monster stay what they are now, so such a movement is copied with the current sounds
  *  - `data/cfg/look667/bas.tsv`: new BAS, rev-667 BAS, `from>to` sequences in it that are replaced by those copies
+ *  - `data/cfg/look667/newnpcs.tsv`: new npc, the npc it is a copy of, name (the revenants: the OSRS ones stay in the cache)
  *  - `data/cfg/look667/names.tsv`: item, old name, new name (cache name; items.yml carries the same name)
  * Colours: `bron` = the source's own recolour table, `-` = none, else `from>to from>to`. Read by [Look667ToolTests] too.
  *
@@ -23,6 +24,7 @@ object Look667Tool {
     private const val ITEMS = 19
     private const val NPCS = 18
     private const val SEQS = 20
+    private val HEADS = setOf(60, 242)
     private const val CONFIG = 2
     private const val BAS_GROUP = 32
 
@@ -80,8 +82,10 @@ object Look667Tool {
 
     fun npcLook(target: ByteArray, source: ByteArray, scale: Pair<Int, Int>?, table: List<Pair<Int, Int>>?, bas: Int = -1): ByteArray {
         fun u16(op: Int, v: Int) = byteArrayOf(op.toByte(), (v ushr 8).toByte(), v.toByte())
+        // A rev-667 boss has no chathead: a pet of it keeps the head it talks with.
+        val headless = NpcLookCopyTool.segments(source).none { it.first in HEADS }
         return join(
-            NpcLookCopyTool.segments(target).filter { it.first !in NPC_LOOK }.map { it.second } +
+            NpcLookCopyTool.segments(target).filter { it.first !in NPC_LOOK || (headless && it.first in HEADS) }.map { it.second } +
                 NpcLookCopyTool.segments(source)
                     .filter { it.first in NPC_LOOK && (it.first != 40 || table == null) && (scale == null || it.first !in setOf(97, 98)) && (bas < 0 || it.first != 127) }.map { it.second } +
                 listOfNotNull(table?.let(::recolour)) + (scale?.let { listOf(u16(97, it.first), u16(98, it.second)) } ?: emptyList()) +
@@ -200,10 +204,10 @@ object Look667Tool {
         fun read(index: Int, id: Int, bits: Int): ByteArray =
             now[index to id] ?: library.data(index, id ushr bits, id and ((1 shl bits) - 1)) ?: error("index $index id $id missing")
         fun put(index: Int, id: Int, bits: Int, bytes: ByteArray, label: String) {
-            val original = library.data(index, id ushr bits, id and ((1 shl bits) - 1))!!
+            val original = library.data(index, id ushr bits, id and ((1 shl bits) - 1))
             now[index to id] = bytes
-            if (bytes.contentEquals(original)) mutations.remove(index to id)
-            else mutations[index to id] = CacheMutation(index, id ushr bits, id and ((1 shl bits) - 1), bytes, label, CacheItemProbeTool.sha1(original))
+            if (original != null && bytes.contentEquals(original)) mutations.remove(index to id)
+            else mutations[index to id] = CacheMutation(index, id ushr bits, id and ((1 shl bits) - 1), bytes, label, original?.let { CacheItemProbeTool.sha1(it) })
         }
         // `--ours`: the new sequences / BAS of an earlier run may be overwritten (a changed table).
         fun add(index: Int, group: Int, file: Int, id: Int, bytes: ByteArray, label: String) {
@@ -227,6 +231,12 @@ object Look667Tool {
             if (mode in setOf("npcs", "all")) rows("bas.tsv").forEach { (id, look, swaps) ->
                 val source = library.data(CONFIG, BAS_GROUP, look.toInt()) ?: error("BAS $look missing")
                 add(CONFIG, BAS_GROUP, id.toInt(), id.toInt(), basWith(source, colours(swaps)!!.toMap()), "look667 bas $id <- $look")
+            }
+            // A new npc starts as a copy of an npc that exists; its row in npcs.tsv then gives it the look. The npc it copies stays as it is.
+            if (mode in setOf("npcs", "all")) rows("newnpcs.tsv").forEach { (id, copy, name) ->
+                val there = library.data(NPCS, id.toInt() ushr 7, id.toInt() and 0x7F)
+                check(there == null || npcName(there) == name) { "npc $id is taken by '${npcName(there!!)}'" }
+                now[NPCS to id.toInt()] = read(NPCS, copy.toInt(), 7)
             }
             if (mode in setOf("npcs", "all")) npcs().forEach { r ->
                 val target = read(NPCS, r.id, 7)

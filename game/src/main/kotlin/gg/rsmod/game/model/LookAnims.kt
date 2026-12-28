@@ -19,6 +19,11 @@ object LookAnims {
         if (!file.exists()) emptyMap()
         else file.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }.associate { key(it[0].toInt(), it[1].toInt()) to it[2].toInt() }
 
+    /** `newnpcs.tsv`: npc -> its copy with the rev-667 look (columns: copy, npc, name). */
+    fun copies(): Map<Int, Int> =
+        File(RspsPaths.data("cfg/look667/newnpcs.tsv")).let { f -> if (f.exists()) f.readLines() else emptyList() }
+            .filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }.associate { it[1].toInt() to it[0].toInt() }
+
     private fun key(npc: Int, anim: Int) = (npc.toLong() shl 32) or anim.toLong()
 
     /** The sequence npc [npc] shows for sequence [anim]: its rev-667 one, or [anim] itself. */

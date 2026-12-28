@@ -133,10 +133,10 @@
 15397	15649	9439	King kurask attack
 15397	15647	9441	King kurask block
 15397	15648	9440	King kurask death
-15399	18058	18531	Marble gargoyle attack
-15399	18060	18532	Marble gargoyle block
+15399	18058	18533	Marble gargoyle attack
+15399	18060	18534	Marble gargoyle block
 15399	18061	1532	Marble gargoyle death
-15399	18059	18531	Marble gargoyle alt
+15399	18059	18533	Marble gargoyle alt
 15400	15658	2731	Night beast attack
 15400	15659	2732	Night beast block
 15400	15660	2733	Night beast death
@@ -185,30 +185,30 @@
 15446	15611	14247	Bronze dragon attack
 15446	16161	14249	Bronze dragon block
 15446	15612	14248	Bronze dragon death
-15446	15610	18534	Bronze dragon fire
+15446	15610	18536	Bronze dragon fire
 15447	15611	14247	Iron dragon attack
 15447	16161	14249	Iron dragon block
 15447	15612	14248	Iron dragon death
-15447	15610	18534	Iron dragon fire
+15447	15610	18536	Iron dragon fire
 15448	15611	14247	Steel dragon attack
 15448	16161	14249	Steel dragon block
 15448	15612	14248	Steel dragon death
-15448	15610	18534	Steel dragon fire
+15448	15610	18536	Steel dragon fire
 15449	16151	6562	Hellhound attack
 15449	16152	6566	Hellhound block
 15449	16153	6576	Hellhound death
-15450	18188	18535	Ankou attack
+15450	18188	18537	Ankou attack
 15450	16113	425	Ankou block
 15450	15707	836	Ankou death
 15451	15691	391	Shade attack
 15451	15692	399	Shade block
 15451	15693	843	Shade death
-15452	18170	18537	Dagannoth attack
-15452	18169	18538	Dagannoth block
-15452	18171	18539	Dagannoth death
-15453	18170	18537	Dagannoth attack
-15453	18169	18538	Dagannoth block
-15453	18171	18539	Dagannoth death
+15452	18170	18539	Dagannoth attack
+15452	18169	18540	Dagannoth block
+15452	18171	18541	Dagannoth death
+15453	18170	18539	Dagannoth attack
+15453	18169	18540	Dagannoth block
+15453	18171	18541	Dagannoth death
 15454	16148	4652	Hill Giant attack
 15454	16149	4651	Hill Giant block
 15454	16150	4653	Hill Giant death
@@ -233,20 +233,20 @@
 15465	18178	5498	Twisted Banshee attack
 15465	18180	9451	Twisted Banshee block
 15465	18179	9378	Twisted Banshee death
-15466	16160	18543	Brutal blue dragon attack
+15466	16160	18545	Brutal blue dragon attack
 15466	16161	12251	Brutal blue dragon block
 15466	15612	12250	Brutal blue dragon death
-15466	15610	18544	Brutal blue dragon fire
+15466	15610	18546	Brutal blue dragon fire
 15466	18168	14244	Brutal blue dragon cast
-15467	16160	18543	Brutal red dragon attack
+15467	16160	18545	Brutal red dragon attack
 15467	16161	12251	Brutal red dragon block
 15467	15612	12250	Brutal red dragon death
-15467	15610	18544	Brutal red dragon fire
+15467	15610	18546	Brutal red dragon fire
 15467	18168	14244	Brutal red dragon cast
-15468	16160	18543	Brutal black dragon attack
+15468	16160	18545	Brutal black dragon attack
 15468	16161	12251	Brutal black dragon block
 15468	15612	12250	Brutal black dragon death
-15468	15610	18544	Brutal black dragon fire
+15468	15610	18546	Brutal black dragon fire
 15468	18168	14244	Brutal black dragon cast
 15469	18050	9102	Mutated Bloodveld attack
 15469	18051	9132	Mutated Bloodveld block
@@ -260,7 +260,7 @@
 15472	18185	9466	Deviant spectre attack
 15472	18187	9468	Deviant spectre block
 15472	18186	9467	Deviant spectre death
-15479	18188	18535	Dark Ankou attack
+15479	18188	18537	Dark Ankou attack
 15479	16113	425	Dark Ankou block
 15479	15707	836	Dark Ankou death
 15629	17608	1312	Sand Crab attack
@@ -269,3 +269,36 @@
 15802	17608	1312	Sand Crab attack
 15802	17609	1313	Sand Crab block
 15802	17610	1314	Sand Crab death
+16137	16142	7407	Revenant imp attack
+16137	16143	7404	Revenant imp block
+16137	16144	7408	Revenant imp death
+16138	15643	7449	Revenant goblin attack
+16138	15642	7450	Revenant goblin block
+16138	15641	7448	Revenant goblin death
+16139	15646	7481	Revenant pyrefiend attack
+16139	15645	7483	Revenant pyrefiend block
+16139	15644	7482	Revenant pyrefiend death
+16140	16145	7418	Revenant hobgoblin attack
+16140	16146	7420	Revenant hobgoblin block
+16140	16147	7419	Revenant hobgoblin death
+16141	16148	7453	Revenant cyclops attack
+16141	16149	7455	Revenant cyclops block
+16141	16150	7454	Revenant cyclops death
+16142	16151	7460	Revenant hellhound attack
+16142	16152	7462	Revenant hellhound block
+16142	16153	7461	Revenant hellhound death
+16143	16154	7474	Revenant demon attack
+16143	16155	7476	Revenant demon block
+16143	16156	7475	Revenant demon death
+16144	16157	7411	Revenant ork attack
+16144	16158	7413	Revenant ork block
+16144	16159	7412	Revenant ork death
+16145	15658	7467	Revenant dark beast attack
+16145	15659	7469	Revenant dark beast block
+16145	15660	7468	Revenant dark beast death
+16146	15783	7441	Revenant knight attack
+16146	15706	7443	Revenant knight block
+16146	15707	7442	Revenant knight death
+16147	16160	18547	Revenant dragon attack
+16147	16161	14264	Revenant dragon block
+16147	15612	14265	Revenant dragon death
