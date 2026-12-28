@@ -14,6 +14,8 @@ enum class CookingData(
     val secondaryCooked: Int? = null,
     val leftover: Int? = null,
     val rangeOnly: Boolean = false,
+    /** The skewered meats: only over a fire (OSRS Wiki "Iron spit"). */
+    val fireOnly: Boolean = false,
     // OSRS burn curves (friendscape or-cache Cooking.kt = OSRS Wiki burn charts): lowChance/highChance are the fire
     // curve and every surface without its own curve; range* only on a range, gauntlet* with gauntlets of cooking worn.
     val rangeLowChance: Int? = null,
@@ -568,6 +570,24 @@ enum class CookingData(
         experience = 30.0,
         lowChance = 128,
         highChance = 512,
+    ),
+    // SKILLS-2812, OSRS Wiki "Roast bird meat", "Roast rabbit", "Roast beast meat" and "Cooked chompy": raw meat of the Hunter catches on
+    // an iron spit, roasted over a fire; the spit comes back. The meat had no use at all.
+    SKEWERED_BIRD_MEAT(
+        raw = Items.SKEWERED_BIRD_MEAT, cooked = Items.ROAST_BIRD_MEAT, burnt = Items.BURNT_BIRD_MEAT,
+        levelRequirement = 11, experience = 62.5, lowChance = 155, highChance = 255, leftover = Items.IRON_SPIT, fireOnly = true,
+    ),
+    SKEWERED_RABBIT(
+        raw = Items.SKEWERED_RABBIT, cooked = Items.ROAST_RABBIT, burnt = Items.BURNT_RABBIT,
+        levelRequirement = 16, experience = 72.5, lowChance = 160, highChance = 255, leftover = Items.IRON_SPIT, fireOnly = true,
+    ),
+    SKEWERED_BEAST(
+        raw = Items.SKEWERED_BEAST, cooked = Items.ROAST_BEAST_MEAT, burnt = Items.BURNT_BEAST_MEAT,
+        levelRequirement = 21, experience = 82.5, lowChance = 180, highChance = 255, leftover = Items.IRON_SPIT, fireOnly = true,
+    ),
+    SKEWERED_CHOMPY(
+        raw = Items.SKEWERED_CHOMPY, cooked = Items.COOKED_CHOMPY_7228, burnt = Items.BURNT_CHOMPY,
+        levelRequirement = 30, experience = 100.0, lowChance = 200, highChance = 255, leftover = Items.IRON_SPIT, fireOnly = true,
     ),
     CHICKEN(
         raw = Items.RAW_CHICKEN,

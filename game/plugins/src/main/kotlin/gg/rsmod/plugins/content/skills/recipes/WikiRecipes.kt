@@ -37,6 +37,8 @@ object WikiRecipes {
         val toolOnPart: Boolean = true,
         /** Every part can be used on the first one, not only the second (the half baked gnome dishes). */
         val anyPart: Boolean = false,
+        /** A second skill that is asked too, without experience: skill to level. */
+        val also: Pair<Int, Int>? = null,
     ) {
         /** The two items a player uses on each other; the tool on the first part works as well. */
         val pairs: List<Pair<Int, Int>>
@@ -141,6 +143,18 @@ object WikiRecipes {
                 add(Recipe(juice, linkedMapOf(fruit to count, Items.BEER_GLASS to 1), tool = Items.PESTLE_AND_MORTAR, skill = Skills.COOKING, xp = 5.0,
                     line = "You squeeze the sq'irks into the empty glass."))
             }
+            // SKILLS-2812: one part and a tool; the OSRS Wiki recipe tables of 28-12-2026.
+            for ((raw, skewered, level) in listOf(
+                Triple(Items.RAW_BIRD_MEAT, Items.SKEWERED_BIRD_MEAT, 11), Triple(Items.RAW_RABBIT, Items.SKEWERED_RABBIT, 16),
+                Triple(Items.RAW_BEAST_MEAT, Items.SKEWERED_BEAST, 21), Triple(Items.RAW_CHOMPY, Items.SKEWERED_CHOMPY, 30),
+            )) {
+                add(Recipe(skewered, linkedMapOf(raw to 1, Items.IRON_SPIT to 1), skill = Skills.COOKING, level = level, also = Skills.FIREMAKING to 20,
+                    ticks = 1, line = "You put the meat on the spit."))
+            }
+            add(Recipe(Items.KEBBIT_BOLTS, linkedMapOf(Items.KEBBIT_SPIKE to 1), amount = 12, tool = Items.CHISEL, skill = Skills.FLETCHING, level = 32,
+                xp = 5.8, ticks = 3, line = "You carve the kebbit spike into bolts."))
+            add(Recipe(Items.LONG_KEBBIT_BOLTS, linkedMapOf(Items.LONG_KEBBIT_SPIKE to 1), amount = 12, tool = Items.CHISEL, skill = Skills.FLETCHING, level = 42,
+                xp = 7.9, line = "You carve the kebbit spike into bolts."))
             addAll(GnomeCooking.RECIPES)
         }
 
@@ -163,6 +177,9 @@ object WikiRecipes {
     fun refusal(player: Player, recipe: Recipe, name: (Int) -> String): String? {
         if (recipe.skill >= 0 && player.skills.getCurrentLevel(recipe.skill) < recipe.level) {
             return "You need a ${Skills.getSkillName(player.world, recipe.skill)} level of ${recipe.level} to make this."
+        }
+        recipe.also?.let { (skill, level) ->
+            if (player.skills.getCurrentLevel(skill) < level) return "You need a ${Skills.getSkillName(player.world, skill)} level of $level to make this."
         }
         recipe.tool?.let { if (!player.inventory.contains(it)) return "You need a ${name(it).lowercase()} to do that." }
         recipe.parts.forEach { (id, n) ->

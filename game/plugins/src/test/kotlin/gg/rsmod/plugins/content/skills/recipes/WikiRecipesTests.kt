@@ -4,7 +4,11 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.mechanics.exchange.GeHouseLoops
 import gg.rsmod.plugins.content.mechanics.exchange.GeHouseQuote
+import gg.rsmod.plugins.content.skills.cooking.CookingData
 import gg.rsmod.plugins.content.skills.fletching.feathering.FeatheringData
+import gg.rsmod.plugins.content.skills.smithing.data.BarProducts
+import gg.rsmod.plugins.content.skills.smithing.data.BarType
+import gg.rsmod.plugins.content.skills.smithing.data.SmeltingData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -65,5 +69,37 @@ class WikiRecipesTests {
     fun `the house never pays more for soft clay than the clay costs`() {
         val quote = GeHouseLoops.bound(Items.SOFT_CLAY, GeHouseQuote(300, 290)) { id -> if (id == Items.CLAY) GeHouseQuote(100, 90) else null }
         assertTrue(quote.bid <= 100, "bid ${quote.bid}")
+    }
+
+    @Test
+    fun `raw meat goes on the spit at its cooking level with firemaking 20 and roasts over a fire only`() {
+        val expected =
+            mapOf(
+                Items.SKEWERED_BIRD_MEAT to (11 to 62.5), Items.SKEWERED_RABBIT to (16 to 72.5),
+                Items.SKEWERED_BEAST to (21 to 82.5), Items.SKEWERED_CHOMPY to (30 to 100.0),
+            )
+        for ((skewered, stats) in expected) {
+            val recipe = of(skewered).single()
+            assertEquals(stats.first, recipe.level)
+            assertEquals(Skills.FIREMAKING to 20, recipe.also)
+            val roast = CookingData.cookingDefinitions.getValue(skewered)
+            assertEquals(stats, roast.levelRequirement to roast.experience)
+            assertEquals(Items.IRON_SPIT, roast.leftover)
+            assertTrue(roast.fireOnly && !roast.rangeOnly)
+        }
+    }
+
+    @Test
+    fun `a kebbit spike becomes twelve bolts with a chisel`() {
+        assertEquals(listOf(12, 32), of(Items.KEBBIT_BOLTS).single().let { listOf(it.amount, it.level) })
+        assertEquals(listOf(12, 42), of(Items.LONG_KEBBIT_BOLTS).single().let { listOf(it.amount, it.level) })
+        assertEquals(listOf(Items.CHISEL to Items.KEBBIT_SPIKE), of(Items.KEBBIT_BOLTS).single().pairs)
+    }
+
+    @Test
+    fun `blurite and the iron spit ask the OSRS levels`() {
+        assertEquals(13, SmeltingData.BLURITE.levelRequired)
+        assertEquals(17.5, BarType.BLURITE.experience)
+        assertEquals(17, BarProducts.IRON_SPIT.level)
     }
 }

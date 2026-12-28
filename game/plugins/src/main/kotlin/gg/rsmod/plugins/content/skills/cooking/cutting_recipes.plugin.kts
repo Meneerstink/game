@@ -30,7 +30,12 @@ on_item_on_item(item1 = Items.BOWL, item2 = Items.GARLIC) {
     player.filterableMessage("You chop the garlic into the bowl.")
 }
 
+// SKILLS-2812, OSRS Wiki "Uncooked egg": Cooking 13.
 on_item_on_item(item1 = Items.BOWL, item2 = Items.EGG) {
+    if (player.skills.getCurrentLevel(Skills.COOKING) < 13) {
+        player.message("You need a Cooking level of 13 to make this.")
+        return@on_item_on_item
+    }
     player.inventory.remove(Items.BOWL)
     player.inventory.remove(Items.EGG)
     player.inventory.add(Items.UNCOOKED_EGG)

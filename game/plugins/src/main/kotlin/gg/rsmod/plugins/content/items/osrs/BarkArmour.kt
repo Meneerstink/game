@@ -19,8 +19,8 @@ import kotlin.math.floor
  *   with the Sanguinesti staff.
  * - Creation: the matching splitbark piece used on the Nature Altar (nature runes) / Blood Altar (blood runes): gauntlets and boots 100 runes
  *   (42 / 77 Runecraft), helm 250 runes (46 / 79), body and legs 500 runes (48 / 81).
- * ADAPTED: the scaled heal is rounded down. NOT ENFORCED: the Runescroll of swampbark / bloodbark unlock (item absent in 667). No
- * experience is stated for infusing.
+ * ADAPTED: the scaled heal is rounded down. NOT ENFORCED: the Runescroll of swampbark / bloodbark unlock (item absent in 667).
+ * Runecraft experience (recipe tables, 28-12-2026): 5 gauntlets and boots, 12.5 helm, 25 body and legs.
  */
 object BarkArmour {
     const val BIND_TICKS_PER_PIECE = 2
@@ -37,20 +37,21 @@ object BarkArmour {
         val rune: Int,
         val runes: Int,
         val runecraftLevel: Int,
+        val xp: Double,
     )
 
     val INFUSIONS =
         listOf(
-            Infusion(Items.SPLITBARK_GAUNTLETS, Items.SWAMPBARK_GAUNTLETS, Items.NATURE_RUNE, 100, 42),
-            Infusion(Items.SPLITBARK_BOOTS, Items.SWAMPBARK_BOOTS, Items.NATURE_RUNE, 100, 42),
-            Infusion(Items.SPLITBARK_HELM, Items.SWAMPBARK_HELM, Items.NATURE_RUNE, 250, 46),
-            Infusion(Items.SPLITBARK_BODY, Items.SWAMPBARK_BODY, Items.NATURE_RUNE, 500, 48),
-            Infusion(Items.SPLITBARK_LEGS, Items.SWAMPBARK_LEGS, Items.NATURE_RUNE, 500, 48),
-            Infusion(Items.SPLITBARK_GAUNTLETS, Items.BLOODBARK_GAUNTLETS, Items.BLOOD_RUNE, 100, 77),
-            Infusion(Items.SPLITBARK_BOOTS, Items.BLOODBARK_BOOTS, Items.BLOOD_RUNE, 100, 77),
-            Infusion(Items.SPLITBARK_HELM, Items.BLOODBARK_HELM, Items.BLOOD_RUNE, 250, 79),
-            Infusion(Items.SPLITBARK_BODY, Items.BLOODBARK_BODY, Items.BLOOD_RUNE, 500, 81),
-            Infusion(Items.SPLITBARK_LEGS, Items.BLOODBARK_LEGS, Items.BLOOD_RUNE, 500, 81),
+            Infusion(Items.SPLITBARK_GAUNTLETS, Items.SWAMPBARK_GAUNTLETS, Items.NATURE_RUNE, 100, 42, 5.0),
+            Infusion(Items.SPLITBARK_BOOTS, Items.SWAMPBARK_BOOTS, Items.NATURE_RUNE, 100, 42, 5.0),
+            Infusion(Items.SPLITBARK_HELM, Items.SWAMPBARK_HELM, Items.NATURE_RUNE, 250, 46, 12.5),
+            Infusion(Items.SPLITBARK_BODY, Items.SWAMPBARK_BODY, Items.NATURE_RUNE, 500, 48, 25.0),
+            Infusion(Items.SPLITBARK_LEGS, Items.SWAMPBARK_LEGS, Items.NATURE_RUNE, 500, 48, 25.0),
+            Infusion(Items.SPLITBARK_GAUNTLETS, Items.BLOODBARK_GAUNTLETS, Items.BLOOD_RUNE, 100, 77, 5.0),
+            Infusion(Items.SPLITBARK_BOOTS, Items.BLOODBARK_BOOTS, Items.BLOOD_RUNE, 100, 77, 5.0),
+            Infusion(Items.SPLITBARK_HELM, Items.BLOODBARK_HELM, Items.BLOOD_RUNE, 250, 79, 12.5),
+            Infusion(Items.SPLITBARK_BODY, Items.BLOODBARK_BODY, Items.BLOOD_RUNE, 500, 81, 25.0),
+            Infusion(Items.SPLITBARK_LEGS, Items.BLOODBARK_LEGS, Items.BLOOD_RUNE, 500, 81, 25.0),
         )
 
     private fun worn(player: Player): Set<Int> = EquipmentType.values().mapNotNull { player.getEquipment(it)?.id }.toSet()

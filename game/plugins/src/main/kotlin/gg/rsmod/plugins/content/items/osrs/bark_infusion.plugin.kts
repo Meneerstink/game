@@ -22,5 +22,6 @@ BarkArmour.INFUSIONS.forEach { infusion ->
         player.inventory.remove(infusion.rune, infusion.runes)
         player.inventory.remove(infusion.splitbark, 1)
         player.inventory.add(infusion.result, 1)
+        player.addXp(Skills.RUNECRAFTING, infusion.xp)
     }
 }
