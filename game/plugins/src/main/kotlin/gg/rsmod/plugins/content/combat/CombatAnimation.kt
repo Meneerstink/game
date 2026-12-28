@@ -354,7 +354,7 @@ enum class CombatAnimation(
         style(CombatStyle.THIRD, Animation(13691)),
         blockAnimation = Animation(1661),
         weaponType = WeaponType.HAMMER,
-        itemIds = listOf(Items.TZHAARKETOM),
+        itemIds = listOf(Items.TZHAARKETOM, 23770), // 23770 = Tzhaar-ket-om (t)
     ),
     TOKTZ_XIL_UL_OWN(
         style(CombatStyle.FIRST, Animation(2614)),
