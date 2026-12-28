@@ -112,6 +112,8 @@ object AllSettingsData {
             Row(4, 1, "Camera zoom distance", "Use the slider to change the camera zoom level.", emptyList(), 14, "", 0),
             Row(4, 0, "Scroll wheel can change zoom distance", "When enabled, the scroll wheel can change the camera zoom.", emptyList(), 13, "", 0),
             Row(4, 0, "Full screen", "When enabled, the client will be displayed in full screen mode.", emptyList(), 241, "", 0),
+            Row(4, 0, "Transparent side panel", "When enabled, your side panel will be transparent.", emptyList(), 2, "", 0),
+            Row(4, 0, "Transparent chatbox", "When enabled, in resizable mode make the chatbox background transparent.", emptyList(), 11, "", 0),
             Row(5, 5, "Options", "", emptyList(), -1, "", 0),
             Row(5, 0, "Accept aid", "When enabled, helpful spells that target other players can be cast on you.", emptyList(), 59, "", 0),
             Row(5, 0, "Deep Wilderness lever default option", "When enabled, the deep Wilderness teleport lever will take you to Edgeville by default instead of Ardougne.", emptyList(), 296, "", 0),
@@ -207,6 +209,7 @@ object AllSettingsData {
             16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, // controls: the fourteen side-panel keybinds
             15, 14, 13, // display: brightness, zoom, scroll-wheel zoom
             241, // display: full screen (FULLSCREEN_BOX_SCRIPT, ALLSETTINGS-BUGS-2212/01)
+            2, 11, // display: transparent side panel / chatbox (owner 28-12, client RspsSidePanel / RspsChatbox)
             214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 239, // Quest List (QuestListSettings, ALLSETTINGS-BUGS-2212/06)
             59, // accept aid
             12, // game client layout

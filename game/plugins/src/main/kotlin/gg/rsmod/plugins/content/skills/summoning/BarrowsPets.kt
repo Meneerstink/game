@@ -387,10 +387,7 @@ object BarrowsPets {
         player: Player,
         pet: Npc,
     ) {
-        val target = pet.getCombatTarget() ?: return
-        if (target.tile.isWithinRadius(player.tile, LEAVES_BEHIND)) return
-        pet.removeCombatTarget()
-        pet.resetFacePawn()
+        FamiliarCombat.cameBack(player, pet)
     }
 
     /**
@@ -501,6 +498,7 @@ object BarrowsPets {
             return false
         }
         val fresh = pet.getCombatTarget() == null
+        if (!silent) FamiliarCombat.ordered(pet)
         pet.attack(target)
         val fights = pet.getCombatTarget() === target
         if (fights && fresh) {
@@ -520,6 +518,7 @@ object BarrowsPets {
         if (current != null && !retarget) return
         val target = FamiliarCombat.ownerAssistTarget(player, FamiliarAssistMode.ASSIST) ?: return
         if (target === current || !validTarget(player, target) || !nearOwner(player, target)) return
+        if (!retarget && FamiliarCombat.leftBehind(player, pet, target)) return
         command(player, target, silent = true)
     }
 
@@ -542,16 +541,17 @@ object BarrowsPets {
         pet.smartPathfinding = true
         var stepped = false
         var stuck = 0
-        while (live(owner, pet) && pet.canEngageCombat(target) && mayFight(owner, pet, target, silent = true)) {
+        val shoots = brother.combatClass != CombatClass.MELEE
+        // Following, he keeps up with a running owner; an enemy that runs he keeps up with as well.
+        pet.attr[gg.rsmod.game.model.attr.NPC_RUNS_ATTR] = true
+        while (live(owner, pet) && pet.canEngageCombat(target) && !FamiliarCombat.leftBehind(owner, pet, target) && mayFight(owner, pet, target, silent = true)) {
             if (!pet.isAttackDelayReady()) {
-                task.wait(1)
-                target = pet.getCombatTarget() ?: break
+                target = FamiliarCombat.keepUp(task, pet, 1, brother.range, shoots, stays = PetFilm.of(owner) != null) ?: break
                 continue
             }
             pet.facePawn(target)
             // A pet that shoots stays where he has his target in sight: the shared range check only knows the target's east and north side, and
             // sent him back onto his owner's tile from any other.
-            val shoots = brother.combatClass != CombatClass.MELEE
             val inSight = shoots && inSight(pet.world.collision, pet.tile, target.tile, target.getSize(), brother.range)
             if (!inSight && !pet.moveToAttackRange(task, target, brother.range, shoots)) {
                 // Near enough but something stands in between: no route "to within range" exists then, so he walks round it, up to the target.
@@ -583,9 +583,9 @@ object BarrowsPets {
             }
             attack(pet, owner, target, brother)
             pet.postAttackLogic(target)
-            task.wait(brother.speed)
-            target = pet.getCombatTarget() ?: break
+            target = FamiliarCombat.keepUp(task, pet, brother.speed, brother.range, shoots, stays = film != null) ?: break
         }
+        pet.attr.remove(gg.rsmod.game.model.attr.NPC_RUNS_ATTR)
         pet.smartPathfinding = false
         pet.resetFacePawn()
         pet.removeCombatTarget()

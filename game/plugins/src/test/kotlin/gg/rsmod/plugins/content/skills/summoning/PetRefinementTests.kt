@@ -190,6 +190,37 @@ class PetRefinementTests {
 
     // ---- the little one behind a pet ----
 
+    /** SPELER-20261228-3: fetched back beside his owner, he does not run back to the enemy he was fetched away from. */
+    @Test
+    fun `a follower fetched back leaves the enemy alone until his owner is near him or fights him`() {
+        val focus = gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR
+        val enemy = mockk<Npc>(relaxed = true)
+        every { enemy.tile } returns Tile(3200, 3200)
+        val (owner, pet) = out(UniquePet.GHOST_QUEEN)
+        var tile = Tile(3209, 3200)
+        var walking = true
+        every { owner.tile } answers { tile }
+        every { owner.hasMoveDestination() } answers { walking }
+        pet.attr[focus] = WeakReference(enemy)
+        assertFalse(FamiliarCombat.leftBehind(owner, pet, enemy), "never fetched back")
+
+        FamiliarCombat.cameBack(owner, pet)
+        assertTrue(FamiliarCombat.leftBehind(owner, pet, enemy), "his owner walks on")
+        assertEquals(null, pet.attr[focus], "he lets go of him")
+        assertFalse(FamiliarCombat.leftBehind(owner, pet, mockk<Npc>(relaxed = true)), "another enemy")
+
+        owner.attr[focus] = WeakReference(enemy)
+        assertFalse(FamiliarCombat.leftBehind(owner, pet, enemy), "his owner fights him")
+        owner.attr.remove(focus)
+        assertFalse(FamiliarCombat.leftBehind(owner, pet, enemy), "forgiven once is forgiven")
+
+        pet.attr[focus] = WeakReference(enemy)
+        FamiliarCombat.cameBack(owner, pet)
+        assertTrue(FamiliarCombat.leftBehind(owner, pet, enemy))
+        walking = false
+        assertFalse(FamiliarCombat.leftBehind(owner, pet, enemy), "his owner stands still in reach of him")
+    }
+
     private fun field(vararg blocked: Tile): CollisionManager {
         val collision = CollisionManager(ChunkSet(mockk(relaxed = true)))
         collision.applyUpdate(

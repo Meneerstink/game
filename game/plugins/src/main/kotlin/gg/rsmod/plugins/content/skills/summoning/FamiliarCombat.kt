@@ -185,6 +185,7 @@ object FamiliarCombat {
             return false
         }
         if (!mayAttack(player, familiar, target, silent)) return false
+        if (!silent) ordered(familiar)
         familiar.attack(target)
         return familiar.getCombatTarget() === target
     }
@@ -432,8 +433,77 @@ object FamiliarCombat {
         // Owner A10: a beast of burden never joins a fight.
         if (FamiliarCapabilityTable.forNpc(familiar.id)?.attacks == false) return
         val target = ownerAssistTarget(player, definition.assistMode) ?: return
-        if (current === target) return
+        if (current === target || (!retarget && leftBehind(player, familiar, target))) return
         commandAttack(player, target, silent = true)
+    }
+
+    /** The enemy a follower was fetched away from because its owner walked on. */
+    private val LEFT_BEHIND = AttributeKey<java.lang.ref.WeakReference<Pawn>>()
+
+    /** Closer to the owner than this the enemy is on him, whether he walks or not. */
+    private const val ON_HIM = 2
+
+    /**
+     * SPELER-20261228-3 (owner: "de combat pets als je ver weg bent van de enemy teleporteert die goed na je terug maar dan loopt die weer weg naar
+     * de enemy"): fetched back beside an owner who walks on, a follower lets its enemy go. Familiars never forgot him at all; a pet did, but the
+     * enemy that came after them (or its last blow) sent it straight back, until it was fetched again eight ticks later (server log 28-12, 14:29).
+     */
+    fun cameBack(
+        player: Player,
+        follower: Npc,
+    ) {
+        val target = follower.getCombatTarget() ?: return
+        follower.attr[LEFT_BEHIND] = java.lang.ref.WeakReference(target)
+        if (!leftBehind(player, follower, target)) return
+        follower.removeCombatTarget()
+        follower.resetFacePawn()
+    }
+
+    /** Whether [follower] leaves [target] alone: until its owner fights him himself, stands still with him in reach, or has him beside him. */
+    fun leftBehind(
+        player: Player,
+        follower: Npc,
+        target: Pawn,
+    ): Boolean {
+        if (follower.attr[LEFT_BEHIND]?.get() !== target) return false
+        val near =
+            when {
+                player.getCombatTarget() === target -> Familiar.FOLLOW_RECOVERY_DISTANCE
+                player.hasMoveDestination() -> ON_HIM
+                else -> BarrowsPets.LEAVES_BEHIND
+            }
+        if (!target.tile.isWithinRadius(player.tile, near)) return true
+        follower.attr.remove(LEFT_BEHIND)
+        return false
+    }
+
+    /** The owner points at him himself: no longer left behind. */
+    internal fun ordered(follower: Npc) = follower.attr.remove(LEFT_BEHIND)
+
+    /**
+     * SPELER-20261228-2 (owner: "combat pets die melee doen lijken te happeren als hun target weg rent of loopt"): after every blow a follower stood
+     * still for its whole attack delay and only then went after its target. Now it keeps up with him while it waits, as every other npc does
+     * (combat.plugin.kts walks each tick) and as a player does. Returns the target it still has.
+     */
+    suspend fun keepUp(
+        task: QueueTask,
+        follower: Npc,
+        ticks: Int,
+        range: Int,
+        shoots: Boolean,
+        stays: Boolean = false,
+    ): Pawn? {
+        repeat(ticks) {
+            val target = follower.getCombatTarget() ?: return null
+            if (!stays && target.isAlive() && follower.tile.height == target.tile.height &&
+                !gg.rsmod.game.action.PawnPathAction.reachedMovingTarget(follower, target, range, shoots)
+            ) {
+                follower.facePawn(target)
+                gg.rsmod.game.action.PawnPathAction.walkTo(task, follower, target, range, lineOfSight = false, waitForArrival = false)
+            }
+            task.wait(1)
+        }
+        return follower.getCombatTarget()
     }
 
     internal fun ownerAssistTarget(player: Player, mode: FamiliarAssistMode): Pawn? {
@@ -463,19 +533,20 @@ object FamiliarCombat {
         var engaged = target
         var start = familiar.tile
         var opening = true
-        while (Familiar.current(owner) === familiar && familiar.canEngageCombat(target) && mayFightHere(owner, familiar, target, silent = true)) {
+        while (Familiar.current(owner) === familiar && familiar.canEngageCombat(target) && !leftBehind(owner, familiar, target) &&
+            mayFightHere(owner, familiar, target, silent = true)
+        ) {
             if (target !== engaged) {
                 engaged = target
                 start = familiar.tile
                 opening = true
             }
+            val projectile = definition.style != FamiliarAttackStyle.MELEE
             if (!familiar.isAttackDelayReady()) {
-                task.wait(1)
-                target = familiar.getCombatTarget() ?: break
+                target = keepUp(task, familiar, 1, definition.attackRange, projectile) ?: break
                 continue
             }
             familiar.facePawn(target)
-            val projectile = definition.style != FamiliarAttackStyle.MELEE
             if (!familiar.moveToAttackRange(task, target, definition.attackRange, projectile)) {
                 task.wait(1)
                 target = familiar.getCombatTarget() ?: break
@@ -493,8 +564,7 @@ object FamiliarCombat {
             }
             opening = false
             familiar.postAttackLogic(target)
-            task.wait(definition.attackSpeed)
-            target = familiar.getCombatTarget() ?: break
+            target = keepUp(task, familiar, definition.attackSpeed, definition.attackRange, projectile) ?: break
         }
         familiar.resetFacePawn()
         familiar.removeCombatTarget()

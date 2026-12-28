@@ -445,9 +445,8 @@ suspend fun QueueTask.chatNpc(
             .get(NpcDef::class.java, npcId)
             .name
 
-    if (player.attr.has(INTERACTING_NPC_ATTR) && player.attr[INTERACTING_NPC_ATTR]?.get()?.getTransmogId() != -1) {
-        npcId = player.attr[INTERACTING_NPC_ATTR]?.get()?.getTransmogId()!!
-    }
+    // Live log 27-12 (6x): the npc clicked last can be gone while another one (a pet) still talks; then there is nothing to take over.
+    player.attr[INTERACTING_NPC_ATTR]?.get()?.getTransmogId()?.takeIf { it != -1 }?.let { npcId = it }
 
     val wrappedMessages =
         if (wrap) {

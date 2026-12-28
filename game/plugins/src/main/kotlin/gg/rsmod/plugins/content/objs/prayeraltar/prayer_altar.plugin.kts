@@ -13,6 +13,8 @@ private val ALTARS_PRAY_AT =
         Objs.ALTAR_27661, Objs.CHAOS_ALTAR, Objs.ALTAR_24343, Objs.ALTAR_2640, Objs.ALTAR, Objs.ALTAR_19145,
         // Ferox Enclave altar (imported LocType, option [Pray-at]).
         gg.rsmod.plugins.content.areas.home.FeroxObjects.ALTAR,
+        // Gorilla Statue of the Temple of Marimbo (OSRS Wiki: "praying at the statue will recharge prayer points").
+        4859,
         70127, // Great Kourend (OSRS map import)
     )
 
