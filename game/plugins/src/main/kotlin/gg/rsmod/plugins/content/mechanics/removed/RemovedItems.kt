@@ -94,7 +94,14 @@ object RemovedItems {
      * equal to this set).
      */
     val geHiddenIds: java.util.SortedSet<Int>
-        get() = (IDS + UNOBTAINABLE_IDS + DungeoneeringItems.IDS + NOT_EXCHANGEABLE_IDS).toSortedSet()
+        get() = (IDS + UNOBTAINABLE_IDS + DungeoneeringItems.IDS + NOT_EXCHANGEABLE_IDS + UNTRADEABLE_IN_SEARCH).toSortedSet()
+
+    /**
+     * UITERLIJK-667 (owner 28-12-2026: "de grand exchange moet dus complete audit krijgen"): untradeable items whose cache definition still
+     * had the Grand Exchange flag, so the search showed them and the offer box refused them (found by GeFullAuditTests).
+     */
+    private val UNTRADEABLE_IN_SEARCH: Set<Int> =
+        setOf(1999, 4224, 7652, 7654, 7656, 7658, 12892, 12899, 12989, 12992, 12995, 13007, 15270, 15272, 22325, 24438)
 
     /**
      * N474 (2026-10-31: the GE house still sold Overload (4) and Blighted overload (4)): items the owner took out of play whose copies

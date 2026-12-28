@@ -89,7 +89,8 @@ class OsrsGuidePricesTests {
         File("build/osrs-guide-price-unmatched.txt").writeText(cacheValue.joinToString(System.lineSeparator()))
         println("OSRS_GUIDE_PRICES exchangeable=${items.size} osrsPriced=$osrs cacheValue=${cacheValue.size}")
         // DGN (2026-10-23): ~1,700 tradeable Dungeoneering ids are unobtainable now, so the count fell from ~12,600 to ~10,900.
-        assertTrue(items.size > 10_500, "exchangeable items (tradeable, unnoted, not coins): ${items.size}")
+        // UITERLIJK-667 (2026-12-28): the import copies of 667 items left the exchange, so ~10,500 became ~10,450.
+        assertTrue(items.size > 10_400, "exchangeable items (tradeable, unnoted, not coins): ${items.size}")
         assertTrue(osrs > OSRS_PRICED_MIN, "items priced from OSRS by id or name ($osrs); the rest use the cache value, see build/osrs-guide-price-unmatched.txt")
         val whip = items.first { it.id == Items.ABYSSAL_WHIP }
         assertEquals(book.hourly[Items.ABYSSAL_WHIP], OsrsGuidePrices.seed(whip, book), "the whip is its OSRS hourly average")
