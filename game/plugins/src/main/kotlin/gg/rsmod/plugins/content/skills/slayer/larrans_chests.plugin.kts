@@ -43,3 +43,12 @@ fun unlock(player: Player, big: Boolean) {
 
 on_obj_option(obj = LarransChests.SMALL, option = "unlock") { unlock(player, big = false) }
 on_obj_option(obj = LarransChests.BIG, option = "unlock") { unlock(player, big = true) }
+
+// OSRS: both chests have "Check" beside "Unlock"; the same line as the Brimstone chest.
+listOf(LarransChests.SMALL to false, LarransChests.BIG to true).filter { if_obj_has_option(it.first, "Check") }.forEach { (chest, big) ->
+    on_obj_option(obj = chest, option = "Check") {
+        val opened = gg.rsmod.plugins.content.quests.tab.UnlockChests
+        val times = player.attr[if (big) opened.BIG_OPENED else opened.SMALL_OPENED] ?: 0
+        player.message("You have opened Larran's ${if (big) "big" else "small"} chest $times ${if (times == 1) "time" else "times"}.") // CUSTOM wording
+    }
+}
