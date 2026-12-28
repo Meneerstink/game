@@ -32,33 +32,31 @@ object NigelWares {
      * (OSRS 30073/30076/30079/30082, imported as 25497-25500 with the OSRS stats and 70 Ranged / 40 Defence) is crafted in OSRS
      * from Hueycoatl hides (coif 2, body 3, chaps 2, vambraces 1) and the Hueycoatl is not on this server. Price: 1,500 points
      * per hide the OSRS recipe uses. Tradeable as in OSRS.
+     * AUDIT-KEUZES-2612/3 + 4 (owner 28-12 "Volg alle 8 adviezen"): what the world gives itself now left this list - Abyssal bludgeon (Abyssal
+     * Sire), Guardian boots and Granite hammer (Grotesque Guardians), Mystic (dusk) (Brimstone chest), Xerician (Kourend) - and so did the
+     * Sunlight spear (taken out of OSRS). The Granite boots stay: only the Fossil Island wyverns drop them and those are not here.
      */
     enum class Gear(val item: Int, val price: Int, val named: String, val extra: Int? = null, val amount: Int = 1) {
         HUEYCOATL_HIDE_COIF(25497, 3_000, "Hueycoatl hide coif"),
         HUEYCOATL_HIDE_BODY(25498, 4_500, "Hueycoatl hide body"),
         HUEYCOATL_HIDE_CHAPS(25499, 3_000, "Hueycoatl hide chaps"),
         HUEYCOATL_HIDE_VAMBRACES(25500, 1_500, "Hueycoatl hide vambraces"),
-        // OSRS-ONTBREKEND-2012/07 + 08 ([OsrsBootsCapes]): no Grotesque Guardians, Fossil Island wyverns, araxytes, Myths'
+        // OSRS-ONTBREKEND-2012/07 + 08 ([OsrsBootsCapes]): no Fossil Island wyverns, araxytes, Myths'
         // Guild, Soul Wars or music cape route here. Prices (ours, logged on the bug): by the OSRS effort of the source.
-        GUARDIAN_BOOTS(OsrsBootsCapes.GUARDIAN_BOOTS, 5_000, "Guardian boots"),
         GRANITE_BOOTS(OsrsBootsCapes.GRANITE_BOOTS, 1_000, "Granite boots"),
         ARANEA_BOOTS(OsrsBootsCapes.ARANEA_BOOTS, 3_000, "Aranea boots"),
         MYTHICAL_CAPE(OsrsBootsCapes.MYTHICAL_CAPE, 1_000, "Mythical cape"),
         SOUL_CAPE(OsrsBootsCapes.SOUL_CAPE, 2_500, "Soul cape"),
         // OSRS: Olaf sells the Music cape with its hood.
         MUSIC_CAPE(OsrsBootsCapes.MUSIC_CAPE, 2_500, "Music cape", extra = OsrsBootsCapes.MUSIC_HOOD),
-        // OSRS-ONTBREKEND-2012/05 ([OsrsRaidUpgrades]): no Theatre of Blood (Justiciar) or Lizardman shamans / Xerician fabric here.
-        // Xerician: by the fabric the OSRS recipe uses (hat 3, top 5, robe 4) x 100.
+        // OSRS-ONTBREKEND-2012/05 ([OsrsRaidUpgrades]): no Theatre of Blood (Justiciar) here.
         JUSTICIAR_FACEGUARD(OsrsRaidUpgrades.JUSTICIAR_FACEGUARD, 8_000, "Justiciar faceguard"),
         JUSTICIAR_CHESTGUARD(OsrsRaidUpgrades.JUSTICIAR_CHESTGUARD, 8_000, "Justiciar chestguard"),
         JUSTICIAR_LEGGUARDS(OsrsRaidUpgrades.JUSTICIAR_LEGGUARDS, 8_000, "Justiciar legguards"),
-        XERICIAN_HAT(OsrsRaidUpgrades.XERICIAN_HAT, 300, "Xerician hat"),
-        XERICIAN_TOP(OsrsRaidUpgrades.XERICIAN_TOP, 500, "Xerician top"),
-        XERICIAN_ROBE(OsrsRaidUpgrades.XERICIAN_ROBE, 400, "Xerician robe"),
         // OSRS-ONTBREKEND-2012/03: no Doom of Mokhaiotl here - the Eye of Ayak (uncharged; charge it with runes) for 10,000.
         EYE_OF_AYAK(OsrsRaidUpgrades.EYE_OF_AYAK_UNCHARGED, 10_000, "Eye of Ayak"),
-        // OSRS-ONTBREKEND-2012/01 ([gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons]): no Theatre of Blood, Gauntlet, Abyssal Sire,
-        // Grotesque Guardians, Kurask drop table, DT2 bosses, LMS or Varlamore/league content here. Prices (ours, logged on the bug):
+        // OSRS-ONTBREKEND-2012/01 ([gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons]): no Theatre of Blood, Gauntlet,
+        // Kurask drop table, DT2 bosses, LMS or Varlamore/league content here. Prices (ours, logged on the bug):
         // by the OSRS effort of the source. Scythes come uncharged (charge with a vial of blood + blood runes); Saeldor and the halberd do not degrade here.
         SARADOMINS_BLESSED_SWORD(M.SARADOMINS_BLESSED_SWORD, 6_000, "Saradomin's blessed sword"),
         SARAS_BLESSED_SWORD_FULL(M.SARAS_BLESSED_SWORD_FULL, 6_000, "Sara's blessed sword (full)"),
@@ -76,7 +74,6 @@ object NigelWares {
         BLADE_OF_SAELDOR_C6(M.BLADE_OF_SAELDOR_C[5], 8_500, "Blade of saeldor (c) Crwys"),
         BLADE_OF_SAELDOR_C7(M.BLADE_OF_SAELDOR_C[6], 8_500, "Blade of saeldor (c) Meilyr"),
         BLADE_OF_SAELDOR_C8(M.BLADE_OF_SAELDOR_C[7], 8_500, "Blade of saeldor (c) Amlodd"),
-        ABYSSAL_BLUDGEON(M.ABYSSAL_BLUDGEON, 5_000, "Abyssal bludgeon"),
         ZAMORAKIAN_HASTA(M.ZAMORAKIAN_HASTA, 3_000, "Zamorakian hasta"),
         DRAGON_HASTA(M.DRAGON_HASTA, 4_000, "Dragon hasta"),
         DRAGON_HASTA_P(M.DRAGON_HASTA_P, 4_000, "Dragon hasta(p)"),
@@ -84,7 +81,6 @@ object NigelWares {
         DRAGON_HASTA_P_PLUS_PLUS(M.DRAGON_HASTA_P_PLUS_PLUS, 4_000, "Dragon hasta(p++)"),
         DRAGON_HASTA_KP(M.DRAGON_HASTA_KP, 4_500, "Dragon hasta(kp)"),
         DRAGON_SWORD(M.DRAGON_SWORD, 2_500, "Dragon sword"),
-        GRANITE_HAMMER(M.GRANITE_HAMMER, 2_000, "Granite hammer"),
         GRANITE_LONGSWORD(M.GRANITE_LONGSWORD, 1_500, "Granite longsword"),
         CRYSTAL_HALBERD(M.CRYSTAL_HALBERD, 5_000, "Crystal halberd"),
         SOULREAPER_AXE(M.SOULREAPER_AXE, 10_000, "Soulreaper axe"),
@@ -95,14 +91,7 @@ object NigelWares {
         INFERNAL_TECPATL(M.INFERNAL_TECPATL, 8_000, "Infernal tecpatl"),
         GLACIAL_TEMOTLI(M.GLACIAL_TEMOTLI, 2_000, "Glacial temotli"),
         SULPHUR_BLADES(M.SULPHUR_BLADES, 2_500, "Sulphur blades"),
-        SUNLIGHT_SPEAR(M.SUNLIGHT_SPEAR, 6_000, "Sunlight spear"),
         SUNSPEAR(M.SUNSPEAR, 6_000, "Sunspear"),
-        // OSRS-ONTBREKEND-2012/11: Mystic (dusk) comes from the Brimstone chest (Konar) in OSRS, absent here. Same stats as mystic.
-        MYSTIC_HAT_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_HAT_DUSK, 300, "Mystic hat (dusk)"),
-        MYSTIC_ROBE_TOP_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_ROBE_TOP_DUSK, 500, "Mystic robe top (dusk)"),
-        MYSTIC_ROBE_BOTTOM_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_ROBE_BOTTOM_DUSK, 400, "Mystic robe bottom (dusk)"),
-        MYSTIC_GLOVES_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_GLOVES_DUSK, 200, "Mystic gloves (dusk)"),
-        MYSTIC_BOOTS_DUSK(gg.rsmod.plugins.content.items.osrs.OsrsOrnaments2012.MYSTIC_BOOTS_DUSK, 200, "Mystic boots (dusk)"),
         // LIJST 24-12 point 4 ([gg.rsmod.plugins.content.skills.fishing.FishingItems]): no Fishing Trawler rewards, Tempoross or
         // crystal tool seed (Gauntlet) here. Prices (ours): by the OSRS effort of the source; the flakes come per 500.
         ANGLER_HAT(gg.rsmod.plugins.content.skills.fishing.FishingItems.ANGLER_HAT, 400, "Angler hat"),

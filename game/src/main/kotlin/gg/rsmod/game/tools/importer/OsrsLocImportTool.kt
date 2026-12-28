@@ -69,6 +69,9 @@ object OsrsLocImportTool {
             // Owner 2026-10-10 ("de rejuvenation pool model van osrs importeren en die in de poh plaatsen"): OSRS loc 29241
             // "Ornate pool of Rejuvenation", the pool every house's Superior Garden holds (PlayerHouse.POOL). Its water
             // animation 7304 comes from OsrsFxImportTool batch "poh-pool", which must be applied first.
+            // AUDIT-KEUZES-2612/5 (owner 28-12 "Volg alle 8 adviezen"): the snape grass stages of the allotments (gameval SNAPEGRASS_*);
+            // SnapeGrassPatchTool then hangs them in the growth tables of the patches.
+            "snape-grass" to (33666..33692).toList(),
             "poh-pool" to listOf(29241),
             // CONSTRUCTION-99 nachtrun 27-11 (C6, owner 27-11 'Construction = ALLES, ook de OSRS-only kamers'): the Superior garden's
             // buildable pieces (RuneLite gameval ObjectID POH_*; the room template + hotspots came with the Wilderness theme import,
@@ -193,6 +196,9 @@ object OsrsLocImportTool {
      */
     private val FRAME_FROM: Map<Int, Int> = mapOf(34432 to 34642, 34433 to 34642, 34434 to 34642)
 
+    /** Models a batch takes from rev 667 itself: the allotment soil (7766) and its wet layer (8222), so the bed looks like every other crop's. */
+    private val NATIVE_MODELS: Map<String, List<Int>> = mapOf("snape-grass" to listOf(7766, 8222))
+
     /**
      * Construction build-mode options a batch drops: the house is furnished, never built, so "Remove"/"Upgrade" would be
      * dead menu entries (the same clean-up [PohObjectOptionTool] does for the rev-667 POH locs).
@@ -238,6 +244,13 @@ object OsrsLocImportTool {
                 val modelIdMap = LinkedHashMap<Int, Int>()
                 val locIdMap = LinkedHashMap<Int, Int>()
 
+                NATIVE_MODELS[args[0]].orEmpty().forEach { id ->
+                    val ours = Rev667ModelDecoder.decode(ModelArchive.read(library, id) ?: error("rev-667 model $id missing"))
+                    val theirs = ModernModelDecoder.decode(modern.file(FeroxImportTool.MODEL_INDEX, id, 0) ?: error("model $id missing"))
+                    fun box(m: IntArray) = m.minOrNull() to m.maxOrNull()
+                    println("NATIVE model $id: ours v=${ours.vertexCount} f=${ours.faceCount} x=${box(ours.vertexX)} y=${box(ours.vertexY)} z=${box(ours.vertexZ)}; osrs v=${theirs.vertexCount} f=${theirs.faceCount} x=${box(theirs.vertexX)} y=${box(theirs.vertexY)} z=${box(theirs.vertexZ)}")
+                    modelIdMap[id] = id
+                }
                 batch.forEach { osrsId ->
                     val src = ModernObjectDef.decode(osrsId, modernLocs[osrsId] ?: error("OSRS loc $osrsId missing"))
                     FRAME_FROM[osrsId]?.let { parent ->

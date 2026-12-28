@@ -154,7 +154,7 @@ object SkillingPets {
             Seed.Cadantine to 98_364, Seed.Lantadyme to 98_364, Seed.DwarfWeed to 98_364, Seed.Torstol to 98_364,
             Seed.Marigold to 281_040, Seed.Rosemary to 281_040, Seed.Nasturtium to 281_040, Seed.WoadSeed to 281_040, Seed.Limpwurt to 281_040,
             Seed.Potato to 281_040, Seed.Onion to 281_040, Seed.Cabbage to 281_040, Seed.Tomato to 281_040, Seed.Sweetcorn to 224_832,
-            Seed.Strawberry to 187_360, Seed.Watermelon to 160_594,
+            Seed.Strawberry to 187_360, Seed.Watermelon to 160_594, Seed.SnapeGrass to 173_977,
             Seed.Barley to 112_416, Seed.Hammerstone to 112_416, Seed.Asgarnian to 89_933, Seed.Jute to 89_933, Seed.Yanillian to 74_944,
             Seed.Krandorian to 64_238, Seed.WildBlood to 56_208,
             Seed.Redberry to 44_966, Seed.Cadavaberry to 37_472, Seed.Dwellberry to 32_119, Seed.Jangerberry to 28_104,

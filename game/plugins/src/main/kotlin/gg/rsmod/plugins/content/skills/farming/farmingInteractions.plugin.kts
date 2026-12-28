@@ -19,6 +19,7 @@ initializeRaking(transforms)
 initializeHarvesting(transforms)
 initializeClearing(transforms)
 initializeChopping(transforms)
+initializeCuring(transforms)
 initializeHealthChecking(transforms)
 initializeInspecting(transforms)
 initializeCompostBins()
@@ -60,6 +61,19 @@ fun initializeClearing(transforms: List<ObjectDef>) {
             on_obj_option(it.id, "clear") {
                 if (checkAvailability(player)) {
                     findPatch(player)?.let(player.farmingManager()::clear)
+                }
+            }
+        }
+    }
+}
+
+/** AUDIT-KEUZES-2612/5: OSRS gives a diseased plant a Cure option (the imported snape grass has it); it is the plant cure used on the patch. */
+fun initializeCuring(transforms: List<ObjectDef>) {
+    transforms.forEach {
+        if (if_obj_has_option(it.id, "cure")) {
+            on_obj_option(it.id, "cure") {
+                if (checkAvailability(player)) {
+                    findPatch(player)?.let { patch -> player.farmingManager().itemUsed(patch, Items.PLANT_CURE) }
                 }
             }
         }

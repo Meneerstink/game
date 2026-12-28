@@ -10,4 +10,7 @@ data class SeedGrowth(
     val waterVarbit: Int?,
     val diseaseVarbit: Int,
     val diedVarbit: Int,
+    /** The values per stage when they do not follow each other from [diseaseVarbit] / [diedVarbit]; the first stage (never ill) is -1. */
+    val diseaseVarbits: List<Int>? = null,
+    val diedVarbits: List<Int>? = null,
 )
