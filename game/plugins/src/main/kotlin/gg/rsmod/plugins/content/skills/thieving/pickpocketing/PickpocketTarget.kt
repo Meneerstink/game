@@ -70,7 +70,7 @@ enum class PickpocketTarget(
                     obj(Items.COINS_995, quantity = 3)
                 }
             },
-        damage = 10..10,
+        damage = 1..1,
         stunnedTicks = 8,
     ),
     Farmer(
@@ -91,7 +91,7 @@ enum class PickpocketTarget(
                     obj(Items.POTATO_SEED, slots = 10)
                 }
             },
-        damage = 10..10,
+        damage = 1..1,
         stunnedTicks = 8,
     ),
     FemaleHamMember(
@@ -146,7 +146,7 @@ enum class PickpocketTarget(
                     obj(Items.GRIMY_TARROMIN, slots = 4)
                 }
             },
-        damage = 10..30,
+        damage = 1..3,
         stunnedTicks = 7,
         onCaught =
             listOf(
@@ -208,7 +208,7 @@ enum class PickpocketTarget(
                     obj(Items.GRIMY_TARROMIN, slots = 4)
                 }
             },
-        damage = 10..30,
+        damage = 1..3,
         stunnedTicks = 7,
         onCaught =
             listOf(
@@ -230,7 +230,7 @@ enum class PickpocketTarget(
                     obj(Items.COINS_995, quantity = 18)
                 }
             },
-        damage = 20..20,
+        damage = 2..2,
         stunnedTicks = 8,
     ),
     Rogue(
@@ -249,7 +249,7 @@ enum class PickpocketTarget(
                 obj(Items.IRON_DAGGER_P, slots = 1)
             }
         },
-        damage = 20..20, // OSRS Wiki Pickpocketing: Rogue stun damage 2 (hitpoints x10 here, like Man 10 = 1); was 2 = 0.2 hp
+        damage = 2..2, // OSRS Wiki Pickpocketing: Rogue stun damage 2
         stunnedTicks = 8,
     ), // N522 report section 5; 667 id187 keeps the OSRS table; lvl135 has no Pickpocket option. Existing engine controls modifiers/pet.
     CaveGoblin(
@@ -281,7 +281,7 @@ enum class PickpocketTarget(
                     obj(Items.IRON_ORE, quantityRange = 1..4, slots = 1)
                 }
             },
-        damage = 10..10,
+        damage = 1..1,
         stunnedTicks = 8,
     ),
     MasterFarmer(
@@ -338,7 +338,7 @@ enum class PickpocketTarget(
                     obj(Items.CACTUS_SEED, slots = 1)
                 }
             },
-        damage = 30..30,
+        damage = 3..3,
         stunnedTicks = 8,
         onCaught = listOf("Cor blimey, mate! What are ye doing in me pockets?"),
     ),
@@ -379,7 +379,7 @@ enum class PickpocketTarget(
                     obj(Items.COINS_995, quantity = 30)
                 }
             },
-        damage = 20..20,
+        damage = 2..2,
         stunnedTicks = 8,
     ),
     FremennikCitizen(
@@ -406,7 +406,7 @@ enum class PickpocketTarget(
                     obj(Items.COINS_995, quantity = 40)
                 }
             },
-        damage = 20..20,
+        damage = 2..2,
         stunnedTicks = 8,
     ),
     DesertBandit(
@@ -424,7 +424,7 @@ enum class PickpocketTarget(
                     obj(Items.LOCKPICK)
                 }
             },
-        damage = 30..30,
+        damage = 3..3,
         stunnedTicks = 8,
     ),
     // NPC-OPTIES-TELLING/04: Pollnivneach (Void donor pollnivneach.npcs/drops.toml + thieving.tables.toml). The bandits used to carry
@@ -446,7 +446,7 @@ enum class PickpocketTarget(
                     obj(Items.COINS_995, quantity = 5)
                 }
             },
-        damage = 10..10,
+        damage = 1..1,
         stunnedTicks = 8,
     ),
     PollnivnianBandit(
@@ -461,7 +461,7 @@ enum class PickpocketTarget(
                     obj(Items.COINS_995, quantity = 50)
                 }
             },
-        damage = 20..20,
+        damage = 2..2,
         stunnedTicks = 8,
     ),
     BeardedPollnivnianBandit(
@@ -476,7 +476,7 @@ enum class PickpocketTarget(
                     obj(Items.COINS_995, quantity = 40)
                 }
             },
-        damage = 10..10,
+        damage = 1..1,
         stunnedTicks = 8,
     ),
     KnightOfArdougne(
@@ -491,7 +491,7 @@ enum class PickpocketTarget(
                     obj(Items.COINS_995, quantity = 50)
                 }
             },
-        damage = 30..30,
+        damage = 3..3,
         stunnedTicks = 8,
     ),
     YanilleWatchman(
@@ -507,7 +507,7 @@ enum class PickpocketTarget(
                     obj(Items.BREAD)
                 }
             },
-        damage = 30..30,
+        damage = 3..3,
         stunnedTicks = 8,
     ),
     Paladin(
@@ -523,7 +523,7 @@ enum class PickpocketTarget(
                     obj(Items.CHAOS_RUNE, quantity = 2)
                 }
             },
-        damage = 30..30,
+        damage = 3..3,
         stunnedTicks = 8,
     ),
     Gnome(
@@ -555,7 +555,7 @@ enum class PickpocketTarget(
                     obj(Items.FIRE_ORB, slots = 2)
                 }
             },
-        damage = 10..10,
+        damage = 1..1,
         stunnedTicks = 8,
     ),
     Hero(
@@ -577,7 +577,7 @@ enum class PickpocketTarget(
                     obj(Items.GOLD_ORE, slots = 1)
                 }
             },
-        damage = 40..40,
+        damage = 4..4,
         stunnedTicks = 10,
     ),
     // Night run 26-12: 1710-1712 have no 'Pickpocket' in this cache, so this table was never rolled; the pickpocketable guards of the
@@ -638,7 +638,7 @@ enum class PickpocketTarget(
                     obj(Items.UNCUT_JADE, slots = 66)
                 }
             },
-        damage = 10..30,
+        damage = 1..3,
         stunnedTicks = 7,
         onCaught =
             listOf(
@@ -660,7 +660,7 @@ enum class PickpocketTarget(
                     obj(Items.COINS_995, quantity = 60)
                 }
             },
-        damage = 50..50, // OSRS Wiki Pickpocketing + Zenyte PocketData.MENAPHITE_THUG: stun damage 5 (was 4)
+        damage = 5..5, // OSRS Wiki Pickpocketing + Zenyte PocketData.MENAPHITE_THUG: stun damage 5 (was 4)
         stunnedTicks = 8,
     ),
     MonkeyKnifeFighter(
@@ -688,7 +688,7 @@ enum class PickpocketTarget(
                     obj(Items.DRAGON_SCIMITAR, slots = 2)
                 }
             },
-        damage = 30..30,
+        damage = 3..3,
         stunnedTicks = 8,
     ),
     // PROJECT48 O02 (OSRS Wiki "Elf (Thieving)", run 4): the Lletya elves Arvel, Goreu, Kelyn and Mawrth - level 85, 353.3 xp, 2.4% at
@@ -717,7 +717,7 @@ enum class PickpocketTarget(
                     obj(Items.CRYSTAL_SHARD, slots = 1)
                 }
             },
-        damage = 50..50,
+        damage = 5..5,
         stunnedTicks = 10,
     ),
     // OSRS Wiki (Black-eye, Gummy, No fingers, The Guns): the Tower of Life builders - level 1, 8 xp, always a
@@ -742,7 +742,7 @@ enum class PickpocketTarget(
                     obj(Items.SPADE)
                 }
             },
-        damage = 10..10,
+        damage = 1..1,
         stunnedTicks = 8,
     ),
     TowerOfLifeBuilder(
@@ -757,7 +757,7 @@ enum class PickpocketTarget(
                     obj(Items.TRIANGLE_SANDWICH)
                 }
             },
-        damage = 10..10,
+        damage = 1..1,
         stunnedTicks = 8,
     ),
     DwarfTrader(
@@ -802,7 +802,7 @@ enum class PickpocketTarget(
                     obj(Items.MITHRIL_ORE_NOTED, slots = 1)
                 }
             },
-        damage = 30..40,
+        damage = 3..4,
         stunnedTicks = 12,
     ), ;
 

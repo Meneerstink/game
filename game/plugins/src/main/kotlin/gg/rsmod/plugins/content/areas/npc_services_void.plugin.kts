@@ -37,7 +37,7 @@ on_npc_option(npc = Npcs.DESERT_PHOENIX, option = "Grab-feather") {
         wait(1)
         phoenix.facePawn(player)
         player.stun(8)
-        player.hit(10, HitType.REGULAR_HIT)
+        player.hit(1, HitType.REGULAR_HIT)
     }
 }
 

@@ -98,7 +98,7 @@ object WaterfallDungeon {
     /** Darkan 20-56 of 990 lifepoints. */
     private fun washAway(player: Player) {
         player.moveTo(DOWNSTREAM) // NOT-QUEST-TRAVEL: the river and the dungeon on the spot
-        player.hit(ThreadLocalRandom.current().nextInt(20, 57))
+        player.hit(ThreadLocalRandom.current().nextInt(2, 6))
         player.forceChat("Ouch!")
     }
 
