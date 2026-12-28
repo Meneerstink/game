@@ -136,7 +136,8 @@ class OsrsLookToolTests {
         assertEquals(OsrsLookTool.LOOKS.size, OsrsLookTool.LOOKS.map { it.local }.toSet().size)
         val imported = OsrsFxImportTool.importedItems(File(OsrsItemImportTool.ASSET_MAP)).values.toSet()
         assertTrue(OsrsLookTool.LOOKS.none { it.local in imported }, "the importer owns the look of imported items")
-        assertTrue(OsrsLookTool.LOOKS.any { it.local == 20767 } && OsrsLookTool.LOOKS.any { it.local == 20768 }, "E1")
+        // Owner 28-12-2026 (UITERLIJK-667): the Max cape and hood have their 667 look again.
+        assertTrue(OsrsLookTool.LOOKS.none { it.local == 20767 || it.local == 20768 }, "Max cape and Max hood stay 667")
         // Owner 2026-10-06 "Original 667 look": the 667 gloves keep their own look.
         assertTrue(OsrsLookTool.LOOKS.none { it.local in ORIGINAL_667_SHA1 }, "Barrows gloves / Void knight gloves / Regen bracelet stay 667")
     }

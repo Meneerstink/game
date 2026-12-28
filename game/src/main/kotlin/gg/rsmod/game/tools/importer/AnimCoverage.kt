@@ -67,7 +67,20 @@ object AnimCoverage {
                 missing += id
                 continue
             }
+            val old = oldFormatLabels(data)
+            if (old != null) {
+                vertex += old.first
+                face += old.second
+                continue
+            }
             val model = runCatching { Rev667ModelDecoder.decode(data) }.getOrNull()
+            // Most models of the 667 monsters have texture mappings, which only this reader takes.
+            val textured = if (model == null) runCatching { TexturedMesh667.decode(data) }.getOrNull() else null
+            if (textured != null) {
+                textured.vertexLabel?.forEach { vertex += it.toInt() and 0xFF }
+                textured.faceLabel?.forEach { face += it.toInt() and 0xFF }
+                continue
+            }
             if (model == null) {
                 missing += id
                 continue
@@ -76,6 +89,24 @@ object AnimCoverage {
             model.faceLabel?.forEach { face += it }
         }
         return Labels(vertex, face, missing)
+    }
+
+    /**
+     * Vertex and face labels of a model in the oldest format of the 667 cache (no `-1 -1` at the end, an 18-byte footer), which [Rev667ModelDecoder] does
+     * not read; null for the newer formats. The order of the blocks: vertex flags, face index types, priorities, face labels, shading, vertex labels.
+     */
+    private fun oldFormatLabels(data: ByteArray): Pair<List<Int>, List<Int>>? {
+        if (data.size < 18 || (data[data.size - 1].toInt() == -1 && data[data.size - 2].toInt() == -1)) return null
+        fun u8(at: Int) = data[at].toInt() and 0xFF
+        val footer = data.size - 18
+        val vertices = (u8(footer) shl 8) or u8(footer + 1)
+        val faces = (u8(footer + 2) shl 8) or u8(footer + 3)
+        var at = vertices + faces
+        if (u8(footer + 6) == 255) at += faces
+        val faceLabels = if (u8(footer + 8) == 1) List(faces) { u8(at + it) }.also { at += faces } else emptyList()
+        if (u8(footer + 5) == 1) at += faces
+        val vertexLabels = if (u8(footer + 9) == 1) List(vertices) { u8(at + it) } else emptyList()
+        return vertexLabels to faceLabels
     }
 
     /** Sequence frame ids (opcode 1) of a rev-667 sequence, or null when the sequence does not exist. */
@@ -141,9 +172,10 @@ object AnimCoverage {
     ): List<Int> {
         val bytes = library.data(INDEX_NPCS, npc ushr 7, npc and 0x7F) ?: return emptyList()
         if (bytes.isEmpty()) return emptyList()
-        val cursor = OsrsFxImportTool.Cursor(bytes)
+        // UITERLIJK-667 (28-12): an imported definition starts with its models, a definition of the 667 cache has them further on.
+        val part = NpcLookCopyTool.segments(bytes).firstOrNull { it.first == 1 || it.first == ModelArchive.NPC_WIDE_MODELS } ?: return emptyList()
+        val cursor = OsrsFxImportTool.Cursor(part.second)
         val op = cursor.u8()
-        if (op != 1 && op != ModelArchive.NPC_WIDE_MODELS) return emptyList()
         return List(cursor.u8()) {
             if (op == 1) cursor.u16() else (cursor.u16() shl 16) or cursor.u16()
         }
