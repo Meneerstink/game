@@ -110,7 +110,7 @@ class PetMessagesTests {
     fun `every pet a combat level of its own below the Steel titan`() {
         assertEquals(listOf(195, 210, 178, 162, 170, 174), BarrowsPets.Brother.values().map { it.combatLevel })
         assertEquals(
-            listOf(84, 140, 132, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 115, 111, 117, 128, 113, 109, 119, 150, 130, 158),
+            listOf(84, 140, 132, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 115, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160),
             UniquePet.values().map { it.combatLevel },
         )
         assertEquals(FightingPet.ALL.size, FightingPet.ALL.map { it.combatLevel }.toSet().size)
@@ -121,7 +121,7 @@ class PetMessagesTests {
     fun `one tile less far than a player with that weapon`() {
         val far =
             mapOf(
-                BarrowsPets.Brother.KARIL to 7, UniquePet.GHOST_QUEEN to 8, UniquePet.MORRIGAN to 6,
+                BarrowsPets.Brother.KARIL to 7, UniquePet.GHOST_QUEEN to 8, UniquePet.MORRIGAN to 6, UniquePet.COLD_BLOODED to 7,
             )
         for (pet in FightingPet.ALL) {
             val expected = if (pet.combatClass == gg.rsmod.game.model.combat.CombatClass.MELEE) 1 else far[pet] ?: 9

@@ -21,6 +21,9 @@ import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Moment
  * Crwys is the hero of his own never-ending show, Iorwerth died years ago and is still fabulous, Meilyr can't stand a stain, Trahaearn has been
  * at the same party since the Second Age, Annihilation is the end of all things and knits for his cat, Morrigan went deaf from his cannon,
  * Zuriel is in no hurry, Deadman is only after what is in your bank.
+ *
+ * PKERPETS-2812 (owner 2026-12-28: "angstaanjagende combatpets echte pkers"): Cold Blooded is a hitman who never raises his voice, Holy Smoke has
+ * been on fire for years and loves it, Jack the Rusher can't stand still for one second.
  */
 object UniquePetLines {
     private const val CHICKEN = """
@@ -1115,6 +1118,132 @@ CARRY | Storage fee: everything I like.
 RANDOM | I sleep with one eye open. The other one counts coins. | There are safe zones for people who like being poor. | I've got a key for every noob I've met. It's a big ring. | They call me Deadman because of my smile.
 """
 
+    private const val COLD = """
+APPEARS | Somebody called for a job? | It just got colder in here. That's me.
+PUT_AWAY | Fine. I'll wait. I'm good at waiting. | Leave it open. I like the draught.
+FIGHTS | Hold still. This is the easy part. | One bolt. Maybe two. I'm paid either way.
+FIGHTS_PLAYER | Your name is on my list, noob. In pencil. For now. | Say goodbye to your legs first.
+PLAYER_ATTACKS | He picked you. That was his last good idea. | Oh good. A volunteer for the freezer.
+NPC_ATTACKS | A monster. No contract. I'll do it for practice. | It bites. How rude. I don't bite. I aim.
+BOSS | Big target. I could do this with my eyes shut. I have no eyes.
+OWNER_ZERO | Zero. I've seen corpses hit harder. | Another zero. Are you doing this on purpose? | Give me that. No, really. Give it to me.
+OWNER_BIG_HIT | Clean. I'd have hired you. | That one will leave a hole.
+OWNER_HURT | You're leaking all over my crime scene. | Try not getting hit. It works for me. | That's your blood, master. Put it back.
+OWNER_LOW | Eat. Now. I don't do rescues. | Eat, you bloody idiot! I haven't been paid! | One more and you're joining my skeletons!
+NO_FOOD | No food. Then make it a pretty death.
+BOTH_LOW | We're both nearly dead. I've done it before. It's quiet. | If you go first, I'm taking the boots.
+OWNER_EATS | Chew slowly. Panic is for amateurs. | Good. Warm food. I remember warm.
+ENEMY_EATS | Last meal. Enjoy it, noob. | Eat up. Frozen food keeps longer.
+ENEMY_PRAYS | He's praying. They all do, near the end.
+ENEMY_RUNS | Run. I love a moving target. Then I love a frozen one.
+PET_MISSES | Warning shot. | The wind. There is no wind. Shut up. | I was measuring.
+EFFECT | Say hello to the hand. | That grip never lets go.
+SPECIAL | Boys! Dig yourselves out! We've got work! | Rise and shine, you lazy bones!
+WEAK | I felt that. I hate feeling things. | My ribs! I only have twenty-four!
+DEFEATED | So this is... how the others felt... | Cold... finally...
+KILL_PLAYER | Crossed off the list. Next noob. | Dead on time. I'm a professional.
+WINS | Job done. Send the bill. | Didn't even need the second bolt.
+OWNER_DIES | You died? Who signs my invoice now?
+OWNER_DIES_PLAYER | Nice shot, noob. I'm not for hire. Well. How much?
+OWNER_DIES_WEAK | Killed by THAT? I'm not putting that on my record.
+TELEPORT | Leaving the scene. Very professional.
+PRAYER_OUT | Out of prayer. Now you're just a man with bad armour.
+SKULL | A skull. I wear mine on the inside.
+RUN_OUT | Tired? Walk. Killers never run.
+GOOD_DROP | That will do as a deposit. | Pretty. I'll take it in unmarked coins.
+BAD_DROP | I've been insulted by better.
+LEVEL | You improved. I almost felt something. | A level. Your prices can go up now.
+BANK | This is where people keep things? Interesting. Very interesting.
+AFK | He's not moving. Did somebody else get him first? | I once waited nine days in a cupboard. Take your time.
+SKILL | Honest work. Disgusting. | Is this what people do when nobody pays them to kill?
+CARRY | I carry bodies, usually. This is worse.
+RANDOM | I had a heart once. I used it as bait. | I don't hold grudges. I hold a crossbow. | Smile. It makes the face easier to hit. | My skeletons and I get along. They never talk back.
+"""
+
+    private const val SMOKE = """
+APPEARS | Is something burning? Oh. It's me again. | Mind the carpet. MIND THE CARPET!
+PUT_AWAY | You're putting a fire in a BAG? Genius. | Who's going to smell your smoke now?
+FIGHTS | Light him up! | I hope you like it well done!
+FIGHTS_PLAYER | You're about to be the hottest loot in town, noob! | Hold this for me, noob. It's fire.
+PLAYER_ATTACKS | He started it! I'll finish it! With flames! | You hit him? Do you know what I had for breakfast? COAL!
+NPC_ATTACKS | Ooh, meat! Who brought the sauce? | Step back, master. I'm going to season it.
+BOSS | We're going to need a bigger grill.
+OWNER_ZERO | Zero! I've seen wet matches do more! | Again zero! Are you hitting him with a pillow? | That was so weak it put me OUT.
+OWNER_BIG_HIT | THAT'S what I call a barbecue! | Ooh, that one sizzled!
+OWNER_HURT | You're getting roasted, master! That's MY job! | You're bleeding on my flames! It stinks! | Duck! No, not that duck! GET DOWN!
+OWNER_LOW | EAT! Or I start your funeral fire right here! | Eat, you half-baked bastard! EAT! | You're one hit from ashes! And I own a brush!
+NO_FOOD | No food? I could cook something. I've got... no. I've got nothing.
+BOTH_LOW | We're going out! Literally! | If I go, master, I'm taking the furniture with me!
+OWNER_EATS | It's raw! Hold it near me next time! | You call that a cooked shark? I'm insulted.
+ENEMY_EATS | Eat it before I burn it, noob! | That's my shark! I cooked it from here!
+ENEMY_PRAYS | He's asking for rain! Cheater!
+ENEMY_RUNS | Run! It only feeds the flames!
+PET_MISSES | Smoke got in my eyes. The holes. Whatever. | I was drawing in the air. Look, a horse! | My sword's too shiny. I blinded myself.
+EFFECT | Hot, hot, hot! Look at him dance! | Whoops. You're on fire. Not sorry.
+SPECIAL | Thunder AND smoke! Best day ever! | From the top! CRACK!
+WEAK | I'm down to a candle here! | Who opened a window? I'm going out!
+DEFEATED | Pfffff... | Save... the... coals...
+KILL_PLAYER | Extra crispy, noob! Next order! | That's how you burn a bank, noob!
+WINS | Smoked him. | Stick a fork in him. He's done.
+OWNER_DIES | You're dead? I was gone for ONE cigarette!
+OWNER_DIES_PLAYER | You killed him cold! You could have used ME!
+OWNER_DIES_WEAK | THAT killed you? I'm burning up with shame!
+TELEPORT | Hey! I left a candle on back there! It was me!
+PRAYER_OUT | Your prayer's out. So is the oven. Bad day.
+SKULL | A skull! Welcome to the family! Now set it on fire!
+RUN_OUT | Out of breath? I haven't had lungs in years!
+GOOD_DROP | Red hot loot! Careful, I just touched it! | Beautiful! Is it flammable?
+BAD_DROP | Kindling. Lovely. Give it here.
+LEVEL | You're on fire! No wait, that's me! | A level! Somebody get him a cake. I'll do the candles.
+BANK | So much wood in there. Let me in. Five minutes.
+AFK | He's asleep. Shall I warm his feet? | If he's not moving in a minute, I'm lighting him.
+SKILL | Are those logs? Are those LOGS?! | Watching you work is like watching paint burn. Slower.
+CARRY | You gave the burning guy your PAPERS?
+RANDOM | I quit smoking once. Worst ten seconds of my life. | They said I couldn't cook. Now they say nothing. | Everybody loves me in winter. | I've been thrown out of forty-one libraries.
+"""
+
+    private const val JACK = """
+APPEARS | GO GO GO! Where are we going?! | Jack's here! Who's first?! WHO'S FIRST?!
+PUT_AWAY | No! NO! I was just warming up! | I'll be out of here in three seconds! Two! One!
+FIGHTS | RUSH HIM! | No plan! Plans are slow!
+FIGHTS_PLAYER | Drop it all, noob! I haven't got all night! | Knock knock, noob! Too late, I'm IN!
+PLAYER_ATTACKS | He touched you! RUSH! RUUUSH! | One noob, three swings! Do the maths!
+NPC_ATTACKS | It's got more meat than I can cut! YES! | Out of the way! I'm harvesting!
+BOSS | THREE HITS! THREE HITS! He's fat enough for THREE HITS!
+OWNER_ZERO | Zero! You're thinking! Stop thinking! | Zero again! Swing FASTER, you snail! | I've carved better things out of vegetables!
+OWNER_BIG_HIT | SPLAT! Right in the pumpkin patch! | WOOO! Do it again! DO IT AGAIN!
+OWNER_HURT | Less bleeding! More rushing! | He's carving you! That's how I got this face! | Hit him back! Now! NOW! Why not NOW?!
+OWNER_LOW | EAT FAST! EAT FASTER! | Eat, you slow son of a turnip! | You're nearly soup, master! SOUP!
+NO_FOOD | No food?! Eat my hat! It's my head! DON'T eat my hat!
+BOTH_LOW | Both nearly dead! This is the BEST part! | All in! ALL IN! What's the worst that can happen?
+OWNER_EATS | Swallow! Chewing is for quitters! | Hurry up! He's not going to rob himself!
+ENEMY_EATS | He's having a picnic! Kick it over! | Eat this, noob! It's a scythe!
+ENEMY_PRAYS | He's holding still to pray! Never hold still!
+ENEMY_RUNS | A race! I LOVE a race!
+PET_MISSES | Too fast! I was already past him! | I swung before he got there! | The candle in my head went out for a second.
+EFFECT | Mmmh! Fresh juice! | Slurp! Top me up!
+SPECIAL | HARVEST TIME! | Off with everything!
+WEAK | My seeds are falling out! | I'm cracked! More than usual!
+DEFEATED | Smashed... like every... November... | Tell them... I was... first...
+KILL_PLAYER | Rushed you to bits, noob! NEXT! | Sit down, noob! New record! Eleven seconds!
+WINS | Too slow! | Done! Bored! What's next?!
+OWNER_DIES | You died FIRST?! That's MY thing!
+OWNER_DIES_PLAYER | You only won because I was ahead of schedule, noob!
+OWNER_DIES_WEAK | THAT got you? I've been beaten up by crows and I'm fine!
+TELEPORT | YES! FASTER! Do it again!
+PRAYER_OUT | No prayer! No safety! Finally a proper fight!
+SKULL | Skulled! Now it's a PARTY!
+RUN_OUT | Tired?! We only ran for an hour!
+GOOD_DROP | Grab it! GRAB IT! Before somebody rushes US! | Trick or treat? That's a TREAT!
+BAD_DROP | A trick. Definitely a trick.
+LEVEL | Faster! Stronger! Orange! No, that's just me! | You levelled! Took you long enough!
+BANK | A queue. I don't do queues. I rush queues.
+AFK | He stopped. WHY did he stop?! MOVE! | I've counted to a thousand. Twice. In one breath.
+SKILL | This takes HOW long?! Per log?! | Can't we rob somebody who already did this?
+CARRY | You're slowing me down! With TROUSERS!
+RANDOM | I have no brain. Just a candle and some very bad ideas. | One day I'll rush the whole Wilderness. Tuesday, maybe. | Never look at the scythe. Look at the smile. | I was in a field for a year. NEVER AGAIN.
+"""
+
     private val TEXTS: Map<UniquePet, String> =
         mapOf(
             UniquePet.LIL_CHICKEN to CHICKEN,
@@ -1143,6 +1272,9 @@ RANDOM | I sleep with one eye open. The other one counts coins. | There are safe
             UniquePet.MORRIGAN to MORRIGAN,
             UniquePet.ZURIEL to ZURIEL,
             UniquePet.DEADMAN to DEADMAN,
+            UniquePet.COLD_BLOODED to COLD,
+            UniquePet.HOLY_SMOKE to SMOKE,
+            UniquePet.JACK to JACK,
         )
 
     val LINES: Map<FightingPet, Map<Moment, List<String>>> = TEXTS.entries.associate { (pet, text) -> pet to BarrowsPetLines.parse(text) }
@@ -1175,6 +1307,9 @@ RANDOM | I sleep with one eye open. The other one counts coins. | There are safe
             UniquePet.MORRIGAN to "WHAT?",
             UniquePet.ZURIEL to "In no hurry whatsoever.",
             UniquePet.DEADMAN to "He knows exactly what's in your bank.",
+            UniquePet.COLD_BLOODED to "You won't hear him coming. You'll hear the bolt.",
+            UniquePet.HOLY_SMOKE to "He's been on fire for years. He likes it.",
+            UniquePet.JACK to "All smile, no brakes.",
         )
 
     /** Two of them who meet; pairs without a row say hello ([BarrowsPetTalk.Script.greets]). */
@@ -1199,6 +1334,22 @@ RANDOM | I sleep with one eye open. The other one counts coins. | There are safe
             quarrel(
                 UniquePet.ANNIHILATION, UniquePet.IORWERTH,
                 "I am death itself.", "Hiii! I'm, like, actual death?", "...I am mostly death.",
+            ),
+            quarrel(
+                UniquePet.HOLY_SMOKE, UniquePet.COLD_BLOODED,
+                "Come here, you look frozen!", "Touch me and you're smoke.", "I'm ALREADY smoke!",
+            ),
+            quarrel(
+                UniquePet.JACK, UniquePet.COLD_BLOODED,
+                "RUSH HIM! RUSH HIM!", "Wait for the shot.", "WAIT?! What's WAIT?!",
+            ),
+            quarrel(
+                UniquePet.HOLY_SMOKE, UniquePet.JACK,
+                "Nice head. Is there a candle in there?", "YES! Why?!", "Just feeling a connection.",
+            ),
+            quarrel(
+                UniquePet.COLD_BLOODED, UniquePet.SPOOKY_QUEEN,
+                "Those are my skeletons.", "Darling, I buried them.", "I put them there.",
             ),
             quarrel(
                 UniquePet.DEADMAN, UniquePet.MORRIGAN,

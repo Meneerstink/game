@@ -9,6 +9,7 @@ import gg.rsmod.plugins.content.combat.formula.CombatFormula
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
 import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
+import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 
 /**
  * PETS-9-2712 (owner 2026-12-27: "precies net als de huidige barrows pets die nu al bestaan"): everything the server knows about a pet that
@@ -71,9 +72,9 @@ interface FightingPet {
      * What happens now and then on a landed hit. WRETCHED_STRENGTH .. DRAIN are the Barrows set effects; ICE an Ice Barrage instead of his
      * weapon; LEECH_PRAYER, LEECH_BLOOD and POISON follow a hit; COWS: a cow always gets his highest hit;
      * HOPELESS: three lives, and he feeds on what his enemy eats; FETCH: her pup brings her owner what she hit; MIASMA: a player attacks half as
-     * fast for a moment.
+     * fast for a moment; BURN: sets his enemy on fire for a moment.
      */
-    enum class Effect { NONE, WRETCHED_STRENGTH, INFESTATION, DEFILER, DRAIN, ICE, LEECH_PRAYER, LEECH_BLOOD, POISON, COWS, HOPELESS, FETCH, MIASMA }
+    enum class Effect { NONE, WRETCHED_STRENGTH, INFESTATION, DEFILER, DRAIN, ICE, LEECH_PRAYER, LEECH_BLOOD, POISON, COWS, HOPELESS, FETCH, MIASMA, BURN }
 
     /** The little one that walks behind him ([PetCompanions]). */
     val companion: PetCompanions.Kind? get() = null
@@ -81,11 +82,17 @@ interface FightingPet {
     /** Every this many cycles one of his attacks that lands is an Ice Blitz ([BarrowsPets.iceSpell]); 0 = never. */
     val iceCycles: Int get() = 0
 
+    /** PKERPETS-2812: by pure chance one of his attacks is this ice spell instead ([BarrowsPets.DURIAL_ICE_CHANCE]); null = never. */
+    val ice: CombatSpell? get() = null
+
+    /** The Scythe of vitur: a monster of two tiles is hit twice, one of three and more three times, each hit half as high as the one before. */
+    val sweeps: Boolean get() = false
+
     /** GEARPETS-2712: the emote he does now and then when there is nothing to fight ([BarrowsPets.dance]); -1 = none. */
     val dance: Int get() = -1
 
     /** His special move, by itself every two minutes; NONE = he has none. */
-    enum class Special { NONE, RAGE, HEAL, DRAIN, PIERCE, GODSWORD, BERSERK, SEVER, GOD_DRAIN, DOUBLE_STAB, DESPAIR, JUMPSCARE, RAISE, FADE, AIMED_SHOT, DISRUPT }
+    enum class Special { NONE, RAGE, HEAL, DRAIN, PIERCE, GODSWORD, BERSERK, SEVER, GOD_DRAIN, DOUBLE_STAB, DESPAIR, JUMPSCARE, RAISE, FADE, AIMED_SHOT, DISRUPT, LIGHTNING }
 
     val combatClass: CombatClass
         get() =

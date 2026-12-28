@@ -320931,3 +320931,21 @@
   tradeable: false
   weight: 1.0
   equipment: null
+- id: 26494
+  name: "Cold Blooded"
+  examine: "You won't hear him coming. You'll hear the bolt."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26496
+  name: "Holy Smoke"
+  examine: "He's been on fire for years. He likes it."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26498
+  name: "Jack the Rusher"
+  examine: "All smile, no brakes."
+  tradeable: false
+  weight: 1.0
+  equipment: null

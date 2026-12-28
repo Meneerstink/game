@@ -65,6 +65,9 @@ object BarrowsPetFaces {
             UniquePet.MORRIGAN -> Faces(calm = 9844, angry = 9792, sad = 9757, laugh = 9841, worried = 9827)
             UniquePet.ZURIEL -> Faces(calm = 9832, angry = 9785, sad = 9761, laugh = 9840, worried = 9836)
             UniquePet.DEADMAN -> Faces(calm = 9838, angry = 9781, sad = 9764, laugh = 9840, worried = 9775)
+            // PKERPETS-2812: heads cut from their own bodies (the hood, the pumpkin); Holy Smoke has the Ankou's OSRS head.
+            UniquePet.COLD_BLOODED -> Faces(calm = 9838, angry = 9781, sad = 9764, laugh = 9840, worried = 9775)
+            UniquePet.JACK -> Faces(calm = 9788, angry = 9792, sad = 9760, laugh = 9841, worried = 9773)
             else -> null
         }
 
