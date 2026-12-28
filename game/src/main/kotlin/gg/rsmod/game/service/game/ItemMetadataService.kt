@@ -54,6 +54,19 @@ class ItemMetadataService : Service {
     ) {
     }
 
+    /**
+     * SPELER-20261227-13/-14 (owner: "alle staff of light de groene blauwe kan niet mee geslagen worden"): items.yml has no weapon type for some 590
+     * weapons (the recoloured Staffs of light and whips, the Armadyl battlestaff, ...), so the server fought with bare hands while the client showed
+     * the styles of the weapon. The client reads the type from the item itself; without one of our own that is the type.
+     */
+    private fun weaponType(
+        def: ItemDef,
+        equipment: Equipment,
+    ): Int {
+        if (equipment.weaponType != -1 || equipment.equipSlot != WEAPON_SLOT) return equipment.weaponType
+        return (def.params[CLIENT_WEAPON_TYPE] as? Int)?.takeIf { it !in NOT_FROM_THE_ITEM } ?: equipment.weaponType
+    }
+
     private fun load(
         definitions: DefinitionSet,
         reader: BufferedReader,
@@ -86,7 +99,7 @@ class ItemMetadataService : Service {
 
                 def.attackSpeed = equipment.attackSpeed
                 def.attackAudio = equipment.attackAudio
-                def.weaponType = equipment.weaponType
+                def.weaponType = weaponType(def, equipment)
                 def.appearanceId = equipment.equipId
                 def.removeHead = equipment.removeHead
                 def.removeBeard = equipment.removeBeard
@@ -243,5 +256,13 @@ class ItemMetadataService : Service {
         @JsonProperty("level") val level: Int?,
     )
 
-    companion object : KLogging()
+    companion object : KLogging() {
+        private const val WEAPON_SLOT = 3
+
+        /** The combat styles the client shows for the weapon (clientscript 1142). */
+        private const val CLIENT_WEAPON_TYPE = 686
+
+        /** Not taken over: thrown weapons without a projectile here (18: Sagaie, Bolas, Blisterwood stake) and styles the server has not (25, 27). */
+        private val NOT_FROM_THE_ITEM = setOf(18, 25, 27)
+    }
 }

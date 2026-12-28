@@ -29,7 +29,7 @@ import gg.rsmod.plugins.content.skills.summoning.UniquePet
  *     him - and he waits. Answer: `photopet|ready|<n>|<npc index, -1>|<x>|<z>|<look x>|<look z>|<monster size>`, or `photopet|no|<n>|<why>`.
  *  2. `pet go <n>`, when the camera is ready: `photopet|go|<n>` starts the picture, and one tick later he does it ([PetFilm]).
  *  3. `pet end`: everything as it was.
- * `pet list` and `pet pick <pet>` fill the tab.
+ * `pet list` and `pet pick <pet>` fill the tab; `pet tab` opens the Summoning tab, so it is on the film.
  *
  * The stage (owner 2026-12-27: "wij willen de pet 1 keer spawnen en dan met knoppen alles kunnen doen", "meerdere prachtige plekken", "een npc
  * kunnen spawnen die de pets dan attacken"): `pet stage <pet> <place|here> [monster]` goes there, lets him out on his mark and puts the monster
@@ -69,6 +69,8 @@ internal object PhotoPets {
             "ready" -> ready(player, scene, args.drop(1))
             "go" -> player.attr[JOB]?.takeIf { it.ready && it.number == args.getOrNull(1)?.toIntOrNull() }?.let { go(player, it) }
             "end" -> { end(player); restore(player) }
+            // STUDIO-SUMMONTAB-2812 (owner 2026-12-28): "Summoning tab" of the Photo Studio.
+            "tab" -> gg.rsmod.plugins.content.skills.summoning.FollowerDetailsTab.open(player)
             "stage" -> stage(player, scene, args.drop(1))
             "foe" -> foe(player, args.drop(1).joinToString(" ").trim())
             "spot" -> spot(player)

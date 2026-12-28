@@ -257722,7 +257722,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21495
   name: "Skeletal battlestaff of water"
@@ -257755,7 +257756,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21496
   name: "Skeletal battlestaff of air"
@@ -257788,7 +257790,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21497
   name: "Skeletal battlestaff of earth."
@@ -257821,7 +257824,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21498
   name: "Necromancer's fire staff"
@@ -257986,7 +257990,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21503
   name: "Necromancer's lava staff"
@@ -258052,7 +258057,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 30}, {'skill': 0, 'level': 30}]
 - id: 21505
   name: "Necromancer's mud staff"
@@ -258118,7 +258124,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 0, 'level': 30}, {'skill': 6, 'level': 30}]
 - id: 21507
   name: "Necromancer's steam staff"
@@ -262430,7 +262437,8 @@
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_speed: 5
+    attack_audio: 2555
     skill_reqs: [{'skill': 6, 'level': 77}, {'skill': 0, 'level': 40}]
 - id: 21778
   name: "Bane ore"

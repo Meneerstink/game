@@ -1169,17 +1169,18 @@ fun Player.sendWorldMapTile() {
     runClientScript(1749, tile.as30BitInteger)
 }
 
+/** The type of the weapon he holds now; bare hands are [WeaponType.NONE]. */
+private fun Player.refreshWeaponType() {
+    val weapon = getEquipment(EquipmentType.WEAPON)
+    attr[LAST_KNOWN_WEAPON_TYPE] = if (weapon == null) WeaponType.NONE.id else max(0, world.definitions.get(ItemDef::class.java, weapon.id).weaponType)
+}
+
 fun Player.sendWeaponComponentInformation() {
     for (slot in 11..14) {
         setEvents(interfaceId = 884, component = slot, from = -1, to = 0, setting = 2)
     }
+    refreshWeaponType()
     val weapon = getEquipment(EquipmentType.WEAPON)
-    if (weapon != null) {
-        val definition = world.definitions.get(ItemDef::class.java, weapon.id)
-        attr[LAST_KNOWN_WEAPON_TYPE] = max(0, definition.weaponType)
-    } else {
-        attr[LAST_KNOWN_WEAPON_TYPE] = WeaponType.NONE.id
-    }
     // Hide the special attack bar (component 4) for weapons with no registered special attack.
     val hasSpecial = weapon != null && SpecialAttacks.hasSpecialAttack(weapon.id)
     setComponentHidden(interfaceId = 884, component = 4, hidden = !hasSpecial)
@@ -1911,6 +1912,8 @@ fun Player.refreshBonuses() {
     // clean. Recalculate here as well so the equipment interface cannot display one cycle of
     // stale values after an equip, unequip, death cleanup, or OSRS weapon ammo swap.
     calculateBonuses()
+    // RANGED-STR-JAVELINS-2712: which ammunition counts depends on the weapon that was put on just now.
+    refreshWeaponType()
 
     val names =
         listOf(
@@ -1925,7 +1928,9 @@ fun Player.refreshBonuses() {
     for (i in bonusIndices.indices) {
         val bonusIndex = bonusIndices[i]
         var bonusName: String = StringBuilder(names[i]).append(": ").toString()
-        val bonus: Int = equipmentBonuses[bonusIndex]
+        // RANGED-STR-JAVELINS-2712 (owner: "met javelins aan staat Ranged STR op +265"): what a shot really gets, so no ammunition this weapon
+        // does not fire.
+        val bonus: Int = if (bonusIndex == BonusSlot.RANGED_STRENGTH_BONUS.id) getRangedStrengthBonus() else equipmentBonuses[bonusIndex]
         // Slot 17 (magic damage) holds tenths of a percent: 5 -> "0.5", 150 -> "15".
         val value = if (bonusIndex == 17 && bonus % 10 != 0) String.format(java.util.Locale.ROOT, "%.1f", bonus / 10.0) else if (bonusIndex == 17) (bonus / 10).toString() else bonus.toString()
         bonusName = StringBuilder(bonusName).append(if (bonus >= 0) "+" else "").append(value).toString()
