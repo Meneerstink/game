@@ -93,7 +93,7 @@ class PetFilm(val kind: Kind, val line: String? = null) {
          */
         fun showsEffect(pet: FightingPet): Boolean =
             when (pet.effect) {
-                Effect.ICE, Effect.POISON, Effect.INFESTATION -> true
+                Effect.ICE, Effect.POISON, Effect.INFESTATION, Effect.BURN -> true
                 // Seen as the set's own light, or as his little one that jumps at the enemy.
                 Effect.DRAIN -> pet is BarrowsPets.Brother || pet.companion != null
                 Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.DEFILER, Effect.LEECH_PRAYER, Effect.LEECH_BLOOD, Effect.COWS,

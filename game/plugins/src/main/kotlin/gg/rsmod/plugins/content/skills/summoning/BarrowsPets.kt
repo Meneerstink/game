@@ -50,6 +50,7 @@ import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport
 import gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.content.combat.strategy.magic.SpellSounds
+import gg.rsmod.plugins.content.items.osrs.Burns
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.items.osrs.OsrsSfx
@@ -146,6 +147,11 @@ object BarrowsPets {
     const val MIASMA_REST = 15
     const val MIASMA_PET_REST = 150
     val MIASMA_PET_TIMER = TimerKey(resetOnDeath = true)
+
+    /** Holy Smoke's burn (owner 2026-12-28): 3 damage in all, the same enemy not again for 90 seconds. */
+    const val BURN_DAMAGE = 3
+    const val BURN_REST = 150
+    val BURN_REST_TIMER = TimerKey(resetOnDeath = true)
 
     /** Owner 2026-12-27: the four funny ones dance "zeldzaam", about once in ten minutes with nothing to do. */
     const val DANCE_CHANCE = 1000
@@ -489,6 +495,7 @@ object BarrowsPets {
             return false
         }
         if (!mayFight(player, pet, target, silent)) return false
+        if (FamiliarCombat.refusedBySkullPrevention(player, target, silent)) return false
         if (!player.world.plugins.canAttack(player, target) || !Combat.canEngage(pet, target)) {
             if (!silent) player.message(PetMessages.NOT_THAT)
             return false
@@ -665,7 +672,7 @@ object BarrowsPets {
             when (brother.special) {
                 Special.RAGE -> anger(pet, SPECIAL_DHAROK_EXTRA)
                 Special.BERSERK -> anger(pet, SPECIAL_EXTRA)
-                Special.GODSWORD, Special.JUMPSCARE, Special.AIMED_SHOT, Special.DISRUPT -> SPECIAL_EXTRA
+                Special.GODSWORD, Special.JUMPSCARE, Special.AIMED_SHOT, Special.DISRUPT, Special.LIGHTNING -> SPECIAL_EXTRA
                 else -> 0
             }
     }
@@ -697,12 +704,17 @@ object BarrowsPets {
         brother: FightingPet,
         target: Pawn,
         special: Boolean = false,
+        /** A later hit of the scythe: this part of his highest hit. */
+        share: Int = 1,
     ): Int {
-        val high = maxHit(pet, brother, target, special)
+        val high = (maxHit(pet, brother, target, special) / share).coerceAtLeast(1)
         if (butchers(brother, target)) return high
         val low = if (brother.effect == Effect.WRETCHED_STRENGTH) dharokMinHit(pet.getCurrentLifepoints(), pet.getMaximumLifepoints()) else 0
         return pet.world.random(minOf(if (special) maxOf(low, 1) else low, high)..high)
     }
+
+    /** The Scythe of vitur's second and third hit on a monster of two, three or more tiles: a half and a quarter of his highest (OSRS Wiki). */
+    fun sweep(target: Pawn): List<Int> = if (target !is Npc) emptyList() else listOf(2, 4).take(target.getSize() - 1)
 
     // ---- the special move -------------------------------------------------------------------------------------------
 
@@ -773,7 +785,7 @@ object BarrowsPets {
             }
             Special.SEVER -> if (sever(target)) PetMessages.special(owner, brother, target)
             Special.RAGE, Special.PIERCE, Special.GODSWORD, Special.BERSERK, Special.DOUBLE_STAB, Special.JUMPSCARE, Special.AIMED_SHOT,
-            Special.DISRUPT,
+            Special.DISRUPT, Special.LIGHTNING,
             -> PetMessages.special(owner, brother, target)
             Special.DESPAIR -> {
                 val drained = listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).maxOf { drainTo(target, it, DESPAIR_DRAIN) }
@@ -928,6 +940,8 @@ object BarrowsPets {
         when {
             brother == Brother.AHRIM -> if (world.random(ICE_CHANCE - 1) != 0) null else ICE_SPELLS[world.random(ICE_SPELLS.size - 1)]
             brother.effect == Effect.ICE -> if (world.random(DURIAL_ICE_CHANCE - 1) != 0) null else CombatSpell.ICE_BARRAGE
+            // PKERPETS-2812 (owner 2026-12-28: "teleblocked mag ice barrage doen", the other one "soms ice blitz").
+            brother.ice != null -> brother.ice.takeIf { world.random(DURIAL_ICE_CHANCE - 1) == 0 }
             else -> null
         }
 
@@ -973,7 +987,19 @@ object BarrowsPets {
             Special.DOUBLE_STAB -> Move(Anims.DRAGON_DAGGER_SPECIAL, Gfx.DRAGON_DAGGER_SPECIAL, 92, Sfx.PUNCTURE)
             Special.JUMPSCARE -> Move(PetShapes.SCARE, -1, 0, Sfx.SCREAM2)
             // Power of Death, the special of the Staff of the dead in her hand (staff_of_the_dead.plugin.kts), which has no sound: her own spell's.
-            Special.RAISE -> Move(STAFF_OF_THE_DEAD_SPECIAL, OsrsGfx.SOTD_SPECIAL_START, 0, brother.attackSound)
+            // Cold Blooded has no staff: his skeletons come with an ordinary shot.
+            Special.RAISE ->
+                if (brother.combatClass == CombatClass.MAGIC) {
+                    Move(STAFF_OF_THE_DEAD_SPECIAL, OsrsGfx.SOTD_SPECIAL_START, 0, brother.attackSound)
+                } else {
+                    Move(brother.attackAnimation, -1, 0, brother.attackSound)
+                }
+            // Saradomin's Blessed Lightning (osrs_melee_specials.plugin.kts): magic damage, the lightning on his enemy.
+            Special.LIGHTNING ->
+                Move(
+                    OsrsSeq.BLESSED_SARADOMIN_SWORD_SPECIAL_PLAYER, -1, 0, BLESSED_LIGHTNING_SOUND, impactGraphic = Gfx.SARADOMIN_SWORD_SPECIAL_TARGET_EFFECT,
+                    hitType = HitType.MAGIC,
+                )
             // Concentrated Shot (heavy_ballista.plugin.kts).
             Special.FADE -> Move(OsrsSeq.BALLISTA_SPECIAL_ATTACK, OsrsGfx.BALLISTA_SPECIAL, 0, Sfx.POWERSHOT)
             // The aimed shot of the Hand cannon (hand_cannon.plugin.kts); the animation carries the bang.
@@ -1005,14 +1031,19 @@ object BarrowsPets {
         // Verac "Defiler": 25% of his attacks ignore the target's defence.
         val defiled = brother.effect == Effect.DEFILER && BarrowsSetEffects.rolls(pet.world, effectChance(brother))
 
-        fun rollHit(): Int {
+        fun rollHit(share: Int = 1): Int {
             // The Voidwaker never misses, but Protect from Summoning still keeps it off.
             val lands = (due && brother.special == Special.PIERCE) ||
                 (!blocked && (defiled || (due && brother.special == Special.DISRUPT) || butchers(brother, target) || brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()))
-            return if (film != null) roll(pet, brother, target, due).coerceAtLeast(1) else if (lands) roll(pet, brother, target, due) else 0
+            return if (film != null) roll(pet, brother, target, due, share).coerceAtLeast(1) else if (lands) roll(pet, brother, target, due, share) else 0
         }
         val first = rollHit()
-        val damages = if (due && brother.special == Special.DOUBLE_STAB) listOf(first, rollHit()) else listOf(first)
+        val damages =
+            when {
+                due && brother.special == Special.DOUBLE_STAB -> listOf(first, rollHit())
+                brother.sweeps -> listOf(first) + sweep(target).map { rollHit(it) }
+                else -> listOf(first)
+            }
         val specialLands = due && damages.any { it > 0 }
         if (specialLands) owner.attr[SPECIAL_AT] = owner.world.currentCycle + SPECIAL_CYCLES
         val forcedEffect = film?.forces(PetFilm.Kind.EFFECT) == true
@@ -1087,6 +1118,8 @@ object BarrowsPets {
                                 specialLands && i == carries -> applySpecial(owner, pet, target, brother)
                                 specialLands -> {}
                                 film != null && !forcedEffect -> {}
+                                // Of the scythe's hits only the first can do more than hurt.
+                                brother.sweeps && i > 0 -> {}
                                 else -> applyEffect(owner, pet, target, brother, dealt, defiled, forced = forcedEffect)
                             }
                         }
@@ -1161,6 +1194,13 @@ object BarrowsPets {
                 target.timers[MIASMA_PET_TIMER] = MIASMA_PET_REST
                 PetMessages.effect(owner, brother, target)
             }
+            // The fire on his sword: a small burn, one point every four ticks, once in [BURN_REST] per enemy.
+            Effect.BURN -> {
+                if (!forced && !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
+                if (target.isDead() || target.timers.has(BURN_REST_TIMER) || !Burns.apply(target, damage = BURN_DAMAGE, source = owner)) return
+                target.timers[BURN_REST_TIMER] = BURN_REST
+                PetMessages.effect(owner, brother, target)
+            }
             // Her pup runs to the enemy and brings back what she hit, for her owner.
             Effect.FETCH -> {
                 if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
@@ -1183,6 +1223,9 @@ object BarrowsPets {
     private const val HEAD_HEIGHT = 96
 
     private const val STAFF_OF_THE_DEAD_SPECIAL = 12804
+
+    /** The lightning of the Saradomin sword. */
+    private const val BLESSED_LIGHTNING_SOUND = 3853
 
     /** Not the scimitar's animation with its frame sounds: the special's own cue (OSRS Wiki "List of sound IDs": 2540 sever). */
     private const val SEVER_SOUND = 2540

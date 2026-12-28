@@ -67,6 +67,18 @@ object PetMeshes {
         recolours: Map<Int, Int>,
     ) = mesh.copy(colour = IntArray(mesh.colour.size) { recolours[mesh.colour[it]] ?: mesh.colour[it] })
 
+    /** Every face in the colour and see-through (0 = solid) of [paint]. */
+    fun painted(
+        mesh: TexturedMesh667,
+        paint: (Int) -> Pair<Int, Int>,
+    ): TexturedMesh667 {
+        val painted = mesh.faces.indices.map(paint)
+        return TexturedMesh667(
+            mesh.version, mesh.vertices, mesh.faces, mesh.shading, mesh.priority, ByteArray(painted.size) { painted[it].second.toByte() }, mesh.texture, mesh.space,
+            IntArray(painted.size) { painted[it].first }, mesh.spaces, mesh.vertexLabel, mesh.faceLabel,
+        )
+    }
+
     fun labels(mesh: TexturedMesh667): IntArray = IntArray(mesh.vertices.size) { i -> mesh.vertexLabel?.let { it[i].toInt() and 0xFF } ?: -1 }
 
     fun labelled(

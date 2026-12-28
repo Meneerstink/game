@@ -593,10 +593,13 @@ object Combat {
 
         // CONTROLS-SETTINGS: PK Skull Prevention (OSRS Wiki "Settings": stops you attacking players "in any way that would cause you
         // to become skulled"; an existing skull may still be extended, a retaliation never skulls). Also before resources are consumed.
-        if (pawn is Player && target is Player && skullPreventionBlocks(pawn, target)) {
+        val foe = target as? Player ?: (target as? Npc)?.takeIf { it.publicOwner && it.owner !== pawn }?.owner
+        if (pawn is Player && foe != null && skullPreventionBlocks(pawn, foe)) {
             pawn.message(SKULL_PREVENTION_MESSAGE)
             return false
         }
+        // PETS-NALOPEN-2812: his familiar or combat pet would skull him just the same ("in any way that would cause you to become skulled").
+        if (pawn is Npc && foe != null && actingFor(pawn)?.let { it !== foe && skullPreventionBlocks(it, foe) } == true) return false
 
         // The low-level gate is also used by instant specials and manual spells, before resources are consumed.
         if (pawn is Player && target is Player &&
@@ -656,11 +659,13 @@ object Combat {
             // BARROWS-PETS-2 (owner 2026-12-26: they fight players "gewoon net als summoning familiars", so players and their followers
             // can fight them back): only where their owners may fight each other - a pet is no free target inside a safe zone.
             val fightsFor = actingFor(pawn)
-            if (publicFamiliar && fightsFor != null && gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(target.id) &&
+            // PETS-NALOPEN-2812: a summoned familiar could be hit in a safe zone where a pet could not; the same rule for both.
+            val fightingPet = gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(target.id)
+            if (publicFamiliar && fightsFor != null && (fightingPet || !photoStudio.isPhotoFamiliar(target)) &&
                 !gg.rsmod.plugins.content.skills.summoning.BarrowsPets.mayBeAttackedBy(target, fightsFor)
             ) {
                 if (pawn is Player && pawn.world.plugins.notifyAttackRefusal) {
-                    pawn.message(if (target.owner === pawn) gg.rsmod.plugins.content.skills.summoning.PetMessages.OWN_PET else "You can't attack this npc.")
+                    pawn.message(if (fightingPet && target.owner === pawn) gg.rsmod.plugins.content.skills.summoning.PetMessages.OWN_PET else "You can't attack this npc.")
                 }
                 return false
             }

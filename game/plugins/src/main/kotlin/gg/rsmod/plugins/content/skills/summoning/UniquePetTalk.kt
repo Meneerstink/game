@@ -573,6 +573,69 @@ HOMES | 12342 12598 12343
 WORN | Deadman | Dragon full | Voidwaker | Elysian
 """
 
+    private const val COLD = """
+CHAT | >Who are you, exactly? | A professional. | >A professional what? | (evil)You really don't want that on paper.
+CHAT | >Why are you called Cold Blooded? | (think)I don't have any blood. | >So why? | (evil)They ran out of names for worse.
+CHAT | Do you ever feel watched? | >No. Why? | (happy)Good. Then I'm still doing it right.
+CHAT | >Where do your skeletons come from? | (happy)Old customers. | >They work for you now? | (evil)They never finished paying.
+CHAT | (think)I froze a man once, just to hear the end of his story. | >Was it good? | (sad)It was about his bank tabs.
+CHAT | >Can you take off that hood? | (worried)Not where people can see. | >Why not? | (evil)The last one who asked is third skeleton from the left.
+CHAT | >That's a big crossbow. | It was a gift. | >From whom? | (happy)From Karil's shed. At night.
+HURT | (worried)I have a hole in me. | >Does it hurt? | (angry)It whistles. Do you know how hard it is to hide when you WHISTLE?
+HOME | (happy)Quiet. Dark. Smells of wet stone. | >You like it here? | (evil)I left some people here.
+WEARING | (think)You look like somebody on my list. | >Is that bad? | (happy)Not yet. It's a long list.
+FIRST | (happy)A crossbow! Just like my first one. | >What happened to it? | (evil)Evidence.
+LAST | (happy)Ice. You remembered. | >You like the cold? | Bodies keep better.
+STRANGER | (evil)Don't mind me. Keep walking. Nice and straight.
+GREET | Evening. You didn't see me.
+HUSH | (happy)Silence. My favourite sound.
+LOUD | (think)You want me to talk? People usually beg for the opposite.
+HOMES | 14131 14231
+WORN | Karil | Ghostly | Ancient | Imbued ancient
+"""
+
+    private const val SMOKE = """
+CHAT | >Are you... on fire? | (happy)Only on the inside. And the outside. | >Doesn't it hurt? | (laugh)Doesn't WHAT hurt?
+CHAT | (happy)I opened a restaurant once. | >How did it go? | (think)It went up. | >In price? | (evil)In flames.
+CHAT | >How did you die? | I went looking for a gas leak. | >With what? | (sad)A candle.
+CHAT | (think)Do I smell? | >A bit. Like bacon. | (happy)Thank you. I had bacon in my pocket when it happened.
+CHAT | >Where did you get that sword? | (happy)Somebody blessed it. | >And the smoke? | (evil)That part was my idea.
+CHAT | Do you know the best thing about fire? | >It's warm? | (happy)It never asks if it may come in.
+CHAT | >Could you light my logs? | (happy)Which logs? | >The ones over... they're gone. | (laugh)You're welcome!
+HURT | (worried)I'm flickering. | >Shall I blow on you? | (angry)NO! Nobody blows on ANYBODY!
+HOME | (happy)Ah! Lava! | >You know this place? | (happy)Know it? I learned to swim here.
+WEARING | (happy)Look at you! Red hot! | >You like it? | (evil)I'd burn for it. Again.
+FIRST | (think)A sword without a single scorch mark. | >So? | (sad)So what have you been doing with it?
+LAST | (happy)A tinderbox! For me?! | >I thought you'd like it. | (sad)I'm not crying. It's steam.
+STRANGER | (happy)Hello! Do you have anything on you that burns?
+GREET | (happy)Warm welcome! Get it? Because I'm... never mind.
+HUSH | (sad)Fine. I'll just smoulder over here.
+LOUD | (happy)YES! Where was I? The burning bakery!
+HOMES | 9808 9551 11413
+WORN | Fire cape | Infernal | Saradomin | Obsidian
+"""
+
+    private const val JACK = """
+CHAT | >Why do they call you the Rusher? | (happy)NEXT QUESTION! | >But you didn't... | (angry)TOO SLOW! NEXT!
+CHAT | (happy)Guess what's in my head! | >Seeds? | (sad)...Who told you?
+CHAT | >Where did you get that scythe? | (happy)A field! | >Whose field? | (evil)Mine NOW!
+CHAT | >Did somebody carve your face? | (happy)I did it myself! | >With a mirror? | (laugh)With my eyes shut! Can't you tell?
+CHAT | Quick! Left or right?! | >Why? | (angry)WRONG! We both died! Always say LEFT!
+CHAT | (think)I tried being patient once. | >And? | (happy)Longest four seconds of my life!
+CHAT | >What do you do the rest of the year? | (evil)I practise. | >Practise what? | (happy)Doors.
+HURT | (worried)There's a crack in my smile. | >I can glue it. | (angry)No time! Hold it shut and RUN!
+HOME | (happy)Fields! Home! | >Shall we stay a while? | (angry)Stay?! Are you ILL?!
+WEARING | (happy)Now THAT'S a costume! | >It's my armour. | (laugh)Even better! They'll never see it coming!
+FIRST | (happy)A baby scythe! Did mine have children?!
+LAST | (worried)That's my cousin. | >I'm sorry, I didn't... | (happy)Never liked him! Make soup!
+STRANGER | (happy)Race you to the bank! GO! Ha! You didn't even MOVE!
+GREET | (angry)THERE you are! I've been waiting for a whole second!
+HUSH | (sad)Quiet AND still? You're a monster.
+LOUD | (happy)FINALLY! So anyway, as I was SHOUTING...
+HOMES | 12851 12083
+WORN | Jack lantern | Scythe | Infernal | Pumpkin
+"""
+
     private val TEXTS: Map<UniquePet, String> =
         mapOf(
             UniquePet.LIL_CHICKEN to CHICKEN,
@@ -601,6 +664,9 @@ WORN | Deadman | Dragon full | Voidwaker | Elysian
             UniquePet.MORRIGAN to MORRIGAN,
             UniquePet.ZURIEL to ZURIEL,
             UniquePet.DEADMAN to DEADMAN,
+            UniquePet.COLD_BLOODED to COLD,
+            UniquePet.HOLY_SMOKE to SMOKE,
+            UniquePet.JACK to JACK,
         )
 
     private val FACES =
