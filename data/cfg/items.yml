@@ -319429,37 +319429,37 @@
   equipment: null
 - id: 26268
   name: "Blighted Ahrim"
-  examine: "A tiny Ahrim the Blighted. He still mutters spells."
+  examine: "The eldest. He's disappointed in you too."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26270
   name: "1 HP Dharok"
-  examine: "A tiny Dharok the Wretched. Mind the greataxe."
+  examine: "Please stop healing him. He hates it."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26272
   name: "Vampire Guthan"
-  examine: "A tiny Guthan the Infested, spear and all."
+  examine: "He only wants a sip."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26274
   name: "Karil the Silent"
-  examine: "A tiny Karil the Tainted. He never misses a step."
+  examine: "Has never missed. Has hit many wrong things."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26276
   name: "Tank Torag"
-  examine: "A tiny Torag the Corrupted with his two hammers."
+  examine: "Nobody's favourite drop. Please don't tell him."
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26278
   name: "Verac the Merciless"
-  examine: "A tiny Verac the Defiled, swinging his flail."
+  examine: "Left the gods on read."
   tradeable: false
   weight: 1.0
   equipment: null
@@ -320781,7 +320781,7 @@
   equipment: null
 - id: 26439
   name: "Durial321"
-  examine: "I should really bank my party hat."
+  examine: "He should really bank that party hat."
   tradeable: false
   weight: 1.0
   equipment: null

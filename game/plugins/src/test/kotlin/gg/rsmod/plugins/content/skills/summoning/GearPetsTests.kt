@@ -62,7 +62,9 @@ class GearPetsTests {
     fun `every clan shoots the arrow of its own bow`() {
         for (clan in CrystalColours.Clan.values()) {
             val pet = ten.firstOrNull { it.name == clan.name } ?: continue
-            assertEquals(clan.arrowTravel to clan.arrowLaunch, pet.projectile to pet.graphic, pet.petName)
+            // The arrow on the string is the clan's own, drawn as small as the pet (PetArrows).
+            val small = mapOf("AMLODD" to PetArrows.AMLODD, "CADARN" to PetArrows.CADARN, "CRWYS" to PetArrows.CRWYS, "IORWERTH" to PetArrows.IORWERTH, "TRAHAEARN" to PetArrows.TRAHAEARN)
+            assertEquals(clan.arrowTravel to (small[clan.name] ?: PetArrows.PLAIN), pet.projectile to pet.graphic, pet.petName)
         }
     }
 

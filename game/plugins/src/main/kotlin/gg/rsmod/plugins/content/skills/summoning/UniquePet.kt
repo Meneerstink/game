@@ -26,8 +26,9 @@ private const val HUMAN = 90
  * Who may have one is decided per pet in data/cfg/pets/pet_access.tsv ([PetAccess]); all twelve start closed.
  *
  * Sounds: the npc's own where it has them, else its weapon's own attack sound (items.yml attack_audio) or its spell's (SpellSounds).
- * ADAPTED: the combat levels of the pets whose npc has none or one of a boss (Evil Chicken 159, Gnome child 1, Maledictus 397, Magic Mark 467,
- * I DSCIM YOU 307, Perdu none): a pet weaker than the Barrows brothers (98-115) does not show 467.
+ * PETMELD-2812 (owner 2026-12-28): the combat levels are what the player reads, no strength - each its own, below the Steel titan (230) and the
+ * Barrows pets that hit harder; and "alle magier en ranged pets 1 tile trager dan 1 speler": a pet that shoots or casts reaches one tile less far
+ * than a player with that weapon (Bow of Faerdhinen and spells 10, heavy ballista 9, hand cannon 7; Maledictus himself 10).
  */
 enum class UniquePet(
     override val petName: String,
@@ -68,84 +69,84 @@ enum class UniquePet(
     override val dance: Int = -1,
 ) : FightingPet {
     LIL_CHICKEN(
-        "Lil' Chicken", 3375, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 78, 4, 3, 1, 2302, 2302, 2301, Sfx.EVIL_CHICKEN_ATTACK,
+        "Lil' Chicken", 3375, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 84, 4, 3, 9, 2302, 2302, 2301, Sfx.EVIL_CHICKEN_ATTACK,
         Sfx.TBCU_SPIDER, Sfx.RUBBER_CHICKEN_CLUCK, Effect.NONE, Special.NONE, scale = 30, props = listOf(Items.EGG, Items.RAW_CHICKEN),
         defendSound = Sfx.CHICKEN_HIT, deathSound = Sfx.CHICKEN_DEATH,
     ),
     CRAZY_GNOME(
-        "Crazy Gnome", 159, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 85, 6, 4, 1, Anims.ATTACK_GODSWORD_SLASH, Anims.BLOCK_GODSWORD, 836, 3846,
+        "Crazy Gnome", 159, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 140, 6, 4, 1, Anims.ATTACK_GODSWORD_SLASH, Anims.BLOCK_GODSWORD, 836, 3846,
         Sfx.FOOT_TRAMP_1, Sfx.GNOME_ATTACK, Effect.NONE, Special.GODSWORD, scale = 65, props = listOf(Items.ARMADYL_GODSWORD, Items.GNOMEBALL),
         defendSound = Sfx.GNOME_HIT, deathSound = Sfx.GNOME_DEATH,
     ),
     DURIAL321(
-        "Durial321", 14463, StyleType.SLASH, FamiliarSkillFocus.CONTROLLED, 95, 5, 4, 1, 1658, 424, 836, BreachMonsters.SFX_WHIP,
+        "Durial321", 14463, StyleType.SLASH, FamiliarSkillFocus.CONTROLLED, 132, 5, 4, 1, 1658, 424, 836, BreachMonsters.SFX_WHIP,
         Sfx.FOOT_TRAMP_1, Sfx.HUMAN_ROAR, Effect.ICE, Special.NONE, scale = 80, props = listOf(Items.ABYSSAL_WHIP, Items.GREEN_PARTYHAT),
     ),
     LIL_DICK(
-        "Lil' Dick", RevenantMaledictus.NPC, StyleType.RANGED, FamiliarSkillFocus.RANGED, 90, 4, 3, 8, RevenantMaledictus.ANIM_STANDARD, -1,
+        "Lil' Dick", RevenantMaledictus.NPC, StyleType.RANGED, FamiliarSkillFocus.RANGED, 104, 4, 3, 9, RevenantMaledictus.ANIM_STANDARD, -1,
         RevenantMaledictus.ANIM_DEATH, Sfx.BIGGHOST_ATTACK, Sfx.FOOT_TRAMP_1, Sfx.GRIM_GIANT_TAUNT, Effect.LEECH_PRAYER, Special.NONE, scale = 30,
         props = listOf(Items.BONES, Items.DOG_BONE), projectile = RevenantMaledictus.GFX_STANDARD, projectileType = ProjectileType.MAGIC,
         defendSound = Sfx.BIGGHOST_HIT, deathSound = Sfx.BIGGHOST_DEATH, rise = RevenantMaledictus.ANIM_SPAWN,
     ),
     SMALL_MARK(
-        "Small Mark", 14464, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 93, 5, 3, 8, 1979, 424, 836, 106,
+        "Small Mark", 14464, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 122, 5, 3, 9, 1979, 424, 836, 106,
         Sfx.FOOT_TRAMP_1, Sfx.SUROK_MONKSPELL, Effect.LEECH_BLOOD, Special.NONE, scale = 80, props = listOf(Items.BLOOD_RUNE, Items.ANCIENT_STAFF),
         impactGraphic = 377, impactHeight = 0, impactSound = BreachMonsters.SFX_BLOOD_BARRAGE_IMPACT,
     ),
     I_DSCIM_YOU(
-        "I DSCIM YOU", 14469, StyleType.SLASH, FamiliarSkillFocus.ATTACK, 94, 5, 3, 1, 390, 424, 836, 2500,
+        "I DSCIM YOU", 14469, StyleType.SLASH, FamiliarSkillFocus.ATTACK, 124, 5, 3, 1, 390, 424, 836, 2500,
         Sfx.FOOT_TRAMP_1, Sfx.BRAWLER_CRY, Effect.NONE, Special.SEVER, scale = 80, props = listOf(Items.DRAGON_SCIMITAR, Items.ABYSSAL_WHIP),
     ),
     COW1337(
-        "Cow1337", 5210, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 97, 7, 5, 1, 2067, 424, 836, Sfx.DHAROK_ATTACK,
-        Sfx.DAGGANOTH_PLATE_BODY, Sfx.MILK_COW, Effect.COWS, Special.NONE, scale = 80, props = listOf(Items.RUNE_HALBERD, Items.BUCKET_OF_MILK),
+        "Cow1337", 5210, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 154, 7, 5, 1, 2067, 424, 836, Sfx.DHAROK_ATTACK,
+        Sfx.DAGGANOTH_PLATE_BODY, Sfx.MILK_COW, Effect.COWS, Special.NONE, scale = 80, props = listOf(Items.DHAROKS_GREATAXE, Items.BUCKET_OF_MILK),
     ),
     ENRAGED_PERDU(
-        "Enraged Perdu", 14394, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 91, 6, 4, 1, OsrsSeq.ELDER_MAUL_ATTACK, OsrsSeq.ELDER_MAUL_DEFEND, 836, 3454,
+        "Enraged Perdu", 14394, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 146, 6, 4, 1, OsrsSeq.ELDER_MAUL_ATTACK, OsrsSeq.ELDER_MAUL_DEFEND, 836, 3454,
         Sfx.FOOT_TRAMP_1, Sfx.DWARF_WHISTLE, Effect.NONE, Special.BERSERK, scale = 73, props = listOf(Items.COLOSSAL_BLADE, Items.HAMMER),
         defendSound = Sfx.DWARF_HIT, deathSound = Sfx.DWARF_DEATH,
     ),
     BATTLEMAGE_SARA(
-        "Battlemage Sara", 913, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 88, 5, 4, 7, 811, 424, 836, -1,
+        "Battlemage Sara", 913, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 125, 5, 4, 9, 811, 424, 836, -1,
         Sfx.FOOT_TRAMP_1, Sfx.WOM_BLESS, Effect.NONE, Special.GOD_DRAIN, scale = 80, props = listOf(Items.SARADOMIN_STAFF, Items.ZAMORAK_CAPE),
         drains = Skills.PRAYER, impactGraphic = 3159, impactHeight = 100, impactSound = 1659,
     ),
     BATTLEMAGE_ZAMMY(
-        "Battlemage Zammy", 912, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 88, 5, 4, 7, 811, 424, 836, -1,
+        "Battlemage Zammy", 912, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 123, 5, 4, 9, 811, 424, 836, -1,
         Sfx.FOOT_TRAMP_1, Sfx.DEMON_APPROACH, Effect.NONE, Special.GOD_DRAIN, scale = 80, props = listOf(Items.ZAMORAK_STAFF, Items.SARADOMIN_CAPE),
         drains = Skills.MAGIC, impactGraphic = 3161, impactHeight = 0, impactSound = 1655,
     ),
     BATTLEMAGE_GUTHIX(
-        "Battlemage Guthix", 914, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 88, 5, 4, 7, 211, 193, 196, -1,
+        "Battlemage Guthix", 914, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 121, 5, 4, 9, 211, 193, 196, -1,
         Sfx.FOOT_TRAMP_1, Sfx.BULLROARER, Effect.NONE, Special.GOD_DRAIN, scale = 100, props = listOf(Items.GUTHIX_STAFF, Items.GUTHIX_CAPE),
         drains = Skills.DEFENCE, impactGraphic = 3160, impactHeight = 100, impactSound = 1653,
         defendSound = Sfx.GNOME_HIT, deathSound = Sfx.GNOME_DEATH,
     ),
     STRANGER(
-        "Backstabber", 1919, StyleType.STAB, FamiliarSkillFocus.ATTACK, 95, 5, 3, 1, 377, 424, 836, 2517,
+        "Backstabber", 1919, StyleType.STAB, FamiliarSkillFocus.ATTACK, 127, 5, 3, 1, 377, 424, 836, 2517,
         Sfx.FOOT_TRAMP_1, Sfx.TOL_WOLF_WHISTLE2, Effect.POISON, Special.DOUBLE_STAB, scale = 80, props = listOf(Items.DRAGON_DAGGER, Items.BLOOD_DIAMOND),
     ),
 
     // QUEENS-2712 (owner 2026-12-27: "pets zo eng mogelijk ze moeten zichzelf verkopen", "jij hebt de leiding voor de 4 pets"): his four choices, the
     // numbers no higher than the twelve above. The two monsters are those of A Soul's Bane, with their own moves.
     HOPELESS_CREATURE(
-        "Hopeless creature", 3655, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 86, 5, 3, 1, 3823, 3826, PetShapes.FALLS, Sfx.ZOMBIE_ATTACK,
+        "Hopeless creature", 3655, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 126, 5, 3, 1, 3823, 3826, PetShapes.FALLS, Sfx.ZOMBIE_ATTACK,
         -1, Sfx.ZOMBIE_ATMOSPHERIC1, Effect.HOPELESS, Special.DESPAIR, scale = 72, props = listOf(Items.SHARK, Items.KNIFE),
         defendSound = Sfx.ZOMBIE_HIT, deathSound = Sfx.ZOMBIE_DEATH, risesAs = "hopeless_rise", companion = PetCompanions.Kind.PARASITE, arrival = Sfx.SUMMON_ZOMBIE,
     ),
     FEAR_REAPER(
-        "Fear reaper", 3649, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 92, 6, 4, 1, 3812, 3811, 3813, Sfx.BANE_REAPER_ATTACK,
+        "Fear reaper", 3649, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 143, 6, 4, 1, 3812, 3811, 3813, Sfx.BANE_REAPER_ATTACK,
         -1, Sfx.HEARTBEAT_BREATHING, Effect.DRAIN, Special.JUMPSCARE, scale = 64, props = listOf(Items.MIRROR_SHIELD, Items.LIT_CANDLE),
         drains = Skills.ATTACK, defendSound = Sfx.BANE_REAPER_HIT, deathSound = Sfx.BANE_REAPER_DEATH, rise = PetShapes.SCARE, arrival = Sfx.SCREAM,
     ),
     SPOOKY_QUEEN(
-        "Queen of Bones", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 5, 4, 7, 15769, 424, 836, 122,
+        "Queen of Bones", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 135, 5, 4, 9, 15769, 424, 836, 122,
         -1, Sfx.BANSHEE_ATTACK, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.UNHOLY_BOOK),
         drains = Skills.DEFENCE, graphic = 3151, graphicHeight = 96, projectile = 3152, projectileType = ProjectileType.MAGIC, impactGraphic = 3153, impactHeight = 96,
         impactSound = 124, risesAs = "spooky_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.HAND, arrival = Sfx.BIGGHOST_LAUGH,
     ),
     GHOST_QUEEN(
-        "Haunted Queen", 90, StyleType.RANGED, FamiliarSkillFocus.RANGED, 94, 5, 4, 8, OsrsSeq.BALLISTA_ATTACK, OsrsSeq.BALLISTA_DEFEND, 836, 2700,
+        "Haunted Queen", 90, StyleType.RANGED, FamiliarSkillFocus.RANGED, 138, 5, 4, 8, OsrsSeq.BALLISTA_ATTACK, OsrsSeq.BALLISTA_DEFEND, 836, 2700,
         -1, Sfx.HALLOWEEN_GHOST_ATTACK, Effect.FETCH, Special.FADE, scale = 80, props = listOf(Items.HEAVY_BALLISTA_OR, Items.GHOSTSPEAK_AMULET),
         projectile = OsrsGfx.DRAGON_JAVELIN_TRAVEL, projectileType = ProjectileType.JAVELIN, defendSound = Sfx.HALLOWEEN_GHOST_HIT,
         deathSound = Sfx.HALLOWEEN_GHOST_DEATH, risesAs = "ghost_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.PUP, arrival = Sfx.BIGGHOST_APPEAR,
@@ -156,53 +157,53 @@ enum class UniquePet(
     // player, Morrigan and Deadman 6 and 4; an effect only where the gear has one (the Amulet of blood fury, Miasmic Barrage), a special only
     // where the weapon has one (Hand cannon, Voidwaker); the four funny ones dance now and then.
     AMLODD(
-        "Amlodd", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 92, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Amlodd", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 115, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.BARBASSAULT_HORN, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.CRYSTAL_OF_AMLODD, Items.BLUE_PARTYHAT),
-        graphic = OsrsGfx.FAERDHINEN_AMLODD_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_AMLODD_TRAVEL, projectileType = ProjectileType.ARROW,
+        graphic = PetArrows.AMLODD, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_AMLODD_TRAVEL, projectileType = ProjectileType.ARROW,
     ),
     CADARN(
-        "Cadarn", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 91, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Cadarn", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 111, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.BARBARIAN_GRUNT_ATTACK, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.SHEARS, Items.PINK_DYE),
-        graphic = OsrsGfx.FAERDHINEN_CADARN_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_CADARN_TRAVEL, projectileType = ProjectileType.ARROW, dance = 2414,
+        graphic = PetArrows.CADARN, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_CADARN_TRAVEL, projectileType = ProjectileType.ARROW, dance = 2414,
     ),
     CRWYS(
-        "Crwys", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 93, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Crwys", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 117, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.GRIM_GIANT_ROAR, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.BANANA, Items.BLUE_DYE),
-        graphic = OsrsGfx.FAERDHINEN_CRWYS_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_CRWYS_TRAVEL, projectileType = ProjectileType.ARROW, dance = 4280,
+        graphic = PetArrows.CRWYS, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_CRWYS_TRAVEL, projectileType = ProjectileType.ARROW, dance = 4280,
     ),
     IORWERTH(
-        "Iorwerth", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 94, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Iorwerth", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 128, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.TOL_WHISTLE_RUNESCAPE, Effect.LEECH_BLOOD, Special.NONE, scale = 80, props = listOf(Items.HAND_MIRROR, Items.BONES),
-        graphic = OsrsGfx.FAERDHINEN_IORWERTH_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_IORWERTH_TRAVEL, projectileType = ProjectileType.ARROW, dance = 2106,
+        graphic = PetArrows.IORWERTH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_IORWERTH_TRAVEL, projectileType = ProjectileType.ARROW, dance = 2106,
     ),
     MEILYR(
-        "Meilyr", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 92, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Meilyr", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 113, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.MOURNING_SNEEZE, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.BUCKET_OF_WATER, Items.DIRTY_LAUNDRY),
-        graphic = OsrsGfx.FAERDHINEN_ARROW_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_ARROW_TRAVEL, projectileType = ProjectileType.ARROW,
+        graphic = PetArrows.PLAIN, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_ARROW_TRAVEL, projectileType = ProjectileType.ARROW,
     ),
     TRAHAEARN(
-        "Trahaearn", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 90, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Trahaearn", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 109, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.HOWL1, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.BEER, Items.LYRE),
-        graphic = OsrsGfx.FAERDHINEN_TRAHAEARN_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_TRAHAEARN_TRAVEL, projectileType = ProjectileType.ARROW, dance = 3543,
+        graphic = PetArrows.TRAHAEARN, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_TRAHAEARN_TRAVEL, projectileType = ProjectileType.ARROW, dance = 3543,
     ),
     ANNIHILATION(
-        "Annihilation", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 95, 5, 4, 8, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Annihilation", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 119, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.DEMON_ATTACK, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.BLACK_CANDLE, Items.BALL_OF_WOOL),
-        graphic = OsrsGfx.FAERDHINEN_ARROW_LAUNCH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_ARROW_TRAVEL, projectileType = ProjectileType.ARROW,
+        graphic = PetArrows.PLAIN, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_ARROW_TRAVEL, projectileType = ProjectileType.ARROW,
     ),
     MORRIGAN(
-        "Morrigan", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 96, 6, 4, 8, HandCannon.FIRE_ANIMATION, Anims.BLOCK_UNARMED, 836, -1,
+        "Morrigan", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 150, 6, 4, 6, HandCannon.FIRE_ANIMATION, Anims.BLOCK_UNARMED, 836, -1,
         Sfx.FOOT_TRAMP_1, Sfx.TOB_BLOAT_SHOUT, Effect.NONE, Special.AIMED_SHOT, scale = 80, props = listOf(Items.HAND_CANNON, Items.GUNPOWDER),
         graphic = HandCannon.FIRE_GRAPHIC, projectile = HandCannon.SHOT_GRAPHIC, projectileType = ProjectileType.HAND_CANNON,
     ),
     ZURIEL(
-        "Zuriel", HUMAN, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 5, 4, 8, 10518, Anims.BLOCK_SHIELD, 836, 5371,
+        "Zuriel", HUMAN, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 130, 5, 4, 9, 10518, Anims.BLOCK_SHIELD, 836, 5371,
         Sfx.FOOT_TRAMP_1, Sfx.SHADE_SIGH, Effect.MIASMA, Special.NONE, scale = 80, props = listOf(Items.ZURIELS_STAFF, Items.CUP_OF_TEA),
         // Miasmic Barrage (CombatSpell.MIASMIC_BARRAGE, SpellSounds); it has nothing that flies.
         graphic = 1853, impactGraphic = 1854, impactHeight = 0, impactSound = 5369,
     ),
     DEADMAN(
-        "Deadman", HUMAN, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 97, 6, 4, 1, 390, Anims.BLOCK_SHIELD, 836, 2500,
+        "Deadman", HUMAN, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 158, 6, 4, 1, 390, Anims.BLOCK_SHIELD, 836, 2500,
         Sfx.DAGGANOTH_PLATE_BODY, Sfx.WATCHTOWER_SHAMAN_CRY, Effect.LEECH_BLOOD, Special.DISRUPT, scale = 80, props = listOf(Items.VOIDWAKER, Items.COINS_995),
     ),
     ;

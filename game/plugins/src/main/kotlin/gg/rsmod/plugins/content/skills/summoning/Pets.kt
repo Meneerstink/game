@@ -455,8 +455,8 @@ object Pets {
         keptIn(player, variant)?.let { access ->
             player.message(
                 when (access) {
-                    PetAccess.LEGENDARY -> "Only a 78 Legendary Member can bring out ${variant.name}. He waits for you until you are one again."
-                    PetAccess.MEMBER -> "Only a 78 Member can bring out ${variant.name}."
+                    PetAccess.LEGENDARY -> "You need 78 Legendary to bring out ${variant.name}."
+                    PetAccess.MEMBER -> "You need 78 Member to bring out ${variant.name}."
                     else -> "${variant.name} is not available yet."
                 },
             )
@@ -466,7 +466,7 @@ object Pets {
             val rest = BarrowsPets.restSeconds(player)
             if (rest > 0) {
                 // The one that was defeated: no other fighting pet comes out while it rests either.
-                player.message("Your ${BarrowsPets.restingPet(player) ?: variant.name} is still recovering from the last fight ($rest seconds).")
+                player.message("${BarrowsPets.restingPet(player) ?: variant.name} needs $rest more ${if (rest == 1) "second" else "seconds"} to recover.")
                 return true
             }
         }

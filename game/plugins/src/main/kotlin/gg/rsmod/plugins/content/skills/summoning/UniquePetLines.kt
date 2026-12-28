@@ -293,7 +293,7 @@ OWNER_EATS | Is that beef? Tell me that's beef. | Good! One less of them!
 ENEMY_EATS | He's grazing! GET HIM! | If that's cheese, I'm killing him twice!
 ENEMY_PRAYS | Pray to the big cow in the sky, noob!
 ENEMY_RUNS | STAMPEDE! After him!
-PET_MISSES | He mooed at me. I panicked. | My halberd smells of milk. | That was a warning swing. For the herd.
+PET_MISSES | He mooed at me. I panicked. | My greataxe smells of milk. | That was a warning swing. For the herd.
 EFFECT | Beef! | MOO THAT, you filthy grass-muncher!
 SPECIAL | 1337 MODE! NO COW IS SAFE! | Welcome to the butcher shop!
 WEAK | I hear bells... COWBELLS... | They got to me, master! The herd got to me!
@@ -1151,7 +1151,7 @@ RANDOM | I sleep with one eye open. The other one counts coins. | There are safe
         mapOf(
             UniquePet.LIL_CHICKEN to "He remembers every noob from Lumbridge.",
             UniquePet.CRAZY_GNOME to "Do not call him a child.",
-            UniquePet.DURIAL321 to "I should really bank my party hat.",
+            UniquePet.DURIAL321 to "He should really bank that party hat.",
             UniquePet.LIL_DICK to "It's a perfectly normal size.",
             UniquePet.SMALL_MARK to "Smells of blood runes and cheap wine.",
             UniquePet.I_DSCIM_YOU to "Lives on surge potions. Owes everybody 100k.",

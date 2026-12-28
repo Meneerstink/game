@@ -70,9 +70,9 @@ class PetRefinementTests {
 
     @Test
     fun `the messages keep their colour behind a name with a colour of its own`() {
-        val text = PetMessages.coloured(PetMessages.OURS, "Your Crazy Gnome attacks <col=00ffff>Ornate combat dummy</col>!")
-        assertEquals("<col=7f007f>Your Crazy Gnome attacks <col=00ffff>Ornate combat dummy</col><col=7f007f>!", text)
-        assertTrue(PetMessages.OURS != PetMessages.THEIRS)
+        val text = PetMessages.coloured("<col=7f007f>", "Crazy Gnome hits <col=00ffff>Ornate combat dummy</col>!")
+        assertEquals("<col=7f007f>Crazy Gnome hits <col=00ffff>Ornate combat dummy</col><col=7f007f>!", text)
+        assertEquals(3, setOf(PetMessages.OURS, PetMessages.THEIRS, PetMessages.GOOD).size)
     }
 
     @Test

@@ -659,7 +659,9 @@ object Combat {
             if (publicFamiliar && fightsFor != null && gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(target.id) &&
                 !gg.rsmod.plugins.content.skills.summoning.BarrowsPets.mayBeAttackedBy(target, fightsFor)
             ) {
-                if (pawn is Player && pawn.world.plugins.notifyAttackRefusal) pawn.message("You can't attack this npc.")
+                if (pawn is Player && pawn.world.plugins.notifyAttackRefusal) {
+                    pawn.message(if (target.owner === pawn) gg.rsmod.plugins.content.skills.summoning.PetMessages.OWN_PET else "You can't attack this npc.")
+                }
                 return false
             }
             if (publicFamiliar && pawn is Player) {
