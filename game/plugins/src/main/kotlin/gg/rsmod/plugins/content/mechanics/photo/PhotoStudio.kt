@@ -468,6 +468,35 @@ object PhotoStudio {
         RiskSkull.refresh(actor)
     }
 
+    /**
+     * Owner 2026-12-28 "op mezelf lootkeys te kunnen geven me skull kleur te kunnen wijzigen en me combat ... dat de hud mee veranderd", "reset weer terug
+     * na normaal bij log out": `me skull <colour|off>`, `me keys <0-5>`, `me combat <3-126, 0 = real>`, `me off`. Only what is seen: no key is made, no
+     * rule changes, nothing is saved.
+     */
+    internal fun me(player: Player, what: String?, value: String?) {
+        when (what) {
+            "skull" -> setSkull(player, value ?: "off")
+            "keys" -> setKeys(player, value?.toIntOrNull() ?: 0)
+            "combat" -> setCombat(player, value?.toIntOrNull() ?: 0)
+            "off" -> {
+                setSkull(player, "off")
+                setKeys(player, 0)
+                setCombat(player, 0)
+            }
+        }
+        sendMe(player)
+    }
+
+    private fun setCombat(player: Player, level: Int) {
+        player.photoCombatLevel = level.takeIf { it > 0 }?.coerceIn(3, gg.rsmod.plugins.content.mechanics.pvp.AreaState.MAX_COMBAT_LEVEL)
+        player.addBlock(UpdateBlockType.APPEARANCE)
+        gg.rsmod.plugins.content.mechanics.pvp.DeadmanHud.refresh(player)
+    }
+
+    /** `photome|<skull>|<keys>|<combat, 0 = real>`: what the box "You" of the client shows. */
+    private fun sendMe(player: Player) =
+        ClientHud.send(player, "photome|${player.attr[SKULL] ?: "off"}|${player.attr[RiskSkull.ADMIN_KEYS] ?: 0}|${player.photoCombatLevel ?: 0}")
+
     internal fun setKeys(actor: Player, keys: Int) {
         if (keys <= 0) actor.attr.remove(RiskSkull.ADMIN_KEYS) else actor.attr[RiskSkull.ADMIN_KEYS] = keys.coerceAtMost(5)
         RiskSkull.refresh(actor)
@@ -1592,7 +1621,8 @@ object PhotoStudio {
                 scene.ready?.let { if (scene.keepGear) keepScene(player, scene) else PhotoWardrobe.forget(player, it.key) }
             }
             "clear" -> { scene.teamFight = false; strike(scene) }
-            "roster" -> { PhotoDirector.sendScenes(player); pushSpells(player); pushRoster(scene); pushSlots(player) }
+            "roster" -> { sendMe(player); PhotoDirector.sendScenes(player); pushSpells(player); pushRoster(scene); pushSlots(player) }
+            "me" -> me(player, args.getOrNull(1), args.getOrNull(2))
             "deaths" -> {
                 scene.despawnOnDeath = args.getOrNull(1) != "off"
                 player.message(if (scene.despawnOnDeath) "A photo bot that dies now leaves the scene." else "A photo bot that dies now stands up again.")

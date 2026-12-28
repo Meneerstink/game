@@ -1,7 +1,5 @@
 package gg.rsmod.plugins.content.mechanics.moderation
 
-import gg.rsmod.game.model.World
-import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.NO_CLIP_ATTR
 import gg.rsmod.game.model.bits.INFINITE_VARS_STORAGE
 import gg.rsmod.game.model.bits.InfiniteVarsType
@@ -9,15 +7,14 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.service.log.LoggerService
 import gg.rsmod.plugins.api.ext.hasStorageBit
-import gg.rsmod.plugins.content.cmd.TestSpawnRegistry
 
 /**
  * ITEMTOOL-2712 (owner 27-12 "een aparte admin knop: met de admin commands maximaal 30 commands die ik kan aanklikken ook objecten ver..."):
  * the Admin tab of the Item Tool. A button runs the staff command that already exists, with its own rank check and log line; the client gets
- * the buttons from here and shows which switches are on.
+ * the buttons from here and shows which switches are on. Owner 28-12 "knoppen die onnodig zijn haal je weg": what another button already does is gone.
  */
 object AdminCommands {
-    enum class Group(val label: String) { YOU("You"), BOOKS("Bank and books"), PLAYERS("Players"), OBJECTS("Objects"), MONSTERS("Monsters") }
+    enum class Group(val label: String) { YOU("You"), BOOKS("Bank and books"), PLAYERS("Players") }
 
     /**
      * [ask] = the question the client asks first (its answer goes behind the command), [confirm] = asks "are you sure", [on] = a switch and
@@ -35,21 +32,19 @@ object AdminCommands {
     )
 
     const val MAX_BUTTONS = 30
-    /** The key of dev_tools.plugin.kts (DEV_ON). */
-    private val DEVELOPER_MODE = AttributeKey<Boolean>("dev_mode_on")
 
     private fun endless(player: Player, type: InfiniteVarsType) = player.hasStorageBit(INFINITE_VARS_STORAGE, type)
 
     val ALL: List<Button> = listOf(
         Button(Group.YOU, "Heal and restore", "Hitpoints, prayer, run energy, special attack and drained levels full again", "restore"),
         Button(Group.YOU, "God mode", "You take no damage", "god", on = { it.hitModifier != null }),
-        Button(Group.YOU, "Endless hitpoints", "Your hitpoints never go down", "infhp", on = { endless(it, InfiniteVarsType.HP) }),
         Button(Group.YOU, "Endless prayer", "Your prayer points never go down", "infpray", on = { endless(it, InfiniteVarsType.PRAY) }),
         Button(Group.YOU, "Endless run energy", "Your run energy never goes down", "infrun", on = { endless(it, InfiniteVarsType.RUN) }),
         Button(Group.YOU, "Invisible", "Other players do not see you", "invisible", on = { it.invisible }),
         Button(Group.YOU, "Walk through walls", "Nothing blocks your way", "noclip", on = { it.attr[NO_CLIP_ATTR] == true }),
         Button(Group.YOU, "All skills 99", "Every skill to level 99", "master", confirm = true),
         Button(Group.YOU, "Skull", "The 5 minute player killer skull", "skullme"),
+        Button(Group.YOU, "Kill nearest monster", "The nearest monster within 15 tiles dies the normal way, with its drops", run = ::killNearest),
         Button(Group.YOU, "Teleport home", "To the home of the server", "home"),
 
         Button(Group.BOOKS, "Open bank", "Your bank, wherever you are", "bank"),
@@ -67,14 +62,6 @@ object AdminCommands {
         Button(Group.PLAYERS, "Jail player", "One hour in jail", "jail", ask = "Jail which player for one hour?"),
         Button(Group.PLAYERS, "Unjail player", "Lets a player out of jail", "unjail", ask = "Let which player out of jail?"),
 
-        Button(
-            Group.OBJECTS, "Move or remove objects", "While this is on: right-click an object in the game and choose Remove, Rotate, Move or Pick",
-            "devmode", on = { it.attr[DEVELOPER_MODE] == true },
-        ),
-        Button(Group.OBJECTS, "Undo last change", "Takes back the last thing you removed, moved, turned or placed", "undoedit"),
-
-        Button(Group.MONSTERS, "Kill nearest monster", "The nearest monster within 15 tiles dies the normal way, with its drops", run = ::killNearest),
-        Button(Group.MONSTERS, "Remove spawned monsters", "Takes away everything you spawned with this tool", confirm = true, run = ::removeSpawned),
     )
 
     /** `admcgrp|<n>|<heading>`, `admcmd|<n>|<group>|<flags>|<label>|<tip>|<question>`; flags: 1 = asks "are you sure", 2 = a switch. */
@@ -121,11 +108,4 @@ object AdminCommands {
         }
         player.world.plugins.executeCommand(player, "killnpc", arrayOf(npc.id.toString()))
     }
-
-    private fun removeSpawned(player: Player) {
-        val (npcs, objects) = clear(player.world)
-        AdminItems.tell(player, "Removed $npcs spawned monsters and $objects test objects.")
-    }
-
-    private fun clear(world: World): Pair<Int, Int> = TestSpawnRegistry.clear(world)
 }

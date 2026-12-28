@@ -1029,7 +1029,8 @@ object BarrowsPets {
         // Verac's special goes through defence and prayer alike; nobody else gets past Protect from / Deflect Summoning.
         val blocked = FamiliarCombat.blockedBySummoningProtection(target)
         // Verac "Defiler": 25% of his attacks ignore the target's defence.
-        val defiled = brother.effect == Effect.DEFILER && BarrowsSetEffects.rolls(pet.world, effectChance(brother))
+        val forcedEffect = film?.forces(PetFilm.Kind.EFFECT) == true
+        val defiled = brother.effect == Effect.DEFILER && (forcedEffect || BarrowsSetEffects.rolls(pet.world, effectChance(brother)))
 
         fun rollHit(share: Int = 1): Int {
             // The Voidwaker never misses, but Protect from Summoning still keeps it off.
@@ -1046,13 +1047,12 @@ object BarrowsPets {
             }
         val specialLands = due && damages.any { it > 0 }
         if (specialLands) owner.attr[SPECIAL_AT] = owner.world.currentCycle + SPECIAL_CYCLES
-        val forcedEffect = film?.forces(PetFilm.Kind.EFFECT) == true
         film?.shown()
 
         val ice =
             when {
                 specialLands -> null
-                film != null -> CombatSpell.ICE_BARRAGE.takeIf { forcedEffect && brother.effect == Effect.ICE }
+                film != null -> if (!forcedEffect) null else if (brother.effect == Effect.ICE) CombatSpell.ICE_BARRAGE else brother.ice.takeIf { brother.effect == Effect.NONE }
                 damages.any { it > 0 } && iceDue(owner, brother) -> CombatSpell.ICE_BLITZ
                 else -> iceSpell(pet.world, brother)
             }
@@ -1151,42 +1151,48 @@ object BarrowsPets {
             // Rolled before the hit; this only tells it.
             Effect.DEFILER -> {
                 if (defiled) PetMessages.effect(owner, brother, target)
-                return
+                if (!forced) return
             }
             Effect.COWS -> {
-                if (!isCow(target) || (!target.isDead() && target.getCurrentLifepoints() > 0)) return
+                if (!forced && (!isCow(target) || (!target.isDead() && target.getCurrentLifepoints() > 0))) return
                 PetMessages.effect(owner, brother, target)
             }
             Effect.INFESTATION, Effect.LEECH_BLOOD -> {
                 if (!forced && !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
                 val before = pet.getCurrentLifepoints()
                 val after = minOf(pet.getMaximumLifepoints(), before + dealt)
-                if (after <= before) return
+                if (after <= before && !forced) return
                 pet.setCurrentLifepoints(after)
                 if (brother.effect == Effect.INFESTATION) pet.graphic(PetArrows.onPet(GUTHAN_GRAPHIC))
                 PetMessages.effect(owner, brother, target, after - before)
             }
             Effect.DRAIN -> {
                 if (!forced && !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
-                if (weaken(target, brother.drains, EFFECT_DRAIN) <= 0) return
+                if (weaken(target, brother.drains, EFFECT_DRAIN) <= 0 && !forced) return
                 val little = brother.companion
                 if (little != null) PetCompanions.pounce(owner, pet, little, target) else if (brother is Brother) drainGraphic(owner, target, brother)
                 PetMessages.effect(owner, brother, target)
             }
             Effect.LEECH_PRAYER -> {
-                if (target !is Player || !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
-                val points = leechPrayer(target)
+                if (!forced && (target !is Player || !BarrowsSetEffects.rolls(pet.world, effectChance(brother)))) return
+                // The film's monster has no prayer.
+                val points = if (target is Player) leechPrayer(target) else PRAYER_DRAIN
                 if (points <= 0) return
                 PetMessages.effect(owner, brother, target, points)
             }
             Effect.POISON -> {
                 if (!forced && !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
-                if (target.isDead() || Poison.isPoisoned(target) || !Poison.poison(target, POISON_DAMAGE)) return
+                if (target.isDead() || (Poison.isPoisoned(target) || !Poison.poison(target, POISON_DAMAGE)) && !forced) return
                 PetMessages.effect(owner, brother, target)
             }
             // Zuriel's Miasmic Barrage, much shorter than the player's spell (80 ticks). A monster has nothing the spell slows, a player who is
             // slowed or was just now is left alone.
             Effect.MIASMA -> {
+                if (forced && target !is Player) {
+                    PetMessages.effect(owner, brother, target)
+                    BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.EFFECT)
+                    return
+                }
                 if (target !is Player || target.isDead() || !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
                 if (target.timers.has(MIASMIC_TIMER) || target.timers.has(MIASMIC_IMMUNITY_TIMER) || target.timers.has(MIASMA_PET_TIMER)) return
                 target.timers[MIASMIC_TIMER] = MIASMA_TICKS
@@ -1197,21 +1203,29 @@ object BarrowsPets {
             // The fire on his sword: a small burn, one point every four ticks, once in [BURN_REST] per enemy.
             Effect.BURN -> {
                 if (!forced && !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
-                if (target.isDead() || target.timers.has(BURN_REST_TIMER) || !Burns.apply(target, damage = BURN_DAMAGE, source = owner)) return
+                if (target.isDead() || (target.timers.has(BURN_REST_TIMER) || !Burns.apply(target, damage = BURN_DAMAGE, source = owner)) && !forced) return
                 target.timers[BURN_REST_TIMER] = BURN_REST
                 PetMessages.effect(owner, brother, target)
             }
             // Her pup runs to the enemy and brings back what she hit, for her owner.
             Effect.FETCH -> {
-                if (!BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
+                if (!forced && !BarrowsSetEffects.rolls(pet.world, effectChance(brother))) return
                 val healed = minOf(dealt, owner.getMaximumLifepoints() - owner.getCurrentLifepoints())
-                if (owner.isDead() || healed <= 0) return
+                if (owner.isDead() || healed <= 0 && !forced) return
                 brother.companion?.let { PetCompanions.pounce(owner, pet, it, target) }
-                owner.heal(healed)
-                PetMessages.effect(owner, brother, target, healed)
+                if (healed > 0) owner.heal(healed)
+                PetMessages.effect(owner, brother, target, if (healed > 0) healed else dealt)
             }
-            // Not after a hit but after a meal: [feed].
-            Effect.HOPELESS, Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.ICE -> return
+            // Not after a hit but after a meal: [feed]. The film's monster never eats.
+            Effect.HOPELESS -> {
+                if (!forced) return
+                pet.setCurrentLifepoints(minOf(pet.getMaximumLifepoints(), pet.getCurrentLifepoints() + FEEDS))
+                brother.companion?.let { PetCompanions.pounce(owner, pet, it, target) }
+                PetMessages.effect(owner, brother, target, FEEDS)
+            }
+            // Dharok's is in his hit: hurt as he is in the film, he hits as hard as he can.
+            Effect.WRETCHED_STRENGTH -> if (!forced) return else PetMessages.effect(owner, brother, target)
+            Effect.NONE, Effect.ICE -> return
         }
         BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.EFFECT)
     }

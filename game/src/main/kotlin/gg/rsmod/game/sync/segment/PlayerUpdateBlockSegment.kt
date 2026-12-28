@@ -325,8 +325,8 @@ class PlayerUpdateBlockSegment(
                     appBuf.put(DataType.SHORT, def.basId)
                 }
                 appBuf.putString(Misc.formatForDisplay(other.username))
-                appBuf.put(DataType.BYTE, other.combatLevel)
-                appBuf.put(DataType.BYTE, other.combatLevel)
+                appBuf.put(DataType.BYTE, other.photoCombatLevel ?: other.combatLevel)
+                appBuf.put(DataType.BYTE, other.photoCombatLevel ?: other.combatLevel)
                 appBuf.put(DataType.BYTE, -1)
                 appBuf.put(DataType.BYTE, if (transmog) 1 else 0)
 

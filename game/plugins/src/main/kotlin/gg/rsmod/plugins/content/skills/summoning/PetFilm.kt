@@ -33,6 +33,14 @@ class PetFilm(val kind: Kind, val line: String? = null) {
         due = Kind.SPECIAL
     }
 
+    /** [Kind.SHOW]: his next attack has his effect, and he says [words] with it. */
+    fun effectNext(words: String?) {
+        due = Kind.EFFECT
+        effectWords = words
+    }
+
+    private var effectWords: String? = null
+
     fun shown() {
         due = null
         attacks++
@@ -42,7 +50,7 @@ class PetFilm(val kind: Kind, val line: String? = null) {
      * The chosen line when this is the moment for it; everything else he would say now stays unsaid. A fight starts before the camera runs, so
      * PhotoPets says that line itself.
      */
-    fun says(moment: Moment): String? = line?.takeIf { moment == momentOf(kind) && kind != Kind.ATTACK }
+    fun says(moment: Moment): String? = if (kind == Kind.SHOW) effectWords?.takeIf { moment == Moment.EFFECT } else line?.takeIf { moment == momentOf(kind) && kind != Kind.ATTACK }
 
     companion object {
         private val MARK = AttributeKey<Tile>()
@@ -88,31 +96,38 @@ class PetFilm(val kind: Kind, val line: String? = null) {
             momentOf(kind)?.let { BarrowsPetTalk.linesOf(pet, it) }.orEmpty().filter { '{' !in it }
 
         /**
-         * Whether an effect can be seen on a monster: ice, poison or one of the Barrows sets' own lights. The others only change numbers. Every
-         * effect is named, so a new pet with a new effect does not compile until somebody decided whether it gets a film.
+         * Whether an effect can be seen on a monster: ice, poison or one of the Barrows sets' own lights. The others only change numbers: of those
+         * he says a line of his own with it ([effectLine]). Every effect is named, so a new effect does not compile until somebody decided.
          */
         fun showsEffect(pet: FightingPet): Boolean =
             when (pet.effect) {
-                Effect.ICE, Effect.POISON, Effect.INFESTATION, Effect.BURN -> true
+                Effect.ICE, Effect.POISON, Effect.INFESTATION, Effect.BURN, Effect.FETCH -> true
                 // Seen as the set's own light, or as his little one that jumps at the enemy.
                 Effect.DRAIN -> pet is BarrowsPets.Brother || pet.companion != null
                 Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.DEFILER, Effect.LEECH_PRAYER, Effect.LEECH_BLOOD, Effect.COWS,
-                Effect.HOPELESS, Effect.FETCH, Effect.MIASMA,
+                Effect.HOPELESS, Effect.MIASMA,
                 -> false
             }
+
+        /** Owner 2026-12-28 "geen effect of passive die je kan forceren": whoever has an effect or a passive gets the film, seen or not. */
+        fun hasEffect(pet: FightingPet): Boolean = pet.effect != Effect.NONE || pet.ice != null
+
+        /** What he says with an effect that shows nothing by itself; null = it speaks for itself. */
+        fun effectLine(pet: FightingPet): String? = if (showsEffect(pet)) null else lines(pet, Kind.EFFECT).firstOrNull()
 
         /** The films that can be made of [pet]. */
         fun kinds(pet: FightingPet): List<Kind> =
             Kind.values().filter {
                 when (it) {
                     Kind.SPECIAL -> pet.special != Special.NONE
-                    Kind.EFFECT -> showsEffect(pet)
+                    Kind.EFFECT -> hasEffect(pet)
                     else -> true
                 }
             }
 
         /** Healing is only seen on somebody who is hurt. */
         fun needsWounds(pet: FightingPet, kind: Kind): Boolean =
-            kind == Kind.SPECIAL && pet.special in setOf(Special.HEAL, Special.RAGE, Special.BERSERK) || kind == Kind.EFFECT && pet.effect == Effect.INFESTATION
+            kind == Kind.SPECIAL && pet.special in setOf(Special.HEAL, Special.RAGE, Special.BERSERK) || 
+                kind == Kind.EFFECT && pet.effect in setOf(Effect.INFESTATION, Effect.LEECH_BLOOD, Effect.WRETCHED_STRENGTH, Effect.HOPELESS)
     }
 }

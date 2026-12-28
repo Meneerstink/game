@@ -159,6 +159,9 @@ object AdminItemSorting {
     private val BRACELET = Regex(".*(bracelet|gauntlets|braces?\\b).*")
     private val VOID = Regex(".*\\bvoid\\b.*(top|robe|gloves).*")
 
+    /** How good [def] is among things of its own kind and level: its attack, defence and strength together, 0-9999. */
+    fun power(def: ItemDef): Int = def.bonuses.filterIndexed { i, _ -> i <= 9 || i in 14..17 }.sumOf { maxOf(it, 0) }.coerceAtMost(9_999)
+
     /** Which fighting style [def] is for; [Style.ALL] when it helps two styles about as much, or none of them. */
     fun style(def: ItemDef): Style {
         val b = def.bonuses

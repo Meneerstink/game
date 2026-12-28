@@ -33,6 +33,17 @@ class PhotoStudioTests {
     }
 
     @Test
+    fun `his own combat level for a photo is only what is seen`() {
+        val player = client()
+        every { player.combatLevel } returns 126
+        every { player.photoCombatLevel } returns 45
+        assertEquals(45, gg.rsmod.plugins.content.mechanics.pvp.DeadmanHud.hudCombatLevel(player), "the HUD shows it")
+        assertEquals(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.B111_PLUS, gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.of(player), "no rule reads it")
+        every { player.photoCombatLevel } returns null
+        assertEquals(126, gg.rsmod.plugins.content.mechanics.pvp.DeadmanHud.hudCombatLevel(player), "a new login has none")
+    }
+
+    @Test
     fun `twenty-two actors fit and removal clears placement and frees a slot`() {
         val scene = PhotoStudio.Scene(client())
         val cast = List(PhotoStudio.MAX_ACTORS + 1) { client() }
