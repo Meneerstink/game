@@ -107,11 +107,14 @@ class WeaponAuditTests {
 
         private val COMBAT = setOf(0, 2, 4, 6)
 
-        val weapons: List<Weapon> by lazy {
+        /** Every weapon of the game, whatever its level (28-12: the bug classes of the week, looked for on every item). */
+        val all: List<Weapon> by lazy {
             (0 until world.definitions.getCount(ItemDef::class.java)).map { def(it) }
                 .filter { d -> d.equipSlot == 3 && !d.noted && d.inventoryMenu.any { it == "Wield" || it == "Wear" || it == "Equip" } }
-                .map { weapon(it.id) }.filter { it.level >= 50 }
+                .map { weapon(it.id) }
         }
+
+        val weapons: List<Weapon> by lazy { all.filter { it.level >= 50 } }
     }
 
     @Test
@@ -120,7 +123,7 @@ class WeaponAuditTests {
         out.parentFile.mkdirs()
         out.printWriter().use { w ->
             w.println("id\tname\tlevel\tremoved\tspecial\ttype\tclienttype\tspeed\trange\tequipType\tattackAudio\tbonuses\tstand\tswings")
-            weapons.forEach {
+            all.forEach {
                 w.println(
                     listOf(
                         it.def.id, it.def.name, it.level, it.removed, it.special, it.def.weaponType, it.def.params[686] ?: "-", it.speed, it.range, it.def.equipType,
