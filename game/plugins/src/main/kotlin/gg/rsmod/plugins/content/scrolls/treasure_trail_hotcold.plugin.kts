@@ -6,7 +6,7 @@ import gg.rsmod.game.fs.def.NpcDef
 // The coordinate adapter registers a hot/cold step only when every possible guardian can really fight.
 ClueItems.local(19939)?.let { device ->
     val def=world.definitions.getNullable(ItemDef::class.java,device)
-    if(def?.name=="Strange device" && def.inventoryMenu.any { it.equals("Feel",true) }) {
+    if(def?.name?.startsWith("Strange device") == true && def.inventoryMenu.any { it.equals("Feel",true) }) {
         on_item_option(device,"feel") { TreasureTrailHotCold.current.feel(player,player.getInteractingItem()) }
     }
 }

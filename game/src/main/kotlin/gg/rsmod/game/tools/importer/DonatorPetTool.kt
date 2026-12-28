@@ -614,7 +614,7 @@ object DonatorPetTool {
         Meshes { model ->
             val source = requireNotNull(ModelArchive.read(library, model)) { "model $model missing" }
             PetMeshes.fine(
-                TexturedMesh667.decode(source).also { check(TexturedMesh667.decode(it.encode()).sameAs(it)) { "model $model does not survive a round trip" } },
+                TexturedMesh667.decode(source, bare = model == GearMeshes.MAX_CAPE).also { check(TexturedMesh667.decode(it.encode()).sameAs(it)) { "model $model does not survive a round trip" } },
             )
         }
 
@@ -962,13 +962,14 @@ object DonatorPetTool {
     }
 
     /** Rewrites the made meshes of the [UNIQUE] pets that exist: same model ids, new shape. A head that is new to a pet gets a free id. */
-    private fun remesh(apply: Boolean) {
+    private fun remesh(apply: Boolean, only: Set<String> = emptySet()) {
         val ids = madeIds()
         val mutations = ArrayList<CacheMutation>()
         val added = LinkedHashMap<String, ByteArray>()
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
         try {
             for (pet in UNIQUE) {
+                if (only.isNotEmpty() && pet.key !in only) continue
                 val npc = requireNotNull(library.data(INDEX_NPC, pet.sourceNpc ushr 7, pet.sourceNpc and 0x7F)) { "npc ${pet.sourceNpc} missing" }
                 if (ids.keys.none { it.endsWith(":${pet.key}") }) continue
                 for ((role, bytes) in madeMeshes(pet, npc, meshes(library))) {
@@ -1079,7 +1080,7 @@ object DonatorPetTool {
     fun main(args: Array<String>) {
         when (args.getOrNull(0)) {
             "build" -> build("--apply" in args, args.indexOf("--only").takeIf { it >= 0 }?.let { args[it + 1] })
-            "meshes" -> remesh("--apply" in args)
+            "meshes" -> remesh("--apply" in args, args.indexOf("--only").takeIf { it >= 0 }?.let { args[it + 1].split(',').toSet() } ?: emptySet())
             "figures" -> figures("--apply" in args)
             "options" -> options("--apply" in args)
             "names" -> names("--apply" in args)

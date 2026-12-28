@@ -80,6 +80,15 @@ object DuplicateItems {
         25438 to 19236, 25439 to 19237, // Adamant platebody (h4) -> 667 Adamant platebody (h4)
         25440 to 19257, 25441 to 19258, // Adamant platebody (h5) -> 667 Adamant platebody (h5)
         25442 to 13115, 25443 to 13116, // Wolf mask -> 667 Wolf mask
+        // UITERLIJK-667 (owner 28-12-2026): the rest of the pairs that really are one item; the 667 ones got the OSRS prayer bonus (items.yml).
+        25240 to 19443, 25241 to 19444, // Ancient bracers -> 667 Ancient vambraces
+        25242 to 19445, 25243 to 19446, // Ancient d'hide body -> 667 Ancient body
+        25244 to 19451, 25245 to 19452, // Bandos bracers -> 667 Bandos vambraces
+        25246 to 19453, 25247 to 19454, // Bandos d'hide body -> 667 Bandos body
+        25248 to 19459, 25249 to 19460, // Armadyl bracers -> 667 Armadyl vambraces
+        25250 to 19461, 25251 to 19462, // Armadyl d'hide body -> 667 Armadyl body
+        23424 to 19320, 23425 to 19321, // 3rd Age druidic robe bottoms -> 667 Third-age druidic robe
+        23689 to 19480, // Lumberyard teleport (a stackable scroll without a note) -> 667 Lumber yard teleport
     )
 
     fun canonical(id: Int): Int = TO_667[id] ?: id

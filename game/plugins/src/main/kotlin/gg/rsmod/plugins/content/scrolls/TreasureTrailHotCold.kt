@@ -33,7 +33,7 @@ class TreasureTrailHotCold(val targets: List<Target>) {
         row.key == "master:jorral" && row.action == TreasureTrailStepCatalogue.Action.HOT_COLD
     fun available(world: World, row: TreasureTrailStepCatalogue.Step, guardsAvailable: (Int) -> Boolean): Boolean =
         supports(row) && targets.flatMap { it.guards }.distinct().all(guardsAvailable) &&
-        ClueItems.local(19939)?.let { world.definitions.getNullable(ItemDef::class.java, it)?.name == "Strange device" } == true &&
+        ClueItems.local(19939)?.let { world.definitions.getNullable(ItemDef::class.java, it)?.name?.startsWith("Strange device") } == true &&
         row.existingNpcs.any { world.definitions.getNullable(NpcDef::class.java, it)?.let { npc ->
             npc.name == "Jorral" && npc.options.any { option -> option.equals("Talk-to", true) }
         } == true }

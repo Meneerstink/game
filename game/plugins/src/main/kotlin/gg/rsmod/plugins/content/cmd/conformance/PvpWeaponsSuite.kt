@@ -44,7 +44,7 @@ object PvpWeaponsSuite : Conformance.Suite {
         listOf(
             "Armadyl godsword", "Bandos godsword", "Saradomin godsword", "Zamorak godsword", "Ancient godsword", "Voidwaker",
             "Osmumten's fang", "Dragon warhammer", "Abyssal dagger", "Burning claws", "Granite maul", "Noxious halberd",
-            "Arclight", "Emberlight", "Dragon scimitar", "Frozen abyssal whip", "Volcanic abyssal whip", "Statius's warhammer",
+            "Arclight", "Emberlight", "Dragon scimitar", "Frozen abyssal whip (OSRS)", "Volcanic abyssal whip (OSRS)", "Statius's warhammer",
             "Vesta's longsword", "Dual macuahuitl", "Blue moon spear", "Dragon hunter lance", "Armadyl crossbow",
             "Zaryte crossbow", "Dragon crossbow", "Heavy ballista", "Toxic blowpipe", "Blazing blowpipe", "Dark bow",
             "Magic shortbow (i)", "Webweaver bow", "Scorching bow", "Tonalztics of ralos", "Eclipse atlatl", "Twisted bow",

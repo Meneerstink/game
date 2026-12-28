@@ -390,8 +390,8 @@ object StoreCatalogue {
         // Deadman Mode donator weapons (owner 2026-12-07 21:5x 'Allebei 500', DONATOR-WAPENS-CHECK/08): Thunder khopesh + The dogsword.
         listOf(Items.DMM2_THUNDER_KHOPESH_OSRS_33041, gg.rsmod.plugins.content.items.osrs.Dogsword.ITEM)
             .forEach { list += itemEntry(d, it, 500, "Weapons", tier = Tier.ELITE) }
-        // 3rd Age (OsrsItemImportTool; 23422/23424/23426 have no generated constant yet: cloak, druidic robe bottoms, plateskirt).
-        listOf(Items.THIRDAGE_AXE, Items.THIRDAGE_BOW, Items.THIRDAGE_LONGSWORD, Items.THIRDAGE_PICKAXE, Items.THIRDAGE_WAND, 23422, 23424, 23426)
+        // 3rd Age (OsrsItemImportTool; 23422/23426 have no generated constant yet: cloak, plateskirt; 19320 = the druidic robe, DuplicateItems).
+        listOf(Items.THIRDAGE_AXE, Items.THIRDAGE_BOW, Items.THIRDAGE_LONGSWORD, Items.THIRDAGE_PICKAXE, Items.THIRDAGE_WAND, 23422, 19320, 23426)
             .forEach { list += itemEntry(d, it, 2_500, "3rd Age", tier = Tier.PRESTIGE) }
 
         // ---- Deadman Shop: PvP-earned; Elder chaos, Dagon'hai and Heavy ballista kits are exclusive here ----
