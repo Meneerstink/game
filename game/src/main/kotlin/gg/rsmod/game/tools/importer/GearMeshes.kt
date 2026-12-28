@@ -206,7 +206,7 @@ object GearMeshes {
             "jack" to
                 Look(
                     listOf(Part(19177, JACKS_PUMPKIN), Part(42688, JACKS_ROBES), Part(42689, JACKS_ROBES), Part(74928, mapOf(4922 to 8)), Part(INFERNAL_CAPE), Part(SANGUINE_SCYTHE), Part(PRIMORDIAL)),
-                    head = listOf(Part(40026, JACKS_PUMPKIN)),
+                    head = listOf(Part(40026, JACKS_PUMPKIN + (55232 to 8))),
                     skin = 8,
                     light = Light(960, 6080, hsl(1, 7, 50), hsl(4, 7, 68), height = -756, depth = -78, apart = 18, width = 14, glows = false),
                 ),
