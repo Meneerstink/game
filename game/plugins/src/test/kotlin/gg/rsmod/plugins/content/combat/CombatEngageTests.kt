@@ -66,6 +66,18 @@ class CombatEngageTests {
         assertTrue(Combat.canEngage(attacker, familiar))
     }
 
+    /** PETS-NALOPEN-2812: a familiar in a city could be hit by a player who could not attack its owner; a combat pet could not. */
+    @Test
+    fun `nobody attacks the familiar of a player he may not fight`() {
+        val home = Tile(3140, 3640, 0)
+        val owner = newPlayer(tile = home, combatLevel = 100, home = home)
+        val attacker = newPlayer(tile = home, combatLevel = 60, home = home)
+        val world = attacker.world
+        every { world.getMultiCombatChunks() } returns setOf(home.chunkCoords.hashCode())
+
+        assertFalse(Combat.canEngage(attacker, publicFamiliar(owner, world, home)))
+    }
+
     @Test
     fun `an owner cannot attack their own familiar and an opponent cannot attack one in single combat`() {
         val home = Tile(3140, 3640, 0)
