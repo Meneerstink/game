@@ -31,6 +31,9 @@ object BulkNpcDropTables {
     const val OSRS_PATH = "./data/cfg/npcs/osrs-drop-tables.json"
     const val TOTAL = 100_000
 
+    /** The npcs whose drop table comes from these files (no hand-written one). */
+    val registered: MutableSet<Int> = HashSet()
+
     /**
      * DROPS-OSRS-DIFF-REST2 (18-12): the main table rolls in 1/[MAIN_TOTAL] so the shared mega-rare table fits exactly.
      * osrsbox inlined the OSRS gem drop table per kill; its mega-rare lines (Rune spear 8/128, Shield left half 4/128, Dragon

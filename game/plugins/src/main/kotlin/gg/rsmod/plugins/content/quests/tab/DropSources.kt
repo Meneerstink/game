@@ -6,6 +6,7 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.content.npcs.bulk.BulkNpcDropTables
 import gg.rsmod.plugins.content.activity.tempoross.TemporossFight
 import gg.rsmod.plugins.content.activity.tempoross.TemporossRewards
 import gg.rsmod.plugins.content.areas.kourend.KourendItems
@@ -164,7 +165,10 @@ object DropSources {
             if (key in byName) sameName.getOrPut(key) { ArrayList() } += id
         }
         for ((key, ids) in byName) {
-            val table = ids.maxByOrNull { id -> DropTableFactory.tables(player, id)?.sumOf { it.entries.size } ?: 0 } ?: continue
+            // A hand-written table is the one a kill rolls: the Kalphite Queen's first form has a (longer) row in drop-tables.json, but only turns into
+            // the second one, so her entry had neither the jar nor the pet (GIDSEN-DROPS-LOG-2812).
+            val real = if (npcName(world, ids.first()).lowercase() in BOSS_NAMES) ids.filterNot { it in BulkNpcDropTables.registered }.ifEmpty { ids } else ids
+            val table = real.maxByOrNull { id -> DropTableFactory.tables(player, id)?.sumOf { it.entries.size } ?: 0 } ?: continue
             val name = npcName(world, table)
             val boss = name.lowercase() in BOSS_NAMES
             val all = (ids + sameName[key].orEmpty()).distinct().sorted().toIntArray()
@@ -366,6 +370,7 @@ object DropSources {
             lines += rolls.lines
         }
         petLine(world, source.tableNpc, rate)?.let { lines += it }
+        lines += DropSourcesExtra.lines(world, source)
         lines += trinketLines(world, source.tableNpc)
         lines += gg.rsmod.plugins.content.scrolls.ClueNpcSources.lines(player, source.tableNpc)
         return View(mergeAlways(always), sorted(world, merge(lines)))
