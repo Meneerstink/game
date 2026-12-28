@@ -49,7 +49,9 @@ object PetArrowTool {
                     0 -> 0
                     1, 2, 4, 5, 6 -> 2
                     7, 8 -> 1
-                    9, 10, 11, 12, 13 -> 0
+                    // 242: how an imported OSRS graphic layers its see-through faces; 241: a model number above 65535.
+                    9, 10, 11, 12, 13, 242 -> 0
+                    241 -> 4
                     40, 41 -> 1 + 4 * (source[at + 1].toInt() and 0xFF)
                     else -> error("graphic opcode $opcode is not known here")
                 }
