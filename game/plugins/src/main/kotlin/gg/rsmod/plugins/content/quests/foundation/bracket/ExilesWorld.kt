@@ -151,6 +151,11 @@ object ExilesWorld {
 
     fun searchRocks(player: Player) = search(player, "rockslide", ExilesTalk.FANG, "inspecting-the-fang")
 
+    /** Investigate on the venom gland and the fang in the backpack. */
+    fun investigate(player: Player, inspected: String) {
+        narrate(player, Npcs.FREYGERD, YARD + inspected)
+    }
+
     private fun search(player: Player, what: String, item: Int, again: String) {
         if (!investigating(player)) return player.message("You find nothing of interest.")
         narrate(player, Npcs.FREYGERD, YARD + if (ExilesTalk.held(player, item)) "$what-$again" else what)
