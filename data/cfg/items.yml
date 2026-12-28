@@ -255951,7 +255951,8 @@
     appearance_id: 5662
     equip_slot: 3
     equip_type: -1
-    weapon_type: -1
+    weapon_type: 18
+    attack_speed: 6
     remove_head: false
     remove_beard: false
     remove_arms: false
@@ -255984,7 +255985,8 @@
     appearance_id: 5663
     equip_slot: 3
     equip_type: -1
-    weapon_type: -1
+    weapon_type: 18
+    attack_speed: 6
     remove_head: false
     remove_beard: false
     remove_arms: false
@@ -259831,11 +259833,12 @@
     appearance_id: 5813
     equip_slot: 3
     equip_type: -1
-    weapon_type: -1
+    weapon_type: 18
+    attack_speed: 3
     remove_head: false
     remove_beard: false
     remove_arms: false
-    attack_audio: -1
+    attack_audio: 2704
     skill_reqs: [{'skill': 4, 'level': 70}]
 - id: 21582
   name: "Blisterwood polearm"

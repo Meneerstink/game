@@ -220,6 +220,23 @@ enum class CombatAnimation(
         itemIds = listOf(Items.MORRIGANS_THROWING_AXE),
     ),
 
+    // WAPENS-667-VANAF-50-2812: the two weapons of the Herblore Habitat throw with their own 667 sequences: the spear throw 3236 and the
+    // overhead swing 3128 (same animation base as their walk sequences, next to the sequences of their graphics 466 / 467-469).
+    SAGAIE(
+        style(CombatStyle.FIRST, Animation(3236)),
+        style(CombatStyle.SECOND, Animation(3236)),
+        style(CombatStyle.THIRD, Animation(3236)),
+        weaponType = WeaponType.THROWN,
+        itemIds = listOf(Items.SAGAIE),
+    ),
+    BOLAS(
+        style(CombatStyle.FIRST, Animation(3128)),
+        style(CombatStyle.SECOND, Animation(3128)),
+        style(CombatStyle.THIRD, Animation(3128)),
+        weaponType = WeaponType.THROWN,
+        itemIds = listOf(Items.BOLAS),
+    ),
+
     DEFENDERS(
         blockAnimation = Animations.DEFENDER.block,
         itemIds =

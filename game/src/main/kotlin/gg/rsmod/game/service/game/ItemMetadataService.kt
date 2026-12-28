@@ -270,7 +270,7 @@ class ItemMetadataService : Service {
         private const val PENANCE_TRIDENT = 25
         private const val BLADED_STAFF = 26
 
-        /** Not taken over: thrown weapons without a projectile here (18: Sagaie, Bolas, Blisterwood stake) and styles the server has not (27). */
+        /** Not taken over: a thrown weapon says so in items.yml (18: it needs a projectile and a speed there) and styles the server has not (27). */
         private val NOT_FROM_THE_ITEM = setOf(18, 27)
     }
 }

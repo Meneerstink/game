@@ -390,6 +390,9 @@ enum class RangedProjectile(
         type = ProjectileType.MORRIGANS_THROWN,
         items = arrayOf(Items.MORRIGANS_THROWING_AXE)
     ),
+    // The flying spear with its strap, and the bolas spinning flat (the cache's own graphics of the two weapons).
+    SAGAIE(gfx = 466, type = ProjectileType.MORRIGANS_JAVELIN, items = arrayOf(Items.SAGAIE)),
+    BOLAS(gfx = 468, type = ProjectileType.THROWN, items = arrayOf(Items.BOLAS)),
     ;
 
     fun breakOnImpact(): Boolean =
