@@ -75,7 +75,7 @@ object AnimCoverage {
             }
             val model = runCatching { Rev667ModelDecoder.decode(data) }.getOrNull()
             // Most models of the 667 monsters have texture mappings, which only this reader takes.
-            val textured = if (model == null) runCatching { TexturedMesh667.decode(data) }.getOrNull() else null
+            val textured = if (model == null) runCatching { TexturedMesh667.decode(data, bare = true) }.getOrNull() else null
             if (textured != null) {
                 textured.vertexLabel?.forEach { vertex += it.toInt() and 0xFF }
                 textured.faceLabel?.forEach { face += it.toInt() and 0xFF }
