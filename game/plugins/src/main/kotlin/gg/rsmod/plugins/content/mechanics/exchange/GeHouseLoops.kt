@@ -261,6 +261,8 @@ object GeHouseLoops {
             data.items.forEach { id -> parts.merge(id, data.quantities[id] ?: 1) { a, _ -> a } }
             routes += Route(data.resultItem, parts, breaks = true, makes = true, kind = "combine:" + data.name)
         }
+        // Chiselling limestone (chisel_jobs) has no recipe table of its own; without this rule a brick sold for twice what the stone cost.
+        routes += Route(Items.LIMESTONE_BRICK, partsOf(Items.LIMESTONE), breaks = false, makes = true)
         // Crystal armour Revert gives the crystal armour seed back.
         for ((armour, seed) in CrystalEquipment.REVERT_SEED) {
             routes += Route(armour, mapOf(seed to CrystalEquipment.revertSeedCount(armour)), breaks = true, makes = false)

@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 /** Breach audit 2026-09-27: guards for the causes fixed on branch `breach-fix` (docs/breach_status.md). */
 class BreachAuditTests {
     private fun sectionAnims(m: BreachMonsters.Monster): List<Int> =
-        rows.getValue(m.id).attacks.map { it.anim } + listOf(m.attackAnim, m.blockAnim, m.deathAnim)
+        (rows.getValue(m.id).attacks.map { it.anim } + listOf(m.attackAnim, m.blockAnim, m.deathAnim)).map { gg.rsmod.game.model.LookAnims.of(m.id, it) }
 
     @Test
     fun `C1-C3 - every attack, block and death sequence of every breach monster moves its model`() {

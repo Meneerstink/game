@@ -51,12 +51,20 @@ class GeFullAuditTests {
                     if (price <= 0) problems += "$item ${def.name}: no price"
                 }
             }
-            sellable.filterValues { it.size > 1 }.forEach { (name, ids) -> problems += "$name: ${ids.size} items with this name $ids" }
+            // The 667 game itself has items with one name in several colours or forms (shirts, Fremennik cloaks, broodoo shields). The owner keeps the OSRS
+            // javelins next to the 667 ones ("javelins blijven osrs").
+            sellable.filterValues { ids -> ids.count { it >= FIRST_IMPORTED_ITEM } > 0 && ids.size > 1 }.filterKeys { it !in KEPT_TWICE }.forEach { (name, ids) -> problems += "$name: ${ids.size} items with this name $ids" }
             File("build/ge-house").apply { mkdirs() }.resolve("ge-full.tsv").writeText(rows.joinToString("\n", postfix = "\n"))
             File("build/ge-house/ge-full-problems.txt").writeText(problems.joinToString("\n", postfix = "\n"))
             assertEquals(emptyList(), problems.take(40), "${problems.size} problems")
         } finally {
             library.close()
         }
+    }
+
+    private companion object {
+        /** The items of the 667 cache end at 20766-20768 (Max cape); from 22000 on everything is an import. */
+        const val FIRST_IMPORTED_ITEM = 22000
+        val KEPT_TWICE = listOf("bronze", "iron", "steel", "mithril", "adamant", "rune").map { "$it javelin" } + "dragon bolts"
     }
 }

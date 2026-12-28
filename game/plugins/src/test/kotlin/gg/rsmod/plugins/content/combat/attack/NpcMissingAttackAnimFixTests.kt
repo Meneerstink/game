@@ -28,7 +28,8 @@ class NpcMissingAttackAnimFixTests {
             }
             val npcSkeleton = AnimSkeletons.skeletonOfNpc(definitions, store, id)
             listOf("attack_anim", "block_anim", "death_anim").forEach { key ->
-                val anim = Regex(""""$key": (-?\d+)""").find(block)?.groupValues?.get(1)?.toInt() ?: -1
+                // UITERLIJK-667 (28-12): what the player sees - the Desert Lizards fight with their OSRS sequences and show the 667 ones.
+                val anim = gg.rsmod.game.model.LookAnims.of(id, Regex(""""$key": (-?\d+)""").find(block)?.groupValues?.get(1)?.toInt() ?: -1)
                 if (key == "attack_anim" && anim < 0) problems.add("$id: geen attack_anim")
                 if (anim >= 0) {
                     val skel = AnimSkeletons.skeletonOfAnim(definitions, store, anim)

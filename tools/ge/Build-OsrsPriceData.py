@@ -33,6 +33,9 @@ SAME_ID_ALIASES = {
     8012: ("Watchtower t'port", "Watchtower teleport (tablet)"),
 }
 
+# UITERLIJK-667 (28-12-2026): the 667 item that took over its OSRS import copy (DuplicateItems.TO_667) keeps the OSRS price.
+MERGED = {19443: 12490, 19445: 12492, 19451: 12498, 19453: 12500, 19459: 12506, 19461: 12508, 19480: 12642, 13355: 19724, 19320: 23339}
+
 
 def fetch(route):
     req = urllib.request.Request(API + route, headers={"User-Agent": UA})
@@ -85,6 +88,10 @@ def main():
         if iid in roster and roster[iid] in names:
             result[iid] = roster[iid]
             audit.append((iid, d["name"], roster[iid], names[roster[iid]], "roster"))
+            continue
+        if iid in MERGED and MERGED[iid] in names:
+            result[iid] = MERGED[iid]
+            audit.append((iid, d["name"], MERGED[iid], names[MERGED[iid]], "merged"))
             continue
         if iid not in names:
             continue

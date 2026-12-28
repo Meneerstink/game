@@ -43,8 +43,13 @@ object GePrice {
                     .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             }
         }
+        // UITERLIJK-667 GE audit (28-12-2026): these two 667 herbs have cache value 0 and no OSRS price, so the exchange could not trade them.
+        CLEAN_HERB[def.id]?.let { clean -> definitions.getNullable(ItemDef::class.java, clean)?.let { return seed(definitions, it) } }
         return OsrsGuidePrices.seed(def)
     }
+
+    /** Grimy spirit weed and Grimy wergali are worth their clean herb. */
+    private val CLEAN_HERB = mapOf(12174 to 12172, 14836 to 14854)
 
     /** Every Grand Exchange item set and its components ([gg.rsmod.plugins.content.inter.ge.GeItemSet]). */
     private val SET_COMPONENTS: Map<Int, IntArray> by lazy {

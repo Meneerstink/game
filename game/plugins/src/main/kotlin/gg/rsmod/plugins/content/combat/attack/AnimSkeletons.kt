@@ -58,7 +58,8 @@ object AnimSkeletons {
         animId: Int,
     ): Boolean {
         val npcSkeleton = skeletonOfNpc(definitions, store, npcId)
-        val animSkeleton = skeletonOfAnim(definitions, store, animId)
+        // UITERLIJK-667 (28-12-2026): an imported monster in its 667 look shows the 667 movement of an OSRS sequence (LookAnims).
+        val animSkeleton = skeletonOfAnim(definitions, store, gg.rsmod.game.model.LookAnims.of(npcId, animId))
         return npcSkeleton == UNKNOWN || animSkeleton == UNKNOWN || npcSkeleton == animSkeleton
     }
 }

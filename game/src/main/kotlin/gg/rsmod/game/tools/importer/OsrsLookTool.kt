@@ -50,8 +50,8 @@ object OsrsLookTool {
      */
     val LOOKS: List<Look> =
         listOf(
-            Look(20767, "Max cape", 13280, "Max cape", "E1: plain max cape drew the 2011 RS max cape"),
-            Look(20768, "Max hood", 13281, "Max hood", "E1: max hood of the same set"),
+            // Max cape 20767 and Max hood 20768 had the OSRS look here (E1); the owner chose the 667 look again on 28-12-2026 (UITERLIJK-667,
+            // data/cfg/look667/items.tsv).
             // Barrows gloves 7462, Void knight gloves 8842, Regen bracelet 11133 had the OSRS look here (B6, 2026-10-03); its converted
             // hand sat inside the 667 forearm (owner 2026-10-06: "when unequiping barrows gloves my hands are visible"). Owner choice
             // 2026-10-06 "Original 667 look": their 667 item definitions are restored (CacheJournalRestoreTool, tx-20261003-235150).
