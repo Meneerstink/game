@@ -87,7 +87,34 @@ object PvpSkull {
     fun isRetaliation(
         attacker: Player,
         victim: Player,
-    ): Boolean = attacker.timers.has(PVP_AGGRESSOR_WINDOW_TIMER) && attacker.attr[PVP_AGGRESSOR_ATTR]?.get() === victim
+    ): Boolean =
+        (attacker.timers.has(PVP_AGGRESSOR_WINDOW_TIMER) && attacker.attr[PVP_AGGRESSOR_ATTR]?.get() === victim) ||
+            attacker.attr[FOLLOWER_AGGRESSOR_ATTR]?.let { (by, until) -> by.get() === victim && attacker.world.currentCycle < until } == true
+
+    /**
+     * Who attacked this player's familiar or combat pet last, and until which cycle that counts. Apart from [PVP_AGGRESSOR_ATTR], which also makes a
+     * monster's killing blow a PvP death and holds a teleport: neither follows from a blow at a follower.
+     */
+    private val FOLLOWER_AGGRESSOR_ATTR = AttributeKey<Pair<WeakReference<Player>, Int>>(resetOnDeath = true)
+
+    /**
+     * PETS-NALOPEN-2812: hitting somebody's familiar or combat pet gave no skull, and its owner got one as soon as it struck back: anybody could
+     * skull a player through his follower. Jagex repaired the same (RuneScape Wiki "Familiar", patch notes of 12 January and 20 April 2015: "It is no
+     * longer possible to skull a PvP opponent by attacking their familiar"): the one who attacks the follower is skulled, what the follower does
+     * back is a retaliation. [aimed]: the follower was what he attacked; one caught in a barrage gives no skull.
+     */
+    fun onFollowerAttacked(
+        attacker: Player,
+        owner: Player,
+        aimed: Boolean,
+    ) {
+        if (!aimed || attacker === owner || attacker.attr[PHOTO_ACTOR_ATTR] == true || owner.attr[PHOTO_ACTOR_ATTR] == true ||
+            isConsensualMatch(attacker, owner) || !AreaState.canPlayersFight(attacker, owner)) {
+            return
+        }
+        if (!isRetaliation(attacker, owner)) applySkull(attacker)
+        owner.attr[FOLLOWER_AGGRESSOR_ATTR] = WeakReference(attacker) to owner.world.currentCycle + AGGRESSOR_WINDOW_CYCLES
+    }
 
     /**
      * Owner 2026-09-18 (live retest, "MAJOR"): a player is skulled only when a hitsplat actually

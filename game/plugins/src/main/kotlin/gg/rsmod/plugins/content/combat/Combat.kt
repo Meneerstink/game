@@ -593,12 +593,13 @@ object Combat {
 
         // CONTROLS-SETTINGS: PK Skull Prevention (OSRS Wiki "Settings": stops you attacking players "in any way that would cause you
         // to become skulled"; an existing skull may still be extended, a retaliation never skulls). Also before resources are consumed.
-        if (pawn is Player && target is Player && skullPreventionBlocks(pawn, target)) {
+        val foe = target as? Player ?: (target as? Npc)?.takeIf { it.publicOwner && it.owner !== pawn }?.owner
+        if (pawn is Player && foe != null && skullPreventionBlocks(pawn, foe)) {
             pawn.message(SKULL_PREVENTION_MESSAGE)
             return false
         }
         // PETS-NALOPEN-2812: his familiar or combat pet would skull him just the same ("in any way that would cause you to become skulled").
-        if (pawn is Npc && target is Player && actingFor(pawn)?.let { skullPreventionBlocks(it, target) } == true) return false
+        if (pawn is Npc && foe != null && actingFor(pawn)?.let { it !== foe && skullPreventionBlocks(it, foe) } == true) return false
 
         // The low-level gate is also used by instant specials and manual spells, before resources are consumed.
         if (pawn is Player && target is Player &&
