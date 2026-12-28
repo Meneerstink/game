@@ -121,7 +121,7 @@ object BarrowsPets {
     const val SPECIAL_SELF_HEAL = 10
 
     /** Dharok's special: this much on top of his maximum when he is almost gone. */
-    const val SPECIAL_DHAROK_EXTRA = 5
+    const val SPECIAL_DHAROK_EXTRA = 3
 
     /** PETS-9-2712: "godsword-klap tot +3" and Enraged Perdu's "tot +3, hoe minder HP hij heeft". */
     const val SPECIAL_EXTRA = 3
@@ -137,9 +137,9 @@ object BarrowsPets {
     const val FEED_REST = 50
     const val DESPAIR_DRAIN = 3
 
-    /** GEARPETS-2712, Zuriel's miasma: 10 ticks = 6 seconds, then as long without as after the spell itself (MagicCombatStrategy). */
-    const val MIASMA_TICKS = 10
-    const val MIASMA_REST = 15
+    /** GEARPETS-2712, Zuriel's miasma; PETNERF-2812 (owner 2026-12-28): 5 ticks = 3 seconds, and once in 150 ticks (90 seconds). */
+    const val MIASMA_TICKS = 5
+    const val MIASMA_REST = 150 - MIASMA_TICKS
 
     /** Owner 2026-12-27: the four funny ones dance "zeldzaam", about once in ten minutes with nothing to do. */
     const val DANCE_CHANCE = 1000
