@@ -288,11 +288,8 @@ object DonatorPetTool {
             gear("morrigan", "Morrigan", 80, bas = GearMeshes.CANNON_BAS),
             gear("zuriel", "Zuriel", 80, bas = GearMeshes.STAFF_BAS),
             gear("deadman", "Deadman", 80),
-            // PKERPETS-2812 (owner 2026-12-28: "angstaanjagende combatpets echte pkers"): six, five of them an Ankou.
-            gear("tele_blocked", "Tele Blocked", 80, bas = GearMeshes.KARIL_BAS),
-            gear("toxic_rat", "Toxic Rat", 80, bas = GODSWORD_BAS),
-            gear("skull_tricker", "Skull Tricker", 80, bas = GearMeshes.DAGGER_BAS),
-            gear("brain_freeze", "Brain Freeze", 80, bas = GODSWORD_BAS),
+            // PKERPETS-2812 (owner 2026-12-28: "angstaanjagende combatpets echte pkers"): three, two of them an Ankou.
+            gear("cold_blooded", "Cold Blooded", 80, bas = GearMeshes.KARIL_BAS),
             gear("holy_smoke", "Holy Smoke", 80, bas = GearMeshes.BLESSED_SWORD_BAS),
             gear("jack", "Jack the Rusher", 80, bas = GearMeshes.SCYTHE_BAS),
         )

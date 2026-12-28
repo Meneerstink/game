@@ -154,21 +154,15 @@ object GearMeshes {
 
     private const val ANKOU_HEAD = 48956
     private const val REAPER_HOOD = 29186
-    private const val ARCANE_SPIRIT_SHIELD = 40944
     private const val INFERNAL_CAPE = 33528
-    private const val CAPE_OF_SKULLS = 66833
+    private const val DIZANAS_QUIVER = 35563
     private const val KARILS_CROSSBOW = 6712
-    private const val DOGSWORD = 71107
-    private const val ABYSSAL_DAGGER = 35897
-    private const val ZAMORAK_GODSWORD = 27724
     private const val BLESSED_SWORD = 71378
     private const val SANGUINE_SCYTHE = 71398
 
     private val PURPLE_BONES = ankou(hsl(48, 6, 56), 150, 8, 1, 20)
-    private val GREEN_BONES = ankou(hsl(22, 7, 50), 150, 10, 1, 20)
-    private val PALE_BONES = ankou(hsl(0, 0, 10), 90, 6, 1, 25)
-    private val ICE_BONES = ankou(hsl(31, 6, 60), 150, 32, 1, 24)
-    private val BLACK_BONES = ankou(hsl(2, 7, 56), 140, 0, 0, -80)
+    /** Blood red about him: "verander de gloedkleur van holy smoke". */
+    private val BLACK_BONES = ankou(hsl(0, 7, 36), 130, 0, 0, -80)
 
     /** Red eyes deep in the hood. */
     private val HOOD_LIGHT = Light(936, 968, hsl(0, 7, 50), hsl(3, 7, 64), height = -740, depth = -62, apart = 13, glows = false)
@@ -182,45 +176,25 @@ object GearMeshes {
 
     private val LOOKS: Map<String, Look> =
         mapOf(
-            "tele_blocked" to
+            // Owner 28-12: "zijn hoof zet je op de gene met kariks crossbow" - the reaper hood with the red eyes of the one he dropped.
+            "cold_blooded" to
                 Look(
-                    ankouSet(PURPLE_BONES, hsl(48, 5, 30)) + Part(KARILS_CROSSBOW) + Part(CAPE_OF_SKULLS),
-                    head = listOf(Part(ANKOU_HEAD, shape = PURPLE_BONES)),
-                    skin = hsl(48, 5, 30),
-                    light = Light(hsl(48, 7, 70), hsl(48, 7, 100), hsl(48, 6, 60), hsl(48, 6, 80), glows = false),
-                ),
-            "toxic_rat" to
-                Look(
-                    ankouSet(GREEN_BONES, hsl(22, 6, 30)) + Part(DOGSWORD) + Part(INFERNAL_CAPE),
-                    head = listOf(Part(ANKOU_HEAD, shape = GREEN_BONES)),
-                    skin = hsl(22, 6, 30),
-                    light = Light(hsl(21, 7, 70), hsl(21, 7, 100), hsl(22, 7, 56), hsl(22, 7, 76)),
-                ),
-            "skull_tricker" to
-                Look(
-                    ankouSet(PALE_BONES, 8).drop(1) + Part(REAPER_HOOD) + Part(ABYSSAL_DAGGER) + Part(ARCANE_SPIRIT_SHIELD) + Part(INFERNAL_CAPE),
+                    ankouSet(PURPLE_BONES, hsl(48, 5, 30)).drop(1) + Part(REAPER_HOOD) + Part(KARILS_CROSSBOW) + Part(DIZANAS_QUIVER),
                     head = emptyList(),
-                    skin = 8,
+                    skin = hsl(48, 5, 30),
                     light = HOOD_LIGHT,
                     ownHead = { m -> PetMeshes.head(PetMeshes.rigged(listOf(m.read(REAPER_HOOD), HOOD_LIGHT.eyes()).map { PetMeshes.Limb(it) })) },
-                ),
-            "brain_freeze" to
-                Look(
-                    ankouSet(ICE_BONES, hsl(32, 5, 30)) + Part(ZAMORAK_GODSWORD) + Part(CAPE_OF_SKULLS),
-                    head = listOf(Part(ANKOU_HEAD, shape = ICE_BONES)),
-                    skin = hsl(32, 5, 30),
-                    light = Light(hsl(31, 7, 80), hsl(31, 7, 110), hsl(31, 6, 60), hsl(31, 6, 84)),
                 ),
             "holy_smoke" to
                 Look(
                     ankouSet(BLACK_BONES, 8) + Part(BLESSED_SWORD) + Part(INFERNAL_CAPE),
                     head = listOf(Part(ANKOU_HEAD, shape = BLACK_BONES)),
                     skin = 8,
-                    light = Light(5000, 7100, hsl(1, 7, 50), hsl(5, 7, 70)),
+                    light = Light(hsl(0, 7, 50), hsl(0, 7, 80), hsl(0, 7, 34), hsl(0, 7, 60)),
                 ),
             "jack" to
                 Look(
-                    listOf(Part(19177, JACKS_PUMPKIN), Part(42688, JACKS_ROBES), Part(42689, JACKS_ROBES), Part(INFERNAL_CAPE), Part(SANGUINE_SCYTHE), Part(PRIMORDIAL)),
+                    listOf(Part(19177, JACKS_PUMPKIN), Part(42688, JACKS_ROBES), Part(42689, JACKS_ROBES), Part(74928, mapOf(4922 to 8)), Part(INFERNAL_CAPE), Part(SANGUINE_SCYTHE), Part(PRIMORDIAL)),
                     head = listOf(Part(40026, JACKS_PUMPKIN)),
                     skin = 8,
                     light = Light(960, 6080, hsl(1, 7, 50), hsl(4, 7, 68), height = -756, depth = -78, apart = 18, width = 14, glows = false),
@@ -351,7 +325,6 @@ object GearMeshes {
 
     /** Karil's own (npc 2028); item parameter 644 of the abyssal dagger, the blessed sword and the scythes. */
     const val KARIL_BAS = 4
-    const val DAGGER_BAS = 2214
     const val BLESSED_SWORD_BAS = 2215
     const val SCYTHE_BAS = 1271
 }
