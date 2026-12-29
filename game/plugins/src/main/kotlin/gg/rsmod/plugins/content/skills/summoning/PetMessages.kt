@@ -143,6 +143,17 @@ object PetMessages {
 
     /** A drain or theft from a monster has no number to tell: it has no run energy, no special energy, no prayer. */
     private val LASH_MONSTER = Line("Whip lash on {e}!", null)
+    /** Sever on somebody without a protection prayer. */
+    private val SEVER_PLAIN = Line("Sever! A deep cut in {e}!", "Sever! A deep cut in you!")
+
+    /** The god spells on somebody with nothing left to drain. */
+    private val GOD_PLAIN =
+        mapOf(
+            UniquePet.BATTLEMAGE_SARA to Line("Saradomin Strike on {e}!", "Saradomin Strike on you!"),
+            UniquePet.BATTLEMAGE_ZAMMY to Line("Flames of Zamorak on {e}!", "Flames of Zamorak on you!"),
+            UniquePet.BATTLEMAGE_GUTHIX to Line("Claws of Guthix on {e}!", "Claws of Guthix on you!"),
+            UniquePet.TWEET to Line("Claws of Guthix on {e}!", "Claws of Guthix on you!"),
+        )
     private val BOO_MONSTER = Line("Boo! Right in {e}'s face!", null)
 
     /** Guthan when his master had nothing to heal; Torag and Verac against a monster (it has no run energy and no prayers). */
@@ -232,6 +243,8 @@ object PetMessages {
                 pet == BarrowsPets.Brother.VERAC && target !is Player -> VERAC_MONSTER
                 pet == UniquePet.DURIAL321 && n == 0 -> LASH_MONSTER
                 pet == UniquePet.LIL_DICK && n == 0 -> BOO_MONSTER
+                pet == UniquePet.I_DSCIM_YOU && n == 0 -> SEVER_PLAIN
+                n == 0 && pet in GOD_PLAIN -> GOD_PLAIN.getValue(pet)
                 else -> SPECIALS[pet] ?: return
             }
         send(line, owner, pet, target, n)

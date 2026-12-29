@@ -100,7 +100,7 @@ class PetNerfTests {
             for (graphic in shown) {
                 val own = PetArrows.onPet(graphic)
                 assertTrue(own in PetArrowTool.COPIES.map { it.first }, "${pet.petName} shows $graphic at a man's size")
-                assertEquals(pet.scale, PetArrowTool.COPIES.first { it.first == own }.third, "${pet.petName}: $graphic")
+                assertEquals(if (pet.scale == 128) PetArrowTool.BIRD else pet.scale, PetArrowTool.COPIES.first { it.first == own }.third, "${pet.petName}: $graphic")
             }
         }
         // Power of Death has a size of its own (100 of 128), counted in; the rest stays as it was.

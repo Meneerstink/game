@@ -25,6 +25,7 @@ class PetSpecialsTests {
         mockk<Npc>(relaxed = true).also {
             every { it.world } returns world
             every { it.attr } returns AttributeMap()
+            every { it.owner } returns null
             every { it.getMaximumLifepoints() } returns 300
             every { it.getCurrentLifepoints() } returns hitpoints
         }

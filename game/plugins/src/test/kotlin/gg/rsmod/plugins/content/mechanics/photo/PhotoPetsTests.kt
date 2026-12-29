@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 class PhotoPetsTests {
     @Test
     fun `every pet can be filmed coming out, following, talking, fighting and leaving, and has something to say`() {
-        assertEquals(35, FightingPet.ALL.size)
+        assertEquals(39, FightingPet.ALL.size)
         for (pet in FightingPet.ALL) {
             val kinds = PetFilm.kinds(pet)
             assertTrue(kinds.containsAll(listOf(Kind.SPAWN, Kind.FOLLOW, Kind.TALK, Kind.ATTACK, Kind.DESPAWN)), pet.petName)

@@ -23,6 +23,8 @@ object PetArrows {
             2113 to 3691, 2118 to 3692, 252 to 3693, 2982 to 3694, 3000 to 3695, 3006 to 3698,
             // The Hand cannon's shot and its aimed one; the casts of the Witch, Zuriel and Ahrim; Ice Blitz; Guthan's healing.
             2138 to 3696, 2141 to 3697, 3151 to 3699, 1853 to 3700, 366 to 3701, 398 to 3702, 3075 to 3703,
+            // The Powershot, the Snapshot, Turmoil; Healing Blade and Ice Cleave beside a bird.
+            250 to 3704, 256 to 3705, 2226 to 3706, 2109 to 3707, 1221 to 3708,
         )
 
     /** The graphic a pet shows for [graphic]. */

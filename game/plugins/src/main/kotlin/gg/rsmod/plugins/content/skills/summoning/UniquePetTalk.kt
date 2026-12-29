@@ -680,7 +680,7 @@ WORN | Guthix | Druid | Green | Robin
 
     private const val SCRAP = """
 CHAT | (happy)Woof! Did you know they sell pets in the Store? | >You are a pet. | (sad)I was FREE. They have some with swords.
-CHAT | >Where did Death find you? | (think)Behind his office. I was eating something. | >What was it? | (evil)Evidence.
+CHAT | >Where did Death find you? | (think)Behind his office. I was eating something. | >What was it? | (evil)His lunch.
 CHAT | >Why do they call you Scrap? | (happy)Because that's what I eat, what I start and what I'm worth!
 CHAT | (happy)Woof! I brought you something! | >There's nothing here. | (think)I ate it on the way.
 CHAT | >Do you know any tricks? | (happy)Sit, sleep and bite. | >In that order? | (evil)Depends who's asking.

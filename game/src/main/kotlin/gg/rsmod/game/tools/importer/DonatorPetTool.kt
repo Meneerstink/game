@@ -328,6 +328,8 @@ object DonatorPetTool {
 
     /** Soul Split over the Witch, Ruinous Purge over Cold Blooded (gg.rsmod.plugins.api.PrayerIcon). */
     val HEAD_ICONS = mapOf("spooky_queen" to 20, "cold_blooded" to 32)
+    /** The other bodies of a pet in [QueenPetTool.FORMS_TABLE], by the start of their name there. */
+    private val FORMS = mapOf("Haunted Queen" to "ghost_faded", "Hopeless creature" to "hopeless_")
     const val REMOTES_TABLE = "data/cfg/pets/pet_remotes.tsv"
     val REMOTE_OPTIONS = listOf("Use effect", "Use special")
 
@@ -896,7 +898,7 @@ object DonatorPetTool {
                 val upNpc = upgradeRows.first { it[0].trim().toInt() == npc }[1].trim().toInt()
                 // The other bodies of a pet carry its name too ([QueenPetTool]): the Haunted Queen while she fades away.
                 val shapes =
-                    rows(QueenPetTool.FORMS_TABLE).filter { pet.name == "Haunted Queen" && it[0].startsWith("ghost_faded") }.map {
+                    rows(QueenPetTool.FORMS_TABLE).filter { it[0].startsWith(FORMS[pet.name] ?: return@filter false) }.map {
                         it[1].trim().toInt() to (if (it[0].endsWith("_upgraded")) pet.upgradedName else pet.name)
                     }
                 for ((id, name) in listOf(npc to pet.name, upNpc to pet.upgradedName) + shapes) {

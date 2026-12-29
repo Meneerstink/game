@@ -123,7 +123,7 @@ class PetMessagesTests {
     fun `every pet a combat level of its own below the Steel titan`() {
         assertEquals(listOf(195, 210, 178, 162, 170, 174), BarrowsPets.Brother.values().map { it.combatLevel })
         assertEquals(
-            listOf(84, 140, 115, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 116, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160),
+            listOf(84, 140, 115, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 116, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160, 25, 92, 94, 90),
             UniquePet.values().map { it.combatLevel },
         )
         // PETWENS-2912 (owner: "maak durial321 combat pet level 115"): Durial321 has the 115 Amlodd had, so Amlodd is 116 (his "volg je advies" 29-12).
@@ -175,8 +175,8 @@ class PetMessagesTests {
                 assertTrue(line.length < 200, "too long for one packet: $line")
             }
             assertEquals(lines.size, lines.toSet().size, pet.petName)
-            assertTrue(all.opponent.first().endsWith("is attacking you!"), pet.petName)
-            assertTrue(all.you.none { it.startsWith(PetMessages.THEIRS + "Zezima") }, pet.petName)
+            assertTrue(all.opponent.first().endsWith("Attacks you!"), pet.petName)
+            assertTrue(all.you.none { it.startsWith(PetMessages.THEIRS + "[Zezima") }, pet.petName)
             assertEquals(BarrowsPetTalk.examineOf(pet), all.examine)
         }
         // Every pet that can cast ice tells it: Ahrim, Cold Blooded and Holy Smoke were left out.

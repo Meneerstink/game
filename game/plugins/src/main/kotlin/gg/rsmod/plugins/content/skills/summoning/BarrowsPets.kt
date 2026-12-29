@@ -821,10 +821,12 @@ object BarrowsPets {
         if (owner.attr[AUTO_SPECIAL] != true && owner.attr[SPECIAL_ORDERED] != true) return false
         return when (brother.special) {
             Special.HEAL -> pet.getCurrentLifepoints() < pet.getMaximumLifepoints() || owner.getCurrentLifepoints() < owner.getMaximumLifepoints()
-            Special.SEVER -> target !is Player || protects(target)
+            // By himself he keeps it for a player who prays; on a click he strikes at once.
+            Special.SEVER -> target !is Player || protects(target) || owner.attr[SPECIAL_ORDERED] == true
             // Waits until his enemy may lose levels again.
             Special.DRAIN -> target == null || !target.timers.has(DRAIN_REST_TIMER)
-            Special.GOD_DRAIN -> target !is Player || brother.drains != Skills.PRAYER || target.getCurrentPrayerPoints() > 0
+            Special.GOD_DRAIN ->
+                target !is Player || brother.drains != Skills.PRAYER || target.getCurrentPrayerPoints() > 0 || owner.attr[SPECIAL_ORDERED] == true
             Special.FIRST_AID -> owner.getCurrentLifepoints() < owner.getMaximumLifepoints()
             else -> true
         }
@@ -861,9 +863,9 @@ object BarrowsPets {
             }
             Special.GOD_DRAIN -> {
                 val drained = if (brother.drains == Skills.PRAYER) leechPrayer(target) else drainTo(target, brother.drains, GOD_DRAIN)
-                if (drained > 0) PetMessages.special(owner, brother, target, drained)
+                PetMessages.special(owner, brother, target, drained)
             }
-            Special.SEVER -> if (sever(target)) PetMessages.special(owner, brother, target)
+            Special.SEVER -> PetMessages.special(owner, brother, target, if (sever(target)) 1 else 0)
             Special.RAGE, Special.PIERCE, Special.GODSWORD, Special.BERSERK, Special.DOUBLE_STAB, Special.JUMPSCARE, Special.AIMED_SHOT,
             Special.DISRUPT, Special.LIGHTNING, Special.EGG_STORM, Special.MAD_COW, Special.SNIPE, Special.DOUBLE_SHOT, Special.RAPID_FIRE, Special.DARK_BOW,
             Special.REAP, Special.GOOD_BOY,
