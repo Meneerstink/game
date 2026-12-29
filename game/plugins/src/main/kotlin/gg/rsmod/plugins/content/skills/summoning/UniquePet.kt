@@ -41,7 +41,7 @@ enum class UniquePet(
     override val maxHit: Int,
     override val maxHitPlayers: Int,
     override val range: Int,
-    private val attack: Int,
+    private val swing: Int,
     private val block: Int,
     private val death: Int,
     override val attackSound: Int,
@@ -276,7 +276,7 @@ enum class UniquePet(
     /** He comes out ready to fight and drops where he stands when he is put away, as the brothers rise and fall apart. */
     override val riseAnimation: Int get() = risesAs?.let { PetShapes.motion(it) } ?: own("leap") ?: rise ?: attackAnimation
     override val deathAnimation: Int get() = fallsAs?.let { PetShapes.motion(it) } ?: own("fall") ?: death
-    override val attackAnimation: Int get() = own("bite") ?: attack
+    override val attackAnimation: Int get() = own("bite") ?: swing
     override val blockAnimation: Int get() = own("hurt") ?: block
 
     private fun own(move: String): Int? = movesAs?.let { PetShapes.motion("${it}_$move") }
