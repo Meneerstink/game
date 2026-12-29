@@ -225,6 +225,15 @@ object PetCompanions {
     /** Further away than this from their enemy they have lost him. */
     internal const val SKELETON_LOST = 10
 
+    /** Further than this from her enemy the pet has left the fight (she teleported away with her owner): her skeletons go too. */
+    internal const val PET_LEFT = 15
+
+    /** Whether the pet at [pet] is still in the fight with an enemy at [enemy]. */
+    internal fun stillThere(
+        pet: Tile,
+        enemy: Tile,
+    ) = pet.height == enemy.height && pet.isWithinRadius(enemy, PET_LEFT)
+
     /** What a skeleton at [from] does to stay at its [place] beside the enemy: a step, or two when it is further behind. */
     internal fun pace(
         from: Tile,
@@ -261,7 +270,8 @@ object PetCompanions {
         }
         FamiliarAudio.play(owner, Sfx.SUMMON_ZOMBIE, at = target.tile)
 
-        fun fighting() = owner.isOnline && Pets.current(owner) === pet && !pet.isDead() && !target.isDead() && present(target)
+        fun fighting() =
+            owner.isOnline && Pets.current(owner) === pet && !pet.isDead() && !target.isDead() && present(target) && stillThere(pet.tile, target.tile)
 
         fun near(skeleton: Npc) = skeleton.tile.height == target.tile.height && skeleton.tile.isWithinRadius(target.getCentreTile(), size + SKELETON_LOST)
         world.queue {

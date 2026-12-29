@@ -140,4 +140,12 @@ class QueenPetsTests {
         assertTrue(PetCompanions.SKELETON_SWINGS * PetCompanions.SKELETON_SPEED >= 15, "nine seconds at least")
         assertTrue(PetCompanions.SKELETON_SWINGS >= PetCompanions.SKELETONS, "each has a round in which it can hurt")
     }
+
+    @Test
+    fun `the skeletons leave when their pet teleported away with its owner`() {
+        val enemy = gg.rsmod.game.model.Tile(3303, 3140, 1)
+        assertTrue(PetCompanions.stillThere(enemy.transform(UniquePet.values().maxOf { it.range }, 0), enemy))
+        assertTrue(!PetCompanions.stillThere(gg.rsmod.game.model.Tile(3222, 3222, 1), enemy), "another place")
+        assertTrue(!PetCompanions.stillThere(gg.rsmod.game.model.Tile(3303, 3140, 0), enemy), "another floor")
+    }
 }
