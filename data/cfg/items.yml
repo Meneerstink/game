@@ -321468,3 +321468,15 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
+- id: 26563
+  name: "Sushi Chef"
+  examine: "He has never once cooked anything."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26565
+  name: "Knockout Bob"
+  examine: "Big shoes, big gloves, big problem downwind."
+  tradeable: false
+  weight: 1.0
+  equipment: null
