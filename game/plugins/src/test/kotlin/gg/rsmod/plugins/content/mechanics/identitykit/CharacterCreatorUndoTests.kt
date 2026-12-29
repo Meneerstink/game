@@ -72,4 +72,27 @@ class CharacterCreatorUndoTests {
         assertEquals(1296, CharacterCreatorUi.UNDO_TEXT)
         assertEquals(1297, CharacterCreatorUi.CLICK_UNDO)
     }
+
+    /** Owner 29-12-2026: no top and no trousers are kits of our own behind the Legendary looks, one set per gender. */
+    @Test
+    fun `no top and no trousers are known by their kits`() {
+        val bare = gg.rsmod.game.model.BareKits
+        assertEquals(778, bare.FIRST)
+        assertEquals(6, listOf(true, false).flatMap { listOf(bare.top(it), bare.arms(it), bare.legs(it)) }.distinct().size)
+        val s = state()
+        assertFalse(CharacterCreator.isBare(s, CharacterCreator.PART_TOP))
+        s.looks[2] = bare.top(false)
+        s.looks[5] = bare.legs(false)
+        assertTrue(CharacterCreator.isBare(s, CharacterCreator.PART_TOP))
+        assertTrue(CharacterCreator.isBare(s, CharacterCreator.PART_LEGS))
+        assertFalse(CharacterCreator.isBare(s, CharacterCreator.PART_ARMS))
+    }
+
+    @Test
+    fun `only a change of his own counts as touched`() {
+        val s = state()
+        assertFalse(s.touched)
+        CharacterCreator.remember(s)
+        assertTrue(s.touched)
+    }
 }

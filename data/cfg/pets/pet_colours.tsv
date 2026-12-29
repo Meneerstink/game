@@ -1,0 +1,31 @@
+# The colour words of a battle pet's own model that are its skin, hair and beard (PetColours.kt; character customizer, owner 29-12-2026).
+# The first word is the main colour, the others its darker parts. word@height = only the faces of the beard: in front, lower than that height.
+# A pet that is not here (skeletons, animals, a mask over everything) has nothing to colour. '-' = has none.
+# name	skin	hair	beard
+Crazy Gnome	4550	-	-
+Durial321	4550	6798	-
+Small Mark	4550	6798	-
+I DSCIM YOU	4550	-	-
+Cow1337	4550,4540	-	-
+Enraged Perdu	4550	-	5784
+Battlemage Sara	4550,4540	6798	6798@745
+Battlemage Zammy	4550,4540	6798	-
+Battlemage Guthix	4550,4537	-	6212,6207
+Backstabber	4550,4540	-	-
+Amlodd	4550	-	-
+Cadarn	21438	571,580	571,580@745
+Crwys	12236	43691,43571	43691,43571@745
+Iorwerth	-	7744,7756	-
+Meilyr	4550	-	-
+Trahaearn	41920	2983,2859	2983,2859@745
+Annihilation	4550,4540	-	-
+Loose Cannon	4550,4540	-	6798@745
+Slow Death	4550,4540	-	6798@745
+Sushi Chef	4550,4540	-	-
+Knockout Bob	4550	-	-
+Slippery Steve	4550,4540	-	6798
+Drive-By Nana	6474,6466	74	-
+Bank Robber	4550,4540	-	-
+Broke Billy	4418,4408,4550	26	26@745
+Headless Billy	4550,4540	-	6798
+Death	11131,11121	44964,44956	-

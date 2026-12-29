@@ -27,6 +27,7 @@ import gg.rsmod.plugins.api.ext.setComponentText
  */
 
 val loadedPets = Pets.load()
+PetColours.load()
 
 // N503 D17: every pet's own pack (its items stay in it when it is picked up), saved with the account.
 Pets.variants.mapNotNull { Pets.baseItem(it.pet) }.distinct().forEach { register_container_key(BeastOfBurden.petPackKey(it)) }

@@ -50,6 +50,17 @@ class CharacterCreatorInterfaceToolTests {
         assertSame(want, CharacterCreatorInterfaceTool.replaceString(want, olds, "Character<br>customization", "t"))
     }
 
+    /** Owner 29-12-2026: the button on Account Management is called Customization, from every text it ever had. */
+    @Test
+    fun `the button is called Customization from every earlier text`() {
+        for (component in listOf(44, 48)) {
+            val (olds, new) = CharacterCreatorInterfaceTool.ACCOUNT_STRINGS.getValue(component)
+            val want = bytes(255, "Customization", 3)
+            olds.forEach { assertContentEquals(want, CharacterCreatorInterfaceTool.replaceString(bytes(255, it, 3), olds, new, "t")) }
+            assertSame(want, CharacterCreatorInterfaceTool.replaceString(want, olds, new, "t"))
+        }
+    }
+
     /** INTRO-NIEUW/33: 1286:46/47 point from the envelope (9568 = 00 00 25 60) to the head icon (9923 = 00 00 26 c3). */
     @Test
     fun `swaps the envelope sprite for the head icon once`() {

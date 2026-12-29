@@ -212,6 +212,10 @@ object CharacterCreatorUi {
     const val CLICK_GENDER_MALE = 1398
     const val CLICK_GENDER_FEMALE = 1399
     const val CLICK_RANDOMISE = 1400
+    /** Owner 2026-12-29: the row "No top" / "No trousers", the way back to the colours, and the battle pet (CharacterCreatorInterfaceTool --extra-clicks). */
+    const val CLICK_BARE = 1486
+    const val CLICK_COLOURS = 1487
+    const val CLICK_PART_PET = 1488
     /** The Store button of the title bar (the '78 Member' tab before the OPTIE B design; the client names the option). */
     const val CLICK_STORE = 1402
     const val APPEARANCE_TAB_MARKER = 127

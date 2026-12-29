@@ -59,4 +59,11 @@ enum class UpdateBlockType {
      * DONATOR-WAPENS-CHECK/13: the red Ancient-mark tint of Blood Sacrifice. See [UpdateBlockBuffer.recolour].
      */
     RECOL,
+
+    /**
+     * NPC only. `NpcExtendedInfoFlag.CUSTOMISE` (0x800): the colours the owner of a battle pet chose for its skin, hair and beard
+     * ([UpdateBlockBuffer.npcColours]). Only written for a client that said it reads them (`Player.readsNpcColours`): the client has a
+     * form of its own for this block (NPCList), an older one would lose its place in the packet.
+     */
+    CUSTOMISE,
 }

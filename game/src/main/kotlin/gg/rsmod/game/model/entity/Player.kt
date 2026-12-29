@@ -1240,6 +1240,17 @@ abstract class Player(
         return attr[SLAYER_POINTS] ?: 0
     }
 
+    /** His client said (`hud can petcolours`) that it reads the colours of a battle pet: [gg.rsmod.game.sync.block.UpdateBlockType.CUSTOMISE]. */
+    var readsNpcColours = false
+        private set
+
+    /** Also the npcs he already saw before his client said so get their colours. */
+    fun readNpcColours() {
+        if (readsNpcColours) return
+        readsNpcColours = true
+        localNpcs.forEach { if (it.blockBuffer.npcColours.isNotEmpty()) it.addBlock(UpdateBlockType.CUSTOMISE) }
+    }
+
     /**
      * @see largeViewport
      */

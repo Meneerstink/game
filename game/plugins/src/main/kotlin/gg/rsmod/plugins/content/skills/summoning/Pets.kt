@@ -393,6 +393,7 @@ object Pets {
         npc.ignoresEntityCollision = true
         npc.respawnOverride = false
         BarrowsPets.onSpawn(player, npc)
+        PetColours.refresh(player, npc)
         player.world.spawn(npc)
         if (BarrowsPets.canFight(npc.id)) {
             // BARROWS-PETS-2 (owner 2026-12-26: "juiste blauwe gloed bij spawn"): a familiar's arrival, and he gets up like a suit of armour.
@@ -955,6 +956,7 @@ object Pets {
         BarrowsPets.restTick(player)
         val npc = current(player)
         tellOwn(player, npc)
+        PetColours.refresh(player, npc)
         if (npc == null) {
             // PETFIJN-2712: whatever took the npc out of the world, the pet itself is still his: out again, or back into the backpack.
             val item = itemOf(player)

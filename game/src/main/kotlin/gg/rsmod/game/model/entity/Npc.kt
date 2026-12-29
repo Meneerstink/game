@@ -11,6 +11,7 @@ import gg.rsmod.game.model.attr.FACING_PAWN_ATTR
 import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.combat.NpcCombatDef
 import gg.rsmod.game.model.combat.WeaponStyle
+import gg.rsmod.game.sync.block.UpdateBlockBuffer
 import gg.rsmod.game.sync.block.UpdateBlockType
 
 /**
@@ -199,6 +200,16 @@ class Npc private constructor(
     fun setCombatLevel(level: Int) {
         blockBuffer.combatLevel = level
         addBlock(UpdateBlockType.COMBAT_LEVEL)
+    }
+
+    /** Whether it wears other colours than its own ([setColours]). */
+    val hasColours: Boolean get() = blockBuffer.npcColours.isNotEmpty()
+
+    /** Colours on this one npc (a battle pet); like the level a property, so everybody who comes to see it gets them too. */
+    fun setColours(colours: List<UpdateBlockBuffer.NpcColour>) {
+        if (blockBuffer.npcColours == colours) return
+        blockBuffer.npcColours = colours
+        addBlock(UpdateBlockType.CUSTOMISE)
     }
 
     /**
