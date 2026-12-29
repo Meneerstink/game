@@ -15,6 +15,9 @@ import gg.rsmod.plugins.content.items.potion.Potion
 import gg.rsmod.plugins.content.items.potion.RemovedPotions
 import gg.rsmod.plugins.content.mechanics.moderation.AdminItemSorting.Category
 import gg.rsmod.plugins.content.mechanics.removed.RemovedItems
+import gg.rsmod.plugins.content.skills.summoning.FightingPet
+import gg.rsmod.plugins.content.skills.summoning.Pets
+import gg.rsmod.plugins.content.skills.summoning.UniquePet
 import gg.rsmod.util.ServerProperties
 import io.mockk.every
 import io.mockk.mockk
@@ -110,6 +113,20 @@ class AdminItemsTests {
             .filter { it.equipSlot >= 0 && it.grandExchange && AdminItems.spawnable(it) && !AdminItems.isBroken(it) && !AdminItems.isUnwearable(it) && !AdminItems.isDead(it) && it.id !in shown }
             .map { plain(it.id) }.filterNot { Regex(".*(\\((p|kp|\\d).*\\)| \\d+)$|worn-out .*").matches(it) }
         assertEquals(emptyList(), missing)
+    }
+
+    @Test
+    fun `owner 29-12 the pets that fight have their own list, the upgraded ones under their own heading`() {
+        val all = AdminItems.entries(definitions).associateBy { it.id }
+        val pets = all.values.filter { it.category == Category.PETS || it.category == Category.BATTLE_PETS }
+        val battle = pets.filter { it.category == Category.BATTLE_PETS }
+        assertEquals(pets.filter { FightingPet.of(Pets.variantOfItem(it.id)) != null }.map { it.id }, battle.map { it.id })
+        assertTrue(battle.size >= 2 * UniquePet.values().size, "every battle pet and his upgraded copy: ${battle.size}")
+        assertTrue(pets.size > battle.size, "the other pets stay in Pets")
+        for (pet in pets) {
+            val upgraded = Pets.variantOfItem(pet.id)!!.item != pet.id
+            assertEquals(if (upgraded) AdminItemSorting.Section.PET_UPGRADED else AdminItemSorting.Section.PET, pet.section, "item ${pet.id}")
+        }
     }
 
     @Test
@@ -209,6 +226,12 @@ class AdminItemsTests {
     private fun name(id: Int) = "$id ${definitions.getNullable(ItemDef::class.java, id)?.name}"
 
     private companion object {
+        init {
+            // The list is made once and asks which items are pets.
+            val pets = Paths.get("..", "..", "data", "cfg", "pets").toFile()
+            Pets.load(pets.resolve("pets.tsv"), pets.resolve("pet_tiers.tsv"), pets.resolve("pets_667.tsv"))
+        }
+
         val definitions = DefinitionSet().also { set ->
             set.loadAll(CacheLibrary(Paths.get("..", "..", "data", "cache").toFile().toString()))
             // Equipment slots, levels and bonuses come from items.yml at boot, not from the cache.
