@@ -24,13 +24,24 @@ class AllSettingsWiringTests {
     }
 
     /** A when-arm for this row: '61 ->' or a list such as '61, 62, 63, 64 ->'. */
-    private fun arm(id: Int) = Regex("(?m)^\\s*(\\d+, )*$id(, \\d+)* ->")
+    private fun arm(id: Int) = Regex("(?m)^\\s*(\\d+, )*${if (id == AllSettingsData.PET_RESET) "D\\.PET_RESET" else id.toString()}(, \\d+)* ->")
 
     @Test
     fun `every working button does something`() {
         val press = body("button")
         val missing = rows(AllSettingsData.BUTTON).filterNot { arm(it).containsMatchIn(press) }
         assertEquals("working buttons without an action", emptyList<Int>(), missing)
+    }
+
+    /** CHATKLEUREN-2912: no colour may open another window again, and the default of the row is the default of the setting. */
+    @Test
+    fun `every colour is of the quest list or of the chat`() {
+        assertEquals(rows(AllSettingsData.COLOUR), AllSettings.QUEST_COLOURS.keys + AllSettings.CHAT_COLOURS.keys)
+        AllSettings.CHAT_COLOURS.forEach { (osrs, key) ->
+            val setting = gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig.setting(key)
+            assertEquals(key, "%06x".format(AllSettingsData.row(osrs).extra), setting?.default)
+        }
+        assertEquals("<col=a55aff>", gg.rsmod.plugins.content.skills.summoning.PetMessages.OURS.substringBefore("<shad"))
     }
 
     @Test

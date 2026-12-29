@@ -79,6 +79,9 @@ object DonatorPetTool {
 
         /** PETSPEC-2912: the opcode 102 headicon of the pets that pray ([gg.rsmod.plugins.content.skills.summoning.PetPrayers]); -1 = none. */
         val headIcon: Int get() = HEAD_ICONS[key] ?: -1
+
+        /** PETGLOED-2912: the graphic of the light on the floor under him ([PetGlowTool]); -1 = none. */
+        val glow: Int get() = PetGlowTool.PETS[key]?.first ?: -1
     }
 
     /** Reads a model of the cache in fine units. */
@@ -177,7 +180,7 @@ object DonatorPetTool {
         zoom: Int = 4000,
         yan: Int = 1900,
     ) = Pet(
-        key, name, QueenMeshes.SOURCE, scale, zoom, yan = yan, unique = true, bas = bas, icon = { QueenMeshes.unlit(it, GearMeshes.GLOW_COLOURS) }, figure = { m -> GearMeshes.figure(key, m) }, head = { m -> GearMeshes.head(key, m) },
+        key, name, QueenMeshes.SOURCE, scale, zoom, yan = yan, unique = true, bas = bas, figure = { m -> GearMeshes.figure(key, m) }, head = { m -> GearMeshes.head(key, m) },
     )
 
     /** PETHD-2912: a 667 pet with its own body and chat head, both with rounder shapes ([PetMeshes.rounded]). */
@@ -491,6 +494,7 @@ object DonatorPetTool {
         if (heads.isNotEmpty()) out.write(modelList(heads, 60, ModelArchive.NPC_WIDE_HEADS))
         if (pet.bas >= 0) out.write(byteArrayOf(127, (pet.bas ushr 8).toByte(), pet.bas.toByte()))
         if (pet.headIcon >= 0) out.write(byteArrayOf(102, (pet.headIcon ushr 8).toByte(), pet.headIcon.toByte()))
+        if (pet.glow >= 0) out.write(PetGlowTool.param(pet.glow))
         out.write(141)
         out.write(0)
         return out.toByteArray()
@@ -604,7 +608,7 @@ object DonatorPetTool {
         return item.copyOf(item.size - 1) + byteArrayOf(113, ambient.toByte(), 0)
     }
 
-    private fun rows(path: String) = File(path).readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+    internal fun rows(path: String) = File(path).readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
 
     private fun appendRow(
         path: String,

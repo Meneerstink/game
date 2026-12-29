@@ -774,14 +774,14 @@ object BarrowsPets {
         if (brother.special == Special.NONE) return false
         val left = (player.attr[SPECIAL_AT] ?: (player.world.currentCycle + SPECIAL_CYCLES)) - player.world.currentCycle
         when {
-            left > 0 -> PetMessages.note(player, brother, "Special ready in ${(left * player.world.gameContext.cycleTime + 999) / 1000} seconds.")
+            left > 0 -> PetMessages.note(player, brother, PetMessages.SPECIAL_WAIT, (left * player.world.gameContext.cycleTime + 999) / 1000)
             pet.getCombatTarget() == null -> {
                 player.attr[SPECIAL_ORDERED] = true
-                PetMessages.note(player, brother, "Special on the next hit of the next fight.")
+                PetMessages.note(player, brother, PetMessages.SPECIAL_NEXT_FIGHT)
             }
             else -> {
                 player.attr[SPECIAL_ORDERED] = true
-                PetMessages.note(player, brother, "Special on the next hit.")
+                PetMessages.note(player, brother, PetMessages.SPECIAL_NEXT)
             }
         }
         return true
@@ -796,7 +796,7 @@ object BarrowsPets {
         val at = player.attr[SPECIAL_AT] ?: return
         if (player.world.currentCycle < at || player.attr[READY_TOLD] == at) return
         player.attr[READY_TOLD] = at
-        PetMessages.note(player, brother, "Special ready. Click the special move bar in your Summoning tab.")
+        PetMessages.note(player, brother, PetMessages.SPECIAL_READY)
     }
 
     /** The special-move points of the Follower Details bar, 0..[Familiar.MAX_SPECIAL_POINTS]: full when the next special is ready. */

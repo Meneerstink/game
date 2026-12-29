@@ -212,7 +212,7 @@ object BarrowsPetMoments {
         val coins = if (bone) 0 else player.world.random(FETCH_COINS)
         val added = if (bone) player.inventory.add(Items.BONES, 1) else player.inventory.add(Items.COINS_995, coins)
         if (!added.hasSucceeded()) return false
-        PetMessages.note(player, UniquePet.SCRAP, if (bone) "Found you a bone!" else if (coins == 1) "Found you a coin!" else "Found you $coins coins!")
+        PetMessages.note(player, UniquePet.SCRAP, if (bone) "{p} FOUND you a bone!" else if (coins == 1) "{p} FOUND you a coin!" else "{p} FOUND you $coins coins!")
         return true
     }
 

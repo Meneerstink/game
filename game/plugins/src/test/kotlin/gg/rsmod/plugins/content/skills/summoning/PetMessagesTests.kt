@@ -57,31 +57,36 @@ class PetMessagesTests {
     private val enemy = player("durial", his)
     private val monster = mockk<Npc>(relaxed = true)
 
-    private fun his(text: String, colour: String = PetMessages.THEIRS, pet: String = "") = PetMessages.line(colour, pet, text)
+    private fun ours(pet: String, text: String) = PetMessages.line(PetMessages.OURS, pet, text)
 
+    private fun allLines() =
+        PetMessages.EFFECTS.values + PetMessages.SPECIALS.values + PetMessages.PRAYERS.values.flatten() + listOf(PetMessages.FREEZES, PetMessages.RISES, PetMessages.FIGHTS)
+
+    /** PETMELD-2912 (owner 29-12: "hele tekst die kleur"): one colour from the first letter to the last, no white and no brackets. */
     @Test
-    fun `his name in brackets, then a short line`() {
-        assertEquals("<col=6ec8ff><shad=000000>[Crazy Gnome]</col> <col=ffffff><shad=000000>Huge godsword hit on Goblin!", PetMessages.line(PetMessages.OURS, "Crazy Gnome", PetMessages.fill("huge godsword hit on {e}!", "Goblin")))
-        val lines = PetMessages.EFFECTS.values + PetMessages.SPECIALS.values + PetMessages.PRAYERS.values.flatten() + listOf(PetMessages.FREEZES, PetMessages.RISES, PetMessages.FIGHTS)
-        lines.flatMap { listOfNotNull(it.ours, it.theirs) }.forEach {
-            assertFalse("{pet}" in it || "{b}" in it, it)
+    fun `the whole line in one colour, short and with a word in capitals`() {
+        PetMessages.special(owner, UniquePet.CRAZY_GNOME, enemy)
+        assertEquals(listOf("<col=a55aff><shad=000000>Crazy Gnome lands a HUGE godsword hit on Durial!"), mine)
+        assertEquals(listOf("<col=ff5a4a><shad=000000>Zezima's pet Crazy Gnome lands a HUGE godsword hit on you!"), his)
+        allLines().flatMap { listOfNotNull(it.ours, it.theirs) }.forEach {
+            assertTrue("{p}" in it, it)
+            assertFalse("<col" in it || "[" in it, it)
             assertTrue(it.length <= 62, "too long: $it")
+            assertTrue(Regex("\\b[A-Z]{2,}\\b").containsMatchIn(it), "no word in capitals: $it")
         }
-        PetMessages.special(owner, UniquePet.CRAZY_GNOME, monster)
-        assertEquals(1, mine.size)
     }
 
     @Test
-    fun `blue for his own pet, red for the enemy`() {
+    fun `purple for his own pet, red for the enemy`() {
         PetMessages.special(owner, BarrowsPets.Brother.KARIL, enemy, 10)
-        assertEquals(listOf(PetMessages.line(PetMessages.OURS, "Karil the Silent", "Tainted bolt in Durial: 10 Ranged drained!")), mine)
-        assertEquals(listOf(his("Tainted bolt: 10 Ranged drained!", pet = "Zezima's Karil the Silent")), his)
+        assertEquals(listOf(ours("Karil the Silent", "{p} lands a TAINTED BOLT! 10 Ranged drained!")), mine)
+        assertEquals(listOf(PetMessages.line(PetMessages.THEIRS, "Zezima's pet Karil the Silent", "{p} lands a TAINTED BOLT! 10 Ranged drained!")), his)
     }
 
     @Test
     fun `the same effect once in thirty seconds, a special every time`() {
         repeat(3) { PetMessages.effect(owner, UniquePet.IORWERTH, enemy, 1) }
-        assertEquals(listOf(PetMessages.line(PetMessages.OURS, "Iorwerth", "Blood fury: healed 1.")), mine)
+        assertEquals(listOf(ours("Iorwerth", "{p} heals 1 with BLOOD FURY!")), mine)
         assertEquals(1, his.size)
         cycle += PetMessages.EFFECT_MEMORY
         PetMessages.effect(owner, UniquePet.IORWERTH, enemy, 5)
@@ -96,12 +101,35 @@ class PetMessagesTests {
         PetMessages.special(owner, BarrowsPets.Brother.TORAG, monster, 10)
         PetMessages.special(owner, UniquePet.DURIAL321, monster)
         PetMessages.special(owner, UniquePet.LIL_DICK, monster)
+        PetMessages.special(owner, UniquePet.I_DSCIM_YOU, monster)
+        PetMessages.special(owner, UniquePet.BATTLEMAGE_SARA, monster)
         PetMessages.special(owner, UniquePet.IORWERTH, monster, 0)
         val e = PetMessages.name(monster)
         assertEquals(
-            listOf("Can't be stopped!", "Hammers $e: Defence drained!", "Whip lash on $e!", "Boo! Right in $e's face!", "Blood arrow in $e!"),
+            listOf(
+                "Verac the Merciless SMASHES into $e!", "Tank Torag HAMMERS $e! Defence drained!", "Durial321 WHIPS $e!", "Lil' Dick SCARES $e! Boo!",
+                "I DSCIM YOU cuts $e DEEP!", "Battlemage Sara SMITES $e!", "Iorwerth lands a BLOOD ARROW!",
+            ),
             mine.map { it.substringAfterLast('>') },
         )
+    }
+
+    @Test
+    fun `a monster is the goblin, a boss has his own name`() {
+        val names =
+            mapOf(
+                "Goblin" to "the goblin", "Abyssal demon" to "the abyssal demon", "Black Knight" to "the Black Knight", "The Mimic" to "the Mimic",
+                "General Graardor" to "General Graardor", "Zulrah" to "Zulrah", "TzTok-Jad" to "TzTok-Jad", "King Black Dragon" to "King Black Dragon",
+                "Dharok the Wretched" to "Dharok the Wretched", "Durial321" to "Durial321", "<col=00ffff>Ornate combat dummy</col>" to "the ornate combat dummy",
+                "null" to "the enemy", "" to "the enemy", null to "the enemy",
+            )
+        assertEquals(names.values.toList(), names.keys.map { PetMessages.monster(it) })
+    }
+
+    @Test
+    fun `one point is no points`() {
+        assertEquals("{p} SMITES Goblin! 1 Prayer point gone!", PetMessages.fill("{p} SMITES {e}! {n} Prayer points gone!", "Goblin", 1))
+        assertEquals("{p} strikes with BLOOD FURY!", PetMessages.fill("{p} heals {n} with BLOOD FURY!", "Goblin", 0))
     }
 
     @Test
@@ -109,11 +137,13 @@ class PetMessagesTests {
         PetMessages.lost(owner, BarrowsPets.Brother.DHAROK, inBackpack = true)
         PetMessages.lost(owner, BarrowsPets.Brother.DHAROK, inBackpack = false)
         PetMessages.recovered(owner, "1 HP Dharok")
+        PetMessages.note(owner, BarrowsPets.Brother.DHAROK, PetMessages.SPECIAL_WAIT, 45)
         assertEquals(
             listOf(
-                his("Defeated. Back in your backpack.", pet = "1 HP Dharok"),
-                his("Defeated. Your backpack is full: Perdu at the Grand Exchange has your pet.", pet = "1 HP Dharok"),
-                his("Ready to fight.", PetMessages.GOOD, "1 HP Dharok"),
+                "<col=ff5a4a><shad=000000>1 HP Dharok is DEFEATED! Back in your backpack.",
+                "<col=ff5a4a><shad=000000>1 HP Dharok is DEFEATED! Your backpack is full: Perdu at the Grand Exchange has your pet.",
+                "<col=5ae650><shad=000000>1 HP Dharok is READY to fight again!",
+                "<col=5ae650><shad=000000>1 HP Dharok's special is ready in 45 seconds.",
             ),
             mine,
         )
@@ -175,16 +205,16 @@ class PetMessagesTests {
                 assertTrue(line.length < 200, "too long for one packet: $line")
             }
             assertEquals(lines.size, lines.toSet().size, pet.petName)
-            assertTrue(all.opponent.first().endsWith("Attacks you!"), pet.petName)
-            assertTrue(all.you.none { it.startsWith(PetMessages.THEIRS + "[Zezima") }, pet.petName)
+            assertTrue(all.opponent.first().endsWith("ATTACKS you!"), pet.petName)
+            assertTrue(all.you.none { it.startsWith(PetMessages.THEIRS + "Zezima") }, pet.petName)
             assertEquals(BarrowsPetTalk.examineOf(pet), all.examine)
         }
         // Every pet that can cast ice tells it: Ahrim, Cold Blooded and Holy Smoke were left out.
-        val freezers = FightingPet.ALL.filter { pet -> PetMessages.examples("Zezima", pet).you.any { "is frozen!" in it } }.map { it.petName }
+        val freezers = FightingPet.ALL.filter { pet -> PetMessages.examples("Zezima", pet).you.any { "has FROZEN" in it } }.map { it.petName }
         assertEquals(setOf("Blighted Ahrim", "Durial321", "Haunted Queen", "Cold Blooded", "Holy Smoke"), freezers.toSet())
         val deadman = PetMessages.examples("Zezima", UniquePet.DEADMAN)
-        assertTrue(PetMessages.line(PetMessages.OURS, "Deadman", "Voidwaker lightning on Iron Mike!") in deadman.you)
-        assertTrue(PetMessages.line(PetMessages.THEIRS, "Zezima's Deadman", "Voidwaker lightning on you!") in deadman.opponent)
+        assertTrue(ours("Deadman", "{p} strikes Iron Mike with VOIDWAKER lightning!") in deadman.you)
+        assertTrue(PetMessages.line(PetMessages.THEIRS, "Zezima's pet Deadman", "{p} strikes you with VOIDWAKER lightning!") in deadman.opponent)
         PetMessages.special(owner, BarrowsPets.Brother.KARIL, enemy, BarrowsPets.SPECIAL_DRAIN)
         assertTrue(his.single() in PetMessages.examples("Zezima", BarrowsPets.Brother.KARIL).opponent)
     }

@@ -80,6 +80,45 @@ object AllSettings {
             227 to QuestListSettings.COLOUR_UNAVAILABLE,
         )
 
+    /**
+     * CHATKLEUREN-2912 (owner 29-12: "moet bij de zelfde plek zijn als waar je nu de chatkleuren kunt instellen"): the chat colours -> the client setting that
+     * draws them (RspsChatColours). A click used to open the old Chat Setup window (982), which has eighteen colours for Friends Chat only.
+     */
+    val CHAT_COLOURS: Map<Int, String> =
+        linkedMapOf(
+            87 to "chatbox.opaquePublic",
+            89 to "chatbox.opaquePrivate",
+            97 to "chatbox.opaqueFriends",
+            94 to "chatbox.opaqueBroadcast",
+            101 to "chatbox.opaqueTrade",
+            103 to "chatbox.opaqueChallenge",
+            88 to "chatbox.transparentPublic",
+            90 to "chatbox.transparentPrivate",
+            98 to "chatbox.transparentFriends",
+            95 to "chatbox.transparentBroadcast",
+            102 to "chatbox.transparentTrade",
+            104 to "chatbox.transparentChallenge",
+            D.PET_OWN to "chatbox.petOwn",
+            D.PET_ENEMY to "chatbox.petEnemy",
+            D.PET_READY to "chatbox.petReady",
+        )
+
+    /** The chosen colour of a [D.COLOUR] row, of the quest list or of the chat. */
+    fun colour(player: Player, osrs: Int): Int =
+        QUEST_COLOURS[osrs]?.let { QuestListSettings.get(player, it) } ?: ClientHudConfig.get(player, CHAT_COLOURS.getValue(osrs)).toInt(16)
+
+    private fun setColour(player: Player, osrs: Int, colour: Int) {
+        QUEST_COLOURS[osrs]?.let { return setQuestList(player, it, colour) }
+        ClientHudConfig.set(player, CHAT_COLOURS.getValue(osrs), QuestListSettings.hex(colour))
+        ClientHudConfig.push(player)
+    }
+
+    private fun resetChatColours(player: Player, part: String) {
+        CHAT_COLOURS.filterValues { it.startsWith("chatbox.$part") }.keys.forEach { ClientHudConfig.set(player, CHAT_COLOURS.getValue(it), QuestListSettings.hex(D.row(it).extra)) }
+        ClientHudConfig.push(player)
+        render(player)
+    }
+
     private fun setQuestList(player: Player, setting: Int, value: Int) {
         QuestListSettings.set(player, setting, value)
         QuestTab.refresh(player)
@@ -558,7 +597,15 @@ object AllSettings {
                             player.setComponentText(IFACE, slot.holder + D.INPUT_VALUE, if (at == 0) row.wide.substringBefore('|') else "$at")
                         }
                     }
-                D.COLOUR -> QUEST_COLOURS[row.osrs]?.let { N108Ui.colour(player, IFACE, slot.holder + D.COLOUR_SWATCH, QuestListSettings.get(player, it)) }
+                D.COLOUR -> {
+                    val colour = colour(player, row.osrs)
+                    N108Ui.colour(player, IFACE, slot.holder + D.COLOUR_SWATCH, colour)
+                    // The example under a combat pet row, in the chosen colour.
+                    if ("<col=" in row.description) {
+                        val example = row.description.replace(Regex("<col=[0-9a-f]{6}>"), "<col=${QuestListSettings.hex(colour)}>")
+                        player.setComponentText(IFACE, slot.holder + D.ROW_DESC, example)
+                    }
+                }
                 D.KEYBIND ->
                     player.setComponentText(IFACE, slot.first + D.KB_TEXT, D.KEYBIND_OPTIONS[keybindIndex(player, D.KEYBIND_TAB.getValue(row.osrs))])
             }
@@ -624,7 +671,7 @@ object AllSettings {
             }
             D.COLOUR -> {
                 closeDropdown(player)
-                if (row.osrs in QUEST_COLOURS) openPicker(player, row.osrs) else ControlsSettings.openChatSetup(player)
+                openPicker(player, row.osrs)
             }
             D.BUTTON -> {
                 closeDropdown(player)
@@ -656,7 +703,7 @@ object AllSettings {
 
     private fun openPicker(player: Player, osrs: Int) {
         if (player.attr[SEARCH] != null) typing(player, false)
-        val colour = QuestListSettings.get(player, QUEST_COLOURS.getValue(osrs))
+        val colour = colour(player, osrs)
         player.attr[PICKER_ROW] = osrs
         player.setComponentText(IFACE, D.PICKER_TITLE, "Colour picker - ${D.row(osrs).name}")
         N108Ui.colour(player, IFACE, D.PICKER_CURRENT + 1, colour)
@@ -711,7 +758,7 @@ object AllSettings {
         player.setComponentHidden(IFACE, D.PICKER, true)
         player.playSound(SOUND_CLICK)
         if (save && colour != null) {
-            setQuestList(player, QUEST_COLOURS.getValue(osrs), colour)
+            setColour(player, osrs, colour)
             render(player)
         }
         if (player.attr[SEARCH] != null) typing(player, true)
@@ -815,7 +862,9 @@ object AllSettings {
                 render(player)
             }
             412 -> KeybindingUi.open(player)
-            107 -> ControlsSettings.openChatSetup(player)
+            107 -> resetChatColours(player, "opaque")
+            108 -> resetChatColours(player, "transparent")
+            D.PET_RESET -> resetChatColours(player, "pet")
             228 -> {
                 QUEST_COLOURS.forEach { (id, setting) -> QuestListSettings.set(player, setting, D.row(id).extra) }
                 QuestTab.refresh(player)

@@ -138,6 +138,16 @@ class AllSettingsInterfaceImportToolTests {
     }
 
     @Test
+    fun `CHATKLEUREN-2912 - three parts of chat colours, the same order in the first two`() {
+        fun part(name: String) = d.ROWS.drop(d.ROWS.indexOfFirst { it.type == d.HEADER && it.name == name } + 1).takeWhile { it.type != d.HEADER }
+        val opaque = part("Chat Colour - Opaque")
+        val transparent = part("Chat Colour - Transparent")
+        assertEquals(listOf("Public chat", "Private chat", "Friend chat", "Broadcast", "Incoming trade request", "Incoming challenge request"), opaque.filter { it.type == d.COLOUR }.map { it.name })
+        assertEquals(opaque.filter { it.type == d.COLOUR }.map { it.name }, transparent.filter { it.type == d.COLOUR }.map { it.name })
+        assertEquals(listOf(d.PET_OWN, d.PET_ENEMY, d.PET_READY, d.PET_RESET), part("Chat Colour - Combat pets").map { it.osrs })
+    }
+
+    @Test
     fun `ALLSETTINGS-BUGS-2212 - full screen stands where OSRS has the modern layout, Quest List has its 16 rows`() {
         assertEquals(listOf("Fixed - Classic layout", "Resizable - Classic layout", "Fullscreen"), d.row(12).options)
         val from = d.ROWS.indexOfFirst { it.type == d.HEADER && it.name == "Quest List" }
