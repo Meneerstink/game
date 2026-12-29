@@ -154,6 +154,8 @@ class DeathsDelegateTests {
         mockkObject(DeathsDelegate, NigelDialogue, DmmStartLocation)
         try {
             every { DeathsDelegate.npcIn(player) } returns npc
+            // Scrap has his own test (MembershipTests); this mock player has no backpack, and another class may have opened the pets.
+            every { DeathsDelegate.giveStarterPet(any()) } returns false
             coEvery { task.chatNpc(*anyVararg(), npc = any(), facialExpression = any(), title = any(), wrap = any(), animationOverride = any()) } just Runs
             coEvery { task.chatPlayer(*anyVararg(), facialExpression = any(), title = any(), wrap = any()) } just Runs
             every { player.playSound(any(), any(), any(), any(), any()) } just Runs
