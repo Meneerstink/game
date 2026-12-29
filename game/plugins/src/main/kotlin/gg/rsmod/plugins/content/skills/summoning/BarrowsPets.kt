@@ -1215,8 +1215,8 @@ object BarrowsPets {
             // He barks before he bites.
             Special.GOOD_BOY -> Move(brother.riseAnimation, -1, 0, Sfx.PET_DOG_BARK)
             Special.BIG_BOO -> Move(null, -1, 0, Sfx.BIGGHOST_LAUGH)
-            // The punch has its own sound; what he lets go is heard next to it, the green cloud of the Tombs of Amascut hangs on his enemy.
-            Special.FART_CLOUD -> Move(null, -1, 0, -1, second = Sfx.SWAMP_FART_3, impactSound = Sfx.SWAMP_FART_1, impactGraphic = FART_GRAPHIC)
+            // The punch, what he lets go at the same moment, and the green cloud on his enemy.
+            Special.FART_CLOUD -> Move(null, -1, 0, brother.attackSound, second = Sfx.SWAMP_FART_3, impactSound = Sfx.SWAMP_FART_1, impactGraphic = FART_GRAPHIC)
             // The magic longbow's Powershot, which never misses, and the magic shortbow's Snapshot (ranged_specials.plugin.kts).
             Special.SNIPE -> Move(null, 250, 96, Sfx.POWERSHOT)
             Special.DOUBLE_SHOT -> Move(1074, 256, 100, Sfx.SNAPSHOT)
