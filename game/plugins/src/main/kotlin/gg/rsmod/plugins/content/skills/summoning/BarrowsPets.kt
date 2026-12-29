@@ -320,6 +320,9 @@ object BarrowsPets {
         max: Int = HITPOINTS,
     ): Int = (hitpoints + max * cycles.coerceIn(0, REST_CYCLES) / REST_CYCLES).coerceIn(1, max)
 
+    /** The hitpoints of the pet called [name]. */
+    private fun hitpointsOf(name: String): Int = FightingPet.ALL.firstOrNull { it.petName == name }?.hitpoints ?: HITPOINTS
+
     /** Put away: picking a wounded pet up and dropping it again is no free healing. */
     fun onStow(
         player: Player,
@@ -367,14 +370,14 @@ object BarrowsPets {
         text: String,
         now: Long,
         cycleTime: Int,
-        max: Int = HITPOINTS,
+        max: (String) -> Int = ::hitpointsOf,
     ): Condition {
         val rows = text.split('|')
         val leftAt = rows.first().toLongOrNull() ?: return Condition(null, emptyMap())
         val away = ((now - leftAt).coerceAtLeast(0) / 1000).coerceAtMost(Int.MAX_VALUE.toLong() / 2000).toInt()
         val parts = rows.drop(1).map { it.split(':', limit = 3) }.filter { it.size == 3 && it[1].toIntOrNull() != null }
         val rest = parts.firstOrNull { it[0] == "r" }?.let { it[1].toInt() - away to it[2] }?.takeIf { it.first > 0 }
-        val wounds = parts.filter { it[0] == "w" }.associate { it[2] to rested(it[1].toInt(), away * 1000 / cycleTime, max) }.filterValues { it < max }
+        val wounds = parts.filter { it[0] == "w" }.associate { it[2] to rested(it[1].toInt(), away * 1000 / cycleTime, max(it[2])) }.filter { (name, hitpoints) -> hitpoints < max(name) }
         return Condition(rest, wounds)
     }
 
@@ -391,7 +394,7 @@ object BarrowsPets {
             }
         }
         val rest = restSeconds(player).takeIf { it > 0 }?.let { it to (player.attr[RESTING] ?: "pet") }
-        val wounds = player.attr[WOUNDS].orEmpty().mapValues { (_, w) -> rested(w.first, now - w.second) }.filterValues { it < HITPOINTS }
+        val wounds = player.attr[WOUNDS].orEmpty().mapValues { (name, w) -> rested(w.first, now - w.second, hitpointsOf(name)) }.filter { (name, hitpoints) -> hitpoints < hitpointsOf(name) }
         val text = encode(System.currentTimeMillis(), rest, wounds)
         if (text == null) player.attr.remove(SAVED) else player.attr[SAVED] = text
     }

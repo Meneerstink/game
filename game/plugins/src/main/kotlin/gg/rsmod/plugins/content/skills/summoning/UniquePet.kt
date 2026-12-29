@@ -73,6 +73,7 @@ enum class UniquePet(
     override val dance: Int = -1,
     override val ice: CombatSpell? = null,
     override val sweeps: Boolean = false,
+    override val hitpoints: Int = BarrowsPets.HITPOINTS,
 ) : FightingPet {
     LIL_CHICKEN(
         "Lil' Chicken", 3375, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 84, 4, 3, 9, 2302, 2302, 2301, Sfx.EVIL_CHICKEN_ATTACK,
@@ -235,9 +236,9 @@ enum class UniquePet(
     // PETSPEC-2912 (owner 2026-12-29: "zullen we ook een gratis starter pet maken", "volg je advies voor alles ook de voorstelle"): the 667 Bulldog, free from
     // Death's Delegate and Perdu, the weakest of all. His skeleton (1491) is the Guard dog's, so are his bites, his fall and his sounds.
     SCRAP(
-        "Scrap", 6968, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 25, 3, 2, 1, 6559, 6557, 6558, Sfx.DOG_ATTACK,
+        "Scrap", 6968, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 81, 3, 2, 1, 6559, 6557, 6558, Sfx.DOG_ATTACK,
         Sfx.FOOT_TRAMP_1, Sfx.PET_DOG_BARK, Effect.HOLD, Special.GOOD_BOY, scale = 234, props = listOf(Items.BONES, Items.COOKED_MEAT),
-        rise = 6562, defendSound = Sfx.DOG_HIT, deathSound = Sfx.DOG_DEATH, movesAs = "scrap",
+        rise = 6562, defendSound = Sfx.DOG_HIT, deathSound = Sfx.DOG_DEATH, movesAs = "scrap", hitpoints = 211,
     ),
 
     // SPELER-20261228-23 (owner 2026-12-28): the three birds of the gods, with the combat movements of every 667 bird (8310-8312). Their specials are their

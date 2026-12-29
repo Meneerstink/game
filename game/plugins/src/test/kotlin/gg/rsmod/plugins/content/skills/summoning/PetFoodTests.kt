@@ -42,7 +42,7 @@ class PetFoodTests {
         mockk<Npc>(relaxed = true).also {
             every { it.id } returns assertNotNull(UniquePet.SCRAP.variant).npc
             every { it.isDead() } returns false
-            every { it.getMaximumLifepoints() } returns 300
+            every { it.getMaximumLifepoints() } returns UniquePet.SCRAP.hitpoints
             every { it.getCurrentLifepoints() } answers { hitpoints }
             every { it.setCurrentLifepoints(any()) } answers { hitpoints = firstArg() }
         }
@@ -75,9 +75,9 @@ class PetFoodTests {
     @Test
     fun `never above his maximum, and with all his hitpoints he takes nothing`() {
         hold(Items.SHARK)
-        hitpoints = 299
+        hitpoints = 210
         assertEquals(PetFood.Result.FED, feed(Items.SHARK))
-        assertEquals(300, hitpoints)
+        assertEquals(211, hitpoints)
         timers.remove(FOOD_DELAY)
         assertEquals(PetFood.Result.NOT_HUNGRY, feed(Items.SHARK))
         verify(exactly = 1) { pack.remove(item = any(), amount = any(), assureFullRemoval = any(), beginSlot = any()) }

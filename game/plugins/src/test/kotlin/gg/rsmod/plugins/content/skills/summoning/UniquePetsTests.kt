@@ -297,4 +297,15 @@ class UniquePetsTests {
         for (seq in own) assertNotNull(SummoningTestCache.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, seq), "$seq")
         assertEquals(scrap.riseAnimation, BarrowsPets.move(scrap)?.animation)
     }
+
+    /** PETHD-2912 (owner 2026-12-29: "combat level naar 81 geef scrap ook 211 hp"). */
+    @Test
+    fun `Scrap is level 81 with 211 hitpoints, the others keep 300, also after logging out`() {
+        assertEquals(81 to 211, UniquePet.SCRAP.combatLevel to UniquePet.SCRAP.hitpoints)
+        assertTrue(FightingPet.ALL.all { it == UniquePet.SCRAP || (it.hitpoints == BarrowsPets.HITPOINTS && it.combatLevel > UniquePet.SCRAP.combatLevel) })
+        val text = "1000000|w:211:Scrap|w:211:Witch"
+        assertEquals(mapOf("Witch" to 211), BarrowsPets.decode(text, 1_000_000, 600).wounds, "211 of 211 is no wound")
+        assertEquals(100, BarrowsPets.decode("1000000|w:100:Scrap", 1_000_000, 600).wounds["Scrap"])
+        assertTrue(BarrowsPets.decode("1000000|w:100:Scrap", 1_000_000 + 86_400_000L, 600).wounds.isEmpty(), "rested to his own full")
+    }
 }

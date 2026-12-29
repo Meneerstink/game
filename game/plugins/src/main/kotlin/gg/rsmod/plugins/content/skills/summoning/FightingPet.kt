@@ -29,6 +29,9 @@ interface FightingPet {
     val focus: FamiliarSkillFocus
     val speed: Int
     val combatLevel: Int
+
+    /** His hitpoints; every pet has the same unless the owner gave him his own (Scrap 211, 2026-12-29). */
+    val hitpoints: Int get() = BarrowsPets.HITPOINTS
     val maxHit: Int
     val maxHitPlayers: Int
     val range: Int

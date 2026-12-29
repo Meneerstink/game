@@ -21,7 +21,7 @@ fighterNpcs.forEach { (brother, npcId) ->
             attackStyle = brother.style
         }
         stats {
-            hitpoints = BarrowsPets.HITPOINTS * 10 // the DSL takes real hitpoints x10
+            hitpoints = brother.hitpoints * 10 // the DSL takes real hitpoints x10
             attack = brother.attack
             strength = brother.strength
             defence = BarrowsPets.LEVEL
