@@ -105,6 +105,12 @@ object ObjectTeleports {
         return rejected
     }
 
+    /** The options of loc [id] and of everything it can look like: a loc with a varbit often has none itself (the Kalphite tunnel 48802). */
+    fun optionsOf(definitions: gg.rsmod.game.fs.DefinitionSet, id: Int): List<String?>? {
+        val def = definitions.getNullable(ObjectDef::class.java, id) ?: return null
+        return def.options.toList() + def.transforms.orEmpty().distinct().flatMap { definitions.getNullable(ObjectDef::class.java, it)?.options.orEmpty().toList() }
+    }
+
     /**
      * Drops table entries whose source tile does not contain that object in the loaded 667
      * landscape. Void's source table predates this cache and contains stale placements; retaining

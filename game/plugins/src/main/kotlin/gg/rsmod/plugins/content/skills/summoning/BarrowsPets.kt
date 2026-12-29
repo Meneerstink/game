@@ -1613,7 +1613,6 @@ object BarrowsPets {
         owner.attr[RESTS_UNTIL] = owner.world.currentCycle + REST_CYCLES
         owner.attr[RESTING] = brother.petName
         PetMessages.defeated(owner, npc, brother)
-        PetPrayers.wrath(owner, npc, brother)
         BarrowsPetTalk.shout(npc, brother, BarrowsPetTalk.Moment.DEFEATED)
         // Owner 2026-12-26: what a defeated pet carries falls where he fell, as a familiar's does.
         if (Pets.isUpgradedNpc(npc.id)) BeastOfBurden.dropAtFamiliar(owner, npc.tile, brother.petName)

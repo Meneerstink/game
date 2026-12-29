@@ -2,10 +2,12 @@ package gg.rsmod.plugins.content.combat.scripts.impl
 
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.TileGraphic
+import gg.rsmod.game.model.World
 import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.combat.CombatScript
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.combat.WeaponStyle
+import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.cfg.Gfx
@@ -37,14 +39,14 @@ object AbyssalDemonCombatScript : CombatScript() {
                 if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.isPhotoMonster(npc)) {
                     // no teleport
                 } else if (world.random(6) == 0) { // 1/6 chance to teleport away
-                    val randomNPCTile = getRandomTileWithinArea()
-                    if (npc.lock.canMove() && !world.collision.isClipped(randomNPCTile)) {
+                    val randomNPCTile = randomTile(world, npc)
+                    if (randomNPCTile != null && npc.lock.canMove() && !world.collision.isClipped(randomNPCTile)) {
                         world.spawn(TileGraphic(tile = randomNPCTile, id = Gfx.ABYSSAL_DEMON_TELEPORT, height = 0))
                         npc.teleportNpc(randomNPCTile)
                     }
                 } else if (world.random(3) == 0) { // 1/3 chance to teleport the player if the demon didn't teleport
-                    val randomPlayerTile = getRandomTileWithinArea()
-                    if (!world.collision.isClipped(randomPlayerTile)) {
+                    val randomPlayerTile = randomTile(world, npc)
+                    if (randomPlayerTile != null && !world.collision.isClipped(randomPlayerTile)) {
                         world.spawn(TileGraphic(tile = randomPlayerTile, id = Gfx.ABYSSAL_DEMON_TELEPORT, height = 0))
                         target.teleportTo(randomPlayerTile)
                         target.fullInterruption(interactions = true) // Player stops attacking
@@ -93,8 +95,23 @@ object AbyssalDemonCombatScript : CombatScript() {
         return tiles
     }
 
-    private fun getRandomTileWithinArea(): Tile {
-        // Select a random tile from the precomputed list of valid tiles
-        return validTiles.random()
+    /** How far a demon outside the Slayer Tower throws himself and his target. */
+    private const val NEARBY = 4
+
+    /**
+     * ABYSSAL-DEMON-TELEPORT (found 2026-12-29): only the demons of the Slayer Tower teleport over their room. One in the Abyss, the Catacombs or
+     * a dungeon sent his target to the tower as well; he now takes a free tile around himself that can be walked to in a straight line, as in
+     * OSRS ("teleport the player or themselves a short distance"). Null when there is none.
+     */
+    internal fun randomTile(
+        world: World,
+        npc: Npc,
+    ): Tile? {
+        if (npc.tile in validTiles) return validTiles.random()
+        val here = npc.tile
+        return (-NEARBY..NEARBY)
+            .flatMap { dx -> (-NEARBY..NEARBY).map { dz -> here.transform(dx, dz) } }
+            .filter { it != here && !world.collision.isClipped(it) && world.collision.raycast(here, it, projectile = false) }
+            .randomOrNull()
     }
 }

@@ -62,7 +62,7 @@ class PetMessagesTests {
     @Test
     fun `his name in brackets, then a short line`() {
         assertEquals("<col=6ec8ff><shad=000000>[Crazy Gnome]</col> <col=ffffff><shad=000000>Huge godsword hit on Goblin!", PetMessages.line(PetMessages.OURS, "Crazy Gnome", PetMessages.fill("huge godsword hit on {e}!", "Goblin")))
-        val lines = PetMessages.EFFECTS.values + PetMessages.SPECIALS.values + PetMessages.PRAYERS.values + listOf(PetMessages.FREEZES, PetMessages.RISES, PetMessages.FIGHTS, PetMessages.WRATH)
+        val lines = PetMessages.EFFECTS.values + PetMessages.SPECIALS.values + PetMessages.PRAYERS.values.flatten() + listOf(PetMessages.FREEZES, PetMessages.RISES, PetMessages.FIGHTS)
         lines.flatMap { listOfNotNull(it.ours, it.theirs) }.forEach {
             assertFalse("{pet}" in it || "{b}" in it, it)
             assertTrue(it.length <= 62, "too long: $it")

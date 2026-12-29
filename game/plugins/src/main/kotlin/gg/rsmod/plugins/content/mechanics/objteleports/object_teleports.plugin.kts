@@ -22,9 +22,7 @@ on_world_init {
         }
     }
     val rejected =
-        ObjectTeleports.retainValid { id ->
-            world.definitions.getNullable(ObjectDef::class.java, id)?.options?.toList()
-        }
+        ObjectTeleports.retainValid { id -> ObjectTeleports.optionsOf(world.definitions, id) }
     placementRejected.forEach {
         logger.info("Object teleports: rejected {} ({}) {} at {} - not placed in the 667 cache.", it.name, it.id, it.option, it.tile)
     }

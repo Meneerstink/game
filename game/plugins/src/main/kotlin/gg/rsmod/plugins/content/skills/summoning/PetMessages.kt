@@ -7,6 +7,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.combat.getLastHitBy
+import gg.rsmod.plugins.content.mechanics.prayer.AncientCurse
 import gg.rsmod.util.Misc
 import java.lang.ref.WeakReference
 
@@ -132,14 +133,24 @@ object PetMessages {
             UniquePet.SCRAP to Line("Good boy! Three quick bites in {e}!", "Three quick bites in you!"),
         )
 
-    /** Said once in [EFFECT_MEMORY], as an effect: the prayer of the three that pray ([PetPrayers]). */
-    val PRAYERS: Map<FightingPet, Line> =
+    val SOUL_SPLIT = Line("Soul Split heals him on every hit.", "Soul Split heals him on every hit.")
+    val LEECHES: Map<AncientCurse, Line> =
         mapOf(
-            UniquePet.SPOOKY_QUEEN to Line("Soul Split heals her on every hit.", "Soul Split heals her on every hit."),
-            UniquePet.COLD_BLOODED to Line("Purge drains {e}'s Prayer on every hit.", "Purge drains your Prayer on every hit!"),
-            UniquePet.DEADMAN to Line("Turmoil: hits harder for 30 seconds.", "Turmoil: hits harder for 30 seconds!"),
+            AncientCurse.LEECH_RANGED to Line("Leech Ranged drains {e}'s Ranged.", "Leech Ranged drains your Ranged!"),
+            AncientCurse.LEECH_MAGIC to Line("Leech Magic drains {e}'s Magic.", "Leech Magic drains your Magic!"),
+            AncientCurse.LEECH_ENERGY to Line("Leech Energy drains {e}'s run energy.", "Leech Energy drains your run energy!"),
         )
-    val WRATH = Line("Wrath on {e}!", "Wrath: she takes you with her!")
+    val PURGE = Line("Purge drains {e}'s Prayer on every hit.", "Purge drains your Prayer on every hit!")
+    val TURMOIL = Line("Turmoil: hits harder for 30 seconds.", "Turmoil: hits harder for 30 seconds!")
+
+    /** Each said once in [EFFECT_MEMORY], as an effect: the prayers of the pets that pray ([PetPrayers]). */
+    val PRAYERS: Map<FightingPet, List<Line>> =
+        mapOf(
+            UniquePet.COLD_BLOODED to listOf(SOUL_SPLIT) + PetPrayers.LEECHES.getValue(UniquePet.COLD_BLOODED).map(LEECHES::getValue),
+            UniquePet.ZURIEL to PetPrayers.LEECHES.getValue(UniquePet.ZURIEL).map(LEECHES::getValue),
+            UniquePet.SPOOKY_QUEEN to listOf(PURGE),
+            UniquePet.DEADMAN to listOf(TURMOIL),
+        )
 
     /** A drain or theft from a monster has no number to tell: it has no run energy, no special energy, no prayer. */
     private val LASH_MONSTER = Line("Whip lash on {e}!", null)
@@ -254,13 +265,8 @@ object PetMessages {
         owner: Player,
         pet: FightingPet,
         target: Pawn,
-    ) = send(PRAYERS.getValue(pet), owner, pet, target) { reader -> mayTell(reader, "prayer:${owner.username}:${pet.key}") }
-
-    fun wrath(
-        owner: Player,
-        pet: FightingPet,
-        target: Pawn,
-    ) = send(WRATH, owner, pet, target)
+        line: Line,
+    ) = send(line, owner, pet, target) { reader -> mayTell(reader, "prayer:${owner.username}:${pet.key}:${line.ours}") }
 
     /** The Hopeless creature died once and gets up again. */
     val RISES = Line("Crawls back up, smaller than before!", "Crawls back up!")
@@ -338,7 +344,7 @@ object PetMessages {
         EFFECTS[pet]?.let { fight += it to exampleOfEffect(pet) }
         if (pet.iceCycles > 0 || pet.effect == FightingPet.Effect.ICE || pet.ice != null || pet == BarrowsPets.Brother.AHRIM) fight += FREEZES to 0
         SPECIALS[pet]?.let { fight += it to exampleOfSpecial(pet) }
-        PRAYERS[pet]?.let { fight += it to 0 }
+        PRAYERS[pet]?.forEach { fight += it to 0 }
         if (pet == UniquePet.HOPELESS_CREATURE) fight += RISES to 0
         val you = fight.mapNotNull { (line, n) -> line.ours?.let { line(OURS, pet.petName, fill(it, EXAMPLE_ENEMY, n)) } }
         val opponent = fight.mapNotNull { (line, n) -> line.theirs?.let { line(THEIRS, his(owner, pet), fill(it, "", n)) } }

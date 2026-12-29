@@ -328,7 +328,7 @@ object DonatorPetTool {
     fun remoteItemIdentity(pet: Pet) = "donator_pet_remote:${pet.key}"
 
     /** Soul Split over the Witch, Ruinous Purge over Cold Blooded (gg.rsmod.plugins.api.PrayerIcon). */
-    val HEAD_ICONS = mapOf("spooky_queen" to 20, "cold_blooded" to 32)
+    val HEAD_ICONS = mapOf("spooky_queen" to 32, "cold_blooded" to 20)
     /** The other bodies of a pet in [QueenPetTool.FORMS_TABLE], by the start of their name there. */
     private val FORMS = mapOf("Haunted Queen" to "ghost_faded", "Hopeless creature" to "hopeless_")
     const val REMOTES_TABLE = "data/cfg/pets/pet_remotes.tsv"

@@ -1,0 +1,661 @@
+{
+ "provenance": "BUGZOEK-2912: bots clicked every option without code on the 667 map (klikronde 29-12); these passages did nothing. Rows are the donors' own landings, every one checked as a free tile on the test server.",
+ "teleports": [
+  {
+   "id": 29386,
+   "name": "artisans_workshop_stairs_east",
+   "option": "Climb",
+   "tile": {
+    "x": 3061,
+    "z": 3336,
+    "height": 0
+   },
+   "to": {
+    "x": 3067,
+    "z": 9710,
+    "height": 0
+   },
+   "source": "Darkan world/areas/falador/Falador.java getHandleArtisansWorkshopEntrance"
+  },
+  {
+   "id": 29391,
+   "name": "artisans_workshop_tunnel_west",
+   "option": "Climb",
+   "tile": {
+    "x": 3034,
+    "z": 9713,
+    "height": 0
+   },
+   "to": {
+    "x": 3037,
+    "z": 3342,
+    "height": 0
+   },
+   "source": "Darkan world/areas/falador/Falador.java handleArtisansWorkshopTunnelExit"
+  },
+  {
+   "id": 29392,
+   "name": "artisans_workshop_tunnel_east",
+   "option": "Climb",
+   "tile": {
+    "x": 3068,
+    "z": 9710,
+    "height": 0
+   },
+   "to": {
+    "x": 3061,
+    "z": 3335,
+    "height": 0
+   },
+   "source": "Darkan world/areas/falador/Falador.java handleArtisansWorkshopTunnelExit"
+  },
+  {
+   "id": 48802,
+   "name": "kalphite_lair_entrance",
+   "option": "Climb-down",
+   "tile": {
+    "x": 3227,
+    "z": 3108,
+    "height": 0
+   },
+   "to": {
+    "x": 3483,
+    "z": 9510,
+    "height": 2
+   },
+   "source": "Darkan world/areas/desert/Desert.kt 48802"
+  },
+  {
+   "id": 48803,
+   "name": "kalphite_queen_tunnel",
+   "option": "Climb-down",
+   "tile": {
+    "x": 3509,
+    "z": 9497,
+    "height": 2
+   },
+   "to": {
+    "x": 3508,
+    "z": 9494,
+    "height": 0
+   },
+   "source": "Darkan world/areas/desert/Desert.kt 48803"
+  },
+  {
+   "id": 4728,
+   "name": "ape_atoll_rope_east",
+   "option": "Climb",
+   "tile": {
+    "x": 2798,
+    "z": 9169,
+    "height": 0
+   },
+   "to": {
+    "x": 2765,
+    "z": 2768,
+    "height": 0
+   },
+   "source": "Darkan world/areas/ape_atoll/ApeAtoll.kt ladders"
+  },
+  {
+   "id": 4889,
+   "name": "ape_atoll_rope_west",
+   "option": "Climb",
+   "tile": {
+    "x": 2764,
+    "z": 9165,
+    "height": 0
+   },
+   "to": {
+    "x": 2748,
+    "z": 2767,
+    "height": 0
+   },
+   "source": "Darkan world/areas/ape_atoll/ApeAtoll.kt ladders"
+  },
+  {
+   "id": 6969,
+   "name": "swamp_boat_mortton",
+   "option": "Board",
+   "tile": {
+    "x": 3524,
+    "z": 3283,
+    "height": 0
+   },
+   "to": {
+    "x": 3500,
+    "z": 3380,
+    "height": 0
+   },
+   "source": "Darkan world/areas/morytania/Morytania.java handleSwampBoatFromMorton"
+  },
+  {
+   "id": 32494,
+   "name": "ogre_enclave_exit",
+   "option": "Exit",
+   "tile": {
+    "x": 2598,
+    "z": 9470,
+    "height": 0
+   },
+   "to": {
+    "x": 2541,
+    "z": 3054,
+    "height": 0
+   },
+   "source": "Darkan world/areas/ogre_enclave/OgreEnclave.java handleogreenclaveexit"
+  },
+  {
+   "id": 28481,
+   "name": "ullek_stairs",
+   "option": "Enter",
+   "tile": {
+    "x": 3408,
+    "z": 2847,
+    "height": 1
+   },
+   "to": {
+    "x": 3448,
+    "z": 9252,
+    "height": 1
+   },
+   "source": "Darkan world/areas/ullek/Ullek.java handleullekentrance"
+  },
+  {
+   "id": 20750,
+   "name": "glouphrie_dead_tree",
+   "option": "Climb-through",
+   "tile": {
+    "x": 2388,
+    "z": 3194,
+    "height": 0
+   },
+   "to": {
+    "x": 3577,
+    "z": 4400,
+    "height": 0
+   },
+   "source": "Darkan world/areas/tirannwn/Tirannwn.java handleGlouphrieCave"
+  },
+  {
+   "id": 15196,
+   "name": "miscellania_crevice_south",
+   "option": "Squeeze-through",
+   "tile": {
+    "x": 2617,
+    "z": 10272,
+    "height": 0
+   },
+   "to": {
+    "x": 2617,
+    "z": 10274,
+    "height": 0
+   },
+   "source": "Darkan world/areas/miscellania/MiscellaniaAndEtceteriaDungeon.java thirdcreviceentrance"
+  },
+  {
+   "id": 32743,
+   "name": "trollweiss_cave_exit",
+   "option": "Exit",
+   "tile": {
+    "x": 2802,
+    "z": 10185,
+    "height": 0
+   },
+   "to": {
+    "x": 2822,
+    "z": 3744,
+    "height": 0
+   },
+   "source": "2009scape TrollweissListeners.kt CAVE_EXIT_32743; OSRS recorded transport 2802,10187 -> 2822,374x"
+  },
+  {
+   "id": 29385,
+   "name": "artisans_workshop_stairs_north",
+   "option": "Climb",
+   "tile": {
+    "x": 3061,
+    "z": 3340,
+    "height": 0
+   },
+   "to": {
+    "x": 3067,
+    "z": 9710,
+    "height": 0
+   },
+   "source": "Darkan world/areas/falador/Falador.java getHandleArtisansWorkshopEntrance"
+  },
+  {
+   "id": 29387,
+   "name": "artisans_workshop_stairs_west",
+   "option": "Climb",
+   "tile": {
+    "x": 3035,
+    "z": 3342,
+    "height": 0
+   },
+   "to": {
+    "x": 3035,
+    "z": 9713,
+    "height": 0
+   },
+   "source": "Darkan world/areas/falador/Falador.java getHandleArtisansWorkshopEntrance"
+  },
+  {
+   "id": 15197,
+   "name": "miscellania_crevice_north",
+   "option": "Squeeze-through",
+   "tile": {
+    "x": 2617,
+    "z": 10273,
+    "height": 0
+   },
+   "to": {
+    "x": 2617,
+    "z": 10271,
+    "height": 0
+   },
+   "source": "Darkan world/areas/miscellania/MiscellaniaAndEtceteriaDungeon.java thirdcreviceexit"
+  },
+  {
+   "id": 28401,
+   "name": "ullek_exit",
+   "option": "Leave through",
+   "tile": {
+    "x": 3449,
+    "z": 9252,
+    "height": 1
+   },
+   "to": {
+    "x": 3412,
+    "z": 2847,
+    "height": 1
+   },
+   "source": "Darkan world/areas/ullek/Ullek.java handleullekexit"
+  },
+  {
+   "id": 20753,
+   "name": "glouphrie_cave_exit",
+   "option": "Climb-through",
+   "tile": {
+    "x": 3578,
+    "z": 4400,
+    "height": 0
+   },
+   "to": {
+    "x": 2389,
+    "z": 3193,
+    "height": 0
+   },
+   "source": "Darkan world/areas/tirannwn/Tirannwn.java handleGlouphrieCave"
+  },
+  {
+   "id": 2675,
+   "name": "desert_mine_door_west",
+   "option": "Open",
+   "tile": {
+    "x": 3301,
+    "z": 3036,
+    "height": 0
+   },
+   "to": {
+    "x": 3279,
+    "z": 9427,
+    "height": 0
+   },
+   "source": "Darkan world/areas/desert/Desert.kt 2675, 2676"
+  },
+  {
+   "id": 2676,
+   "name": "desert_mine_door_east",
+   "option": "Open",
+   "tile": {
+    "x": 3302,
+    "z": 3036,
+    "height": 0
+   },
+   "to": {
+    "x": 3279,
+    "z": 9427,
+    "height": 0
+   },
+   "source": "Darkan world/areas/desert/Desert.kt 2675, 2676"
+  },
+  {
+   "id": 2690,
+   "name": "desert_mine_exit_west",
+   "option": "Open",
+   "tile": {
+    "x": 3278,
+    "z": 9426,
+    "height": 0
+   },
+   "to": {
+    "x": 3301,
+    "z": 3036,
+    "height": 0
+   },
+   "source": "Darkan world/areas/desert/Desert.kt 2690, 2691"
+  },
+  {
+   "id": 2691,
+   "name": "desert_mine_exit_east",
+   "option": "Open",
+   "tile": {
+    "x": 3279,
+    "z": 9426,
+    "height": 0
+   },
+   "to": {
+    "x": 3301,
+    "z": 3036,
+    "height": 0
+   },
+   "source": "Darkan world/areas/desert/Desert.kt 2690, 2691"
+  },
+  {
+   "id": 2810,
+   "name": "gutanoth_cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 2527,
+    "z": 3011,
+    "height": 0
+   },
+   "to": {
+    "x": 2522,
+    "z": 9411,
+    "height": 0
+   },
+   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 2822,
+   "name": "gutanoth_cave_exit",
+   "option": "Leave",
+   "tile": {
+    "x": 2521,
+    "z": 9411,
+    "height": 0
+   },
+   "to": {
+    "x": 2529,
+    "z": 3012,
+    "height": 0
+   },
+   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 5857,
+   "name": "troll_cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 2801,
+    "z": 3702,
+    "height": 0
+   },
+   "to": {
+    "x": 2807,
+    "z": 10104,
+    "height": 0
+   },
+   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 5858,
+   "name": "troll_cave_exit",
+   "option": "Exit",
+   "tile": {
+    "x": 2805,
+    "z": 10104,
+    "height": 0
+   },
+   "to": {
+    "x": 2800,
+    "z": 3703,
+    "height": 0
+   },
+   "source": "667 map: the entrance 5857 is reached from the west here (OSRS: 2808,3703, solid on this map)"
+  },
+  {
+   "id": 13978,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3307,
+    "z": 3450,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 13968,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3310,
+    "z": 3452,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 13975,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3308,
+    "z": 3450,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 13976,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3311,
+    "z": 3452,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 35159,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3309,
+    "z": 3450,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 13969,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3306,
+    "z": 3450,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 13973,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3310,
+    "z": 3450,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 30560,
+   "name": "morytania_cave_east",
+   "option": "Enter",
+   "tile": {
+    "x": 3510,
+    "z": 9811,
+    "height": 0
+   },
+   "to": {
+    "x": 3492,
+    "z": 9809,
+    "height": 0
+   },
+   "source": "runeserver-1712 Avalon-727 ObjectHandler.java 30560"
+  },
+  {
+   "id": 5050,
+   "name": "morytania_stalagmite",
+   "option": "Squeeze-past",
+   "tile": {
+    "x": 3492,
+    "z": 9824,
+    "height": 0
+   },
+   "to": {
+    "x": 3505,
+    "z": 9832,
+    "height": 0
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 5050"
+  },
+  {
+   "id": 61129,
+   "name": "meiyerditch_grate",
+   "option": "Squeeze-through",
+   "tile": {
+    "x": 3630,
+    "z": 3328,
+    "height": 0
+   },
+   "to": {
+    "x": 3630,
+    "z": 3331,
+    "height": 0
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 61129"
+  },
+  {
+   "id": 3489,
+   "name": "meiyerditch_damaged_wall",
+   "option": "Jump-onto",
+   "tile": {
+    "x": 3636,
+    "z": 3324,
+    "height": 1
+   },
+   "to": {
+    "x": 3639,
+    "z": 3324,
+    "height": 1
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 3489"
+  },
+  {
+   "id": 30501,
+   "name": "meiyerditch_floorboards_wall",
+   "option": "Jump-to",
+   "tile": {
+    "x": 3639,
+    "z": 3324,
+    "height": 1
+   },
+   "to": {
+    "x": 3636,
+    "z": 3324,
+    "height": 1
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 30501"
+  },
+  {
+   "id": 30496,
+   "name": "meiyerditch_floorboards_gap",
+   "option": "Jump-to",
+   "tile": {
+    "x": 3639,
+    "z": 3318,
+    "height": 1
+   },
+   "to": {
+    "x": 3639,
+    "z": 3320,
+    "height": 1
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 30496"
+  },
+  {
+   "id": 61294,
+   "name": "meiyerditch_wall_east",
+   "option": "Jump",
+   "tile": {
+    "x": 3622,
+    "z": 3252,
+    "height": 1
+   },
+   "to": {
+    "x": 3621,
+    "z": 3252,
+    "height": 1
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 61294"
+  },
+  {
+   "id": 61294,
+   "name": "meiyerditch_wall_west",
+   "option": "Jump",
+   "tile": {
+    "x": 3621,
+    "z": 3252,
+    "height": 1
+   },
+   "to": {
+    "x": 3623,
+    "z": 3252,
+    "height": 1
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 61294"
+  }
+ ]
+}

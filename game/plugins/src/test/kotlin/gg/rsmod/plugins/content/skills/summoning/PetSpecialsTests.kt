@@ -2,10 +2,14 @@ package gg.rsmod.plugins.content.skills.summoning
 
 import gg.rsmod.game.fs.def.AnimDef
 import gg.rsmod.game.fs.def.SpotAnimDef
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.skill.SkillSet
+import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.content.mechanics.prayer.AncientCurse
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Special
 import io.mockk.every
 import io.mockk.mockk
@@ -26,6 +30,7 @@ class PetSpecialsTests {
             every { it.world } returns world
             every { it.attr } returns AttributeMap()
             every { it.owner } returns null
+            every { it.tile } returns Tile(3200, 3200)
             every { it.getMaximumLifepoints() } returns 300
             every { it.getCurrentLifepoints() } returns hitpoints
         }
@@ -114,26 +119,58 @@ class PetSpecialsTests {
         }
     }
 
+    private fun enemy(
+        ranged: Int = 99,
+        magic: Int = 99,
+        prayer: Int = 40,
+    ) = player().also {
+        val skills = mockk<SkillSet>(relaxed = true)
+        every { skills.getMaxLevel(any()) } returns 99
+        every { skills.getCurrentLevel(Skills.RANGED) } returns ranged
+        every { skills.getCurrentLevel(Skills.MAGIC) } returns magic
+        every { it.skills } returns skills
+        every { it.tile } returns Tile(3201, 3200)
+        every { it.getCurrentPrayerPoints() } returns prayer
+    }
+
     @Test
-    fun `Soul Split heals one, only a hurt Witch`() {
-        val owner = player()
+    fun `Soul Split heals one, only a hurt Cold Blooded`() {
         val hurt = pet(200)
-        PetPrayers.hit(owner, hurt, UniquePet.SPOOKY_QUEEN, mockk<Npc>(relaxed = true))
+        PetPrayers.hit(player(), hurt, UniquePet.COLD_BLOODED, enemy())
         verify { hurt.setCurrentLifepoints(201) }
         val whole = pet(300)
-        PetPrayers.hit(owner, whole, UniquePet.SPOOKY_QUEEN, mockk<Npc>(relaxed = true))
+        PetPrayers.hit(player(), whole, UniquePet.COLD_BLOODED, enemy())
         verify(exactly = 0) { whole.setCurrentLifepoints(any()) }
+        val witch = pet(200)
+        PetPrayers.hit(player(), witch, UniquePet.SPOOKY_QUEEN, enemy())
+        verify(exactly = 0) { witch.setCurrentLifepoints(any()) }
     }
 
     @Test
     fun `Purge takes one prayer point of a player and nothing of anybody without`() {
-        val owner = player()
-        val enemy = player().also { every { it.getCurrentPrayerPoints() } returns 40 }
-        PetPrayers.hit(owner, pet(), UniquePet.COLD_BLOODED, enemy)
+        val enemy = enemy()
+        PetPrayers.hit(player(), pet(), UniquePet.SPOOKY_QUEEN, enemy)
         verify(exactly = 1) { enemy.decreasePrayerPoints(1) }
-        val empty = player().also { every { it.getCurrentPrayerPoints() } returns 0 }
-        PetPrayers.hit(owner, pet(), UniquePet.COLD_BLOODED, empty)
+        val empty = enemy(prayer = 0)
+        PetPrayers.hit(player(), pet(), UniquePet.SPOOKY_QUEEN, empty)
         verify(exactly = 0) { empty.decreasePrayerPoints(any()) }
+    }
+
+    @Test
+    fun `a leech takes a level at a time and never more than three under his own`() {
+        assertEquals(listOf(AncientCurse.LEECH_RANGED, AncientCurse.LEECH_MAGIC), PetPrayers.LEECHES[UniquePet.COLD_BLOODED])
+        assertTrue(PetPrayers.leech(player(), pet(), UniquePet.COLD_BLOODED, enemy(ranged = 97), AncientCurse.LEECH_RANGED))
+        assertFalse(PetPrayers.leech(player(), pet(), UniquePet.COLD_BLOODED, enemy(ranged = 96), AncientCurse.LEECH_RANGED))
+        assertTrue(PetPrayers.leech(player(), pet(), UniquePet.COLD_BLOODED, enemy(ranged = 96), AncientCurse.LEECH_MAGIC))
+    }
+
+    @Test
+    fun `Leech Energy takes three run energy of a player and nothing of a monster`() {
+        assertEquals(listOf(AncientCurse.LEECH_MAGIC, AncientCurse.LEECH_ENERGY), PetPrayers.LEECHES[UniquePet.ZURIEL])
+        val runner = enemy().also { every { it.runEnergy } returns 50.0 }
+        assertTrue(PetPrayers.leech(player(), pet(), UniquePet.ZURIEL, runner, AncientCurse.LEECH_ENERGY))
+        verify { runner.runEnergy = 47.0 }
+        assertFalse(PetPrayers.leech(player(), pet(), UniquePet.ZURIEL, mockk<Npc>(relaxed = true), AncientCurse.LEECH_ENERGY))
     }
 
     @Test
