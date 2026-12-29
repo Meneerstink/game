@@ -184,6 +184,17 @@ object BurdenTrinkets {
 
     fun inCombat(player: Player): Boolean = player.isBeingAttacked() || player.isAttacking()
 
+    /**
+     * The other pets that carry [tier] now. SPELER-20261228-21 (owner 2026-12-28: "burden trinket op meerdere pets gebruiken dat hoort niet max 1 dan
+     * unbinden"): a kind of trinket sits on one pet, however many copies the player has. Two pets bound before this rule keep their packs
+     * ([effective]) until one of them is unbound.
+     */
+    fun boundElsewhere(
+        player: Player,
+        tier: Tier,
+        pet: String,
+    ): List<String> = effective(bindings(player)) { owned(player, it) }.filter { it.value == tier.item && it.key != pet }.keys.sorted()
+
     fun canBind(
         player: Player,
         tier: Tier,
@@ -197,9 +208,8 @@ object BurdenTrinkets {
         val name = followerName(player, variant)
         if (now == tier) return BindCheck.Refused("Your ${upgradedName(name)} already carries a ${tier.trinketName}.")
         if (now != null && now.slots > tier.slots) return BindCheck.Refused("Your ${upgradedName(name)} already carries a bigger trinket: the ${now.trinketName}.")
-        // Every copy of this kind may be bound to another pet already.
-        val inUse = effective(bindings(player)) { owned(player, it) }.filter { it.value == tier.item && it.key != pet }.keys.sorted()
-        if (inUse.size >= owned(player, tier.item)) {
+        val inUse = boundElsewhere(player, tier, pet)
+        if (inUse.isNotEmpty()) {
             return BindCheck.Refused("Your ${tier.trinketName} is already bound to your ${shownName(player, inUse.first())}. Unbind it first.")
         }
         return BindCheck.Ok(pet, followerName(player, variant), now)

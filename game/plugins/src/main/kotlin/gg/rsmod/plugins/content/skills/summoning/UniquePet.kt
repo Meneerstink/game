@@ -161,7 +161,7 @@ enum class UniquePet(
     // player, Morrigan and Deadman 6 and 4; an effect only where the gear has one (the Amulet of blood fury, Miasmic Barrage), a special only
     // where the weapon has one (Hand cannon, Voidwaker); the four funny ones dance now and then.
     AMLODD(
-        "Amlodd", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 115, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Amlodd", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 116, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.BARBASSAULT_HORN, Effect.NONE, Special.NONE, scale = 80, props = listOf(Items.CRYSTAL_OF_AMLODD, Items.BLUE_PARTYHAT),
         graphic = PetArrows.AMLODD, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_AMLODD_TRAVEL, projectileType = ProjectileType.ARROW,
     ),

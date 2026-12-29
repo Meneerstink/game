@@ -125,6 +125,19 @@ class BurdenTrinketsTests {
     }
 
     @Test
+    fun `a trinket sits on one pet, also with a second copy in the bank`() {
+        // SPELER-20261228-21 (owner: "max 1 dan unbinden").
+        val p = newPlayer()
+        p.inventory.add(24236, 1)
+        p.bank.add(24236, 1)
+        assertEquals(emptyList(), BurdenTrinkets.boundElsewhere(p, BurdenTrinkets.Tier.PACK_YAK, "Soup"))
+        p.attr[BurdenTrinkets.BOUND_ATTR] = "Beef=24236"
+        assertEquals(listOf("Beef"), BurdenTrinkets.boundElsewhere(p, BurdenTrinkets.Tier.PACK_YAK, "Soup"))
+        assertEquals(emptyList(), BurdenTrinkets.boundElsewhere(p, BurdenTrinkets.Tier.PACK_YAK, "Beef"))
+        assertEquals(emptyList(), BurdenTrinkets.boundElsewhere(p, BurdenTrinkets.Tier.KALPHITE, "Soup"))
+    }
+
+    @Test
     fun `binding needs the pet to be following and no combat`() {
         val p = newPlayer()
         p.inventory.add(24232, 1)
