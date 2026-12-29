@@ -1,3 +1,4 @@
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.fs.def.ObjectDef
 import gg.rsmod.game.model.EntityType
@@ -7,6 +8,7 @@ import gg.rsmod.game.model.entity.GameObject
 /**
  * AUDIT 25-12: `optdump <region|region-region> ...` (command port, test server) -> C:/RSPS/bugs/options-<stamp>.tsv: every right-click option
  * of the objects on those map squares, and of every npc that stands in the world, that no plugin answers ("Nothing interesting happens").
+ * Without a region it lists the backpack and worn options of every item instead (BUGZOEK-2912); Wield, Wear, Drop and the like have no plugin of their own.
  * Ladders, stairs and object teleports are answered by a fallback this list cannot ask, so those rows are only a hint.
  */
 gg.rsmod.game.CommandServerCommands.handlers["optdump"] = { w, a ->
@@ -19,6 +21,23 @@ gg.rsmod.game.CommandServerCommands.handlers["optdump"] = { w, a ->
     val npcs = bound("npcPlugins")
     val found = LinkedHashMap<String, Pair<Int, Tile>>()
     fun add(key: String, tile: Tile) { found[key] = ((found[key]?.first ?: 0) + 1) to (found[key]?.second ?: tile) }
+    if (a.isEmpty()) {
+        val items = bound("itemPlugins")
+        val own = setOf("wield", "wear", "equip", "drop", "destroy", "discard", "remove", "examine")
+        for (id in 0 until w.definitions.getCount(ItemDef::class.java)) {
+            val def = w.definitions.getNullable(ItemDef::class.java, id) ?: continue
+            if (def.noted || def.isPlaceholder) continue
+            def.inventoryMenu.forEachIndexed { i, option ->
+                if (option.isNullOrBlank() || option.lowercase() in own || option == "null" || items[id]?.containsKey(i + 1) == true) return@forEachIndexed
+                add("item\t$id\t$id\t${def.name}\t${i + 1}\t$option\t0", Tile(0, 0))
+            }
+            def.equipmentMenu.forEachIndexed { i, option ->
+                if (option.isNullOrBlank() || option.lowercase() in own || option == "null") return@forEachIndexed
+                if (w.plugins.hasEquipmentOption(id, i + 1)) return@forEachIndexed
+                add("worn\t$id\t$id\t${def.name}\t${i + 1}\t$option\t0", Tile(0, 0))
+            }
+        }
+    }
     val regions = a.flatMap { s -> s.split('-').map { it.toInt() }.let { (it.first()..it.last()).toList() } }
     var seen = 0
     for (region in regions) {

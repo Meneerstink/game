@@ -55,6 +55,8 @@ enum class PickpocketTarget(
                 Npcs.MAN_12345,
                 Npcs.MAN_12346,
                 Npcs.MAN_12347,
+                Npcs.HENGEL,
+                Npcs.ANJA,
                 Npcs.CUFFS,
                 Npcs.NARF,
                 Npcs.JEFF,
