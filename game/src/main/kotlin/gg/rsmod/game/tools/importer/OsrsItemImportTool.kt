@@ -75,6 +75,10 @@ object OsrsItemImportTool {
         val identity: String? = null,
         /** An own item of this server made from [upstreamId]'s model and camera; needs its own [identity], the real OSRS item is not touched. */
         val own: OwnItem? = null,
+        /** A costume whose glove goes on where the sleeve ends: colour of the lower forearm 667 draws in between (OSRS has no such strip of arm). */
+        val sleeve: Int? = null,
+        /** How far the top of the hand of this glove goes up into its cuff: 667 bends the wrist further than OSRS and the cow's hoof came loose. */
+        val hoof: Int = 0,
     )
 
     /**
@@ -159,6 +163,29 @@ object OsrsItemImportTool {
     /** The skull and crossbones painted on the lid of a Bounty crate, and the black of its eyes (priority 5; the crate's own black is 0). */
     private const val CRATE_SKULL = 103
     private const val CRATE_EYES_PRIORITY = 5
+
+    /** The skin of a worn mesh, which the client gives the colour of the player's own skin. */
+    private const val SKIN = 4550
+
+    /** [Spec.sleeve]: the costume's own bits of skin keep their colour (one shade beside [SKIN]). [Spec.hoof]: the top ring of each hand (labels 27 / 28) goes up. */
+    fun costumeMesh(
+        mesh: ByteArray,
+        sleeve: Boolean,
+        hoof: Int,
+    ): ByteArray {
+        if (!sleeve && hoof == 0) return mesh
+        val model = Rev667ModelDecoder.decode(mesh)
+        if (sleeve) for (f in 0 until model.faceCount) if (model.faceColour[f].toInt() and 0xFFFF == SKIN) model.faceColour[f] = (SKIN - 1).toShort()
+        val labels = model.vertexLabel
+        if (hoof > 0 && labels != null) {
+            for (label in listOf(27, 28)) {
+                val hand = (0 until model.vertexCount).filter { labels[it] == label }
+                val top = hand.minOfOrNull { model.vertexY[it] } ?: continue
+                hand.filter { model.vertexY[it] <= top + 8 }.forEach { model.vertexY[it] -= hoof }
+            }
+        }
+        return Rev667ModelEncoder.encode(model)
+    }
 
     /** STORE-ITEMS-2912 (owner 29-12): the crate with its skull [times] as large on the lid, so it is still a skull on a 36 x 32 icon. */
     fun largerSkull(
@@ -1658,14 +1685,14 @@ object OsrsItemImportTool {
                     Spec(11919), // Cow mask
                     Spec(12956), // Cow top
                     Spec(12957), // Cow trousers
-                    Spec(12958), // Cow gloves
+                    Spec(12958, hoof = 32), // Cow gloves
                     Spec(12959), // Cow shoes
                     Spec(20433), // Evil chicken feet
                     Spec(20436), // Evil chicken wings
                     Spec(20439), // Evil chicken head
                     Spec(20442), // Evil chicken legs
                     Spec(21847), // Snow imp costume head
-                    Spec(21849), // Snow imp costume body
+                    Spec(21849, sleeve = 38119), // Snow imp costume body
                     Spec(21851), // Snow imp costume legs
                     Spec(21853), // Snow imp costume tail
                     Spec(21855), // Snow imp costume gloves
@@ -1673,7 +1700,7 @@ object OsrsItemImportTool {
                     Spec(23312), // Sandwich lady hat
                     Spec(23315), // Sandwich lady top
                     Spec(23318), // Sandwich lady bottom
-                    Spec(13663), // Bunny top
+                    Spec(13663, sleeve = 2378), // Bunny top
                     Spec(13664), // Bunny legs
                     Spec(13665), // Bunny paws
                     Spec(13182), // Bunny feet
@@ -1969,6 +1996,10 @@ object OsrsItemImportTool {
             val countUpstreamIds = mutableSetOf<Int>()
             specs.forEach { spec ->
                 val def = decodeItem(spec.upstreamId).also { spec.own?.applyTo(it) }
+                spec.sleeve?.let {
+                    def.colorFind += SKIN
+                    def.colorReplace += it
+                }
                 // Count variants are real OSRS item definitions (their own stack meshes); they are imported as
                 // nameless local items before their parent so the parent's opcodes 100-109 can point at them.
                 def.countObj.filter { it != 0 && countUpstreamIds.add(it) }.forEach { countId ->
@@ -2057,7 +2088,9 @@ object OsrsItemImportTool {
                                     OsrsWristFit.HANDS_SLOT -> handsFemale
                                     else -> null
                                 }
-                            val bytes = convertModel(model, slot, gender)
+                            val bytes = convertModel(model, slot, gender).let { mesh ->
+                                if (slot == null) mesh else costumeMesh(mesh, entry.spec.sleeve != null, entry.spec.hoof)
+                            }
                             if (slot != OsrsWristFit.HANDS_SLOT) return bytes
                             // The cuff of an OSRS glove sits inside the thicker 667 forearm unless fitted (OsrsWristFit).
                             return OsrsWristFit.fitBytes(bytes, forearmPieces.first { it.female == handsFemale })
@@ -2429,6 +2462,7 @@ object OsrsItemImportTool {
         sb.append("    equip_type: ${if (5 in hidden) 5 else -1}\n")
         sb.append("    appearance_id: ${checkNotNull(appearanceId)}\n")
         sb.append("    remove_head: ${8 in hidden}\n    remove_beard: ${11 in hidden}\n    remove_arms: ${removesArms(def)}\n")
+        if (9 in hidden) sb.append("    remove_hands: true\n")
         sb.append("    weapon_type: ${entry.spec.weaponType}\n")
         sb.append("    attack_speed: ${if (def.params.containsKey(14)) p(14) else 4}\n")
         listOf("attack_stab", "attack_slash", "attack_crush", "attack_magic", "attack_ranged", "defence_stab", "defence_slash", "defence_crush", "defence_magic", "defence_ranged")

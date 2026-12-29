@@ -49,4 +49,10 @@ class FunnyGearTests {
             assertTrue(item in assertNotNull(CombatAnimation.getItemAnimation(itemId = item)).itemIds, "$osrs")
         }
     }
+
+    @Test
+    fun `only the beach boxing gloves hide the bare hands`() {
+        val gloves = FunnyGear.ids(11705, 11706)
+        assertEquals(gloves, FunnyGear.ALL.map { it.item }.filter { definitions.get(ItemDef::class.java, it).removeHands })
+    }
 }

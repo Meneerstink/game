@@ -261,6 +261,8 @@ class PlayerUpdateBlockSegment(
                     item = eq(9)
                     if (item != null) {
                         appBuf.put(DataType.SHORT, 0x8000 + item.getDef(other.world.definitions).appearanceId)
+                    } else if (eq(3)?.getDef(other.world.definitions)?.removeHands == true) {
+                        appBuf.put(DataType.BYTE, 0)
                     } else {
                         appBuf.put(DataType.SHORT, 0x100 + app.looks[4])
                     }
