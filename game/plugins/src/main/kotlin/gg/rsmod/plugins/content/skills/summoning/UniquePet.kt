@@ -83,7 +83,7 @@ enum class UniquePet(
         defendSound = Sfx.GNOME_HIT, deathSound = Sfx.GNOME_DEATH,
     ),
     DURIAL321(
-        "Durial321", 14463, StyleType.SLASH, FamiliarSkillFocus.CONTROLLED, 132, 5, 4, 1, 1658, 424, 836, BreachMonsters.SFX_WHIP,
+        "Durial321", 14463, StyleType.SLASH, FamiliarSkillFocus.CONTROLLED, 115, 5, 4, 1, 1658, 424, 836, BreachMonsters.SFX_WHIP,
         Sfx.FOOT_TRAMP_1, Sfx.HUMAN_ROAR, Effect.ICE, Special.NONE, scale = 80, props = listOf(Items.ABYSSAL_WHIP, Items.GREEN_PARTYHAT),
     ),
     LIL_DICK(
@@ -144,7 +144,7 @@ enum class UniquePet(
         drains = Skills.ATTACK, defendSound = Sfx.BANE_REAPER_HIT, deathSound = Sfx.BANE_REAPER_DEATH, rise = PetShapes.SCARE, arrival = Sfx.SCREAM,
     ),
     SPOOKY_QUEEN(
-        "Queen of Bones", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 135, 5, 4, 9, 15769, 424, 836, 122,
+        "Witch", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 135, 5, 4, 9, 15769, 424, 836, 122,
         -1, Sfx.BANSHEE_ATTACK, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.UNHOLY_BOOK),
         drains = Skills.DEFENCE, graphic = 3151, graphicHeight = 96, projectile = 3152, projectileType = ProjectileType.MAGIC, impactGraphic = 3153, impactHeight = 96,
         impactSound = 124, risesAs = "spooky_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.HAND, arrival = Sfx.BIGGHOST_LAUGH,
@@ -212,7 +212,7 @@ enum class UniquePet(
     ),
 
     // PKERPETS-2812 (owner 2026-12-28: "angstaanjagende combatpets echte pkers"), three with his weapons. Cold Blooded: "mag ice barrage doen ... de
-    // zelfde effecten van de combat pet die we al hebben die met de skeletten" (Queen of Bones); Holy Smoke burns, casts Ice Blitz and calls the
+    // zelfde effecten van de combat pet die we al hebben die met de skeletten" (the Witch); Holy Smoke burns, casts Ice Blitz and calls the
     // lightning of his own sword; Jack hits large monsters up to three times and heals himself now and then.
     COLD_BLOODED(
         "Cold Blooded", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 136, 5, 4, 7, 2075, 424, 836, 2695,

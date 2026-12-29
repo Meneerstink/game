@@ -274,7 +274,7 @@ object DonatorPetTool {
                 head = { m -> QueenMeshes.reaperHead(m) },
             ),
             Pet(
-                "spooky_queen", "Queen of Bones", QueenMeshes.SOURCE, 80, 4000, unique = true, madeStance = "spooky_queen",
+                "spooky_queen", "Witch", QueenMeshes.SOURCE, 80, 4000, unique = true, madeStance = "spooky_queen",
                 figure = { m -> QueenMeshes.spooky(m) }, head = { m -> QueenMeshes.spookyHead(m) }, icon = QueenMeshes::grounded,
             ),
             Pet(

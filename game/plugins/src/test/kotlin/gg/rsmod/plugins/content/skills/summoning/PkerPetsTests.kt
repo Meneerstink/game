@@ -22,7 +22,7 @@ import kotlin.test.assertTrue
 /** PKERPETS-2812 (owner 2026-12-28): Cold Blooded, Holy Smoke and Jack the Rusher - what he chose for them, and nothing more. */
 class PkerPetsTests {
     @Test
-    fun `Cold Blooded has the effect and the skeletons of Queen of Bones, with his own crossbow`() {
+    fun `Cold Blooded has the effect and the skeletons of the Witch, with his own crossbow`() {
         val cold = UniquePet.COLD_BLOODED
         val queen = UniquePet.SPOOKY_QUEEN
         assertEquals(listOf(queen.effect, queen.special, queen.drains, queen.companion), listOf(cold.effect, cold.special, cold.drains, cold.companion))

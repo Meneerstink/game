@@ -129,4 +129,23 @@ class QueenPetsTests {
             assertTrue(extra in 0..BarrowsPets.SPECIAL_EXTRA, "${four.petName}: +$extra")
         }
     }
+
+    /** PETWENS-2912 (owner: "despawnen veel te snel", "niet goed mee te lopen"): they walk along with their enemy and fight on for a while. */
+    @Test
+    fun `the skeletons stay beside their enemy and do not fall apart after one swing`() {
+        val place = gg.rsmod.game.model.Tile(3200, 3200)
+        assertEquals(null, PetCompanions.pace(place, place))
+        assertEquals(gg.rsmod.game.model.MovementQueue.StepType.FORCED_WALK, PetCompanions.pace(place.transform(1, 1), place))
+        assertEquals(gg.rsmod.game.model.MovementQueue.StepType.FORCED_RUN, PetCompanions.pace(place.transform(-3, 0), place), "he runs: so do they")
+        assertTrue(PetCompanions.SKELETON_SWINGS * PetCompanions.SKELETON_SPEED >= 15, "nine seconds at least")
+        assertTrue(PetCompanions.SKELETON_SWINGS >= PetCompanions.SKELETONS, "each has a round in which it can hurt")
+    }
+
+    @Test
+    fun `the skeletons leave when their pet teleported away with its owner`() {
+        val enemy = gg.rsmod.game.model.Tile(3303, 3140, 1)
+        assertTrue(PetCompanions.stillThere(enemy.transform(UniquePet.values().maxOf { it.range }, 0), enemy))
+        assertTrue(!PetCompanions.stillThere(gg.rsmod.game.model.Tile(3222, 3222, 1), enemy), "another place")
+        assertTrue(!PetCompanions.stillThere(gg.rsmod.game.model.Tile(3303, 3140, 0), enemy), "another floor")
+    }
 }
