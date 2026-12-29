@@ -29,12 +29,12 @@ object PetMessages {
     const val GOOD = "<col=5ae650><shad=000000>"
     const val SAYS = "<col=ffffff><shad=000000>"
 
-    /** "[who] text", [who] in [colour]. */
+    /** "[who] text", [who] in [colour]; a monster's name with a colour of its own does not take the rest of the line with it. */
     fun line(
         colour: String,
         who: String,
         text: String,
-    ): String = "$colour[$who]</col> $SAYS${text.replaceFirstChar { it.uppercase() }}"
+    ): String = "$colour[$who]</col> $SAYS${text.replaceFirstChar { it.uppercase() }.replace("</col>", "</col><col=ffffff>")}"
 
     /** Whose pet it is, for somebody else. */
     private fun his(
@@ -126,6 +126,9 @@ object PetMessages {
             UniquePet.ANNIHILATION to Line("Two dragon arrows in {e}!", "Two dragon arrows in you!"),
             UniquePet.ZURIEL to Line("Miasmic Barrage on {e}!", "Miasmic Barrage on you!"),
             UniquePet.JACK to Line("Reaps everything around him!", "Reaps you!"),
+            UniquePet.HOLY_PECKER to Line("Holy healing for both of you!", "Holy healing for him and his owner!"),
+            UniquePet.HOT_WING to Line("Ice Cleave on {e}!", "Ice Cleave on you!"),
+            UniquePet.TWEET to Line("Claws of Guthix: {n} Defence drained from {e}!", "Claws of Guthix: {n} of your Defence drained!"),
             UniquePet.SCRAP to Line("Good boy! Three quick bites in {e}!", "Three quick bites in you!"),
         )
 

@@ -1202,6 +1202,132 @@ CARRY | You gave the burning guy your PAPERS?
 RANDOM | I quit smoking once. Worst ten seconds of my life. | They said I couldn't cook. Now they say nothing. | Everybody loves me in winter. | I've been thrown out of forty-one libraries.
 """
 
+    private const val PECKER = """
+APPEARS | Fear not! I have descended! | Tweet! Kneel, or at least duck.
+PUT_AWAY | I shall ascend. Into a bag. | Mind the feathers. They're holy.
+FIGHTS | I shall peck the evil out of you! | Surrender! Or hold still, that's fine too!
+FIGHTS_PLAYER | Your crimes are many, and so are my pecks! | Apologise, noob! APOLOGISE!
+PLAYER_ATTACKS | He strikes the righteous! PECK HIS EYES! | How rude! And with a sword!
+NPC_ATTACKS | Unhand my perch, foul beast! | Leave him! He's under my wing!
+BOSS | I've read about this one. Nobody survives chapter two.
+OWNER_ZERO | Zero. Even my statue looked away. | I asked for a hit. A HIT. Not a hug. | You missed him, the wall AND the point!
+OWNER_BIG_HIT | GLORIOUS! What a smack! | The heavens felt that one!
+OWNER_HURT | Bandage that! I faint at blood! | A test of faith! And of your ribs! | He hits you like a dinner bell!
+OWNER_LOW | EAT! I'm not ready to sing at your funeral! | I see the light! No! EAT, it's YOUR light! | Don't float off without me!
+NO_FOOD | No food? Then we fast. Forever, probably.
+BOTH_LOW | We're about to meet him in person! | Quick! Do something holy! Or RUN!
+OWNER_EATS | Chew nobly! | One for you, crumbs for the bird. Good.
+ENEMY_EATS | Greedy! And with his mouth open! | He eats! And he didn't even wash his hands!
+ENEMY_PRAYS | Praying to WHOM, exactly?!
+ENEMY_RUNS | You can't outrun justice! Or me!
+PET_MISSES | A warning peck. Merciful, that's me. | The sun was in my eye. The other one winked. | I forgave him halfway.
+EFFECT | Blessed be the beak! | Holy, holy, OUCHIE!
+SPECIAL | BE HEALED! | Light upon us! Darkness upon THAT guy!
+WEAK | My halo's flickering... | I'm moulting holiness here!
+DEFEATED | I go... to a better... birdbath... | Tell them... I was... magnificent...
+KILL_PLAYER | Rest in pieces, villain! | Justice! Sweet, crunchy justice!
+WINS | Another win for wisdom. You're welcome. | Good manners. Now check his pockets.
+OWNER_DIES | He was a good man. Fairly good. He tried.
+OWNER_DIES_PLAYER | I'll remember your face, murderer. And your hat.
+OWNER_DIES_WEAK | Killed by THAT? I can't tell Saradomin that!
+TELEPORT | A miracle! Also, I think I left an egg! | Ascended! Sideways, but still!
+PRAYER_OUT | Out of prayer?! You had ONE bar to watch!
+SKULL | A skull?! What did you DO, you naughty boy?
+RUN_OUT | Rest, hero. Your knees are weeping.
+GOOD_DROP | A GIFT FROM ABOVE! Holy shit! Pardon me! | Ten percent for the bird! I am the bird!
+BAD_DROP | Wisdom is knowing when to leave it there.
+LEVEL | You have been lifted up! By one! | Growth! Glory! Tweet!
+BANK | So much gold. And still no perch for me.
+AFK | Is he meditating? He's drooling. Deep meditation. | Wake, sleeper! Wake!
+SKILL | Honest work is noble. And smelly. | I shall supervise. It's a calling.
+CARRY | A hero carries his burden. I carry YOURS.
+RANDOM | I blessed your boots. From above. | Icyene are just people with bird envy. | I sang to a rat. It moved out. | White goes with everything, especially glory.
+"""
+
+    private const val WING = """
+APPEARS | SCREECH! Who wants third-degree burns? | I'm out! Lock up your picnic!
+PUT_AWAY | Fine! I'll nibble a hole in this bag! | You can't cage chaos! Oh. You can.
+FIGHTS | I'll have your eyes for starters! | Feathers and FURY, baby!
+FIGHTS_PLAYER | I pooped on your helmet! Now you die! | Run, noob! I like my meat warm!
+PLAYER_ATTACKS | Oh, he's ASKING for a scorched arse! | Mine! I saw his liver first!
+NPC_ATTACKS | Get off! Only I scratch him! | It started it! I'm ending it!
+BOSS | Finally, somebody with proper horns!
+OWNER_ZERO | Zero! I've had worms fight back harder! | Zero! Stop tickling him, it's weird! | Was that a slap or an apology?!
+OWNER_BIG_HIT | YES! Make him cry gravy! | That one had a bit of ME in it!
+OWNER_HURT | Ha! That looked spicy! | Bleed on HIM, not on me! | You're leaking, boss! It suits you!
+OWNER_LOW | Eat something, you crispy idiot! | You're one slap from a barbecue! EAT! | Not yet! I haven't robbed you yet!
+NO_FOOD | No food. Don't look at me like that. DON'T.
+BOTH_LOW | We're cooked! And not the fun way! | Let's go out screaming! You first!
+OWNER_EATS | Needs more chilli. | Chew faster! I'm bored!
+ENEMY_EATS | Choke on it! | I spat in that, just so you know!
+ENEMY_PRAYS | Wrong god, loser! Mine bites!
+ENEMY_RUNS | Yes! RUN! It makes the legs juicier!
+PET_MISSES | I let him live! For fun! | Wind! It was the bloody wind! | I was aiming for his mother.
+EFFECT | Feel the burn! | That'll leave a claw mark!
+SPECIAL | ICE from a FIRE bird! Didn't see THAT coming! | CHILL OUT, SUCKER!
+WEAK | They're plucking me! Do something! | I'm running a bit mild here...
+DEFEATED | Served... with fries... | I'll be back... hotter...
+KILL_PLAYER | Burn in hell! Say hi to my mum! | EXTRA CRISPY, BITCH!
+WINS | Dead. Next! | I call the crunchy bits!
+OWNER_DIES | Dead already? I'd only just stopped hating him!
+OWNER_DIES_PLAYER | Nice kill! Want a bird? He's not using his!
+OWNER_DIES_WEAK | Oh, that's EMBARRASSING! I'm telling Zamorak!
+TELEPORT | Whee! Did anyone else smell burning? | I was in the middle of stealing something!
+PRAYER_OUT | Empty? Good. Praying's for pigeons.
+SKULL | A skull! Now we're both wanted!
+RUN_OUT | Out of puff? Flap harder, fatty!
+GOOD_DROP | HOLY HELL! Sell it before he wakes up! | That's my retirement on fire!
+BAD_DROP | I've laid better than that!
+LEVEL | Level up! Now sin harder! | Oooh, somebody's getting dangerous!
+BANK | Let's burn it all for the insurance!
+AFK | He's gone. I'm taking his eyebrows. | Hello? Fire? FIRE! Nothing. Wow.
+SKILL | Work? WORK? I didn't leave hell for this! | You could've stolen that by now!
+CARRY | Is this full of rocks?! Did you pack ROCKS?!
+RANDOM | I set fire to a duck once. Best Tuesday ever. | They put my cousins in a bucket. A BUCKET! | I'm red because I'm FAST. | Knock knock. Who's there? CHAOS!
+"""
+
+    private const val TWEET = """
+APPEARS | Hello. I'm neither happy nor sad. | Tweet. There. That's my speech.
+PUT_AWAY | All things return to the bag. | In. Out. In. Such is balance.
+FIGHTS | I don't take sides. Except yours. For now. | One peck for you, one for the universe.
+FIGHTS_PLAYER | Nothing personal. The scales are hungry. | You had too many hitpoints. I'm fixing it.
+PLAYER_ATTACKS | He started it. That's only mostly bad. | An imbalance! With a sword!
+NPC_ATTACKS | It bites you, I bite it. Neat and tidy. | Shoo. You're upsetting the average.
+BOSS | Big one. We shall need more balance.
+OWNER_ZERO | Zero. The most balanced number of all. | Not a hit, not a miss. No wait, a miss. | He gave nothing and received nothing. Lovely.
+OWNER_BIG_HIT | That was too much. Do it again. | The scales just fell off the table!
+OWNER_HURT | You lose some, you lose some. | Red is winning over green. Heal, please. | Balance hurts. Mostly you.
+OWNER_LOW | You're nearly nothing. Eat, for symmetry. | One half dead, one half alive. EAT! | The scales tip! They TIP! Food, now!
+NO_FOOD | No food. Full bag of junk. Not balanced.
+BOTH_LOW | We're equally doomed. How fair. | Perfect harmony! In dying! FLY!
+OWNER_EATS | A bite for you, a crumb for the grass. | Vegetables too, please.
+ENEMY_EATS | He heals, you hurt. I must intervene. | Fair is fair. But stop that.
+ENEMY_PRAYS | A shield on one side. How lopsided.
+ENEMY_RUNS | He leaves. Everything leaves. PECK HIM!
+PET_MISSES | A miss makes the next one sweeter. | I hit the air. The air had it coming. | Half my pecks land. That's the point.
+EFFECT | A little less for you. | Nature is healing. You're not.
+SPECIAL | CLAWS OF GUTHIX! Sorry. I got excited. | The roots remember your ankles!
+WEAK | More dead than alive. That's uneven. | I'm wilting, friend...
+DEFEATED | I return... to the compost... | Every tweet... must end...
+KILL_PLAYER | He was born, he died. All square, bitch. | The worms say thank you.
+WINS | Something ends, something drops. | One less. Somewhere an egg hatches.
+OWNER_DIES | He becomes a tree now. A small one.
+OWNER_DIES_PLAYER | You took one life. I'm counting, you know.
+OWNER_DIES_WEAK | The mouse ate the lion. Beautiful, really.
+TELEPORT | Here, there. It's all the same grass. | I left my worm behind. It is free now.
+PRAYER_OUT | Your spirit is empty. Mine's a bit peckish.
+SKULL | White bone over a red face. Good contrast.
+RUN_OUT | You ran, now you walk. The scales nod.
+GOOD_DROP | Too lucky! Something awful must follow! | Oh, bloody hell, that's a LOT of balance!
+BAD_DROP | Rubbish. To balance out last time.
+LEVEL | You went up. Somebody went down. | One step closer to the middle!
+BANK | So full in there. So empty out here.
+AFK | He has become a rock. I admire it. | Stillness. Finally. Don't ruin it.
+SKILL | Take one, plant one. Please. | You take from the world. It keeps receipts.
+CARRY | Heavy on the left. Move the lobster.
+RANDOM | I stood on one leg all night. Then the other. | Broccoli is a friend, not a food. | The gods argue. I eat their crumbs. | If a bird tweets alone, is it still annoying?
+"""
+
     private const val SCRAP = """
 APPEARS | WOOF! Where's the food? | Sniff. You again. Good. | I was asleep in there!
 PUT_AWAY | Wake me when it's dinner. | Back in the bag? It smells of fish!
@@ -1318,6 +1444,9 @@ RANDOM | I have no brain. Just a candle and some very bad ideas. | One day I'll 
             UniquePet.HOLY_SMOKE to SMOKE,
             UniquePet.JACK to JACK,
             UniquePet.SCRAP to SCRAP,
+            UniquePet.HOLY_PECKER to PECKER,
+            UniquePet.HOT_WING to WING,
+            UniquePet.TWEET to TWEET,
         )
 
     val LINES: Map<FightingPet, Map<Moment, List<String>>> = TEXTS.entries.associate { (pet, text) -> pet to BarrowsPetLines.parse(text) }
@@ -1354,11 +1483,30 @@ RANDOM | I have no brain. Just a candle and some very bad ideas. | One day I'll 
             UniquePet.HOLY_SMOKE to "He's been on fire for years. He likes it.",
             UniquePet.JACK to "All smile, no brakes.",
             UniquePet.SCRAP to "Free, fat and full of fleas.",
+            UniquePet.HOLY_PECKER to "Blessed is the beak.",
+            UniquePet.HOT_WING to "Extra spicy. Do not eat.",
+            UniquePet.TWEET to "Perfectly balanced, on one leg.",
         )
 
     /** Two of them who meet; pairs without a row say hello ([BarrowsPetTalk.Script.greets]). */
     val QUARRELS: List<Quarrel> =
         listOf(
+            quarrel(
+                UniquePet.HOLY_PECKER, UniquePet.HOT_WING,
+                "Your nest smells of sulphur.", "Yours smells of soap.", "That is called CLEAN!",
+            ),
+            quarrel(
+                UniquePet.HOT_WING, UniquePet.TWEET,
+                "Pick a side, broccoli!", "I sit on the fence. I'm a bird.", "...Damn. That's fair.",
+            ),
+            quarrel(
+                UniquePet.TWEET, UniquePet.HOLY_PECKER,
+                "One seed for you, one for me.", "I should get two. I'm holy.", "And that is how wars start.",
+            ),
+            quarrel(
+                UniquePet.HOLY_PECKER, UniquePet.LIL_CHICKEN,
+                "Oh look. A bird that can't fly.", "I can kick, choirboy!", "Heavens! Such language!",
+            ),
             quarrel(
                 UniquePet.SCRAP, UniquePet.LIL_CHICKEN,
                 "Hello, lunch.", "I'm a WARRIOR!", "Hello, angry lunch.",

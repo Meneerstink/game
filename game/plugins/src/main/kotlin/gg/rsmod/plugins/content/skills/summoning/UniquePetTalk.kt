@@ -615,6 +615,69 @@ HOMES | 9808 9551 11413
 WORN | Fire cape | Infernal | Saradomin | Obsidian
 """
 
+    private const val PECKER = """
+CHAT | >Why are you called Holy Pecker? | (angry)Because I'm holy and I PECK. Why are you laughing?
+CHAT | (happy)I blessed the bridge this morning. | >How? | (think)I flew over it. The rest came naturally.
+CHAT | >Can you sing? | (happy)Like an angel! | >Go on then. | (worried)...An angel with a sore throat.
+CHAT | (think)What do you think is the worst crime? | >Murder? | (angry)Not sharing BREAD!
+CHAT | >Does Saradomin talk to you? | (happy)Every day! | >What does he say? | (sad)'Get off my statue.'
+CHAT | (happy)I forgive you. | >For what? | (evil)Oh, you'll see. It's in your boots.
+CHAT | >Do you ever do anything wrong? | (worried)I once ate a worm in front of his wife. | >That's awful. | (sad)She was next.
+HURT | (sad)I bleed blue, you know. | >That's paint. | (angry)It's HOLY paint!
+HOME | (happy)Ah, the big white halls! Look at those ledges! | >You want to pray? | (happy)I want to SIT on them.
+WEARING | (happy)Look at you, all blue and proper! We match! | >It's just armour. | (angry)Don't you DARE sweat in it.
+FIRST | (happy)The blade of the good! Careful, I shed on it.
+LAST | (happy)A nest! For ME? | >There was a ring in it. | (evil)The bird keeps the ring.
+STRANGER | (think)Kneel. No? Then at least share your bread.
+GREET | (happy)Peace be with you, fellow creature!
+HUSH | (sad)Silence. Very well. My noblest work.
+LOUD | (happy)The silence is broken! LET US SING!
+HOMES | 11828 12084 12340
+WORN | Saradomin | White | Initiate | Proselyte | Holy
+"""
+
+    private const val WING = """
+CHAT | >Why Hot Wing? | (evil)Touch one and find out. | >I'd rather not. | (laugh)COWARD!
+CHAT | (happy)I did something bad! | >What? | (evil)Guess! There's smoke in the clue!
+CHAT | >Were you hatched in hell? | (angry)Hell? HELL? | (sad)...Edgeville. Second floor.
+CHAT | (think)Would you rather be on fire or be boring? | >Boring, please. | (angry)You already ARE!
+CHAT | >How do you make ice if you're a fire bird? | (think)Spite. | >That's not an answer. | (evil)It's a very cold answer.
+CHAT | (laugh)I swapped your potions around! | >Which ones? | (evil)Drink up!
+CHAT | >Do you ever sleep? | (angry)Evil never sleeps! | (sad)Evil naps, though. After lunch.
+HURT | (angry)They singed me! ME! | >I thought you liked fire. | (sad)MY fire. Mine is nice.
+HOME | (happy)Home, stinking home! | >It's a ruin full of cultists. | (happy)I know! Smell the ambition!
+WEARING | (happy)Red! At last, you've got taste! | >It was on sale. | (evil)Stolen would have been better.
+FIRST | (happy)Give me that! I can lift it! | >You can't. | (angry)Then lift it NEAR someone!
+LAST | (evil)Kindling! | >It's a nest! | (evil)Not for long!
+STRANGER | (evil)Nice hair. Is it flammable?
+GREET | (laugh)Got any matches?
+HUSH | (angry)You can mute the bird, but not the BURN.
+LOUD | (happy)I'M BACK! WHO MISSED ME? NOBODY? GOOD!
+HOMES | 12599 12855 13105
+WORN | Zamorak | Unholy | Dragonhide | Infernal | Fire cape
+"""
+
+    private const val TWEET = """
+CHAT | >What's your name again? | (happy)Tweet of Guthix. | >Like the Tears of Guthix? | (think)He cried once. I tweet daily.
+CHAT | (think)If I eat one worm, I must praise another. | >Why? | (worried)The worms keep a list.
+CHAT | >Whose side are you on? | (think)The middle. | >There's a middle? | (happy)It's lovely. Nobody's here.
+CHAT | (sad)A tree fell in the forest. | >Did it make a sound? | (angry)Yes! It said 'OW'!
+CHAT | >Do you ever get angry? | (happy)On alternate days. | >And today? | (angry)You had to ask!
+CHAT | (happy)I sat between Holy Pecker and Hot Wing once. | >How was it? | (sad)Half of me got blessed. Half caught fire.
+CHAT | >Why do you stand on one leg? | (think)So the other one gets a turn being right.
+HURT | (sad)I've lost feathers on one side. | >Does it hurt? | (worried)Worse. It's UNEVEN.
+HOME | (happy)Listen! The grass is growing! | >I can't hear it. | (happy)You're standing on its head.
+WEARING | (happy)Green suits you. It suits everything. | >Thank you. | (think)Even mould wears it.
+FIRST | (happy)A stick with a good heart.
+LAST | (think)An empty nest. | >Is that sad? | (happy)No. Somebody learned to fly.
+STRANGER | (think)You're exactly as strange to me as I am to you.
+GREET | (happy)Shall we both say hello at the same time?
+HUSH | (happy)Silence. The other half of a tweet.
+LOUD | (happy)Tweet! Tweet. Now it's even again.
+HOMES | 9781 9782 11574
+WORN | Guthix | Druid | Green | Robin
+"""
+
     private const val SCRAP = """
 CHAT | (happy)Woof! Did you know they sell pets in the Store? | >You are a pet. | (sad)I was FREE. They have some with swords.
 CHAT | >Where did Death find you? | (think)Behind his office. I was eating something. | >What was it? | (evil)Evidence.
@@ -690,6 +753,9 @@ WORN | Jack lantern | Scythe | Infernal | Pumpkin
             UniquePet.HOLY_SMOKE to SMOKE,
             UniquePet.JACK to JACK,
             UniquePet.SCRAP to SCRAP,
+            UniquePet.HOLY_PECKER to PECKER,
+            UniquePet.HOT_WING to WING,
+            UniquePet.TWEET to TWEET,
         )
 
     private val FACES =

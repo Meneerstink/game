@@ -146,6 +146,10 @@ object BarrowsPets {
     const val AREA_EXTRA = 2
     private const val CYCLES_PER_TICK = 30
 
+    /** saradomin_godsword.plugin.kts and zamorak_godsword.plugin.kts. */
+    private const val GODSWORD_SOUND = 3865
+    private const val ZGS_IMPACT = 2104
+
     /** Heal Other (lunar_spells.plugin.kts). */
     private const val HEAL_OTHER_GRAPHIC = 738
     private const val HEAL_OTHER_HEIGHT = 90
@@ -836,11 +840,11 @@ object BarrowsPets {
         when (brother.special) {
             Special.HEAL -> {
                 pet.setCurrentLifepoints(minOf(pet.getMaximumLifepoints(), pet.getCurrentLifepoints() + SPECIAL_SELF_HEAL))
-                pet.graphic(PetArrows.onPet(GUTHAN_GRAPHIC))
+                if (brother is Brother) pet.graphic(PetArrows.onPet(GUTHAN_GRAPHIC))
                 val master = !owner.isDead() && owner.getCurrentLifepoints() < owner.getMaximumLifepoints()
                 if (master) {
                     owner.heal(SPECIAL_OWNER_HEAL)
-                    owner.graphic(GUTHAN_GRAPHIC)
+                    if (brother is Brother) owner.graphic(GUTHAN_GRAPHIC)
                 }
                 PetMessages.special(owner, brother, target, if (master) 1 else 0)
             }
@@ -896,6 +900,11 @@ object BarrowsPets {
                     FamiliarAudio.play(owner, Sfx.LUNAR_HEAL_OTHER_INDIVIDUAL, at = owner.tile)
                     PetMessages.special(owner, brother, target, healed)
                 }
+            }
+            // Three seconds, as every pet's ice, and never on top of another freeze.
+            Special.ICE_CLEAVE -> {
+                if (!target.isDead() && target.petFreeze(ICE_FREEZE_TICKS, owner)) target.graphic(ZGS_IMPACT)
+                PetMessages.special(owner, brother, target)
             }
             Special.CRYSTAL_SKIN -> {
                 pet.attr[HARD_UNTIL] = pet.world.currentCycle + CRYSTAL_TICKS
@@ -1181,6 +1190,10 @@ object BarrowsPets {
                 )
             // The abyssal whip's own light and sound (melee_specials.plugin.kts).
             Special.WHIP_LASH -> Move(null, -1, 0, Sfx.ENERGYDRAIN, impactGraphic = 341)
+            // The birds of the gods: the Saradomin and Zamorak godswords' own light and sound, and Claws of Guthix. The brother's heal has his own.
+            Special.HEAL -> if (brother is Brother) null else Move(null, 2109, 0, GODSWORD_SOUND)
+            Special.ICE_CLEAVE -> Move(null, 1221, 0, GODSWORD_SOUND)
+            Special.GOD_DRAIN -> if (brother == UniquePet.TWEET) Move(null, -1, 0, brother.attackSound, impactGraphic = 3160, impactSound = 1653) else null
             // He barks before he bites.
             Special.GOOD_BOY -> Move(6562, -1, 0, Sfx.PET_DOG_BARK)
             Special.BIG_BOO -> Move(null, -1, 0, Sfx.BIGGHOST_LAUGH)
