@@ -64,6 +64,9 @@ class ItemDef(
     var removeHead = false
     var removeBeard = false
     var removeArms = false
+
+    /** GRAPPIG-2912: the bare hands are left out while this is worn (OSRS wearPos 9 on an item of another slot: the beach boxing gloves). */
+    var removeHands = false
     var examine: String? = null
     var tradeable = false
     var weight = 0.0

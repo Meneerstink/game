@@ -108,6 +108,7 @@ class ItemMetadataService : Service {
                 def.removeHead = equipment.removeHead
                 def.removeBeard = equipment.removeBeard
                 def.removeArms = equipment.removeArms
+                def.removeHands = equipment.removeHands
                 def.equipSlot = equipment.equipSlot
                 def.equipType = equipment.equipType
                 if (equipment.skillReqs != null) {
@@ -174,6 +175,7 @@ class ItemMetadataService : Service {
         @JsonProperty("remove_head") val removeHead: Boolean = false,
         @JsonProperty("remove_beard") val removeBeard: Boolean = false,
         @JsonProperty("remove_arms") val removeArms: Boolean = false,
+        @JsonProperty("remove_hands") val removeHands: Boolean = false,
         @JsonProperty("weapon_type") val weaponType: Int = -1,
         @JsonProperty("attack_speed") val attackSpeed: Int = -1,
         @JsonProperty("attack_stab") val attackStab: Int = 0,

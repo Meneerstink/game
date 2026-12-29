@@ -64,7 +64,16 @@ object OsrsBasImportTool {
             // HUMAN_2H_AXE_READY / _WALK / _RUN (Soulreaper axe).
             Stance("abyssal_bludgeon", ready = 1652, walk = 3293, run = 2847),
             Stance("soulreaper_axe", ready = 10598, walk = 10599, run = 10600),
+            // GRAPPIG-2912: DTTD_CARRYING_CRATE_READY / _WALK / _WALK_FAST (Giant present, Giant boulder), HUMAN_SKI_* (Skis), HUMAN_CARROT_SWORD_READY.
+            Stance("carry_crate", ready = 4193, walk = 4194, run = 10679, walkBack = 4194, walkLeft = 4194, walkRight = 4194),
+            Stance("skis", ready = 9341, walk = 9342, run = 9346, walkBack = 9345, walkLeft = 9343, walkRight = 9344),
+            Stance("carrot_sword", ready = 8642),
+            // HUMAN_APE_IDLE / WALK_F / RUN / WALK_B / _L / _R: the Cursed banana "forces the individual to take on monkey-like mannerisms".
+            Stance("cursed_banana", ready = 4646, walk = 4682, run = 6277, walkBack = 6276, walkLeft = 6268, walkRight = 6275),
         )
+
+    /** Death to the Dorgeshuun (2005) is older than the split: carrying the crate is the same sequence in both games. */
+    val SAME_IN_667 = setOf(4193, 4194)
 
     val ARCHIVE_STANCES = listOf(
         Stance("ascension_crossbows", ready = 15110, walk = 15111, run = 15112),
@@ -145,7 +154,7 @@ object OsrsBasImportTool {
             var next = (library.index(INDEX_CONFIG).archive(GROUP_BAS)?.fileIds()?.maxOrNull() ?: error("no BAS group")) + 1
             (if ("--p48-archive" in args) ARCHIVE_STANCES else STANCES).forEach { stance ->
                 val template = library.data(INDEX_CONFIG, GROUP_BAS, stance.template) ?: error("BAS ${stance.template} missing")
-                val bytes = build(template, stance) { osrs -> existing["seq:$osrs"] ?: error("OSRS sequence $osrs is not imported") }
+                val bytes = build(template, stance) { osrs -> existing["seq:$osrs"] ?: osrs.takeIf { it in SAME_IN_667 } ?: error("OSRS sequence $osrs is not imported") }
                 val known = existing["bas:${stance.ready ?: stance.walk}"]
                 val id = known ?: next++
                 val current = library.data(INDEX_CONFIG, GROUP_BAS, id)?.let { CacheItemProbeTool.sha1(it) }
