@@ -76,10 +76,14 @@ object OsrsItemImportTool {
 
     /**
      * What an own item says and looks like instead of its OSRS source: [name], the backpack [options] before Drop and [colours]
-     * (model colour -> new colour, empty = the source's own recolour). [lift] = false keeps the mesh without the decal lift: that is for
+     * (model colour -> new colour, on top of the source's own recolour). [skull] draws the skull on the lid of a Bounty crate that
+     * many times as large ([largerSkull]). [lift] = false keeps the mesh without the decal lift: that is for
      * emblems on cloth and pulled the glass of the Super truth serum over its cork. Untradeable, not stackable, no note, no placeholder, not worn.
      */
-    class OwnItem(val name: String, val options: List<String>, val colours: Map<Int, Int> = emptyMap(), val lift: Boolean = true) {
+    class OwnItem(val name: String, val options: List<String>, val colours: Map<Int, Int> = emptyMap(), val lift: Boolean = true, val skull: Double = 1.0) {
+        /** The ledger role of the mesh: a changed mesh is never mistaken for the plain import of the same OSRS model. */
+        val role = if (skull != 1.0) "model_skull" else if (!lift) "model_unlifted" else "model"
+
         fun applyTo(def: ModernItemDef) {
             def.name = name
             def.stackable = 0
@@ -109,9 +113,9 @@ object OsrsItemImportTool {
             def.femaleHeadModel = -1
             def.femaleHeadModel2 = -1
             if (colours.isNotEmpty()) {
-                check(def.colorFind.isEmpty()) { "$name: ${def.id} has a recolour of its own" }
-                def.colorFind = colours.keys.toIntArray()
-                def.colorReplace = colours.values.toIntArray()
+                val all = def.colorFind.zip(def.colorReplace.toTypedArray()).toMap() + colours
+                def.colorFind = all.keys.toIntArray()
+                def.colorReplace = all.values.toIntArray()
             }
         }
     }
@@ -146,7 +150,34 @@ object OsrsItemImportTool {
         options: List<String>,
         colours: Map<Int, Int> = emptyMap(),
         lift: Boolean = true,
-    ) = Spec(source, identity = "store_item:$key", own = OwnItem(name, options, colours, lift))
+        skull: Double = 1.0,
+    ) = Spec(source, identity = "store_item:$key", own = OwnItem(name, options, colours, lift, skull))
+
+    /** The skull and crossbones painted on the lid of a Bounty crate, and the black of its eyes (priority 5; the crate's own black is 0). */
+    private const val CRATE_SKULL = 103
+    private const val CRATE_EYES_PRIORITY = 5
+
+    /** STORE-ITEMS-2912 (owner 29-12): the crate with its skull [times] as large on the lid, so it is still a skull on a 36 x 32 icon. */
+    fun largerSkull(
+        mesh: ByteArray,
+        times: Double,
+    ): ByteArray {
+        val model = Rev667ModelDecoder.decode(mesh)
+        val priority = checkNotNull(model.facePriority) { "a Bounty crate has face priorities" }
+        val skull =
+            (0 until model.faceCount).filter {
+                val colour = model.faceColour[it].toInt() and 0xFFFF
+                colour == CRATE_SKULL || colour == 0 && priority[it].toInt() == CRATE_EYES_PRIORITY
+            }.toSet()
+        fun points(faces: Iterable<Int>) = faces.flatMap { listOf(model.faceA[it], model.faceB[it], model.faceC[it]) }.toSet()
+        val moved = points(skull)
+        check(skull.isNotEmpty() && points((0 until model.faceCount) - skull).none { it in moved }) { "the skull is not a part of its own" }
+        moved.forEach {
+            model.vertexX[it] = (model.vertexX[it] * times).roundToInt()
+            model.vertexZ[it] = (model.vertexZ[it] * times).roundToInt()
+        }
+        return Rev667ModelEncoder.encode(model)
+    }
 
     /**
      * Rev-667 client params, evidenced from real 667 item bytes (ItemOpcodeProbe, 2026-09-13):
@@ -1334,8 +1365,9 @@ object OsrsItemImportTool {
                 storeItem(29531, "brew", "Deadman's Brew", listOf("Drink"), lift = false),
                 storeItem(13302, "key", "Deadman Key", emptyList(), STORE_KEY),
                 storeItem(13302, "fortune_key", "Deadman's Fortune Key", emptyList(), STORE_FORTUNE_KEY),
-                storeItem(28098, "rich_crate", "Dead Rich Crate", listOf("Open", "Rewards")),
-                storeItem(28092, "death_crate", "Death Crate", listOf("Open", "Rewards")),
+                storeItem(28098, "rich_crate", "Dead Rich Crate", listOf("Open", "Rewards"), skull = 1.5),
+                // White skull (owner 29-12 "wit"): its own black one is lost on the dark lid of an icon.
+                storeItem(28092, "death_crate", "Death Crate", listOf("Open", "Rewards"), mapOf(103 to 100), skull = 1.5),
                 storeItem(27622, "cold_chest", "Dead Cold Chest", listOf("Open", "Rewards")),
             ),
             // Deadman: Annihilation's storyline lamps: Fremennik, Elf, Gnome, Mahjarrat 1, Kharidian, Myreque, Dragonkin, Mahjarrat 2 (2686).
@@ -1933,9 +1965,10 @@ object OsrsItemImportTool {
                     } else {
                         val modelIds = entry.def.modelDependencies().values.distinct()
                         val worn = wornModels(entry.def)
-                        val lift = entry.spec.own?.lift ?: true
+                        val own = entry.spec.own
                         fun converted(model: Int): ByteArray {
-                            if (!lift) return OsrsModelConversion.convert(reader, model, dropped, null, null)
+                            if (own != null && !own.lift) return OsrsModelConversion.convert(reader, model, dropped, null, null)
+                            if (own != null && own.skull != 1.0) return largerSkull(convertModel(model), own.skull)
                             // The crossbow animation dummy has no equip slot, but op7 uses its worn models as a weapon.
                             val slot = if (model in worn) {
                                 if (entry.spec.upstreamId == ASCENSION_HAND_ITEM) 3 else entry.def.wearPos1
@@ -1965,7 +1998,7 @@ object OsrsItemImportTool {
                         val models = modelIds.map { model ->
                             val piece = merged[model]
                             ImportBatchOrchestrator.ModelSource("upstream_model:$model",
-                                if (piece == null) (if (lift) "model" else "model_unlifted") else "clue_body_forearm_${if (piece.female) "female" else "male"}",
+                                if (piece == null) (own?.role ?: "model") else "clue_body_forearm_${if (piece.female) "female" else "male"}",
                                 if (piece == null) converted(model) else ClueForearmModel.appendBytes(converted(model), piece))
                         }
                         val forearm = if (removesArms(entry.def)) forearmOps(entry.def, forearmPieces - fullSlots.toSet(), ::converted) else emptyMap()
