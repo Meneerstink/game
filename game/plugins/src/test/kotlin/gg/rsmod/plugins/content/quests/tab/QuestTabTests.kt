@@ -562,7 +562,7 @@ class QuestTabTests {
             page.facts.forEach { f ->
                 assertTrue(width(p11, f.label) + 10 + width(p11, f.value) <= N.I.ROW_W - 12, "${subject.title}: '${f.label}' + '${f.value}' overlap")
             }
-            page.table?.forEach { row -> assertEquals(4, row.size) }
+            page.table?.forEach { row -> assertEquals(3, row.size) } // level, combat XP, skills XP: drops are the same for everyone since 2026-12-29
             val textY = N.I.ROW_Y + rows * N.I.ROW_H + 6
             val n = lines(p11, page.text, N.I.TEXT_W)
             assertTrue(n * 15 <= N.I.TEXT_BOTTOM - textY, "${subject.title}: $n text lines below $rows rows")
@@ -595,8 +595,9 @@ class QuestTabTests {
         assertTrue("60 minutes" in all(Subject.PROTECTION))
         assertTrue("5 minutes" in all(Subject.SKULL) && "6 s" in all(Subject.SKULL))
         val table = QuestTabInfo.page(account.player, Subject.BRACKETS).table!!
-        assertEquals(listOf("Level", "Combat XP", "Skills XP", "Drops"), table.first())
-        assertTrue(table.any { it[0].startsWith("111-126") && it.drop(1) == listOf("15x", "10x", "4x") }, "Armageddon top bracket: $table")
+        assertEquals(listOf("Level", "Combat XP", "Skills XP"), table.first())
+        assertEquals(listOf(listOf("10x", "10x"), listOf("7x", "7x"), listOf("5x", "5x"), listOf("4x", "4x"), listOf("3x", "-")), table.drop(1).map { it.drop(1) }, "owner 2026-12-29")
+        assertTrue("2x as often for everyone, charms 3x" in QuestTabInfo.page(account.player, Subject.BRACKETS).text)
         // DMM-ARMAGEDDON: own combat bracket (D8), 6 s teleport/logout while skulled (D1).
         assertTrue("own combat bracket" in QuestTabInfo.page(account.player, Subject.BRACKETS).text)
         assertTrue("3 - 50" in QuestTabInfo.page(account.player, Subject.BRACKETS).bar, "the bar names the bracket")

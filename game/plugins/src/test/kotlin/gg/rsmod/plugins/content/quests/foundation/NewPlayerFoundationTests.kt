@@ -628,17 +628,17 @@ class NewPlayerFoundationTests {
     // --------------------------------------------------------------------------------------- AFK area
 
     @Test
-    fun `AFK training stops exactly on level 55 and a level 55 skill cannot start`() {
+    fun `AFK training stops exactly on level 40 and a level 40 skill cannot start`() {
         val config = NewPlayerConfig.DEFAULTS
         val account = Account(isNew = true)
         var ticks = 0
         while (AfkArea.train(account.player, Skills.MINING, config)) ticks++
-        assertEquals(SkillSet.getXpForLevel(55), account.skills.getCurrentXp(Skills.MINING))
-        assertEquals(55, account.skills.getMaxLevel(Skills.MINING))
+        assertEquals(SkillSet.getXpForLevel(40), account.skills.getCurrentXp(Skills.MINING))
+        assertEquals(40, account.skills.getMaxLevel(Skills.MINING))
         assertTrue(AfkArea.atCap(account.player, Skills.MINING, config))
         assertEquals(0.0, AfkArea.tickXp(account.player, Skills.MINING, config))
         assertFalse(AfkArea.train(account.player, Skills.MINING, config))
-        assertEquals(SkillSet.getXpForLevel(55), account.skills.getCurrentXp(Skills.MINING))
+        assertEquals(SkillSet.getXpForLevel(40), account.skills.getCurrentXp(Skills.MINING))
         assertTrue(ticks > 1000, "training takes real time at the default rate")
         account.skills.setBaseLevel(Skills.COOKING, 70)
         assertTrue(AfkArea.atCap(account.player, Skills.COOKING, config))
@@ -648,13 +648,13 @@ class NewPlayerFoundationTests {
     // --------------------------------------------------------------------------------------- Summoning
 
     @Test
-    fun `the Summoning start is handed out once and reaches level 55`() {
+    fun `the Summoning start is handed out once and reaches level 40`() {
         val config = NewPlayerConfig.DEFAULTS
         val kit = SummoningKit.compute(config, SummoningKit.WOLF_WHISTLE_XP, SummoningKit.WOLF_WHISTLE_GOLD_CHARMS)
-        // Infusing exactly the kit's pouches from 276 XP ends at level 55 or above.
+        // Infusing exactly the kit's pouches from 276 XP ends at level 40 or above.
         var xp = SummoningKit.WOLF_WHISTLE_XP
         kit.pouches.forEach { (pouch, count) -> repeat(count) { xp += pouch.creationExperience } } // raw: the relaxed mock has no rate (N92)
-        assertTrue(SkillSet.getLevelForXp(xp) >= 55, "kit reaches level ${SkillSet.getLevelForXp(xp)}")
+        assertTrue(SkillSet.getLevelForXp(xp) >= 40, "kit reaches level ${SkillSet.getLevelForXp(xp)}")
         kit.pouches.forEach { (pouch, count) ->
             val shardsNeeded = kit.pouches.entries.sumOf { it.key.shards * it.value }
             assertEquals(shardsNeeded, kit.items.first { it.first == Items.SPIRIT_SHARDS }.second)

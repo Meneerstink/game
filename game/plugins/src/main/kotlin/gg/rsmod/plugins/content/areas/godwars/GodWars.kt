@@ -351,7 +351,7 @@ object GodWars {
 
     /**
      * The piece [npc] drops this kill, or null: Darkan's roll of 0..500 inclusive, a hit at 10 or lower. [rate] is the killer's
-     * Annihilation drop rate (N100, owner 2026-10-18 VRAGEN 34 b = B: the Godwars key pieces get the boost): the chance 11/501
+     * drop rate (2x; N100, owner 2026-10-18 VRAGEN 34 b = B: the Godwars key pieces get the boost): the chance 11/501
      * becomes rate x 11/501 (at most 100 %), the same hit window made [rate] times wider; 1.0 = Darkan's roll unchanged.
      */
     fun rollFrozenKeyPiece(npc: Npc, roll: Int, rate: Double = 1.0): Int? {

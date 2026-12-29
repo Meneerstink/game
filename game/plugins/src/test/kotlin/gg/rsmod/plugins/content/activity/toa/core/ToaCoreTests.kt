@@ -103,8 +103,8 @@ class ToaCoreTests {
                 assertTrue(ToaLoot.Common.values().none { it.osrsItem in winnerDrops }, "purple winner got commons")
             }
         }
-        // 80,000 party points at raid level 300: 80000 / 450000 = 17.8%.
-        assertTrue(purples in 280..440, "purples $purples")
+        // 80,000 party points at raid level 300: 80000 / 450000 = 17.8%, three times that since 2026-12-29 = 53.3%.
+        assertTrue(purples in 980..1155, "purples $purples")
     }
 
     @Test

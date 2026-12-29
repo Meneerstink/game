@@ -649,7 +649,7 @@ class AnnihilationRatesTests {
         val followerId = (6203..6283).first { GodWars.frozenKeyPiece(it) != null && Npc(it, DROP_TILE, world).def.combatLevel in 1..GodWars.KEY_PIECE_MAX_COMBAT }
         val zamorakFollower = Npc(followerId, DROP_TILE, world)
         assertTrue("a Godwars follower the key piece applies to (combat ${zamorakFollower.def.combatLevel})", zamorakFollower.def.combatLevel <= GodWars.KEY_PIECE_MAX_COMBAT)
-        for ((combat, rate) in listOf(3 to 2.0, 70 to 3.0, 90 to 3.0, 126 to 4.0)) {
+        for ((combat, rate) in listOf(3, 70, 90, 126).map { it to 2.0 }) {
             val killer = player("n100g$combat", DROP_TILE)
             setCombat(killer, combat)
             assertEquals("the killer's rate", rate, DropTableFactory.killRate(killer), 0.0)
