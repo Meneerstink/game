@@ -234,7 +234,7 @@ enum class UniquePet(
     // Death's Delegate and Perdu, the weakest of all. His skeleton (1491) is the Guard dog's, so are his bites, his fall and his sounds.
     SCRAP(
         "Scrap", 6968, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 25, 3, 2, 1, 6559, 6557, 6558, Sfx.DOG_ATTACK,
-        Sfx.FOOT_TRAMP_1, Sfx.PET_DOG_BARK, Effect.HOLD, Special.GOOD_BOY, scale = 90, props = listOf(Items.BONES, Items.COOKED_MEAT),
+        Sfx.FOOT_TRAMP_1, Sfx.PET_DOG_BARK, Effect.HOLD, Special.GOOD_BOY, scale = 234, props = listOf(Items.BONES, Items.COOKED_MEAT),
         rise = 6562, defendSound = Sfx.DOG_HIT, deathSound = Sfx.DOG_DEATH,
     ),
 

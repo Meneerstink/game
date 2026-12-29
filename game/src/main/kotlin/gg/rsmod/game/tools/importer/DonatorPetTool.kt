@@ -304,7 +304,8 @@ object DonatorPetTool {
             gear("holy_smoke", "Holy Smoke", 80, bas = GearMeshes.BLESSED_SWORD_BAS),
             gear("jack", "Jack the Rusher", 80, bas = GearMeshes.SCYTHE_BAS),
             // PETSPEC-2912 (owner 2026-12-29: "volg je advies voor alles ook de voorstelle"): the starter pet, the 667 Bulldog with its own body and head.
-            Pet("scrap", "Scrap", 6968, 90, 2400, unique = true, yan = 1900),
+            // Owner 2026-12-29 ("bulldog kan iets groter", size E of the four he saw): 2.6 times the 90 he started at.
+            Pet("scrap", "Scrap", 6968, 234, 2400, unique = true, yan = 1900),
             // SPELER-20261228-23 (owner 2026-12-28: "saradomin bird zamorak bird en guthix bird allemaal combat pets van maken"): the three 667 birds, as large as they are.
             Pet("holy_pecker", "Holy Pecker", 6950, 128, 2000, unique = true, yan = 1900),
             Pet("hot_wing", "Hot Wing", 6953, 128, 2000, unique = true, yan = 1900),
@@ -1031,12 +1032,12 @@ object DonatorPetTool {
     }
 
     /** Rewrites the follower and its Upgraded copy of the [UNIQUE] pets whose looks changed: a [Pet.figure] with its size and stance, a new head. */
-    private fun figures(apply: Boolean) {
+    private fun figures(apply: Boolean, only: String?) {
         val ids = madeIds()
         val mutations = ArrayList<CacheMutation>()
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
         try {
-            for (pet in UNIQUE) {
+            for (pet in UNIQUE.filter { only == null || it.key == only }) {
                 val source = requireNotNull(library.data(INDEX_NPC, pet.sourceNpc ushr 7, pet.sourceNpc and 0x7F)) { "npc ${pet.sourceNpc} missing" }
                 val npc = rows(CLASSIC_PETS_TABLE).first { it[0] == pet.name }[2].trim().toInt()
                 val upgraded = rows(UPGRADES_TABLE).first { it[0].trim().toInt() == npc }[1].trim().toInt()
@@ -1186,7 +1187,7 @@ object DonatorPetTool {
         when (args.getOrNull(0)) {
             "build" -> build("--apply" in args, args.indexOf("--only").takeIf { it >= 0 }?.let { args[it + 1] })
             "meshes" -> remesh("--apply" in args, args.indexOf("--only").takeIf { it >= 0 }?.let { args[it + 1].split(',').toSet() } ?: emptySet())
-            "figures" -> figures("--apply" in args)
+            "figures" -> figures("--apply" in args, args.indexOf("--only").takeIf { it >= 0 }?.let { args[it + 1] })
             "options" -> options("--apply" in args)
             "names" -> names("--apply" in args)
             "headicons" -> headIcons("--apply" in args)
