@@ -45,13 +45,13 @@ class UniquePetsTests {
             PetVoices.load(File(DIR, "pet_voices.tsv"))
         }
 
-        @AfterClass
-        @JvmStatic
         val STARTERS = setOf<FightingPet>(UniquePet.SCRAP, UniquePet.SUSHI_CHEF)
 
         /** Free from Perdu for everybody (owner 2026-12-29 "2 pets ook open"). */
         val OPEN = listOf<FightingPet>(UniquePet.SCRAP, UniquePet.SUSHI_CHEF, UniquePet.KNOCKOUT_BOB)
 
+        @AfterClass
+        @JvmStatic
         fun reset() {
             Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File("does-not-exist"))
         }
