@@ -5,6 +5,7 @@ import gg.rsmod.game.fs.def.StructDef
 import gg.rsmod.game.message.impl.IfSetAngleMessage
 import gg.rsmod.game.message.impl.IfSetPlayerModelSelfMessage
 import gg.rsmod.game.model.Appearance
+import gg.rsmod.game.model.BareKits
 import gg.rsmod.game.model.Gender
 import gg.rsmod.game.model.LegendaryLooks
 import gg.rsmod.game.model.SkinColours
@@ -31,6 +32,8 @@ import gg.rsmod.plugins.api.ext.setComponentText
 import gg.rsmod.plugins.api.ext.topParam
 import gg.rsmod.plugins.api.ext.wristParam
 import gg.rsmod.plugins.content.inter.gameframe.AccountManagement
+import gg.rsmod.plugins.content.skills.summoning.PetColours
+import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorUi as Ui
 
 /**
@@ -60,6 +63,7 @@ object CharacterCreator {
     const val TOP_COLOUR_ENUM = 3282
     const val LEGS_COLOUR_ENUM = 3284
     const val READY_ANIM = 808
+    private const val NO_ANIM = -1
 
     /** doll camera (IF_SETANGLE): measured against the design in the testclient (INTRO-NIEUW logboek) */
     var dollZoom = 525
@@ -121,6 +125,17 @@ object CharacterCreator {
          * look it replaces; Undo steps back, down to the look he had before the window opened (opening starts random).
          */
         val history = ArrayDeque<Snapshot>()
+
+        /** He changed his own character himself (not just the random look it opens with). */
+        var touched = false
+
+        /** The battle pet beside him (owner 2026-12-29), and whether the window now shows that pet; its colours per [PetColours.Part]. */
+        var pet: String? = null
+        var petMode = false
+        var petPart = PetColours.Part.SKIN
+        var petColours = IntArray(PetColours.Part.values().size) { PetColours.ORIGINAL }
+        var petTouched = false
+        val petHistory = ArrayDeque<IntArray>()
     }
 
     class Snapshot(val female: Boolean, val looks: IntArray, val colours: IntArray, val legendaryLook: Int)
@@ -130,6 +145,7 @@ object CharacterCreator {
     fun remember(s: State) {
         s.history.addLast(Snapshot(s.female, s.looks.copyOf(), s.colours.copyOf(), s.legendaryLook))
         while (s.history.size > UNDO_STEPS) s.history.removeFirst()
+        s.touched = true
     }
 
     /** Back to the look before the last change; false when there is nothing left to undo. */
@@ -145,6 +161,12 @@ object CharacterCreator {
 
     fun undo(player: Player) {
         val s = state(player) ?: return
+        if (s.petMode) {
+            val last = s.petHistory.removeLastOrNull()
+            if (last == null) player.message("There is nothing to undo.") else s.petColours = last
+            refreshAll(player, s)
+            return
+        }
         if (!undo(s)) {
             player.message("There is nothing to undo.")
             return
@@ -291,6 +313,8 @@ object CharacterCreator {
         player.attr[STATE] = state
         // INTRO-NIEUW/61 (eigenaar 12-12): opening later starts random too; the X keeps the player's real look.
         randomise(player, state, refresh = false)
+        state.touched = false
+        if (!firstLogin) findPet(player, state)
         mount(player, state)
         player.timers[POSITION_CHECK] = 1
     }
@@ -391,8 +415,153 @@ object CharacterCreator {
             state.shownColour.clear()
             mount(player, state)
         }
+        if (!state.firstLogin && PetColours.following(player) != state.pet) {
+            findPet(player, state)
+            if (!state.petMode) showCharacter(player, state)
+            refreshAll(player, state)
+        }
         player.timers[POSITION_CHECK] = 1
     }
+
+    // ------------------------------------------------------------------ the battle pet (owner 2026-12-29)
+
+    /** The pet that follows him now, with the colours he saved for it; another pet (or none) ends what he was choosing for the last one. */
+    private fun findPet(
+        player: Player,
+        s: State,
+    ) {
+        s.pet = PetColours.following(player)
+        s.petHistory.clear()
+        s.petTouched = false
+        val pet = s.pet
+        if (pet == null) {
+            s.petMode = false
+            return
+        }
+        s.petColours = PetColours.choices(player, pet)
+        val parts = PetColours.look(pet)!!.parts
+        if (s.petPart !in parts) s.petPart = parts.keys.first()
+    }
+
+    /**
+     * The Battle pet button. The window opens with a random look on the character: who comes for his pet only, keeps the look he has, also when he
+     * presses Save.
+     */
+    fun selectPet(player: Player) {
+        val s = state(player) ?: return
+        if (s.pet == null || s.petMode) return
+        if (!s.touched) while (undo(s)) Unit
+        s.petMode = true
+        s.memberTab = false
+        s.petPart = PetColours.look(s.pet!!)!!.parts.keys.first()
+        player.setComponentAnim(Ui.INTERFACE, Ui.DOLL, NO_ANIM)
+        refreshAll(player, s)
+    }
+
+    private fun showCharacter(
+        player: Player,
+        s: State,
+    ) {
+        s.petMode = false
+        player.setComponentAnim(Ui.INTERFACE, Ui.DOLL, READY_ANIM)
+    }
+
+    /** The button left of Save: back to the skin colours, or from the pet back to his own character. */
+    fun backToColours(player: Player) {
+        val s = state(player) ?: return
+        if (s.petMode) showCharacter(player, s)
+        selectPart(player, PART_SKIN)
+    }
+
+    fun selectPetColour(
+        player: Player,
+        choice: Int,
+    ) {
+        val s = state(player) ?: return
+        if (!s.petMode) return
+        if (choice != PetColours.ORIGINAL && PetColours.colour(choice) == null || choice >= PetColours.HAIR_FIRST && s.petPart == PetColours.Part.SKIN) return
+        if (s.petColours[s.petPart.ordinal] == choice) return
+        rememberPet(s)
+        s.petColours[s.petPart.ordinal] = choice
+        refreshAll(player, s)
+    }
+
+    private fun rememberPet(s: State) {
+        s.petHistory.addLast(s.petColours.copyOf())
+        while (s.petHistory.size > UNDO_STEPS) s.petHistory.removeFirst()
+        s.petTouched = true
+    }
+
+    /** Randomise for the pet: every part another colour, only colours he may keep. */
+    private fun randomisePet(
+        player: Player,
+        s: State,
+    ) {
+        val rights = CharacterCreatorRules.rights(player)
+        val skins = CharacterCreatorRules.randomSkins(freeSkins(player).toList(), rights)
+        val hairs = PetColours.HAIR_COLOURS.indices.map { PetColours.HAIR_FIRST + it } + skins.filter { it >= SkinColours.FIRST_EXTRA }
+        rememberPet(s)
+        PetColours.look(s.pet!!)!!.parts.keys.forEach { part ->
+            s.petColours[part.ordinal] = (if (part == PetColours.Part.SKIN) skins else hairs).filter { it != s.petColours[part.ordinal] }.random()
+        }
+        refreshAll(player, s)
+    }
+
+    /** Save for the pet: a colour he may not use is not kept, the part keeps what it had. */
+    private fun savePet(
+        player: Player,
+        s: State,
+        rights: CharacterCreatorRules.Rights,
+    ) {
+        val pet = s.pet ?: return
+        if (!s.petTouched) return
+        val before = PetColours.choices(player, pet)
+        val chosen = s.petColours.copyOf()
+        PetColours.Part.values().forEach { part ->
+            val tried = chosen[part.ordinal]
+            if (tried == before[part.ordinal] || PetColours.allowed(part, tried, rights)) return@forEach
+            chosen[part.ordinal] = before[part.ordinal]
+            val why = if (SkinColours.tierOf(tried) == SkinColours.Tier.UNLOCK) "is unlocked in game" else "is a 78 Member colour"
+            player.message("${skinName(player, tried)} $why: the ${part.label} of $pet stays as it was.")
+        }
+        PetColours.save(player, pet, chosen)
+    }
+
+    // ------------------------------------------------------------------ no top, no trousers (owner 2026-12-29)
+
+    /** The first row of Top ("No top") and Legs ("No trousers"). */
+    fun selectBare(player: Player) {
+        val s = state(player) ?: return
+        if (s.petMode || s.part != PART_TOP && s.part != PART_LEGS || isBare(s, s.part)) return
+        remember(s)
+        if (s.part == PART_TOP) bareTop(player, s) else s.looks[lookSlot(PART_LEGS)] = BareKits.legs(s.female)
+        s.legendaryLook = -1
+        s.random = false
+        refreshAll(player, s)
+    }
+
+    private fun bareTop(
+        player: Player,
+        s: State,
+    ) {
+        s.looks[lookSlot(PART_TOP)] = BareKits.top(s.female)
+        s.looks[lookSlot(PART_ARMS)] = BareKits.arms(s.female)
+        val hands = styleList(listKey(PART_HANDS, s.female)!!)
+        s.looks[lookSlot(PART_HANDS)] = kitOf(player, hands, hands.names.indexOf("Bare arms").coerceAtLeast(0))
+    }
+
+    fun isBare(
+        s: State,
+        part: Int,
+    ): Boolean =
+        when (part) {
+            PART_TOP -> BareKits.isTop(s.looks[2])
+            PART_LEGS -> BareKits.isLegs(s.looks[5])
+            else -> false
+        }
+
+    /** Arms and Hands have nothing to choose: the top has sleeves of its own, or there is no top. */
+    private fun fixedArms(s: State): Boolean = fullBodyStyle(s.looks[2], gender(s)) || BareKits.isTop(s.looks[2])
 
     private fun hash(component: Int) = (Ui.INTERFACE shl 16) or component
 
@@ -403,6 +572,14 @@ object CharacterCreator {
         part: Int,
     ) {
         val s = state(player) ?: return
+        if (s.petMode) {
+            // Skin, Hair and Beard are now those of the pet; the rest of the list is greyed out
+            val wanted = PetColours.Part.values().getOrNull(part) ?: return
+            if (wanted !in PetColours.look(s.pet!!)!!.parts) return
+            s.petPart = wanted
+            refreshAll(player, s)
+            return
+        }
         s.part = part
         s.memberTab = false
         s.random = false
@@ -414,7 +591,9 @@ object CharacterCreator {
         female: Boolean,
     ) {
         val s = state(player) ?: return
-        if (s.female == female) return
+        if (s.petMode || s.female == female) return
+        val bareTop = isBare(s, PART_TOP)
+        val bareLegs = isBare(s, PART_LEGS)
         remember(s)
         // keep every list position (clamped), like the makeover mage keeps the clothing close (swapLook)
         val rows = IntArray(7) { -1 }
@@ -432,6 +611,8 @@ object CharacterCreator {
             if (row >= 0) s.looks[lookSlot(part)] = kitOf(player, list, row.coerceAtMost(list.names.size - 1))
         }
         fixSleeves(player, s)
+        if (bareTop) bareTop(player, s)
+        if (bareLegs) s.looks[lookSlot(PART_LEGS)] = BareKits.legs(female)
         s.random = false
         refreshAll(player, s)
     }
@@ -442,10 +623,11 @@ object CharacterCreator {
         row: Int,
     ) {
         val s = state(player) ?: return
+        if (s.petMode) return
         val part = (PART_HAIR..PART_LEGS).firstOrNull { listKey(it, s.female) == key } ?: return
         val list = styleList(key)
         if (row !in list.names.indices) return
-        if ((part == PART_ARMS || part == PART_HANDS) && fullBodyStyle(s.looks[2], gender(s))) return
+        if ((part == PART_ARMS || part == PART_HANDS) && fixedArms(s)) return
         remember(s)
         s.looks[lookSlot(part)] = kitOf(player, list, row)
         if (part == PART_TOP) fixSleeves(player, s)
@@ -461,6 +643,10 @@ object CharacterCreator {
     ) {
         val s = state(player) ?: return
         if (index !in 0 until 16) return
+        if (s.petMode) {
+            if (set == "hair") selectPetColour(player, PetColours.HAIR_FIRST + index)
+            return
+        }
         remember(s)
         s.colours[colourSlot(set)] = colourValues(player, set)[index]
         s.legendaryLook = -1
@@ -474,6 +660,7 @@ object CharacterCreator {
     ) {
         val s = state(player) ?: return
         if (SkinColours.tierOf(index) == null || SkinColours.tierOf(index) == SkinColours.Tier.CANDIDATE) return
+        if (s.petMode) return selectPetColour(player, index)
         remember(s)
         s.colours[CharacterCreatorRules.SKIN_COLOUR] = index
         if (CharacterCreatorRules.skinAllowed(index, CharacterCreatorRules.Rights(member = false, legendary = false, unlockedMask = 0))) {
@@ -506,6 +693,7 @@ object CharacterCreator {
         looks: List<Int> = CharacterCreatorRules.randomLooks(CharacterCreatorRules.rights(player)),
         refresh: Boolean = true,
     ) {
+        if (s.petMode) return randomisePet(player, s)
         val rnd = java.util.concurrent.ThreadLocalRandom.current()
         remember(s)
         val oldLook = s.legendaryLook
@@ -560,6 +748,7 @@ object CharacterCreator {
                 rights,
                 fallbackSkin(player, s, rights),
             )
+        savePet(player, s, rights)
         discard(player)
         val renderAnim = player.appearance.renderAnim
         player.appearance = Appearance(result.looks, result.colours, gender(s)).also { it.renderAnim = renderAnim }
@@ -596,7 +785,7 @@ object CharacterCreator {
             }
             if (arms >= 0) s.looks[3] = arms
             if (wrists >= 0) s.looks[4] = wrists
-        } else if (fullBodyStyle(s.looks[3], gender(s)) || s.looks[3] < 0) {
+        } else if (fullBodyStyle(s.looks[3], gender(s)) || s.looks[3] < 0 || s.looks[3] == BareKits.arms(s.female)) {
             s.looks[3] = if (s.female) 61 else 26
             s.looks[4] = if (s.female) 68 else 34
         }
@@ -637,9 +826,10 @@ object CharacterCreator {
     ) {
         player.creatorPreview = preview(s)
         player.addBlock(UpdateBlockType.APPEARANCE)
+        tellWindow(player, s)
         // parts
         Ui.PARTS.indices.forEach { i ->
-            val selected = i == s.part && !s.memberTab
+            val selected = i == s.part && !s.memberTab && !s.petMode
             hide(player, Ui.PART_ON[i], !selected)
             hide(player, Ui.PART_OFF[i], selected)
             text(player, Ui.PART_TEXT[i], col(NORMAL_TEXT, Ui.PARTS[i]))
@@ -648,11 +838,25 @@ object CharacterCreator {
         hide(player, Ui.RADIO_MALE_OFF, !s.female)
         hide(player, Ui.RADIO_FEMALE_ON, !s.female)
         hide(player, Ui.RADIO_FEMALE_OFF, s.female)
-        val skinPanel = s.part == PART_SKIN
+        val petHair = s.petMode && s.petPart != PetColours.Part.SKIN
+        val skinPanel = s.part == PART_SKIN || s.petMode
         hide(player, Ui.APPEARANCE_TAB_MARKER, s.memberTab)
         hide(player, Ui.MEMBER_TAB_MARKER, !s.memberTab)
         hide(player, Ui.PANEL_SKIN, s.memberTab || !skinPanel)
-        hide(player, Ui.PANEL_LIST, s.memberTab || skinPanel)
+        hide(player, Ui.PANEL_LIST, s.memberTab || skinPanel && !petHair)
+        // Under hair and beard of a pet the free colours are the sixteen hair colours, on the places of the free skins.
+        Ui.SKIN_FREE_CLICK.forEach { hide(player, it, petHair) }
+        if (petHair) {
+            Ui.LISTS.forEach { hide(player, it.layer, true) }
+            Ui.COLOURS.forEach { (set, colours) -> hide(player, colours.layer, set != "hair") }
+        }
+        val petParts = s.pet?.takeIf { s.petMode }?.let { PetColours.look(it)?.parts?.keys }.orEmpty()
+        Ui.PART_CLICK.forEachIndexed { i, click -> hide(player, click, s.petMode && PetColours.Part.values().getOrNull(i) !in petParts) }
+        hide(player, Ui.CLICK_GENDER_MALE, s.petMode)
+        hide(player, Ui.CLICK_GENDER_FEMALE, s.petMode)
+        hide(player, Ui.CLICK_BARE, !s.petMode && s.part != PART_TOP && s.part != PART_LEGS)
+        hide(player, Ui.CLICK_COLOURS, !s.petMode && s.part == PART_SKIN)
+        hide(player, Ui.CLICK_PART_PET, s.pet == null)
         hide(player, Ui.PANEL_LOOKS, !s.memberTab)
         when {
             s.memberTab -> drawMemberLooks(player, s)
@@ -660,7 +864,34 @@ object CharacterCreator {
             else -> drawList(player, s)
         }
         drawPlay(player, s)
-        text(player, Ui.UNDO_TEXT, col(if (s.history.isEmpty()) UNDO_EMPTY else NORMAL_TEXT, "Undo"))
+        text(player, Ui.UNDO_TEXT, col(if (if (s.petMode) s.petHistory.isEmpty() else s.history.isEmpty()) UNDO_EMPTY else NORMAL_TEXT, "Undo"))
+    }
+
+    /**
+     * What the components can not say: whether top or trousers are off, and the battle pet - its npc, whether the window shows it, the part, which parts it has
+     * (bits), the chosen colour as the client counts them (free 0-13, member, unlock, 100 + hair colour; -1 its own) and, apart, the colours on the model.
+     */
+    private fun tellWindow(
+        player: Player,
+        s: State,
+    ) {
+        val pet = s.pet
+        val npc = if (pet == null) null else Pets.current(player)
+        val parts = pet?.let { PetColours.look(it)?.parts?.keys }.orEmpty().sumOf { 1 shl it.ordinal }
+        val choice = s.petColours[s.petPart.ordinal]
+        val order = freeSkins(player).toList() + memberSkins + unlockSkins
+        val shown = if (choice >= PetColours.HAIR_FIRST) choice else order.indexOf(choice)
+        ClientHud.send(
+            player,
+            "creator|${if (!s.petMode && isBare(s, s.part)) 1 else 0}|${if (npc == null) "" else pet}|${npc?.id ?: -1}|${if (s.petMode) 1 else 0}|${s.petPart.ordinal}|$parts|$shown|" +
+                "${pet?.let { PetColours.look(it)?.parts?.get(s.petPart)?.words?.first() } ?: 0}|" +
+                PetColours.Part.values().joinToString("|") { part ->
+                    pet?.let { PetColours.look(it)?.parts?.get(part) }?.let { it.words.joinToString(",") + if (it.below > 0) "@${it.below}" else "" }.orEmpty()
+                },
+        )
+        if (npc != null && s.petMode) {
+            ClientHud.send(player, "creatorcol|" + PetColours.changes(pet!!, s.petColours).joinToString(";") { "${it.source}:${it.target}:${it.beardBelow}" })
+        }
     }
 
     /** A new player enters the game with this button; everybody else only saves a look (owner 2026-12-26). */
@@ -688,7 +919,7 @@ object CharacterCreator {
         s: State,
     ) {
         val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
-        val selectedSkin = skin.takeIf { s.legendaryLook < 0 }
+        val selectedSkin = skin.takeIf { s.legendaryLook < 0 && !s.petMode }
         val free = freeSkins(player)
         free.forEachIndexed { i, idx ->
             hide(player, Ui.SKIN_FREE_ON[i], idx != selectedSkin)
@@ -789,7 +1020,8 @@ object CharacterCreator {
             }
             s.highlighted[key] = row
         }
-        val sleeves = (part == PART_ARMS || part == PART_HANDS) && fullBodyStyle(s.looks[2], gender(s))
-        listStatus(player, if (row >= 0) list.names[row] else "-", if (sleeves) "This top has its own sleeves" else "Available now")
+        val sleeves = (part == PART_ARMS || part == PART_HANDS) && fixedArms(s)
+        val note = if (BareKits.isTop(s.looks[2])) "This top is off: bare arms" else "This top has its own sleeves"
+        listStatus(player, if (row >= 0) list.names[row] else "-", if (sleeves) note else "Available now")
     }
 }

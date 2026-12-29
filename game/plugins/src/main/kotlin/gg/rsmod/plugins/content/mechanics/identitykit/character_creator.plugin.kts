@@ -19,6 +19,15 @@ on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_GENDER_MALE) { Charac
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_GENDER_FEMALE) { CharacterCreator.selectGender(player, female = true) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_RANDOMISE) { if (CharacterCreator.isOpen(player)) CharacterCreator.randomise(player) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_UNDO) { CharacterCreator.undo(player) }
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_BARE) {
+    if (CharacterCreator.state(player)?.petMode == true) {
+        CharacterCreator.selectPetColour(player, gg.rsmod.plugins.content.skills.summoning.PetColours.ORIGINAL)
+    } else {
+        CharacterCreator.selectBare(player)
+    }
+}
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_COLOURS) { CharacterCreator.backToColours(player) }
+on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_PART_PET) { CharacterCreator.selectPet(player) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_STORE) { CharacterCreator.openStore(player) }
 
 Ui.SKIN_FREE_CLICK.forEachIndexed { i, component ->

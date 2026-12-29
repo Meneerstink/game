@@ -221,6 +221,7 @@ npcs:
     - FACE_TILE # 8
     - COMBAT_LEVEL # 10
     - ANIMATION # 11
+    - CUSTOMISE # 0x800
     - GFX_2 # SPOTANIM1 0x1000
     - GFX # 15
     - RECOL # RECOL 0x200 (DONATOR-WAPENS-CHECK/13; the client reads it last)
@@ -290,6 +291,14 @@ npcs:
           type: SHORT
         - name: delay
           type: BYTE
+
+    # NpcExtendedInfoFlag.CUSTOMISE (0x800): one g1_alt3 with flags, the rest is written by NpcUpdateBlockSegment.
+    - block: CUSTOMISE
+      bit: 0x800
+      structure:
+        - name: flags
+          type: BYTE
+          trans: SUBTRACT
 
     # Four spot-anim slots (client NPCList: SPOTANIM0..3). SPOTANIM0: ig2, g4_alt3, g1_alt2
     - block: GFX

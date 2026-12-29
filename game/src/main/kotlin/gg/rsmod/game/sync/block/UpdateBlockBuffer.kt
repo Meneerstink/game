@@ -84,6 +84,14 @@ class UpdateBlockBuffer {
 
     var recolour = Recolour(0, 0, 0, 0, 0, 0)
 
+    /**
+     * [UpdateBlockType.CUSTOMISE]: the faces of the npc's own model with colour [source] get [target]. [beardBelow] > 0: only those of a beard, in front of the
+     * neck and lower than this height (a hairstyle and a beard often have the same colour word).
+     */
+    data class NpcColour(val source: Int, val target: Int, val beardBelow: Int = 0)
+
+    var npcColours: List<NpcColour> = emptyList()
+
     val hits = mutableListOf<Hit>()
 
     fun isDirty(): Boolean = mask != 0

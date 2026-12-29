@@ -26,6 +26,7 @@ class NpcUpdateBlockSegment(
         var forceFaceTile = false
         var forceCombatLevel = false
         var forceName = false
+        var forceColours = false
 
         if (newAddition) {
             if (npc.blockBuffer.faceDegrees != 0) {
@@ -50,7 +51,13 @@ class NpcUpdateBlockSegment(
                 mask = mask or blocks.updateBlocks[UpdateBlockType.NAME]!!.bit
                 forceName = true
             }
+            if (npc.blockBuffer.npcColours.isNotEmpty()) {
+                mask = mask or blocks.updateBlocks[UpdateBlockType.CUSTOMISE]!!.bit
+                forceColours = true
+            }
         }
+        val coloursRead = observer?.readsNpcColours == true
+        if (!coloursRead) mask = mask and (blocks.updateBlocks[UpdateBlockType.CUSTOMISE]?.bit ?: 0).inv()
 
         /*
          * The npc mask is up to three bytes, not one. `NPCList` reads one byte, then a second
@@ -82,9 +89,10 @@ class NpcUpdateBlockSegment(
                     UpdateBlockType.FACE_PAWN -> forceFacePawn
                     UpdateBlockType.COMBAT_LEVEL -> forceCombatLevel
                     UpdateBlockType.NAME -> forceName
+                    UpdateBlockType.CUSTOMISE -> forceColours
                     else -> false
                 }
-            if (npc.hasBlock(blockType) || force) {
+            if ((npc.hasBlock(blockType) || force) && (coloursRead || blockType != UpdateBlockType.CUSTOMISE)) {
                 write(buf, blockType)
             }
         }
@@ -157,6 +165,21 @@ class NpcUpdateBlockSegment(
 
             UpdateBlockType.RECOL -> {
                 gg.rsmod.game.sync.block.RecolourBlock.write(buf, blocks.updateBlocks[blockType]!!, npc.blockBuffer.recolour)
+            }
+
+            // The 78 form of the client's block (flag 0x10): pairs of colours of the model itself; 0x1 = back to its own.
+            UpdateBlockType.CUSTOMISE -> {
+                val v = blocks.updateBlocks[blockType]!!.values
+                val colours = npc.blockBuffer.npcColours
+                buf.put(v[0].type, v[0].order, v[0].transformation, if (colours.isEmpty()) 0x1 else 0x10)
+                if (colours.isNotEmpty()) {
+                    buf.put(DataType.BYTE, colours.size)
+                    for (colour in colours) {
+                        buf.put(DataType.SHORT, colour.source)
+                        buf.put(DataType.SHORT, colour.target)
+                        buf.put(DataType.SHORT, colour.beardBelow)
+                    }
+                }
             }
 
             // The client puts its cached NPCType name back for "" or that same name.

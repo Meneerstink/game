@@ -350,10 +350,54 @@ object CharacterCreatorInterfaceTool {
         println("VERIFY_OK transaction=${transaction.id}")
     }
 
+    /**
+     * Owner 29-12-2026: "optie om de broek en top uit te doen", "knop om terug te keren naar de kleuren", "ook je battlepet aan te passen". Three click areas
+     * behind the last one of window 1244; the client gives them their place and look (CharacterCreatorLayout CLICK_BARE, CLICK_COLOURS, CLICK_PART_PET).
+     */
+    val EXTRA_CLICKS =
+        listOf("No top", "Skin colours", "Battle pet").mapIndexed { i, op ->
+            Row(1486 + i, 2, "layer", 0, 0, 10, 10, hidden = true, extra = mapOf("ops" to op))
+        }
+
+    /** `--extra-clicks`: only [EXTRA_CLICKS]; everything else of the window stays byte for byte. */
+    private fun extraClicks(apply: Boolean) {
+        val sha1 = { bytes: ByteArray -> java.security.MessageDigest.getInstance("SHA-1").digest(bytes).joinToString("") { "%02x".format(it) } }
+        val library = com.displee.cache.CacheLibrary(LootKeyInterfaceImportTool.TARGETS[0])
+        val mutations =
+            try {
+                val present = requireNotNull(library.index(LootKeyInterfaceImportTool.INDEX_INTERFACES).archive(INTERFACE_ID)).fileIds().toList()
+                check((0..1485).all { it in present } && present.all { it <= EXTRA_CLICKS.last().id }) { "window $INTERFACE_ID has components ${present.minOrNull()}..${present.maxOrNull()}" }
+                EXTRA_CLICKS.mapNotNull { row ->
+                    val now = library.data(LootKeyInterfaceImportTool.INDEX_INTERFACES, INTERFACE_ID, row.id)
+                    val next = encode(row, emptyMap())
+                    if (now != null && now.contentEquals(next)) {
+                        null
+                    } else {
+                        CacheMutation(LootKeyInterfaceImportTool.INDEX_INTERFACES, INTERFACE_ID, row.id, next, "click area ${row.id} '${row.extra["ops"]}'", now?.let(sha1))
+                    }
+                }
+            } finally {
+                library.close()
+            }
+        if (mutations.isEmpty()) return println("NOTHING_TO_DO")
+        val transaction = CacheTransaction(targets = LootKeyInterfaceImportTool.TARGETS, mutations = mutations)
+        val plan = transaction.preflight()
+        val errors = transaction.blockingErrors(plan)
+        errors.forEach { println("  BLOCKED: $it") }
+        check(errors.isEmpty()) { "preflight blocked; nothing written" }
+        if (!apply) return println("DRY RUN: pass --apply to write ${mutations.map { it.label }}")
+        val applied = transaction.apply(plan)
+        val problems = transaction.verify()
+        println("APPLIED ${applied.applied} skipped=${applied.skipped} journal=${applied.journalDir}")
+        check(problems.isEmpty()) { "verify failed: $problems" }
+        println("VERIFY_OK transaction=${transaction.id}")
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
         if ("--account-text" in args) return accountText(apply)
+        if ("--extra-clicks" in args) return extraClicks(apply)
         val creatorModal = "--creator-modal" in args
         val dir = File(args.firstOrNull { it.startsWith("--dir=") }?.substringAfter('=') ?: DEFAULT_DIR)
         // Later journals can replace a subset of the original interface (for example just the camera).
