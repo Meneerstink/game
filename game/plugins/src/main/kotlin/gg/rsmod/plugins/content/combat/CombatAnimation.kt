@@ -436,9 +436,9 @@ enum class CombatAnimation(
     // GRAPPIG-2912 ([gg.rsmod.plugins.content.items.osrs.FunnyGear]): the OSRS moves HUMAN_SKI_ATTACK / _DEFEND, HUMAN_CARROT_SWORD_ATTACK and
     // HUMAN_APE_ATTACK / _DEFEND; the baguette swings like a sword (Near-Reality item definitions: 390).
     SKIS_OWN(
-        style(CombatStyle.FIRST, Animation(FunnyGear.seq(9347)).crush),
-        style(CombatStyle.SECOND, Animation(FunnyGear.seq(9347)).crush),
-        style(CombatStyle.THIRD, Animation(FunnyGear.seq(9347)).crush),
+        style(CombatStyle.FIRST, Animation(FunnyGear.seq(9347))),
+        style(CombatStyle.SECOND, Animation(FunnyGear.seq(9347))),
+        style(CombatStyle.THIRD, Animation(FunnyGear.seq(9347))),
         blockAnimation = Animation(FunnyGear.seq(9348)),
         itemIds = FunnyGear.ids(26649),
     ),

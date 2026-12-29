@@ -67,7 +67,7 @@ object FunnyGear {
 
     fun id(osrs: Int): Int? = byOsrs[osrs]
 
-    fun ids(vararg osrs: Int): List<Int> = osrs.mapNotNull { byOsrs[it] }
+    fun ids(vararg osrs: Int): List<Int> = osrs.toList().mapNotNull { byOsrs[it] }
 
     fun seq(osrs: Int): Int = sequences[osrs] ?: -1
 
