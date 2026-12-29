@@ -56,10 +56,10 @@ class DonatorPetsTests {
 
             val upNpc = assertNotNull(Pets.upgradedNpc(v.npc), "$name has no Upgraded npc")
             val up = defs.get(NpcDef::class.java, upNpc)
-            assertEquals("Upgraded $name", up.name)
+            assertEquals(BurdenTrinkets.upgradedName(name), up.name)
             assertTrue("Store" in up.options.filterNotNull() && "Pick-up" in up.options.filterNotNull(), "Upgraded $name ops ${up.options.toList()}")
             val upItem = assertNotNull(Pets.upgradedItems.firstOrNull { Pets.baseItemOf(it) == v.item }, "$name has no Upgraded item")
-            assertEquals("Upgraded $name", defs.get(ItemDef::class.java, upItem).name)
+            assertEquals(BurdenTrinkets.upgradedName(name), defs.get(ItemDef::class.java, upItem).name)
 
             assertNotNull(PetVoices.idleVoiceOf(v.npc), "$name has no voice")
             // BARROWS-PETS-2512: the brothers have their own conversations (BarrowsPetTalk).

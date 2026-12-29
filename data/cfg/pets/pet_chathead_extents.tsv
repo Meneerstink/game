@@ -823,10 +823,10 @@
 16121	panel	68	79	76	56	Trahaearn
 16123	dialogue	92	63	71	62	Annihilation
 16123	panel	100	55	78	63	Annihilation
-16125	dialogue	51	53	66	54	Morrigan
-16125	panel	56	45	71	51	Morrigan
-16127	dialogue	55	61	59	45	Zuriel
-16127	panel	60	55	65	45	Zuriel
+16125	dialogue	51	53	66	54	Loose Cannon
+16125	panel	56	45	71	51	Loose Cannon
+16127	dialogue	55	61	59	45	Slow Death
+16127	panel	60	55	65	45	Slow Death
 16129	dialogue	61	54	100	60	Deadman
 16129	panel	70	45	114	57	Deadman
 16131	dialogue	50	55	40	40	Cold Blooded
@@ -835,3 +835,11 @@
 16133	panel	49	35	39	43	Holy Smoke
 16135	dialogue	64	64	76	70	Jack the Rusher
 16135	panel	70	48	68	59	Jack the Rusher
+16148	dialogue	31	27	40	31	Scrap
+16148	panel	35	24	42	31	Scrap
+16150	dialogue	30	53	40	35	Holy Pecker
+16150	panel	29	49	44	36	Holy Pecker
+16152	dialogue	30	53	40	35	Hot Wing
+16152	panel	31	49	44	36	Hot Wing
+16154	dialogue	30	53	40	35	Tweet of Guthix
+16154	panel	32	49	44	36	Tweet of Guthix

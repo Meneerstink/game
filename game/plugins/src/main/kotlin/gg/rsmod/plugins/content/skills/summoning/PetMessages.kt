@@ -20,22 +20,30 @@ import java.lang.ref.WeakReference
  */
 object PetMessages {
     /**
-     * PETMELD-2812, his "optie 7": whole lines in bright colours with a black shadow. What your own pet does is gold, what is bad for you
-     * (somebody else's pet, your own defeated) red, what is good for you (rested, a pet you defeated) green. A refusal stays plain black.
+     * PETSPEC-2912 (owner 2026-12-29: "volg je advies voor alles ook de voorstelle"), plate PETS-DEEL2-2912/2-KLEUREN-KEUZE, E: his name in brackets, then a
+     * short white line, all with a black shadow. The name is blue for what your own pet does, red for what is bad for you (somebody else's pet, your own
+     * defeated), green for what is good for you (rested, ready, a pet you defeated). A refusal stays plain black.
      */
-    const val OURS = "<col=ffc83c><shad=000000>"
-    const val THEIRS = "<col=ff4b3c><shad=000000>"
+    const val OURS = "<col=6ec8ff><shad=000000>"
+    const val THEIRS = "<col=ff5a4a><shad=000000>"
     const val GOOD = "<col=5ae650><shad=000000>"
+    const val SAYS = "<col=ffffff><shad=000000>"
 
-    /** [text] in [colour] to its end: a name with a colour of its own would end it early. */
-    fun coloured(
+    /** "[who] text", [who] in [colour]; a monster's name with a colour of its own does not take the rest of the line with it. */
+    fun line(
         colour: String,
+        who: String,
         text: String,
-    ): String = colour + text.replace("</col>", "</col>$colour")
+    ): String = "$colour[$who]</col> $SAYS${text.replaceFirstChar { it.uppercase() }.replace("</col>", "</col><col=ffffff>")}"
+
+    /** Whose pet it is, for somebody else. */
+    private fun his(
+        owner: String,
+        pet: FightingPet,
+    ) = "$owner's ${pet.petName}"
 
     /**
-     * `{pet}` the pet, `{e}` the enemy, `{b}` the owner, `{n}` the real number (points drained, hitpoints healed); null when that side has
-     * nothing to read.
+     * What stands behind the name: `{e}` the enemy, `{n}` the real number (points drained, hitpoints healed); null when that side has nothing to read.
      */
     class Line(
         val ours: String?,
@@ -43,12 +51,12 @@ object PetMessages {
     )
 
     /** The owner sees it himself; the player who is attacked is warned. */
-    val FIGHTS = Line(null, "{b}'s {pet} is attacking you!")
-    val FREEZES = Line("{pet} has frozen {e}!", "You have been frozen by {b}'s {pet}!")
-    const val DEFEATED = "You have defeated {b}'s {pet}!"
-    const val RECOVERED = "{pet} is ready to fight again."
-    const val TO_BACKPACK = "{pet} has been defeated and returns to your backpack."
-    const val TO_PERDU = "{pet} has been defeated. Your backpack is full, so Perdu at the Grand Exchange has your pet."
+    val FIGHTS = Line(null, "Attacks you!")
+    val FREEZES = Line("{e} is frozen!", "You are frozen!")
+    const val DEFEATED = "Defeated by you!"
+    const val RECOVERED = "Ready to fight."
+    const val TO_BACKPACK = "Defeated. Back in your backpack."
+    const val TO_PERDU = "Defeated. Your backpack is full: Perdu at the Grand Exchange has your pet."
 
     /** Refusals, in plain black. */
     const val OWN_PET = "You can't attack your own pet!"
@@ -58,74 +66,129 @@ object PetMessages {
 
     val EFFECTS: Map<FightingPet, Line> =
         mapOf(
-            BarrowsPets.Brother.AHRIM to Line("{pet} drains {e}'s Strength.", "{b}'s {pet} drains your Strength."),
-            BarrowsPets.Brother.GUTHAN to Line("{pet} feeds on {e} and heals {n}.", "{b}'s {pet} feeds on you and heals {n}."),
-            BarrowsPets.Brother.KARIL to Line("{pet} drains {e}'s Ranged.", "{b}'s {pet} drains your Ranged."),
-            BarrowsPets.Brother.TORAG to Line("{pet} drains {e}'s Defence.", "{b}'s {pet} drains your Defence."),
-            BarrowsPets.Brother.VERAC to Line("{pet} hits straight through {e}'s armour.", "{b}'s {pet} hits straight through your armour."),
-            UniquePet.LIL_DICK to Line("{pet} drains {n} Prayer points from {e}.", "{b}'s {pet} drains {n} of your Prayer points."),
-            UniquePet.COW1337 to Line("{pet} slaughters the cow. Cows never learn!", null),
-            UniquePet.SMALL_MARK to Line("{pet} drinks {e}'s blood and heals {n}.", "{b}'s {pet} drinks your blood and heals {n}."),
-            UniquePet.STRANGER to Line("{pet} has poisoned {e}!", "You have been poisoned by {b}'s {pet}!"),
-            UniquePet.HOPELESS_CREATURE to Line("{pet} eats along with {e} and heals {n}.", "{b}'s {pet} eats along with you and heals {n}."),
-            UniquePet.FEAR_REAPER to Line("{pet} scares {e} and drains some Attack.", "{b}'s {pet} scares you and drains your Attack."),
-            UniquePet.SPOOKY_QUEEN to Line("A dead hand grabs {e} and drains some Defence.", "The dead hand of {b}'s {pet} drains your Defence."),
-            UniquePet.GHOST_QUEEN to Line("{pet}'s pup brings you {n} hitpoints.", "The pup of {b}'s {pet} runs off with {n} hitpoints."),
-            UniquePet.IORWERTH to Line("{pet}'s blood fury heals him {n} hitpoints.", "The blood fury of {b}'s {pet} heals him {n} hitpoints."),
-            UniquePet.ZURIEL to Line("{pet}'s miasma slows {e} down!", "The miasma of {b}'s {pet} slows your attacks down!"),
-            UniquePet.DEADMAN to Line("{pet}'s blood fury heals him {n} hitpoints.", "The blood fury of {b}'s {pet} heals him {n} hitpoints."),
-            UniquePet.COLD_BLOODED to Line("{pet}'s dead hand grabs {e} and drains some Defence.", "The dead hand of {b}'s {pet} drains your Defence."),
-            UniquePet.HOLY_SMOKE to Line("{pet} has set {e} on fire!", "{b}'s {pet} has set you on fire!"),
-            UniquePet.JACK to Line("{pet}'s scythe drinks {e}'s blood and heals him {n}.", "The scythe of {b}'s {pet} drinks your blood and heals him {n}."),
+            BarrowsPets.Brother.AHRIM to Line("Drained some Strength from {e}.", "Your Strength is drained."),
+            BarrowsPets.Brother.GUTHAN to Line("Fed on {e}: healed {n}.", "Feeds on you and heals {n}."),
+            BarrowsPets.Brother.KARIL to Line("Drained some Ranged from {e}.", "Your Ranged is drained."),
+            BarrowsPets.Brother.TORAG to Line("Drained some Defence from {e}.", "Your Defence is drained."),
+            BarrowsPets.Brother.VERAC to Line("Straight through {e}'s armour.", "Hits straight through your armour."),
+            UniquePet.LIL_DICK to Line("Drained {n} Prayer points from {e}.", "Drains {n} of your Prayer points."),
+            UniquePet.COW1337 to Line("Slaughtered a cow. Cows never learn!", null),
+            UniquePet.SMALL_MARK to Line("Drank {e}'s blood: healed {n}.", "Drinks your blood and heals {n}."),
+            UniquePet.STRANGER to Line("Poisoned {e}.", "You are poisoned!"),
+            UniquePet.HOPELESS_CREATURE to Line("Ate along with {e}: healed {n}.", "Eats along with you and heals {n}."),
+            UniquePet.FEAR_REAPER to Line("Scared {e}: some Attack drained.", "Scares you: your Attack is drained."),
+            UniquePet.SPOOKY_QUEEN to Line("A dead hand grabs {e}: some Defence drained.", "A dead hand grabs you: your Defence is drained."),
+            UniquePet.GHOST_QUEEN to Line("Her pup brings you {n} hitpoints.", "Her pup runs off with {n} hitpoints."),
+            UniquePet.IORWERTH to Line("Blood fury: healed {n}.", "Blood fury heals him {n}."),
+            UniquePet.ZURIEL to Line("Miasma slows {e} down!", "Miasma slows your attacks down!"),
+            UniquePet.DEADMAN to Line("Blood fury: healed {n}.", "Blood fury heals him {n}."),
+            UniquePet.COLD_BLOODED to Line("A dead hand grabs {e}: some Defence drained.", "A dead hand grabs you: your Defence is drained."),
+            UniquePet.HOLY_SMOKE to Line("{e} is on fire!", "You are on fire!"),
+            UniquePet.JACK to Line("His scythe drinks {e}'s blood: healed {n}.", "His scythe drinks your blood and heals him {n}."),
+            UniquePet.SCRAP to Line("Holds {e} by the leg: no running!", "Holds you by the leg: you can't run!"),
         )
 
     val SPECIALS: Map<FightingPet, Line> =
         mapOf(
-            BarrowsPets.Brother.AHRIM to Line("{pet} curses {e} and drains {n} Strength!", "{b}'s {pet} curses you and drains {n} Strength!"),
-            BarrowsPets.Brother.DHAROK to Line("{pet} hits {e} with all his rage!", "{b}'s {pet} hits you with all his rage!"),
-            BarrowsPets.Brother.GUTHAN to Line("{pet} heals himself and you!", "{b}'s {pet} heals himself and his owner!"),
-            BarrowsPets.Brother.KARIL to
-                Line("{pet} hits {e} with a tainted bolt and drains {n} Ranged!", "{b}'s {pet} hits you with a tainted bolt and drains {n} Ranged!"),
-            BarrowsPets.Brother.TORAG to
-                Line("{pet} hammers {e} and drains Defence and run energy!", "{b}'s {pet} hammers you and drains your Defence and run energy!"),
-            BarrowsPets.Brother.VERAC to Line("{pet} smashes through {e}'s prayers!", "{b}'s {pet} smashes through your prayers!"),
-            UniquePet.I_DSCIM_YOU to Line("{pet} turns off {e}'s protection prayers!", "{b}'s {pet} turns off your protection prayers!"),
-            UniquePet.CRAZY_GNOME to Line("{pet} lands a huge godsword hit on {e}!", "{b}'s {pet} lands a huge godsword hit on you!"),
-            UniquePet.ENRAGED_PERDU to Line("{pet} goes berserk on {e}!", "{b}'s {pet} goes berserk on you!"),
-            UniquePet.BATTLEMAGE_SARA to Line("{pet} drains {n} Prayer points from {e}!", "{b}'s {pet} drains {n} of your Prayer points!"),
-            UniquePet.BATTLEMAGE_ZAMMY to Line("{pet} drains {n} Magic from {e}!", "{b}'s {pet} drains {n} of your Magic!"),
-            UniquePet.BATTLEMAGE_GUTHIX to Line("{pet} drains {n} Defence from {e}!", "{b}'s {pet} drains {n} of your Defence!"),
-            UniquePet.STRANGER to Line("{pet} stabs {e} twice!", "{b}'s {pet} stabs you twice!"),
+            BarrowsPets.Brother.AHRIM to Line("Curse on {e}: {n} Strength drained!", "Curse on you: {n} Strength drained!"),
+            BarrowsPets.Brother.DHAROK to Line("Hits {e} with all his rage!", "Hits you with all his rage!"),
+            BarrowsPets.Brother.GUTHAN to Line("Heals himself and you!", "Heals himself and his owner!"),
+            BarrowsPets.Brother.KARIL to Line("Tainted bolt in {e}: {n} Ranged drained!", "Tainted bolt: {n} Ranged drained!"),
+            BarrowsPets.Brother.TORAG to Line("Hammers {e}: Defence and run energy drained!", "Hammers you: Defence and run energy drained!"),
+            BarrowsPets.Brother.VERAC to Line("Smashes through {e}'s prayers!", "Smashes through your prayers!"),
+            UniquePet.I_DSCIM_YOU to Line("{e}'s protection prayers are off!", "Your protection prayers are off!"),
+            UniquePet.CRAZY_GNOME to Line("Huge godsword hit on {e}!", "Huge godsword hit on you!"),
+            UniquePet.ENRAGED_PERDU to Line("Goes berserk on {e}!", "Goes berserk on you!"),
+            UniquePet.BATTLEMAGE_SARA to Line("Drained {n} Prayer points from {e}!", "Drains {n} of your Prayer points!"),
+            UniquePet.BATTLEMAGE_ZAMMY to Line("Drained {n} Magic from {e}!", "Drains {n} of your Magic!"),
+            UniquePet.BATTLEMAGE_GUTHIX to Line("Drained {n} Defence from {e}!", "Drains {n} of your Defence!"),
+            UniquePet.STRANGER to Line("Stabs {e} twice!", "Stabs you twice!"),
             UniquePet.HOPELESS_CREATURE to
-                Line("{pet} crushes {e}'s hope! Attack, Strength and Defence drop by {n}.", "{b}'s {pet} crushes your hope! Attack, Strength and Defence drop by {n}."),
-            UniquePet.FEAR_REAPER to Line("{pet} jumps right in {e}'s face!", "{b}'s {pet} jumps right in your face!"),
-            UniquePet.SPOOKY_QUEEN to Line("{pet} raises the dead against {e}!", "{b}'s {pet} raises the dead against you!"),
-            UniquePet.GHOST_QUEEN to Line("{pet} fades away. Nothing can hurt her now!", "{b}'s {pet} fades away. You can't hurt her now!"),
-            UniquePet.MORRIGAN to Line("{pet} takes aim and blasts {e}!", "{b}'s {pet} takes aim and blasts you!"),
-            UniquePet.DEADMAN to Line("{pet} strikes {e} with Voidwaker lightning!", "{b}'s {pet} strikes you with Voidwaker lightning!"),
-            UniquePet.COLD_BLOODED to Line("{pet} calls his skeletons on {e}!", "{b}'s {pet} calls his skeletons on you!"),
-            UniquePet.HOLY_SMOKE to Line("{pet} strikes {e} with holy lightning!", "{b}'s {pet} strikes you with holy lightning!"),
+                Line("Hope crushed: {e} loses {n} Attack, Strength and Defence!", "Hope crushed: you lose {n} Attack, Strength and Defence!"),
+            UniquePet.FEAR_REAPER to Line("Jumps right in {e}'s face!", "Jumps right in your face!"),
+            UniquePet.SPOOKY_QUEEN to Line("Skeletons on {e}!", "Skeletons on you!"),
+            UniquePet.GHOST_QUEEN to Line("Fades away. Nothing can hurt her now!", "Fades away. You can't hurt her now!"),
+            UniquePet.MORRIGAN to Line("Takes aim and blasts {e}!", "Takes aim and blasts you!"),
+            UniquePet.DEADMAN to Line("Voidwaker lightning on {e}!", "Voidwaker lightning on you!"),
+            UniquePet.COLD_BLOODED to Line("Skeletons on {e}!", "Skeletons on you!"),
+            UniquePet.HOLY_SMOKE to Line("Holy lightning on {e}!", "Holy lightning on you!"),
+            UniquePet.LIL_CHICKEN to Line("Egg storm on {e}!", "Egg storm on you!"),
+            UniquePet.DURIAL321 to Line("Whip lash: took {n}% run energy from {e}!", "Whip lash: takes {n}% of your run energy!"),
+            UniquePet.LIL_DICK to Line("Boo! Scared {n}% special energy out of {e}!", "Boo! You lose {n}% special energy!"),
+            UniquePet.SMALL_MARK to Line("Blood Barrage on {e}: healed {n}!", "Blood Barrage on you: heals him {n}!"),
+            UniquePet.COW1337 to Line("Mad cow! Charges at {e}!", "Mad cow! Charges at you!"),
+            UniquePet.AMLODD to Line("Snipes {e}. He never misses!", "Snipes you!"),
+            UniquePet.CADARN to Line("Two arrows in {e}!", "Two arrows in you!"),
+            UniquePet.CRWYS to Line("Rapid fire on {e}!", "Rapid fire on you!"),
+            UniquePet.IORWERTH to Line("Blood arrow in {e}: healed {n}!", "Blood arrow in you: heals him {n}!"),
+            UniquePet.MEILYR to Line("First aid: healed you {n}!", "First aid for his owner!"),
+            UniquePet.TRAHAEARN to Line("Crystal skin: half damage for 10 seconds!", "Crystal skin: you do half damage for 10 seconds!"),
+            UniquePet.ANNIHILATION to Line("Two dragon arrows in {e}!", "Two dragon arrows in you!"),
+            UniquePet.ZURIEL to Line("Miasmic Barrage on {e}!", "Miasmic Barrage on you!"),
+            UniquePet.JACK to Line("Reaps everything around him!", "Reaps you!"),
+            UniquePet.HOLY_PECKER to Line("Holy healing for both of you!", "Holy healing for him and his owner!"),
+            UniquePet.HOT_WING to Line("Ice Cleave on {e}!", "Ice Cleave on you!"),
+            UniquePet.TWEET to Line("Claws of Guthix: {n} Defence drained from {e}!", "Claws of Guthix: {n} of your Defence drained!"),
+            UniquePet.SCRAP to Line("Good boy! Three quick bites in {e}!", "Three quick bites in you!"),
         )
 
-    /** Guthan when his master had nothing to heal; Torag and Verac against a monster (it has no run energy and no prayers). */
-    private val GUTHAN_ALONE = Line("{pet} heals himself!", "{b}'s {pet} heals himself!")
-    private val TORAG_MONSTER = Line("{pet} hammers {e} and drains Defence!", null)
-    private val VERAC_MONSTER = Line("{pet} can't be stopped!", null)
+    /** Said once in [EFFECT_MEMORY], as an effect: the prayer of the three that pray ([PetPrayers]). */
+    val PRAYERS: Map<FightingPet, Line> =
+        mapOf(
+            UniquePet.SPOOKY_QUEEN to Line("Soul Split heals her on every hit.", "Soul Split heals her on every hit."),
+            UniquePet.COLD_BLOODED to Line("Purge drains {e}'s Prayer on every hit.", "Purge drains your Prayer on every hit!"),
+            UniquePet.DEADMAN to Line("Turmoil: hits harder for 30 seconds.", "Turmoil: hits harder for 30 seconds!"),
+        )
+    val WRATH = Line("Wrath on {e}!", "Wrath: she takes you with her!")
 
-    /** A player by his name, a monster never: "drains Abyssal demon's Strength" is no sentence. */
-    fun name(pawn: Pawn): String = if (pawn is Player) Misc.formatForDisplay(pawn.username) else "your opponent"
+    /** A drain or theft from a monster has no number to tell: it has no run energy, no special energy, no prayer. */
+    private val LASH_MONSTER = Line("Whip lash on {e}!", null)
+    /** Sever on somebody without a protection prayer. */
+    private val SEVER_PLAIN = Line("Sever! A deep cut in {e}!", "Sever! A deep cut in you!")
+
+    /** The god spells on somebody with nothing left to drain. */
+    private val GOD_PLAIN =
+        mapOf<FightingPet, Line>(
+            UniquePet.BATTLEMAGE_SARA to Line("Saradomin Strike on {e}!", "Saradomin Strike on you!"),
+            UniquePet.BATTLEMAGE_ZAMMY to Line("Flames of Zamorak on {e}!", "Flames of Zamorak on you!"),
+            UniquePet.BATTLEMAGE_GUTHIX to Line("Claws of Guthix on {e}!", "Claws of Guthix on you!"),
+            UniquePet.TWEET to Line("Claws of Guthix on {e}!", "Claws of Guthix on you!"),
+        )
+    private val BOO_MONSTER = Line("Boo! Right in {e}'s face!", null)
+
+    /** Guthan when his master had nothing to heal; Torag and Verac against a monster (it has no run energy and no prayers). */
+    private val GUTHAN_ALONE = Line("Heals himself!", "Heals himself!")
+    private val TORAG_MONSTER = Line("Hammers {e}: Defence drained!", null)
+    private val VERAC_MONSTER = Line("Can't be stopped!", null)
+
+    /** Somebody by his own name, a monster too; one without a name is "the enemy". */
+    fun name(pawn: Pawn): String =
+        if (pawn is Player) {
+            Misc.formatForDisplay(pawn.username)
+        } else {
+            (pawn as? Npc)?.let { runCatching { it.def.name }.getOrNull() }?.takeIf { it.isNotBlank() && it != "null" } ?: "the enemy"
+        }
 
     fun fill(
         text: String,
-        pet: FightingPet,
         enemy: String,
-        owner: String,
         n: Int = 0,
     ): String {
         // One point is no "points".
         val one = if (n == 1) text.replace("{n} Prayer points", "1 Prayer point").replace("{n} hitpoints", "1 hitpoint") else text
-        return one.replace("{pet}", pet.petName).replace("{e}", enemy).replace("{b}", owner).replace("{n}", n.toString())
+        // Unhurt he heals nothing, and says so by leaving it out.
+        val real = if (n == 0) HEALS.fold(one) { line, heals -> line.replace(heals, "") } else one
+        return real.replace("{e}", enemy).replace("{n}", n.toString())
     }
+
+    private val HEALS = listOf(": healed {n}", ": heals him {n}")
+
+    /** A word of his own pet to [player]: ready, or how long still. */
+    fun note(
+        player: Player,
+        pet: FightingPet,
+        text: String,
+    ) = player.message(line(GOOD, pet.petName, text))
 
     private fun send(
         line: Line,
@@ -135,9 +198,9 @@ object PetMessages {
         n: Int = 0,
         tell: (Player) -> Boolean = { true },
     ) {
-        if (line.ours != null && tell(owner)) owner.message(coloured(OURS, fill(line.ours, pet, name(target), name(owner), n)))
+        if (line.ours != null && tell(owner)) owner.message(line(OURS, pet.petName, fill(line.ours, name(target), n)))
         if (target is Player && target !== owner && line.theirs != null && tell(target)) {
-            target.message(coloured(THEIRS, fill(line.theirs, pet, name(target), name(owner), n)))
+            target.message(line(THEIRS, his(name(owner), pet), fill(line.theirs, name(target), n)))
         }
     }
 
@@ -178,13 +241,29 @@ object PetMessages {
                 pet == BarrowsPets.Brother.GUTHAN && n == 0 -> GUTHAN_ALONE
                 pet == BarrowsPets.Brother.TORAG && target !is Player -> TORAG_MONSTER
                 pet == BarrowsPets.Brother.VERAC && target !is Player -> VERAC_MONSTER
+                pet == UniquePet.DURIAL321 && n == 0 -> LASH_MONSTER
+                pet == UniquePet.LIL_DICK && n == 0 -> BOO_MONSTER
+                pet == UniquePet.I_DSCIM_YOU && n == 0 -> SEVER_PLAIN
+                n == 0 && pet in GOD_PLAIN -> GOD_PLAIN.getValue(pet)
                 else -> SPECIALS[pet] ?: return
             }
         send(line, owner, pet, target, n)
     }
 
+    fun prays(
+        owner: Player,
+        pet: FightingPet,
+        target: Pawn,
+    ) = send(PRAYERS.getValue(pet), owner, pet, target) { reader -> mayTell(reader, "prayer:${owner.username}:${pet.key}") }
+
+    fun wrath(
+        owner: Player,
+        pet: FightingPet,
+        target: Pawn,
+    ) = send(WRATH, owner, pet, target)
+
     /** The Hopeless creature died once and gets up again. */
-    val RISES = Line("{pet} crawls back up, smaller than before!", "{b}'s {pet} crawls back up!")
+    val RISES = Line("Crawls back up, smaller than before!", "Crawls back up!")
 
     fun rises(
         owner: Player,
@@ -225,20 +304,20 @@ object PetMessages {
     ) {
         val killer = npc.getLastHitBy()
         val player = killer as? Player ?: (killer as? Npc)?.owner ?: return
-        if (player !== owner) player.message(coloured(GOOD, fill(DEFEATED, pet, "", name(owner))))
+        if (player !== owner) player.message(line(GOOD, his(name(owner), pet), DEFEATED))
     }
 
     fun recovered(
         owner: Player,
         petName: String,
-    ) = owner.message(coloured(GOOD, RECOVERED.replace("{pet}", petName)))
+    ) = owner.message(line(GOOD, petName, RECOVERED))
 
     /** Tells his owner that he lost, and where he is now. */
     fun lost(
         owner: Player,
         pet: FightingPet,
         inBackpack: Boolean,
-    ) = owner.message(coloured(THEIRS, fill(if (inBackpack) TO_BACKPACK else TO_PERDU, pet, "", "")))
+    ) = owner.message(line(THEIRS, pet.petName, if (inBackpack) TO_BACKPACK else TO_PERDU))
 
     /** What the Photo Studio takes pictures of: [you] = the owner's chatbox, [opponent] = that of the player he fights, both in the order of a fight. */
     class Examples(
@@ -257,17 +336,21 @@ object PetMessages {
     ): Examples {
         val fight = mutableListOf(FIGHTS to 0)
         EFFECTS[pet]?.let { fight += it to exampleOfEffect(pet) }
-        if (pet.iceCycles > 0 || pet.effect == FightingPet.Effect.ICE) fight += FREEZES to 0
+        if (pet.iceCycles > 0 || pet.effect == FightingPet.Effect.ICE || pet.ice != null || pet == BarrowsPets.Brother.AHRIM) fight += FREEZES to 0
         SPECIALS[pet]?.let { fight += it to exampleOfSpecial(pet) }
+        PRAYERS[pet]?.let { fight += it to 0 }
         if (pet == UniquePet.HOPELESS_CREATURE) fight += RISES to 0
-        val you = fight.mapNotNull { (line, n) -> line.ours?.let { coloured(OURS, fill(it, pet, "your opponent", owner, n)) } }
-        val opponent = fight.mapNotNull { (line, n) -> line.theirs?.let { coloured(THEIRS, fill(it, pet, "", owner, n)) } }
+        val you = fight.mapNotNull { (line, n) -> line.ours?.let { line(OURS, pet.petName, fill(it, EXAMPLE_ENEMY, n)) } }
+        val opponent = fight.mapNotNull { (line, n) -> line.theirs?.let { line(THEIRS, his(owner, pet), fill(it, "", n)) } }
         return Examples(
-            you + coloured(THEIRS, fill(TO_BACKPACK, pet, "", owner)) + coloured(GOOD, fill(RECOVERED, pet, "", owner)),
-            opponent + coloured(GOOD, fill(DEFEATED, pet, "", owner)),
+            you + line(THEIRS, pet.petName, TO_BACKPACK) + line(GOOD, pet.petName, RECOVERED),
+            opponent + line(GOOD, his(owner, pet), DEFEATED),
             BarrowsPetTalk.examineOf(pet),
         )
     }
+
+    /** Who he fights on the pictures. */
+    private const val EXAMPLE_ENEMY = "Iron Mike"
 
     private fun exampleOfEffect(pet: FightingPet): Int =
         when (pet.effect) {
@@ -281,6 +364,10 @@ object PetMessages {
             FightingPet.Special.DRAIN -> BarrowsPets.SPECIAL_DRAIN
             FightingPet.Special.GOD_DRAIN -> if (pet.drains == Skills.PRAYER) BarrowsPets.PRAYER_DRAIN else BarrowsPets.GOD_DRAIN
             FightingPet.Special.DESPAIR -> BarrowsPets.DESPAIR_DRAIN
+            FightingPet.Special.WHIP_LASH -> BarrowsPets.SPECIAL_RUN_ENERGY.toInt()
+            FightingPet.Special.BIG_BOO -> BarrowsPets.BOO_ENERGY
+            FightingPet.Special.BLOOD_BARRAGE, FightingPet.Special.BLOOD_ARROW -> BarrowsPets.BLOOD_HEAL
+            FightingPet.Special.FIRST_AID -> BarrowsPets.SPECIAL_OWNER_HEAL
             else -> 0
         }
 }

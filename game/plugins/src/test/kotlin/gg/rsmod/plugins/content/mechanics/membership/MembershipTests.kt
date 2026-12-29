@@ -19,10 +19,12 @@ import gg.rsmod.plugins.content.inter.bank.Bank
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import gg.rsmod.plugins.content.mechanics.vote.VoteCasket
+import gg.rsmod.plugins.content.newplayer.DeathsDelegate
 import gg.rsmod.plugins.content.skills.summoning.BarrowsPets
 import gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets
 import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.skills.summoning.SummoningTestCache
+import gg.rsmod.plugins.content.skills.summoning.UniquePet
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.After
@@ -69,6 +71,7 @@ class MembershipTests {
     private fun player(): Player {
         val world = mockk<World>(relaxed = true)
         every { world.definitions } returns SummoningTestCache.definitions
+        every { world.npcUpdateBlocks } returns SummoningTestCache.npcUpdateBlocks
         val inventory = ItemContainer(SummoningTestCache.definitions, INVENTORY_KEY)
         val bank = ItemContainer(SummoningTestCache.definitions, BANK_KEY)
         val player = mockk<Player>(relaxed = true)
@@ -155,15 +158,28 @@ class MembershipTests {
     fun `both tiers get the goblin, the sheep and all five trinkets, only Legendary the Barrows pets`() {
         val nobody = player()
         assertFalse(Membership.hasClaims(nobody))
-        assertTrue(BarrowsPets.claimable(nobody).isEmpty())
+        // PETSPEC-2912: Scrap, the starter pet, is free for everybody.
+        val free = BarrowsPets.claimable(nobody)
+        assertEquals(listOf<Any>(UniquePet.SCRAP), free.toList<Any>())
         val member = player().also { Membership.giveMember(it) }
         val legendary = player().also { Membership.giveLegendary(it, 1) }
         for (p in listOf(member, legendary)) {
             assertEquals(listOf(26280, 26282), Membership.petsToClaim(p).map { assertNotNull(Pets.baseItem(it)) })
             assertEquals(BurdenTrinkets.Tier.values().toList(), Membership.trinketsToClaim(p))
         }
-        assertTrue(BarrowsPets.claimable(member).isEmpty(), "the Barrows pets are Legendary")
-        assertEquals(6, BarrowsPets.claimable(legendary).size)
+        assertEquals(free, BarrowsPets.claimable(member), "the Barrows pets are Legendary")
+        assertEquals(7, BarrowsPets.claimable(legendary).size)
+    }
+
+    /** PETSPEC-2912: Death gives a new player Scrap, once. */
+    @Test
+    fun `the starter pet is given once`() {
+        val p = player()
+        val scrap = assertNotNull(UniquePet.SCRAP.variant)
+        assertTrue(DeathsDelegate.giveStarterPet(p))
+        assertTrue(Pets.owns(p, scrap.pet))
+        assertFalse(DeathsDelegate.giveStarterPet(p))
+        assertTrue(BarrowsPets.claimable(p).isEmpty(), "Perdu has no second one")
     }
 
     @Test

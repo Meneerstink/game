@@ -8,6 +8,7 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.isInterfaceVisible
 import gg.rsmod.plugins.content.combat.getCombatTarget
 import gg.rsmod.plugins.content.combat.getLastHitBy
@@ -197,7 +198,22 @@ object BarrowsPetMoments {
             seen.randomAt = now + player.world.random(RANDOM_CYCLES)
             val carries = BeastOfBurden.isUpgradedPetOut(player) && BeastOfBurden.storedCount(player) > 0
             say(if (carries && player.world.random(2) == 0) Moment.CARRY else Moment.RANDOM)
+            if (BarrowsPets.fighter(pet.id) == UniquePet.SCRAP && player.world.random(FETCH_CHANCE - 1) == 0) fetch(player)
         }
+    }
+
+    /** PETSPEC-2912: once in so many of his idle moments (each some three minutes) Scrap comes back with something. */
+    const val FETCH_CHANCE = 3
+    val FETCH_COINS = 1..25
+
+    /** A bone or a few coins, straight into the backpack; nothing when that is full. */
+    internal fun fetch(player: Player): Boolean {
+        val bone = player.world.random(1) == 0
+        val coins = if (bone) 0 else player.world.random(FETCH_COINS)
+        val added = if (bone) player.inventory.add(Items.BONES, 1) else player.inventory.add(Items.COINS_995, coins)
+        if (!added.hasSucceeded()) return false
+        PetMessages.note(player, UniquePet.SCRAP, if (bone) "Found you a bone!" else if (coins == 1) "Found you a coin!" else "Found you $coins coins!")
+        return true
     }
 
     /** A line about trees is for a woodcutter, one about burning for a cook. */

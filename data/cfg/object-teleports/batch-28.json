@@ -1,0 +1,10 @@
+{
+ "provenance": "Owner reports SPELER-20261228-17/-18: the Mahjarrat Ritual Site (667 map, 2011) had no working passages; every row is Darkan Ghorrock.java.",
+ "teleports": [
+  {"id": 42858, "name": "ritual_site_canoe", "option": "Travel", "tile": {"x": 2855, "z": 3934, "height": 0}, "to": {"x": 2692, "z": 3793, "height": 0}, "source": "Darkan world/areas/ghorrock/Ghorrock.java handlecanoeleaveghorrock: 42858 -> 2692,3793 (Rellekka hunter area); SPELER-20261228-17"},
+  {"id": 42859, "name": "ritual_site_cavern", "option": "Enter", "tile": {"x": 2865, "z": 3923, "height": 0}, "to": {"x": 2843, "z": 10364, "height": 0}, "source": "Darkan world/areas/ghorrock/Ghorrock.java handlemahjarratritualsitecavernentrance: 42859 -> 2843,10364; SPELER-20261228-18"},
+  {"id": 42892, "name": "ritual_site_cavern_exit", "option": "Exit", "tile": {"x": 2842, "z": 10365, "height": 0}, "to": {"x": 2866, "z": 3927, "height": 0}, "source": "Darkan world/areas/ghorrock/Ghorrock.java handlemahjarratritualsitecavernexit: 42892 -> 2866,3927"},
+  {"id": 47142, "name": "ghorrock_stairs_up_west", "option": "Climb", "tile": {"x": 2907, "z": 3932, "height": 0}, "to": {"x": 2906, "z": 3931, "height": 1}, "source": "Darkan world/areas/ghorrock/Ghorrock.java handleGhorrockstairs: the way back of 47144 (2906,3932,1)"},
+  {"id": 47143, "name": "ghorrock_stairs_up_east", "option": "Climb", "tile": {"x": 2920, "z": 3932, "height": 0}, "to": {"x": 2921, "z": 3931, "height": 1}, "source": "Darkan world/areas/ghorrock/Ghorrock.java handleGhorrockstairsuponly: 47143 -> 2921,3931,1"}
+ ]
+}

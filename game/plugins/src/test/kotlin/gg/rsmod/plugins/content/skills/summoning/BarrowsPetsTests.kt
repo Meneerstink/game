@@ -123,6 +123,8 @@ class BarrowsPetsTests {
         assertEquals(30, BarrowsPets.specialPoints(owner), "out again is no refill")
         cycle += BarrowsPets.SPECIAL_CYCLES / 2
         assertEquals(60, BarrowsPets.specialPoints(owner))
+        assertFalse(BarrowsPets.specialDue(owner, pet, BarrowsPets.Brother.AHRIM), "PETSPEC-2912: it waits for his owner's click")
+        owner.attr[BarrowsPets.AUTO_SPECIAL] = true
         assertTrue(BarrowsPets.specialDue(owner, pet, BarrowsPets.Brother.AHRIM))
         assertFalse(BarrowsPets.specialDue(owner, pet, BarrowsPets.Brother.GUTHAN))
         every { owner.getCurrentLifepoints() } returns 80

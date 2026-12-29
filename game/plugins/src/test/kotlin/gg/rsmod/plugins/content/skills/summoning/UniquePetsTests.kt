@@ -56,9 +56,9 @@ class UniquePetsTests {
 
     @Test
     fun `his numbers, never higher than a Barrows pet, 6 ticks`() {
-        assertEquals(29, UniquePet.values().size)
-        assertEquals(listOf(4, 6, 5, 4, 5, 5, 7, 6, 5, 5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 6, 5, 5, 6), UniquePet.values().map { it.maxHit })
-        assertEquals(listOf(3, 4, 4, 3, 3, 3, 5, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4), UniquePet.values().map { it.maxHitPlayers })
+        assertEquals(33, UniquePet.values().size)
+        assertEquals(listOf(4, 6, 5, 4, 5, 5, 7, 6, 5, 5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 6, 5, 5, 6, 3, 4, 4, 4), UniquePet.values().map { it.maxHit })
+        assertEquals(listOf(3, 4, 4, 3, 3, 3, 5, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 3, 3, 3), UniquePet.values().map { it.maxHitPlayers })
         assertTrue(UniquePet.values().all { it.speed == 6 })
         val strongest = BarrowsPets.Brother.values().maxOf { it.maxHitPlayers }
         assertTrue(UniquePet.values().all { it.maxHitPlayers < strongest })
@@ -77,7 +77,7 @@ class UniquePetsTests {
     fun `every fighting pet has an access row, the brothers Legendary, the new ones closed`() {
         assertEquals(FightingPet.ALL.map { it.petName }.toSet(), access.keys)
         BarrowsPets.Brother.values().forEach { assertEquals(PetAccess.LEGENDARY, access[it.petName], it.petName) }
-        UniquePet.values().forEach { assertEquals(PetAccess.DICHT, access[it.petName], it.petName) }
+        UniquePet.values().forEach { assertEquals(if (it == UniquePet.SCRAP) PetAccess.GRATIS else PetAccess.DICHT, access[it.petName], it.petName) }
     }
 
     @Test
@@ -87,7 +87,7 @@ class UniquePetsTests {
         PetAccess.install(access)
         try {
             assertTrue(PetAccess.LEGENDARY.fromPerdu(legendary))
-            assertEquals(BarrowsPets.Brother.values().toList<FightingPet>(), FightingPet.ALL.filter { PetAccess.of(it).fromPerdu(legendary) })
+            assertEquals(BarrowsPets.Brother.values().toList<FightingPet>() + UniquePet.SCRAP, FightingPet.ALL.filter { PetAccess.of(it).fromPerdu(legendary) })
             assertFalse(PetAccess.LOS.fromPerdu(legendary), "sold pets are not free")
             assertTrue(PetAccess.LOS.mayBringOut(mockk(relaxed = true)), "sold pets need no tier")
             PetAccess.install(emptyMap())
@@ -190,10 +190,10 @@ class UniquePetsTests {
             assertEquals(pet.special != FightingPet.Special.NONE, pet in PetMessages.SPECIALS, "${pet.petName} special")
         }
         val dick = PetMessages.EFFECTS.getValue(UniquePet.LIL_DICK)
-        assertEquals("Lil' Dick drains 2 Prayer points from Zezima.", PetMessages.fill(dick.ours!!, UniquePet.LIL_DICK, "Zezima", "Anudd", 2))
-        assertEquals("Lil' Dick drains 1 Prayer point from Zezima.", PetMessages.fill(dick.ours!!, UniquePet.LIL_DICK, "Zezima", "Anudd", 1))
+        assertEquals("Drained 2 Prayer points from Zezima.", PetMessages.fill(dick.ours!!, "Zezima", 2))
+        assertEquals("Drained 1 Prayer point from Zezima.", PetMessages.fill(dick.ours!!, "Zezima", 1))
         val ahrim = PetMessages.SPECIALS.getValue(BarrowsPets.Brother.AHRIM)
-        assertEquals("Anudd's Blighted Ahrim curses you and drains 10 Strength!", PetMessages.fill(ahrim.theirs!!, BarrowsPets.Brother.AHRIM, "Zezima", "Anudd", 10))
+        assertEquals("Curse on you: 10 Strength drained!", PetMessages.fill(ahrim.theirs!!, "Zezima", 10))
     }
 
     @Test
@@ -211,10 +211,10 @@ class UniquePetsTests {
             assertEquals(listOf("Talk-to", "Attack", "Pick-up"), npc.options.filterNotNull().filter { it.isNotBlank() && it != "Examine" }, name)
             assertTrue(npc.chatheadModels?.isNotEmpty() == true, "$name has no head to talk with")
             val upNpc = defs.get(NpcDef::class.java, assertNotNull(Pets.upgradedNpc(v.npc), name))
-            assertEquals("Upgraded $name", upNpc.name)
+            assertEquals("$name Prime", upNpc.name)
             assertTrue("Store" in upNpc.options && "Attack" in upNpc.options && "Pick-up" in upNpc.options, "Upgraded $name ops ${upNpc.options.toList()}")
             val upItem = assertNotNull(Pets.upgradedItems.firstOrNull { Pets.baseItemOf(it) == v.item }, "$name has no Upgraded item")
-            assertEquals("Upgraded $name", defs.get(ItemDef::class.java, upItem).name)
+            assertEquals("$name Prime", defs.get(ItemDef::class.java, upItem).name)
             assertNotNull(PetVoices.idleVoiceOf(v.npc), "$name has no voice")
             for (id in listOf(v.npc, upNpc.id)) assertEquals(pet, FightingPet.of(id))
         }

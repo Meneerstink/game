@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 class PhotoPetsTests {
     @Test
     fun `every pet can be filmed coming out, following, talking, fighting and leaving, and has something to say`() {
-        assertEquals(35, FightingPet.ALL.size)
+        assertEquals(39, FightingPet.ALL.size)
         for (pet in FightingPet.ALL) {
             val kinds = PetFilm.kinds(pet)
             assertTrue(kinds.containsAll(listOf(Kind.SPAWN, Kind.FOLLOW, Kind.TALK, Kind.ATTACK, Kind.DESPAWN)), pet.petName)
@@ -51,9 +51,7 @@ class PhotoPetsTests {
 
     @Test
     fun `only who has a special move or an effect to see gets that film`() {
-        val without = FightingPet.ALL.filter { Kind.SPECIAL !in PetFilm.kinds(it) }
-        val gear = listOf(UniquePet.AMLODD, UniquePet.CADARN, UniquePet.CRWYS, UniquePet.IORWERTH, UniquePet.MEILYR, UniquePet.TRAHAEARN, UniquePet.ANNIHILATION, UniquePet.ZURIEL)
-        assertEquals(setOf<FightingPet>(UniquePet.LIL_CHICKEN, UniquePet.DURIAL321, UniquePet.LIL_DICK, UniquePet.SMALL_MARK, UniquePet.COW1337, UniquePet.JACK) + gear, without.toSet())
+        assertTrue(FightingPet.ALL.all { Kind.SPECIAL in PetFilm.kinds(it) }, "PETSPEC-2912: everybody has a special")
         val effects = FightingPet.ALL.filter { Kind.EFFECT in PetFilm.kinds(it) }
         assertEquals(FightingPet.ALL.filter { it.effect != FightingPet.Effect.NONE || it.ice != null }.toSet(), effects.toSet(), "every effect and every passive can be forced")
         assertTrue(effects.containsAll(Brother.values().toList()) && UniquePet.GHOST_QUEEN in effects && UniquePet.ZURIEL in effects)
@@ -127,7 +125,7 @@ class PhotoPetsTests {
         assertEquals(listOf<Int?>(3, 3, 5, 3, 3, 3), listOf(auto.out, auto.walk, auto.fight, auto.effect, auto.special, auto.gone))
         assertEquals(3, of("f8").seconds - of("f5").seconds, "longer fighting makes the film as much longer")
         assertTrue(of("o99,w99,f99,e99,s99,g99").seconds + 45 <= 120, "with the longest conversation never longer than the client records")
-        assertNull(of("o3,f5,s3", UniquePet.COW1337).special, "he has no special move")
+        assertEquals<Int?>(3, of("o3,f5,s3", UniquePet.COW1337).special)
         assertNull(of("o3,f5,e3", UniquePet.LIL_CHICKEN).effect, "nor has he an effect")
         val start = gg.rsmod.game.model.Tile(3300, 3140)
         assertEquals(gg.rsmod.game.model.Tile(3309, 3140), PhotoPets.beyond(start, start.transform(5, 0, 0)), "the monster is not on their way")

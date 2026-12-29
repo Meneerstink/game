@@ -262,6 +262,8 @@ object Pets {
             "Queen of Bones" to "Witch",
             "Lil' Ghost Queen" to "Haunted Queen",
             "Stranger" to "Backstabber",
+            "Morrigan" to "Loose Cannon",
+            "Zuriel" to "Slow Death",
         )
 
     /** The item of the pet that is out, persisted so the pet comes back on login. */

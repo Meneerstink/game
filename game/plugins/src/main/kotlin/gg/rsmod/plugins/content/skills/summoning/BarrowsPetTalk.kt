@@ -603,7 +603,12 @@ object BarrowsPetTalk {
         }
         val quiet = player.attr[QUIET] == true
         val locked = player.attr[BarrowsPets.XP_LOCK] == true
-        val menu = arrayOf("Talk.", if (quiet) "You may shout again." else "Stop shouting for a while.", if (locked) "Unlock combat experience." else "Lock combat experience.")
+        val auto = player.attr[BarrowsPets.AUTO_SPECIAL] == true
+        val menu =
+            arrayOf(
+                "Talk.", if (quiet) "You may shout again." else "Stop shouting for a while.", if (locked) "Unlock combat experience." else "Lock combat experience.",
+                if (auto) "Auto special: on" else "Auto special: off",
+            )
         when (options(*menu, title = brother.petName)) {
             1 -> say(pet, next(player, pet, brother))
             2 -> {
@@ -613,6 +618,10 @@ object BarrowsPetTalk {
             3 -> {
                 player.attr[BarrowsPets.XP_LOCK] = !locked
                 messageBox(if (locked) BarrowsPets.XP_UNLOCKED else BarrowsPets.XP_LOCKED)
+            }
+            4 -> {
+                player.attr[BarrowsPets.AUTO_SPECIAL] = !auto
+                messageBox(if (auto) BarrowsPets.SPECIAL_ON_CLICK else BarrowsPets.SPECIAL_BY_ITSELF)
             }
         }
     }

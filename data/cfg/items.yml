@@ -320917,13 +320917,13 @@
   weight: 1.0
   equipment: null
 - id: 26488
-  name: "Morrigan"
+  name: "Loose Cannon"
   examine: "WHAT?"
   tradeable: false
   weight: 1.0
   equipment: null
 - id: 26490
-  name: "Zuriel"
+  name: "Slow Death"
   examine: "In no hurry whatsoever."
   tradeable: false
   weight: 1.0
@@ -321011,4 +321011,262 @@
   examine: "Freezing to the touch."
   tradeable: false
   weight: 0.489
+  equipment: null
+- id: 26510
+  name: "Scrap"
+  examine: "Free, fat and full of fleas."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26512
+  name: "Blighted Ahrim remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26513
+  name: "1 HP Dharok remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26514
+  name: "Vampire Guthan remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26515
+  name: "Karil the Silent remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26516
+  name: "Tank Torag remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26517
+  name: "Verac the Merciless remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26518
+  name: "Lil' Chicken remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26519
+  name: "Crazy Gnome remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26520
+  name: "Durial321 remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26521
+  name: "Lil' Dick remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26522
+  name: "Small Mark remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26523
+  name: "I DSCIM YOU remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26524
+  name: "Cow1337 remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26525
+  name: "Enraged Perdu remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26526
+  name: "Battlemage Sara remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26527
+  name: "Battlemage Zammy remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26528
+  name: "Battlemage Guthix remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26529
+  name: "Backstabber remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26530
+  name: "Hopeless creature remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26531
+  name: "Fear reaper remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26532
+  name: "Witch remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26533
+  name: "Haunted Queen remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26534
+  name: "Amlodd remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26535
+  name: "Cadarn remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26536
+  name: "Crwys remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26537
+  name: "Iorwerth remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26538
+  name: "Meilyr remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26539
+  name: "Trahaearn remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26540
+  name: "Annihilation remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26541
+  name: "Loose Cannon remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26542
+  name: "Slow Death remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26543
+  name: "Deadman remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26544
+  name: "Cold Blooded remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26545
+  name: "Holy Smoke remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26546
+  name: "Jack the Rusher remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26547
+  name: "Scrap remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26548
+  name: "Holy Pecker"
+  examine: "Blessed is the beak."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26550
+  name: "Hot Wing"
+  examine: "Extra spicy. Do not eat."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26552
+  name: "Tweet of Guthix"
+  examine: "Perfectly balanced, on one leg."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26554
+  name: "Holy Pecker remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26555
+  name: "Hot Wing remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26556
+  name: "Tweet of Guthix remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
   equipment: null

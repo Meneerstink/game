@@ -12,6 +12,9 @@ import com.displee.cache.CacheLibrary
 object PetArrowTool {
     const val SCALE = 80
 
+    /** The three birds of the gods are drawn at their own 128, half as high as a man. */
+    const val BIRD = 64
+
     /** The first free graphic after the last import (3684); PetArrows.kt has the same numbers. */
     private const val FIRST = 3685
 
@@ -27,6 +30,8 @@ object PetArrowTool {
             Triple(3691, 2113, 65), Triple(3692, 2118, SCALE), Triple(3693, 252, SCALE), Triple(3694, 2982, SCALE), Triple(3695, 3000, SCALE),
             Triple(3696, 2138, SCALE), Triple(3697, 2141, SCALE), Triple(3698, 3006, SCALE), Triple(3699, 3151, SCALE), Triple(3700, 1853, SCALE),
             Triple(3701, 366, SCALE), Triple(3702, 398, SCALE), Triple(3703, 3075, SCALE),
+            // PETSPEC-2912: the Powershot, the Snapshot, Turmoil; the two godswords beside a bird no higher than a man's hip.
+            Triple(3704, 250, SCALE), Triple(3705, 256, SCALE), Triple(3706, 2226, SCALE), Triple(3707, 2109, BIRD), Triple(3708, 1221, BIRD),
         )
 
     /** Every copy: its id, the graphic it is made of and its size of 128. */

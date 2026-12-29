@@ -125,6 +125,19 @@ class BurdenTrinketsTests {
     }
 
     @Test
+    fun `a trinket sits on one pet, also with a second copy in the bank`() {
+        // SPELER-20261228-21 (owner: "max 1 dan unbinden").
+        val p = newPlayer()
+        p.inventory.add(24236, 1)
+        p.bank.add(24236, 1)
+        assertEquals(emptyList(), BurdenTrinkets.boundElsewhere(p, BurdenTrinkets.Tier.PACK_YAK, "Soup"))
+        p.attr[BurdenTrinkets.BOUND_ATTR] = "Beef=24236"
+        assertEquals(listOf("Beef"), BurdenTrinkets.boundElsewhere(p, BurdenTrinkets.Tier.PACK_YAK, "Soup"))
+        assertEquals(emptyList(), BurdenTrinkets.boundElsewhere(p, BurdenTrinkets.Tier.PACK_YAK, "Beef"))
+        assertEquals(emptyList(), BurdenTrinkets.boundElsewhere(p, BurdenTrinkets.Tier.KALPHITE, "Soup"))
+    }
+
+    @Test
     fun `binding needs the pet to be following and no combat`() {
         val p = newPlayer()
         p.inventory.add(24232, 1)
@@ -150,12 +163,12 @@ class BurdenTrinketsTests {
         Pets.installUpgrades(Pets.parseUpgrades(File(DIR, "pet_upgrades.tsv").readLines()))
         val defs = SummoningTestCache.definitions
         val npcs = Pets.variants.map { it.npc }.distinct()
-        assertEquals(417, npcs.size)
+        assertEquals(421, npcs.size)
         npcs.forEach { base ->
             val up = requireNotNull(Pets.upgradedNpc(base)) { "pet npc $base has no Upgraded copy" }
             val b = defs.get(gg.rsmod.game.fs.def.NpcDef::class.java, base)
             val u = defs.get(gg.rsmod.game.fs.def.NpcDef::class.java, up)
-            assertEquals("Upgraded ${b.name}", u.name, "npc $up")
+            assertEquals(BurdenTrinkets.upgradedName(b.name), u.name, "npc $up")
             assertEquals(b.chatheadModels?.toList(), u.chatheadModels?.toList(), "npc $up head")
             assertEquals(b.size, u.size, "npc $up size")
             assertEquals(b.basId, u.basId, "npc $up animations")

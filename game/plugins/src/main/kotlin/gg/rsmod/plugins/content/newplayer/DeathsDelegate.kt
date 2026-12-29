@@ -14,6 +14,9 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
+import gg.rsmod.plugins.content.skills.summoning.PetAccess
+import gg.rsmod.plugins.content.skills.summoning.Pets
+import gg.rsmod.plugins.content.skills.summoning.UniquePet
 
 /**
  * INTRO-NIEUW/07-08 (owner 06-12 04:0x: 'nieuwe spelers moeten in een soort van death room spawnen ze loggen in spreken ze met
@@ -61,6 +64,19 @@ object DeathsDelegate {
             "And if you have a skull over your head, teleporting or logging out takes six seconds. Don't wait until the last moment.",
         )
 
+    /** PETSPEC-2912 (owner 2026-12-29, the free starter pet): Scrap comes along from here; Perdu has him for whoever started before. */
+    const val STARTER_PET = "One more thing: take this dog. He has eaten my scythe twice, and I want him gone. His name is Scrap."
+
+    /** Scrap, once; nothing when he has him already (a relog in the middle of the welcome). */
+    fun giveStarterPet(player: Player): Boolean {
+        val scrap = UniquePet.SCRAP
+        if (PetAccess.of(scrap) != PetAccess.GRATIS) return false
+        val variant = scrap.variant ?: return false
+        if (Pets.owns(player, variant.pet)) return false
+        Pets.award(player, variant.pet, variant.item, purchased = true)
+        return true
+    }
+
     const val FAREWELL = "Now off you go. Nigel is waiting in Lumbridge, and he'll tell you the rest. Death will be seeing you."
 
     /**
@@ -103,6 +119,8 @@ object DeathsDelegate {
         chatNpc(INTRO, npc = NPC)
         chatPlayer(PLAYER_REPLY)
         RULES.forEach { chatNpc(it, npc = NPC) }
+        chatNpc(STARTER_PET, npc = NPC)
+        giveStarterPet(player)
         chatNpc(FAREWELL, npc = NPC)
         player.resetFacePawn()
         teleportOn(this)

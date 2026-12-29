@@ -74,7 +74,7 @@ interface FightingPet {
      * HOPELESS: three lives, and he feeds on what his enemy eats; FETCH: her pup brings her owner what she hit; MIASMA: a player attacks half as
      * fast for a moment; BURN: sets his enemy on fire for a moment.
      */
-    enum class Effect { NONE, WRETCHED_STRENGTH, INFESTATION, DEFILER, DRAIN, ICE, LEECH_PRAYER, LEECH_BLOOD, POISON, COWS, HOPELESS, FETCH, MIASMA, BURN }
+    enum class Effect { NONE, WRETCHED_STRENGTH, INFESTATION, DEFILER, DRAIN, ICE, LEECH_PRAYER, LEECH_BLOOD, POISON, COWS, HOPELESS, FETCH, MIASMA, BURN, HOLD }
 
     /** The little one that walks behind him ([PetCompanions]). */
     val companion: PetCompanions.Kind? get() = null
@@ -91,8 +91,28 @@ interface FightingPet {
     /** GEARPETS-2712: the emote he does now and then when there is nothing to fight ([BarrowsPets.dance]); -1 = none. */
     val dance: Int get() = -1
 
-    /** His special move, by itself every two minutes; NONE = he has none. */
-    enum class Special { NONE, RAGE, HEAL, DRAIN, PIERCE, GODSWORD, BERSERK, SEVER, GOD_DRAIN, DOUBLE_STAB, DESPAIR, JUMPSCARE, RAISE, FADE, AIMED_SHOT, DISRUPT, LIGHTNING }
+    /**
+     * His special move, ready every two minutes, on his owner's click ([BarrowsPets.useSpecial]) or by itself; NONE = he has none. From EGG_STORM on:
+     * PETSPEC-2912 (owner 2026-12-29: "volg je advies voor alles ook de voorstelle", plate PETS-DEEL2-2912/5-SPECIALS).
+     */
+    enum class Special {
+        NONE, RAGE, HEAL, DRAIN, PIERCE, GODSWORD, BERSERK, SEVER, GOD_DRAIN, DOUBLE_STAB, DESPAIR, JUMPSCARE, RAISE, FADE, AIMED_SHOT, DISRUPT, LIGHTNING,
+        EGG_STORM, WHIP_LASH, BIG_BOO, BLOOD_BARRAGE, MAD_COW, SNIPE, DOUBLE_SHOT, RAPID_FIRE, BLOOD_ARROW, FIRST_AID, CRYSTAL_SKIN, DARK_BOW,
+        MIASMIC_BARRAGE, REAP, GOOD_BOY, ICE_CLEAVE,
+        ;
+
+        /** More than one shot: the later ones hurt this much less than the first. */
+        val shots: List<Int>
+            get() =
+                when (this) {
+                    EGG_STORM, RAPID_FIRE, GOOD_BOY -> listOf(3, 3)
+                    DOUBLE_SHOT, DARK_BOW -> listOf(2)
+                    else -> emptyList()
+                }
+
+        /** In multi-way combat it also hits up to [BarrowsPets.AREA_EXTRA] more monsters around his enemy (REAP: around himself). */
+        val area: Boolean get() = this == BLOOD_BARRAGE || this == MIASMIC_BARRAGE || this == REAP
+    }
 
     val combatClass: CombatClass
         get() =

@@ -39,6 +39,16 @@ class TranscriptDialogueTests {
     }
 
     @Test
+    fun `the beacon keepers talk`() {
+        // SPELER-20261228-20 (owner: "waldo geen gepraat npc"): Waldo, Brother Fintan and Stubthumb stand in the world; what they say about the beacons is
+        // left out, as All Fired Up is not here.
+        for (id in listOf(8048, 8049, 8069, 8052, 8053, 8071, 8054, 8055, 8056, 8072)) {
+            val nodes = root["$id"]!!.asJsonObject["nodes"].toString()
+            assertTrue("$id", nodes.contains("How's it going?") && !nodes.contains("five logs"))
+        }
+    }
+
+    @Test
     fun `no conversation is only the numbers of its variants`() {
         // NPC-PRATEN-FOUT-8 (25-12): 86 npcs (Canifis, Jatizso, Mos Le'Harmless, the goblin temple) answered "Dialogue 1", "Dialogue 2" ...
         val number = Regex("(Dialogue|Conversation) \\d+")
