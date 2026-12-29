@@ -321480,3 +321480,15 @@
   tradeable: false
   weight: 1.0
   equipment: null
+- id: 26567
+  name: "Sushi Chef remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26568
+  name: "Knockout Bob remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
