@@ -258,7 +258,8 @@ object Pets {
             "Lil' Karil" to "Karil the Silent",
             "Lil' Torag" to "Tank Torag",
             "Lil' Verac" to "Verac the Merciless",
-            "Lil' Spooky Queen" to "Queen of Bones",
+            "Lil' Spooky Queen" to "Witch",
+            "Queen of Bones" to "Witch",
             "Lil' Ghost Queen" to "Haunted Queen",
             "Stranger" to "Backstabber",
         )

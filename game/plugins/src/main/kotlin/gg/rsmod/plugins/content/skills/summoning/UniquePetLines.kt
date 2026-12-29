@@ -14,7 +14,7 @@ import gg.rsmod.plugins.content.skills.summoning.BarrowsPetTalk.Moment
  *  hug trees (Guthix), and the Stranger was never here.
  *
  * QUEENS-2712 (owner 2026-12-27: "pets zo eng mogelijk"): four who should give you the creeps first and make you laugh second. The Hopeless
- * creature has given up on everything but you, the Fear reaper lives for the moment you jump, Queen of Bones measures everybody for a
+ * creature has given up on everything but you, the Fear reaper lives for the moment you jump, the Witch measures everybody for a
  * coffin, Haunted Queen is lonely, bored and heavily armed.
  *
  * GEARPETS-2712 (owner 2026-12-27: "maak t echt hilarisch"): Amlodd is a general who never won a war, Cadarn kills whoever laughs at his pigtails,

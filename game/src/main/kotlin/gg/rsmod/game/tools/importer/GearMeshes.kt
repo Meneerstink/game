@@ -69,7 +69,7 @@ object GearMeshes {
     /** The worn cape of the Deadman imbued capes; each god has his own colours. */
     private const val DEADMAN_CAPE = 66789
 
-    /** UITERLIJK-667 (owner 28-12-2026): the rev-667 max cape; with it change Amlodd, Zuriel, Annihilation (helmet) and the Queen of Bones (helmet). */
+    /** UITERLIJK-667 (owner 28-12-2026): the rev-667 max cape; with it change Amlodd, Zuriel, Annihilation (helmet) and the Witch (helmet). */
     const val MAX_CAPE = 65300
 
     /** The rev-667 slayer helmet, worn and in the chat, in the colours of the Red slayer helmet (look667/items.tsv 25973). */
@@ -167,6 +167,9 @@ object GearMeshes {
     private const val DIZANAS_QUIVER = 35563
     private const val KARILS_CROSSBOW = 6712
     private const val BLESSED_SWORD = 71378
+
+    /** PETWENS-2912 (owner 29-12-2026: "geef hem de gele blessed sara sword van osrs"): the recolours of OSRS item 12809 (ours 26039); without them it is the grey one. */
+    private val BLESSED_GOLD = mapOf(43098 to 7097, 43111 to 7114, 43086 to 7114)
     private const val SANGUINE_SCYTHE = 71398
 
     private val PURPLE_BONES = ankou(hsl(48, 6, 56), 150, 8, 1, 20)
@@ -184,8 +187,8 @@ object GearMeshes {
         )
     }
 
-    /** Red eyes deep in the hood. */
-    private val HOOD_LIGHT = Light(936, 968, hsl(0, 7, 50), hsl(3, 7, 64), height = -740, depth = -62, apart = 13, glows = false)
+    /** Red eyes deep in the hood; under him the gold of the Witch (PETWENS-2912, owner: "geef cold blooded een gouden gloed onder hem"). */
+    private val HOOD_LIGHT = Light(936, 968, QueenMeshes.GOLD, QueenMeshes.GOLD_HEART, height = -740, depth = -62, apart = 13)
 
     /** Blood red where the warlock's robes are orange, black where they are brown; a darker pumpkin. */
     private val JACKS_ROBES = mapOf(5058 to 10, 5046 to 14, 4370 to 930, 4365 to 920)
@@ -193,6 +196,9 @@ object GearMeshes {
 
     /** What [QueenMeshes.unlit] leaves out of an icon. */
     val GLOW_COLOURS: Set<Int> by lazy { LOOKS.values.mapNotNull { it.light }.filter { it.glows }.flatMap { listOf(it.rim, it.middle) }.toSet() }
+
+    /** PETWENS-2912 (owner 29-12-2026: "geef zuriel ook een occult necklace aan"): he had it on already, but inside the high collar of his robe. */
+    private val OVER_THE_COLLAR: (TexturedMesh667) -> TexturedMesh667 = { PetMeshes.moved(PetMeshes.fine(it), 1.0, doubleArrayOf(0.0, 24.0, -16.0)) }
 
     private val LOOKS: Map<String, Look> =
         mapOf(
@@ -207,7 +213,7 @@ object GearMeshes {
                 ),
             "holy_smoke" to
                 Look(
-                    ankouSet(BLACK_BONES, 8) + Part(BLESSED_SWORD) + Part(INFERNAL_CAPE),
+                    ankouSet(BLACK_BONES, 8) + Part(BLESSED_SWORD, BLESSED_GOLD) + Part(INFERNAL_CAPE),
                     head = listOf(Part(ANKOU_HEAD, shape = BLACK_SKULL)),
                     skin = 8,
                     light = Light(hsl(0, 7, 50), hsl(0, 7, 80), hsl(0, 7, 34), hsl(0, 7, 60)),
@@ -291,7 +297,7 @@ object GearMeshes {
                 ),
             "zuriel" to
                 Look(
-                    listOf(42638, 42627, 42634, 42617, OCCULT, ETERNAL, 249).map { Part(it) } + Part(41146, mapOf(908 to 55232)) +
+                    listOf(42638, 42627, 42634, 42617, ETERNAL, 249).map { Part(it) } + Part(OCCULT, shape = OVER_THE_COLLAR) + Part(41146, mapOf(908 to 55232)) +
                         Part(33012, mapOf(8119 to 43528, 9152 to 43528)) +
                         Part(
                             MAX_CAPE,

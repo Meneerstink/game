@@ -1,7 +1,7 @@
 package gg.rsmod.game.tools.importer
 
 /**
- * QUEENS-2712 (owner 2026-12-27): the bodies of Queen of Bones and Haunted Queen, put together from what a woman wears in the 667 cache.
+ * QUEENS-2712 (owner 2026-12-27): the bodies of the Witch (first called Queen of Bones) and Haunted Queen, put together from what a woman wears in the 667 cache.
  *
  * Spooky (his choice): Hooded slayer helmet 25991, bony hands of the Skeleton gloves 9922; since PETFIJN-2712 the Mystic robes (dusk) 26098 and
  * 26100, the Staff of the dead 22759 and the Unholy book (or) 26130, the Imbued ancient cape 24749 and the Occult necklace 22328.
@@ -91,8 +91,8 @@ object QueenMeshes {
     private const val GLOW_LABEL = 255
 
     /** Gold, and the pale blue of the ghost outfit. */
-    private const val GOLD = 0x1F4C
-    private const val GOLD_HEART = 0x1F60
+    const val GOLD = 0x1F4C
+    const val GOLD_HEART = 0x1F60
     private const val GHOST_BLUE = 0x7E54
     private const val GHOST_HEART = 0x7E68
     private val GLOW_COLOURS = setOf(GOLD, GOLD_HEART, GHOST_BLUE, GHOST_HEART)

@@ -794,7 +794,7 @@ object BarrowsPets {
             // The skeletons bring her +[SPECIAL_EXTRA] in hits of one; Protect from Summoning keeps them off as it does her.
             Special.RAISE -> {
                 PetMessages.special(owner, brother, target)
-                PetCompanions.raise(owner, pet, target) { boneStrike(owner, pet, target, brother) }
+                PetCompanions.raise(owner, pet, target) { hurts -> boneStrike(owner, pet, target, brother, hurts) }
             }
             Special.FADE -> {
                 PetShapes.fade(pet)
@@ -805,15 +805,16 @@ object BarrowsPets {
         BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.SPECIAL)
     }
 
-    /** One skeleton's hit: 1, when it gets past his defence. */
+    /** One skeleton's swing: 1 when it [hurts] and gets past his defence, else 0. */
     private fun boneStrike(
         owner: Player,
         pet: Npc,
         target: Pawn,
         brother: FightingPet,
+        hurts: Boolean,
     ) {
         if (!mayFight(owner, pet, target, silent = true)) return
-        val lands = !FamiliarCombat.blockedBySummoningProtection(target) && brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()
+        val lands = hurts && !FamiliarCombat.blockedBySummoningProtection(target) && brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()
         FamiliarCombat.dealLedgerHit(
             familiar = pet, target = target, ledgerMaxHit = 1 * FamiliarCombat.LEDGER_UNITS_PER_HITPOINT, landHit = lands, delay = 1, hitType = HitType.MELEE,
             minHitpoints = if (lands) 0.9 else 0.1,

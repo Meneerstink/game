@@ -110,7 +110,7 @@ class PetMessagesTests {
     fun `every pet a combat level of its own below the Steel titan`() {
         assertEquals(listOf(195, 210, 178, 162, 170, 174), BarrowsPets.Brother.values().map { it.combatLevel })
         assertEquals(
-            listOf(84, 140, 132, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 115, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160),
+            listOf(84, 140, 115, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 115, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160),
             UniquePet.values().map { it.combatLevel },
         )
         assertEquals(FightingPet.ALL.size, FightingPet.ALL.map { it.combatLevel }.toSet().size)

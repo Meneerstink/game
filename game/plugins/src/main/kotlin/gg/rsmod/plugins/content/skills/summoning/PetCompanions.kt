@@ -19,7 +19,7 @@ import java.lang.ref.WeakReference
  * bulldog pup and the Little Parasite): the little one behind a pet. Only something to look at: no options, no hitpoints that matter, never a
  * second follower. It walks where its pet walked, one tile behind, and is gone the moment the pet is, however that went.
  *
- * And the skeletons of Queen of Bones ("een queen met doodskop die skeletten spawnt en zweeft dat vind ik uniek"): [raise].
+ * And the skeletons of the Witch, first called Queen of Bones ("een queen met doodskop die skeletten spawnt en zweeft dat vind ik uniek"): [raise].
  */
 object PetCompanions {
     /** [form] = its row in pet_forms.tsv; [pounce] = the animation when it jumps on the enemy (-1 = it just stands there), with [sound]. */
@@ -218,41 +218,101 @@ object PetCompanions {
         return free.filter { MeleeReach.bordersWithoutWall(collision, it, 1, 1, target, size, size) }.ifEmpty { free }.take(SKELETONS).ifEmpty { listOf(target) }
     }
 
-    /** Up to [SKELETONS] of them climb out of the ground around [target]; each strikes once ([strike]) and falls apart. */
+    /** PETWENS-2912: every so many ticks they all swing, and this many times; then they fall apart. */
+    internal const val SKELETON_SPEED = 4
+    internal const val SKELETON_SWINGS = 4
+
+    /** Further away than this from their enemy they have lost him. */
+    internal const val SKELETON_LOST = 10
+
+    /** What a skeleton at [from] does to stay at its [place] beside the enemy: a step, or two when it is further behind. */
+    internal fun pace(
+        from: Tile,
+        place: Tile,
+    ): MovementQueue.StepType? =
+        when {
+            from.sameAs(place) -> null
+            from.isWithinRadius(place, 1) -> MovementQueue.StepType.FORCED_WALK
+            else -> MovementQueue.StepType.FORCED_RUN
+        }
+
+    /**
+     * Up to [SKELETONS] of them climb out of the ground around [target], stay at him wherever he goes and swing [SKELETON_SWINGS] times.
+     *
+     * PETWENS-2912 (owner 29-12-2026: "skelletten ... despawnen veel te snel ze lijken ook niet goed mee te lopen wanneer ze hun enemy attacken",
+     * SPELER-20261228 "skelletten van cold blooded pet chases niet"): they stood where they rose, swung once and were gone. The damage is what it
+     * was: each skeleton can hurt him with one of its swings ([strike] true), a different one in every round; the others only hit a 0.
+     */
     fun raise(
         owner: Player,
         pet: Npc,
         target: Pawn,
-        strike: () -> Unit,
+        strike: (Boolean) -> Unit,
     ) {
         val id = PetShapes.form("skeleton") ?: return
         val world = owner.world
         val size = target.getSize().coerceAtLeast(1)
-        val tiles = graves(world.collision, target.tile, size)
-        val risen = tiles.map { decoration(owner, id, it) }
+        val risen = graves(world.collision, target.tile, size).map { decoration(owner, id, it) }
         risen.forEach {
+            it.smartPathfinding = true
             world.spawn(it)
             it.facePawn(target)
             it.animate(PetShapes.motion("skeleton_rise") ?: -1, priority = true)
         }
         FamiliarAudio.play(owner, Sfx.SUMMON_ZOMBIE, at = target.tile)
+
+        fun fighting() = owner.isOnline && Pets.current(owner) === pet && !pet.isDead() && !target.isDead() && present(target)
+
+        fun near(skeleton: Npc) = skeleton.tile.height == target.tile.height && skeleton.tile.isWithinRadius(target.getCentreTile(), size + SKELETON_LOST)
         world.queue {
             try {
-                wait(2)
-                for (skeleton in risen) {
-                    // An enemy who walked off is not hit, and nobody swings at the empty tile he left.
-                    if (skeleton.tile.isWithinRadius(target.tile, size + 1)) {
-                        skeleton.animate(SKELETON_ATTACK, priority = true)
-                        if (owner.isOnline && Pets.current(owner) === pet && !pet.isDead() && pet.canEngageCombat(target)) strike()
+                wait(RISE_TICKS)
+                var tick = 0
+                while (tick < SKELETON_SPEED * SKELETON_SWINGS && fighting() && risen.any(::near)) {
+                    val round = tick / SKELETON_SPEED
+                    val places = graves(world.collision, target.tile, size)
+                    risen.forEachIndexed { index, skeleton ->
+                        follow(skeleton, target, places[index % places.size])
+                        // One after the other, not all three in the same tick.
+                        if (tick % SKELETON_SPEED == index && skeleton.tile.isWithinRadius(target.getCentreTile(), size + 1) && pet.canEngageCombat(target)) {
+                            skeleton.animate(SKELETON_ATTACK, priority = true)
+                            strike(round == index)
+                        }
                     }
                     wait(1)
+                    tick++
                 }
-                wait(1)
-                risen.forEach { it.animate(SKELETON_DEATH, priority = true) }
+                risen.forEach {
+                    it.movementQueue.clear()
+                    it.animate(SKELETON_DEATH, priority = true)
+                }
                 wait(SKELETON_FALLS)
             } finally {
                 risen.forEach { world.remove(it) }
             }
         }
+    }
+
+    /** Coming up out of the ground (skeleton_rise). */
+    private const val RISE_TICKS = 2
+
+    private fun present(target: Pawn) = if (target is Player) target.isOnline else target.index >= 0
+
+    private fun follow(
+        skeleton: Npc,
+        target: Pawn,
+        place: Tile,
+    ) {
+        if (skeleton.tile.height != target.tile.height) return
+        skeleton.facePawn(target)
+        val pace = pace(skeleton.tile, place)
+        // Beside him already is good enough while he stands still: they do not change places all the time.
+        val size = target.getSize().coerceAtLeast(1)
+        if (pace == null || MeleeReach.bordersWithoutWall(skeleton.world.collision, skeleton.tile, 1, 1, target.tile, size, size)) {
+            skeleton.movementQueue.clear()
+            return
+        }
+        skeleton.movementQueue.clear()
+        skeleton.walkTo(place, pace)
     }
 }
