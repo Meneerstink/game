@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import gg.rsmod.plugins.api.ext.getInteractingItem
+import gg.rsmod.plugins.api.ext.getInteractingItemSlot
 import gg.rsmod.plugins.api.ext.getInteractingNpc
 import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 
@@ -48,10 +50,29 @@ fighterNpcs.forEach { (brother, npcId) ->
 
 fightingPetNpcs.forEach { (brother, npcId) ->
     // For a brother a spade or his own weapon used on him (the carrying copy stores whatever is used on it).
-    for (item in brother.props) {
+    for (item in brother.props.filter { it !in PetFood.ITEMS }) {
         on_item_on_npc(item = item, npc = npcId) {
             val pet = player.getInteractingNpc()
             player.queue { with(BarrowsPetTalk) { shown(pet, brother, item) } }
+        }
+    }
+}
+
+// PETHD-2912: food for a wounded pet. One with all its hitpoints says something about its own prop, and a carrying copy takes the food along as before.
+fighterNpcs.forEach { (brother, npcId) ->
+    for (item in PetFood.ITEMS) {
+        on_item_on_npc(item = item, npc = npcId) {
+            val pet = player.getInteractingNpc()
+            when (PetFood.feed(player, pet, item, player.getInteractingItemSlot())) {
+                PetFood.Result.NOT_YOURS -> player.message("This isn't your pet.")
+                PetFood.Result.NOT_HUNGRY ->
+                    when {
+                        Pets.isUpgradedNpc(npcId) -> BeastOfBurden.deposit(player, player.getInteractingItem())
+                        item in brother.props -> player.queue { with(BarrowsPetTalk) { shown(pet, brother, item) } }
+                        else -> player.message("${brother.petName} isn't hungry.")
+                    }
+                PetFood.Result.WAIT, PetFood.Result.FED -> {}
+            }
         }
     }
 }

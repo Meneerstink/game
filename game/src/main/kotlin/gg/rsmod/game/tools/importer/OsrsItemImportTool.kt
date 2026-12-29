@@ -1632,6 +1632,16 @@ object OsrsItemImportTool {
                 listOf(
                     Spec(28775), // Ruinous powers
                 ),
+            // AAPJES-2912 (owner 2026-12-29: "alle 6 de osrs aapjes ! zsm zo hoogst mogelijke kwaliteit"): the six monkeys of Monkey Madness II that ride on one's back.
+            "monkeys" to
+                listOf(
+                    Spec(24862), // Karamjan monkey
+                    Spec(24863), // Zombie monkey
+                    Spec(24864), // Maniacal monkey
+                    Spec(24865), // Skeleton monkey
+                    Spec(24866), // Kruk jr
+                    Spec(24867), // Princely monkey
+                ),
         )
     }
 

@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.skills.summoning
 
 import gg.rsmod.plugins.api.cfg.FacialExpression
+import gg.rsmod.plugins.api.ext.CreatureChathead
 import gg.rsmod.plugins.content.skills.summoning.BarrowsPets.Brother
 
 /**
@@ -30,6 +31,12 @@ object BarrowsPetFaces {
     ) {
         val all get() = listOf(calm, angry, sad, laugh, worried, confused, think, happy, evil).distinct()
     }
+
+    private val CREATURE =
+        Faces(
+            calm = CreatureChathead.TALK, angry = CreatureChathead.TALK, sad = CreatureChathead.SAD_TALK, laugh = CreatureChathead.TALK, worried = CreatureChathead.SAD_TALK,
+            confused = CreatureChathead.SAD_TALK, think = CreatureChathead.TALK, happy = CreatureChathead.TALK, evil = CreatureChathead.TALK,
+        )
 
     /** Null for a pet with an OSRS head (Durial321, Small Mark, Enraged Perdu): it plays the classic pose of every expression. */
     private fun faces(brother: FightingPet): Faces? =
@@ -70,8 +77,9 @@ object BarrowsPetFaces {
             // PKERPETS-2812: heads cut from their own bodies (the hood, the pumpkin); Holy Smoke has the Ankou's OSRS head.
             UniquePet.COLD_BLOODED -> Faces(calm = 9838, angry = 9781, sad = 9764, laugh = 9840, worried = 9775)
             UniquePet.JACK -> Faces(calm = 9788, angry = 9792, sad = 9760, laugh = 9841, worried = 9773)
-            // PETSPEC-2912: the Bulldog's own 667 head, with the poses every dog of the Loyalty store talks with.
-            UniquePet.SCRAP, UniquePet.HOLY_PECKER, UniquePet.HOT_WING, UniquePet.TWEET -> Faces(calm = 9847, angry = 9785, sad = 9757, laugh = 9840, worried = 9827)
+            // PETHD-2912 (owner 2026-12-29: "scrap ... sum tab animatie en chatdialoge animatie veel te klein", "geldt ook voor de combat pets birds"): the
+            // 667 pets' own creature heads. The human poses shrink such a head to a third; the cache's creature pose is the one all other 667 pets have.
+            UniquePet.SCRAP, UniquePet.HOLY_PECKER, UniquePet.HOT_WING, UniquePet.TWEET -> CREATURE
             else -> null
         }
 

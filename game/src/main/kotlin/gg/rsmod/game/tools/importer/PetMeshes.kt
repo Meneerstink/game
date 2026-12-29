@@ -3,6 +3,7 @@ package gg.rsmod.game.tools.importer
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * PETS-9-2712: the meshes the unique pets need besides the npc's own - a weapon for a skeleton it was not made for, a talking head for an npc
@@ -61,6 +62,61 @@ object PetMeshes {
         vertexLabel: ByteArray? = this.vertexLabel,
         faceLabel: ByteArray? = this.faceLabel,
     ) = TexturedMesh667(version, vertices, faces, shading, priority, alpha, texture, space, colour, spaces, vertexLabel, faceLabel)
+
+    /** Where two faces meet at a sharper angle than this (cosine) the edge stays an edge. */
+    private const val CREASE = 0.1
+
+    /**
+     * PETHD-2912 (owner 2026-12-29: "scrap combat pet kan veel meer hd kwa uiterlijk"): every face in four, the new corners on the curve between the old ones
+     * (curved PN triangles, Vlachos 2001). The corners it had stay where they are, with their labels, colours and textures: the same creature, only rounder.
+     */
+    fun rounded(mesh: TexturedMesh667): TexturedMesh667 {
+        require(mesh.version == 15) { "make the mesh fine first" }
+        val at = mesh.vertices.map { v -> DoubleArray(3) { v[it].toDouble() } }
+        fun minus(a: DoubleArray, b: DoubleArray) = DoubleArray(3) { a[it] - b[it] }
+        fun dot(a: DoubleArray, b: DoubleArray) = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+        fun cross(a: DoubleArray, b: DoubleArray) = doubleArrayOf(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+        fun unit(a: DoubleArray) = sqrt(dot(a, a)).let { n -> if (n == 0.0) a else DoubleArray(3) { a[it] / n } }
+        val flat = mesh.faces.map { f -> cross(minus(at[f[1]], at[f[0]]), minus(at[f[2]], at[f[0]])) }
+        // By place, not by number: a seam between two parts has its corners twice.
+        val around = HashMap<List<Int>, ArrayList<Int>>()
+        mesh.faces.forEachIndexed { i, f -> f.map { mesh.vertices[it].toList() }.distinct().forEach { around.getOrPut(it) { ArrayList() } += i } }
+        fun normal(vertex: Int, face: Int): DoubleArray {
+            val own = unit(flat[face])
+            return unit(around.getValue(mesh.vertices[vertex].toList()).filter { dot(unit(flat[it]), own) > CREASE }.fold(DoubleArray(3)) { sum, f -> DoubleArray(3) { sum[it] + flat[f][it] } })
+        }
+        // An edge has the bend of both its faces, so the two sides keep touching.
+        val bends = HashMap<Set<List<Int>>, ArrayList<DoubleArray>>()
+        fun place(v: Int) = mesh.vertices[v].toList()
+        fun edges(f: IntArray) = listOf(f[0] to f[1], f[1] to f[2], f[2] to f[0])
+        mesh.faces.forEachIndexed { i, f ->
+            for ((a, b) in edges(f)) {
+                val along = minus(at[b], at[a])
+                val na = normal(a, i)
+                val nb = normal(b, i)
+                val out = DoubleArray(3) { (dot(minus(at[a], at[b]), nb) * nb[it] + dot(along, na) * na[it]) / -8.0 }
+                bends.getOrPut(setOf(place(a), place(b))) { ArrayList() } += out
+            }
+        }
+        val vertices = ArrayList(mesh.vertices)
+        val labels = mesh.vertexLabel?.toMutableList()
+        val middle = HashMap<Pair<Int, Int>, Int>()
+        val floor = mesh.vertices.maxOf { it[1] }
+        fun between(a: Int, b: Int): Int =
+            middle.getOrPut(minOf(a, b) to maxOf(a, b)) {
+                val bend = bends.getValue(setOf(place(a), place(b))).let { all -> DoubleArray(3) { k -> all.sumOf { it[k] } / all.size } }
+                vertices += IntArray(3) { k -> ((at[a][k] + at[b][k]) / 2 + bend[k]).roundToInt().let { if (k == 1) minOf(it, floor) else it } }
+                labels?.add(labels[minOf(a, b)])
+                vertices.size - 1
+            }
+        val faces = mesh.faces.flatMap { f -> edges(f).map { (a, b) -> between(a, b) }.let { (ab, bc, ca) -> listOf(intArrayOf(f[0], ab, ca), intArrayOf(ab, f[1], bc), intArrayOf(ca, bc, f[2]), intArrayOf(ab, bc, ca)) } }
+        fun ByteArray.four() = ByteArray(size * 4) { this[it / 4] }
+        fun IntArray.four() = IntArray(size * 4) { this[it / 4] }
+        return TexturedMesh667(
+            mesh.version, vertices, faces, mesh.shading?.four(), mesh.priority.four(), mesh.alpha?.four(), mesh.texture.four(), mesh.space.four(), mesh.colour.four(), mesh.spaces,
+            labels?.toByteArray(), mesh.faceLabel?.four(),
+        )
+    }
 
     fun recoloured(
         mesh: TexturedMesh667,

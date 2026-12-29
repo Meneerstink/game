@@ -180,6 +180,22 @@ object DonatorPetTool {
         key, name, QueenMeshes.SOURCE, scale, zoom, yan = yan, unique = true, bas = bas, icon = { QueenMeshes.unlit(it, GearMeshes.GLOW_COLOURS) }, figure = { m -> GearMeshes.figure(key, m) }, head = { m -> GearMeshes.head(key, m) },
     )
 
+    /** PETHD-2912: a 667 pet with its own body and chat head, both with rounder shapes ([PetMeshes.rounded]). */
+    private fun creature(
+        key: String,
+        name: String,
+        npc: Int,
+        scale: Int,
+        zoom: Int,
+        body: Int,
+        head: Int,
+        back: Double = 0.0,
+    ) = Pet(
+        key, name, npc, scale, zoom, yan = 1900, unique = true,
+        figure = { m -> PetMeshes.moved(PetMeshes.rounded(m.read(body)), shift = doubleArrayOf(0.0, 0.0, back)) },
+        head = { m -> PetMeshes.rounded(m.read(head)) },
+    )
+
     /** The bull's head of Revenant maledictus by its labels, 83 = the lower jaw. */
     private val DICK_HEAD = setOf(77, 78, 80, 81, 83, 84, 85, 86, 87, 88, 91, 92, 93, 94, 95, 97, 98, 175)
 
@@ -305,11 +321,12 @@ object DonatorPetTool {
             gear("jack", "Jack the Rusher", 80, bas = GearMeshes.SCYTHE_BAS),
             // PETSPEC-2912 (owner 2026-12-29: "volg je advies voor alles ook de voorstelle"): the starter pet, the 667 Bulldog with its own body and head.
             // Owner 2026-12-29 ("bulldog kan iets groter", size E of the four he saw): 2.6 times the 90 he started at.
-            Pet("scrap", "Scrap", 6968, 234, 2400, unique = true, yan = 1900),
+            // Owner 2026-12-29 ("lijkt iets te dichtbij te followen hij mag 5 procent nog naar achter"): a twentieth of his length further back.
+            creature("scrap", "Scrap", 6968, 234, 1100, body = 30448, head = 31219, back = 16.0),
             // SPELER-20261228-23 (owner 2026-12-28: "saradomin bird zamorak bird en guthix bird allemaal combat pets van maken"): the three 667 birds, as large as they are. Full grown (owl, hawk, raptor) since 2026-12-29: the young ones are one bird in three colours.
-            Pet("holy_pecker", "Holy Pecker", 6951, 128, 2000, unique = true, yan = 1900),
-            Pet("hot_wing", "Hot Wing", 6954, 128, 2000, unique = true, yan = 1900),
-            Pet("tweet", "Tweet of Guthix", 6957, 128, 2000, unique = true, yan = 1900),
+            creature("holy_pecker", "Holy Pecker", 6951, 128, 2000, body = 30489, head = 31145),
+            creature("hot_wing", "Hot Wing", 6954, 128, 2000, body = 30486, head = 31149),
+            creature("tweet", "Tweet of Guthix", 6957, 128, 2000, body = 30490, head = 31141),
         )
 
     val ALL = PETS + UNIQUE
@@ -1000,7 +1017,7 @@ object DonatorPetTool {
                     val identity = meshIdentity(pet, role)
                     val model = ids[identity]
                     if (model == null) {
-                        check(role == "head") { "${pet.name} has no $role yet" }
+                        check(role == "head" || role == "weapon" && pet.figure != null) { "${pet.name} has no $role yet" }
                         added[identity] = bytes
                         continue
                     }
