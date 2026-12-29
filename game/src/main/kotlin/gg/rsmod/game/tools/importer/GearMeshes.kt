@@ -13,6 +13,8 @@ object GearMeshes {
         val model: Int,
         val colours: Map<Int, Int> = emptyMap(),
         val shape: (TexturedMesh667) -> TexturedMesh667 = { it },
+        /** DUOPETS-2912: [model] is one of the OSRS source cache, worn in this equipment slot; null = a model of our own cache. */
+        val osrsSlot: Int? = null,
     )
 
     private class Look(
@@ -306,7 +308,28 @@ object GearMeshes {
                     listOf(26632, 66738, 66739, 29538, 66743, 66761, 40942, BLOOD_FURY, 27738, 13307).map { Part(it) } + Part(DEADMAN_CAPE, mapOf(689 to 1860)),
                     head = listOf(Part(39894)),
                 ),
+            // DUOPETS-2912 (owner 2026-12-29, his screenshot 163823): Samurai kasa, shirt with arms, greaves and boots, yellow Runecrafter gloves, Slayer cape (t),
+            // Amulet of avarice and the Ornate katana; the bonuses on that screenshot are exactly those of these items.
+            "samurai" to
+                Look(
+                    listOf(52110, 52135, 52141, 29538, 52068, 52010, 41384, 28940, 249, 5324).map { Part(it) } + Part(18951, mapOf(57280 to 912, 54183 to 920)),
+                    head = listOf(Part(SAMURAI_HEAD), Part(39254)),
+                ),
+            // DUOPETS-2912 (owner 2026-12-29, his screenshot 171145 "boxing gloves en hij moet de osrs clown pak aan hebben"): the OSRS Clown mask, bow tie, gown,
+            // trousers and shoes (22689-22701) and the blue Boxing gloves (7673).
+            "clown" to
+                Look(
+                    listOf(Part(28478, osrsSlot = 0), Part(28479, osrsSlot = 2), Part(36025, osrsSlot = 4), Part(36024, osrsSlot = 7), Part(36026, osrsSlot = 10)) +
+                        Part(13317, mapOf(947 to 43955)),
+                    head = listOf(Part(63, osrsSlot = HEAD_MODEL), Part(36039, osrsSlot = HEAD_MODEL)),
+                ),
         )
+
+    /** The dialogue head of the Samurai kasa (item 23590). */
+    private const val SAMURAI_HEAD = 52120
+
+    /** An OSRS dialogue head: no worn model, so nothing to move from the OSRS body onto ours. */
+    const val HEAD_MODEL = -1
 
     /** The hair of a 667 dialogue head on an OSRS one. */
     private fun onSkull(hair: TexturedMesh667) = PetMeshes.labelled(PetMeshes.moved(hair, 0.47, doubleArrayOf(0.0, 18.0, -14.0))) { SKULL }
@@ -319,7 +342,7 @@ object GearMeshes {
         skin: Int?,
     ): TexturedMesh667 {
         val bare = skin?.let { colour -> SKIN.associateWith { colour } }.orEmpty()
-        return PetMeshes.rigged(parts.map { PetMeshes.Limb(PetMeshes.recoloured(it.shape(m.read(it.model)), it.colours + bare)) })
+        return PetMeshes.rigged(parts.map { PetMeshes.Limb(PetMeshes.recoloured(it.shape(it.osrsSlot?.let { slot -> m.osrs(it.model, slot) } ?: m.read(it.model)), it.colours + bare)) })
     }
 
     fun figure(
@@ -348,4 +371,8 @@ object GearMeshes {
     const val KARIL_BAS = 4
     const val BLESSED_SWORD_BAS = 2215
     const val SCYTHE_BAS = 1271
+
+    /** Item parameter 644 of the Ornate katana (20929) and of the Boxing gloves (7671). */
+    const val KATANA_BAS = 2052
+    const val BOXING_BAS = 1386
 }

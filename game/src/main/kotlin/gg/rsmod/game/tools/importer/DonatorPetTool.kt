@@ -100,6 +100,16 @@ object DonatorPetTool {
     fun interface Meshes {
         fun read(model: Int): TexturedMesh667
 
+        /** DUOPETS-2912: [model] of the OSRS source cache in our format; worn in [slot] it is moved from the OSRS body onto the 667 one. */
+        fun osrs(
+            model: Int,
+            slot: Int,
+        ): TexturedMesh667 =
+            ModernCacheReader(File(OsrsItemImportTool.SOURCE_CACHE)).use { reader ->
+                val worn = slot.takeIf { it != GearMeshes.HEAD_MODEL }
+                PetMeshes.fine(TexturedMesh667.decode(OsrsModelConversion.convert(reader, model, ArrayList(), worn, if (worn == null) null else false)))
+            }
+
         fun body(vararg models: Int): TexturedMesh667 = TexturedMesh667.merge(models.map { read(it) }, opaque = false)
     }
 
@@ -342,6 +352,9 @@ object DonatorPetTool {
             creature("holy_pecker", "Holy Pecker", 6951, 128, 2000, body = 30489, head = 31145),
             creature("hot_wing", "Hot Wing", 6954, 128, 2000, body = 30486, head = 31149),
             creature("tweet", "Tweet of Guthix", 6957, 128, 2000, body = 30490, head = 31141),
+            // DUOPETS-2912 (owner 2026-12-29, his two screenshots): the names are still his to choose. The samurai is to be the second free starter pet.
+            gear("samurai", "Samurai", 80, bas = GearMeshes.KATANA_BAS),
+            gear("clown", "Boxing Clown", 80, bas = GearMeshes.BOXING_BAS),
         )
 
     val ALL = PETS + UNIQUE
