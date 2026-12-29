@@ -5,6 +5,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.timer.FOOD_DELAY
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Sfx
+import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.content.items.food.Consumable
 import gg.rsmod.plugins.content.items.food.ConsumableTable
 import gg.rsmod.plugins.content.items.food.Food
