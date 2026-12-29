@@ -37,11 +37,11 @@ shortcut(29099, "squeeze-through") {
 }
 
 /*
- * The two energy barriers of Port Phasmatys (5259): nobody could walk into or out of the town. OSRS (Transcript:Ghost guard) before
- * Ghosts Ahoy, a quest this game does not have: 2 ectotokens to get in, a ghostspeak amulet to understand the guard. Out is free.
+ * The two energy barriers of Port Phasmatys (5259): nobody could walk into or out of the town. This game has no Ghosts Ahoy and no
+ * working Ectofuntus, so the toll of 2 ectotokens could never be paid: everyone passes as OSRS lets a player pass after that quest
+ * (Transcript:Ghost guard, both texts). Out is free without a word.
  */
 val GHOST_GUARD = 1706
-val TOLL = 2
 
 suspend fun QueueTask.crossBarrier() {
     val landing = phasmatysLanding(player.tile) ?: return player.message("You can't reach that.")
@@ -53,42 +53,19 @@ suspend fun QueueTask.crossBarrier() {
     }
 }
 
-suspend fun QueueTask.payToll() {
-    if (phasmatysLanding(player.tile) == null) return player.message("You can't reach that.")
-    if (!player.inventory.remove(Items.ECTOTOKEN, TOLL, assureFullRemoval = true).hasSucceeded()) {
-        player.message("You do not have enough Ectotokens to pay the toll.")
-        return
+suspend fun QueueTask.passBarrier() {
+    if (insidePhasmatys(player.tile)) return crossBarrier()
+    if (DiaryItems.ghostspeak(player)) {
+        chatNpc("All visitors to Port Phasmatys must pay a toll charge of 2 Ectotokens. However, you have done the ghosts of our town a service that surpasses all value, so you may pass without charge.", npc = GHOST_GUARD)
+    } else {
+        messageBox("The ghostly guards wail at you incomprehensibly, and though you cannot understand their exact words you understand their meaning - you may pass the barriers of Port Phasmatys without charge.")
     }
     crossBarrier()
 }
 
-suspend fun QueueTask.barrier(payAtOnce: Boolean) {
-    if (insidePhasmatys(player.tile)) return crossBarrier()
-    if (!DiaryItems.ghostspeak(player)) {
-        messageBox("The ghostly guards wail at you incomprehensibly, and though you cannot understand their exact words you understand their meaning - you may not pass the barriers of Port Phasmatys.")
-        return
-    }
-    if (payAtOnce) return payToll()
-    chatNpc("All visitors to Port Phasmatys must pay a toll charge of 2 Ectotokens.", npc = GHOST_GUARD)
-    when (options("I would like to enter Port Phasmatys - here's 2 Ectotokens.", "I'm not paying you Ectotokens just to go through a gate.", "Where can I get Ectotokens?")) {
-        1 -> {
-            chatPlayer("I would like to enter Port Phasmatys - here's 2 Ectotokens.")
-            payToll()
-        }
-        2 -> {
-            chatPlayer("I'm not paying you Ectotokens just to go through a gate.")
-            chatNpc("Sorry - it's Town Policy.", npc = GHOST_GUARD)
-        }
-        3 -> {
-            chatPlayer("Where can I get Ectotokens?")
-            chatNpc("You need to go to the Temple and earn some. Talk to the disciples - they will tell you how.", npc = GHOST_GUARD)
-        }
-    }
-}
-
-shortcut(52760, "pass") { player.queue { barrier(payAtOnce = false) } }
-shortcut(52761, "pass") { player.queue { barrier(payAtOnce = false) } }
-shortcut(52760, "pay-toll(2-ecto)") { player.queue { barrier(payAtOnce = true) } }
+shortcut(52760, "pass") { player.queue { passBarrier() } }
+shortcut(52761, "pass") { player.queue { passBarrier() } }
+shortcut(52760, "pay-toll(2-ecto)") { player.queue { crossBarrier() } }
 
 /** Walks through a shut door that stays shut, as the other doors with a price or a lock. */
 suspend fun QueueTask.through(door: GameObject) {

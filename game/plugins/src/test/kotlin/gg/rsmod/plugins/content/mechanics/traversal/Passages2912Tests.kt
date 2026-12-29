@@ -25,7 +25,7 @@ class Passages2912Tests {
     }
 
     @Test
-    fun `the barriers of Port Phasmatys let him through on his own row and only the way in costs a toll`() {
+    fun `the barriers of Port Phasmatys let him through on his own row and know the inside of the town`() {
         assertEquals(Tile(3653, 3486, 0), phasmatysLanding(Tile(3651, 3486, 0)))
         assertEquals(Tile(3651, 3485, 0), phasmatysLanding(Tile(3653, 3485, 0)))
         assertEquals(Tile(3659, 3507, 0), phasmatysLanding(Tile(3659, 3509, 0)))

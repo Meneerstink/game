@@ -656,6 +656,192 @@
     "height": 0
    },
    "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
+  },
+  {
+   "id": 20979,
+   "name": "tarns_lair_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 3424,
+    "z": 9661,
+    "height": 0
+   },
+   "to": {
+    "x": 3166,
+    "z": 4547,
+    "height": 0
+   },
+   "source": "2009scape HauntedMineListeners.kt ENTRANCE_20527; OSRS recorded 3424,9660 -> 3166,4547"
+  },
+  {
+   "id": 30560,
+   "name": "morytania_cave_east",
+   "option": "Enter",
+   "tile": {
+    "x": 3510,
+    "z": 9811,
+    "height": 0
+   },
+   "to": {
+    "x": 3492,
+    "z": 9809,
+    "height": 0
+   },
+   "source": "runeserver-1712 Avalon-727 ObjectHandler.java 30560"
+  },
+  {
+   "id": 5050,
+   "name": "morytania_stalagmite",
+   "option": "Squeeze-past",
+   "tile": {
+    "x": 3492,
+    "z": 9824,
+    "height": 0
+   },
+   "to": {
+    "x": 3505,
+    "z": 9832,
+    "height": 0
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 5050"
+  },
+  {
+   "id": 61129,
+   "name": "meiyerditch_grate",
+   "option": "Squeeze-through",
+   "tile": {
+    "x": 3630,
+    "z": 3328,
+    "height": 0
+   },
+   "to": {
+    "x": 3630,
+    "z": 3331,
+    "height": 0
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 61129"
+  },
+  {
+   "id": 3489,
+   "name": "meiyerditch_damaged_wall",
+   "option": "Jump-onto",
+   "tile": {
+    "x": 3636,
+    "z": 3324,
+    "height": 1
+   },
+   "to": {
+    "x": 3639,
+    "z": 3324,
+    "height": 1
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 3489"
+  },
+  {
+   "id": 30501,
+   "name": "meiyerditch_floorboards_wall",
+   "option": "Jump-to",
+   "tile": {
+    "x": 3639,
+    "z": 3324,
+    "height": 1
+   },
+   "to": {
+    "x": 3636,
+    "z": 3324,
+    "height": 1
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 30501"
+  },
+  {
+   "id": 30496,
+   "name": "meiyerditch_floorboards_gap",
+   "option": "Jump-to",
+   "tile": {
+    "x": 3639,
+    "z": 3318,
+    "height": 1
+   },
+   "to": {
+    "x": 3639,
+    "z": 3320,
+    "height": 1
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 30496"
+  },
+  {
+   "id": 61294,
+   "name": "meiyerditch_wall_east",
+   "option": "Jump",
+   "tile": {
+    "x": 3622,
+    "z": 3252,
+    "height": 1
+   },
+   "to": {
+    "x": 3621,
+    "z": 3252,
+    "height": 1
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 61294"
+  },
+  {
+   "id": 61294,
+   "name": "meiyerditch_wall_west",
+   "option": "Jump",
+   "tile": {
+    "x": 3621,
+    "z": 3252,
+    "height": 1
+   },
+   "to": {
+    "x": 3623,
+    "z": 3252,
+    "height": 1
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 61294"
+  },
+  {
+   "id": 7127,
+   "name": "meiyerditch_mine_door_north",
+   "option": "Climb-through",
+   "tile": {
+    "x": 3629,
+    "z": 9680,
+    "height": 0
+   },
+   "to": {
+    "x": 3629,
+    "z": 9681,
+    "height": 0
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 7127",
+   "from": {
+    "x": 3629,
+    "z": 9679,
+    "height": 0
+   }
+  },
+  {
+   "id": 7127,
+   "name": "meiyerditch_mine_door_south",
+   "option": "Climb-through",
+   "tile": {
+    "x": 3629,
+    "z": 9680,
+    "height": 0
+   },
+   "to": {
+    "x": 3629,
+    "z": 9679,
+    "height": 0
+   },
+   "source": "github-1712 lgdolman 718 ObjectHandler.java 7127",
+   "from": {
+    "x": 3629,
+    "z": 9681,
+    "height": 0
+   }
   }
  ]
 }
