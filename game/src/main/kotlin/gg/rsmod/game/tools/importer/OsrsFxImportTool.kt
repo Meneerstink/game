@@ -370,6 +370,8 @@ object OsrsFxImportTool {
             "dogsword-fx" to listOf(11893),
             // TUMEKEN-HOUDING/02 (GPT-B 07-12): TOA_SOT_READY 9494 (RuneLite gameval; weapon-animation-replacer data.json) - the stand.
             "tumeken-ready" to listOf(9494),
+            // GRAPPIG-2912: HUMAN_SKI_IDLE .. _DEFEND, HUMAN_CARROT_SWORD_ATTACK / _READY, DTTD_CARRYING_CRATE_WALK_FAST.
+            "funny50-seq" to (9341..9348).toList() + listOf(8640, 8642, 10679, 4646, 4682, 6268, 6275, 6276, 6277, 6278, 6279), // the last eight: HUMAN_APE_* (Cursed banana)
             // O26 PROJECT48 23-11: the gushing energy above the Fountain of Rune (OSRS loc 26783 anim 7141); before OsrsLocImportTool fountain-of-rune.
             "fountain-of-rune-seq" to listOf(7141),
             // PROJECT48 SIGILS: the player halves - gameval AnimationID DMM_LAST_RECALL_TELEPORT_DISAPPEAR 9147 / _REAPPEAR 9149 and

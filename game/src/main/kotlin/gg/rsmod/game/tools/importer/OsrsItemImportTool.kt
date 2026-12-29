@@ -1645,8 +1645,69 @@ object OsrsItemImportTool {
                     Spec(24866, rev667Params = SHARP_ICON), // Kruk jr
                     Spec(24867, rev667Params = SHARP_ICON), // Princely monkey
                 ),
+            // GRAPPIG-2912 (owner 2026-12-29: "importeer 50 hilarische dingen jij mag zelf kiezen waaronder zoiezo de clown outfit"). First the sequences
+            // (OsrsFxImportTool funny50-seq) and stances (OsrsBasImportTool). 644 = stance; 686 / weapon type 12 = the 667 Rubber chicken and Easter carrot;
+            // the beach gloves are the 667 Boxing gloves (7671: 644 1386, 59 1, 686 9, type 9) in another colour.
+            "funny50" to
+                listOf(
+                    Spec(22689), // Clown mask
+                    Spec(22692), // Clown bow tie
+                    Spec(22695), // Clown gown
+                    Spec(22698), // Clown trousers
+                    Spec(22701), // Clown shoes
+                    Spec(11919), // Cow mask
+                    Spec(12956), // Cow top
+                    Spec(12957), // Cow trousers
+                    Spec(12958), // Cow gloves
+                    Spec(12959), // Cow shoes
+                    Spec(20433), // Evil chicken feet
+                    Spec(20436), // Evil chicken wings
+                    Spec(20439), // Evil chicken head
+                    Spec(20442), // Evil chicken legs
+                    Spec(21847), // Snow imp costume head
+                    Spec(21849), // Snow imp costume body
+                    Spec(21851), // Snow imp costume legs
+                    Spec(21853), // Snow imp costume tail
+                    Spec(21855), // Snow imp costume gloves
+                    Spec(21857), // Snow imp costume feet
+                    Spec(23312), // Sandwich lady hat
+                    Spec(23315), // Sandwich lady top
+                    Spec(23318), // Sandwich lady bottom
+                    Spec(13663), // Bunny top
+                    Spec(13664), // Bunny legs
+                    Spec(13665), // Bunny paws
+                    Spec(13182), // Bunny feet
+                    Spec(23448), // Bunnyman mask
+                    Spec(25840), // Banana hat
+                    Spec(25502), // Banana cape
+                    Spec(25500, rev667Params = mapOf(644 to bas(4646), 686 to 12), weaponType = 12), // Cursed banana
+                    Spec(11705, rev667Params = BOXING, weaponType = 9), // Beach boxing gloves
+                    Spec(11706, rev667Params = BOXING, weaponType = 9), // Beach boxing gloves
+                    Spec(25606), // Propeller hat
+                    Spec(24975), // Headless head
+                    Spec(27804), // Cake hat
+                    Spec(28788), // Snowglobe helmet
+                    Spec(26254), // Saucepan
+                    Spec(25314, rev667Params = mapOf(644 to bas(4193))), // Giant boulder
+                    Spec(26649, rev667Params = mapOf(644 to bas(9341))), // Skis
+                    Spec(20590, rev667Params = mapOf(686 to 12), weaponType = 12), // Stale baguette
+                    Spec(25604), // Gregg's eastdoor
+                    Spec(24537, rev667Params = mapOf(644 to bas(8642), 686 to 12), weaponType = 12), // Carrot sword
+                    Spec(20836, rev667Params = mapOf(644 to bas(4193))), // Giant present
+                    Spec(23285), // Mole slippers
+                    Spec(23288), // Frog slippers
+                    Spec(23297), // Jester cape
+                    Spec(13679), // Cabbage cape
+                    Spec(23300), // Shoulder parrot
+                    Spec(13288), // Anti-panties
+                ),
         )
     }
+
+    private val BOXING = mapOf(644 to 1386, 59 to 1, 686 to 9)
+
+    /** The stance set (BASType) [OsrsBasImportTool] made for the OSRS stand sequence [ready]; -1 stops the batch in [main]. */
+    private fun bas(ready: Int): Int = OsrsFxImportTool.existingFx(File(ASSET_MAP))["bas:$ready"] ?: -1
 
     /**
      * 687 = 1 shows the special attack bar (CS2 1136 / interface 884:19, proven at the Twisted bow gate; the 667 Hand
@@ -1886,6 +1947,7 @@ object OsrsItemImportTool {
         specs.firstOrNull { it.upstreamId in SAME_NAME_COPIES || it.upstreamId in SAME_NAME_COPIES_WITHOUT_MAIN }?.let {
             error("upstream ${it.upstreamId} is a same-name copy (owner answer: map to the main item, do not import)")
         }
+        check(specs.none { it.rev667Params[644] == -1 }) { "a stance of '$batchName' is not imported yet: run OsrsBasImportTool first" }
         val apply = "--apply" in args
         val ymlOut = args.firstOrNull { it.startsWith("--yml-out=") }?.substringAfter('=')
         val dropped = mutableListOf<String>()
