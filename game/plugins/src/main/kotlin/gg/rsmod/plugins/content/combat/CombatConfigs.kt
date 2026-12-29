@@ -270,6 +270,8 @@ object CombatConfigs {
             }
             // SPELER-20261226-1: the hand cannon is classed with the crossbows but fires with its own sequence.
             if (weaponId == gg.rsmod.plugins.api.cfg.Items.HAND_CANNON) return gg.rsmod.plugins.content.mechanics.weapons.HandCannon.FIRE_ANIMATION
+            // SPELER-20261229-23 (owner: "de geluid bij slaan met boxing gloves klopt niet"): they swung and sounded as a mace; the punch of 667 has its own sound.
+            if (weaponId != null && weaponId in BOXING_GLOVES) return Anims.HUMANOID_3678
             val itemAnimation = CombatAnimation.getItemAnimation(weaponId ?: -1, pawn.getWeaponType())
             if (itemAnimation != null) {
                 val style = CombatAnimation.getCorrectStyle(itemAnimation, option)
@@ -383,6 +385,8 @@ object CombatConfigs {
             // base, the block did not -> Corrupted voidwaker blocked with the 667 HD sequence 15074. Same base for both.
             val lookId = if (weapon == -1) weapon else gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.presentationBase(weapon)
             gg.rsmod.plugins.content.items.osrs.OsrsWeaponLooks.blockAnimation(lookId)?.let { return it }
+            // Before the class: the gloves are classed as a mace and blocked as one. The own block of 667, with the feet on the ground (QueenPetTool).
+            if (lookId in BOXING_GLOVES) return gg.rsmod.plugins.content.skills.summoning.PetShapes.motion("boxing_hurt") ?: Anims.BLOCK_BOXING_GLOVES
             val weaponAnimation = weapon.let { CombatAnimation.getItemAnimation(it, weaponType = pawn.getWeaponType()) }
             if (weaponAnimation != null) {
                 return weaponAnimation.blockAnimation.id
@@ -395,7 +399,6 @@ object CombatConfigs {
                 pawn.getEquipment(EquipmentType.SHIELD) != null -> Anims.BLOCK_SHIELD // If wearing any shield, this animation is
                 // used
 
-                pawn.hasEquipped(EquipmentType.WEAPON, *BOXING_GLOVES) -> Anims.BLOCK_BOXING_GLOVES
                 pawn.hasEquipped(EquipmentType.WEAPON, *GODSWORDS) -> Anims.BLOCK_GODSWORD
                 pawn.hasEquipped(EquipmentType.WEAPON, Items.ZAMORAKIAN_SPEAR) -> Anims.BLOCK_ZAMORAKIAN_SPEAR
 

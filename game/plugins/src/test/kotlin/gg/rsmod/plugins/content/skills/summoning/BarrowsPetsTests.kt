@@ -250,7 +250,7 @@ class BarrowsPetsTests {
         assertEquals(spoken.size, spoken.toSet().size, "a pet line is used twice")
         for ((brother, script) in BarrowsPetTalk.SCRIPTS) {
             assertTrue(script.chats.size >= 6 && script.chats.all { chat -> chat.any { it.pet } }, "$brother")
-            for (moment in BarrowsPetTalk.Moment.values()) {
+            for (moment in BarrowsPetTalk.Moment.values().toList() - BarrowsPetTalk.Moment.FIGHT_JOKE) {
                 val lines = BarrowsPetTalk.linesOf(brother, moment)
                 assertTrue(lines.isNotEmpty() && lines.all { it.length in 2..70 }, "$brother $moment: $lines")
             }

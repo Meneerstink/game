@@ -101,14 +101,14 @@ interface FightingPet {
     enum class Special {
         NONE, RAGE, HEAL, DRAIN, PIERCE, GODSWORD, BERSERK, SEVER, GOD_DRAIN, DOUBLE_STAB, DESPAIR, JUMPSCARE, RAISE, FADE, AIMED_SHOT, DISRUPT, LIGHTNING,
         EGG_STORM, WHIP_LASH, BIG_BOO, BLOOD_BARRAGE, MAD_COW, SNIPE, DOUBLE_SHOT, RAPID_FIRE, BLOOD_ARROW, FIRST_AID, CRYSTAL_SKIN, DARK_BOW,
-        MIASMIC_BARRAGE, REAP, GOOD_BOY, ICE_CLEAVE,
+        MIASMIC_BARRAGE, REAP, GOOD_BOY, ICE_CLEAVE, ALL_YOU_CAN_EAT, FART_CLOUD,
         ;
 
         /** More than one shot: the later ones hurt this much less than the first. */
         val shots: List<Int>
             get() =
                 when (this) {
-                    EGG_STORM, RAPID_FIRE, GOOD_BOY -> listOf(3, 3)
+                    EGG_STORM, RAPID_FIRE, GOOD_BOY, ALL_YOU_CAN_EAT -> listOf(3, 3)
                     DOUBLE_SHOT, DARK_BOW -> listOf(2)
                     else -> emptyList()
                 }

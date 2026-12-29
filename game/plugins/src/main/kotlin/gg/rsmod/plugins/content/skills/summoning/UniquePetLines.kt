@@ -1412,6 +1412,92 @@ CARRY | You're slowing me down! With TROUSERS!
 RANDOM | I have no brain. Just a candle and some very bad ideas. | One day I'll rush the whole Wilderness. Tuesday, maybe. | Never look at the scythe. Look at the smile. | I was in a field for a year. NEVER AGAIN.
 """
 
+    private const val SUSHI = """
+APPEARS | Fresh! Fresh! FRESH! | Table for two? No? Then a fight! | The kitchen is open!
+PUT_AWAY | Kitchen is closed! | Keep me cold or I go off!
+FIGHTS | One enemy, thinly sliced! | Raw or very raw? | I ordered FRESH! This one still has legs! | Don't move! Crooked slices cost extra!
+FIGHTS_PLAYER | You look like a fourteen-piece menu! | Hold still! I'm portioning! | Today's special: YOUR BUTT, very thin! | I've gutted smarter fish than you!
+PLAYER_ATTACKS | No reservation, no fighting! | You insult my boss, you insult my rice! | Touch my boss and you're tomorrow's soup!
+NPC_ATTACKS | Out of my kitchen! | This one is not even peeled! | IT'S ALIVE! Who undercooked this?!
+BOSS | I'm going to need a bigger plate.
+OWNER_ZERO | You cut like you're buttering bread! | Zero! Even the tuna saw that coming. | My grandmother slices harder. She's a cucumber. | I've seen soup hit harder!
+OWNER_BIG_HIT | THAT is a clean cut! | Restaurant quality, master! | He felt that one in his leftovers!
+OWNER_HURT | You're leaking on my clean floor! | That's medium rare! Careful! | Pressure on it! Or soy sauce!
+OWNER_LOW | Eat something! I KNOW a chef! | You're almost a fillet, master! | Eat! It's fresh! Mostly!
+NO_FOOD | No food?! You have a CHEF and no FOOD?!
+BOTH_LOW | We are both today's special!
+OWNER_EATS | COOKED?! You monster! | You didn't even use chopsticks!
+ENEMY_EATS | He eats cooked fish! KILL HIM! | No outside food in my restaurant!
+ENEMY_PRAYS | He prays before dinner. How polite.
+ENEMY_RUNS | HE HASN'T PAID! STOP HIM! | Sir! You forgot your doggy bag! And your leg!
+PET_MISSES | That was decoration. | The hat slipped! It's a big hat! | I was aiming for the garnish. | I can't see a THING under this hat!
+EFFECT | Just a LITTLE wasabi! | Green means spicy, idiot! | You'll feel that again tomorrow morning!
+SPECIAL | ALL! YOU! CAN! EAT! | Chop! Chop! CHOP! | Service is NOT included!
+WEAK | I'm... past my best before date... | Somebody put me on ice!
+DEFEATED | Send my knife... to my mother... | Tell them... it was never... real crab...
+KILL_PLAYER | One noob roll, extra ginger! | Bill, please! Oh wait, he dropped it! | Take him away! Table four is free again!
+WINS | Compliments to me! | Next plate, please! | Clean up on table six! And seven! And the wall!
+OWNER_DIES | Waiter! There's a master on my floor!
+OWNER_DIES_PLAYER | You ruined him! He was still fresh!
+OWNER_DIES_WEAK | Killed by THAT? That's an appetizer!
+TELEPORT | My soup! We forgot my soup!
+PRAYER_OUT | Out of prayer! Try rice. Rice helps.
+SKULL | A skull. That's a health inspection problem.
+RUN_OUT | Out of breath? Fewer noodles, master!
+GOOD_DROP | HOLY MACKEREL! | That buys a LOT of rice!
+BAD_DROP | I wouldn't serve that to a goblin.
+LEVEL | A new level! Free miso soup! | You get a star! One! Out of three!
+BANK | Who put boots next to the fish?!
+AFK | He's marinating. | Hello? Your order is getting warm!
+SKILL | Patience. It took me nine years to learn rice. | Fold it. Everything is better when you fold it.
+CARRY | I am a chef! Not a delivery boy!
+RANDOM | My sword cost more than your house. | The secret ingredient is a second fish. | I fought a crab once. We both walked sideways. | Never ask what's in the spring roll. | This hat is also a wok.
+FIGHT_JOKE | Is that your face or did I drop the squid? | Stop wobbling! You're not jelly! Well, a bit. | I washed this sword once. In soup. | You smell like a Tuesday buffet! | Scream quieter! People are eating! | I'd trim the fat, but then there's nothing left! | This is the toughest chicken I've ever sliced! | Is that sweat or did you bring your own sauce? | One star! Terrible enemy! Would not fight again! | My knife is stuck WHERE?! Keep it! KEEP IT! | An oyster put up a better fight. It was dead. | Don't cry on the food! It's salty enough!
+"""
+
+    private const val BOB = """
+APPEARS | Pull my finger! | DING DING! Round one! | Did somebody order a black eye?
+PUT_AWAY | No! It stinks in there! Because of ME! | Saved by the bell!
+FIGHTS | Put your dukes up! Not that high! | I float like a brick! | Mouthguard in! Wait... that's a whoopee cushion!
+FIGHTS_PLAYER | Nice face! Can I rearrange it? | I'll make you laugh till it HURTS! | I've seen better faces on a dartboard!
+PLAYER_ATTACKS | Hey! I do the punchlines here! | He hit you! Without a drum roll! | Get behind me, boss! No wait, NOT behind me!
+NPC_ATTACKS | Ugly AND rude! I like him! | Is that thing real or a costume?
+BOSS | I want my mummy. And clean trousers.
+OWNER_ZERO | Even my jokes land better! | Zero! Was that a punch or a wave? | You hit like a wet balloon! | My granny hits harder, and she's a puppet!
+OWNER_BIG_HIT | KAPOW! Right in the giggles! | Now THAT was funny! | I felt that one in MY trousers!
+OWNER_HURT | Is that ketchup? Please say ketchup! | Roll with it! ROLL! You're not rolling! | He's using your face as a drum!
+OWNER_LOW | Eat! Or it's curtains! | Don't die! You're my only audience! | EAT! Beans! They work for me!
+NO_FOOD | No food?! I'd offer you my pie, but I sat on it!
+BOTH_LOW | Two clowns, zero hitpoints!
+OWNER_EATS | Save me the beans! | Chew! That's what teeth are for! I had some!
+ENEMY_EATS | Snack break?! In MY ring?! | Was that a pie? Give me that pie!
+ENEMY_PRAYS | Prayers won't help against the smell!
+ENEMY_RUNS | Come back! I haven't told the good one yet! | You can run, but the smell is faster!
+PET_MISSES | These shoes are size fifty-two! | My gloves are on the wrong hands! | I tripped over my own trousers! | I was aiming for the fly! It had it coming!
+EFFECT | Honk honk! | Got your nose! No, really!
+SPECIAL | Sorry, that was me! | Silent? NO! Deadly? YES! | FIRE IN THE HOLE! | Uh-oh. That one wasn't just air.
+WEAK | I see three of him! Hit the middle one! | My nose fell off! Nobody move!
+DEFEATED | Worst... punchline... ever... | Tell my wife... I farted...
+KILL_PLAYER | Knock knock! Who's there? NOT YOU! | And stay down! The show's over! | I didn't even hit him! He just INHALED!
+WINS | And the winner is... the big trousers! | Thank you! I'm here all week! | I WON! Quick, somebody check my pulse!
+OWNER_DIES | Tough crowd.
+OWNER_DIES_PLAYER | BOO! BOO! Refund!
+OWNER_DIES_WEAK | You lost to THAT? And I'M the clown?
+TELEPORT | I left something behind. Don't go back.
+PRAYER_OUT | No prayer? Hold your nose and hope!
+SKULL | You're skulled! I'm just ugly!
+RUN_OUT | You run like my car. All the doors fall off.
+GOOD_DROP | JACKPOT! I nearly pooped! No, wait... | Ladies and gentlemen, we're RICH!
+BAD_DROP | And THAT, folks, is the real joke.
+LEVEL | Ding! Was that you or the bell? | You levelled! I let one go to celebrate!
+BANK | Everybody in here is holding their breath.
+AFK | He's out cold! Eight! Nine! TEN! | Hello? Is this thing on?
+SKILL | I once trained for a whole minute. | I'd help, but look at these gloves.
+CARRY | Forty clowns fit in here. Your stuff doesn't.
+RANDOM | I've been knocked out ninety times. Undefeated in falling. | Why is everybody standing upwind? | My doctor says no more beans. I hit my doctor. | That wasn't thunder. | I ran away from the circus. They helped me pack.
+FIGHT_JOKE | OW! I punched myself again! Who's winning? | Time out! My wig is on backwards! | Hit me again! I think you fixed my back! | Don't squeeze me! I had beans TWICE today! | I can't feel my face! Is it still funny? | One wrong punch and these trousers come down! | That one came out the wrong end! Keep fighting! | Is it warm in here or did I sit on something? | Left! Right! Left! No, MY left! | My trainer is a balloon and he says GO HOME! | I know your face! It was on a plunger! | Uppercut! Lowercut! HAIRCUT! | Somebody stop the fight! I need the toilet!
+"""
+
     private val TEXTS: Map<UniquePet, String> =
         mapOf(
             UniquePet.LIL_CHICKEN to CHICKEN,
@@ -1444,6 +1530,8 @@ RANDOM | I have no brain. Just a candle and some very bad ideas. | One day I'll 
             UniquePet.HOLY_SMOKE to SMOKE,
             UniquePet.JACK to JACK,
             UniquePet.SCRAP to SCRAP,
+            UniquePet.SUSHI_CHEF to SUSHI,
+            UniquePet.KNOCKOUT_BOB to BOB,
             UniquePet.HOLY_PECKER to PECKER,
             UniquePet.HOT_WING to WING,
             UniquePet.TWEET to TWEET,
@@ -1483,6 +1571,8 @@ RANDOM | I have no brain. Just a candle and some very bad ideas. | One day I'll 
             UniquePet.HOLY_SMOKE to "He's been on fire for years. He likes it.",
             UniquePet.JACK to "All smile, no brakes.",
             UniquePet.SCRAP to "Free, fat and full of fleas.",
+            UniquePet.SUSHI_CHEF to "He has never once cooked anything.",
+            UniquePet.KNOCKOUT_BOB to "Big shoes, big gloves, big problem downwind.",
             UniquePet.HOLY_PECKER to "Blessed is the beak.",
             UniquePet.HOT_WING to "Extra spicy. Do not eat.",
             UniquePet.TWEET to "Perfectly balanced, on one leg.",
@@ -1506,6 +1596,14 @@ RANDOM | I have no brain. Just a candle and some very bad ideas. | One day I'll 
             quarrel(
                 UniquePet.HOLY_PECKER, UniquePet.LIL_CHICKEN,
                 "Oh look. A bird that can't fly.", "I can kick, choirboy!", "Heavens! Such language!",
+            ),
+            quarrel(
+                UniquePet.SUSHI_CHEF, UniquePet.SCRAP,
+                "Is that dog organic?", "Is that fish finished?", "...I like this one.",
+            ),
+            quarrel(
+                UniquePet.KNOCKOUT_BOB, UniquePet.SUSHI_CHEF,
+                "Something smells fishy!", "That is my tuna.", "Phew! I thought it was me!",
             ),
             quarrel(
                 UniquePet.SCRAP, UniquePet.LIL_CHICKEN,

@@ -190,6 +190,7 @@ object BarrowsPetMoments {
         seen.chopped = chopped
         seen.cooked = cooked
         if (trains) seen.movedAt = now
+        if (fighting) say(Moment.FIGHT_JOKE)
         if (fighting || !BarrowsPets.idle(pet)) return
         if (trains && now - seen.foughtAt > FIGHT_MEMORY) say(Moment.SKILL) { fitsSkill(it, chops, cooks) }
         if (now - seen.movedAt >= AFK_CYCLES) say(Moment.AFK)

@@ -700,6 +700,50 @@ HOMES | 12639 12850
 WORN | Bronze | Iron | Leather | Wizard | Deadman's
 """
 
+    private const val SUSHI = """
+CHAT | >What's on the menu? | (happy)Fish. | >And what else? | (think)Smaller fish.
+CHAT | >Where did you learn to fight? | (think)In a kitchen, on a Saturday night. | (angry)You have no idea what people do for the last shrimp.
+CHAT | >Is that a sword or a kitchen knife? | (evil)That depends on who's asking for seconds.
+CHAT | >Can you make me a burger? | (angry)Say that word again and you ARE the burger.
+CHAT | (sad)I cooked a lobster once. | >That's normal. | (sad)He had such kind eyes.
+CHAT | >Why do you never take your hat off? | (worried)My lunch is under it. | >Since when? | (worried)...Tuesday.
+CHAT | (happy)Try this! I made it myself! | >It's still moving. | (happy)That's how you know it's fresh!
+CHAT | >Were you a real samurai? | (happy)Of course! I served a great lord. | >What did you serve him? | (happy)Salmon, mostly.
+HURT | (worried)I cut myself. | >With your own sword? | (angry)NO! With a radish! Don't tell anyone!
+HOME | (happy)Smell that! Catherby! Salt, fish and burnt lobster! | >You love it here. | (angry)Not the burnt lobster.
+WEARING | (happy)At last! Somebody who dresses for dinner!
+FIRST | (happy)Oh! What a beauty! Look at that belly! | >Thank you. | (confused)I was talking to the tuna.
+LAST | (laugh)You call THAT a knife? | >It's quite sharp. | (laugh)So is my spoon!
+STRANGER | (happy)Welcome! Sit! Take your boots off! No, put them back on!
+GREET | (happy)Hello, colleague! Are you allergic to anything?
+HUSH | (sad)Fine. I shall slice in silence.
+LOUD | (happy)ORDER UP! I missed that!
+HOMES | 11061 11317 12597
+WORN | Chef's hat | Samurai | Angler | Fishing | Cooking
+"""
+
+    private const val BOB = """
+CHAT | >Knock knock. | (happy)Who's there? | >Bob. | (confused)Bob who? | (worried)Wait... am I outside?
+CHAT | >How many fights have you won? | (happy)One! | >And how many have you lost? | (happy)One! The same one! I hit myself first!
+CHAT | >What's that smell? | (happy)Victory! | >It smells like eggs. | (think)Yesterday's victory.
+CHAT | >Why did you leave the circus? | (sad)There was an accident with the cannon. | >You were hurt? | (worried)I wasn't IN the cannon. I was BEHIND it. With beans.
+CHAT | (happy)What do you call a clown with one tooth? | >I don't know. | (sad)Bob. You call him Bob.
+CHAT | >Are those your real feet? | (angry)Are those your real EARS? | >Yes. | (worried)Oh. I'm so sorry.
+CHAT | (think)My trainer told me: hit him where it hurts. | >Good advice! | (sad)So I hit him in the bank account. He fired me.
+CHAT | >Why are you called Knockout Bob? | (happy)Because I'm always knocked out! | >You should be the one knocking. | (confused)...Nobody TOLD me that!
+HURT | (sad)How many fingers am I holding up? | >None. You're wearing gloves. | (worried)Then where did my fingers GO?!
+HOME | (happy)The party room! My people! | >It went quiet when you came in. | (happy)That's respect! Or the beans!
+WEARING | (happy)You look ridiculous! | >Thanks... | (happy)I mean it! I'm so PROUD!
+FIRST | (happy)BEANS! For ME?! | >Maybe this was a mistake. | (evil)Oh, it was. Give me four minutes.
+LAST | (happy)A pie dish! Where's the pie? | >There is no pie. | (sad)That's the saddest joke I've ever heard.
+STRANGER | (happy)Smell my flower! No flower? Then smell ME!
+GREET | (happy)Honk! Shake my hand! It only stings for an hour!
+HUSH | (happy)I'll be quiet. My bottom makes no promises.
+LOUD | (laugh)HONK! Testing! Testing! PFFFRT! Works!
+HOMES | 12084 11319
+WORN | Clown | Jester | Boxing gloves | Mime
+"""
+
     private const val JACK = """
 CHAT | >Why do they call you the Rusher? | (happy)NEXT QUESTION! | >But you didn't... | (angry)TOO SLOW! NEXT!
 CHAT | (happy)Guess what's in my head! | >Seeds? | (sad)...Who told you?
@@ -753,6 +797,8 @@ WORN | Jack lantern | Scythe | Infernal | Pumpkin
             UniquePet.HOLY_SMOKE to SMOKE,
             UniquePet.JACK to JACK,
             UniquePet.SCRAP to SCRAP,
+            UniquePet.SUSHI_CHEF to SUSHI,
+            UniquePet.KNOCKOUT_BOB to BOB,
             UniquePet.HOLY_PECKER to PECKER,
             UniquePet.HOT_WING to WING,
             UniquePet.TWEET to TWEET,

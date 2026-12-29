@@ -186,6 +186,11 @@ object BarrowsPets {
     const val UNIQUE_EFFECT_PERCENT = 20
     const val POISON_DAMAGE = 2
 
+    /** Knockout Bob: the smoke of the OSRS smoke devil in green (PetArrowTool.CLOUD), and what his enemy has to say about it. */
+    private const val FART_GRAPHIC = 3715
+    val FART_VICTIM = listOf("WHAT DID YOU EAT?!", "My eyes! MY EYES!", "*Gags* That's not legal!", "I can TASTE it!",
+        "Something DIED in that clown!", "I give up! I GIVE UP!", "Call a healer! And a plumber!")
+
     /** Getting up and falling apart: the Warriors' Guild's animated armour (4166 / 4167, the same human skeleton as his own animations). */
     const val RISE_ANIMATION = 4166
     const val FALL_ANIMATION = 4167
@@ -871,7 +876,7 @@ object BarrowsPets {
             Special.SEVER -> PetMessages.special(owner, brother, target, if (sever(target)) 1 else 0)
             Special.RAGE, Special.PIERCE, Special.GODSWORD, Special.BERSERK, Special.DOUBLE_STAB, Special.JUMPSCARE, Special.AIMED_SHOT,
             Special.DISRUPT, Special.LIGHTNING, Special.EGG_STORM, Special.MAD_COW, Special.SNIPE, Special.DOUBLE_SHOT, Special.RAPID_FIRE, Special.DARK_BOW,
-            Special.REAP, Special.GOOD_BOY,
+            Special.REAP, Special.GOOD_BOY, Special.ALL_YOU_CAN_EAT,
             -> PetMessages.special(owner, brother, target)
             // The abyssal whip's Energy Drain: a tenth of a player's run energy.
             Special.WHIP_LASH -> {
@@ -926,6 +931,14 @@ object BarrowsPets {
             }
             Special.FADE -> {
                 PetShapes.fade(pet)
+                PetMessages.special(owner, brother, target)
+            }
+            // Owner 2026-12-29 ("dit moet hilarisch zijn", then "Scheetwolk"): the smell poisons, and who stands in it says so.
+            Special.FART_CLOUD -> {
+                if (!target.isDead()) {
+                    if (!Poison.isPoisoned(target)) Poison.poison(target, POISON_DAMAGE)
+                    target.forceChat(FART_VICTIM[pet.world.random(FART_VICTIM.size - 1)])
+                }
                 PetMessages.special(owner, brother, target)
             }
             Special.NONE -> return
@@ -1202,6 +1215,8 @@ object BarrowsPets {
             // He barks before he bites.
             Special.GOOD_BOY -> Move(brother.riseAnimation, -1, 0, Sfx.PET_DOG_BARK)
             Special.BIG_BOO -> Move(null, -1, 0, Sfx.BIGGHOST_LAUGH)
+            // The punch, what he lets go at the same moment, and the green cloud on his enemy.
+            Special.FART_CLOUD -> Move(null, -1, 0, brother.attackSound, second = Sfx.SWAMP_FART_3, impactSound = Sfx.SWAMP_FART_1, impactGraphic = FART_GRAPHIC)
             // The magic longbow's Powershot, which never misses, and the magic shortbow's Snapshot (ranged_specials.plugin.kts).
             Special.SNIPE -> Move(null, 250, 96, Sfx.POWERSHOT)
             Special.DOUBLE_SHOT -> Move(1074, 256, 100, Sfx.SNAPSHOT)

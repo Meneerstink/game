@@ -691,6 +691,12 @@ object BarrowsPetTalk {
         SKILL(again = 500),
         CARRY,
         RANDOM,
+
+        /**
+         * DUOPETS-2912 (owner 2026-12-29: "de dingen die ze random zeggen boven het hoofd echt super hilarisch als ze in gevecht zijn"): in the middle
+         * of a fight, when nothing else was said. Only pets with such jokes have them; looked at every five cycles.
+         */
+        FIGHT_JOKE(again = 40, chance = 50),
     }
 
     /** A pet that fights all day must not shout all day: this many cycles between two ordinary lines (15 seconds). */
@@ -702,13 +708,16 @@ object BarrowsPetTalk {
     private val LAST_OF = AttributeKey<Map<Moment, Int>>()
     private val NEXT_LINE = AttributeKey<Map<Moment, Int>>()
 
+    /** What a pet with jokes ([Moment.FIGHT_JOKE]) says about the fight half the time only; the other half is a joke. */
+    private val REMARKS = setOf(Moment.OWNER_ZERO, Moment.OWNER_HURT, Moment.OWNER_BIG_HIT, Moment.PET_MISSES, Moment.NPC_ATTACKS)
+
     /** The owner asked for quiet (Talk-to; owner's plan of 2026-12-26: "stil kunnen zetten"). Kept with the account. */
     val QUIET = AttributeKey<Boolean>(persistenceKey = "barrows_pet_quiet")
 
     fun linesOf(
         brother: FightingPet,
         moment: Moment,
-    ): List<String> = BarrowsPetLines.of(brother).getValue(moment)
+    ): List<String> = BarrowsPetLines.of(brother).let { if (moment == Moment.FIGHT_JOKE) it[moment].orEmpty() else it.getValue(moment) }
 
     /** A new fight: the stories told in order start again. */
     fun newFight(pet: Npc) {
@@ -739,12 +748,13 @@ object BarrowsPetTalk {
         val lastOf = pet.attr[LAST_OF].orEmpty()
         if (moment.again > 0) lastOf[moment]?.let { if (now - it < moment.again) return false }
         if (moment.chance < 100 && world.random(99) >= moment.chance) return false
-        val lines = linesOf(brother, moment).filter(fits)
+        val said = if (moment in REMARKS && linesOf(brother, Moment.FIGHT_JOKE).isNotEmpty() && world.random(1) == 0) Moment.FIGHT_JOKE else moment
+        val lines = linesOf(brother, said).filter(fits)
         if (lines.isEmpty()) return false
         val next = pet.attr[NEXT_LINE].orEmpty()
-        val index = next[moment] ?: if (moment.inOrder) 0 else world.random(lines.indices)
+        val index = next[said] ?: if (said.inOrder) 0 else world.random(lines.indices)
         pet.forceChat(lines[index % lines.size].replace("{food}", food.toString()))
-        pet.attr[NEXT_LINE] = next + (moment to index + 1)
+        pet.attr[NEXT_LINE] = next + (said to index + 1)
         pet.attr[LAST_SHOUT] = now
         pet.attr[LAST_OF] = lastOf + (moment to now)
         return true
