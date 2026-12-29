@@ -153,7 +153,7 @@ object PetColours {
         npc: Npc? = Pets.current(player),
     ) {
         val pet = npc?.let { nameOf(it) } ?: return
-        if (player.attr[CHOICES] == null && npc.blockBuffer.npcColours.isEmpty()) return
+        if (player.attr[CHOICES] == null && !npc.hasColours) return
         npc.setColours(worn(player, pet))
     }
 }

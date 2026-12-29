@@ -202,6 +202,9 @@ class Npc private constructor(
         addBlock(UpdateBlockType.COMBAT_LEVEL)
     }
 
+    /** Whether it wears other colours than its own ([setColours]). */
+    val hasColours: Boolean get() = blockBuffer.npcColours.isNotEmpty()
+
     /** Colours on this one npc (a battle pet); like the level a property, so everybody who comes to see it gets them too. */
     fun setColours(colours: List<UpdateBlockBuffer.NpcColour>) {
         if (blockBuffer.npcColours == colours) return
