@@ -193,7 +193,7 @@ object Membership {
         val kept = CharacterCreatorRules.finalize(CharacterCreatorRules.Choice(female, plain, worn.colors.copyOf()), rights)
         player.appearance = Appearance(kept.looks, kept.colours, worn.gender).also { it.renderAnim = worn.renderAnim }
         player.addBlock(UpdateBlockType.APPEARANCE)
-        player.message("Your 78 Legendary has ended, so you wear your own clothes again. Choose a new look with the character customization.")
+        player.message("Your 78 Legendary has ended, so you wear your own clothes again. Choose a new look with Customization.")
     }
 
     // ---- Perdu ------------------------------------------------------------------------------------------------------------------
