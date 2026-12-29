@@ -251,7 +251,7 @@ enum class UniquePet(
     // The OSRS clown outfit and blue Boxing gloves (his screenshot 171145), "Scheetwolk". His numbers and his effect are still the owner's to choose.
     KNOCKOUT_BOB(
         "Knockout Bob", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 100, 5, 4, 1, Anims.HUMANOID_3678, Anims.BLOCK_BOXING_GLOVES, 836, -1,
-        Sfx.FOOT_TRAMP_1, Sfx.SWAMP_FART_2, Effect.NONE, Special.FART_CLOUD, scale = 80, props = listOf(Items.BAKED_BEANS, Items.PIE_DISH), movesAs = "boxing",
+        Sfx.FOOT_TRAMP_1, Sfx.SWAMP_FART_2, Effect.NONE, Special.FART_CLOUD, scale = 80, props = listOf(Items.CHILLI_CON_CARNE, Items.PIE_DISH), movesAs = "boxing",
     ),
 
     // SPELER-20261228-23 (owner 2026-12-28): the three birds of the gods, with the combat movements of every 667 bird (8310-8312). Their specials are their
