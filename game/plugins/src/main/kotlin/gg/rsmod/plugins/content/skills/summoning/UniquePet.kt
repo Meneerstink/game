@@ -308,17 +308,17 @@ enum class UniquePet(
 
     // His own (PET7-zijn-foto): "op de zelfde tick aanvallen als het wapen! we moeten em dus alleen nerfen", 3 cycles on a monster and 4 on a player, so 2 at
     // most: per 6 cycles 2.0 on a monster and 1.5 on a player, the others with 5 and 4 do 2.5 and 2.0. The Witch's skeletons, Ice Barrage and Ice Blitz.
-    ASCENSION(
-        "Crossbow Karen", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 140, 2, 2, 7, 17899, 424, 836, 11093,
-        Sfx.FOOT_TRAMP_1, Sfx.ZOMBIE_MONKEY_ATTACK, Effect.NONE, Special.RAISE, scale = 80, props = listOf(Items.INFINITY_HAT, Items.CROSSBOW),
+    DEATH(
+        "Death", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 140, 2, 2, 7, 17899, 424, 836, 11093,
+        Sfx.FOOT_TRAMP_1, Sfx.AMBIENT_BELL_1, Effect.NONE, Special.RAISE, scale = 80, props = listOf(Items.INFINITY_HAT, Items.CROSSBOW),
         projectile = 3518, projectileType = ProjectileType.BOLT, defendSound = Sfx.FEMALE_HIT1, deathSound = Sfx.FEMALE_DEATH,
         ice = listOf(CombatSpell.ICE_BARRAGE, CombatSpell.ICE_BLITZ),
     ),
     ;
 
     override val key: String get() = name
-    override val speed: Int get() = if (this == ASCENSION) ArchiveWeapons.baseSpeed(pvp = false) else 6
-    override val speedPlayers: Int get() = if (this == ASCENSION) ArchiveWeapons.baseSpeed(pvp = true) else speed
+    override val speed: Int get() = if (this == DEATH) ArchiveWeapons.baseSpeed(pvp = false) else 6
+    override val speedPlayers: Int get() = if (this == DEATH) ArchiveWeapons.baseSpeed(pvp = true) else speed
 
     /** SPELER-20261227-10: Cow1337 swings his greataxe as Dharok does, down and across. */
     override val attackAnimations: List<Int>
@@ -328,7 +328,7 @@ enum class UniquePet(
                 // The beak, or both claws.
                 HOLY_PECKER, HOT_WING, TWEET -> listOf(8310, 8312)
                 // Left and right, as the crossbows are shot (ArchiveWeapons.nextAnimation).
-                ASCENSION -> listOf(17899, 17901)
+                DEATH -> listOf(17899, 17901)
                 else -> listOf(attackAnimation)
             }
 

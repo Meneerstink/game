@@ -143,7 +143,7 @@ object PetMessages {
             UniquePet.YOURE_FIRED to Line("{p} FIRES {e}! With Fire Surge!", "{p} FIRES you! With Fire Surge!"),
             UniquePet.BROKE_BILLY to Line("{p} CRIES, then BONKS {e} with his bowl!", "{p} CRIES, then BONKS you with his bowl!"),
             UniquePet.HEADLESS_BILLY to Line("{p} CRIES, then HEADBUTTS {e} by hand!", "{p} CRIES, then HEADBUTTS you by hand!"),
-            UniquePet.ASCENSION to Line("{p} CALLS HER SKELETONS on {e}!", "{p} CALLS HER SKELETONS on you!"),
+            UniquePet.DEATH to Line("{p} wakes HER SKELETONS for {e}!", "{p} wakes HER SKELETONS for you!"),
         )
 
     val SOUL_SPLIT = Line("{p} prays SOUL SPLIT! Every hit heals!", "{p} prays SOUL SPLIT! Every hit heals!")

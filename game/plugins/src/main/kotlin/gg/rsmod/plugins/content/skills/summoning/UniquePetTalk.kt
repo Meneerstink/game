@@ -897,25 +897,34 @@ HOMES | 12340 12339
 WORN | Headless | Pumpkin | Jack lantern | Skull
 """
 
-    private const val ASCENSION = """
-CHAT | >Can I help you? | (angry)That depends. Are you the manager? | >No. | (angry)Then no.
-CHAT | >Why are you yellow? | (happy)It's a spray tan. | >It's very... bright. | (evil)So is the light at the end of the tunnel. Want to see it?
-CHAT | >Is your monkey dead? | (angry)He's a VINTAGE monkey!
-CHAT | >Where did you get two crossbows? | (happy)I returned one. | >But you have two. | (evil)They gave me another one to make me go away.
-CHAT | >Where do the skeletons come from? | (think)They asked if I wanted the receipt. | >And? | (evil)I wanted to see the manager.
-CHAT | (angry)I've been here for one minute and nobody has offered me a drink! | >We're in a field. | (angry)Then who runs this field?!
-CHAT | >Do you ever smile? | (happy)This IS my smile. | >It's scary. | (happy)Thank you!
-CHAT | >Can I try on the hat? | (angry)NO! | >Just for a second? | (evil)The last man who asked is holding my door. As a doorstop.
-HURT | (angry)Look at me! I'm chipped! | >I'll find a healer. | (angry)A GOOD one! With reviews!
-HOME | (happy)At last, civilisation! | >You like it here? | (angry)It's filthy! I'll have a word with someone!
-WEARING | (think)Hm. | >What? | (happy)Nothing, sweetie. It's very... brave.
-FIRST | (angry)Is that MY hat?! | >No, it's mine. | (evil)It was yours. Past tense.
-LAST | (laugh)One crossbow? How cute! | >It works fine. | (happy)I'm sure it does its best.
-STRANGER | (angry)You! Do you work here?
-GREET | (angry)You're late. I've already complained.
-HUSH | (angry)Did you just SHUSH me?!
-LOUD | (happy)Good! Because I've got a LIST!
-HOMES | 12854 12342
+    private const val DEATH = """
+CHAT | >Are you really Death? | (evil)Look around you. Do you see anybody else still standing?
+CHAT | >Aren't you afraid of anything? | Once I thought I was wrong about something. | >And? | (evil)I was wrong about that.
+CHAT | >No scythe? | (evil)Scythes are for farmers. I have two of these.
+CHAT | >Who are the skeletons? | They bet they could beat me. | >All of them? | (evil)There's always room for one more.
+CHAT | >Why do you have a zombie monkey? | (happy)He bit me. I respected that.
+CHAT | >Has anyone ever beaten you? | One man claimed he did. | >Where is he now? | (evil)Third skeleton from the left.
+CHAT | >Why are you yellow? | Gold, darling. The word you're looking for is gold.
+CHAT | >When will I die? | (think)Do you want the day or the hour? | >...Neither. | (evil)Good answer.
+CHAT | >Do you ever get nervous? | What does it feel like? | >Your hands shake, your heart races... | (evil)Oh. So that's what they all have when I walk in.
+CHAT | >What do you do on your day off? | (evil)People have a very good day.
+CHAT | >Did you ever love anybody? | (think)Once. | >What happened? | He's second from the right.
+CHAT | >Can I beat you in a duel? | (happy)You can lose to me in one. | >You didn't even think about it. | (evil)Neither did the last one.
+CHAT | >Why do you follow me? | Everyone runs from me. You asked me to stay. | (happy)I like that.
+CHAT | >You're very calm. | A storm is loud because it's afraid it will end. | (evil)I don't end.
+CHAT | >Tell me a secret. | (evil)You were on my list last week. | >WHAT? | (happy)I crossed you off. Don't make me regret it.
+CHAT | >How do you never miss? | I decide where it lands. Then I shoot.
+CHAT | >Do people like you? | (think)They're all very quiet around me. I take that as respect.
+HURT | >You're wounded! | It's red. It matches my amulet. | >Doesn't it hurt? | (evil)Ask him how it feels tomorrow.
+HOME | (happy)Quiet. Cold. Full of people who lost to me. | >You like it here? | (evil)I filled it.
+WEARING | (happy)Good choice. You almost look like you belong next to me.
+FIRST | >Do you like my hat? | (think)It was a nice hat. Then I wore it better.
+LAST | >Can you use this one too? | One crossbow? | (evil)What would I do with my other hand? Wave?
+STRANGER | (evil)Not yet. But soon.
+GREET | You're alive. You're welcome.
+HUSH | (evil)Silence is what I'm best at.
+LOUD | Good. They should hear me coming. It changes nothing.
+HOMES | 12342 12854
 WORN | Infinity | Third-age | Ascension | Mystic
 """
 
@@ -959,7 +968,7 @@ WORN | Infinity | Third-age | Ascension | Mystic
             UniquePet.YOURE_FIRED to FIRED,
             UniquePet.BROKE_BILLY to BROKE,
             UniquePet.HEADLESS_BILLY to HEADLESS,
-            UniquePet.ASCENSION to ASCENSION,
+            UniquePet.DEATH to DEATH,
             UniquePet.HOLY_PECKER to PECKER,
             UniquePet.HOT_WING to WING,
             UniquePet.TWEET to TWEET,

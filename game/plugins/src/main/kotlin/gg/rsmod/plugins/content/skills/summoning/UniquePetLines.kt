@@ -1756,47 +1756,47 @@ RANDOM | I sleep on my side. And on the shelf. | My hat budget is zero. | I keep
 FIGHT_JOKE | Stop spinning me! I'm getting dizzy! | Who's winning? I'm looking at my armpit! | OW! He hit me! No, the OTHER me! | Turn me round! I want to see! | I bit my own finger! | My ear itches and I've no free hand! | You can't hit what isn't there! | Somebody scratch my neck! What's left of it! | I've got a head start! And a body finish! | Left! No, I'm upside down! RIGHT! | I'll swallow you whole! It'll fall straight out! | Nobody kick anything round! It might be me!
 """
 
-    private const val ASCENSION = """
-APPEARS | I'd like to speak to the manager. | Two crossbows. Zero patience. | Finally! I've been waiting for HOURS!
-PUT_AWAY | I'm leaving you ONE star! | We are NOT done talking about this!
-FIGHTS | I have a complaint! TWO of them! | Excuse me? EXCUSE ME?! | You've been served!
-FIGHTS_PLAYER | I know the owner! He lets me do this! | Who told you that you could stand there? | You're wearing THAT to a fight?
-PLAYER_ATTACKS | Did he just touch you?! I'm calling someone! | Unbelievable! Get me his supervisor! | That's MY bag carrier! Hands off!
-NPC_ATTACKS | Is this thing on a leash?! | Whose child is this?!
-BOSS | Ah. The manager. FINALLY.
-OWNER_ZERO | I want a refund on that hit! | Is that included or was it extra? | Zero?! I've waited all day for a ZERO?! | My monkey has better aim, and he's dead!
-OWNER_BIG_HIT | NOW we're getting some service! | See? That wasn't so hard, was it? | I'm telling my book club about that one!
-OWNER_HURT | This is completely unacceptable! | Don't bleed on the hat! It's vintage! | I'm writing this down! With the TIME!
-OWNER_LOW | EAT! I am NOT carrying my own bags! | You look awful! I say that as a friend! EAT! | If you die, I'm keeping the monkey AND the house!
-NO_FOOD | No food?! What kind of establishment is this?!
-BOTH_LOW | I'm never coming back here again!
-OWNER_EATS | Is that gluten free? | Chew quietly! People are watching!
-ENEMY_EATS | Excuse me! I ordered FIRST! | Send it back! It's overcooked!
-ENEMY_PRAYS | Prayer? I have a LAWYER!
-ENEMY_RUNS | Don't you walk away from me! | I am still TALKING!
-PET_MISSES | The sun was in my eyes! All of it! | These bolts are defective! | The monkey pulled my hair! | I never miss! He moved! ILLEGALLY!
-EFFECT | A bit chilly, are we? | Cool off, mister!
-SPECIAL | GET UP! Mummy needs you! | Boys! Someone was RUDE to me! | My last three waiters! Meet them! | Dig yourselves out! We have a complaint!
-WEAK | I feel faint! Somebody fan me! | My blood pressure! And my actual blood!
-DEFEATED | You'll be hearing... from my... | I want... this... in writing...
-KILL_PLAYER | The customer is ALWAYS right! | And tell your friends! Oh wait. | Zero stars! Would not fight again!
-WINS | That's what happens when you say no to me! | Problem solved. You're welcome, everybody! | I expect a discount for that!
-OWNER_DIES | Is there a fee for that?
-OWNER_DIES_PLAYER | I want his name! And his world number!
-OWNER_DIES_WEAK | Killed by THAT? I can't be seen with you.
-TELEPORT | I had a WINDOW seat last time!
-PRAYER_OUT | Out of prayer? Typical. Nothing's ever in stock.
-SKULL | A skull? With THOSE boots? No.
-RUN_OUT | Tired? I've stood in queues longer than you've been alive!
-GOOD_DROP | That's mine! I saw it first! I have a receipt! | At LAST! Something of quality!
-BAD_DROP | I wouldn't give that to my ex-husband.
-LEVEL | A level! Was that so hard? Yes? Aw. | You're improving. I take full credit.
-BANK | One teller open. ONE. Look at this queue!
-AFK | Hello?! I am a paying customer! | He's ignoring me. Nobody ignores me.
-SKILL | You missed a spot. I'm just being honest. | I could do that better. I won't. But I could.
-CARRY | I put your things under my hats. DON'T touch the hats.
-RANDOM | The skeletons worked in customer service. | It's not yellow. It's called a TAN. | The monkey is an emotional support monkey. He supports nobody. | I'm not angry. This is my happy face. | I got a village closed once. They had no parking.
-FIGHT_JOKE | Reload! Where's the staff around here?! | I'm shooting with BOTH hands! Look at me multitask! | I'll be putting this on the noticeboard! | You scratched the crystal! That's COMING OUT OF YOUR WAGES! | I've got bolts and I've got ALL DAY! | Who's in charge of this fight?! | Not the hat! ANYTHING but the hat! | I didn't get dressed up to LOSE! | Stop that, monkey! Mummy's complaining! | Is there a ladies' night discount on this beating? | One more word and I'm calling the guards! | I have never been so insulted! Do it again! I'm counting!
+    private const val DEATH = """
+APPEARS | You called. They'll regret it. | Relax. I'm here. It's already over. | Death doesn't knock. | I was never gone. You just couldn't see me. | Somebody's day just got a lot shorter.
+PUT_AWAY | They got lucky. For now. | Fine. The world may breathe again. | I'll be close. I'm always close.
+FIGHTS | This won't take long. | I've already seen how this ends. | Stand still. It makes no difference, but it's polite. | He's already dead. He just hasn't fallen over yet. | Count to three. You won't need four. | Oh good. A volunteer.
+FIGHTS_PLAYER | I know your name. I wrote it down this morning. | Look at me. I'm the last thing you'll see. | You brought armour. That's adorable. | You look surprised. They always do. | I've met braver. They're behind me, underground. | You should have logged out this morning.
+PLAYER_ATTACKS | You just touched what's mine. Goodbye. | Bold. Stupid, but bold. | He attacked you with ME standing here? | You had one chance to walk past. That was it. | Let him swing. It's the last thing he'll do.
+NPC_ATTACKS | It doesn't know who I am. It will. | Shh. Let it come. | Animals usually know better. | It has teeth. I have a schedule.
+BOSS | They call THAT a boss? I've buried bigger. | Big ones just make a louder noise when they fall.
+OWNER_ZERO | Step aside. Watch how it's done. | You missed. I don't know what that feels like. | Take your time. I have eternity. He doesn't. | Zero. I'll pretend I didn't see that. | Breathe. Aim. Or let me. | You scratched the air. The air is fine.
+OWNER_BIG_HIT | Good. You're learning from me. | Beautiful. Almost as clean as mine. | I taught you that. | There it is. That's why I chose you. | He felt that. I saw it leave his eyes.
+OWNER_HURT | You're fine. I decide when you're not. | Bleed quietly. I'm aiming. | A scratch. Your time isn't today. | Don't look at the blood. Look at him. | He'll pay for that one. With everything.
+OWNER_LOW | Eat. I haven't given you permission to die. | You're close to my side now. Go back. EAT. | Not today. I said NOT TODAY. Eat. | Death is right here, and she says NO. Eat. | I can hear your heart. It's too slow. EAT.
+NO_FOOD | No food? Then don't get hit. I never do. | Nothing to eat? Then we end this quickly.
+BOTH_LOW | Two of us, one hit left each. I like our odds. | I've won with less.
+OWNER_EATS | Good. Live a little longer. | Finish it. I'll finish him. | Good. I need you breathing.
+ENEMY_EATS | Enjoy it. It's your last meal. | Chew slowly. It's all the time you have. | You can't eat your way out of this.
+ENEMY_PRAYS | Pray louder. Nobody's coming. | Nobody up there is stronger than me. | On your knees already? We've only just met.
+ENEMY_RUNS | Run. I love it when they run. | You can't outrun me. Nobody ever has. | Go on. I'll give you a head start. | Every road ends at me.
+PET_MISSES | I missed on purpose. I wanted to see your face. | That was mercy. It won't happen again. | I gave you one second. You wasted it. | I don't miss. I warn. | That one was for your shadow. | Now you know what the wind of it feels like.
+EFFECT | Cold? That's just me. | Don't move. You can't anyway. | Feel that? That's your legs giving up. | I bring the winter with me.
+SPECIAL | Rise. I have work for you. | You've met me. Now meet the others I met. | They all stood where you're standing. | Wake up, boys. One more for the collection. | Dig yourselves out. She's calling. | You're outnumbered. You always were.
+WEAK | Is that all of it? I'm still standing. | Pain is something other people have. | I've been dead before. It didn't last. | You're only making me interested.
+DEFEATED | I'll allow it. Once. | You can't kill Death. You can only make her wait. | Remember my face. I'll be back for yours.
+KILL_PLAYER | On time. As always. | Nothing personal. You were never going to win. | Next. | You did well. You lasted longer than most. | Lie still. That's it. Perfect. | I told you how this ends.
+WINS | Was there ever any doubt? | One bolt would've done. I like to be thorough. | Easy. It's always easy. | Next time, bring friends. I have room. | I didn't even move my hat.
+OWNER_DIES | Not you. Get up. I didn't sign for this. | You're the only one I ever send back.
+OWNER_DIES_PLAYER | He took you without asking me. I'll remember that face. | Enjoy it, whoever you are. I'm patient.
+OWNER_DIES_WEAK | Beaten by that? We'll never speak of this. | I'll tell people it was a dragon.
+TELEPORT | Wherever you go, I'm already there. | Distance means nothing to me.
+PRAYER_OUT | Out of prayer? You have me. That's better. | No more prayer. Good. I work better without witnesses.
+SKULL | A skull. Finally, you're dressed properly. | Now everyone wants you dead. They'll have to ask me.
+RUN_OUT | Walk. Death never runs, and she's never late. | Rest. Whoever's chasing us should be the one worried.
+GOOD_DROP | They won't be needing it. Take it. | Naturally. I only hunt the rich ones. | I told him he couldn't take it with him.
+BAD_DROP | He died for that? Embarrassing. For him. | Leave it. We're better than that.
+LEVEL | Stronger. Good. Stay near me. | I knew you would. I know everything that's coming. | Every level, a little closer to me. That's a compliment.
+BANK | All that gold, and not one coin buys me off. | Keep it safe. Your next owner will thank you.
+AFK | Take your rest. Nothing dares come near me. | I can wait. I'm very, very good at it. | Shh. My favourite sound. Nothing.
+SKILL | Work if you like. I never have to try. | You practise. I was born finished. | Calm hands. That's the whole secret.
+CARRY | Your things are safe. Nobody steals from Death. | Two crossbows, one monkey, and your bags. Still faster than you.
+RANDOM | I don't have enemies. Not for long. | Everyone meets me once. You should feel special. | Two crossbows. One would be unfair to the other hand. | The monkey asked nicely. He's the only one I ever brought back. | I've never lost an argument. They always go so quiet. | They say nobody is perfect. They haven't met me. | I sleep perfectly. Why wouldn't I? | I was here before the Wilderness had a name. | Fear is just good judgement. | I never raise my voice. I've never had to. | People change when they see me. Mostly temperature. | I don't get lucky. I get what I came for. | Kings have begged me. It's very boring. | You're safe with me. Nobody else is.
+FIGHT_JOKE | I could do this asleep. I AM asleep. | You're shaking. That's normal. Most people faint. | Left hand or right hand? Your choice. | I'd say it won't hurt, but I don't lie. | You fight like you have tomorrow. Cute. | Was that your best? Take a moment. Try again. | I've had scarier breakfasts. | My monkey's yawning. That's a bad sign for you. | Smile. I like to remember them happy. | Your ghost is going to be so angry at you. | I'm not even using the good crossbow. | Say hello to the last one for me. He stood there too. | Mind the hat. It's worth more than you. | I've already picked your spot in the line. | You blinked. That's twice I let you live. | Fall to the left, please. My boots are clean. | Don't take it badly. Everybody loses to me. | You're sweating. I'm not even warm yet. | I had plans after this. I still do. You don't. | I'd tell you to run, but I like you here.
 """
 
     private val TEXTS: Map<UniquePet, String> =
@@ -1839,7 +1839,7 @@ FIGHT_JOKE | Reload! Where's the staff around here?! | I'm shooting with BOTH ha
             UniquePet.YOURE_FIRED to FIRED,
             UniquePet.BROKE_BILLY to BROKE,
             UniquePet.HEADLESS_BILLY to HEADLESS,
-            UniquePet.ASCENSION to ASCENSION,
+            UniquePet.DEATH to DEATH,
             UniquePet.HOLY_PECKER to PECKER,
             UniquePet.HOT_WING to WING,
             UniquePet.TWEET to TWEET,
@@ -1887,7 +1887,7 @@ FIGHT_JOKE | Reload! Where's the staff around here?! | I'm shooting with BOTH ha
             UniquePet.YOURE_FIRED to "Fifteen years of loyal service, all in one box.",
             UniquePet.BROKE_BILLY to "He bet it all. The barrel is on loan.",
             UniquePet.HEADLESS_BILLY to "He always keeps a cool head in hand.",
-            UniquePet.ASCENSION to "She has a complaint. It's loaded.",
+            UniquePet.DEATH to "She has never lost. Ask the skeletons.",
             UniquePet.HOLY_PECKER to "Blessed is the beak.",
             UniquePet.HOT_WING to "Extra spicy. Do not eat.",
             UniquePet.TWEET to "Perfectly balanced, on one leg.",
@@ -1929,12 +1929,12 @@ FIGHT_JOKE | Reload! Where's the staff around here?! | I'm shooting with BOTH ha
                 "Wipe your feet, young man.", "This is a robbery, lady!", "Not before supper it isn't.",
             ),
             quarrel(
-                UniquePet.YOURE_FIRED, UniquePet.ASCENSION,
-                "Are you the manager?", "I have never been a manager. That's my whole problem.", "Then what's the TIE for?!",
+                UniquePet.YOURE_FIRED, UniquePet.DEATH,
+                "Are you hiring?", "I don't hire. I collect.", "Is there a pension?", "...I like him.",
             ),
             quarrel(
-                UniquePet.SLIPPERY_STEVE, UniquePet.ASCENSION,
-                "Ook! A lady with a monkey!", "Mine is dead.", "Junior! Don't look!",
+                UniquePet.SLIPPERY_STEVE, UniquePet.DEATH,
+                "Ook! A lady with a monkey!", "Careful. Mine bites.", "Junior! Behind me!",
             ),
             quarrel(
                 UniquePet.BROKE_BILLY, UniquePet.BANK_ROBBER,

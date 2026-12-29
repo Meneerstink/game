@@ -83,7 +83,7 @@ object BarrowsPetFaces {
             UniquePet.BANK_ROBBER -> Faces(calm = 9838, angry = 9781, sad = 9764, laugh = 9842, worried = 9775)
             UniquePet.BROKE_BILLY -> Faces(calm = 9764, angry = 9785, sad = 9761, laugh = 9840, worried = 9827)
             UniquePet.HEADLESS_BILLY -> Faces(calm = 9832, angry = 9792, sad = 9757, laugh = 9841, worried = 9836)
-            UniquePet.ASCENSION -> Faces(calm = 9785, angry = 9792, sad = 9764, laugh = 9842, worried = 9775)
+            UniquePet.DEATH -> Faces(calm = 9838, angry = 9781, sad = 9764, laugh = 9842, worried = 9838, confused = 9838)
             // PETHD-2912 (owner 2026-12-29: "scrap ... sum tab animatie en chatdialoge animatie veel te klein", "geldt ook voor de combat pets birds"): the
             // 667 pets' own creature heads. The human poses shrink such a head to a third; the cache's creature pose is the one all other 667 pets have.
             UniquePet.SCRAP, UniquePet.HOLY_PECKER, UniquePet.HOT_WING, UniquePet.TWEET -> CREATURE

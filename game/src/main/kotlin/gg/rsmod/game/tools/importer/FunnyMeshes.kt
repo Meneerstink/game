@@ -246,7 +246,7 @@ object FunnyMeshes {
      * The owner's own picture (PET7-zijn-foto.png) and his word ("de gloves zijn mystic dusk gloves"): Infinity hat (15602), Third-age robes, Wizard boots, Mystic gloves
      * (dusk), Amulet of fury, Zombie monkey, two Ascension crossbows. The crossbows are the man's, 68 lower than a woman's hands ([ASCENSION_UP]).
      */
-    private fun ascension(m: DonatorPetTool.Meshes) =
+    private fun death(m: DonatorPetTool.Meshes) =
         together(
             m.read(HER_HAIR).let { hair -> PetMeshes.faces(hair) { f -> hair.faces[f].any { hair.vertices[it][1] > UNDER_THE_HAT } } }, m.read(71485).dyed(39009 to 31178, 40918 to 10378), m.read(74920).dyed(39009 to 31178, 40918 to 10378),
             m.read(10691).dyed(55977 to 127, 695 to 110, 17979 to 366, 41920 to 572), m.read(20207), m.read(20173), m.read(20191), m.read(361).dyed(SHOES to 38814),
@@ -272,7 +272,7 @@ object FunnyMeshes {
             "youre_fired" -> youreFired(m)
             "broke_billy" -> brokeBilly(m)
             "headless_billy" -> headlessBilly(m)
-            "ascension" -> ascension(m)
+            "death" -> death(m)
             else -> error("no funny pet '$key'")
         }
 
@@ -290,7 +290,7 @@ object FunnyMeshes {
             "bank_robber" -> together(m.read(39799), m.read(39587).tinted(0, 0, -20))
             "broke_billy" -> tramp(m, listOf(39635, 39212, 39452))
             "headless_billy" -> together(m.read(39799), m.read(39213).dyed(HAIR_DARK to 6790))
-            "ascension" -> together(m.read(44972).let { hair -> PetMeshes.faces(hair) { f -> hair.colour[f] != HAIR && hair.colour[f] != HAIR_DARK || hair.faces[f].any { hair.vertices[it][1] > -330 } } }, m.read(38776).dyed(55977 to 127, 695 to 110, 17979 to 366, 41920 to 572)).dyed(*HER_COLOURS)
+            "death" -> together(m.read(44972).let { hair -> PetMeshes.faces(hair) { f -> hair.colour[f] != HAIR && hair.colour[f] != HAIR_DARK || hair.faces[f].any { hair.vertices[it][1] > -330 } } }, m.read(38776).dyed(55977 to 127, 695 to 110, 17979 to 366, 41920 to 572)).dyed(*HER_COLOURS)
             else -> error("no dialogue head for '$key'")
         }
 

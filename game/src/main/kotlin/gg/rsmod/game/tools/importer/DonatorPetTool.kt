@@ -374,7 +374,7 @@ object DonatorPetTool {
             ),
             funny("broke_billy", "Broke Billy", FunnyMeshes.BEGGAR_BAS),
             funny("headless_billy", "Headless Billy", FunnyMeshes.BEGGAR_BAS),
-            funny("ascension", "Crossbow Karen", FunnyMeshes.CROSSBOW_BAS),
+            funny("death", "Death", FunnyMeshes.CROSSBOW_BAS),
         )
 
     val ALL = PETS + UNIQUE

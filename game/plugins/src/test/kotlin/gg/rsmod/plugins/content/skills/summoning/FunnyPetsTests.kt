@@ -38,7 +38,7 @@ class FunnyPetsTests {
 
     @Test
     fun `the crossbows are as quick as the real ones and do no more than the other pets in the same time`() {
-        val pet = UniquePet.ASCENSION
+        val pet = UniquePet.DEATH
         assertEquals(ArchiveWeapons.baseSpeed(false) to ArchiveWeapons.baseSpeed(true), pet.speed to pet.speedPlayers)
         assertEquals(2.0, damage(pet.maxHit, pet.speed))
         assertEquals(1.5, damage(pet.maxHitPlayers, pet.speedPlayers))
@@ -50,7 +50,7 @@ class FunnyPetsTests {
 
     @Test
     fun `she shoots with the crossbows' own movements, bolt and sound`() {
-        val pet = UniquePet.ASCENSION
+        val pet = UniquePet.DEATH
         assertEquals(listOf(15114, 15116).map { Dmm2Ids.seq(it) }, pet.attackAnimations)
         assertEquals(Dmm2Ids.spot(4437), pet.projectile)
         assertEquals(Dmm2Ids.sound(12648), pet.attackSound)
@@ -58,7 +58,7 @@ class FunnyPetsTests {
 
     @Test
     fun `she casts both ices, per minute no more often than Durial321`() {
-        val pet = UniquePet.ASCENSION
+        val pet = UniquePet.DEATH
         val chance = BarrowsPets.iceChance(pet)
         assertEquals(BarrowsPets.DURIAL_ICE_CHANCE * 6, chance * pet.speed)
         val world = mockk<World>(relaxed = true)
@@ -73,7 +73,7 @@ class FunnyPetsTests {
     fun `their specials are his table`() {
         assertEquals(
             listOf(Special.BANANA_SPLIT, Special.PAN_SLAM, Special.WITHDRAWAL, Special.FIRE_SURGE, Special.TEARS, Special.TEARS, Special.RAISE),
-            (funny + UniquePet.ASCENSION).map { it.special },
+            (funny + UniquePet.DEATH).map { it.special },
         )
         // Two blows, the second as the first; tears before the only one, all before his next attack.
         for (pet in funny.filter { it.special.shots.isNotEmpty() || it.special.lead > 0 }) {
@@ -91,7 +91,7 @@ class FunnyPetsTests {
 
     @Test
     fun `everyone of them jokes in a fight`() {
-        for (pet in funny + UniquePet.ASCENSION) assertTrue(BarrowsPetTalk.linesOf(pet, BarrowsPetTalk.Moment.FIGHT_JOKE).size >= 12, pet.petName)
+        for (pet in funny + UniquePet.DEATH) assertTrue(BarrowsPetTalk.linesOf(pet, BarrowsPetTalk.Moment.FIGHT_JOKE).size >= 12, pet.petName)
     }
 
     /** SPELER 2026-12-29 20:25 ("acsension crossbow laat gedeelte van handen onzichtbaar"): on a woman they hung under her hands. */
