@@ -6,6 +6,7 @@ import gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** SPELER-20261210-9/06: 5,000 Deadman Points per prayer scroll at Nigel (owner 13-12), all or nothing. */
 class NigelWaresTests {
