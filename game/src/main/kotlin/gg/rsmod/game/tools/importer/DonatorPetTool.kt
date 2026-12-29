@@ -205,6 +205,15 @@ object DonatorPetTool {
         key, name, QueenMeshes.SOURCE, scale, zoom, yan = yan, unique = true, bas = bas, figure = { m -> GearMeshes.figure(key, m) }, head = { m -> GearMeshes.head(key, m) },
     )
 
+    private fun funny(
+        key: String,
+        name: String,
+        bas: Int,
+        zoom: Int = 4000,
+    ) = Pet(
+        key, name, QueenMeshes.SOURCE, 80, zoom, yan = 1900, unique = true, bas = bas, figure = { m -> FunnyMeshes.figure(key, m) }, head = { m -> FunnyMeshes.head(key, m) },
+    )
+
     /** PETHD-2912: a 667 pet with its own body and chat head, both with rounder shapes ([PetMeshes.rounded]). */
     private fun creature(
         key: String,
@@ -355,6 +364,17 @@ object DonatorPetTool {
             // DUOPETS-2912 (owner 2026-12-29, his two screenshots): "Sushi Chef" is to be the second free starter pet; the clown is "knockout en dan iets simpels".
             gear("samurai", "Sushi Chef", 80, bas = GearMeshes.KATANA_BAS),
             gear("clown", "Knockout Bob", 80, bas = GearMeshes.BOXING_BAS),
+            // GEKKEPETS-2912 (owner 2026-12-29: "we gaan alle pets nu in een nieuwe chat maken"): seven funny ones ([FunnyMeshes]).
+            funny("slippery_steve", "Slippery Steve", FunnyMeshes.APE_BAS),
+            funny("nana", "Drive-By Nana", FunnyMeshes.SLED_BAS),
+            funny("bank_robber", "Bank Robber", GearMeshes.PLAIN_BAS, zoom = 6200),
+            Pet(
+                "youre_fired", "You're Fired", 7585, 75, 3300, unique = true, neck = 1, bas = 1519, figure = { m -> FunnyMeshes.figure("youre_fired", m) },
+                heads = listOf(FunnyMeshes.YOURE_FIRED_HEAD),
+            ),
+            funny("broke_billy", "Broke Billy", FunnyMeshes.BEGGAR_BAS),
+            funny("headless_billy", "Headless Billy", FunnyMeshes.BEGGAR_BAS),
+            funny("ascension", "Crossbow Karen", FunnyMeshes.CROSSBOW_BAS),
         )
 
     val ALL = PETS + UNIQUE
