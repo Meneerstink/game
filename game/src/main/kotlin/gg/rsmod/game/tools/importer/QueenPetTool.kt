@@ -75,6 +75,9 @@ object QueenPetTool {
             grounded("scrap_leap", 6562, 0, 11, 9, 7, 18, 17, 35, 34, 22, 20, 16, 13),
             grounded("scrap_hurt", 6557, 0, 26, 33, 48, 67, 66, 66, 67, 43, 50, 27, 0),
             grounded("scrap_fall", 6558, 0, 3, 5, 7, 14, 24, 39, 82, 119, 71, 25, 17, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25),
+            // SPELER-20261229-24 (owner: "de character voeten verdwijnen soms dan onder de grond haha"): the block of the Boxing gloves goes up to 27 deeper than their
+            // stance (3677).
+            grounded("boxing_block", 3679, 0, 9, 13, 21, 27, 23, 24, 24, 24, 20, 21, 21, 21, 13, 9, 4),
         )
 
     /** [source] with the body lifted by [sunk] model units, frame by frame; delays, priorities and sounds stay the source's own. */
