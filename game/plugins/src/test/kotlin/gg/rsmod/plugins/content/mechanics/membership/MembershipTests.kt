@@ -71,6 +71,7 @@ class MembershipTests {
     private fun player(): Player {
         val world = mockk<World>(relaxed = true)
         every { world.definitions } returns SummoningTestCache.definitions
+        every { world.npcUpdateBlocks } returns SummoningTestCache.npcUpdateBlocks
         val inventory = ItemContainer(SummoningTestCache.definitions, INVENTORY_KEY)
         val bank = ItemContainer(SummoningTestCache.definitions, BANK_KEY)
         val player = mockk<Player>(relaxed = true)
