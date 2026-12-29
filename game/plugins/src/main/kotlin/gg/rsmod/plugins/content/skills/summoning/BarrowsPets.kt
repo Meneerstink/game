@@ -618,7 +618,7 @@ object BarrowsPets {
             }
             attack(pet, owner, target, brother)
             pet.postAttackLogic(target)
-            target = FamiliarCombat.keepUp(task, pet, if (target is Player) brother.speedPlayers else brother.speed, brother.range, shoots, stays = film != null) ?: break
+            target = FamiliarCombat.keepUp(task, pet, brother.speed, brother.range, shoots, stays = film != null) ?: break
         }
         pet.attr.remove(gg.rsmod.game.model.attr.NPC_RUNS_ATTR)
         pet.smartPathfinding = false

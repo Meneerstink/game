@@ -28,9 +28,6 @@ interface FightingPet {
     val style: StyleType
     val focus: FamiliarSkillFocus
     val speed: Int
-
-    /** Against a player, when his weapon is slower there. */
-    val speedPlayers: Int get() = speed
     val combatLevel: Int
 
     /** His hitpoints; every pet has the same unless the owner gave him his own (Scrap 211, 2026-12-29). */

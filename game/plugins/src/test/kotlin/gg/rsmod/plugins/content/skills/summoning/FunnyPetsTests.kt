@@ -37,15 +37,18 @@ class FunnyPetsTests {
     }
 
     @Test
-    fun `the crossbows are as quick as the real ones and do no more than the other pets in the same time`() {
+    fun `the crossbows stay at 3 cycles and do as much in the same time as the strongest pet`() {
         val pet = UniquePet.DEATH
-        assertEquals(ArchiveWeapons.baseSpeed(false) to ArchiveWeapons.baseSpeed(true), pet.speed to pet.speedPlayers)
-        assertEquals(2.0, damage(pet.maxHit, pet.speed))
-        assertEquals(1.5, damage(pet.maxHitPlayers, pet.speedPlayers))
-        for (other in listOf(UniquePet.SPOOKY_QUEEN, UniquePet.COLD_BLOODED, UniquePet.AMLODD)) {
-            assertTrue(damage(pet.maxHit, pet.speed) < damage(other.maxHit, other.speed), other.petName)
-            assertTrue(damage(pet.maxHitPlayers, pet.speedPlayers) < damage(other.maxHitPlayers, other.speedPlayers), other.petName)
+        assertEquals(3, pet.speed)
+        assertEquals(ArchiveWeapons.baseSpeed(false), pet.speed)
+        val dharok = BarrowsPets.Brother.DHAROK
+        assertEquals(damage(dharok.maxHit, dharok.speed), damage(pet.maxHit, pet.speed))
+        assertEquals(4.0, damage(pet.maxHitPlayers, pet.speed))
+        for (other in FightingPet.ALL.filter { it != pet && it != dharok }) {
+            assertTrue(damage(pet.maxHit, pet.speed) > damage(other.maxHit, other.speed), other.petName)
+            assertTrue(damage(pet.maxHitPlayers, pet.speed) > damage(other.maxHitPlayers, other.speed), other.petName)
         }
+        assertTrue(damage(pet.maxHitPlayers, pet.speed) <= damage(dharok.maxHitPlayers, dharok.speed))
     }
 
     @Test

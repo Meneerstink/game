@@ -68,9 +68,9 @@ class UniquePetsTests {
     @Test
     fun `his numbers, never higher than a Barrows pet, 6 ticks`() {
         assertEquals(42, UniquePet.values().size)
-        assertEquals(listOf(4, 6, 5, 4, 5, 5, 7, 6, 5, 5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 6, 5, 5, 6, 3, 3, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2), UniquePet.values().map { it.maxHit })
-        assertEquals(listOf(3, 4, 4, 3, 3, 3, 5, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2), UniquePet.values().map { it.maxHitPlayers })
-        assertTrue(UniquePet.values().all { it.speed == 6 && it.speedPlayers == 6 || it == UniquePet.DEATH })
+        assertEquals(listOf(4, 6, 5, 4, 5, 5, 7, 6, 5, 5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 6, 5, 5, 6, 3, 3, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5), UniquePet.values().map { it.maxHit })
+        assertEquals(listOf(3, 4, 4, 3, 3, 3, 5, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4), UniquePet.values().map { it.maxHitPlayers })
+        assertTrue(UniquePet.values().all { it.speed == 6 || it == UniquePet.DEATH })
         val strongest = BarrowsPets.Brother.values().maxOf { it.maxHitPlayers }
         assertTrue(UniquePet.values().all { it.maxHitPlayers < strongest })
     }

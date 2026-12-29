@@ -99,7 +99,7 @@ class PetSpecialsTests {
     fun `the two starters are the weakest and as strong as each other, Scrap brings a bone or some coins`() {
         val starters = setOf<FightingPet>(UniquePet.SCRAP, UniquePet.SUSHI_CHEF)
         assertEquals(1, starters.map { listOf(it.maxHit, it.maxHitPlayers, it.hitpoints, it.combatLevel) + it.special.shots }.toSet().size)
-        assertTrue(FightingPet.ALL.all { it in starters || it == UniquePet.DEATH || (it.maxHit > UniquePet.SCRAP.maxHit && it.maxHitPlayers > UniquePet.SCRAP.maxHitPlayers) }, "the crossbows are twice as quick (FunnyPetsTests)")
+        assertTrue(FightingPet.ALL.all { it in starters || (it.maxHit > UniquePet.SCRAP.maxHit && it.maxHitPlayers > UniquePet.SCRAP.maxHitPlayers) })
         val inventory = mockk<gg.rsmod.game.model.container.ItemContainer>(relaxed = true)
         val owner = player().also { every { it.inventory } returns inventory }
         every { world.random(1) } returns 0

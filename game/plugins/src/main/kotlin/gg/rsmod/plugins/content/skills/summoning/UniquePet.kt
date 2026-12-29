@@ -306,10 +306,11 @@ enum class UniquePet(
         Sfx.FOOT_TRAMP_1, Sfx.HUMAN_CRY_1, Effect.NONE, Special.TEARS, scale = 80, props = listOf(Items.SKULL, Items.THREAD),
     ),
 
-    // His own (PET7-zijn-foto): "op de zelfde tick aanvallen als het wapen! we moeten em dus alleen nerfen", 3 cycles on a monster and 4 on a player, so 2 at
-    // most: per 6 cycles 2.0 on a monster and 1.5 on a player, the others with 5 and 4 do 2.5 and 2.0. The Witch's skeletons, Ice Barrage and Ice Blitz.
+    // His own (PET7-zijn-foto), as quick as her crossbows on a monster. Owner 2026-12-29: "Death even sterk maken als de sterkste battlepets die we hebben
+    // hij moet op 3 ticks blijven attacken": every 3 cycles, on a player too, and as much in the same time as 1 HP Dharok (10 and 9 every 6): 5 on a monster,
+    // 4 on a player. The Witch's skeletons, Ice Barrage and Ice Blitz.
     DEATH(
-        "Death", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 148, 2, 2, 6, 17899, 424, 836, 11093,
+        "Death", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 148, 5, 4, 6, 17899, 424, 836, 11093,
         Sfx.FOOT_TRAMP_1, Sfx.AMBIENT_BELL_1, Effect.NONE, Special.RAISE, scale = 80, props = listOf(Items.INFINITY_HAT, Items.CROSSBOW),
         projectile = 3518, projectileType = ProjectileType.BOLT, defendSound = Sfx.FEMALE_HIT1, deathSound = Sfx.FEMALE_DEATH,
         ice = listOf(CombatSpell.ICE_BARRAGE, CombatSpell.ICE_BLITZ),
@@ -318,7 +319,6 @@ enum class UniquePet(
 
     override val key: String get() = name
     override val speed: Int get() = if (this == DEATH) ArchiveWeapons.baseSpeed(pvp = false) else 6
-    override val speedPlayers: Int get() = if (this == DEATH) ArchiveWeapons.baseSpeed(pvp = true) else speed
 
     /** SPELER-20261227-10: Cow1337 swings his greataxe as Dharok does, down and across. */
     override val attackAnimations: List<Int>
