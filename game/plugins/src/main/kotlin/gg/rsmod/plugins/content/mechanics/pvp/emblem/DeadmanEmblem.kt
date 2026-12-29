@@ -42,7 +42,7 @@ object DeadmanEmblem {
 
     /** Cash-out value per tier: Deadman Points (Deadman Store currency) and XP-lamp experience. */
     val POINTS = intArrayOf(60, 110, 200, 360, 650, 1_150)
-    val LAMP_XP = intArrayOf(25_000, 45_000, 80_000, 145_000, 260_000, 470_000)
+    val LAMP_XP = intArrayOf(12_500, 22_500, 40_000, 72_500, 130_000, 235_000) // owner 2026-12-29: half of what they were
 
     /**
      * Only NPCs with at least 150 hitpoints can drop an emblem. Deadman audit 2026-09-28: `NpcCombatDef.lifepoints` is real HP

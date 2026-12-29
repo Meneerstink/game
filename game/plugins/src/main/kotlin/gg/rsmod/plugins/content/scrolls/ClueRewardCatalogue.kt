@@ -20,6 +20,8 @@ class ClueRewardCatalogue private constructor(val tiers: Map<ClueScrollTier, Lis
         val shopOnly: Boolean,
         val section: String,
     ) {
+        /** The tier's own rare items (the Wiki's "clue uniques" and mega-rare table), not the shared pages, sweets and teleports. */
+        val unique: Boolean get() = section.contains("clue uniques", ignoreCase = true) || section.contains("mega", ignoreCase = true)
         val probability: Double get() = numerator.toDouble() / denominator
     }
 
@@ -36,12 +38,23 @@ class ClueRewardCatalogue private constructor(val tiers: Map<ClueScrollTier, Lis
         }.also { require(abs(it.sumOf { outcome -> outcome.probability } - 1.0) < 1e-12) { "Clue outcomes do not sum to one" } }
     }
 
-    /** Owner 14-11 22:1x: shop-only kits reroll over the rest of the weighted table. */
-    val outcomes: Map<ClueScrollTier, List<Outcome>> = sourceOutcomes.mapValues { (_, entries) ->
+    /** Owner 14-11 22:1x: shop-only kits reroll over the rest of the weighted table. The OSRS chances ("Normal" in the Drop Viewer). */
+    val normalOutcomes: Map<ClueScrollTier, List<Outcome>> = sourceOutcomes.mapValues { (_, entries) ->
         val allowed = entries.filter { entry -> entry.rows.none { it.shopOnly } }
         val total = allowed.sumOf { it.probability }
         require(total > 0.0)
         allowed.map { Outcome(it.probability / total, it.rows) }
+    }
+
+    /**
+     * XP-DROPS-PER-BRACKET-2912 (owner 2026-12-29 "3x"): the chances a casket rolls at - every unique [UNIQUE_RATE] x as often, the ordinary
+     * rewards make room together, the number of rolls stays the same.
+     */
+    val outcomes: Map<ClueScrollTier, List<Outcome>> = normalOutcomes.mapValues { (_, entries) ->
+        val uniques = entries.filter { it.rows.any(Row::unique) }.sumOf { it.probability }
+        val rate = if (uniques > 0.0) minOf(UNIQUE_RATE, 1.0 / uniques) else 1.0
+        val rest = if (uniques < 1.0) (1.0 - rate * uniques) / (1.0 - uniques) else 0.0
+        entries.map { Outcome(it.probability * (if (it.rows.any(Row::unique)) rate else rest), it.rows) }
     }
 
     /** Select a single event; a hard combat-potion event awards all three potions together. */
@@ -53,15 +66,17 @@ class ClueRewardCatalogue private constructor(val tiers: Map<ClueScrollTier, Lis
     }
 
     /** Actual probability of at least one of an item across the tier's equally likely casket lengths. */
-    fun casketChance(tier: ClueScrollTier, osrsId: Int, rolls: IntRange = tier.rewardRolls): Double {
+    fun casketChance(tier: ClueScrollTier, osrsId: Int, rolls: IntRange = tier.rewardRolls, from: Map<ClueScrollTier, List<Outcome>> = outcomes): Double {
         require(!rolls.isEmpty() && rolls.first >= 0 && rolls.last <= tier.rewardRolls.last)
-        val perRoll = outcomes.getValue(tier).filter { entry -> entry.rows.any { it.osrsId == osrsId } }.sumOf { it.probability }
+        val perRoll = from.getValue(tier).filter { entry -> entry.rows.any { it.osrsId == osrsId } }.sumOf { it.probability }
         return rolls.map { 1.0 - Math.pow(1.0 - perRoll, it.toDouble()) }.average()
     }
 
     fun missing(tier: ClueScrollTier, local: (Int) -> Int?): Set<Int> = outcomes.getValue(tier).flatMap { it.rows }.map { it.osrsId }.filter { local(it) == null }.toSet()
 
     companion object {
+        const val UNIQUE_RATE = 3.0
+
         val current by lazy { load(File(RspsPaths.data("cfg/clue/rewards.json"))) }
         val entrana by lazy { load(File(RspsPaths.data("cfg/clue/rewards-entrana.json"))) }
 

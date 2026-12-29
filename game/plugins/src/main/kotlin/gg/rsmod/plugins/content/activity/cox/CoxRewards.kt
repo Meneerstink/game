@@ -112,9 +112,11 @@ object CoxRewards {
         val byName = raiders.associateBy { it.username.lowercase() }
         val points = byName.keys.associateWith { raid.points[it] ?: 0 }
         val uniques = HashMap<String, CoxLoot.Unique>()
-        repeat(CoxLoot.uniqueCount(raid.totalPoints(), random)) {
-            val who = CoxLoot.pickReceiver(points.filterKeys { it !in uniques }, random) ?: return@repeat
+        val petRolls = HashSet<String>()
+        CoxLoot.uniqueRolls(raid.totalPoints(), random).forEach { petRoll ->
+            val who = CoxLoot.pickReceiver(points.filterKeys { it !in uniques }, random) ?: return@forEach
             uniques[who] = CoxLoot.pickUnique(random)
+            if (petRoll) petRolls += who
         }
         uniqueFinders.removeAll(byName.keys)
         uniqueFinders.addAll(uniques.keys)
@@ -124,7 +126,7 @@ object CoxRewards {
             // DMM-ARMAGEDDON D4: Deadman Points per completion (first 10x, half after 100).
             val dp = gg.rsmod.plugins.content.mechanics.deadman.BossDeadmanPoints
             dp.award(player, "Chambers of Xeric", dp.COX, player.attr[COMPLETIONS] ?: 0)
-            val drops = CoxLoot.chest(uniques[name], points[name] ?: 0, owned(player, CoxLoot.ANCIENT_TABLET), owned(player, CoxLoot.DARK_JOURNAL), random)
+            val drops = CoxLoot.chest(uniques[name], points[name] ?: 0, owned(player, CoxLoot.ANCIENT_TABLET), owned(player, CoxLoot.DARK_JOURNAL), random, name in petRolls)
             pending[name] = drops.mapNotNull { d ->
                 val local = CoxLootItems.local(d.osrs) ?: return@mapNotNull null
                 val id = if (d.noted) player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, local).noteLinkId.takeIf { it > 0 } ?: local else local

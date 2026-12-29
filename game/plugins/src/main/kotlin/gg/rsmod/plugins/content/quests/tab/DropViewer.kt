@@ -406,7 +406,7 @@ object DropViewer {
         return listOfNotNull(if (source.level > 0) line("Combat Level", "${source.level}") else null, count)
     }
 
-    /** The Overview tab: where it is, what the player's bracket does here and what the chances stand for. */
+    /** The Overview tab: where it is, what the drop rate is here and what the chances stand for. */
     fun overview(player: Player, source: DropSources.Source, place: DropViewerPlaces.Place?): List<String> {
         fun line(label: String, value: String) = "$label: <col=ffffff>$value</col>"
         val out = ArrayList<String>()
@@ -433,18 +433,37 @@ object DropViewer {
         val guards = minionsOf(DropSources.all(player), source)
         if (guards.isNotEmpty()) out += line("Bodyguards", guards.joinToString(", ") { it.name })
         out += ""
-        val (a, b, c) = bracketLine(player, source)
+        val (a, b, c) = rateLine(player, source)
         out += "$a: <col=ffffff>$b</col>"
         out += "<col=ffffff>$c</col>"
         return out
     }
 
-    /** "Your bracket", the bracket ("111-126"), "5x on rare drops" (or "no boost here" where the bracket does not count). */
-    fun bracketLine(player: Player, source: DropSources.Source): Triple<String, String, String> {
-        val tier = AnnihilationTier.of(player)
-        val boosted = source.kind in setOf(DropSources.Kind.NPC, DropSources.Kind.BREACH, DropSources.Kind.BARROWS)
-        val rate = sourceRate(player, source).let { if (it % 1.0 == 0.0) it.toInt().toString() else it.toString() }
-        return Triple("Your bracket", tier.label, if (boosted) "${rate}x on rare drops" else "No boost here")
+    /**
+     * "Drop rate", the factor ("2x for everyone") and where it counts - the same for every player since XP-DROPS-PER-BRACKET-2912 (owner 2026-12-29);
+     * only the Trinket of fortuity adds to it, at bosses. A source without a boost says so.
+     */
+    fun rateLine(player: Player, source: DropSources.Source): Triple<String, String, String> {
+        fun x(rate: Double) = "${AnnihilationTier.format(rate)}x"
+        return when (source.kind) {
+            DropSources.Kind.NPC, DropSources.Kind.BREACH, DropSources.Kind.BARROWS, DropSources.Kind.JAD -> {
+                val rate = sourceRate(player, source)
+                val cyclops = source.npcs.any { it in gg.rsmod.plugins.content.areas.burthorpe.WarriorsGuildDefenders.CYCLOPES }
+                val rest = when {
+                    cyclops -> "Defenders ${x(gg.rsmod.plugins.content.areas.burthorpe.WarriorsGuildDefenders.RATE)}, clue scrolls 1x"
+                    source.kind == DropSources.Kind.NPC -> "Charms ${x(rate + AnnihilationTier.CHARM_RATE - AnnihilationTier.DROP_RATE)}, clue scrolls 1x"
+                    else -> "On rare drops"
+                }
+                Triple("Drop rate", x(rate) + if (rate > AnnihilationTier.DROP_RATE) " with your trinket" else " for everyone", rest)
+            }
+            DropSources.Kind.COX -> Triple("Drop rate", x(gg.rsmod.plugins.content.activity.cox.CoxLoot.UNIQUE_RATE) + " for everyone", "On the unique items")
+            DropSources.Kind.TOA -> Triple("Drop rate", x(gg.rsmod.plugins.content.activity.toa.core.ToaLoot.PURPLE_RATE) + " for everyone", "On the unique items")
+            DropSources.Kind.CLUE, DropSources.Kind.MIMIC -> Triple("Drop rate", x(gg.rsmod.plugins.content.scrolls.ClueRewardCatalogue.UNIQUE_RATE) + " for everyone", "On the unique items")
+            DropSources.Kind.TEMPOROSS -> Triple("Drop rate", x(gg.rsmod.plugins.content.activity.tempoross.TemporossRewards.UNIQUE_RATE) + " for everyone", "On the unique items")
+            else ->
+                if (source.key == UnlockChests.BIG.key) Triple("Drop rate", "${gg.rsmod.plugins.content.skills.slayer.LarransChests.DAGONHAI_RATE}x for everyone", "On the Dagon'hai robes")
+                else Triple("Drop rate", "1x", "No boost here")
+        }
     }
 
     /** A quantity written out: "5000-25000" -> "5,000-25,000". */

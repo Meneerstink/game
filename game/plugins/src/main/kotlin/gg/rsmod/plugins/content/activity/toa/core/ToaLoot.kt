@@ -101,8 +101,13 @@ object ToaLoot {
         else -> 350 + (raidLevel - 430) / 6.0
     }
 
-    /** min(P_party / (100 x (10,500 - 20 x S(R))), 0.55). */
-    fun purpleChance(partyPoints: Int, raidLevel: Int): Double =
+    /** XP-DROPS-PER-BRACKET-2912 (owner 2026-12-29 "3x"): the chance of the purple roll, for everybody, at most 100 %. The pet keeps its own roll. */
+    const val PURPLE_RATE = 3.0
+
+    fun purpleChance(partyPoints: Int, raidLevel: Int): Double = minOf(1.0, PURPLE_RATE * normalPurpleChance(partyPoints, raidLevel))
+
+    /** The OSRS chance: min(P_party / (100 x (10,500 - 20 x S(R))), 0.55). */
+    fun normalPurpleChance(partyPoints: Int, raidLevel: Int): Double =
         minOf(partyPoints / (100.0 * (10_500 - 20 * purpleRaidLevel(raidLevel))), MAX_PURPLE_CHANCE)
 
     /** T(R): the raid level the pet chance uses. */

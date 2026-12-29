@@ -87,6 +87,10 @@ set_level_up_logic {
     player.setVarbit(Skills.LEVEL_UP_DIALOGUE_VARBIT, Skills.CLIENTSCRIPT_ID[skill])
     player.setVarbit(Skills.FLASHING_ICON_VARBITS[skill], 1)
 
+    // XP-DROPS-PER-BRACKET-2912: a skill past level 50, 70 or 90 gains slower from here on.
+    val newLevel = player.skills.getMaxLevel(skill)
+    gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.announceSkillRate(player, skill, skillName, newLevel - increment, newLevel)
+
     /*
      * * Calculate the combat level for the player if they leveled up a combat skill.
      */
@@ -97,7 +101,7 @@ set_level_up_logic {
         val currentCombatLevel = player.combatLevel
         val changed = currentCombatLevel != oldCombat
         if (changed) {
-            // N92/N100: a new Annihilation tier (61, 81, 96) -> the red rate line, once per rise.
+            // A new combat bracket (51, 71, 91, 111) -> the red rate line, once per rise.
             gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.announceIfRaised(player)
             // DMM-ARMAGEDDON D8: a new combat bracket -> its PvP protection hour and its quests.
             val bracketBefore = player.attr[gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.REACHED] ?: -1

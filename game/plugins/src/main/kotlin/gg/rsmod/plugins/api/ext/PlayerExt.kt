@@ -2121,7 +2121,7 @@ fun Player.addXp(skill: Int, xp: Double, checkBrawlingGloves: Boolean = false): 
     val type = BrawlingGloves.values().firstOrNull { skill == it.skill }
     val gloves = equipment[EquipmentType.GLOVES.id]
     val inWildy = tile.getWildernessLevel() > 0
-    if (type == null || gloves == null || !checkBrawlingGloves) {
+    if (!BrawlingGloves.ACTIVE || type == null || gloves == null || !checkBrawlingGloves) {
         addXp(skill, xp)
         return 1.0
     }

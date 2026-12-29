@@ -7,8 +7,12 @@ import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.filterableMessage
 import gg.rsmod.plugins.api.ext.player
+import gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier
+import gg.rsmod.plugins.content.scrolls.ClueOwnership
+import gg.rsmod.plugins.content.scrolls.ClueScrollTier
 import mu.KLogging
 import java.security.SecureRandom
 import java.util.*
@@ -207,9 +211,9 @@ object DropTableFactory {
     }
 
     /**
-     * N100 (owner 2026-10-17): the chance factor of a monster-kill roll for [player] - the Annihilation tier's drop rate
-     * (3x / 3x / 4x / 5x per combat bracket). Every other roll (boxes, chests, caskets, pickpocketing, stalls and the
-     * bird-nest route, which calls [getDrop] without a rate) stays 1x (VRAGEN 34 b, team default A).
+     * The chance factor of a monster-kill roll for [player]: 2x for everybody (XP-DROPS-PER-BRACKET-2912, owner 2026-12-29), +1 at a boss with
+     * the Trinket of fortuity. Every other roll (boxes, chests, pickpocketing, stalls and the bird-nest route, which calls
+     * [getDrop] without a rate) stays 1x here; a chest the owner boosted has the factor in its own roll. See [lineRate] for charms and clues.
      */
     fun killRate(
         player: Player,
@@ -218,9 +222,30 @@ object DropTableFactory {
         npcId: Int? = null,
     ): Double {
         if (type != DropTableType.KILL) return 1.0
-        val tier = gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.of(player).dropRate
         val trinkets = gg.rsmod.plugins.content.mechanics.deadman.DeadmanTrinkets
-        return tier + if (npcId == null || trinkets.fortuityBoss(player, npcId)) trinkets.bonus(player) else 0.0
+        return AnnihilationTier.DROP_RATE + if (npcId == null || trinkets.fortuityBoss(player, npcId)) trinkets.bonus(player) else 0.0
+    }
+
+    private val CHARMS = setOf(Items.GOLD_CHARM, Items.GREEN_CHARM, Items.CRIMSON_CHARM, Items.BLUE_CHARM)
+    private val CLUE_SCROLLS: Set<Int> by lazy { ClueScrollTier.values().flatMapTo(HashSet()) { ClueOwnership.items(it) } }
+
+    /**
+     * XP-DROPS-PER-BRACKET-2912 (owner 2026-12-29): the factor of one line of a kill roll at [rate] ([killRate]). A clue scroll keeps its OSRS chance,
+     * also with the Trinket of fortuity; charms are 3x where the rest is 2x (4x where the trinket makes it 3x). At 1x everything is plain.
+     */
+    fun lineRate(drop: DropEntry, rate: Double): Double {
+        if (rate <= 1.0) return rate
+        val items = when (drop) {
+            is DropEntry.ItemDrop -> listOf(drop.item.id)
+            is DropEntry.ItemRangeDrop -> listOf(drop.item.id)
+            is DropEntry.MultiDrop -> drop.items.map { it.id }
+            else -> return rate
+        }
+        return when {
+            items.any { it in CLUE_SCROLLS } -> 1.0
+            items.all { it in CHARMS } -> rate + AnnihilationTier.CHARM_RATE - AnnihilationTier.DROP_RATE
+            else -> rate
+        }
     }
 
     /**
@@ -243,7 +268,7 @@ object DropTableFactory {
                 previous = entry.index
                 if (entry.drop is DropEntry.NothingDrop) 0.0 else share
             }
-        return DropBoost.chances(base, rate)
+        return DropBoost.chances(base, DoubleArray(entries.size) { lineRate(entries[it].drop, rate) })
     }
 
     /**
@@ -264,12 +289,19 @@ object DropTableFactory {
                 // Champion's scrolls: 1/5,000 from every monster of a champion's race.
                 if (bldr != null && type == DropTableType.KILL) gg.rsmod.plugins.content.activity.champions.ChampionScrolls.addTo(it, player, tableId)
             }.build()
-            if (type == DropTableType.KILL) gg.rsmod.plugins.content.scrolls.ClueNpcSources.tables(player, tableId, built) else built
+            if (type == DropTableType.KILL) killTables(player, tableId, built) else built
         } catch (e: Exception) {
             gg.rsmod.game.model.Trace.crash("drop viewer table $tableId", e)
             null
         }
     }
+
+    /** The tables of a kill of [npcId] as the roll and the Drop Viewer both read them. */
+    private fun killTables(player: Player, npcId: Int, built: List<DropTable>): List<DropTable> =
+        DragonBones.twoPerKill(npcName(player, npcId), gg.rsmod.plugins.content.scrolls.ClueNpcSources.tables(player, npcId, built))
+
+    private fun npcName(player: Player, npcId: Int): String =
+        runCatching { player.world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npcId)?.name }.getOrNull().orEmpty()
 
     /**
      * Creates a drop but only returns the values
@@ -293,7 +325,7 @@ object DropTableFactory {
                 // Champion's scrolls: 1/5,000 from every monster of a champion's race.
                 if (bldr != null && type == DropTableType.KILL) gg.rsmod.plugins.content.activity.champions.ChampionScrolls.addTo(it, player, tableId)
             }.build()
-            val tables = if (type == DropTableType.KILL) gg.rsmod.plugins.content.scrolls.ClueNpcSources.tables(player, tableId, built) else built
+            val tables = if (type == DropTableType.KILL) killTables(player, tableId, built) else built
 
             val guaranteed = tables.firstOrNull { it.name == GUARANTEED_TABLE_NAME }
             val remaining = tables.filterNot { it.name == GUARANTEED_TABLE_NAME }

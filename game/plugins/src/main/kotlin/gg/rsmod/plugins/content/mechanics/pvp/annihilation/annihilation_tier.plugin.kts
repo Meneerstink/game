@@ -5,8 +5,7 @@ import gg.rsmod.plugins.api.ext.calculateAndSetCombatLevel
 
 /*
  * N92 + N100: the Annihilation tier (AnnihilationTier) is the engine's one experience rate. Player.addXp reads it through
- * XpRates for every gain with modifiers on (skilling, combat, familiars, lamps, quest XP); the drop roll reads it in
- * DropTableFactory. The red rate line is sent from the level-up route (skills/level_up.plugin.kts).
+ * XpRates for every gain with modifiers on (skilling, combat, familiars); fixed rewards (quests, lamps) are exact. The red rate line is sent from the level-up route (skills/level_up.plugin.kts).
  */
 
 // Nachtrun 27-11 (CONSTRUCTION-99 C7): the carpenter's outfit (OSRS: up to 2.5 % on every Construction gain) on top of the tier rate.

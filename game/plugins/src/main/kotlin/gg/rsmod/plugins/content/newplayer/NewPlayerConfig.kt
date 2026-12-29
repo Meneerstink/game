@@ -52,8 +52,8 @@ data class NewPlayerConfig(
             NewPlayerConfig(
                 afkRate = 1.0,
                 afkXpPerTick = 30.0,
-                afkLevelCap = 55,
-                summoningTargetLevel = 55,
+                afkLevelCap = 40,
+                summoningTargetLevel = 40,
                 summoningPlan =
                     listOf(
                         PlanRow(SummoningPouchData.SPIRIT_WOLF, 1),

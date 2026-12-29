@@ -6,25 +6,22 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.message
 
 /**
- * N92 + N100 (owner 2026-10-17): the Deadman "Annihilation" tier of a player - ONE table read by every experience gain
- * (engine hook [gg.rsmod.game.model.skill.XpRates], installed by `annihilation_tier.plugin.kts`), every monster-kill drop roll
- * (DropTableFactory) and the Drop Viewer, and later the Character Summary / drop viewer (N108/N109) and protection (N23).
+ * XP-DROPS-PER-BRACKET-2912 (owner 2026-12-29): the combat XP of a combat bracket - ONE table read by every experience gain (engine
+ * hook [gg.rsmod.game.model.skill.XpRates], installed by `annihilation_tier.plugin.kts`), the Deadman tab and `::xprate`.
  *
- * Source since PROJECT48 D2 (owner 22-11 "6A": the 5 brackets at once; rule: every DMM part = the wiki): OSRS Wiki
- * "Deadman: Armageddon" #Multipliers (was "Deadman: Annihilation", VRAGEN 22 = A):
- *   combat bracket | combat XP | skilling XP | drop rate
- *   3-50           | 10x       | 10x         | 2x
- *   51-70          | 10x       | 10x         | 3x
- *   71-90          | 15x       | 10x         | 3x
- *   91-110         | 15x       | 10x         | 3x
- *   111-126 (138)  | 15x       | 10x         | 4x
- * The levels are the combat brackets of [gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets] (one bracket system).
- * ADAPTED: the wiki gives the drop rate "for a specific list of unique items" without the list; it stays on every
- * non-guaranteed line (DropTableFactory, as before).
- * "Prayer is counted as a combat skill for the purpose of these multipliers"; "ALL Combat skills (including Hitpoints)";
- * Summoning (not in OSRS) gains the skilling rate, always 10x (owner 2026-10-18, VRAGEN 33 = B);
- * "it is not possible to move back down a combat bracket". The pattern - one multiplier function every gain reads - is the
- * Void donor's (Donors/void/game/src/main/kotlin/content/entity/player/stat/BonusExperience.kt:67); no donor has the table.
+ *   combat level | combat XP       skill level | skilling XP ([SkillingRate], by the level of THAT skill)
+ *   3-50         | 10x             1-50        | 10x
+ *   51-70        | 7x              51-70       | 7x
+ *   71-90        | 5x              71-90       | 5x
+ *   91-110       | 4x              91-99       | 4x
+ *   111+         | 3x
+ *
+ * Drops are 2x for everybody ([DROP_RATE], "2x overal geen multipliers"), charms 3x ([CHARM_RATE]), clue scrolls 1x; the exact lines are in
+ * [gg.rsmod.plugins.content.drops.DropTableFactory.lineRate]. These numbers are the owner's own: they replace the Armageddon table (10x-15x, 2x-4x).
+ *
+ * Unchanged since N92 / N100: "Prayer is counted as a combat skill for the purpose of these multipliers"; "ALL Combat skills (including
+ * Hitpoints)"; Summoning (not in OSRS) and Slayer gain the skilling rate. Combat XP looks at the combat level only, also for Magic (High
+ * Alchemy) and Prayer (owner 29-12 "Ja, zo laten").
  *
  * Who may attack whom is [gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.sameBracket]; this enum only holds the rates
  * (AnnihilationRatesTests checks that its levels equal the brackets).
@@ -32,35 +29,35 @@ import gg.rsmod.plugins.api.ext.message
 enum class AnnihilationTier(
     val levels: IntRange,
     val combatXp: Double,
-    val skillingXp: Double,
-    val dropRate: Double,
 ) {
-    TIER_3_50(3..50, 10.0, 10.0, 2.0),
-    TIER_51_70(51..70, 10.0, 10.0, 3.0),
-    TIER_71_90(71..90, 15.0, 10.0, 3.0),
-    TIER_91_110(91..110, 15.0, 10.0, 3.0),
-    TIER_111_PLUS(111..gg.rsmod.plugins.content.mechanics.pvp.AreaState.MAX_COMBAT_LEVEL, 15.0, 10.0, 4.0),
+    TIER_3_50(3..50, 10.0),
+    TIER_51_70(51..70, 7.0),
+    TIER_71_90(71..90, 5.0),
+    TIER_91_110(91..110, 4.0),
+    TIER_111_PLUS(111..gg.rsmod.plugins.content.mechanics.pvp.AreaState.MAX_COMBAT_LEVEL, 3.0),
     ;
 
     /** "3-50" ... "111-126" (Character Summary / drop viewer text; the same labels as the bracket HUD). */
     val label: String get() = if (levels.last == Int.MAX_VALUE) "${levels.first}+" else "${levels.first}-${levels.last}"
 
     companion object {
-        /** The highest tier the account ever reached (ordinal): the rate never goes down, the red line comes once per rise. */
+        /** The highest tier the account ever reached (ordinal): the red rate line comes once per rise. */
         val REACHED = AttributeKey<Int>(persistenceKey = "annihilation_tier_reached")
+
+        /** Owner 29-12: "2x overal geen multipliers" - every monster, boss, breach monster, Barrows chest and boss pet, in every bracket. */
+        const val DROP_RATE = 2.0
+
+        /** Owner 29-12: charms (Gold, Green, Crimson, Blue) 3x for everybody. */
+        const val CHARM_RATE = 3.0
 
         fun forCombatLevel(level: Int): AnnihilationTier = values().lastOrNull { level >= it.levels.first } ?: TIER_3_50
 
-        /** The player's tier: by combat level, never below the highest tier the account already reached. */
-        fun of(player: Player): AnnihilationTier {
-            val byLevel = forCombatLevel(player.combatLevel)
-            val reached = player.attr[REACHED]?.let { values().getOrNull(it) } ?: return byLevel
-            return if (reached.ordinal > byLevel.ordinal) reached else byLevel
-        }
+        /** The player's tier: his combat level and nothing else (owner 29-12). */
+        fun of(player: Player): AnnihilationTier = forCombatLevel(player.combatLevel)
 
         /**
          * Whether [skill] gains the combat rate: the combat skills incl. Prayer and Hitpoints. Summoning counts for the combat level
-         * but gains the SKILLING rate, always 10x (owner 2026-10-18, VRAGEN 33 = B; OSRS has no Summoning).
+         * but gains the SKILLING rate (owner 2026-10-18, VRAGEN 33 = B; OSRS has no Summoning).
          */
         fun isCombatSkill(skill: Int): Boolean = skill != Skills.SUMMONING && Skills.isCombat(skill)
 
@@ -69,16 +66,12 @@ enum class AnnihilationTier(
             player: Player,
             skill: Int,
         ): Double {
-            val tier = of(player)
-            val rate = if (isCombatSkill(skill)) tier.combatXp else tier.skillingXp
+            val rate = if (isCombatSkill(skill)) of(player).combatXp else SkillingRate.forLevel(player.skills.getMaxLevel(skill)).xp
             val cap = AnnihilationConfig.INSTANCE_XP_CAP ?: return rate
             if (skill == Skills.SLAYER) return rate
             val instanced = runCatching { player.world.instanceAllocator.getMap(player.tile) != null }.getOrDefault(false)
             return if (instanced) minOf(rate, cap) else rate
         }
-
-        /** The chance factor of every non-guaranteed line of a monster-kill drop roll (N100). */
-        fun dropRate(player: Player): Double = of(player).dropRate + gg.rsmod.plugins.content.mechanics.deadman.DeadmanTrinkets.bonus(player)
 
         /**
          * Login: records the tier the account is in without a message (an existing account had no rate change; a relog
@@ -103,10 +96,16 @@ enum class AnnihilationTier(
             }
             if (now.ordinal <= reached) return false
             player.attr[REACHED] = now.ordinal
-            // 71-90 -> 91-110 keeps every rate (Armageddon table): no "now" line without a change.
-            val before = values().getOrNull(reached)
-            if (before != null && before.combatXp == now.combatXp && before.skillingXp == now.skillingXp && before.dropRate == now.dropRate) return false
             player.message(AnnihilationConfig.rateChangeMessage(now))
+            return true
+        }
+
+        /** A skilling skill that went from [oldLevel] to [newLevel] past 50, 70 or 90: the red line with the skill's new rate. */
+        fun announceSkillRate(player: Player, skill: Int, skillName: String, oldLevel: Int, newLevel: Int): Boolean {
+            if (isCombatSkill(skill)) return false
+            val now = SkillingRate.forLevel(newLevel)
+            if (now.ordinal <= SkillingRate.forLevel(oldLevel).ordinal) return false
+            player.message(AnnihilationConfig.skillRateChangeMessage(skillName, now))
             return true
         }
 
@@ -114,16 +113,30 @@ enum class AnnihilationTier(
     }
 }
 
-/**
- * The Annihilation values the owner has not approved yet (DMM-PAKKET 0: "never block the build on a number"), in ONE place.
- * PROVISIONAL until N110 batch f is answered (Summoning = skilling rate is decided: VRAGEN 33 = B, [AnnihilationTier.isCombatSkill]).
- */
+/** XP-DROPS-PER-BRACKET-2912: the XP rate of a skilling skill, by the player's level in that skill (owner "Zelfde stappen per skill"). */
+enum class SkillingRate(val levels: IntRange, val xp: Double) {
+    LEVEL_1_50(1..50, 10.0),
+    LEVEL_51_70(51..70, 7.0),
+    LEVEL_71_90(71..90, 5.0),
+    LEVEL_91_99(91..99, 4.0),
+    ;
+
+    val label: String get() = "${levels.first}-${levels.last}"
+
+    companion object {
+        fun forLevel(level: Int): SkillingRate = values().lastOrNull { level >= it.levels.first } ?: LEVEL_1_50
+    }
+}
+
 object AnnihilationConfig {
-    /** N110 f (open): OSRS caps every skill but Slayer at 3x in instanced areas; null = no cap until the owner says yes. */
+    /** OSRS caps every skill but Slayer at 3x in instanced areas; null = no cap (owner 29-12: "geen maximum op XP in instances"). */
     val INSTANCE_XP_CAP: Double? = null
 
-    /** N110 f (open): the red line text (owner 10-17: red, once per change, e.g. "Your combat XP rate is now 15x."). */
+    /** The red line at a new combat bracket (owner 10-17: red, once per change). */
     fun rateChangeMessage(tier: AnnihilationTier): String =
-        "<col=ef1020>Your XP rate is now ${AnnihilationTier.format(tier.combatXp)}x combat / " +
-            "${AnnihilationTier.format(tier.skillingXp)}x skilling and your drop rate ${AnnihilationTier.format(tier.dropRate)}x.</col>"
+        "<col=ef1020>Your combat XP rate is now ${AnnihilationTier.format(tier.combatXp)}x.</col>"
+
+    /** The same line when one skill passes level 50, 70 or 90. */
+    fun skillRateChangeMessage(skillName: String, rate: SkillingRate): String =
+        "<col=ef1020>Your $skillName XP rate is now ${AnnihilationTier.format(rate.xp)}x.</col>"
 }

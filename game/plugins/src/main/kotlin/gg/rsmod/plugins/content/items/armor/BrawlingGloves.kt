@@ -18,5 +18,15 @@ enum class BrawlingGloves(val itemId: Int, val skill: Int, val maxCharges: Int, 
     RANGED(Items.BRAWLING_GLOVES_RANGED, Skills.RANGED, 797, 4.0, 1.5),
     SMITHING(Items.BRAWLING_GLOVES_SMITHING, Skills.SMITHING, 512, 5.0, 1.5),
     THIEVING(Items.BRAWLING_GLOVES_THIEVING, Skills.THIEVING, 555, 4.0, 1.5),
-    WOODCUTTING(Items.BRAWLING_GLOVES_WC, Skills.WOODCUTTING, 832, 4.0, 1.5)
+    WOODCUTTING(Items.BRAWLING_GLOVES_WC, Skills.WOODCUTTING, 832, 4.0, 1.5),
+    ;
+
+    companion object {
+        /**
+         * BRAWLING-GLOVES-WEG (owner 2026-12-29: "de brawling gloves moeten inactief gezet worden mogelijk gaan we in de toekomst ze gebruiken"): the ONE
+         * switch. Off = no drop (the three revenants keep every other chance, the Drop Viewer does not list them), no extra experience and no
+         * charge used; the items and the code stay.
+         */
+        const val ACTIVE = false
+    }
 }

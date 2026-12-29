@@ -380,8 +380,13 @@ object GodWars {
         God.values().forEach { player.setVarbit(it.varbit, getKillCount(player, it)) }
     }
 
-    fun resetKillCounts(player: Player) {
-        God.values().forEach { setKillCount(player, it, 0) }
+    /**
+     * Leaving the dungeon (walking, teleport, death, a private chamber): the kills for Bandos, Armadyl, Saradomin and Zamorak stay (XP-DROPS-PER-BRACKET-2912,
+     * owner 2026-12-29, as in Deadman: Annihilation); a boss door still takes 40. The Zaros kills are gone, because the door to Nex does not
+     * take them (owner 2026-10-06): kept, 40 kills would open it for ever.
+     */
+    fun leaveDungeon(player: Player) {
+        setKillCount(player, God.ZAROS, 0)
     }
 
     /** Recomputes which gods the player is protected from, based on worn equipment names. */

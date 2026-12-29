@@ -17,7 +17,7 @@ import gg.rsmod.plugins.api.ext.message
  *
  * One click on a station starts training its skill: every game tick the player gets [NewPlayerConfig.afkXpPerTick] x
  * [NewPlayerConfig.afkRate] experience - only experience, never items - until they move, do something else, log out or
- * reach [NewPlayerConfig.afkLevelCap] (55): training stops exactly on that level's XP (166,636), never above it, and a
+ * reach [NewPlayerConfig.afkLevelCap] (40): training stops exactly on that level's XP (37,224), never above it, and a
  * skill already there cannot train here. A level-up inside the basement is only a chat line ([quietLevelUp]).
  * Owner decisions: exactly these 15 skills, no combat, Slayer or Dungeoneering; the whole room is a safe zone
  * (GuardedZones); the client skips its idle logout here, so players may stay AFK as long as they like.

@@ -22,8 +22,8 @@ import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
  * Wolf Whistle (RuneScape Wiki / Void quests.toml): 276 Summoning XP and 275 gold charms, and the skill unlocked. The kit
  * is computed from the account's own Summoning XP after that, the plan and the account's own XP rate - the same
  * arithmetic as infusing (`summoning_crafting.plugin.kts`: pouch creation XP through Player.addXp, i.e. times the
- * Annihilation rate, N92). The rate at the claim is the lowest the account will infuse at (a tier never goes down), so
- * the kit is never short.
+ * skilling rate, N92). The rate at the claim holds for the whole plan as long as the
+ * target is at most 50, where the first skilling step (10x) ends, so the kit is never short.
  */
 object SummoningKit {
     val CLAIMED = AttributeKey<Boolean>(persistenceKey = "foundation_summoning_kit_claimed")
@@ -66,7 +66,7 @@ object SummoningKit {
     suspend fun offer(task: QueueTask) {
         task.chatNpc(
             "I see every newcomer off with a wolf whistle and",
-            "enough charms and shards to reach level 55",
+            "enough charms and shards to reach level ${NewPlayerConfig.current.summoningTargetLevel}",
             "Summoning. Use them at an obelisk.",
             facialExpression = FacialExpression.HAPPY,
         )
@@ -83,7 +83,7 @@ object SummoningKit {
         if (player.attr[UnlockNpcRewards.SUMMONING_REWARDED] != true) {
             player.attr[UnlockNpcRewards.SUMMONING_REWARDED] = true
             Familiar.unlockInterface(player)
-            // N92: quest XP gets the Annihilation rate (owner 10-17); the line names the real gain.
+            // N92: this start gets the skilling rate (owner 10-17); the line names the real gain.
             val gained = WOLF_WHISTLE_XP * player.xpMultiplier(Skills.SUMMONING)
             player.addXp(Skills.SUMMONING, WOLF_WHISTLE_XP)
             FoundationRewards.grant(player, Items.GOLD_CHARM, WOLF_WHISTLE_GOLD_CHARMS)

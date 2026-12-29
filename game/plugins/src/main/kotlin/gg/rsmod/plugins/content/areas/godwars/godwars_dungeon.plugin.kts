@@ -77,8 +77,7 @@ GWD_REGIONS.forEach { region ->
     on_exit_region(region) {
         if (!GodWars.inDungeon(player.tile) && !GodWarsPrivateChambers.isInside(player)) {
             player.closeInterface(dest = InterfaceDestination.PVP_OVERLAY)
-            GodWars.resetKillCounts(player)
-            player.message(FrozenKey.MSG_KILLCOUNT_DRAINED)
+            GodWars.leaveDungeon(player)
         }
     }
 }
@@ -90,8 +89,7 @@ on_timer(GodWarsPrivateChambers.EXIT_CHECK) {
         GodWarsPrivateChambers.finishExit(player)
         if (!GodWars.inDungeon(player.tile)) {
             player.closeInterface(dest = InterfaceDestination.PVP_OVERLAY)
-            GodWars.resetKillCounts(player)
-            player.message(FrozenKey.MSG_KILLCOUNT_DRAINED)
+            GodWars.leaveDungeon(player)
         }
     }
 }
@@ -803,7 +801,7 @@ on_obj_option(obj = Objs.BIG_DOOR_57258, option = "open") {
     }
     // Void enterDoor over big_door_11_closed / _opened (57258 / 57257): through the doorway with the door swung open, no teleport.
     // The Zaros kills are NOT spent here (owner 2026-10-06, OWNER_QUESTIONS Q4 = RS Wiki rule; Darkan GodwarsController 57258
-    // only checks >= 40): the kill count lasts until you leave the dungeon (on_exit_region resetKillCounts above).
+    // only checks >= 40): the kill count lasts until you leave the dungeon (GodWars.leaveDungeon above).
     player.lockingQueue(lockState = LockState.FULL) {
         gg.rsmod.plugins.content.mechanics.doors.DoorCrossing.enter(
             this, player, obj,
