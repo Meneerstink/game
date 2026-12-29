@@ -889,8 +889,10 @@ object CharacterCreator {
                     pet?.let { PetColours.look(it)?.parts?.get(part) }?.let { it.words.joinToString(",") + if (it.below > 0) "@${it.below}" else "" }.orEmpty()
                 },
         )
-        if (npc != null && s.petMode) {
-            ClientHud.send(player, "creatorcol|" + PetColours.changes(pet!!, s.petColours).joinToString(";") { "${it.source}:${it.target}:${it.beardBelow}" })
+        if (npc != null) {
+            // His face on the button too: what he wears, or what is being tried on.
+            val worn = if (s.petMode || s.petTouched) PetColours.changes(pet!!, s.petColours) else PetColours.worn(player, pet!!)
+            ClientHud.send(player, "creatorcol|" + worn.joinToString(";") { "${it.source}:${it.target}:${it.beardBelow}" })
         }
     }
 
