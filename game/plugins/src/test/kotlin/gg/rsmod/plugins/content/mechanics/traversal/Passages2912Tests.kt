@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.mechanics.traversal
 
 import gg.rsmod.game.model.Tile
 import gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports
+import gg.rsmod.plugins.content.skills.summoning.SummoningTestCache
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,5 +54,11 @@ class Passages2912Tests {
         leads(13968, 3310, 3452, "enter")
         leads(5857, 2801, 3702, "enter")
         leads(5858, 2805, 10104, "exit")
+        // The Kalphite tunnel has no option of its own, only its form with a rope has: it must survive the check at the start of the server.
+        val definitions = SummoningTestCache.definitions
+        ObjectTeleports.retainValid { ObjectTeleports.optionsOf(definitions, it) }
+        KALPHITE_ROPES.keys.forEach { assertTrue("Climb-down" in ObjectTeleports.optionsOf(definitions, it).orEmpty()) }
+        leads(48802, 3227, 3108, "climb-down")
+        leads(48803, 3509, 9497, "climb-down", height = 2)
     }
 }

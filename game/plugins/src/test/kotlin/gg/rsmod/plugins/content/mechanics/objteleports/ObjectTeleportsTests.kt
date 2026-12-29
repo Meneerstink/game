@@ -487,7 +487,7 @@ class ObjectTeleportsTests {
         val loaded = ObjectTeleports.load(path)
         assertTrue(loaded > 1000, "table should hold the converted Void roster, was $loaded")
 
-        val rejected = ObjectTeleports.retainValid { id -> definitions.getNullable(ObjectDef::class.java, id)?.options?.toList() }
+        val rejected = ObjectTeleports.retainValid { id -> ObjectTeleports.optionsOf(definitions, id) }
         rejected.forEach { println("rejected: ${it.name} (${it.id}) ${it.option} at ${it.tile} from ${it.source}") }
         println("object teleports: ${ObjectTeleports.size} accepted, ${rejected.size} rejected")
 

@@ -23,3 +23,6 @@ fun phasmatysLanding(from: Tile): Tile? =
 
 /** Inside the town: on the way out the guards say nothing. */
 fun insidePhasmatys(from: Tile): Boolean = from.x in 3653..3709 && from.z in 3458..3507
+
+/** The two tunnels of the Kalphite Lair and the varbit that shows the rope in each. */
+val KALPHITE_ROPES = mapOf(48802 to 7262, 48803 to 7263)

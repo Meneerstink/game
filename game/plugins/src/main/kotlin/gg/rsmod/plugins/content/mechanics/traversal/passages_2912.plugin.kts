@@ -134,3 +134,14 @@ for (id in 2673..2674) {
         player.queue { through(door) }
     }
 }
+
+// The way into the Kalphite Lair and down to its Queen: a tunnel without a rope until the player ties one, once and for good, as in OSRS and
+// in Darkan (Desert.kt 48802 / 48803 with a rope, varbits 7262 / 7263). Climbing down is in object-teleports/batch-29.json.
+for ((tunnel, varbit) in KALPHITE_ROPES) {
+    on_item_on_obj(obj = tunnel, item = Items.ROPE) {
+        if (player.getVarbit(varbit) == 1) return@on_item_on_obj player.message("There is already a rope tied here.")
+        if (!player.inventory.remove(Items.ROPE).hasSucceeded()) return@on_item_on_obj
+        player.setVarbit(varbit, 1)
+        player.message("You tie the rope to the tunnel entrance.")
+    }
+}

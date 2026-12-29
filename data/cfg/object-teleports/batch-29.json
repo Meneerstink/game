@@ -114,22 +114,6 @@
    "source": "Darkan world/areas/ape_atoll/ApeAtoll.kt ladders"
   },
   {
-   "id": 45060,
-   "name": "keldagrim_tunnel",
-   "option": "Enter",
-   "tile": {
-    "x": 2816,
-    "z": 10155,
-    "height": 0
-   },
-   "to": {
-    "x": 1520,
-    "z": 4704,
-    "height": 0
-   },
-   "source": "Darkan world/areas/keldagrim/Keldagrim.kt stairs"
-  },
-  {
    "id": 6969,
    "name": "swamp_boat_mortton",
    "option": "Board",
@@ -306,22 +290,6 @@
    "source": "Darkan world/areas/tirannwn/Tirannwn.java handleGlouphrieCave"
   },
   {
-   "id": 45008,
-   "name": "keldagrim_tunnel_exit",
-   "option": "Enter",
-   "tile": {
-    "x": 1521,
-    "z": 4704,
-    "height": 0
-   },
-   "to": {
-    "x": 2817,
-    "z": 10155,
-    "height": 0
-   },
-   "source": "Darkan world/areas/keldagrim/Keldagrim.kt stairs"
-  },
-  {
    "id": 2675,
    "name": "desert_mine_door_west",
    "option": "Open",
@@ -386,54 +354,6 @@
    "source": "Darkan world/areas/desert/Desert.kt 2690, 2691"
   },
   {
-   "id": 15203,
-   "name": "miscellania_hole",
-   "option": "Climb-down",
-   "tile": {
-    "x": 2620,
-    "z": 3865,
-    "height": 0
-   },
-   "to": {
-    "x": 2619,
-    "z": 10265,
-    "height": 0
-   },
-   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
-  },
-  {
-   "id": 15193,
-   "name": "miscellania_exit",
-   "option": "Climb-up",
-   "tile": {
-    "x": 2618,
-    "z": 10265,
-    "height": 0
-   },
-   "to": {
-    "x": 2620,
-    "z": 3864,
-    "height": 0
-   },
-   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
-  },
-  {
-   "id": 15252,
-   "name": "miscellania_ropeswing_south",
-   "option": "Swing-on",
-   "tile": {
-    "x": 2539,
-    "z": 10299,
-    "height": 0
-   },
-   "to": {
-    "x": 2543,
-    "z": 10299,
-    "height": 0
-   },
-   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
-  },
-  {
    "id": 2810,
    "name": "gutanoth_cave_entrance",
    "option": "Enter",
@@ -464,54 +384,6 @@
     "height": 0
    },
    "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
-  },
-  {
-   "id": 2532,
-   "name": "plague_dug_hole",
-   "option": "Climb-down",
-   "tile": {
-    "x": 2566,
-    "z": 3332,
-    "height": 0
-   },
-   "to": {
-    "x": 2518,
-    "z": 9759,
-    "height": 0
-   },
-   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
-  },
-  {
-   "id": 15763,
-   "name": "tunnel_south",
-   "option": "Squeeze-through",
-   "tile": {
-    "x": 3245,
-    "z": 9649,
-    "height": 0
-   },
-   "to": {
-    "x": 3245,
-    "z": 9662,
-    "height": 0
-   },
-   "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
-  },
-  {
-   "id": 15764,
-   "name": "tunnel_north",
-   "option": "Squeeze-through",
-   "tile": {
-    "x": 3245,
-    "z": 9661,
-    "height": 0
-   },
-   "to": {
-    "x": 3245,
-    "z": 9648,
-    "height": 0
-   },
-   "source": "667 map: the other end of tunnel 15763; landing = the tile OSRS players leave 15763 from"
   },
   {
    "id": 5857,
@@ -658,22 +530,6 @@
    "source": "OSRS, recorded player movement (mejrs transports_osrs.json)"
   },
   {
-   "id": 20979,
-   "name": "tarns_lair_entrance",
-   "option": "Enter",
-   "tile": {
-    "x": 3424,
-    "z": 9661,
-    "height": 0
-   },
-   "to": {
-    "x": 3166,
-    "z": 4547,
-    "height": 0
-   },
-   "source": "2009scape HauntedMineListeners.kt ENTRANCE_20527; OSRS recorded 3424,9660 -> 3166,4547"
-  },
-  {
    "id": 30560,
    "name": "morytania_cave_east",
    "option": "Enter",
@@ -800,48 +656,6 @@
     "height": 1
    },
    "source": "github-1712 lgdolman 718 ObjectHandler.java 61294"
-  },
-  {
-   "id": 7127,
-   "name": "meiyerditch_mine_door_north",
-   "option": "Climb-through",
-   "tile": {
-    "x": 3629,
-    "z": 9680,
-    "height": 0
-   },
-   "to": {
-    "x": 3629,
-    "z": 9681,
-    "height": 0
-   },
-   "source": "github-1712 lgdolman 718 ObjectHandler.java 7127",
-   "from": {
-    "x": 3629,
-    "z": 9679,
-    "height": 0
-   }
-  },
-  {
-   "id": 7127,
-   "name": "meiyerditch_mine_door_south",
-   "option": "Climb-through",
-   "tile": {
-    "x": 3629,
-    "z": 9680,
-    "height": 0
-   },
-   "to": {
-    "x": 3629,
-    "z": 9679,
-    "height": 0
-   },
-   "source": "github-1712 lgdolman 718 ObjectHandler.java 7127",
-   "from": {
-    "x": 3629,
-    "z": 9681,
-    "height": 0
-   }
   }
  ]
 }
