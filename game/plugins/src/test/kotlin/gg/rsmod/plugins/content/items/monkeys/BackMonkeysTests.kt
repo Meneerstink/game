@@ -4,8 +4,8 @@ import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.content.mechanics.moderation.AdminItemSorting
 import gg.rsmod.plugins.content.mechanics.moderation.AdminItems
+import gg.rsmod.plugins.content.mechanics.moderation.AdminItemsTests
 import gg.rsmod.plugins.content.skills.agility.LapCounter
-import gg.rsmod.plugins.content.skills.summoning.SummoningTestCache
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,7 +14,8 @@ import kotlin.test.assertTrue
 
 /** AAPJES-2912 (owner 2026-12-29: "alle 6 de osrs aapjes", "aapjes ook onder item tool backpacks"). */
 class BackMonkeysTests {
-    private val definitions = SummoningTestCache.definitions
+    /** With the equipment of items.yml: the Item Tool makes its list once, a bare cache would leave the gear out for every test after this one. */
+    private val definitions = AdminItemsTests.definitions
     private val monkeys = BackMonkeys.parse(File("../../" + BackMonkeys.TABLE).readLines())
 
     @Test
