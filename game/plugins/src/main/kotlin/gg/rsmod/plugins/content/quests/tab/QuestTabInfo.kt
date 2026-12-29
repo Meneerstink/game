@@ -305,9 +305,8 @@ object QuestTabInfo {
             "Your level sets your XP rate",
             table = rows,
             highlight = 1 + AnnihilationTier.values().indexOf(mine),
-            text = "Combat, Prayer and Hitpoints use your combat level. Every other skill uses its own level. Quests, lamps and " +
-                "other rewards give their exact XP.<br><br>" +
-                "Monsters drop rare items ${rate(AnnihilationTier.DROP_RATE)} as often for everyone, charms ${rate(AnnihilationTier.CHARM_RATE)}.<br><br>" +
+            text = "Combat, Prayer and Hitpoints use your combat level, every other skill its own level. Rewards give exact XP.<br>" +
+                "Rare drops are ${rate(AnnihilationTier.DROP_RATE)} as often for everyone, charms ${rate(AnnihilationTier.CHARM_RATE)}.<br>" +
                 "You only fight players of your own combat bracket (see below).",
             bar = "You: combat ${col(WHITE, "${player.combatLevel}")} - you fight ${col(WHITE, "${range.first} - ${range.last}")}",
         )
