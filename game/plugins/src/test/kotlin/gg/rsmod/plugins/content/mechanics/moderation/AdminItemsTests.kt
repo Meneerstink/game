@@ -118,6 +118,7 @@ class AdminItemsTests {
     @Test
     fun `owner 29-12 the pets that fight have their own list, the upgraded ones under their own heading`() {
         val all = AdminItems.entries(definitions).associateBy { it.id }
+        loadPets() // another class in the same run may have put its own small pet list in place
         val pets = all.values.filter { it.category == Category.PETS || it.category == Category.BATTLE_PETS }
         val battle = pets.filter { it.category == Category.BATTLE_PETS }
         assertEquals(pets.filter { FightingPet.of(Pets.variantOfItem(it.id)) != null }.map { it.id }, battle.map { it.id })
@@ -226,10 +227,14 @@ class AdminItemsTests {
     private fun name(id: Int) = "$id ${definitions.getNullable(ItemDef::class.java, id)?.name}"
 
     internal companion object {
-        init {
-            // The list is made once and asks which items are pets.
+        fun loadPets() {
             val pets = Paths.get("..", "..", "data", "cfg", "pets").toFile()
             Pets.load(pets.resolve("pets.tsv"), pets.resolve("pet_tiers.tsv"), pets.resolve("pets_667.tsv"))
+        }
+
+        init {
+            // The list is made once and asks which items are pets.
+            loadPets()
         }
 
         val definitions = DefinitionSet().also { set ->
