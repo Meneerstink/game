@@ -74,6 +74,33 @@ object PetArrowTool {
         return size(4, across) + size(5, up) + rest.toByteArray()
     }
 
+    /** DUOPETS-2912: Knockout Bob's cloud (BarrowsPets.FART_GRAPHIC), the smoke of the OSRS smoke devil (3051) in a sickly green. */
+    const val CLOUD = 3715
+    private const val CLOUD_SOURCE = 3051
+    private const val GREEN = 17
+
+    /** The same shade in [GREEN]: hue 0-63, saturation 0-7, lightness 0-127. */
+    fun green(colour: Int): Int = (GREEN shl 10) or (6 shl 7) or (colour and 0x7F).coerceIn(28, 70)
+
+    /** [source] with every one of [colours] turned [green]. */
+    fun greened(
+        source: ByteArray,
+        colours: Collection<Int>,
+    ): ByteArray {
+        check(source.last() == 0.toByte() && colours.size in 1..255) { "no plain graphic, or ${colours.size} colours" }
+        fun u16(value: Int) = listOf((value shr 8).toByte(), value.toByte())
+        return source.copyOf(source.size - 1) + byteArrayOf(40, colours.size.toByte()) + colours.flatMap { u16(it) + u16(green(it)) } + byteArrayOf(0)
+    }
+
+    private fun cloud(library: CacheLibrary): ByteArray {
+        val source = requireNotNull(library.data(OsrsFxImportTool.INDEX_SPOTANIM, CLOUD_SOURCE ushr 8, CLOUD_SOURCE and 0xFF)) { "graphic $CLOUD_SOURCE missing" }
+        check(source[0].toInt() == 1 && source[3].toInt() == 2 && source.size == 7) { "graphic $CLOUD_SOURCE is not only a model and a sequence" }
+        val id = ((source[1].toInt() and 0xFF) shl 8) or (source[2].toInt() and 0xFF)
+        val model = Rev667ModelDecoder.decode(requireNotNull(ModelArchive.read(library, id)) { "model $id missing" })
+        check(model.faceTexture == null) { "model $id has textures" }
+        return greened(source, model.faceColour.map { it.toInt() and 0xFFFF }.toSortedSet())
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val index = OsrsFxImportTool.INDEX_SPOTANIM
@@ -86,7 +113,18 @@ object PetArrowTool {
                     check(now == null || now.contentEquals(bytes)) { "graphic $id is taken by something else" }
                     println("PLAN graphic $id = $source at $scale/128")
                     if (now == null) CacheMutation(index, id ushr 8, id and 0xFF, bytes, "GEARPETS-BOOG graphic $id (copy of $source at $scale/128)") else null
-                }
+                } +
+                    listOfNotNull(
+                        cloud(library).let { bytes ->
+                            val now = library.data(index, CLOUD ushr 8, CLOUD and 0xFF)
+                            println("PLAN graphic $CLOUD = $CLOUD_SOURCE in green, ${(bytes.size - 9) / 4} colours")
+                            if (now?.contentEquals(bytes) == true) {
+                                null
+                            } else {
+                                CacheMutation(index, CLOUD ushr 8, CLOUD and 0xFF, bytes, "DUOPETS-2912 graphic $CLOUD (green copy of $CLOUD_SOURCE)")
+                            }
+                        },
+                    )
             } finally {
                 library.close()
             }

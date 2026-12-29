@@ -186,8 +186,8 @@ object BarrowsPets {
     const val UNIQUE_EFFECT_PERCENT = 20
     const val POISON_DAMAGE = 2
 
-    /** Knockout Bob: the silent poison cloud of the Path of Crondis (CrondisRoom), and what his enemy has to say about it. */
-    private const val FART_GRAPHIC = 2130
+    /** Knockout Bob: the smoke of the OSRS smoke devil in green (PetArrowTool.CLOUD), and what his enemy has to say about it. */
+    private const val FART_GRAPHIC = 3715
     val FART_VICTIM = listOf("WHAT DID YOU EAT?!", "My eyes! MY EYES!", "*Gags* That's not legal!", "I can TASTE it!",
         "Something DIED in that clown!", "I give up! I GIVE UP!", "Call a healer! And a plumber!")
 
