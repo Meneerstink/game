@@ -805,7 +805,10 @@ object BarrowsPets {
         BarrowsPetTalk.shout(pet, brother, BarrowsPetTalk.Moment.SPECIAL)
     }
 
-    /** One skeleton's swing: 1 when it [hurts] and gets past his defence, else 0. */
+    /**
+     * One skeleton's swing: 1 when it gets past his defence, else 0. One that does not [hurts] is only the movement: a 0 would count as an attack
+     * on a player and keep him from teleporting and logging out for as long as they swing.
+     */
     private fun boneStrike(
         owner: Player,
         pet: Npc,
@@ -813,8 +816,8 @@ object BarrowsPets {
         brother: FightingPet,
         hurts: Boolean,
     ) {
-        if (!mayFight(owner, pet, target, silent = true)) return
-        val lands = hurts && !FamiliarCombat.blockedBySummoningProtection(target) && brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()
+        if (!hurts || !mayFight(owner, pet, target, silent = true)) return
+        val lands = !FamiliarCombat.blockedBySummoningProtection(target) && brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()
         FamiliarCombat.dealLedgerHit(
             familiar = pet, target = target, ledgerMaxHit = 1 * FamiliarCombat.LEDGER_UNITS_PER_HITPOINT, landHit = lands, delay = 1, hitType = HitType.MELEE,
             minHitpoints = if (lands) 0.9 else 0.1,

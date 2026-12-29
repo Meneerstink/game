@@ -241,7 +241,7 @@ object PetCompanions {
      *
      * PETWENS-2912 (owner 29-12-2026: "skelletten ... despawnen veel te snel ze lijken ook niet goed mee te lopen wanneer ze hun enemy attacken",
      * SPELER-20261228 "skelletten van cold blooded pet chases niet"): they stood where they rose, swung once and were gone. The damage is what it
-     * was: each skeleton can hurt him with one of its swings ([strike] true), a different one in every round; the others only hit a 0.
+     * was: each skeleton can hurt him with one of its swings ([strike] true), a different one in every round; the others are only the movement.
      */
     fun raise(
         owner: Player,
