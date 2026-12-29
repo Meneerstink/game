@@ -263,6 +263,13 @@ listOf(Items.ARDOUGNE_CLOAK_2, Items.ARDOUGNE_CLOAK_3, Items.ARDOUGNE_CLOAK_4).f
     }
 }
 
+on_item_option(item = Items.ARDOUGNE_CLOAK_4, option = "Summoning-restore") {
+    player.message(gg.rsmod.plugins.content.diaries.DiaryItems.ardougneSummoningRestore(player))
+}
+on_equipment_option(Items.ARDOUGNE_CLOAK_4, option = "Summoning-restore") {
+    player.message(gg.rsmod.plugins.content.diaries.DiaryItems.ardougneSummoningRestore(player))
+}
+
 // OSRS-ONTBREKEND-2012/08: the Ardougne max cape keeps the cloak 4 teleports (OSRS Wiki: "Monastery Teleport" / "Farm Teleport",
 // worn "Kandarin Monastery" / "Ardougne Farm"; unlimited farm teleports like cloak 4 - counted on cloak 4's daily key).
 run {
