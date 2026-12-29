@@ -225,7 +225,7 @@ class AdminItemsTests {
 
     private fun name(id: Int) = "$id ${definitions.getNullable(ItemDef::class.java, id)?.name}"
 
-    private companion object {
+    internal companion object {
         init {
             // The list is made once and asks which items are pets.
             val pets = Paths.get("..", "..", "data", "cfg", "pets").toFile()
