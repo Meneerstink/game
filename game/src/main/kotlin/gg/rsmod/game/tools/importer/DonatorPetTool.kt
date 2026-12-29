@@ -306,10 +306,10 @@ object DonatorPetTool {
             // PETSPEC-2912 (owner 2026-12-29: "volg je advies voor alles ook de voorstelle"): the starter pet, the 667 Bulldog with its own body and head.
             // Owner 2026-12-29 ("bulldog kan iets groter", size E of the four he saw): 2.6 times the 90 he started at.
             Pet("scrap", "Scrap", 6968, 234, 2400, unique = true, yan = 1900),
-            // SPELER-20261228-23 (owner 2026-12-28: "saradomin bird zamorak bird en guthix bird allemaal combat pets van maken"): the three 667 birds, as large as they are.
-            Pet("holy_pecker", "Holy Pecker", 6950, 128, 2000, unique = true, yan = 1900),
-            Pet("hot_wing", "Hot Wing", 6953, 128, 2000, unique = true, yan = 1900),
-            Pet("tweet", "Tweet of Guthix", 6956, 128, 2000, unique = true, yan = 1900),
+            // SPELER-20261228-23 (owner 2026-12-28: "saradomin bird zamorak bird en guthix bird allemaal combat pets van maken"): the three 667 birds, as large as they are. Full grown (owl, hawk, raptor) since 2026-12-29: the young ones are one bird in three colours.
+            Pet("holy_pecker", "Holy Pecker", 6951, 128, 2000, unique = true, yan = 1900),
+            Pet("hot_wing", "Hot Wing", 6954, 128, 2000, unique = true, yan = 1900),
+            Pet("tweet", "Tweet of Guthix", 6957, 128, 2000, unique = true, yan = 1900),
         )
 
     val ALL = PETS + UNIQUE

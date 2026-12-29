@@ -241,17 +241,17 @@ enum class UniquePet(
     // SPELER-20261228-23 (owner 2026-12-28): the three birds of the gods, with the combat movements of every 667 bird (8310-8312). Their specials are their
     // god's own: Healing Blade of the Saradomin godsword, Ice Cleave of the Zamorak godsword, Claws of Guthix.
     HOLY_PECKER(
-        "Holy Pecker", 6950, StyleType.STAB, FamiliarSkillFocus.DEFENCE, 92, 4, 3, 1, 8310, 8312, 8311, Sfx.BIRD_ATTACK,
+        "Holy Pecker", 6951, StyleType.STAB, FamiliarSkillFocus.DEFENCE, 92, 4, 3, 1, 8310, 8312, 8311, Sfx.BIRD_ATTACK,
         Sfx.FOOT_TRAMP_1, Sfx.PARROT1, Effect.NONE, Special.HEAL, scale = 128, props = listOf(Items.SARADOMIN_GODSWORD, Items.BIRDS_NEST),
         rise = 8009, defendSound = Sfx.BIRD_HIT, deathSound = Sfx.BIRD_DEATH,
     ),
     HOT_WING(
-        "Hot Wing", 6953, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 94, 4, 3, 1, 8310, 8312, 8311, Sfx.BIRD_ATTACK,
+        "Hot Wing", 6954, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 94, 4, 3, 1, 8310, 8312, 8311, Sfx.BIRD_ATTACK,
         Sfx.FOOT_TRAMP_1, Sfx.TERRORBIRD_APPEAR, Effect.NONE, Special.ICE_CLEAVE, scale = 128, props = listOf(Items.ZAMORAK_GODSWORD, Items.BIRDS_NEST),
         rise = 8009, defendSound = Sfx.BIRD_HIT, deathSound = Sfx.BIRD_DEATH,
     ),
     TWEET(
-        "Tweet of Guthix", 6956, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 90, 4, 3, 1, 8310, 8312, 8311, Sfx.BIRD_ATTACK,
+        "Tweet of Guthix", 6957, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 90, 4, 3, 1, 8310, 8312, 8311, Sfx.BIRD_ATTACK,
         Sfx.FOOT_TRAMP_1, Sfx.PARROT2, Effect.NONE, Special.GOD_DRAIN, scale = 128, props = listOf(Items.GUTHIX_STAFF, Items.BIRDS_NEST),
         rise = 8009, defendSound = Sfx.BIRD_HIT, deathSound = Sfx.BIRD_DEATH, drains = Skills.DEFENCE,
     ),
