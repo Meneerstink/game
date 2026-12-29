@@ -250,7 +250,7 @@ enum class UniquePet(
 
     // The OSRS clown outfit (his screenshot 171145) with yellow Boxing gloves, "Scheetwolk". His numbers and his effect are still the owner's to choose.
     KNOCKOUT_BOB(
-        "Knockout Bob", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 100, 5, 4, 1, Anims.HUMANOID_3678, Anims.BLOCK_BOXING_GLOVES, 836, -1,
+        "Knockout Bob", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 100, 5, 4, 1, Anims.HUMANOID_3678, Anims.BLOCK_BOXING_GLOVES, 836, Sfx.BOXING_GLOVE,
         Sfx.FOOT_TRAMP_1, Sfx.SWAMP_FART_2, Effect.NONE, Special.FART_CLOUD, scale = 80, props = listOf(Items.CHILLI_CON_CARNE, Items.PIE_DISH), movesAs = "boxing",
     ),
 
