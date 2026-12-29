@@ -261,9 +261,9 @@ object CharacterCreatorInterfaceTool {
     val ACCOUNT_STRINGS =
         mapOf(
             AccountLogoutInterfaces.INBOX_TEXT to (listOf("Inbox: 0 unread messages") to "Appearance: change your look"),
-            AccountLogoutInterfaces.VIEW_INBOX to (listOf("View Inbox") to "Character customization"),
-            // INTRO-NIEUW/34 (11-12): one line ran over the icons left and right of the 136 px button -> two lines
-            48 to (listOf("View Inbox", "Character customization") to "Character<br>customization"),
+            AccountLogoutInterfaces.VIEW_INBOX to (listOf("View Inbox", "Character customization") to "Customization"),
+            // Owner 29-12-2026: "moet hernoemd worden naar Customization" (it was "Character<br>customization": one line ran over the icons)
+            48 to (listOf("View Inbox", "Character customization", "Character<br>customization") to "Customization"),
         )
 
     /** Replaces the one 0-terminated cp1252 string [old] in a legacy component; idempotent (already [new] = unchanged). */
@@ -315,9 +315,45 @@ object CharacterCreatorInterfaceTool {
         return bytes.copyOf().also { be(new).copyInto(it, at[0]) }
     }
 
+    /** `--account-text`: only the words of the button on Account Management ([ACCOUNT_STRINGS]); window 1244 and the sprites stay as they are. */
+    private fun accountText(apply: Boolean) {
+        val library = com.displee.cache.CacheLibrary(LootKeyInterfaceImportTool.TARGETS[0])
+        val mutations =
+            try {
+                ACCOUNT_STRINGS.mapNotNull { (component, change) ->
+                    val label = "${AccountLogoutInterfaces.ACCOUNT}:$component"
+                    val now = requireNotNull(library.data(LootKeyInterfaceImportTool.INDEX_INTERFACES, AccountLogoutInterfaces.ACCOUNT, component)) { "$label missing" }
+                    val next = replaceString(now, change.first, change.second, label)
+                    if (next.contentEquals(now)) {
+                        null
+                    } else {
+                        CacheMutation(
+                            LootKeyInterfaceImportTool.INDEX_INTERFACES, AccountLogoutInterfaces.ACCOUNT, component, next, "account $component '${change.second}'",
+                            expectedCurrentSha1 = java.security.MessageDigest.getInstance("SHA-1").digest(now).joinToString("") { "%02x".format(it) },
+                        )
+                    }
+                }
+            } finally {
+                library.close()
+            }
+        if (mutations.isEmpty()) return println("NOTHING_TO_DO")
+        val transaction = CacheTransaction(targets = LootKeyInterfaceImportTool.TARGETS, mutations = mutations)
+        val plan = transaction.preflight()
+        val errors = transaction.blockingErrors(plan)
+        println("PREFLIGHT transaction=${transaction.id} mutations=${mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
+        check(errors.isEmpty()) { "preflight blocked, nothing written: ${errors.take(5)}" }
+        if (!apply) return println("DRY RUN: pass --apply to write ${mutations.size} texts")
+        val applied = transaction.apply(plan)
+        val problems = transaction.verify()
+        println("APPLIED ${applied.applied} journal=${applied.journalDir}")
+        check(problems.isEmpty()) { "verify failed: $problems" }
+        println("VERIFY_OK transaction=${transaction.id}")
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
+        if ("--account-text" in args) return accountText(apply)
         val creatorModal = "--creator-modal" in args
         val dir = File(args.firstOrNull { it.startsWith("--dir=") }?.substringAfter('=') ?: DEFAULT_DIR)
         // Later journals can replace a subset of the original interface (for example just the camera).
