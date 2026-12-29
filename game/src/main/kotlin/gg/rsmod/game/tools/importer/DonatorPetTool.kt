@@ -64,7 +64,12 @@ object DonatorPetTool {
         val unique: Boolean = false,
         /** QUEENS-2712: the see-through body of a pet that can fade away ([QueenPetTool.FORMS]). */
         val faded: ((Meshes) -> TexturedMesh667)? = null,
+        /** PETHD-2912: the height of the neck in the icon model's upscaled units, from where the icon's head is drawn larger; 1 = no such head. */
+        neck: Int = -1,
     ) {
+        /** Item param [WHOLE_BODY_PARAM]: a fighting pet is a man unless he says otherwise, any other pet keeps its shape. */
+        val neck: Int = if (neck != -1) neck else if (unique || sourceNpc in 2025..2030) MANS_NECK else 1
+
         /** Read when the tool asks for it: the server loads this object too and must open no file for that (HostPathTests). */
         val bas: Int by lazy { madeStance?.let { QueenPetTool.bas(it) } ?: bas }
 
@@ -79,7 +84,17 @@ object DonatorPetTool {
 
         /** PETSPEC-2912: the opcode 102 headicon of the pets that pray ([gg.rsmod.plugins.content.skills.summoning.PetPrayers]); -1 = none. */
         val headIcon: Int get() = HEAD_ICONS[key] ?: -1
+
+        /** PETGLOED-2912: the graphic of the light on the floor under him ([PetGlowTool]); -1 = none. */
+        val glow: Int get() = PetGlowTool.PETS[key]?.first ?: -1
     }
+
+    /**
+     * PETHD-2912 (owner 2026-12-29 "super hd wil ik hele pet", "en ook voor toekomstige pets"): the client draws an item with this param as a whole body that
+     * fills the icon (RspsHdIcons.WHOLE_BODY_PARAM); the value is [Pet.neck].
+     */
+    const val WHOLE_BODY_PARAM = 78002
+    private const val MANS_NECK = 640
 
     /** Reads a model of the cache in fine units. */
     fun interface Meshes {
@@ -177,7 +192,23 @@ object DonatorPetTool {
         zoom: Int = 4000,
         yan: Int = 1900,
     ) = Pet(
-        key, name, QueenMeshes.SOURCE, scale, zoom, yan = yan, unique = true, bas = bas, icon = { QueenMeshes.unlit(it, GearMeshes.GLOW_COLOURS) }, figure = { m -> GearMeshes.figure(key, m) }, head = { m -> GearMeshes.head(key, m) },
+        key, name, QueenMeshes.SOURCE, scale, zoom, yan = yan, unique = true, bas = bas, figure = { m -> GearMeshes.figure(key, m) }, head = { m -> GearMeshes.head(key, m) },
+    )
+
+    /** PETHD-2912: a 667 pet with its own body and chat head, both with rounder shapes ([PetMeshes.rounded]). */
+    private fun creature(
+        key: String,
+        name: String,
+        npc: Int,
+        scale: Int,
+        zoom: Int,
+        body: Int,
+        head: Int,
+        back: Double = 0.0,
+    ) = Pet(
+        key, name, npc, scale, zoom, yan = 1900, unique = true, neck = 1,
+        figure = { m -> PetMeshes.moved(PetMeshes.rounded(m.read(body)), shift = doubleArrayOf(0.0, 0.0, back)) },
+        head = { m -> PetMeshes.rounded(m.read(head)) },
     )
 
     /** The bull's head of Revenant maledictus by its labels, 83 = the lower jaw. */
@@ -190,7 +221,7 @@ object DonatorPetTool {
     val UNIQUE =
         listOf(
             Pet(
-                "lil_chicken", "Lil' Chicken", 3375, 30, 4600, unique = true, yan = 1900,
+                "lil_chicken", "Lil' Chicken", 3375, 30, 4600, unique = true, neck = 1, yan = 1900,
                 head = { m ->
                     val body = m.read(7728)
                     val labels = PetMeshes.labels(body)
@@ -199,7 +230,7 @@ object DonatorPetTool {
                 icon = { mesh -> PetMeshes.moved(mesh) { v -> doubleArrayOf(v[2], v[1], -v[0]) } },
             ),
             Pet(
-                "crazy_gnome", "Crazy Gnome", 159, 65, 2850, unique = true, bas = GODSWORD_BAS,
+                "crazy_gnome", "Crazy Gnome", 159, 65, 2850, unique = true, neck = 1, bas = GODSWORD_BAS,
                 figure = { m ->
                     PetMeshes.onHumanRig(
                         listOf(PetMeshes.Limb(m.read(62816), HEAD_ONLY)) + listOf(62820, 62814, 62819, 62815).map { PetMeshes.Limb(m.read(it), GNOME_RIG) },
@@ -210,7 +241,7 @@ object DonatorPetTool {
             ),
             Pet("durial321", "Durial321", 14463, 80, 3700, unique = true),
             Pet(
-                "lil_dick", "Lil' Dick", 15069, 30, 10000, unique = true,
+                "lil_dick", "Lil' Dick", 15069, 30, 10000, unique = true, neck = 1,
                 head = { m ->
                     val body = m.read(28927)
                     val labels = PetMeshes.labels(body)
@@ -239,7 +270,7 @@ object DonatorPetTool {
             ),
             Pet("cow1337", "Cow1337", 5210, 80, 3450, unique = true),
             Pet(
-                "enraged_perdu", "Enraged Perdu", 14394, 73, 3000, unique = true, without = setOf(57402), bas = COLOSSAL_BLADE_BAS,
+                "enraged_perdu", "Enraged Perdu", 14394, 73, 3000, unique = true, neck = 1, without = setOf(57402), bas = COLOSSAL_BLADE_BAS,
                 figure = { m ->
                     PetMeshes.onHumanRig(
                         listOf(
@@ -266,17 +297,17 @@ object DonatorPetTool {
                 },
             ),
             Pet(
-                "battlemage_guthix", "Battlemage Guthix", 914, 100, 2800, unique = true,
+                "battlemage_guthix", "Battlemage Guthix", 914, 100, 2800, unique = true, neck = 1,
                 head = { m -> PetMeshes.head(m.body(62970, 62999)) { _, at -> at[1] > -10 && at[2] < -150 && at[0] in -280..280 } },
             ),
             Pet("stranger", "Backstabber", 1919, 80, 3450, unique = true),
             // QUEENS-2712 (owner 2026-12-27): the two monsters as they are, the two Queens dressed on the human skeleton.
             Pet(
-                "hopeless_creature", "Hopeless creature", 3655, 72, 3000, unique = true, yan = 1850, xan = 200,
+                "hopeless_creature", "Hopeless creature", 3655, 72, 3000, unique = true, neck = 1, yan = 1850, xan = 200,
                 head = { m -> QueenMeshes.hopelessHead(m) },
             ),
             Pet(
-                "fear_reaper", "Fear reaper", 3649, 64, 5600, unique = true, yan = 1850,
+                "fear_reaper", "Fear reaper", 3649, 64, 5600, unique = true, neck = 1, yan = 1850,
                 head = { m -> QueenMeshes.reaperHead(m) },
             ),
             Pet(
@@ -305,11 +336,12 @@ object DonatorPetTool {
             gear("jack", "Jack the Rusher", 80, bas = GearMeshes.SCYTHE_BAS),
             // PETSPEC-2912 (owner 2026-12-29: "volg je advies voor alles ook de voorstelle"): the starter pet, the 667 Bulldog with its own body and head.
             // Owner 2026-12-29 ("bulldog kan iets groter", size E of the four he saw): 2.6 times the 90 he started at.
-            Pet("scrap", "Scrap", 6968, 234, 2400, unique = true, yan = 1900),
+            // Owner 2026-12-29 ("lijkt iets te dichtbij te followen hij mag 5 procent nog naar achter"): a twentieth of his length further back.
+            creature("scrap", "Scrap", 6968, 234, 1100, body = 30448, head = 31219, back = 16.0),
             // SPELER-20261228-23 (owner 2026-12-28: "saradomin bird zamorak bird en guthix bird allemaal combat pets van maken"): the three 667 birds, as large as they are. Full grown (owl, hawk, raptor) since 2026-12-29: the young ones are one bird in three colours.
-            Pet("holy_pecker", "Holy Pecker", 6951, 128, 2000, unique = true, yan = 1900),
-            Pet("hot_wing", "Hot Wing", 6954, 128, 2000, unique = true, yan = 1900),
-            Pet("tweet", "Tweet of Guthix", 6957, 128, 2000, unique = true, yan = 1900),
+            creature("holy_pecker", "Holy Pecker", 6951, 128, 2000, body = 30489, head = 31145),
+            creature("hot_wing", "Hot Wing", 6954, 128, 2000, body = 30486, head = 31149),
+            creature("tweet", "Tweet of Guthix", 6957, 128, 2000, body = 30490, head = 31141),
         )
 
     val ALL = PETS + UNIQUE
@@ -474,6 +506,7 @@ object DonatorPetTool {
         if (heads.isNotEmpty()) out.write(modelList(heads, 60, ModelArchive.NPC_WIDE_HEADS))
         if (pet.bas >= 0) out.write(byteArrayOf(127, (pet.bas ushr 8).toByte(), pet.bas.toByte()))
         if (pet.headIcon >= 0) out.write(byteArrayOf(102, (pet.headIcon ushr 8).toByte(), pet.headIcon.toByte()))
+        if (pet.glow >= 0) out.write(PetGlowTool.param(pet.glow))
         out.write(141)
         out.write(0)
         return out.toByteArray()
@@ -573,6 +606,7 @@ object DonatorPetTool {
         u8(8); u16(pet.yof and 0xFFFF)
         u8(12); u16(0); u16(1)
         u8(16)
+        u8(249); u8(1); u8(0); u8(WHOLE_BODY_PARAM ushr 16); u16(WHOLE_BODY_PARAM); u16(pet.neck ushr 16); u16(pet.neck)
         u8(0)
         return withAmbient(out.toByteArray(), pet.ambient)
     }
@@ -587,7 +621,7 @@ object DonatorPetTool {
         return item.copyOf(item.size - 1) + byteArrayOf(113, ambient.toByte(), 0)
     }
 
-    private fun rows(path: String) = File(path).readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+    internal fun rows(path: String) = File(path).readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
 
     private fun appendRow(
         path: String,
@@ -971,11 +1005,12 @@ object DonatorPetTool {
                                 emptyMap(),
                                 shortOverrides = mapOf(4 to pet.zoom, 5 to pet.xan, 6 to pet.yan, 7 to (pet.xof and 0xFFFF), 8 to (pet.yof and 0xFFFF)),
                                 removedOpcodes = setOf(113),
+                                intParams = mapOf(WHOLE_BODY_PARAM to pet.neck),
                             ),
                             pet.ambient,
                         )
                     if (next.contentEquals(current)) continue
-                    println("PLAN item $id '${ItemDefCodec.readName(current)}' camera zoom=${pet.zoom} xan=${pet.xan} yan=${pet.yan} xof=${pet.xof} yof=${pet.yof} ambient=${pet.ambient}")
+                    println("PLAN item $id '${ItemDefCodec.readName(current)}' camera zoom=${pet.zoom} xan=${pet.xan} yan=${pet.yan} xof=${pet.xof} yof=${pet.yof} ambient=${pet.ambient} neck=${pet.neck}")
                     mutations += CacheMutation(INDEX_ITEM, id ushr 8, id and 0xFF, next, "DONATOR-DINGEN item $id icon camera", CacheItemProbeTool.sha1(current))
                 }
             }
@@ -1000,7 +1035,7 @@ object DonatorPetTool {
                     val identity = meshIdentity(pet, role)
                     val model = ids[identity]
                     if (model == null) {
-                        check(role == "head") { "${pet.name} has no $role yet" }
+                        check(role == "head" || role == "weapon" && pet.figure != null) { "${pet.name} has no $role yet" }
                         added[identity] = bytes
                         continue
                     }

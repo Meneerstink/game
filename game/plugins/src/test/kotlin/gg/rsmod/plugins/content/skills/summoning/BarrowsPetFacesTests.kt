@@ -85,4 +85,13 @@ class BarrowsPetFacesTests {
             }
         }
     }
+
+    /** PETHD-2912: a dog's and a bird's head deform on the poses of a man's: they talk with those of the creatures. */
+    @Test
+    fun `the pets with a creature's head talk as creatures`() {
+        for (pet in listOf(UniquePet.SCRAP, UniquePet.HOLY_PECKER, UniquePet.HOT_WING, UniquePet.TWEET)) {
+            assertTrue(BarrowsPetFaces.all(pet).all { it in 8373..8374 }, "${pet.petName}: ${BarrowsPetFaces.all(pet)}")
+            assertEquals(8373, PetChatheads.panelAnimation(assertNotNull(pet.variant, pet.petName).npc), pet.petName)
+        }
+    }
 }

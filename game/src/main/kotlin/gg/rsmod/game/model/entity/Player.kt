@@ -916,9 +916,24 @@ abstract class Player(
     }
 
     /**
+     * What the player's follower (familiar or fighting pet) earned per skill since the skills were last sent, in whole experience: part of
+     * the totals in [skills]. The client shows it as a small drop of its own under the player's (SPELER-20261228-8, owner 29-12).
+     */
+    val followerXp = IntArray(25)
+
+    /** Sent just before the new totals; a client that does not know the script ignores it. */
+    private fun sendFollowerXp() {
+        if (followerXp.all { it == 0 }) return
+        val earned = followerXp.indices.filter { followerXp[it] > 0 }.flatMap { listOf(it, followerXp[it]) }
+        followerXp.fill(0)
+        write(RunClientScriptMessage(FOLLOWER_XP_SCRIPT, *earned.toTypedArray()))
+    }
+
+    /**
      * Updates the player's skills.
      */
     private fun updateSkills() {
+        sendFollowerXp()
         for (i in 0 until skills.maxSkills) {
             if (skills.isDirty(i)) {
                 write(
@@ -1459,6 +1474,9 @@ abstract class Player(
             .toString()
 
     companion object {
+        /** Our own number (not in the cache): RspsFollowerXp in the client reads it, pairs of skill and experience. */
+        const val FOLLOWER_XP_SCRIPT = 78_012
+
         /** N29: the longest an X-logged (disconnected) player stays in the world: 100 ticks = 60 seconds (OSRS). */
         const val X_LOG_MAX_TICKS = 100
 

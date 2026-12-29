@@ -744,19 +744,30 @@ object FamiliarCombat {
     ) {
         // Audit C-02: damage is 1:1 (OSRS scale), so the per-damage rates are the OSRS ones, not the 667 x10 ones.
         when (focus) {
-            FamiliarSkillFocus.ATTACK -> owner.addXp(Skills.ATTACK, damage * CombatXpRates.COMBAT_PER_DAMAGE)
-            FamiliarSkillFocus.STRENGTH -> owner.addXp(Skills.STRENGTH, damage * CombatXpRates.COMBAT_PER_DAMAGE)
-            FamiliarSkillFocus.DEFENCE -> owner.addXp(Skills.DEFENCE, damage * CombatXpRates.COMBAT_PER_DAMAGE)
+            FamiliarSkillFocus.ATTACK -> earn(owner, Skills.ATTACK, damage * CombatXpRates.COMBAT_PER_DAMAGE)
+            FamiliarSkillFocus.STRENGTH -> earn(owner, Skills.STRENGTH, damage * CombatXpRates.COMBAT_PER_DAMAGE)
+            FamiliarSkillFocus.DEFENCE -> earn(owner, Skills.DEFENCE, damage * CombatXpRates.COMBAT_PER_DAMAGE)
             FamiliarSkillFocus.CONTROLLED -> {
-                owner.addXp(Skills.ATTACK, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
-                owner.addXp(Skills.STRENGTH, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
-                owner.addXp(Skills.DEFENCE, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
+                earn(owner, Skills.ATTACK, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
+                earn(owner, Skills.STRENGTH, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
+                earn(owner, Skills.DEFENCE, damage * CombatXpRates.CONTROLLED_MELEE_PER_DAMAGE)
             }
-            FamiliarSkillFocus.RANGED -> owner.addXp(Skills.RANGED, damage * CombatXpRates.COMBAT_PER_DAMAGE)
-            FamiliarSkillFocus.MAGIC -> owner.addXp(Skills.MAGIC, damage * CombatXpRates.COMBAT_PER_DAMAGE)
+            FamiliarSkillFocus.RANGED -> earn(owner, Skills.RANGED, damage * CombatXpRates.COMBAT_PER_DAMAGE)
+            FamiliarSkillFocus.MAGIC -> earn(owner, Skills.MAGIC, damage * CombatXpRates.COMBAT_PER_DAMAGE)
             FamiliarSkillFocus.NONE -> return
         }
-        owner.addXp(Skills.CONSTITUTION, damage * CombatXpRates.HITPOINTS_PER_DAMAGE)
+        earn(owner, Skills.CONSTITUTION, damage * CombatXpRates.HITPOINTS_PER_DAMAGE)
+    }
+
+    /** Counted apart in whole experience, as the client gets it: the drop of a follower stands apart from the player's own. */
+    private fun earn(
+        owner: Player,
+        skill: Int,
+        experience: Double,
+    ) {
+        val before = owner.skills.getCurrentXp(skill).toInt()
+        owner.addXp(skill, experience)
+        owner.followerXp[skill] += owner.skills.getCurrentXp(skill).toInt() - before
     }
 
     private data class AttackSetup(

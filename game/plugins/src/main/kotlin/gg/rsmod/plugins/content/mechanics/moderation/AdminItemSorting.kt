@@ -81,6 +81,8 @@ object AdminItemSorting {
         COSMETIC_GLOVES(Group.COSMETIC, "Gloves"),
         COSMETIC_BOOTS(Group.COSMETIC, "Boots"),
         COSMETIC_CAPE(Group.COSMETIC, "Capes"),
+        /** Owner 29-12 "aapjes ook onder item tool backpacks": what one carries on the back instead of a cape. */
+        COSMETIC_BACKPACK(Group.COSMETIC, "Backpacks"),
         COSMETIC_HELD(Group.COSMETIC, "In the hand"),
         COSMETIC_OTHER(Group.COSMETIC, "Other"),
 
@@ -196,6 +198,9 @@ object AdminItemSorting {
         }
     }
 
+    /** The backpacks, the Bonesack and the six monkeys of Monkey Madness II; Ava's devices stay with the ranged capes. */
+    private val BACKPACK = Regex(".*backpack.*|bonesack.*|(karamjan|zombie|maniacal|skeleton|princely) monkey|kruk jr\\.?")
+
     private val CLOTHES = setOf(EquipmentType.HEAD.id, EquipmentType.CHEST.id, EquipmentType.LEGS.id)
 
     fun needs(def: ItemDef, skill: Int): Int = def.skillReqs?.getOrDefault(skill.toByte(), 0.toByte())?.toInt() ?: 0
@@ -230,7 +235,7 @@ object AdminItemSorting {
                 plain -> Category.COSMETIC_HELD
                 else -> pick(Category.MELEE_SHIELD, Category.RANGED_SHIELD, Category.MAGIC_SHIELD, Category.ALL_SHIELD)
             }
-            EquipmentType.CAPE.id -> if (plain) Category.COSMETIC_CAPE else pick(Category.MELEE_CAPE, Category.RANGED_CAPE, Category.MAGIC_CAPE, Category.ALL_CAPE)
+            EquipmentType.CAPE.id -> if (BACKPACK.matches(name)) Category.COSMETIC_BACKPACK else if (plain) Category.COSMETIC_CAPE else pick(Category.MELEE_CAPE, Category.RANGED_CAPE, Category.MAGIC_CAPE, Category.ALL_CAPE)
             EquipmentType.AMULET.id -> pick(Category.MELEE_NECK, Category.RANGED_NECK, Category.MAGIC_NECK, Category.ALL_NECK)
             EquipmentType.RING.id -> pick(Category.MELEE_RING, Category.RANGED_RING, Category.MAGIC_RING, Category.ALL_RING)
             else -> Category.COSMETIC_OTHER

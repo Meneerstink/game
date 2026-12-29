@@ -190,10 +190,10 @@ class UniquePetsTests {
             assertEquals(pet.special != FightingPet.Special.NONE, pet in PetMessages.SPECIALS, "${pet.petName} special")
         }
         val dick = PetMessages.EFFECTS.getValue(UniquePet.LIL_DICK)
-        assertEquals("Drained 2 Prayer points from Zezima.", PetMessages.fill(dick.ours!!, "Zezima", 2))
-        assertEquals("Drained 1 Prayer point from Zezima.", PetMessages.fill(dick.ours!!, "Zezima", 1))
+        assertEquals("{p} STEALS 2 of Zezima's Prayer points!", PetMessages.fill(dick.ours!!, "Zezima", 2))
+        assertEquals("{p} STEALS 1 of Zezima's Prayer points!", PetMessages.fill(dick.ours!!, "Zezima", 1))
         val ahrim = PetMessages.SPECIALS.getValue(BarrowsPets.Brother.AHRIM)
-        assertEquals("Curse on you: 10 Strength drained!", PetMessages.fill(ahrim.theirs!!, "Zezima", 10))
+        assertEquals("{p} CURSES you! 10 Strength drained!", PetMessages.fill(ahrim.theirs!!, "Zezima", 10))
     }
 
     @Test
@@ -285,5 +285,27 @@ class UniquePetsTests {
         assertEquals(false, BarrowsPets.letsGo(BarrowsPets.STUCK_TICKS - 1, ownersTarget = false), "a moment behind something is no reason")
         assertEquals(true, BarrowsPets.letsGo(BarrowsPets.STUCK_TICKS, ownersTarget = false))
         assertEquals(false, BarrowsPets.letsGo(100, ownersTarget = true))
+    }
+
+    /** PETHD-2912 (owner 2026-12-29: "zijn voeten verdwijnen nu in de grond bij attack"). */
+    @Test
+    fun `Scrap bites, is hurt, falls and leaps with his feet above the ground`() {
+        PetShapes.load(java.io.File("../../data/cfg/pets"))
+        val own = listOf("scrap_bite", "scrap_hurt", "scrap_fall", "scrap_leap").map { assertNotNull(PetShapes.motion(it), it) }
+        val scrap = UniquePet.SCRAP
+        assertEquals(own, listOf(scrap.attackAnimation, scrap.blockAnimation, scrap.deathAnimation, scrap.riseAnimation))
+        for (seq in own) assertNotNull(SummoningTestCache.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, seq), "$seq")
+        assertEquals(scrap.riseAnimation, BarrowsPets.move(scrap)?.animation)
+    }
+
+    /** PETHD-2912 (owner 2026-12-29: "combat level naar 81 geef scrap ook 211 hp"). */
+    @Test
+    fun `Scrap is level 81 with 211 hitpoints, the others keep 300, also after logging out`() {
+        assertEquals(81 to 211, UniquePet.SCRAP.combatLevel to UniquePet.SCRAP.hitpoints)
+        assertTrue(FightingPet.ALL.all { it == UniquePet.SCRAP || (it.hitpoints == BarrowsPets.HITPOINTS && it.combatLevel > UniquePet.SCRAP.combatLevel) })
+        val text = "1000000|w:211:Scrap|w:211:Witch"
+        assertEquals(mapOf("Witch" to 211), BarrowsPets.decode(text, 1_000_000, 600).wounds, "211 of 211 is no wound")
+        assertEquals(100, BarrowsPets.decode("1000000|w:100:Scrap", 1_000_000, 600).wounds["Scrap"])
+        assertTrue(BarrowsPets.decode("1000000|w:100:Scrap", 1_000_000 + 86_400_000L, 600).wounds.isEmpty(), "rested to his own full")
     }
 }

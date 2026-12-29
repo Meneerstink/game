@@ -389,6 +389,19 @@ object DiaryItems {
         return "You feel a surge of energy as your prayer points are restored."
     }
 
+    /** Ardougne cloak 4, Summoning-restore (Darkan AchievementSetRewards): all Summoning points back, once a day. */
+    val ARDOUGNE_SUMMONING_DAY = AttributeKey<Int>(persistenceKey = "diary_ardy_summoning_day")
+
+    fun ardougneSummoningRestore(player: Player): String {
+        if (player.attr[ARDOUGNE_SUMMONING_DAY] == today()) return "You've already restored your summoning points today."
+        val summoning = gg.rsmod.plugins.api.Skills.SUMMONING
+        if (player.skills.getCurrentLevel(summoning) >= player.skills.getMaxLevel(summoning)) return "You already have full summoning points."
+        player.skills.setCurrentLevel(summoning, player.skills.getMaxLevel(summoning))
+        player.attr[ARDOUGNE_SUMMONING_DAY] = today()
+        player.graphic(7)
+        return "You restore your summoning points."
+    }
+
     /** Ardougne medium / hard / elite: Wizard Cromperty gives 100 / 150 / 250 noted pure essence once a day (OSRS Wiki). */
     val CROMPERTY_DAY = AttributeKey<Int>(persistenceKey = "diary_cromperty_day")
 

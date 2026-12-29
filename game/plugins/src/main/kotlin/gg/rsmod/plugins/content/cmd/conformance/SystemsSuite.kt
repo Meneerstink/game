@@ -1081,28 +1081,21 @@ object SystemsSuite : Conformance.Suite {
         run.check(e, "profanity filter fixed off", a.getVarbit(cs.PROFANITY_OFF_VARBIT), "CS2 4143 'currently off'" to 1)
         run.check(e, "chat effects fixed on", a.getVarp(cs.CHAT_EFFECTS_VARP), "CS2 1265 on" to 0)
         run.check(e, "mouse buttons fixed 2", a.getVarp(cs.MOUSE_BUTTONS_VARP), "CS2 1264 'currently 2'" to 0)
-        // Chat Setup (982): opened from the Controls Settings button, Friends Chat colour 982:75 (value 3), private split 982:52 (value 4),
-        // No split 982:41; Back (982:5) returns to Controls Settings 1258.
+        // CHATKLEUREN-2912: a chat colour of All Settings opens the colour picker; Save keeps the chosen square, Reset the default.
         val ui = gg.rsmod.game.tools.importer.ControlsSettingsInterfaceImportTool
         val all = gg.rsmod.game.tools.importer.AllSettingsData
+        val hud = gg.rsmod.plugins.content.mechanics.hud.ClientHudConfig
         Bots.button(a, ui.INTERFACE_ID, ui.ALL_SETTINGS)
         wait(1)
         run.expectTrue(e, "1258 All Settings opens the OSRS All Settings window", a.interfaces.isVisible(all.INTERFACE_ID), "${all.INTERFACE_ID} visible")
-        Bots.button(a, all.INTERFACE_ID, all.SLOTS.first { it.row.osrs == 107 }.first)
+        Bots.button(a, all.INTERFACE_ID, all.SLOTS.first { it.row.osrs == all.PET_OWN }.holder + all.COLOUR_CLICK)
+        Bots.button(a, all.INTERFACE_ID, all.pickerSquare(1))
+        Bots.button(a, all.INTERFACE_ID, all.PICKER_SAVE)
         wait(1)
-        run.expectTrue(e, "All Settings Chat Setup opens 982", a.interfaces.isVisible(982), "982 visible")
-        Bots.button(a, 982, 75)
-        Bots.button(a, 982, 52)
+        run.check(e, "Your combat pet: the second square of the picker", hud.get(a, "chatbox.petOwn"), "PICKER_COLOURS[1]" to "%06x".format(all.PICKER_COLOURS[1]))
+        Bots.button(a, all.INTERFACE_ID, all.SLOTS.first { it.row.osrs == all.PET_RESET }.first)
         wait(1)
-        run.check(e, "982:75 friends chat colour -> varbit 9188", a.getVarbit(9188), "CS2 83" to 3)
-        run.check(e, "982:52 private chat colour -> varp 287", a.getVarp(287), "CS2 83" to 4)
-        Bots.button(a, 982, 41)
-        Bots.button(a, 982, 72)
-        wait(1)
-        run.check(e, "982:41 No split -> varp 287", a.getVarp(287), "CS2 2735" to 0)
-        Bots.button(a, 982, 5)
-        wait(1)
-        run.expectTrue(e, "982:5 back to Controls Settings 1258", a.interfaces.isVisible(ui.INTERFACE_ID), "1258 visible")
+        run.check(e, "Reset combat pet colours", hud.get(a, "chatbox.petOwn"), "purple" to "a55aff")
     }
 
     private suspend fun QueueTask.options(

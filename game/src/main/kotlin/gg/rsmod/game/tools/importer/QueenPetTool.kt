@@ -42,6 +42,8 @@ object QueenPetTool {
         val passes: Int = 1,
         val still: Int = 0,
         val bend: Int = 0,
+        /** The sequence's own bytes with only its frames replaced, instead of a new sequence. */
+        val copies: Boolean = false,
         val down: (Int, Int) -> Double,
     )
 
@@ -67,7 +69,23 @@ object QueenPetTool {
             Motion("ghost_queen_rise", 15416, still = 16, down = rise(260.0)),
             Motion("hopeless_rise", 3822, still = 14, down = rise(85.0)),
             Motion("skeleton_rise", 5483, still = 12, down = rise(235.0)),
+            // PETHD-2912 (owner 2026-12-29: "zijn voeten verdwijnen nu in de grond bij attack"): the Guard dog's movements bend legs longer than the Bulldog's. How deep
+            // his lowest paw is at each frame, measured on his own body with the client's animator, is what the whole body goes up.
+            grounded("scrap_bite", 6559, 0, 23, 45, 48, 39, 25, 66, 63, 54, 41, 31, 0),
+            grounded("scrap_leap", 6562, 0, 11, 9, 7, 18, 17, 35, 34, 22, 20, 16, 13),
+            grounded("scrap_hurt", 6557, 0, 26, 33, 48, 67, 66, 66, 67, 43, 50, 27, 0),
+            grounded("scrap_fall", 6558, 0, 3, 5, 7, 14, 24, 39, 82, 119, 71, 25, 17, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25),
         )
+
+    /** [source] with the body lifted by [sunk] model units, frame by frame; delays, priorities and sounds stay the source's own. */
+    private fun grounded(
+        key: String,
+        source: Int,
+        vararg sunk: Int,
+    ) = Motion(key, source, copies = true) { i, n ->
+        require(n == sunk.size) { "$key: $n frames, ${sunk.size} measured" }
+        -sunk[i].toDouble()
+    }
 
     fun rows(path: String) = File(path).let { f -> if (!f.exists()) emptyList() else f.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') } }
 
@@ -126,13 +144,29 @@ object QueenPetTool {
         val frames: List<Pair<Int, Int>>,
     )
 
+    /** The sequence [data] with its frames taken from frameset [group], 0 up; everything else as it is. */
+    private fun withFrames(
+        data: ByteArray,
+        group: Int,
+    ): ByteArray {
+        val (at, n) = framesAt(data)
+        val from = at + 3 + n * 2
+        return data.copyOf(from) + u16(*IntArray(n) { it }) + u16(*IntArray(n) { group }) + data.copyOfRange(from + n * 4, data.size)
+    }
+
+    /** Where opcode 1 of a sequence is, and how many frames it names. */
+    private fun framesAt(data: ByteArray): Pair<Int, Int> {
+        fun u8(at: Int) = data[at].toInt() and 0xFF
+        var at = 0
+        while (u8(at) != 1) at += when (u8(at)) { 2, 6, 7 -> 3; 5, 8, 9, 10, 11 -> 2; 14, 15, 16, 18 -> 1; else -> error("opcode ${u8(at)} before the frames") }
+        return at to ((u8(at + 1) shl 8) or u8(at + 2))
+    }
+
     /** The frames of a stand (opcode 1); the few other opcodes a stand has (priorities, where it loops) are the defaults here. */
     private fun seq(data: ByteArray): Seq {
         fun u8(at: Int) = data[at].toInt() and 0xFF
         fun u16(at: Int) = (u8(at) shl 8) or u8(at + 1)
-        var at = 0
-        while (u8(at) != 1) at += when (u8(at)) { 2, 6, 7 -> 3; 5, 8, 9, 10, 11 -> 2; 14, 15, 16, 18 -> 1; else -> error("opcode ${u8(at)} before the frames") }
-        val n = u16(at + 1)
+        val (at, n) = framesAt(data)
         val from = at + 3
         return Seq((0 until n).map { u16(from + it * 2) }, (0 until n).map { u16(from + (n * 2 + it) * 2) to u16(from + (n + it) * 2) })
     }
@@ -195,7 +229,7 @@ object QueenPetTool {
                 }
                 // 15 = the client fills in between two frames.
                 val bytes =
-                    ends(motion) + byteArrayOf(15, 1) + u16(frames.size) + u16(*delays.toIntArray()) + u16(*frames.indices.toList().toIntArray()) +
+                    if (motion.copies) withFrames(requireNotNull(library.data(INDEX_SEQ, motion.source ushr 7, motion.source and 0x7F)), group) else ends(motion) + byteArrayOf(15, 1) + u16(frames.size) + u16(*delays.toIntArray()) + u16(*frames.indices.toList().toIntArray()) +
                         u16(*IntArray(frames.size) { group }) + (if (motion.still > 0) byteArrayOf() else byteArrayOf(2) + u16(frames.size)) + byteArrayOf(0)
                 mutations += CacheMutation(INDEX_SEQ, sequence ushr 7, sequence and 0x7F, bytes, "QUEENS-2712 seq $sequence ${motion.key}")
                 println("PLAN seq $sequence ${motion.key}: frames $group (${frames.size}, from ${motion.source})")

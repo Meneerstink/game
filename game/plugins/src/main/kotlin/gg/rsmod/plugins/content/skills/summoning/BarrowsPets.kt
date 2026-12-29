@@ -320,6 +320,9 @@ object BarrowsPets {
         max: Int = HITPOINTS,
     ): Int = (hitpoints + max * cycles.coerceIn(0, REST_CYCLES) / REST_CYCLES).coerceIn(1, max)
 
+    /** The hitpoints of the pet called [name]. */
+    private fun hitpointsOf(name: String): Int = FightingPet.ALL.firstOrNull { it.petName == name }?.hitpoints ?: HITPOINTS
+
     /** Put away: picking a wounded pet up and dropping it again is no free healing. */
     fun onStow(
         player: Player,
@@ -367,14 +370,14 @@ object BarrowsPets {
         text: String,
         now: Long,
         cycleTime: Int,
-        max: Int = HITPOINTS,
+        max: (String) -> Int = ::hitpointsOf,
     ): Condition {
         val rows = text.split('|')
         val leftAt = rows.first().toLongOrNull() ?: return Condition(null, emptyMap())
         val away = ((now - leftAt).coerceAtLeast(0) / 1000).coerceAtMost(Int.MAX_VALUE.toLong() / 2000).toInt()
         val parts = rows.drop(1).map { it.split(':', limit = 3) }.filter { it.size == 3 && it[1].toIntOrNull() != null }
         val rest = parts.firstOrNull { it[0] == "r" }?.let { it[1].toInt() - away to it[2] }?.takeIf { it.first > 0 }
-        val wounds = parts.filter { it[0] == "w" }.associate { it[2] to rested(it[1].toInt(), away * 1000 / cycleTime, max) }.filterValues { it < max }
+        val wounds = parts.filter { it[0] == "w" }.associate { it[2] to rested(it[1].toInt(), away * 1000 / cycleTime, max(it[2])) }.filter { (name, hitpoints) -> hitpoints < max(name) }
         return Condition(rest, wounds)
     }
 
@@ -391,7 +394,7 @@ object BarrowsPets {
             }
         }
         val rest = restSeconds(player).takeIf { it > 0 }?.let { it to (player.attr[RESTING] ?: "pet") }
-        val wounds = player.attr[WOUNDS].orEmpty().mapValues { (_, w) -> rested(w.first, now - w.second) }.filterValues { it < HITPOINTS }
+        val wounds = player.attr[WOUNDS].orEmpty().mapValues { (name, w) -> rested(w.first, now - w.second, hitpointsOf(name)) }.filter { (name, hitpoints) -> hitpoints < hitpointsOf(name) }
         val text = encode(System.currentTimeMillis(), rest, wounds)
         if (text == null) player.attr.remove(SAVED) else player.attr[SAVED] = text
     }
@@ -774,14 +777,14 @@ object BarrowsPets {
         if (brother.special == Special.NONE) return false
         val left = (player.attr[SPECIAL_AT] ?: (player.world.currentCycle + SPECIAL_CYCLES)) - player.world.currentCycle
         when {
-            left > 0 -> PetMessages.note(player, brother, "Special ready in ${(left * player.world.gameContext.cycleTime + 999) / 1000} seconds.")
+            left > 0 -> PetMessages.note(player, brother, PetMessages.SPECIAL_WAIT, (left * player.world.gameContext.cycleTime + 999) / 1000)
             pet.getCombatTarget() == null -> {
                 player.attr[SPECIAL_ORDERED] = true
-                PetMessages.note(player, brother, "Special on the next hit of the next fight.")
+                PetMessages.note(player, brother, PetMessages.SPECIAL_NEXT_FIGHT)
             }
             else -> {
                 player.attr[SPECIAL_ORDERED] = true
-                PetMessages.note(player, brother, "Special on the next hit.")
+                PetMessages.note(player, brother, PetMessages.SPECIAL_NEXT)
             }
         }
         return true
@@ -796,7 +799,7 @@ object BarrowsPets {
         val at = player.attr[SPECIAL_AT] ?: return
         if (player.world.currentCycle < at || player.attr[READY_TOLD] == at) return
         player.attr[READY_TOLD] = at
-        PetMessages.note(player, brother, "Special ready. Click the special move bar in your Summoning tab.")
+        PetMessages.note(player, brother, PetMessages.SPECIAL_READY)
     }
 
     /** The special-move points of the Follower Details bar, 0..[Familiar.MAX_SPECIAL_POINTS]: full when the next special is ready. */
@@ -1197,7 +1200,7 @@ object BarrowsPets {
             Special.ICE_CLEAVE -> Move(null, 1221, 0, GODSWORD_SOUND)
             Special.GOD_DRAIN -> if (brother == UniquePet.TWEET) Move(null, -1, 0, brother.attackSound, impactGraphic = 3160, impactSound = 1653) else null
             // He barks before he bites.
-            Special.GOOD_BOY -> Move(6562, -1, 0, Sfx.PET_DOG_BARK)
+            Special.GOOD_BOY -> Move(brother.riseAnimation, -1, 0, Sfx.PET_DOG_BARK)
             Special.BIG_BOO -> Move(null, -1, 0, Sfx.BIGGHOST_LAUGH)
             // The magic longbow's Powershot, which never misses, and the magic shortbow's Snapshot (ranged_specials.plugin.kts).
             Special.SNIPE -> Move(null, 250, 96, Sfx.POWERSHOT)
