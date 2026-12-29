@@ -188,7 +188,8 @@ object BarrowsPets {
 
     /** Knockout Bob: the silent poison cloud of the Path of Crondis (CrondisRoom), and what his enemy has to say about it. */
     private const val FART_GRAPHIC = 2130
-    val FART_VICTIM = listOf("WHAT DID YOU EAT?!", "My eyes! MY EYES!", "*Gags* That's not legal!", "I can TASTE it!")
+    val FART_VICTIM = listOf("WHAT DID YOU EAT?!", "My eyes! MY EYES!", "*Gags* That's not legal!", "I can TASTE it!",
+        "Something DIED in that clown!", "I give up! I GIVE UP!", "Call a healer! And a plumber!")
 
     /** Getting up and falling apart: the Warriors' Guild's animated armour (4166 / 4167, the same human skeleton as his own animations). */
     const val RISE_ANIMATION = 4166

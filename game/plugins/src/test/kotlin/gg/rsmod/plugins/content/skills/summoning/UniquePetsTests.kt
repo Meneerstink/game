@@ -173,12 +173,17 @@ class UniquePetsTests {
             assertTrue(script.home.isNotEmpty() && script.worn.isNotEmpty(), pet.petName)
             assertEquals(2, pet.props.toSet().size, pet.petName)
             assertTrue(BarrowsPetTalk.examineOf(pet).isNotBlank())
-            for (moment in BarrowsPetTalk.Moment.values()) {
+            for (moment in BarrowsPetTalk.Moment.values().toList() - BarrowsPetTalk.Moment.FIGHT_JOKE) {
                 val lines = BarrowsPetTalk.linesOf(pet, moment)
                 assertTrue(lines.isNotEmpty() && lines.all { it.length in 2..70 }, "$pet $moment: $lines")
             }
             assertTrue(BarrowsPetTalk.linesOf(pet, BarrowsPetTalk.Moment.SKILL).any { BarrowsPetMoments.fitsSkill(it, chops = false, cooks = false) }, "$pet")
         }
+        for (pet in listOf(UniquePet.SUSHI_CHEF, UniquePet.KNOCKOUT_BOB)) {
+            val jokes = BarrowsPetTalk.linesOf(pet, BarrowsPetTalk.Moment.FIGHT_JOKE)
+            assertTrue(jokes.size >= 12 && jokes.all { it.length in 2..70 }, "$pet jokes in a fight: $jokes")
+        }
+        assertTrue(BarrowsPetTalk.linesOf(UniquePet.SCRAP, BarrowsPetTalk.Moment.FIGHT_JOKE).isEmpty())
         val shouted = FightingPet.ALL.flatMap { BarrowsPetLines.of(it).values.flatten() }
         assertEquals(emptyList(), shouted.groupingBy { it }.eachCount().filter { it.value > 1 }.keys.toList(), "shouted twice")
         val spoken =

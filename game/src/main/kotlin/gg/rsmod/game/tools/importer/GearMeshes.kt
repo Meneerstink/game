@@ -331,11 +331,11 @@ object GearMeshes {
                     head = listOf(osrs(63, HEAD_MODEL), Part(SAMURAI_HEAD)),
                 ),
             // DUOPETS-2912 (owner 2026-12-29, his screenshot 171145 "boxing gloves en hij moet de osrs clown pak aan hebben"): the OSRS Clown mask, bow tie, gown,
-            // trousers and shoes (22689-22701) and the blue Boxing gloves (7673).
+            // trousers and shoes (22689-22701) and Boxing gloves in yellow (owner 2026-12-29, "gele boxing gloves").
             "clown" to
                 Look(
                     listOf(osrs(28478, 0), osrs(28479, 2), osrs(36025, 4), osrs(36024, 7), osrs(36026, 10)) +
-                        Part(13317, mapOf(947 to 43955)),
+                        Part(13317, mapOf(947 to 10174)),
                     head = listOf(osrs(63, HEAD_MODEL), osrs(36039, HEAD_MODEL)),
                 ),
         )

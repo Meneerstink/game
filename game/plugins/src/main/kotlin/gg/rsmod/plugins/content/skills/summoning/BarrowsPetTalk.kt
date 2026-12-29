@@ -691,6 +691,12 @@ object BarrowsPetTalk {
         SKILL(again = 500),
         CARRY,
         RANDOM,
+
+        /**
+         * DUOPETS-2912 (owner 2026-12-29: "de dingen die ze random zeggen boven het hoofd echt super hilarisch als ze in gevecht zijn"): in the middle
+         * of a fight, when nothing else was said. Only pets with such jokes have them; looked at every five cycles.
+         */
+        FIGHT_JOKE(again = 40, chance = 50),
     }
 
     /** A pet that fights all day must not shout all day: this many cycles between two ordinary lines (15 seconds). */
@@ -708,7 +714,7 @@ object BarrowsPetTalk {
     fun linesOf(
         brother: FightingPet,
         moment: Moment,
-    ): List<String> = BarrowsPetLines.of(brother).getValue(moment)
+    ): List<String> = BarrowsPetLines.of(brother).let { if (moment == Moment.FIGHT_JOKE) it[moment].orEmpty() else it.getValue(moment) }
 
     /** A new fight: the stories told in order start again. */
     fun newFight(pet: Npc) {
