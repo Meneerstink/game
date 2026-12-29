@@ -25,6 +25,8 @@ object PetArrows {
             2138 to 3696, 2141 to 3697, 3151 to 3699, 1853 to 3700, 366 to 3701, 398 to 3702, 3075 to 3703,
             // The Powershot, the Snapshot, Turmoil; Healing Blade and Ice Cleave beside a bird.
             250 to 3704, 256 to 3705, 2226 to 3706, 2109 to 3707, 1221 to 3708,
+            // GEKKEPETS-2912: Quick Smash of the Bank Robber, Fire Blast of the penguin.
+            340 to 3716, 3113 to 3717,
         )
 
     /** The graphic a pet shows for [graphic]. */

@@ -275,10 +275,10 @@ enum class UniquePet(
     ),
 
     // GEKKEPETS-2912 (owner 2026-12-29, his approved plate ONTWERP-ronde-2 and table): six funny ones, "iets zwakker dan de rest", 4 on a monster and 3 on a
-    // player; only movements, lights and sounds that exist. Closed until he says so.
+    // player; only movements, lights and sounds that exist.
     SLIPPERY_STEVE(
         "Slippery Steve", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 96, 4, 3, 1, FunnyGear.seq(6278), FunnyGear.seq(6279), 836, Sfx.MONKEY_ATTACK,
-        Sfx.FOOT_TRAMP_1, Sfx.JUNGLE_MONKEY_1, Effect.NONE, Special.BANANA_SPLIT, scale = 80, props = listOf(Items.BANANA, Items.MONKEY_NUTS),
+        Sfx.FOOT_TRAMP_1, Sfx.MONKEYCALLS, Effect.NONE, Special.BANANA_SPLIT, scale = 80, props = listOf(Items.BANANA, Items.MONKEY_NUTS),
     ),
     NANA(
         "Drive-By Nana", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 88, 4, 3, 1, 1464, -1, 836, Sfx.CLANG1,
@@ -293,7 +293,7 @@ enum class UniquePet(
     // The penguin of the Iceberg jumps (5669); between two Fire Surges he throws Fire Blast.
     YOURE_FIRED(
         "You're Fired", 7585, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 4, 3, 9, 5669, 5670, 5672, 155,
-        -1, Sfx.PENG_PENGUINCALL_1, Effect.NONE, Special.FIRE_SURGE, scale = 75, props = listOf(Items.NEWSPAPER, Items.RAW_HERRING),
+        -1, Sfx.PENG_PENGUINCALL_1, Effect.NONE, Special.FIRE_SURGE, scale = 80, props = listOf(Items.NEWSPAPER, Items.RAW_HERRING),
         graphic = 3113, graphicHeight = 96, projectile = 3114, projectileType = ProjectileType.MAGIC, impactGraphic = 3115, impactSound = 156,
         defendSound = Sfx.PENGUIN_HIT, deathSound = Sfx.PENGUIN_DEATH,
     ),
@@ -309,7 +309,7 @@ enum class UniquePet(
     // His own (PET7-zijn-foto): "op de zelfde tick aanvallen als het wapen! we moeten em dus alleen nerfen", 3 cycles on a monster and 4 on a player, so 2 at
     // most: per 6 cycles 2.0 on a monster and 1.5 on a player, the others with 5 and 4 do 2.5 and 2.0. The Witch's skeletons, Ice Barrage and Ice Blitz.
     DEATH(
-        "Death", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 140, 2, 2, 7, 17899, 424, 836, 11093,
+        "Death", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 148, 2, 2, 6, 17899, 424, 836, 11093,
         Sfx.FOOT_TRAMP_1, Sfx.AMBIENT_BELL_1, Effect.NONE, Special.RAISE, scale = 80, props = listOf(Items.INFINITY_HAT, Items.CROSSBOW),
         projectile = 3518, projectileType = ProjectileType.BOLT, defendSound = Sfx.FEMALE_HIT1, deathSound = Sfx.FEMALE_DEATH,
         ice = listOf(CombatSpell.ICE_BARRAGE, CombatSpell.ICE_BLITZ),

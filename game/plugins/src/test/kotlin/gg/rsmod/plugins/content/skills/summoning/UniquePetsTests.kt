@@ -50,6 +50,12 @@ class UniquePetsTests {
         /** Free from Perdu for everybody (owner 2026-12-29 "2 pets ook open"). */
         val OPEN = listOf<FightingPet>(UniquePet.SCRAP, UniquePet.SUSHI_CHEF, UniquePet.KNOCKOUT_BOB)
 
+        /** In the game for whoever has one, nobody gets them for nothing (owner 2026-12-29 about the seven funny ones: "volledig in de rsps"). */
+        val LOOSE =
+            setOf<FightingPet>(
+                UniquePet.SLIPPERY_STEVE, UniquePet.NANA, UniquePet.BANK_ROBBER, UniquePet.YOURE_FIRED, UniquePet.BROKE_BILLY, UniquePet.HEADLESS_BILLY, UniquePet.DEATH,
+            )
+
         @AfterClass
         @JvmStatic
         fun reset() {
@@ -82,7 +88,7 @@ class UniquePetsTests {
     fun `every fighting pet has an access row, the brothers Legendary, the new ones closed`() {
         assertEquals(FightingPet.ALL.map { it.petName }.toSet(), access.keys)
         BarrowsPets.Brother.values().forEach { assertEquals(PetAccess.LEGENDARY, access[it.petName], it.petName) }
-        UniquePet.values().forEach { assertEquals(if (it in OPEN) PetAccess.GRATIS else PetAccess.DICHT, access[it.petName], it.petName) }
+        UniquePet.values().forEach { assertEquals(if (it in OPEN) PetAccess.GRATIS else if (it in LOOSE) PetAccess.LOS else PetAccess.DICHT, access[it.petName], it.petName) }
     }
 
     @Test
@@ -155,7 +161,7 @@ class UniquePetsTests {
         assertEquals(CombatSpell.ICE_BARRAGE, BarrowsPets.iceSpell(world, UniquePet.DURIAL321))
         every { world.random(BarrowsPets.DURIAL_ICE_CHANCE - 1) } returns 1
         assertNull(BarrowsPets.iceSpell(world, UniquePet.DURIAL321))
-        UniquePet.values().filter { it != UniquePet.DURIAL321 }.forEach { assertNull(BarrowsPets.iceSpell(world, it), it.petName) }
+        (UniquePet.values().toList() - UniquePet.DURIAL321 - UniquePet.DEATH).forEach { assertNull(BarrowsPets.iceSpell(world, it), it.petName) }
     }
 
     @Test

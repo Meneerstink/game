@@ -210,8 +210,9 @@ object DonatorPetTool {
         name: String,
         bas: Int,
         zoom: Int = 4000,
+        yan: Int = 1900,
     ) = Pet(
-        key, name, QueenMeshes.SOURCE, 80, zoom, yan = 1900, unique = true, bas = bas, figure = { m -> FunnyMeshes.figure(key, m) }, head = { m -> FunnyMeshes.head(key, m) },
+        key, name, QueenMeshes.SOURCE, 80, zoom, yan = yan, unique = true, bas = bas, figure = { m -> FunnyMeshes.figure(key, m) }, head = { m -> FunnyMeshes.head(key, m) },
     )
 
     /** PETHD-2912: a 667 pet with its own body and chat head, both with rounder shapes ([PetMeshes.rounded]). */
@@ -366,10 +367,10 @@ object DonatorPetTool {
             gear("clown", "Knockout Bob", 80, bas = GearMeshes.BOXING_BAS),
             // GEKKEPETS-2912 (owner 2026-12-29: "we gaan alle pets nu in een nieuwe chat maken"): seven funny ones ([FunnyMeshes]).
             funny("slippery_steve", "Slippery Steve", FunnyMeshes.APE_BAS),
-            funny("nana", "Drive-By Nana", FunnyMeshes.SLED_BAS),
+            funny("nana", "Drive-By Nana", FunnyMeshes.SLED_BAS, yan = 250),
             funny("bank_robber", "Bank Robber", GearMeshes.PLAIN_BAS, zoom = 6200),
             Pet(
-                "youre_fired", "You're Fired", 7585, 75, 3300, unique = true, neck = 1, bas = 1519, figure = { m -> FunnyMeshes.figure("youre_fired", m) },
+                "youre_fired", "You're Fired", 7585, 80, 3300, unique = true, neck = 1, bas = 1519, figure = { m -> FunnyMeshes.figure("youre_fired", m) },
                 heads = listOf(FunnyMeshes.YOURE_FIRED_HEAD),
             ),
             funny("broke_billy", "Broke Billy", FunnyMeshes.BEGGAR_BAS),

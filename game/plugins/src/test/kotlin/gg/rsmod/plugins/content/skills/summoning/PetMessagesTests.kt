@@ -153,7 +153,7 @@ class PetMessagesTests {
     fun `every pet a combat level of its own below the Steel titan`() {
         assertEquals(listOf(195, 210, 178, 162, 170, 174), BarrowsPets.Brother.values().map { it.combatLevel })
         assertEquals(
-            listOf(84, 140, 115, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 116, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160, 81, 81, 100, 92, 94, 90),
+            listOf(84, 140, 115, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 116, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160, 81, 81, 100, 92, 94, 90, 96, 88, 98, 95, 83, 87, 148),
             UniquePet.values().map { it.combatLevel },
         )
         // PETWENS-2912 (owner: "maak durial321 combat pet level 115"): Durial321 has the 115 Amlodd had, so Amlodd is 116 (his "volg je advies" 29-12).
@@ -167,6 +167,7 @@ class PetMessagesTests {
         val far =
             mapOf(
                 BarrowsPets.Brother.KARIL to 7, UniquePet.GHOST_QUEEN to 8, UniquePet.MORRIGAN to 6, UniquePet.COLD_BLOODED to 7,
+                UniquePet.DEATH to 6,
             )
         for (pet in FightingPet.ALL) {
             val expected = if (pet.combatClass == gg.rsmod.game.model.combat.CombatClass.MELEE) 1 else far[pet] ?: 9
@@ -212,7 +213,7 @@ class PetMessagesTests {
         }
         // Every pet that can cast ice tells it: Ahrim, Cold Blooded and Holy Smoke were left out.
         val freezers = FightingPet.ALL.filter { pet -> PetMessages.examples("Zezima", pet).you.any { "has FROZEN" in it } }.map { it.petName }
-        assertEquals(setOf("Blighted Ahrim", "Durial321", "Haunted Queen", "Cold Blooded", "Holy Smoke"), freezers.toSet())
+        assertEquals(setOf("Blighted Ahrim", "Durial321", "Haunted Queen", "Cold Blooded", "Holy Smoke", "Death"), freezers.toSet())
         val deadman = PetMessages.examples("Zezima", UniquePet.DEADMAN)
         assertTrue(ours("Deadman", "{p} strikes Iron Mike with VOIDWAKER lightning!") in deadman.you)
         assertTrue(PetMessages.line(PetMessages.THEIRS, "Zezima's pet Deadman", "{p} strikes you with VOIDWAKER lightning!") in deadman.opponent)
