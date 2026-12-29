@@ -44,6 +44,8 @@ object QueenPetTool {
         val bend: Int = 0,
         /** The sequence's own bytes with only its frames replaced, instead of a new sequence. */
         val copies: Boolean = false,
+        /** How long the last frame of a copy stays (client cycles of 20 ms), when the source's own holds it. */
+        val last: Int = 0,
         val down: (Int, Int) -> Double,
     )
 
@@ -78,6 +80,9 @@ object QueenPetTool {
             // SPELER-20261229-24 (owner: "de character voeten verdwijnen soms dan onder de grond haha"): the block of the Boxing gloves goes up to 27 deeper than their
             // stance (3677).
             grounded("boxing_hurt", 3679, 0, 9, 13, 21, 27, 23, 24, 24, 24, 20, 21, 21, 21, 13, 9, 4),
+            // GEKPETS-2912: Nana's blow from the sled holds its last frame for 400 seconds, and the client keeps a body where it is until its animation ends:
+            // she stayed tiles behind her enemy. The same blow, with an end.
+            Motion("nana_bite", 1464, copies = true, last = 14) { _, _ -> 0.0 },
         )
 
     /** [source] with the body lifted by [sunk] model units, frame by frame; delays, priorities and sounds stay the source's own. */
@@ -151,10 +156,11 @@ object QueenPetTool {
     private fun withFrames(
         data: ByteArray,
         group: Int,
+        last: Int,
     ): ByteArray {
         val (at, n) = framesAt(data)
         val from = at + 3 + n * 2
-        return data.copyOf(from) + u16(*IntArray(n) { it }) + u16(*IntArray(n) { group }) + data.copyOfRange(from + n * 4, data.size)
+        return (if (last > 0) data.copyOf(from - 2) + u16(last) else data.copyOf(from)) + u16(*IntArray(n) { it }) + u16(*IntArray(n) { group }) + data.copyOfRange(from + n * 4, data.size)
     }
 
     /** Where opcode 1 of a sequence is, and how many frames it names. */
@@ -232,7 +238,7 @@ object QueenPetTool {
                 }
                 // 15 = the client fills in between two frames.
                 val bytes =
-                    if (motion.copies) withFrames(requireNotNull(library.data(INDEX_SEQ, motion.source ushr 7, motion.source and 0x7F)), group) else ends(motion) + byteArrayOf(15, 1) + u16(frames.size) + u16(*delays.toIntArray()) + u16(*frames.indices.toList().toIntArray()) +
+                    if (motion.copies) withFrames(requireNotNull(library.data(INDEX_SEQ, motion.source ushr 7, motion.source and 0x7F)), group, motion.last) else ends(motion) + byteArrayOf(15, 1) + u16(frames.size) + u16(*delays.toIntArray()) + u16(*frames.indices.toList().toIntArray()) +
                         u16(*IntArray(frames.size) { group }) + (if (motion.still > 0) byteArrayOf() else byteArrayOf(2) + u16(frames.size)) + byteArrayOf(0)
                 mutations += CacheMutation(INDEX_SEQ, sequence ushr 7, sequence and 0x7F, bytes, "QUEENS-2712 seq $sequence ${motion.key}")
                 println("PLAN seq $sequence ${motion.key}: frames $group (${frames.size}, from ${motion.source})")

@@ -69,6 +69,17 @@ class FunnyPetsTests {
         assertNull(BarrowsPets.iceSpell(world, pet))
     }
 
+    /** The client keeps a body where it is until its animation ends: Nana's blow from the sled (1464) held its last frame for 400 seconds. */
+    @Test
+    fun `no pet's attack holds him in his place`() {
+        for (pet in UniquePet.values()) {
+            for (id in pet.attackAnimations) {
+                val anim = assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, id), "${pet.petName} $id")
+                assertTrue(anim.cycleLength <= 12, "${pet.petName}: $id takes ${anim.cycleLength} cycles")
+            }
+        }
+    }
+
     @Test
     fun `their specials are his table`() {
         assertEquals(

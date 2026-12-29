@@ -283,7 +283,7 @@ enum class UniquePet(
     NANA(
         "Drive-By Nana", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 88, 4, 3, 1, 1464, -1, 836, Sfx.CLANG1,
         -1, Sfx.HUMAN_LAUGH_2, Effect.NONE, Special.PAN_SLAM, scale = 80, props = listOf(Items.FRYING_PAN, Items.CHOCOLATE_CAKE),
-        defendSound = Sfx.FEMALE_HIT, deathSound = Sfx.FEMALE_DEATH,
+        defendSound = Sfx.FEMALE_HIT, deathSound = Sfx.FEMALE_DEATH, movesAs = "nana",
     ),
     BANK_ROBBER(
         "Bank Robber", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.ATTACK, 98, 4, 3, 1, 1665, 424, 836, Sfx.BLACKJACK_CRUSH,
