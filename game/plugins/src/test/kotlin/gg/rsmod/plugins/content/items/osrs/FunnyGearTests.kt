@@ -4,7 +4,7 @@ import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.content.combat.CombatAnimation
 import gg.rsmod.plugins.content.mechanics.moderation.AdminItems
-import gg.rsmod.plugins.content.skills.summoning.SummoningTestCache
+import gg.rsmod.plugins.content.mechanics.moderation.AdminItemsTests
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -12,7 +12,8 @@ import kotlin.test.assertTrue
 
 /** GRAPPIG-2912 (owner 2026-12-29: "importeer 50 hilarische dingen ... waaronder zoiezo de clown outfit"). */
 class FunnyGearTests {
-    private val definitions = SummoningTestCache.definitions
+    /** With items.yml: the slot and the hidden hands come from there, not from the cache. */
+    private val definitions = AdminItemsTests.definitions
 
     @Test
     fun `fifty items, each in the cache under its own name with an option and a slot to wear it`() {

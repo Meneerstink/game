@@ -27,6 +27,7 @@ import gg.rsmod.plugins.content.items.osrs.CrystalEquipment
 import gg.rsmod.plugins.content.items.osrs.Demonbane
 import gg.rsmod.plugins.content.items.osrs.DizanasQuiver
 import gg.rsmod.plugins.content.items.osrs.DragonfireShield
+import gg.rsmod.plugins.content.items.osrs.FunnyGear
 import gg.rsmod.plugins.content.items.osrs.PoweredStaves
 import gg.rsmod.plugins.content.items.osrs.RevenantBows
 import gg.rsmod.plugins.content.items.osrs.RevenantWeapons
@@ -173,6 +174,8 @@ object AdminItems {
     private fun copyKey(def: ItemDef): String {
         val osrs = def.id >= FIRST_OSRS_ID
         val name = def.name.trim().lowercase()
+        // The second colour of the beach boxing gloves has the same name and model: each funny piece is its own item.
+        if (FunnyGear.ALL.any { it.item == def.id }) return "$osrs|$name|${def.id}"
         return if (def.equipSlot < 0) "$osrs|$name" else if (def.grandExchange) "$osrs|$name|${def.id}" else "$osrs|$name|${def.equipSlot}|${def.maleWornModel}|${def.bonuses.joinToString(",")}"
     }
 
