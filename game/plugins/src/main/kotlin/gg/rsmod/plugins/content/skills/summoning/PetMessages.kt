@@ -137,6 +137,13 @@ object PetMessages {
             UniquePet.SCRAP to Line("{p} BITES {e} three times! Good boy!", "{p} BITES you three times!"),
             UniquePet.SUSHI_CHEF to Line("{p} serves {e} ALL YOU CAN EAT!", "{p} serves you ALL YOU CAN EAT!"),
             UniquePet.KNOCKOUT_BOB to Line("{p} FARTS on {e}! It's green!", "{p} FARTS on you! It's green!"),
+            UniquePet.SLIPPERY_STEVE to Line("{p} goes BANANAS on {e}! Two hits!", "{p} goes BANANAS on you! Two hits!"),
+            UniquePet.NANA to Line("{p} serves {e} a FACE FULL OF PAN!", "{p} serves you a FACE FULL OF PAN!"),
+            UniquePet.BANK_ROBBER to Line("{p} makes a DOUBLE WITHDRAWAL from {e}!", "{p} makes a DOUBLE WITHDRAWAL from you!"),
+            UniquePet.YOURE_FIRED to Line("{p} FIRES {e}! With Fire Surge!", "{p} FIRES you! With Fire Surge!"),
+            UniquePet.BROKE_BILLY to Line("{p} CRIES, then BONKS {e} with his bowl!", "{p} CRIES, then BONKS you with his bowl!"),
+            UniquePet.HEADLESS_BILLY to Line("{p} CRIES, then HEADBUTTS {e} by hand!", "{p} CRIES, then HEADBUTTS you by hand!"),
+            UniquePet.DEATH to Line("{p} wakes HER SKELETONS for {e}!", "{p} wakes HER SKELETONS for you!"),
         )
 
     val SOUL_SPLIT = Line("{p} prays SOUL SPLIT! Every hit heals!", "{p} prays SOUL SPLIT! Every hit heals!")
@@ -370,7 +377,7 @@ object PetMessages {
     ): Examples {
         val fight = mutableListOf(FIGHTS to 0)
         EFFECTS[pet]?.let { fight += it to exampleOfEffect(pet) }
-        if (pet.iceCycles > 0 || pet.effect == FightingPet.Effect.ICE || pet.ice != null || pet == BarrowsPets.Brother.AHRIM) fight += FREEZES to 0
+        if (pet.iceCycles > 0 || pet.effect == FightingPet.Effect.ICE || pet.ice.isNotEmpty() || pet == BarrowsPets.Brother.AHRIM) fight += FREEZES to 0
         SPECIALS[pet]?.let { fight += it to exampleOfSpecial(pet) }
         PRAYERS[pet]?.forEach { fight += it to 0 }
         if (pet == UniquePet.HOPELESS_CREATURE) fight += RISES to 0

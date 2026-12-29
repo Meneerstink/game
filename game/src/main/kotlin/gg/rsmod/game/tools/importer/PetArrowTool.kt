@@ -32,6 +32,8 @@ object PetArrowTool {
             Triple(3701, 366, SCALE), Triple(3702, 398, SCALE), Triple(3703, 3075, SCALE),
             // PETSPEC-2912: the Powershot, the Snapshot, Turmoil; the two godswords beside a bird no higher than a man's hip.
             Triple(3704, 250, SCALE), Triple(3705, 256, SCALE), Triple(3706, 2226, SCALE), Triple(3707, 2109, BIRD), Triple(3708, 1221, BIRD),
+            // GEKKEPETS-2912: Quick Smash, Fire Blast; 3715 is [CLOUD].
+            Triple(3716, 340, SCALE), Triple(3717, 3113, SCALE),
         )
 
     /** Every copy: its id, the graphic it is made of and its size of 128. */

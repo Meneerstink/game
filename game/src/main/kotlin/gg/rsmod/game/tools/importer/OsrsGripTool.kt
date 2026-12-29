@@ -17,7 +17,10 @@ import kotlin.math.abs
  * [TOLERANCE] for the decal lift); one that already matches the new shift is done. An offset is replaced only when it is the plain OSRS
  * byte or absent. Anything else is reported as FOREIGN and left alone. One transaction on both caches; a second run finds nothing.
  *
- * Usage: `[--apply]` (servers stopped for --apply).
+ * `--woman <item>` gives one weapon that did not come from OSRS, and that no woman ever got an offset for, the offset 667's own have ([WOMAN]): the
+ * Ascension crossbows hung under her hands, and between them was nothing (owner 2026-12-29: "laat gedeelte van handen onzichtbaar").
+ *
+ * Usage: `[--woman <item>] [--apply]` (servers stopped for --apply).
  */
 object OsrsGripTool {
     private const val INDEX_ITEM = 19
@@ -79,9 +82,27 @@ object OsrsGripTool {
 
     private fun femaleOffset(bytes: ByteArray): ByteArray? = ItemDefCodec.payloadOffsets(bytes).toMap()[126]?.let { bytes.copyOfRange(it, it + 3) }
 
+    /** In quarters of a model unit: 68 higher and 24 further back, as her body is than a man's. */
+    private val WOMAN = byteArrayOf(0, -17, 6)
+
+    private fun woman(
+        item: Int,
+        apply: Boolean,
+    ) {
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        val bytes = try { checkNotNull(library.data(INDEX_ITEM, item ushr 8, item and 0xFF)) { "no item $item" } } finally { library.close() }
+        val name = "${ItemDefCodec.readName(bytes)} $item"
+        val current = femaleOffset(bytes)
+        println("ITEM $name female offset ${current?.toList()} -> ${WOMAN.toList()}")
+        check(current == null || current.contentEquals(WOMAN)) { "$name has an offset of its own" }
+        val written = withFemaleOffset(bytes, WOMAN)
+        commit(if (current != null) emptyList() else listOf(CacheMutation(INDEX_ITEM, item ushr 8, item and 0xFF, written, "female grip $name", CacheItemProbeTool.sha1(bytes))), apply)
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
+        args.indexOf("--woman").takeIf { it >= 0 }?.let { return woman(args[it + 1].toInt(), apply) }
         val mutations = ArrayList<CacheMutation>()
         val foreign = ArrayList<String>()
         val dropped = mutableListOf<String>()
@@ -172,6 +193,13 @@ object OsrsGripTool {
         }
         println("SUMMARY models=${mutations.count { it.indexId != INDEX_ITEM }} items=${mutations.count { it.indexId == INDEX_ITEM }} models already=$modelsDone items already=$itemsDone foreign=${foreign.size}")
         foreign.forEach { println("FOREIGN $it") }
+        commit(mutations, apply)
+    }
+
+    private fun commit(
+        mutations: List<CacheMutation>,
+        apply: Boolean,
+    ) {
         if (mutations.isEmpty()) {
             println("NOTHING_TO_DO")
             return
