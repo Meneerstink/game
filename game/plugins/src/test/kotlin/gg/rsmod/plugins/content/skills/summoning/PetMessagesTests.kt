@@ -113,7 +113,8 @@ class PetMessagesTests {
             listOf(84, 140, 115, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 115, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160),
             UniquePet.values().map { it.combatLevel },
         )
-        assertEquals(FightingPet.ALL.size, FightingPet.ALL.map { it.combatLevel }.toSet().size)
+        // PETWENS-2912 (owner: "maak durial321 combat pet level 115"): the level Amlodd already had, the only two alike.
+        assertEquals(listOf(setOf(UniquePet.DURIAL321, UniquePet.AMLODD)), FightingPet.ALL.groupBy { it.combatLevel }.values.filter { it.size > 1 }.map { it.toSet<FightingPet>() })
         assertTrue(FightingPet.ALL.all { it.combatLevel < 230 })
     }
 
