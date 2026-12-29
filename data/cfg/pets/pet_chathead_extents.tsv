@@ -835,11 +835,11 @@
 16133	panel	49	35	39	43	Holy Smoke
 16135	dialogue	64	64	76	70	Jack the Rusher
 16135	panel	70	48	68	59	Jack the Rusher
-16148	dialogue	31	27	40	31	Scrap
-16148	panel	35	24	42	31	Scrap
-16150	dialogue	50	38	47	34	Holy Pecker
-16150	panel	55	34	52	34	Holy Pecker
-16152	dialogue	33	54	45	42	Hot Wing
-16152	panel	36	49	49	43	Hot Wing
-16154	dialogue	32	52	45	37	Tweet of Guthix
-16154	panel	34	48	49	37	Tweet of Guthix
+16148	dialogue	33	24	36	24	Scrap
+16148	panel	32	25	36	17	Scrap
+16150	dialogue	55	34	48	26	Holy Pecker
+16150	panel	50	34	44	19	Holy Pecker
+16152	dialogue	37	44	50	25	Hot Wing
+16152	panel	31	47	44	22	Hot Wing
+16154	dialogue	35	44	50	20	Tweet of Guthix
+16154	panel	32	47	44	17	Tweet of Guthix

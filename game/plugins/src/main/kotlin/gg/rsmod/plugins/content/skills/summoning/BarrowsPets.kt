@@ -1197,7 +1197,7 @@ object BarrowsPets {
             Special.ICE_CLEAVE -> Move(null, 1221, 0, GODSWORD_SOUND)
             Special.GOD_DRAIN -> if (brother == UniquePet.TWEET) Move(null, -1, 0, brother.attackSound, impactGraphic = 3160, impactSound = 1653) else null
             // He barks before he bites.
-            Special.GOOD_BOY -> Move(6562, -1, 0, Sfx.PET_DOG_BARK)
+            Special.GOOD_BOY -> Move(brother.riseAnimation, -1, 0, Sfx.PET_DOG_BARK)
             Special.BIG_BOO -> Move(null, -1, 0, Sfx.BIGGHOST_LAUGH)
             // The magic longbow's Powershot, which never misses, and the magic shortbow's Snapshot (ranged_specials.plugin.kts).
             Special.SNIPE -> Move(null, 250, 96, Sfx.POWERSHOT)

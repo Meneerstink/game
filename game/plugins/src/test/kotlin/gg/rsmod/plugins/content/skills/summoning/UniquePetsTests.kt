@@ -286,4 +286,15 @@ class UniquePetsTests {
         assertEquals(true, BarrowsPets.letsGo(BarrowsPets.STUCK_TICKS, ownersTarget = false))
         assertEquals(false, BarrowsPets.letsGo(100, ownersTarget = true))
     }
+
+    /** PETHD-2912 (owner 2026-12-29: "zijn voeten verdwijnen nu in de grond bij attack"). */
+    @Test
+    fun `Scrap bites, is hurt, falls and leaps with his feet above the ground`() {
+        PetShapes.load(java.io.File("../../data/cfg/pets"))
+        val own = listOf("scrap_bite", "scrap_hurt", "scrap_fall", "scrap_leap").map { assertNotNull(PetShapes.motion(it), it) }
+        val scrap = UniquePet.SCRAP
+        assertEquals(own, listOf(scrap.attackAnimation, scrap.blockAnimation, scrap.deathAnimation, scrap.riseAnimation))
+        for (seq in own) assertNotNull(SummoningTestCache.definitions.getNullable(gg.rsmod.game.fs.def.AnimDef::class.java, seq), "$seq")
+        assertEquals(scrap.riseAnimation, BarrowsPets.move(scrap)?.animation)
+    }
 }

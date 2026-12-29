@@ -41,8 +41,8 @@ enum class UniquePet(
     override val maxHit: Int,
     override val maxHitPlayers: Int,
     override val range: Int,
-    override val attackAnimation: Int,
-    override val blockAnimation: Int,
+    private val attack: Int,
+    private val block: Int,
     private val death: Int,
     override val attackSound: Int,
     override val stepSound: Int,
@@ -65,6 +65,8 @@ enum class UniquePet(
     /** Movements of his own (pet_stances.tsv): how he comes up out of the ground, how he falls. */
     private val risesAs: String? = null,
     private val fallsAs: String? = null,
+    /** PETHD-2912: how he bites, is hurt, falls and leaps with his feet above the ground: `<name>_bite`, `_hurt`, `_fall`, `_leap` of the same table. */
+    private val movesAs: String? = null,
     override val companion: PetCompanions.Kind? = null,
     private val arrival: Int? = null,
     override val iceCycles: Int = 0,
@@ -235,7 +237,7 @@ enum class UniquePet(
     SCRAP(
         "Scrap", 6968, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 25, 3, 2, 1, 6559, 6557, 6558, Sfx.DOG_ATTACK,
         Sfx.FOOT_TRAMP_1, Sfx.PET_DOG_BARK, Effect.HOLD, Special.GOOD_BOY, scale = 234, props = listOf(Items.BONES, Items.COOKED_MEAT),
-        rise = 6562, defendSound = Sfx.DOG_HIT, deathSound = Sfx.DOG_DEATH,
+        rise = 6562, defendSound = Sfx.DOG_HIT, deathSound = Sfx.DOG_DEATH, movesAs = "scrap",
     ),
 
     // SPELER-20261228-23 (owner 2026-12-28): the three birds of the gods, with the combat movements of every 667 bird (8310-8312). Their specials are their
@@ -271,8 +273,12 @@ enum class UniquePet(
             }
 
     /** He comes out ready to fight and drops where he stands when he is put away, as the brothers rise and fall apart. */
-    override val riseAnimation: Int get() = risesAs?.let { PetShapes.motion(it) } ?: rise ?: attackAnimation
-    override val deathAnimation: Int get() = fallsAs?.let { PetShapes.motion(it) } ?: death
+    override val riseAnimation: Int get() = risesAs?.let { PetShapes.motion(it) } ?: own("leap") ?: rise ?: attackAnimation
+    override val deathAnimation: Int get() = fallsAs?.let { PetShapes.motion(it) } ?: own("fall") ?: death
+    override val attackAnimation: Int get() = own("bite") ?: attack
+    override val blockAnimation: Int get() = own("hurt") ?: block
+
+    private fun own(move: String): Int? = movesAs?.let { PetShapes.motion("${it}_$move") }
     override val outSound: Int get() = arrival ?: super.outSound
     override val fallAnimation: Int get() = deathAnimation
 }
