@@ -73,7 +73,7 @@ object QueenPetTool {
             // his lowest paw is at each frame, measured on his own body with the client's animator, is what the whole body goes up.
             grounded("scrap_bite", 6559, 0, 23, 45, 48, 39, 25, 66, 63, 54, 41, 31, 0),
             grounded("scrap_leap", 6562, 0, 11, 9, 7, 18, 17, 35, 34, 22, 20, 16, 13),
-            grounded("scrap_hurt", 6557, 0, 28, 35, 47, 59, 58, 58, 59, 41, 51, 29, 0),
+            grounded("scrap_hurt", 6557, 0, 26, 33, 48, 67, 66, 66, 67, 43, 50, 27, 0),
             grounded("scrap_fall", 6558, 0, 3, 5, 7, 14, 24, 39, 82, 119, 71, 25, 17, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25),
         )
 

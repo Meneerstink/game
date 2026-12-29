@@ -56,6 +56,9 @@ object OsrsItemImportTool {
                 census.provenFreeHoles.filter { it in 1..SPOTANIM_MODEL_LIMIT }.sortedDescending()
         ).toMutableList()
 
+    /** PETHD-2912: the client draws the icon as large and as sharp as the window allows ([DonatorPetTool.WHOLE_BODY_PARAM], 1 = the shape as it is). */
+    private val SHARP_ICON = mapOf(DonatorPetTool.WHOLE_BODY_PARAM to 1)
+
     data class Spec(
         val upstreamId: Int,
         /** Also import the upstream noted variant (the item must carry an upstream notedId). */
@@ -1635,12 +1638,12 @@ object OsrsItemImportTool {
             // AAPJES-2912 (owner 2026-12-29: "alle 6 de osrs aapjes ! zsm zo hoogst mogelijke kwaliteit"): the six monkeys of Monkey Madness II that ride on one's back.
             "monkeys" to
                 listOf(
-                    Spec(24862), // Karamjan monkey
-                    Spec(24863), // Zombie monkey
-                    Spec(24864), // Maniacal monkey
-                    Spec(24865), // Skeleton monkey
-                    Spec(24866), // Kruk jr
-                    Spec(24867), // Princely monkey
+                    Spec(24862, rev667Params = SHARP_ICON), // Karamjan monkey
+                    Spec(24863, rev667Params = SHARP_ICON), // Zombie monkey
+                    Spec(24864, rev667Params = SHARP_ICON), // Maniacal monkey
+                    Spec(24865, rev667Params = SHARP_ICON), // Skeleton monkey
+                    Spec(24866, rev667Params = SHARP_ICON), // Kruk jr
+                    Spec(24867, rev667Params = SHARP_ICON), // Princely monkey
                 ),
         )
     }
