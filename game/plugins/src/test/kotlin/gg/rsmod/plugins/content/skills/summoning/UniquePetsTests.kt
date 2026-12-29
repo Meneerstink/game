@@ -49,6 +49,9 @@ class UniquePetsTests {
         @JvmStatic
         val STARTERS = setOf<FightingPet>(UniquePet.SCRAP, UniquePet.SUSHI_CHEF)
 
+        /** Free from Perdu for everybody (owner 2026-12-29 "2 pets ook open"). */
+        val OPEN = listOf<FightingPet>(UniquePet.SCRAP, UniquePet.SUSHI_CHEF, UniquePet.KNOCKOUT_BOB)
+
         fun reset() {
             Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File("does-not-exist"))
         }
@@ -79,7 +82,7 @@ class UniquePetsTests {
     fun `every fighting pet has an access row, the brothers Legendary, the new ones closed`() {
         assertEquals(FightingPet.ALL.map { it.petName }.toSet(), access.keys)
         BarrowsPets.Brother.values().forEach { assertEquals(PetAccess.LEGENDARY, access[it.petName], it.petName) }
-        UniquePet.values().forEach { assertEquals(if (it == UniquePet.SCRAP) PetAccess.GRATIS else PetAccess.DICHT, access[it.petName], it.petName) }
+        UniquePet.values().forEach { assertEquals(if (it in OPEN) PetAccess.GRATIS else PetAccess.DICHT, access[it.petName], it.petName) }
     }
 
     @Test
@@ -89,7 +92,7 @@ class UniquePetsTests {
         PetAccess.install(access)
         try {
             assertTrue(PetAccess.LEGENDARY.fromPerdu(legendary))
-            assertEquals(BarrowsPets.Brother.values().toList<FightingPet>() + UniquePet.SCRAP, FightingPet.ALL.filter { PetAccess.of(it).fromPerdu(legendary) })
+            assertEquals(BarrowsPets.Brother.values().toList<FightingPet>() + OPEN, FightingPet.ALL.filter { PetAccess.of(it).fromPerdu(legendary) })
             assertFalse(PetAccess.LOS.fromPerdu(legendary), "sold pets are not free")
             assertTrue(PetAccess.LOS.mayBringOut(mockk(relaxed = true)), "sold pets need no tier")
             PetAccess.install(emptyMap())

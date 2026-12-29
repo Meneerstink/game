@@ -44,6 +44,9 @@ val PERDU_MEMBER = "I'm a 78 Member. Do you have something for me?"
 /** BARROWS-PETS-2512, for 78 Legendary since 2026-12-26: the six Barrows pets, one of each. */
 val PERDU_LEGENDARY_PETS = "I'm a 78 Legendary Member. Do you have a pet for me?"
 
+/** The battle pets that are free for everybody (pet_access.tsv GRATIS; owner 2026-12-29 "2 pets ook open"). */
+val PERDU_FREE_PETS = "Do you have a free battle pet for me?"
+
 on_npc_option(npc = Npcs.PERDU, option = "talk-to") {
     player.queue {
         // OSRS Wiki "Breach (scenery)": "The player can find the location of the active breach by talking to Perdu".
@@ -53,15 +56,18 @@ on_npc_option(npc = Npcs.PERDU, option = "talk-to") {
         gg.rsmod.plugins.content.mechanics.death.PerduLostProperty.observe(player)
         val hasLost = gg.rsmod.plugins.content.mechanics.death.PerduReclaim.has(player)
         val memberGifts = gg.rsmod.plugins.content.mechanics.membership.Membership.hasClaims(player)
-        val legendaryPets = gg.rsmod.plugins.content.skills.summoning.BarrowsPets.claimable(player)
-        if (!hasBroken && !hasLost && !memberGifts && legendaryPets.isEmpty()) {
+        val (freePets, legendaryPets) =
+            gg.rsmod.plugins.content.skills.summoning.BarrowsPets.claimable(player).partition {
+                gg.rsmod.plugins.content.skills.summoning.PetAccess.of(it) == gg.rsmod.plugins.content.skills.summoning.PetAccess.GRATIS
+            }
+        if (!hasBroken && !hasLost && !memberGifts && legendaryPets.isEmpty() && freePets.isEmpty()) {
             chatNpc("I can repair and protect eligible equipment, and I return things you've lost - for a price.", wrap = true)
             return@queue
         }
         // N508 (owner 2026-11-01, bug 20261101-000701): a real dialogue - the player chooses what to ask. Before, his character said
         // "Can you repair this for me?" on his own as soon as a broken item was in the backpack.
         val choices = listOfNotNull(PERDU_REPAIR.takeIf { hasBroken }, PERDU_LOST.takeIf { hasLost }, PERDU_MEMBER.takeIf { memberGifts },
-            PERDU_LEGENDARY_PETS.takeIf { legendaryPets.isNotEmpty() }, PERDU_NOTHING)
+            PERDU_LEGENDARY_PETS.takeIf { legendaryPets.isNotEmpty() }, PERDU_FREE_PETS.takeIf { freePets.isNotEmpty() }, PERDU_NOTHING)
         when (optionText(choices) ?: return@queue) {
             PERDU_REPAIR -> {
                 chatPlayer(PERDU_REPAIR)
@@ -91,6 +97,15 @@ on_npc_option(npc = Npcs.PERDU, option = "talk-to") {
                 val brother = legendaryPets.firstOrNull { it.petName == choice } ?: return@queue
                 if (gg.rsmod.plugins.content.skills.summoning.BarrowsPets.claim(player, brother) != null) {
                     chatNpc("${brother.petName} is all yours. Come back for his brothers.", wrap = true)
+                }
+            }
+            PERDU_FREE_PETS -> {
+                chatPlayer(PERDU_FREE_PETS)
+                chatNpc("I do. They follow you and fight at your side. You can have one of each.", wrap = true)
+                val choice = optionText(freePets.map { it.petName } + PERDU_NOTHING, title = "Which pet would you like?") ?: return@queue
+                val pet = freePets.firstOrNull { it.petName == choice } ?: return@queue
+                if (gg.rsmod.plugins.content.skills.summoning.BarrowsPets.claim(player, pet) != null) {
+                    chatNpc("${pet.petName} is all yours.", wrap = true)
                 }
             }
             else -> chatPlayer(PERDU_NOTHING)
