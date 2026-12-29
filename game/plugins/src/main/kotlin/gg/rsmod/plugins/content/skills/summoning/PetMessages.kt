@@ -91,6 +91,7 @@ object PetMessages {
             UniquePet.HOLY_SMOKE to Line("{p} sets {e} ON FIRE! Burn!", "{p} sets you ON FIRE!"),
             UniquePet.JACK to Line("{p} DRINKS {e}'s blood and heals {n}!", "{p} DRINKS your blood and heals {n}!"),
             UniquePet.SCRAP to Line("{p} BITES {e}'s leg! No running!", "{p} BITES your leg! You can't run!"),
+            UniquePet.SUSHI_CHEF to Line("{p} rubs WASABI in {e}'s eyes! Burn!", "{p} rubs WASABI in your eyes!"),
         )
 
     val SPECIALS: Map<FightingPet, Line> =
@@ -134,6 +135,8 @@ object PetMessages {
             UniquePet.HOT_WING to Line("{p} hits {e} with ICE CLEAVE!", "{p} hits you with ICE CLEAVE!"),
             UniquePet.TWEET to Line("{p} CLAWS {e}! {n} Defence drained!", "{p} CLAWS you! {n} Defence drained!"),
             UniquePet.SCRAP to Line("{p} BITES {e} three times! Good boy!", "{p} BITES you three times!"),
+            UniquePet.SUSHI_CHEF to Line("{p} serves {e} ALL YOU CAN EAT!", "{p} serves you ALL YOU CAN EAT!"),
+            UniquePet.KNOCKOUT_BOB to Line("{p} FARTS on {e}! It's green!", "{p} FARTS on you! It's green!"),
         )
 
     val SOUL_SPLIT = Line("{p} prays SOUL SPLIT! Every hit heals!", "{p} prays SOUL SPLIT! Every hit heals!")

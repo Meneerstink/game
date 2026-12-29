@@ -352,9 +352,9 @@ object DonatorPetTool {
             creature("holy_pecker", "Holy Pecker", 6951, 128, 2000, body = 30489, head = 31145),
             creature("hot_wing", "Hot Wing", 6954, 128, 2000, body = 30486, head = 31149),
             creature("tweet", "Tweet of Guthix", 6957, 128, 2000, body = 30490, head = 31141),
-            // DUOPETS-2912 (owner 2026-12-29, his two screenshots): the names are still his to choose. The samurai is to be the second free starter pet.
-            gear("samurai", "Samurai", 80, bas = GearMeshes.KATANA_BAS),
-            gear("clown", "Boxing Clown", 80, bas = GearMeshes.BOXING_BAS),
+            // DUOPETS-2912 (owner 2026-12-29, his two screenshots): "Sushi Chef" is to be the second free starter pet; the clown is "knockout en dan iets simpels".
+            gear("samurai", "Sushi Chef", 80, bas = GearMeshes.KATANA_BAS),
+            gear("clown", "Knockout Bob", 80, bas = GearMeshes.BOXING_BAS),
         )
 
     val ALL = PETS + UNIQUE

@@ -386,7 +386,7 @@ object CombatConfigs {
             val lookId = if (weapon == -1) weapon else gg.rsmod.plugins.content.mechanics.deadman.CorruptedWeapons.presentationBase(weapon)
             gg.rsmod.plugins.content.items.osrs.OsrsWeaponLooks.blockAnimation(lookId)?.let { return it }
             // Before the class: the gloves are classed as a mace and blocked as one. The own block of 667, with the feet on the ground (QueenPetTool).
-            if (lookId in BOXING_GLOVES) return gg.rsmod.plugins.content.skills.summoning.PetShapes.motion("boxing_block") ?: Anims.BLOCK_BOXING_GLOVES
+            if (lookId in BOXING_GLOVES) return gg.rsmod.plugins.content.skills.summoning.PetShapes.motion("boxing_hurt") ?: Anims.BLOCK_BOXING_GLOVES
             val weaponAnimation = weapon.let { CombatAnimation.getItemAnimation(it, weaponType = pawn.getWeaponType()) }
             if (weaponAnimation != null) {
                 return weaponAnimation.blockAnimation.id

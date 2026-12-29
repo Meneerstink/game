@@ -153,11 +153,12 @@ class PetMessagesTests {
     fun `every pet a combat level of its own below the Steel titan`() {
         assertEquals(listOf(195, 210, 178, 162, 170, 174), BarrowsPets.Brother.values().map { it.combatLevel })
         assertEquals(
-            listOf(84, 140, 115, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 116, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160, 81, 92, 94, 90),
+            listOf(84, 140, 115, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 116, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160, 81, 81, 100, 92, 94, 90),
             UniquePet.values().map { it.combatLevel },
         )
         // PETWENS-2912 (owner: "maak durial321 combat pet level 115"): Durial321 has the 115 Amlodd had, so Amlodd is 116 (his "volg je advies" 29-12).
-        assertEquals(emptyList<Int>(), FightingPet.ALL.groupBy { it.combatLevel }.filterValues { it.size > 1 }.keys.toList())
+        // The two starters are as strong as each other (owner 2026-12-29).
+        assertEquals(emptyList<Int>(), (FightingPet.ALL - UniquePet.SUSHI_CHEF).groupBy { it.combatLevel }.filterValues { it.size > 1 }.keys.toList())
         assertTrue(FightingPet.ALL.all { it.combatLevel < 230 })
     }
 

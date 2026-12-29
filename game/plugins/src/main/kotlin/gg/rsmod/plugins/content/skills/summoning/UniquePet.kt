@@ -241,6 +241,19 @@ enum class UniquePet(
         rise = 6562, defendSound = Sfx.DOG_HIT, deathSound = Sfx.DOG_DEATH, movesAs = "scrap", hitpoints = 211,
     ),
 
+    // DUOPETS-2912 (owner 2026-12-29): "net als de scrap pet wordt dit ook een gratis pet bij t begin players krijgen dus 2 keuzes", "ornate katana style op
+    // Lunge", his "Even sterk als Scrap", "Wasabi" and "All You Can Eat" (three cuts, as Scrap's three bites). Closed until he says so.
+    SUSHI_CHEF(
+        "Sushi Chef", HUMAN, StyleType.STAB, FamiliarSkillFocus.CONTROLLED, 81, 3, 2, 1, Anims.ATTACK_LUNGE, Anims.BLOCK_GODSWORD, 836, Sfx.STABSWORD_STAB,
+        Sfx.FOOT_TRAMP_1, Sfx.SLICE_WATERMELON, Effect.BURN, Special.ALL_YOU_CAN_EAT, scale = 80, props = listOf(Items.RAW_TUNA, Items.KNIFE), hitpoints = 211,
+    ),
+
+    // The OSRS clown outfit and blue Boxing gloves (his screenshot 171145), "Scheetwolk". His numbers and his effect are still the owner's to choose.
+    KNOCKOUT_BOB(
+        "Knockout Bob", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 100, 5, 4, 1, Anims.HUMANOID_3678, Anims.BLOCK_BOXING_GLOVES, 836, -1,
+        Sfx.FOOT_TRAMP_1, Sfx.SWAMP_FART_2, Effect.NONE, Special.FART_CLOUD, scale = 80, props = listOf(Items.BAKED_BEANS, Items.PIE_DISH), movesAs = "boxing",
+    ),
+
     // SPELER-20261228-23 (owner 2026-12-28): the three birds of the gods, with the combat movements of every 667 bird (8310-8312). Their specials are their
     // god's own: Healing Blade of the Saradomin godsword, Ice Cleave of the Zamorak godsword, Claws of Guthix.
     HOLY_PECKER(

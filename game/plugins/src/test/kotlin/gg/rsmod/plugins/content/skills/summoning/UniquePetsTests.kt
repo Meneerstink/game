@@ -47,6 +47,8 @@ class UniquePetsTests {
 
         @AfterClass
         @JvmStatic
+        val STARTERS = setOf<FightingPet>(UniquePet.SCRAP, UniquePet.SUSHI_CHEF)
+
         fun reset() {
             Pets.load(File(DIR, "pets.tsv"), File(DIR, "pet_tiers.tsv"), File("does-not-exist"))
         }
@@ -56,9 +58,9 @@ class UniquePetsTests {
 
     @Test
     fun `his numbers, never higher than a Barrows pet, 6 ticks`() {
-        assertEquals(33, UniquePet.values().size)
-        assertEquals(listOf(4, 6, 5, 4, 5, 5, 7, 6, 5, 5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 6, 5, 5, 6, 3, 4, 4, 4), UniquePet.values().map { it.maxHit })
-        assertEquals(listOf(3, 4, 4, 3, 3, 3, 5, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 3, 3, 3), UniquePet.values().map { it.maxHitPlayers })
+        assertEquals(35, UniquePet.values().size)
+        assertEquals(listOf(4, 6, 5, 4, 5, 5, 7, 6, 5, 5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 6, 5, 5, 6, 3, 3, 5, 4, 4, 4), UniquePet.values().map { it.maxHit })
+        assertEquals(listOf(3, 4, 4, 3, 3, 3, 5, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 4, 3, 3, 3), UniquePet.values().map { it.maxHitPlayers })
         assertTrue(UniquePet.values().all { it.speed == 6 })
         val strongest = BarrowsPets.Brother.values().maxOf { it.maxHitPlayers }
         assertTrue(UniquePet.values().all { it.maxHitPlayers < strongest })
@@ -302,7 +304,9 @@ class UniquePetsTests {
     @Test
     fun `Scrap is level 81 with 211 hitpoints, the others keep 300, also after logging out`() {
         assertEquals(81 to 211, UniquePet.SCRAP.combatLevel to UniquePet.SCRAP.hitpoints)
-        assertTrue(FightingPet.ALL.all { it == UniquePet.SCRAP || (it.hitpoints == BarrowsPets.HITPOINTS && it.combatLevel > UniquePet.SCRAP.combatLevel) })
+        // Owner 2026-12-29: the second starter is "Even sterk als Scrap".
+        assertEquals(81 to 211, UniquePet.SUSHI_CHEF.combatLevel to UniquePet.SUSHI_CHEF.hitpoints)
+        assertTrue((FightingPet.ALL - STARTERS).all { it.hitpoints == BarrowsPets.HITPOINTS && it.combatLevel > UniquePet.SCRAP.combatLevel })
         val text = "1000000|w:211:Scrap|w:211:Witch"
         assertEquals(mapOf("Witch" to 211), BarrowsPets.decode(text, 1_000_000, 600).wounds, "211 of 211 is no wound")
         assertEquals(100, BarrowsPets.decode("1000000|w:100:Scrap", 1_000_000, 600).wounds["Scrap"])
