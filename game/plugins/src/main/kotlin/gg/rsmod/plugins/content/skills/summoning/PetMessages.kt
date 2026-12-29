@@ -148,7 +148,7 @@ object PetMessages {
 
     /** The god spells on somebody with nothing left to drain. */
     private val GOD_PLAIN =
-        mapOf(
+        mapOf<FightingPet, Line>(
             UniquePet.BATTLEMAGE_SARA to Line("Saradomin Strike on {e}!", "Saradomin Strike on you!"),
             UniquePet.BATTLEMAGE_ZAMMY to Line("Flames of Zamorak on {e}!", "Flames of Zamorak on you!"),
             UniquePet.BATTLEMAGE_GUTHIX to Line("Claws of Guthix on {e}!", "Claws of Guthix on you!"),
