@@ -765,6 +765,160 @@ HOMES | 12851 12083
 WORN | Jack lantern | Scythe | Infernal | Pumpkin
 """
 
+    private const val STEVE = """
+CHAT | >Why do you walk like that? | (happy)Like what? | >Like a monkey. | (angry)Junior walks like ME!
+CHAT | >Where did you find that banana? | (happy)In a tomb! With a big sign! | >What did the sign say? | (think)"Do not touch the banana."
+CHAT | >Is that monkey yours? | (confused)I'm his. He has the papers.
+CHAT | >Why are you called Slippery Steve? | (sad)It was a very long staircase.
+CHAT | (happy)Ask me what my favourite food is! | >Bananas? | (worried)I would never eat FAMILY!
+CHAT | >Are you all right? | (think)Yesterday I peeled my own sock and ate it. | >So... no? | (happy)It was DELICIOUS!
+CHAT | (happy)Knock knock! | >Who's there? | (happy)Banana! | >Banana who? | (laugh)Banana ME! Ook ook!
+CHAT | >Can you still talk to people normally? | (happy)Of course! Ook. | >You did it again. | (worried)Ook.
+HURT | (sad)I'm all bruised. | >I'll get a bandage. | (sad)Get a blender. It's too late.
+HOME | (happy)I can smell it! HOME! | >You were born here? | (happy)No! But look at all these TREES!
+WEARING | (happy)You look good enough to peel! | >Is that a compliment? | (happy)The highest one there is!
+FIRST | (worried)Uncle Bernard?! | >It's just a banana. | (angry)Say that to his WIFE!
+LAST | (happy)Junior! Snacks! | >Those are monkey nuts. | (think)We do NOT say that word at the table.
+STRANGER | (happy)Don't mind the smell! It's me!
+GREET | (happy)Ook! That means hello. Or give me your hat.
+HUSH | (sad)Fine. Junior will talk for me. In your sleep.
+LOUD | (happy)OOK OOK OOK! Oh, that felt good!
+HOMES | 11051 11569
+WORN | Banana | Monkey | Cursed | Jungle
+"""
+
+    private const val NANA = """
+CHAT | >Nana, what's for dinner? | (evil)Whoever asks.
+CHAT | >Should you be driving at your age? | (happy)I don't drive, dear. I aim.
+CHAT | >Where did you get that pan? | (happy)Wedding present. | >From whom? | (evil)From the late Mr Nana.
+CHAT | (think)You look thin. | >I'm wearing full armour. | (angry)It looks HUNGRY!
+CHAT | >Does that sled have brakes? | (confused)Brakes? | >To stop. | (laugh)Oh, people stop it for me, dear!
+CHAT | (happy)I made you a sweater! | >It has three arms. | (angry)Then grow one! It took me all week!
+CHAT | >Why the mask? | (evil)The bingo hall. | >What about it? | (happy)I always win, dear.
+CHAT | >Tell me a story, Nana. | (happy)Once there was a boy who didn't finish his plate. | >And then? | (evil)That's the end, dear.
+HURT | (sad)I've got a dent, dear. | >In your pan? | (angry)In my PRIDE! And my hip!
+HOME | (happy)I used to live just round the corner! | >Shall we visit? | (worried)Better not. They've still got my picture up.
+WEARING | (happy)Doesn't that look smart! | >Thanks, Nana. | (happy)Now stand up straight and it'll look smart on YOU!
+FIRST | (happy)Oh, a baby one! | >It's a normal pan. | (laugh)For a normal egg, dear!
+LAST | (happy)Cake! Who died? | >Nobody. | (evil)The night is young, dear.
+STRANGER | (happy)Hello, dear! Have you eaten? You will.
+GREET | (happy)There's my favourite! Tuck your shirt in!
+HUSH | (sad)Fine. I'll just sit here. In the dark. Alone.
+LOUD | (happy)Where was I? Oh yes! My knees! They...
+HOMES | 12850 12338
+WORN | Apron | Chef | Pan | Slippers
+"""
+
+    private const val ROBBER = """
+CHAT | >What's in the sack? | (happy)Nothing! | >It's jingling. | (worried)Nothing with coins in it!
+CHAT | >Why did you take the WHOLE bank? | (think)I didn't have time to fill in the form.
+CHAT | >Is that banker all right? | (happy)He's fine! He even wished me a nice day! | >Really? | (confused)Eleven hours ago. He's been quiet since.
+CHAT | >Do you ever feel guilty? | (sad)Every single day. | >Then stop! | (happy)On my days off, I mean every OTHER day.
+CHAT | (think)Do I look suspicious? | >You have a bank on your back. | (worried)But apart from that?
+CHAT | >How did you get it out of the door? | (confused)What door?
+CHAT | >What was your first job? | (happy)Bank guard! | >And? | (happy)I was very good at finding the bank.
+CHAT | >Can I get a loan? | (evil)Of course. | >What's the interest? | (happy)Oh, I'm VERY interested!
+HURT | (worried)Don't call a doctor! | >Why not? | (sad)I robbed him too.
+HOME | (worried)Act normal! | >There's an empty hole where the bank was. | (worried)I SAID ACT NORMAL!
+WEARING | (happy)Now THAT'S a getaway outfit! | >It's just my clothes. | (evil)Sure. "Your" clothes.
+FIRST | (happy)Oh, that's a nice one! | >You can have it. | (confused)HAVE it? But then it's not stealing!
+LAST | (happy)Coins! | >They're mine. | (evil)Say hello to them from me later.
+STRANGER | (evil)Which pocket do you keep it in? Just curious.
+GREET | (worried)You weren't followed, were you?
+HUSH | (happy)Silent mode. I do my best work in it.
+LOUD | (happy)THIS IS A ROBB... sorry. Habit.
+HOMES | 12597 12598
+WORN | Rogue | Mask | Balaclava | Prison
+"""
+
+    private const val FIRED = """
+CHAT | >Why did they fire you? | (sad)I asked for a raise. | >How much? | (sad)One herring.
+CHAT | >What did you do there? | (think)In fifteen years nobody ever told me.
+CHAT | >What's in the box? | (sad)A stapler. A mug. My youth.
+CHAT | >Have you found a new job? | (happy)I had an interview! | >How did it go? | (sad)They asked where I see myself in five years. I cried.
+CHAT | >Nice cape! | (happy)I set the office on fire and it came with me! | >WHAT? | (worried)I mean... it was a gift.
+CHAT | >Did your colleagues say goodbye? | (sad)They sent a card. | >That's nice! | (angry)It said "Dear Kevin"! I'm not KEVIN!
+CHAT | (think)Could you be my reference? | >What should I say? | (sad)That I exist.
+CHAT | >You could start your own company! | (happy)I did! I'm the boss now! | >And? | (sad)I fired myself on Tuesday.
+HURT | (sad)I'd like to call in sick. | >You don't have a job. | (sad)Let me have this.
+HOME | (happy)The old neighbourhood! | >It's a block of ice. | (sad)It was open-plan.
+WEARING | (think)Smart. Are you in management? | >No. | (happy)Then I like it!
+FIRST | (happy)The job page! | >Anything good? | (sad)"Wanted: mop." That's how it starts.
+LAST | (worried)A herring... that's all I asked for... | >You can have it. | (sad)Fifteen years, and you just... GIVE it?
+STRANGER | (happy)Are you hiring? I'm good with boxes!
+GREET | (happy)Good morning! You're late. I'm joking. Please keep me.
+HUSH | (sad)A meeting without me. Just like old times.
+LOUD | (happy)Can everybody hear me? You're on mute! No, YOU are!
+HOMES | 10558 10559
+WORN | Tie | Suit | Fire cape | Penguin
+"""
+
+    private const val BROKE = """
+CHAT | >What happened to your clothes? | (happy)I doubled them! | >And then? | (sad)I doubled them again.
+CHAT | >Why a barrel? | (think)It's a one-bedroom.
+CHAT | (happy)Lend me a coin! I'll give you two back! | >When? | (think)How long do you live?
+CHAT | >You should stop gambling. | (happy)I can stop any time! | >Really? | (happy)Want to bet?
+CHAT | >What did you lose first? | (sad)My sword. | >And last? | (sad)My eyebrows. He wanted to see me do it.
+CHAT | >There's one coin in your bowl. | (worried)Shh! That's my retirement!
+CHAT | (think)You know what they say about money. | >What? | (sad)I don't know. I couldn't afford the book.
+CHAT | >Do you want some clothes? | (happy)Really?! What are they WORTH?! | >Forget it.
+HURT | (sad)I can't afford to die. | >I'll pay for the healer. | (happy)Can I have it in cash?
+HOME | (worried)That's where it happened. | >Shall we leave? | (happy)One game! ONE! I can feel it!
+WEARING | (sad)I used to dress like that. | >What happened? | (sad)A man called Lucky.
+FIRST | (happy)A second bowl! Now I have a dinner set! | >You have no dinner. | (sad)One dream at a time.
+LAST | (worried)Is that... are those... REAL ones? | >They're coins, yes. | (happy)Can I smell them?
+STRANGER | (happy)Spare a coin? A button? Your boots?
+GREET | (happy)Hello, my rich friend! How is my favourite wallet?
+HUSH | (sad)Quiet is all I've got left. Here, take that too.
+LOUD | (happy)ALMS! ALMS! Buy one, get none free!
+HOMES | 13362 13363
+WORN | Barrel | Rags | Beggar | Bowl
+"""
+
+    private const val HEADLESS = """
+CHAT | >How did you lose your head? | (happy)Fair and square! Best of three!
+CHAT | >How can you talk without a neck? | (confused)...I'd never thought about it. | (worried)Now I can't breathe! Why did you SAY that?!
+CHAT | >Does it hurt? | (happy)Only when I laugh! | >Why then? | (sad)I drop it.
+CHAT | >Is Broke Billy your brother? | (happy)My twin! He lost everything. I only lost this!
+CHAT | (think)Can you hold this for a second? | >Your HEAD? | (happy)I want to know what I look like from behind!
+CHAT | >Who won your head? | (think)Nice man. He gave it back. | >Why? | (sad)It kept talking.
+CHAT | >Why not put it back on? | (happy)I did, once! | >And? | (worried)Backwards. I walked into the sea.
+CHAT | >What do you miss the most? | (sad)Scarves.
+HURT | (sad)I've got a splitting headache. | >And your body? | (confused)I'll ask. ...It's not answering.
+HOME | (happy)Lovely old house! I lost my head over it! | >Really? | (laugh)No! At the dice! But it sounded nice!
+WEARING | (happy)Nice helmet! | >Do you want to try it? | (think)Where would I put it? No, really. WHERE?
+FIRST | (happy)Hello, you! | >That's a skull. | (sad)He's a good listener. No ears, though.
+LAST | (happy)You're going to sew me back on?! | >I can try. | (worried)Have you ever sewn anything? | >No.
+STRANGER | (happy)My eyes are down here!
+GREET | (happy)Heads up! I'm here! And also a bit lower!
+HUSH | (sad)I'll put a hand over my mouth. It's right there.
+LOUD | (happy)FREE! Do you know what my own palm TASTES like?!
+HOMES | 12340 12339
+WORN | Headless | Pumpkin | Jack lantern | Skull
+"""
+
+    private const val ASCENSION = """
+CHAT | >Can I help you? | (angry)That depends. Are you the manager? | >No. | (angry)Then no.
+CHAT | >Why are you yellow? | (happy)It's a spray tan. | >It's very... bright. | (evil)So is the light at the end of the tunnel. Want to see it?
+CHAT | >Is your monkey dead? | (angry)He's a VINTAGE monkey!
+CHAT | >Where did you get two crossbows? | (happy)I returned one. | >But you have two. | (evil)They gave me another one to make me go away.
+CHAT | >Where do the skeletons come from? | (think)They asked if I wanted the receipt. | >And? | (evil)I wanted to see the manager.
+CHAT | (angry)I've been here for one minute and nobody has offered me a drink! | >We're in a field. | (angry)Then who runs this field?!
+CHAT | >Do you ever smile? | (happy)This IS my smile. | >It's scary. | (happy)Thank you!
+CHAT | >Can I try on the hat? | (angry)NO! | >Just for a second? | (evil)The last man who asked is holding my door. As a doorstop.
+HURT | (angry)Look at me! I'm chipped! | >I'll find a healer. | (angry)A GOOD one! With reviews!
+HOME | (happy)At last, civilisation! | >You like it here? | (angry)It's filthy! I'll have a word with someone!
+WEARING | (think)Hm. | >What? | (happy)Nothing, sweetie. It's very... brave.
+FIRST | (angry)Is that MY hat?! | >No, it's mine. | (evil)It was yours. Past tense.
+LAST | (laugh)One crossbow? How cute! | >It works fine. | (happy)I'm sure it does its best.
+STRANGER | (angry)You! Do you work here?
+GREET | (angry)You're late. I've already complained.
+HUSH | (angry)Did you just SHUSH me?!
+LOUD | (happy)Good! Because I've got a LIST!
+HOMES | 12854 12342
+WORN | Infinity | Third-age | Ascension | Mystic
+"""
+
     private val TEXTS: Map<UniquePet, String> =
         mapOf(
             UniquePet.LIL_CHICKEN to CHICKEN,
@@ -799,6 +953,13 @@ WORN | Jack lantern | Scythe | Infernal | Pumpkin
             UniquePet.SCRAP to SCRAP,
             UniquePet.SUSHI_CHEF to SUSHI,
             UniquePet.KNOCKOUT_BOB to BOB,
+            UniquePet.SLIPPERY_STEVE to STEVE,
+            UniquePet.NANA to NANA,
+            UniquePet.BANK_ROBBER to ROBBER,
+            UniquePet.YOURE_FIRED to FIRED,
+            UniquePet.BROKE_BILLY to BROKE,
+            UniquePet.HEADLESS_BILLY to HEADLESS,
+            UniquePet.ASCENSION to ASCENSION,
             UniquePet.HOLY_PECKER to PECKER,
             UniquePet.HOT_WING to WING,
             UniquePet.TWEET to TWEET,

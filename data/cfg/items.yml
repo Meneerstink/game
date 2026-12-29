@@ -323145,3 +323145,87 @@
   tradeable: false
   weight: 1.0
   equipment: null
+- id: 26619
+  name: "Slippery Steve"
+  examine: "He says the monkey is in charge."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26621
+  name: "Drive-By Nana"
+  examine: "Nobody leaves her table hungry. Or awake."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26623
+  name: "Bank Robber"
+  examine: "He took the whole bank. The banker came with it."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26625
+  name: "You're Fired"
+  examine: "Fifteen years of loyal service, all in one box."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26627
+  name: "Broke Billy"
+  examine: "He bet it all. The barrel is on loan."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26629
+  name: "Headless Billy"
+  examine: "He always keeps a cool head in hand."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26631
+  name: "Crossbow Karen"
+  examine: "She has a complaint. It's loaded."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26633
+  name: "Slippery Steve remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26634
+  name: "Drive-By Nana remote"
+  examine: "Her next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26635
+  name: "Bank Robber remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26636
+  name: "You're Fired remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26637
+  name: "Broke Billy remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26638
+  name: "Headless Billy remote"
+  examine: "His next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null
+- id: 26639
+  name: "Crossbow Karen remote"
+  examine: "Her next attack is what you press."
+  tradeable: false
+  weight: 1.0
+  equipment: null

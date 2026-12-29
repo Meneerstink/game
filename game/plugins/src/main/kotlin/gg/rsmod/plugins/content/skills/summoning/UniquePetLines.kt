@@ -1498,6 +1498,307 @@ RANDOM | I've been knocked out ninety times. Undefeated in falling. | Why is eve
 FIGHT_JOKE | OW! I punched myself again! Who's winning? | Time out! My wig is on backwards! | Hit me again! I think you fixed my back! | Don't squeeze me! I had beans TWICE today! | I can't feel my face! Is it still funny? | One wrong punch and these trousers come down! | That one came out the wrong end! Keep fighting! | Is it warm in here or did I sit on something? | Left! Right! Left! No, MY left! | My trainer is a balloon and he says GO HOME! | I know your face! It was on a plunger! | Uppercut! Lowercut! HAIRCUT! | Somebody stop the fight! I need the toilet!
 """
 
+    private const val STEVE = """
+APPEARS | Ook ook! I mean, hello! | Who called for a hero with extra potassium? | Nobody look at my bottom! It's a monkey thing!
+PUT_AWAY | Back in the bunch! | I'll be ripe when you need me!
+FIGHTS | Time to go bananas! | Junior, hold my hat! No, don't eat it! | Prepare to be PEELED!
+FIGHTS_PLAYER | You're about to slip up, friend! | I'll split you like a sundae! | Smell that? That's fear. And fruit.
+PLAYER_ATTACKS | Hey! He's bruising the boss! | Junior! Bite him! No? Fine, I'll do it! | You mess with one banana, you get the bunch!
+NPC_ATTACKS | Is that thing after my lunch?! | Back off! This fruit is TAKEN!
+BOSS | That's a big one. Is there a small one?
+OWNER_ZERO | Even Junior hits harder, and he's asleep! | Was that a hit or a hint? | Zero! Like the days since I last slipped! | You swing like a wet noodle!
+OWNER_BIG_HIT | OOK OOK OOK! | THAT'S a smoothie! | Junior is clapping! With his FEET!
+OWNER_HURT | You've got a brown spot! | Boss, you're leaking juice! | He's turning you into jam!
+OWNER_LOW | Eat something! ANYTHING! Not me! | You look overripe! EAT! | Boss! You're going black! That's the last stage!
+NO_FOOD | No food? ...Don't look at my hat like that.
+BOTH_LOW | We're both mush, boss!
+OWNER_EATS | Five a day, boss! | Needs more banana!
+ENEMY_EATS | He's eating! And he's not SHARING! | Swallow the peel too, coward!
+ENEMY_PRAYS | Praying? Nobody prays against fruit!
+ENEMY_RUNS | Watch your step! I dropped something! | Run! It only makes the slipping funnier!
+PET_MISSES | I slipped! On my own weapon! | It's a banana! It BENDS! | Junior covered my eyes again! | That was a warning wobble!
+EFFECT | Potassium, baby! | Peel the pain!
+SPECIAL | BANANA SPLIT! | One for you, one for the monkey! | LEFT PEEL! RIGHT PEEL! | This is BANANAS!
+WEAK | I'm getting soft! Put me in a cake! | Junior... tell the others... I was a pineapple...
+DEFEATED | I finally... slipped... | Bury me... in custard...
+KILL_PLAYER | He slipped on a Steve! | Clean up in the Wilderness! | And THAT is why you watch the floor!
+WINS | Fruit always wins! | Junior, write that down! | Beaten by a banana! Tell everyone!
+OWNER_DIES | Boss? ...Can Junior have your boots?
+OWNER_DIES_PLAYER | He peeled my boss!
+OWNER_DIES_WEAK | Killed by THAT? I've been hurt worse by yoghurt!
+TELEPORT | Whee! Junior threw up in my hat!
+PRAYER_OUT | Out of prayer! Try a banana. I always do.
+SKULL | A skull on your head! Mine's fruit. Mine's better.
+RUN_OUT | Tired? I have four legs when I want to.
+GOOD_DROP | Is it a banana? NO? Still good! | Shiny! Junior wants to lick it!
+BAD_DROP | I'd throw that at people.
+LEVEL | You levelled! I'd clap, but I'm holding a banana! | Ripe! You're getting RIPE!
+BANK | Three thousand items and not one bunch. Sad.
+AFK | He's not moving. Junior, poke him. | I'm not crazy, I'm a-peeling!
+SKILL | You train like that. I train hanging upside down. | Work, work, work. When is it nap in a tree?
+CARRY | I hid your stuff under the bananas. Junior sat on it.
+RANDOM | I'm not lost. The jungle is. | Junior isn't a pet. He's my lawyer. | People stare. It's the trousers. | They told me not to touch the cursed one. I touched it. | Some men have a plan. I have a banana.
+FIGHT_JOKE | He's got a real weapon! Why don't I have a real weapon?! | Hold on! Junior needs the toilet! | Hit him where it's bruised! | Ow! That was my good banana! | I learned this move from a gibbon! | Stop hitting my hat! It's a FAMILY hat! | Junior says go left! Junior is an idiot! | My trousers are splitting! Banana split! GET IT?! | Is anybody else hungry? | Don't make me open the second banana! | One more hit and I'm fruit salad! | I'd surrender, but I don't know how to in monkey!
+"""
+
+    private const val NANA = """
+APPEARS | Dinner is served. | Who wants seconds? | Out of the way! No brakes!
+PUT_AWAY | Fine! But I'm leaving the oven on! | It's past my bedtime anyway.
+FIGHTS | Come here and get your dinner! | You look thin. Let me fix that. | Hold still, sweetie. This one's hot!
+FIGHTS_PLAYER | Does your mother know you're out here? | I've swatted bigger flies than you, dear! | Take that hat off at my table!
+PLAYER_ATTACKS | You leave my grandchild ALONE! | Oh, you have done it now, young man! | Hands off! That child hasn't had dessert!
+NPC_ATTACKS | Shoo! SHOO! | Not on my clean floor!
+BOSS | My, what a big boy. I'll need a bigger pan.
+OWNER_ZERO | Put your back into it, dear! | Zero! And you had such a big breakfast! | My knitting hits harder! | Is that how your grandfather taught you? He was useless too!
+OWNER_BIG_HIT | That's my little angel! | Ooh! Right in the dentures! | I'll put that one on the fridge!
+OWNER_HURT | You're bleeding on your nice shirt! | Walk it off, sweetie! | Come here, I'll spit on a hanky!
+OWNER_LOW | You haven't touched your food! EAT! | EAT! There are hungry goblins out there! | One more bite, dear! For Nana! NOW!
+NO_FOOD | No food?! And who said they weren't hungry?!
+BOTH_LOW | Neither of us is seeing dessert, dear!
+OWNER_EATS | Good. Now your vegetables. | Elbows off the table!
+ENEMY_EATS | Is that shop-bought? Disgusting. | He chews with his mouth open!
+ENEMY_PRAYS | You can pray, dear, but you're still getting dinner!
+ENEMY_RUNS | I've got a sled, sweetie. Run faster. | You haven't finished your plate!
+PET_MISSES | I left my glasses in the oven! | Stand still! Nana's hip is bad! | I meant to hit the one on the left! | It's heavy! YOU swing it!
+EFFECT | A dash of salt! | Extra crispy!
+SPECIAL | EAT IRON, YOUNG MAN! | Pancake time! | Mind your head, dear! | WHO WANTS PAN?!
+WEAK | My hip! No, the other hip! | Fetch my pills, dear. And a bigger pan.
+DEFEATED | You're out... of the will... | Turn off... the oven...
+KILL_PLAYER | He's sleeping now. How sweet. | And no leftovers! | Next time, wipe your feet!
+WINS | All done! Who's washing up? | They just don't cook them like that any more. | Clean plate! Good boy!
+OWNER_DIES | I told you to wear a scarf.
+OWNER_DIES_PLAYER | I'm telling his mother!
+OWNER_DIES_WEAK | You died to THAT? I'm telling everyone at bingo.
+TELEPORT | My hat! My teeth! Go back!
+PRAYER_OUT | Out of prayer? I've got a cough drop.
+SKULL | What's that on your head? Take it off. We have guests.
+RUN_OUT | Out of breath? I'm eighty-four, dear.
+GOOD_DROP | Ooh! That'll pay for the bingo! | Lovely! Put it with the good silver!
+BAD_DROP | It's the thought that counts, dear. It was a bad thought.
+LEVEL | Look how big you're getting! | A level! I'll knit you a sweater! An itchy one!
+BANK | You keep EVERYTHING. Just like your grandfather.
+AFK | Don't slouch, dear. | He's asleep with his eyes open. Just like at church.
+SKILL | Hard work never killed anyone. This pan did. | In my day we did that uphill. In the snow. Twice.
+CARRY | I put a sandwich in with your things, dear.
+RANDOM | I got this sled for a fiver. The boy was still on it. | Don't tell the others, but you're my favourite. | The pan runs in the family. So does the running. | I'm not speeding, officer. I'm falling. | You look pale. Are you eating?
+FIGHT_JOKE | Tuck your shirt in while I'm hitting you! | This hurts me more than... no, it doesn't! | Who taught you to stand like that?! | I had my hair done for this! | Stop crying or I'll give you soup! | I've buried two husbands and a goat, sweetie! | Say please before you hit me! | My teeth! Nobody step on my teeth! | That's no way to treat a lady with a pan! | You missed a spot! So did I! Come here! | When I'm done you can lick the pan! | You call that a punch? I call that a tickle, dear!
+"""
+
+    private const val ROBBER = """
+APPEARS | Nobody move! This is a robbery! | He said the bank was open! | Keep the engine running! We have an engine, right?
+PUT_AWAY | I want to call my lawyer! | You'll never take me ali... oh, it's you.
+FIGHTS | Give me all your hitpoints! | Nobody gets hurt! Except you! | Hands up! No, higher! No, that's silly!
+FIGHTS_PLAYER | Your money or your life! I'm taking both! | Nice gear. It'd look better in my sack. | This won't take long. I'm parked on a banker!
+PLAYER_ATTACKS | Hey! I was robbing him FIRST! | You picked the wrong gang! | Witness! We've got a WITNESS!
+NPC_ATTACKS | Is he security?! | You're not on the plan!
+BOSS | That's one big guard. Did we plan for this?
+OWNER_ZERO | Zero? That's my bank balance! | You couldn't crack an egg! | Subtle. Too subtle. Hit him! | Were you trying to pick his pocket?
+OWNER_BIG_HIT | Now THAT'S a withdrawal! | You cracked him like a safe! | With interest!
+OWNER_HURT | You're losing funds, boss! | Boss! There's a hole in you! | That's coming out of YOUR share!
+OWNER_LOW | You're nearly bankrupt! EAT! | EAT, or I get your half! | Abort the heist! EAT SOMETHING!
+NO_FOOD | I packed for a robbery, not a picnic!
+BOTH_LOW | We're both in the red!
+OWNER_EATS | Is that evidence? Good, eat it! | Chew faster! The guards are coming!
+ENEMY_EATS | He's making a deposit! | That fish was mine! I stole it first!
+ENEMY_PRAYS | No prayers! This is a cash business!
+ENEMY_RUNS | He's getting away! That's MY job! | Stop, thief! Ha! Always wanted to say that!
+PET_MISSES | I've got a whole bank on my back! | These eye holes don't line up! | The banker kicked me! | I was aiming for your wallet!
+EFFECT | Finders keepers! | I'll take that!
+SPECIAL | DOUBLE WITHDRAWAL! | That's the fee! And THAT'S the tax! | Closing time! TWICE! | Insert face here!
+WEAK | They got me! Hide the sack! | Tell the banker... he can get down now...
+DEFEATED | It was... an inside job... | The money... is under... the...
+KILL_PLAYER | Account closed! | Check his pockets! Check his OTHER pockets! | We were never here!
+WINS | Easy money! | Like taking candy from a banker! | Split it! Ninety for me, ten for you!
+OWNER_DIES | More for me!
+OWNER_DIES_PLAYER | He robbed ME of my boss!
+OWNER_DIES_WEAK | Beaten by that? I'm changing gangs.
+TELEPORT | The perfect getaway! Did we get everything?
+PRAYER_OUT | You're overdrawn on prayer!
+SKULL | A skull? You're wanted! WELCOME TO THE GANG!
+RUN_OUT | Run! RUN! Why aren't you RUNNING?!
+GOOD_DROP | In the sack! Quick! Before anyone sees! | We're RICH! I mean, YOU'RE rich! Wink!
+BAD_DROP | I risked prison for that?
+LEVEL | Promoted! You're now chief lookout! | Level up! Bigger banks for us!
+BANK | Act natural. ACT NATURAL! | Ooh. This one has no roof camera.
+AFK | Is he casing the place? Good boy. | Psst! The guard is looking at us!
+SKILL | Honest work? I feel ill. | You could just steal that, you know.
+CARRY | Your stuff's in the sack. What stuff? Exactly.
+RANDOM | I only wanted a small loan. | The banker says he likes it up there. He says it a lot. | I tried robbing a poor man once. He gave me a coin. | It's not stealing if you run fast enough. | Plan A failed. Plan B is also Plan A.
+FIGHT_JOKE | Mind the glass! That's a deposit! | The banker would like to say something! No? Good! | Can we do this in small notes? | My mask itches! Time out! | I should have robbed a bakery! | Hit the sack! No, not MY sack! | He's seen my face! Oh wait. He hasn't. | Is this going to be on my record? | Stand behind the line, sir! | Who's guarding my horse?! | I'm not fat! It's all cash! | Your call is important to us! Please HOLD!
+"""
+
+    private const val FIRED = """
+APPEARS | 15 years. No goodbye cake. | Is this the new job? | I kept the stapler. They'll never find it.
+PUT_AWAY | Let go. Again. | Right. I'll clear my desk.
+FIGHTS | I have fifteen years of ANGER in this box! | Let's take this outside! I live there now! | Per my last email: DIE!
+FIGHTS_PLAYER | You look just like my manager! | Do you have an appointment for this beating? | Let's talk about your performance!
+PLAYER_ATTACKS | This is going in my report! | That's a hostile work environment! | HR! Somebody call HR!
+NPC_ATTACKS | I don't even work here! | Take a number!
+BOSS | A boss? A BOSS?! I hate bosses!
+OWNER_ZERO | That does not meet expectations. | Zero. We'll discuss it in your review. | I've seen printers work better than that! | Let's circle back to that swing.
+OWNER_BIG_HIT | Employee of the month! | That deserves a bonus! Not that I ever got one! | Outstanding results this quarter!
+OWNER_HURT | Take a sick day! | Is that covered by our insurance? | You're bleeding on my paperwork!
+OWNER_LOW | Lunch break! NOW! | You're about to be terminated! EAT! | EAT! I can't lose two bosses in one week!
+NO_FOOD | Somebody stole our lunch from the fridge! It was Dave!
+BOTH_LOW | We're being downsized!
+OWNER_EATS | Lunch is thirty minutes. Unpaid. | Microwaving fish? In an open office?
+ENEMY_EATS | Is that my yoghurt? It had my NAME on it! | No eating at your desk!
+ENEMY_PRAYS | Prayer isn't in your job description!
+ENEMY_RUNS | You can't resign! I'm firing you! | Leaving early? On a TUESDAY?
+PET_MISSES | I need glasses. I had no dental either. | It's hard with a box in your flippers! | That was a pilot project! | Error! Paper jam!
+EFFECT | You're on thin ice! | Consider this a written warning!
+SPECIAL | YOU'RE FIRED! | Clear your desk! | HOT OFF THE PRESS! | This is my two weeks' notice!
+WEAK | I'm burning out! | I can feel my pension leaving my body...
+DEFEATED | Out... of... office... | Kind regards... me...
+KILL_PLAYER | Position closed! | We've decided to go in another direction! | Security will escort your corpse out!
+WINS | Case closed! File it under D! | Meeting adjourned! | That could have been an email!
+OWNER_DIES | Great. Unemployed again.
+OWNER_DIES_PLAYER | Hostile takeover! HOSTILE TAKEOVER!
+OWNER_DIES_WEAK | Outsourced. To THAT.
+TELEPORT | Business trip! Who's paying?
+PRAYER_OUT | Your prayer budget has been cut.
+SKULL | That skull is not in the dress code.
+RUN_OUT | You're out of energy. I've been out since year three.
+GOOD_DROP | A raise! A REAL raise! | Put it on the company account! MY company!
+BAD_DROP | It's a pen. After fifteen years, it's a pen.
+LEVEL | Promoted! I waited fifteen years for that! | Congratulations. The cake was cut from the budget.
+BANK | Look at them. Desks. Chairs. A PENSION.
+AFK | Paid by the hour, I see. | He's in a meeting with himself.
+SKILL | Look busy! He's walking past! | I put that on my CV once. It was a lie.
+CARRY | Your things are in the box, next to my shattered dreams.
+RANDOM | I trained the guy who replaced me. He's a mop. | My wife thinks I'm at work. | Fifteen years on ice and they gave me the cold shoulder. | I was in charge of the coffee. THE COFFEE. | The plant in this box is plastic. It still died.
+FIGHT_JOKE | Can you sign here for this beating? | I'm not angry! I'm just DISAPPOINTED! And angry! | Watch the box! That's my whole life in there! | My tie! You touched my TIE! | I used to do this with a keyboard! | Let's take this offline! | You hit like a Monday! | One moment! I'm on hold! | Who scheduled this fight at lunchtime?! | Fifteen years without a scratch and now THIS! | I can't fly! I can't even get a reference! | Hit me again and I'm adding you to the group email!
+"""
+
+    private const val BROKE = """
+APPEARS | Spare some gp? ...Please? | Is it warm out here? No. Of course not. | I used to have trousers, you know.
+PUT_AWAY | Back in the barrel. | Is there a roof? Then I'm happy.
+FIGHTS | I need money or a miracle! Give me one! | I've got nothing to lose! Look at me! | Do you take credit? I don't have any!
+FIGHTS_PLAYER | You look rich! Drop something! | I staked it all! Now I want YOURS! | I had that same cape once! ONCE!
+PLAYER_ATTACKS | Hey! He's my only income! | Not the boss! He owes me a sandwich! | Leave him! He's all I haven't lost!
+NPC_ATTACKS | I have no money! LOOK AT ME! | Join the queue! Everybody's after me!
+BOSS | Does he carry change?
+OWNER_ZERO | Zero. That's what I have in the bank! | That's how my last stake went! | I bet on you. I always do this. | Nothing! Story of my life!
+OWNER_BIG_HIT | JACKPOT! | THAT'S the hit I needed last Tuesday! | Double or nothing! DOUBLE!
+OWNER_HURT | Take it from me: it gets worse! | I've been lower! Much lower! | You're losing! I know that feeling!
+OWNER_LOW | Quit while you're ahead! You're not ahead! EAT! | EAT! I'd kill for that fish! | All in on food! ALL IN!
+NO_FOOD | No food? Welcome to my world.
+BOTH_LOW | We've both lost our shirts now!
+OWNER_EATS | You going to eat that bit? That bit there? | Crumbs! Drop me some crumbs!
+ENEMY_EATS | He's eating! A whole one! ALONE! | I haven't eaten since the duel!
+ENEMY_PRAYS | I prayed too. Then I lost my shoes.
+ENEMY_RUNS | Come back! Spare a coin! | That's what my wife did!
+PET_MISSES | My barrel slipped! Don't look! | I'm too hungry to aim! | Best of three? | The odds were against me!
+EFFECT | Alms for the angry! | One coin! Just ONE!
+SPECIAL | WAAAH! Give me your MONEY! | I'm so sad! TAKE THIS! | Sniff... sniff... BONK! | These tears are free! The bowl is not!
+WEAK | I've got one splinter left to my name... | Sell my bowl... keep the coin...
+DEFEATED | Lost again... | At least... burials are... free...
+KILL_PLAYER | Did he have change? CHECK! | I won? I WON?! I never win! | Finally! A return on investment!
+WINS | A win! Quick, bet it all! | My luck is turning! | I'd like to thank my barrel!
+OWNER_DIES | Everything I touch, I swear.
+OWNER_DIES_PLAYER | He took everything! I know a support group!
+OWNER_DIES_WEAK | You were the favourite! I had COINS on you!
+TELEPORT | Is it free here? Then I like it.
+PRAYER_OUT | Out of prayer. I sold mine.
+SKULL | Risking it all? That's how it started for me.
+RUN_OUT | You're tired? Try running in a barrel.
+GOOD_DROP | Stake it! Trust me! STAKE IT! | Can I hold it? Just for a second?
+BAD_DROP | I'll take it! PLEASE!
+LEVEL | You levelled! I lost a level once. In a bet. | Up you go! Remember us little people!
+BANK | I had a bank once. It was beautiful.
+AFK | Is he broke too? He's gone quiet. | Knock on wood. I always can.
+SKILL | A job? They said I need trousers for that. | Is that paid? Asking for me.
+CARRY | I'll guard it with my life. Don't check my barrel.
+RANDOM | It was a sure thing. They're all a sure thing. | The barrel was his idea. The winner's. | I once had ten million. For eleven seconds. | You know what's free? Rain. | I still have one coin. I'm saving it for a comeback.
+FIGHT_JOKE | Careful! I'm only renting this barrel! | Splinters! SPLINTERS! You don't want to know where! | I'll let you win for five gp! | Is it cold or did I lose another plank? | Two to one says I cry! | Hit me! I need the insurance! | My backpack is just full of sadness! | Nobody bet on me! I can hear you not betting! | Stop! I found a coin! Okay, continue! | I used to own a sword like that! Then dice happened! | I'm not losing! I'm investing! | Would you like to buy a slightly used bowl?!
+"""
+
+    private const val HEADLESS = """
+APPEARS | I bet my head. I lost. | Hold on, I'm facing the wrong way! | Has anyone seen my body? Oh. There.
+PUT_AWAY | Mind my nose! | Pack me the right way up this time!
+FIGHTS | Let's go head to... oh. | Heads up! | I'm going to use my head for this one!
+FIGHTS_PLAYER | You've got a nice head! Can I borrow it? | Don't lose your head! It's not as fun as it looks! | I'll win this one hands down! And head down!
+PLAYER_ATTACKS | Oi! Pick on somebody with a neck! | He's behind you! Or me! Which way am I looking?! | Leave my boss! I'm warning you, I'm two against one!
+NPC_ATTACKS | Aim for the head! NOT THIS ONE! | What's that? I can't see past my thumb!
+BOSS | He's got a head on his shoulders. Show-off.
+OWNER_ZERO | Use your head! I do! | That made no sense, and I'm the headless one! | You had one job! I have one arm free! | I shook my head at that. It's still spinning.
+OWNER_BIG_HIT | You nearly took his head off! Welcome to the club! | That was MENTAL! | I nodded so hard I hit my knee!
+OWNER_HURT | Keep your head! Trust me on this! | You're bleeding! From the TOP! Been there! | Duck! I can't, but YOU can!
+OWNER_LOW | You're one hit from being me! EAT! | EAT! You've still got a throat for it! | Don't lose it now! I mean it! Literally!
+NO_FOOD | No food? I've got a mouth and nowhere to send it.
+BOTH_LOW | We're both a neck short of a corpse!
+OWNER_EATS | Swallowing. I miss swallowing. | Give me a bite! It falls out, but still!
+ENEMY_EATS | Sure, show off your stomach! | He's got it all connected! No fair!
+ENEMY_PRAYS | I'd bow my head, but it rolls away!
+ENEMY_RUNS | Come back! I'll throw it! I'll throw my head! | I've got my eye on you! And my hand on my eye!
+PET_MISSES | I was blinking! | My own thumb was in my eye! | I hit him with my chin! It's a weak chin! | It slipped! You try gripping a bald head!
+EFFECT | Kiss! Ew! | That's going to leave a face mark!
+SPECIAL | HEADBUTT! From down here! | Waaah! Catch! | Two heads are better than one! BONK! | I'm sobbing AND swinging!
+WEAK | I'm feeling light-headed. Which one of us said that? | My neck is cold...
+DEFEATED | I'm... falling... apart... | At least... this time... all of me...
+KILL_PLAYER | HEADSHOT! With an actual head! | That's what I call getting ahead! | Now he looks worse than me!
+WINS | I'm head of the class! | I'd take a bow, but it'd roll off! | Quick thinking! From down here!
+OWNER_DIES | You too, huh? Check your neck.
+OWNER_DIES_PLAYER | Give that back! He needed that!
+OWNER_DIES_WEAK | Heads will roll for this! Not mine, please!
+TELEPORT | Did both of me arrive?
+PRAYER_OUT | No prayer left. And I had my eyes shut and everything.
+SKULL | A skull above your head! I'd love EITHER of those!
+RUN_OUT | Out of breath? I haven't had a windpipe in years!
+GOOD_DROP | My eyes popped out! Help me look! | WOW! I could lose my head! Again!
+BAD_DROP | I'm shaking my head. Watch. Whee.
+LEVEL | It's gone to your head! Lucky you! | A level! I'd give you a nod, hold on!
+BANK | Do they have a lost and found?
+AFK | Hello? Anyone in there? I know the feeling. | My arm's asleep. My head's in it. So am I.
+SKILL | I've got a good head for this. Here, hold it. | I'd whistle while you work, but the air comes out my neck.
+CARRY | I packed your things. I put my head in there first to check.
+RANDOM | I sleep on my side. And on the shelf. | My hat budget is zero. | I keep dreaming I have shoulders. | Never bet your head. Bet your leg. You have two. | The barber does me in the lobby while I wait outside.
+FIGHT_JOKE | Stop spinning me! I'm getting dizzy! | Who's winning? I'm looking at my armpit! | OW! He hit me! No, the OTHER me! | Turn me round! I want to see! | I bit my own finger! | My ear itches and I've no free hand! | You can't hit what isn't there! | Somebody scratch my neck! What's left of it! | I've got a head start! And a body finish! | Left! No, I'm upside down! RIGHT! | I'll swallow you whole! It'll fall straight out! | Nobody kick anything round! It might be me!
+"""
+
+    private const val ASCENSION = """
+APPEARS | I'd like to speak to the manager. | Two crossbows. Zero patience. | Finally! I've been waiting for HOURS!
+PUT_AWAY | I'm leaving you ONE star! | We are NOT done talking about this!
+FIGHTS | I have a complaint! TWO of them! | Excuse me? EXCUSE ME?! | You've been served!
+FIGHTS_PLAYER | I know the owner! He lets me do this! | Who told you that you could stand there? | You're wearing THAT to a fight?
+PLAYER_ATTACKS | Did he just touch you?! I'm calling someone! | Unbelievable! Get me his supervisor! | That's MY bag carrier! Hands off!
+NPC_ATTACKS | Is this thing on a leash?! | Whose child is this?!
+BOSS | Ah. The manager. FINALLY.
+OWNER_ZERO | I want a refund on that hit! | Is that included or was it extra? | Zero?! I've waited all day for a ZERO?! | My monkey has better aim, and he's dead!
+OWNER_BIG_HIT | NOW we're getting some service! | See? That wasn't so hard, was it? | I'm telling my book club about that one!
+OWNER_HURT | This is completely unacceptable! | Don't bleed on the hat! It's vintage! | I'm writing this down! With the TIME!
+OWNER_LOW | EAT! I am NOT carrying my own bags! | You look awful! I say that as a friend! EAT! | If you die, I'm keeping the monkey AND the house!
+NO_FOOD | No food?! What kind of establishment is this?!
+BOTH_LOW | I'm never coming back here again!
+OWNER_EATS | Is that gluten free? | Chew quietly! People are watching!
+ENEMY_EATS | Excuse me! I ordered FIRST! | Send it back! It's overcooked!
+ENEMY_PRAYS | Prayer? I have a LAWYER!
+ENEMY_RUNS | Don't you walk away from me! | I am still TALKING!
+PET_MISSES | The sun was in my eyes! All of it! | These bolts are defective! | The monkey pulled my hair! | I never miss! He moved! ILLEGALLY!
+EFFECT | A bit chilly, are we? | Cool off, mister!
+SPECIAL | GET UP! Mummy needs you! | Boys! Someone was RUDE to me! | My last three waiters! Meet them! | Dig yourselves out! We have a complaint!
+WEAK | I feel faint! Somebody fan me! | My blood pressure! And my actual blood!
+DEFEATED | You'll be hearing... from my... | I want... this... in writing...
+KILL_PLAYER | The customer is ALWAYS right! | And tell your friends! Oh wait. | Zero stars! Would not fight again!
+WINS | That's what happens when you say no to me! | Problem solved. You're welcome, everybody! | I expect a discount for that!
+OWNER_DIES | Is there a fee for that?
+OWNER_DIES_PLAYER | I want his name! And his world number!
+OWNER_DIES_WEAK | Killed by THAT? I can't be seen with you.
+TELEPORT | I had a WINDOW seat last time!
+PRAYER_OUT | Out of prayer? Typical. Nothing's ever in stock.
+SKULL | A skull? With THOSE boots? No.
+RUN_OUT | Tired? I've stood in queues longer than you've been alive!
+GOOD_DROP | That's mine! I saw it first! I have a receipt! | At LAST! Something of quality!
+BAD_DROP | I wouldn't give that to my ex-husband.
+LEVEL | A level! Was that so hard? Yes? Aw. | You're improving. I take full credit.
+BANK | One teller open. ONE. Look at this queue!
+AFK | Hello?! I am a paying customer! | He's ignoring me. Nobody ignores me.
+SKILL | You missed a spot. I'm just being honest. | I could do that better. I won't. But I could.
+CARRY | I put your things under my hats. DON'T touch the hats.
+RANDOM | The skeletons worked in customer service. | It's not yellow. It's called a TAN. | The monkey is an emotional support monkey. He supports nobody. | I'm not angry. This is my happy face. | I got a village closed once. They had no parking.
+FIGHT_JOKE | Reload! Where's the staff around here?! | I'm shooting with BOTH hands! Look at me multitask! | I'll be putting this on the noticeboard! | You scratched the crystal! That's COMING OUT OF YOUR WAGES! | I've got bolts and I've got ALL DAY! | Who's in charge of this fight?! | Not the hat! ANYTHING but the hat! | I didn't get dressed up to LOSE! | Stop that, monkey! Mummy's complaining! | Is there a ladies' night discount on this beating? | One more word and I'm calling the guards! | I have never been so insulted! Do it again! I'm counting!
+"""
+
     private val TEXTS: Map<UniquePet, String> =
         mapOf(
             UniquePet.LIL_CHICKEN to CHICKEN,
@@ -1532,6 +1833,13 @@ FIGHT_JOKE | OW! I punched myself again! Who's winning? | Time out! My wig is on
             UniquePet.SCRAP to SCRAP,
             UniquePet.SUSHI_CHEF to SUSHI,
             UniquePet.KNOCKOUT_BOB to BOB,
+            UniquePet.SLIPPERY_STEVE to STEVE,
+            UniquePet.NANA to NANA,
+            UniquePet.BANK_ROBBER to ROBBER,
+            UniquePet.YOURE_FIRED to FIRED,
+            UniquePet.BROKE_BILLY to BROKE,
+            UniquePet.HEADLESS_BILLY to HEADLESS,
+            UniquePet.ASCENSION to ASCENSION,
             UniquePet.HOLY_PECKER to PECKER,
             UniquePet.HOT_WING to WING,
             UniquePet.TWEET to TWEET,
@@ -1573,6 +1881,13 @@ FIGHT_JOKE | OW! I punched myself again! Who's winning? | Time out! My wig is on
             UniquePet.SCRAP to "Free, fat and full of fleas.",
             UniquePet.SUSHI_CHEF to "He has never once cooked anything.",
             UniquePet.KNOCKOUT_BOB to "Big shoes, big gloves, big problem downwind.",
+            UniquePet.SLIPPERY_STEVE to "He says the monkey is in charge.",
+            UniquePet.NANA to "Nobody leaves her table hungry. Or awake.",
+            UniquePet.BANK_ROBBER to "He took the whole bank. The banker came with it.",
+            UniquePet.YOURE_FIRED to "Fifteen years of loyal service, all in one box.",
+            UniquePet.BROKE_BILLY to "He bet it all. The barrel is on loan.",
+            UniquePet.HEADLESS_BILLY to "He always keeps a cool head in hand.",
+            UniquePet.ASCENSION to "She has a complaint. It's loaded.",
             UniquePet.HOLY_PECKER to "Blessed is the beak.",
             UniquePet.HOT_WING to "Extra spicy. Do not eat.",
             UniquePet.TWEET to "Perfectly balanced, on one leg.",
@@ -1604,6 +1919,26 @@ FIGHT_JOKE | OW! I punched myself again! Who's winning? | Time out! My wig is on
             quarrel(
                 UniquePet.KNOCKOUT_BOB, UniquePet.SUSHI_CHEF,
                 "Something smells fishy!", "That is my tuna.", "Phew! I thought it was me!",
+            ),
+            quarrel(
+                UniquePet.BROKE_BILLY, UniquePet.HEADLESS_BILLY,
+                "Brother! Lend me a coin!", "Lend me a neck!", "...We're a mess.",
+            ),
+            quarrel(
+                UniquePet.NANA, UniquePet.BANK_ROBBER,
+                "Wipe your feet, young man.", "This is a robbery, lady!", "Not before supper it isn't.",
+            ),
+            quarrel(
+                UniquePet.YOURE_FIRED, UniquePet.ASCENSION,
+                "Are you the manager?", "I have never been a manager. That's my whole problem.", "Then what's the TIE for?!",
+            ),
+            quarrel(
+                UniquePet.SLIPPERY_STEVE, UniquePet.ASCENSION,
+                "Ook! A lady with a monkey!", "Mine is dead.", "Junior! Don't look!",
+            ),
+            quarrel(
+                UniquePet.BROKE_BILLY, UniquePet.BANK_ROBBER,
+                "Is that a BANK?", "Get your own!", "I had one. In a way.",
             ),
             quarrel(
                 UniquePet.SCRAP, UniquePet.LIL_CHICKEN,

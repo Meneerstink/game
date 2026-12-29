@@ -110,7 +110,7 @@ class PetFilm(val kind: Kind, val line: String? = null) {
             }
 
         /** Owner 2026-12-28 "geen effect of passive die je kan forceren": whoever has an effect or a passive gets the film, seen or not. */
-        fun hasEffect(pet: FightingPet): Boolean = pet.effect != Effect.NONE || pet.ice != null
+        fun hasEffect(pet: FightingPet): Boolean = pet.effect != Effect.NONE || pet.ice.isNotEmpty()
 
         /** What he says with an effect that shows nothing by itself; null = it speaks for itself. */
         fun effectLine(pet: FightingPet): String? = if (showsEffect(pet)) null else lines(pet, Kind.EFFECT).firstOrNull()

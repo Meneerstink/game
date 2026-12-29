@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 class PhotoPetsTests {
     @Test
     fun `every pet can be filmed coming out, following, talking, fighting and leaving, and has something to say`() {
-        assertEquals(41, FightingPet.ALL.size)
+        assertEquals(48, FightingPet.ALL.size)
         for (pet in FightingPet.ALL) {
             val kinds = PetFilm.kinds(pet)
             assertTrue(kinds.containsAll(listOf(Kind.SPAWN, Kind.FOLLOW, Kind.TALK, Kind.ATTACK, Kind.DESPAWN)), pet.petName)
@@ -53,7 +53,7 @@ class PhotoPetsTests {
     fun `only who has a special move or an effect to see gets that film`() {
         assertTrue(FightingPet.ALL.all { Kind.SPECIAL in PetFilm.kinds(it) }, "PETSPEC-2912: everybody has a special")
         val effects = FightingPet.ALL.filter { Kind.EFFECT in PetFilm.kinds(it) }
-        assertEquals(FightingPet.ALL.filter { it.effect != FightingPet.Effect.NONE || it.ice != null }.toSet(), effects.toSet(), "every effect and every passive can be forced")
+        assertEquals(FightingPet.ALL.filter { it.effect != FightingPet.Effect.NONE || it.ice.isNotEmpty() }.toSet(), effects.toSet(), "every effect and every passive can be forced")
         assertTrue(effects.containsAll(Brother.values().toList()) && UniquePet.GHOST_QUEEN in effects && UniquePet.ZURIEL in effects)
         // What shows nothing by itself gets a line of his own; the others speak for themselves.
         for (pet in effects) assertEquals(PetFilm.showsEffect(pet), PetFilm.effectLine(pet) == null, pet.petName)

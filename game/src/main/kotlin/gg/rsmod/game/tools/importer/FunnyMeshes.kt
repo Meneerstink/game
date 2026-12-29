@@ -284,12 +284,13 @@ object FunnyMeshes {
         m: DonatorPetTool.Meshes,
     ): TexturedMesh667 =
         when (key) {
-            "slippery_steve" -> together(m.read(39799), m.read(39254), m.read(75100))
+            // The Banana hat's own is made for the OSRS head, 0.47 times this one (GearMeshes.onSkull).
+            "slippery_steve" -> together(m.read(39799), m.read(39254), m.read(75100).shift(0.0, -18.0, 14.0).larger(1 / 0.47).shift(0.0, 30.0, 90.0).on(PetMeshes.HEAD_LABEL))
             "nana" -> together(m.read(39169).dyed(HAIR to 74, 4550 to 6474, TROUSERS to 10638, 54397 to 7240, 4540 to 6466), m.read(38877))
             "bank_robber" -> together(m.read(39799), m.read(39587).tinted(0, 0, -20))
             "broke_billy" -> tramp(m, listOf(39635, 39212, 39452))
-            "headless_billy" -> together(m.read(39799), m.read(39213))
-            "ascension" -> together(m.read(44972), m.read(38776).dyed(55977 to 127, 695 to 110, 17979 to 366, 41920 to 572)).dyed(*HER_COLOURS)
+            "headless_billy" -> together(m.read(39799), m.read(39213).dyed(HAIR_DARK to 6790))
+            "ascension" -> together(m.read(44972).let { hair -> PetMeshes.faces(hair) { f -> hair.colour[f] != HAIR && hair.colour[f] != HAIR_DARK || hair.faces[f].any { hair.vertices[it][1] > -330 } } }, m.read(38776).dyed(55977 to 127, 695 to 110, 17979 to 366, 41920 to 572)).dyed(*HER_COLOURS)
             else -> error("no dialogue head for '$key'")
         }
 

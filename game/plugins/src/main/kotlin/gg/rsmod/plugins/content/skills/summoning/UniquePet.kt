@@ -8,9 +8,11 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantMaledictus
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
+import gg.rsmod.plugins.content.items.osrs.FunnyGear
 import gg.rsmod.plugins.content.items.osrs.OsrsGfx
 import gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
+import gg.rsmod.plugins.content.mechanics.deadman.items.ArchiveWeapons
 import gg.rsmod.plugins.content.mechanics.pvp.breach.BreachMonsters
 import gg.rsmod.plugins.content.mechanics.weapons.HandCannon
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Effect
@@ -71,7 +73,7 @@ enum class UniquePet(
     private val arrival: Int? = null,
     override val iceCycles: Int = 0,
     override val dance: Int = -1,
-    override val ice: CombatSpell? = null,
+    override val ice: List<CombatSpell> = emptyList(),
     override val sweeps: Boolean = false,
     override val hitpoints: Int = BarrowsPets.HITPOINTS,
 ) : FightingPet {
@@ -220,12 +222,12 @@ enum class UniquePet(
     COLD_BLOODED(
         "Cold Blooded", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 136, 5, 4, 7, 2075, 424, 836, 2695,
         Sfx.FOOT_TRAMP_1, Sfx.SKELETON_RESURRECT, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.KARILS_CROSSBOW, Items.ICE_COOLER),
-        drains = Skills.DEFENCE, projectile = 27, projectileType = ProjectileType.BOLT, companion = PetCompanions.Kind.HAND, ice = CombatSpell.ICE_BARRAGE,
+        drains = Skills.DEFENCE, projectile = 27, projectileType = ProjectileType.BOLT, companion = PetCompanions.Kind.HAND, ice = listOf(CombatSpell.ICE_BARRAGE),
     ),
     HOLY_SMOKE(
         "Holy Smoke", HUMAN, StyleType.SLASH, FamiliarSkillFocus.ATTACK, 156, 5, 4, 1, OsrsSeq.DH_SWORD_UPDATE_SLASH, OsrsSeq.DH_SWORD_UPDATE_DEFEND, 836, 3846,
         Sfx.FOOT_TRAMP_1, Sfx.GHOUL_ATTACK, Effect.BURN, Special.LIGHTNING, scale = 80, props = listOf(Items.SARADOMIN_SWORD, Items.TINDERBOX_590),
-        ice = CombatSpell.ICE_BLITZ,
+        ice = listOf(CombatSpell.ICE_BLITZ),
     ),
     JACK(
         "Jack the Rusher", HUMAN, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 160, 6, 4, 1, OsrsMeleeWeapons.SCYTHE_OF_VITUR_ATTACK, OsrsSeq.HUMAN_BANNER_BLOCK, 836,
@@ -271,10 +273,52 @@ enum class UniquePet(
         Sfx.FOOT_TRAMP_1, Sfx.PARROT2, Effect.NONE, Special.GOD_DRAIN, scale = 128, props = listOf(Items.GUTHIX_STAFF, Items.BIRDS_NEST),
         rise = 8009, defendSound = Sfx.BIRD_HIT, deathSound = Sfx.BIRD_DEATH, drains = Skills.DEFENCE,
     ),
+
+    // GEKKEPETS-2912 (owner 2026-12-29, his approved plate ONTWERP-ronde-2 and table): six funny ones, "iets zwakker dan de rest", 4 on a monster and 3 on a
+    // player; only movements, lights and sounds that exist. Closed until he says so.
+    SLIPPERY_STEVE(
+        "Slippery Steve", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 96, 4, 3, 1, FunnyGear.seq(6278), FunnyGear.seq(6279), 836, Sfx.MONKEY_ATTACK,
+        Sfx.FOOT_TRAMP_1, Sfx.JUNGLE_MONKEY_1, Effect.NONE, Special.BANANA_SPLIT, scale = 80, props = listOf(Items.BANANA, Items.MONKEY_NUTS),
+    ),
+    NANA(
+        "Drive-By Nana", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 88, 4, 3, 1, 1464, -1, 836, Sfx.CLANG1,
+        -1, Sfx.HUMAN_LAUGH_2, Effect.NONE, Special.PAN_SLAM, scale = 80, props = listOf(Items.FRYING_PAN, Items.CHOCOLATE_CAKE),
+        defendSound = Sfx.FEMALE_HIT, deathSound = Sfx.FEMALE_DEATH,
+    ),
+    BANK_ROBBER(
+        "Bank Robber", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.ATTACK, 98, 4, 3, 1, 1665, 424, 836, Sfx.BLACKJACK_CRUSH,
+        Sfx.FOOT_TRAMP_1, Sfx.BANK_BELL, Effect.NONE, Special.WITHDRAWAL, scale = 80, props = listOf(Items.LOCKPICK, Items.COINS_995),
+    ),
+
+    // The penguin of the Iceberg jumps (5669); between two Fire Surges he throws Fire Blast.
+    YOURE_FIRED(
+        "You're Fired", 7585, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 4, 3, 9, 5669, 5670, 5672, 155,
+        -1, Sfx.PENG_PENGUINCALL_1, Effect.NONE, Special.FIRE_SURGE, scale = 75, props = listOf(Items.NEWSPAPER, Items.RAW_HERRING),
+        graphic = 3113, graphicHeight = 96, projectile = 3114, projectileType = ProjectileType.MAGIC, impactGraphic = 3115, impactSound = 156,
+        defendSound = Sfx.PENGUIN_HIT, deathSound = Sfx.PENGUIN_DEATH,
+    ),
+    BROKE_BILLY(
+        "Broke Billy", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 83, 4, 3, 1, 422, 424, 836, Sfx.WOOD_SWORD_CRUSH,
+        Sfx.FOOT_TRAMP_1, Sfx.COINS_JINGLE_1, Effect.NONE, Special.TEARS, scale = 80, props = listOf(Items.BOWL, Items.COINS_995),
+    ),
+    HEADLESS_BILLY(
+        "Headless Billy", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 87, 4, 3, 1, 422, 424, 836, Sfx.GORILLA_BIGPUNCH,
+        Sfx.FOOT_TRAMP_1, Sfx.HUMAN_CRY_1, Effect.NONE, Special.TEARS, scale = 80, props = listOf(Items.SKULL, Items.THREAD),
+    ),
+
+    // His own (PET7-zijn-foto): "op de zelfde tick aanvallen als het wapen! we moeten em dus alleen nerfen", 3 cycles on a monster and 4 on a player, so 2 at
+    // most: per 6 cycles 2.0 on a monster and 1.5 on a player, the others with 5 and 4 do 2.5 and 2.0. The Witch's skeletons, Ice Barrage and Ice Blitz.
+    ASCENSION(
+        "Crossbow Karen", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 140, 2, 2, 7, 17899, 424, 836, 11093,
+        Sfx.FOOT_TRAMP_1, Sfx.ZOMBIE_MONKEY_ATTACK, Effect.NONE, Special.RAISE, scale = 80, props = listOf(Items.INFINITY_HAT, Items.CROSSBOW),
+        projectile = 3518, projectileType = ProjectileType.BOLT, defendSound = Sfx.FEMALE_HIT1, deathSound = Sfx.FEMALE_DEATH,
+        ice = listOf(CombatSpell.ICE_BARRAGE, CombatSpell.ICE_BLITZ),
+    ),
     ;
 
     override val key: String get() = name
-    override val speed: Int get() = 6
+    override val speed: Int get() = if (this == ASCENSION) ArchiveWeapons.baseSpeed(pvp = false) else 6
+    override val speedPlayers: Int get() = if (this == ASCENSION) ArchiveWeapons.baseSpeed(pvp = true) else speed
 
     /** SPELER-20261227-10: Cow1337 swings his greataxe as Dharok does, down and across. */
     override val attackAnimations: List<Int>
@@ -283,6 +327,8 @@ enum class UniquePet(
                 COW1337 -> listOf(2067, 2066)
                 // The beak, or both claws.
                 HOLY_PECKER, HOT_WING, TWEET -> listOf(8310, 8312)
+                // Left and right, as the crossbows are shot (ArchiveWeapons.nextAnimation).
+                ASCENSION -> listOf(17899, 17901)
                 else -> listOf(attackAnimation)
             }
 

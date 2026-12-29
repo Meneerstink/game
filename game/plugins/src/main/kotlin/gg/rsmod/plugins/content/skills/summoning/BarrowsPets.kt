@@ -618,7 +618,7 @@ object BarrowsPets {
             }
             attack(pet, owner, target, brother)
             pet.postAttackLogic(target)
-            target = FamiliarCombat.keepUp(task, pet, brother.speed, brother.range, shoots, stays = film != null) ?: break
+            target = FamiliarCombat.keepUp(task, pet, if (target is Player) brother.speedPlayers else brother.speed, brother.range, shoots, stays = film != null) ?: break
         }
         pet.attr.remove(gg.rsmod.game.model.attr.NPC_RUNS_ATTR)
         pet.smartPathfinding = false
@@ -709,7 +709,8 @@ object BarrowsPets {
                 Special.BERSERK -> anger(pet, SPECIAL_EXTRA)
                 // Mad only with less than half his hitpoints left.
                 Special.MAD_COW -> if (pet.getCurrentLifepoints() * 2 <= pet.getMaximumLifepoints()) SPECIAL_EXTRA else 1
-                Special.GODSWORD, Special.JUMPSCARE, Special.AIMED_SHOT, Special.DISRUPT, Special.LIGHTNING -> SPECIAL_EXTRA
+                Special.GODSWORD, Special.JUMPSCARE, Special.AIMED_SHOT, Special.DISRUPT, Special.LIGHTNING, Special.PAN_SLAM, Special.FIRE_SURGE, Special.TEARS,
+                -> SPECIAL_EXTRA
                 else -> 0
             }
     }
@@ -876,7 +877,7 @@ object BarrowsPets {
             Special.SEVER -> PetMessages.special(owner, brother, target, if (sever(target)) 1 else 0)
             Special.RAGE, Special.PIERCE, Special.GODSWORD, Special.BERSERK, Special.DOUBLE_STAB, Special.JUMPSCARE, Special.AIMED_SHOT,
             Special.DISRUPT, Special.LIGHTNING, Special.EGG_STORM, Special.MAD_COW, Special.SNIPE, Special.DOUBLE_SHOT, Special.RAPID_FIRE, Special.DARK_BOW,
-            Special.REAP, Special.GOOD_BOY, Special.ALL_YOU_CAN_EAT,
+            Special.REAP, Special.GOOD_BOY, Special.ALL_YOU_CAN_EAT, Special.BANANA_SPLIT, Special.PAN_SLAM, Special.WITHDRAWAL, Special.FIRE_SURGE, Special.TEARS,
             -> PetMessages.special(owner, brother, target)
             // The abyssal whip's Energy Drain: a tenth of a player's run energy.
             Special.WHIP_LASH -> {
@@ -1063,6 +1064,9 @@ object BarrowsPets {
     /** Durial321 (owner 2026-12-27: "1 op 12 Ice Barrage, 5 sec, stapelt nooit"). */
     const val DURIAL_ICE_CHANCE = 12
 
+    /** One in this many attacks is ice: whoever attacks twice as often has it half as often, so nobody freezes more than Durial321 does. */
+    fun iceChance(brother: FightingPet): Int = DURIAL_ICE_CHANCE * 6 / brother.speed
+
     /**
      * Haunted Queen (owner 2026-12-27: "laat hem ook om de zoveel minuten een ice blitz kunnen casten als die in combat is ... zelfde regels als
      * de andere max 5 seconden freeze timer niet stackable"): every 200 cycles (2 minutes), the first hit after that; frozen by [iceLands] as any
@@ -1087,7 +1091,7 @@ object BarrowsPets {
             brother == Brother.AHRIM -> if (world.random(ICE_CHANCE - 1) != 0) null else ICE_SPELLS[world.random(ICE_SPELLS.size - 1)]
             brother.effect == Effect.ICE -> if (world.random(DURIAL_ICE_CHANCE - 1) != 0) null else CombatSpell.ICE_BARRAGE
             // PKERPETS-2812 (owner 2026-12-28: "teleblocked mag ice barrage doen", the other one "soms ice blitz").
-            brother.ice != null -> brother.ice.takeIf { world.random(DURIAL_ICE_CHANCE - 1) == 0 }
+            brother.ice.isNotEmpty() -> if (world.random(iceChance(brother) - 1) != 0) null else brother.ice.let { if (it.size == 1) it[0] else it[world.random(it.size - 1)] }
             else -> null
         }
 
@@ -1173,6 +1177,9 @@ object BarrowsPets {
         val second: Int = -1,
         /** What it hits with, when not his own style. */
         val hitType: HitType? = null,
+        /** The swing of every hit after the first ([Special.beat]), or of the only one after [Special.lead]; -1 = none, with [nextSound]. */
+        val next: Int = -1,
+        val nextSound: Int = -1,
     )
 
     internal fun move(brother: FightingPet): Move? =
@@ -1227,8 +1234,26 @@ object BarrowsPets {
                 Move(null, brother.graphic, brother.graphicHeight, brother.attackSound, impactGraphic = 377, impactSound = BreachMonsters.SFX_BLOOD_BARRAGE_IMPACT)
             // Power of Death of the Staff of the dead, the special that halves damage too.
             Special.CRYSTAL_SKIN -> Move(null, OsrsGfx.SOTD_SPECIAL_START, 0, brother.attackSound)
+            Special.BANANA_SPLIT -> Move(null, -1, 0, brother.attackSound, next = brother.attackAnimation, nextSound = brother.attackSound)
+            Special.PAN_SLAM -> Move(null, -1, 0, brother.attackSound, impactSound = Sfx.CLANG2)
+            // The granite maul's Quick Smash (melee_specials.plugin.kts), twice.
+            Special.WITHDRAWAL -> Move(MAUL_SPECIAL, MAUL_GRAPHIC, 96, Sfx.QUICKSMASH, next = MAUL_SPECIAL, nextSound = Sfx.QUICKSMASH)
+            Special.FIRE_SURGE ->
+                Move(
+                    null, OsrsGfx.FIRE_SURGE_CASTING, 96, FIRE_SURGE_CAST, projectile = OsrsGfx.FIRE_SURGE_TRAVEL, impactSound = FIRE_SURGE_HIT,
+                    impactGraphic = OsrsGfx.FIRE_SURGE_IMPACT,
+                )
+            // The Cry emote, then whatever he holds.
+            Special.TEARS -> Move(Anims.EMOTE_CRY, -1, 0, Sfx.HUMAN_CRY_3, next = brother.attackAnimation, nextSound = brother.attackSound)
             else -> null
         }
+
+    private const val MAUL_SPECIAL = 1667
+    private const val MAUL_GRAPHIC = 340
+
+    /** SpellSounds, Fire Surge. */
+    private const val FIRE_SURGE_CAST = 10338
+    private const val FIRE_SURGE_HIT = 10337
 
     /** PETSPEC-2912, the Pet remote (admin, for his films): his next attack lands and has his effect or his special, in a real fight. */
     private val REMOTE = AttributeKey<PetFilm.Kind>()
@@ -1288,7 +1313,7 @@ object BarrowsPets {
         val ice =
             when {
                 specialLands -> null
-                forced -> if (!forcedEffect) null else if (brother.effect == Effect.ICE) CombatSpell.ICE_BARRAGE else brother.ice.takeIf { brother.effect == Effect.NONE }
+                forced -> if (!forcedEffect) null else if (brother.effect == Effect.ICE) CombatSpell.ICE_BARRAGE else brother.ice.firstOrNull().takeIf { brother.effect == Effect.NONE }
                 damages.any { it > 0 } && iceDue(owner, brother) -> CombatSpell.ICE_BLITZ
                 else -> iceSpell(pet.world, brother)
             }
@@ -1309,6 +1334,8 @@ object BarrowsPets {
         if (attackSound >= 0 && !NpcCombatAudio.heardFromPet(pet, animation)) FamiliarAudio.play(owner, attackSound, at = pet.tile)
         if (move != null && move.second >= 0) FamiliarAudio.play(owner, move.second, at = pet.tile)
         if (brother.combatClass == CombatClass.MELEE) target.animate(CombatConfigs.getBlockAnimation(target), priority = false)
+
+        if (move != null && move.next >= 0) swingsAgain(owner, pet, brother.special, move)
 
         var delay = 1
         // The owner 2026-12-26: "de pijl van ahrims pet wordt te hoog afgevuurd", Karil's too - a man's height, for a small pet. Ice Blitz has
@@ -1337,7 +1364,7 @@ object BarrowsPets {
                 target = target,
                 ledgerMaxHit = damage * FamiliarCombat.LEDGER_UNITS_PER_HITPOINT,
                 landHit = damage > 0,
-                delay = if (specialLands && brother.special.shots.isNotEmpty()) delay + i else delay,
+                delay = if (specialLands) delay + brother.special.lead + if (brother.special.shots.isEmpty()) 0 else i * brother.special.beat else delay,
                 minHitpoints = if (damage > 0) damage - 0.1 else 0.1,
                 onHit = { hit ->
                     if (live(owner, pet) && owner.isOnline) {
@@ -1371,6 +1398,24 @@ object BarrowsPets {
             )
         }
         if (specialLands && film == null) around(owner, pet, target, brother.special).forEach { splash(owner, pet, it, brother, delay) }
+    }
+
+    /** The later swings of a special, unless he is put away or falls in the meantime. */
+    private fun swingsAgain(
+        owner: Player,
+        pet: Npc,
+        special: Special,
+        move: Move,
+    ) {
+        pet.world.queue {
+            repeat(special.shots.size.coerceAtLeast(1)) {
+                wait(special.beat.takeIf { special.lead == 0 } ?: special.lead)
+                if (!live(owner, pet) || !owner.isOnline) return@queue
+                pet.animate(move.next, priority = true)
+                if (move.graphic >= 0) pet.graphic(PetArrows.onPet(move.graphic), move.height)
+                if (move.nextSound >= 0 && !NpcCombatAudio.heardFromPet(pet, move.next)) FamiliarAudio.play(owner, move.nextSound, at = pet.tile)
+            }
+        }
     }
 
     /** A monster next to his enemy takes at most half of his highest hit; it gives experience as any other. */

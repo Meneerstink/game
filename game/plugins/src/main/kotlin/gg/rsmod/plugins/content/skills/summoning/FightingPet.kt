@@ -28,6 +28,9 @@ interface FightingPet {
     val style: StyleType
     val focus: FamiliarSkillFocus
     val speed: Int
+
+    /** Against a player, when his weapon is slower there. */
+    val speedPlayers: Int get() = speed
     val combatLevel: Int
 
     /** His hitpoints; every pet has the same unless the owner gave him his own (Scrap 211, 2026-12-29). */
@@ -85,8 +88,8 @@ interface FightingPet {
     /** Every this many cycles one of his attacks that lands is an Ice Blitz ([BarrowsPets.iceSpell]); 0 = never. */
     val iceCycles: Int get() = 0
 
-    /** PKERPETS-2812: by pure chance one of his attacks is this ice spell instead ([BarrowsPets.DURIAL_ICE_CHANCE]); null = never. */
-    val ice: CombatSpell? get() = null
+    /** PKERPETS-2812: by pure chance one of his attacks is one of these ice spells instead ([BarrowsPets.iceChance]); empty = never. */
+    val ice: List<CombatSpell> get() = emptyList()
 
     /** The Scythe of vitur: a monster of two tiles is hit twice, one of three and more three times, each hit half as high as the one before. */
     val sweeps: Boolean get() = false
@@ -102,6 +105,9 @@ interface FightingPet {
         NONE, RAGE, HEAL, DRAIN, PIERCE, GODSWORD, BERSERK, SEVER, GOD_DRAIN, DOUBLE_STAB, DESPAIR, JUMPSCARE, RAISE, FADE, AIMED_SHOT, DISRUPT, LIGHTNING,
         EGG_STORM, WHIP_LASH, BIG_BOO, BLOOD_BARRAGE, MAD_COW, SNIPE, DOUBLE_SHOT, RAPID_FIRE, BLOOD_ARROW, FIRST_AID, CRYSTAL_SKIN, DARK_BOW,
         MIASMIC_BARRAGE, REAP, GOOD_BOY, ICE_CLEAVE, ALL_YOU_CAN_EAT, FART_CLOUD,
+
+        // GEKKEPETS-2912 (his approved table): two quick swings of the banana, one hard swing of the pan, the granite maul's two blows, Fire Surge, tears first.
+        BANANA_SPLIT, PAN_SLAM, WITHDRAWAL, FIRE_SURGE, TEARS,
         ;
 
         /** More than one shot: the later ones hurt this much less than the first. */
@@ -109,9 +115,15 @@ interface FightingPet {
             get() =
                 when (this) {
                     EGG_STORM, RAPID_FIRE, GOOD_BOY, ALL_YOU_CAN_EAT -> listOf(3, 3)
-                    DOUBLE_SHOT, DARK_BOW -> listOf(2)
+                    DOUBLE_SHOT, DARK_BOW, BANANA_SPLIT, WITHDRAWAL -> listOf(2)
                     else -> emptyList()
                 }
+
+        /** Cycles between two of its hits. */
+        val beat: Int get() = if (this == BANANA_SPLIT || this == WITHDRAWAL) 2 else 1
+
+        /** Cycles before the first one: he cries his heart out first. */
+        val lead: Int get() = if (this == TEARS) 4 else 0
 
         /** In multi-way combat it also hits up to [BarrowsPets.AREA_EXTRA] more monsters around his enemy (REAP: around himself). */
         val area: Boolean get() = this == BLOOD_BARRAGE || this == MIASMIC_BARRAGE || this == REAP
