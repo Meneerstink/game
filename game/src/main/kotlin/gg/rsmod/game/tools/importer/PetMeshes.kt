@@ -202,6 +202,28 @@ object PetMeshes {
     }
 
     /** A turn about the x axis: [degrees] below zero brings what points backwards (z) up. */
+    /**
+     * DUOPETS-2912: the 2007 forearm is shorter than ours: a sleeve of OSRS (labels 19 and 22) ends at -447, our hand and every glove begin at -424, and
+     * a clown's gloves floated beside his arms. The part below the elbow is stretched until the cuff ends at [cuff], over the wrist.
+     */
+    fun longSleeves(
+        mesh: TexturedMesh667,
+        cuff: Int = -408,
+    ): TexturedMesh667 {
+        val labels = labels(mesh)
+        val sleeve = mesh.vertices.filterIndexed { i, _ -> labels[i] in FOREARMS }
+        val top = sleeve.minOf { it[1] }
+        val end = sleeve.maxOf { it[1] }
+        return mesh.copy(
+            vertices =
+                mesh.vertices.mapIndexed { i, v ->
+                    if (labels[i] in FOREARMS) intArrayOf(v[0], top + (v[1] - top) * (cuff - top) / (end - top), v[2]) else v
+                },
+        )
+    }
+
+    private val FOREARMS = setOf(19, 22)
+
     private fun aboutX(degrees: Double): (DoubleArray) -> DoubleArray {
         val c = cos(Math.toRadians(degrees))
         val s = sin(Math.toRadians(degrees))

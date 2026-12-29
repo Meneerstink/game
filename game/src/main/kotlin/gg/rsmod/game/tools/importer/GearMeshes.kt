@@ -13,9 +13,15 @@ object GearMeshes {
         val model: Int,
         val colours: Map<Int, Int> = emptyMap(),
         val shape: (TexturedMesh667) -> TexturedMesh667 = { it },
+    ) {
         /** DUOPETS-2912: [model] is one of the OSRS source cache, worn in this equipment slot; null = a model of our own cache. */
-        val osrsSlot: Int? = null,
-    )
+        var osrsSlot: Int? = null
+    }
+
+    private fun osrs(
+        model: Int,
+        slot: Int,
+    ) = Part(model, shape = { if (slot == GOWN_SLOT) PetMeshes.longSleeves(it) else it }).also { it.osrsSlot = slot }
 
     private class Look(
         /** Helmet, body, legs, cape, amulet, boots, gloves, then what he holds. */
@@ -78,6 +84,15 @@ object GearMeshes {
         to 7593, 93 to 7598, 10378 to 20, 10258 to 12, 10266 to 17, 3217 to 795, 3223 to 804, 3228 to 812, 7483 to 5036, 7496 to 5045)
 
     // ---- models ------------------------------------------------------------------------------------------------------------------
+
+    /** The dialogue head of the Samurai kasa (item 23590). */
+    private const val SAMURAI_HEAD = 52120
+
+    /** An OSRS dialogue head: no worn model, so nothing to move from the OSRS body onto ours. */
+    const val HEAD_MODEL = -1
+
+    /** The equipment slot of a body with sleeves. */
+    private const val GOWN_SLOT = 4
 
     private const val CRYSTAL_HELM = 36850
     private const val CRYSTAL_HELM_HEAD = 36853
@@ -313,23 +328,17 @@ object GearMeshes {
             "samurai" to
                 Look(
                     listOf(52110, 52135, 52141, 29538, 52068, 52010, 41384, 28940, 249, 5324).map { Part(it) } + Part(18951, mapOf(57280 to 912, 54183 to 920)),
-                    head = listOf(Part(SAMURAI_HEAD), Part(39254)),
+                    head = listOf(osrs(63, HEAD_MODEL), Part(SAMURAI_HEAD)),
                 ),
             // DUOPETS-2912 (owner 2026-12-29, his screenshot 171145 "boxing gloves en hij moet de osrs clown pak aan hebben"): the OSRS Clown mask, bow tie, gown,
             // trousers and shoes (22689-22701) and the blue Boxing gloves (7673).
             "clown" to
                 Look(
-                    listOf(Part(28478, osrsSlot = 0), Part(28479, osrsSlot = 2), Part(36025, osrsSlot = 4), Part(36024, osrsSlot = 7), Part(36026, osrsSlot = 10)) +
+                    listOf(osrs(28478, 0), osrs(28479, 2), osrs(36025, 4), osrs(36024, 7), osrs(36026, 10)) +
                         Part(13317, mapOf(947 to 43955)),
-                    head = listOf(Part(63, osrsSlot = HEAD_MODEL), Part(36039, osrsSlot = HEAD_MODEL)),
+                    head = listOf(osrs(63, HEAD_MODEL), osrs(36039, HEAD_MODEL)),
                 ),
         )
-
-    /** The dialogue head of the Samurai kasa (item 23590). */
-    private const val SAMURAI_HEAD = 52120
-
-    /** An OSRS dialogue head: no worn model, so nothing to move from the OSRS body onto ours. */
-    const val HEAD_MODEL = -1
 
     /** The hair of a 667 dialogue head on an OSRS one. */
     private fun onSkull(hair: TexturedMesh667) = PetMeshes.labelled(PetMeshes.moved(hair, 0.47, doubleArrayOf(0.0, 18.0, -14.0))) { SKULL }
