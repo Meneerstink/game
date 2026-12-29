@@ -7,6 +7,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.CombatStyle
 import gg.rsmod.plugins.content.combat.strategy.ranged.ammo.Darts
 import gg.rsmod.plugins.content.combat.strategy.ranged.ammo.Knives
+import gg.rsmod.plugins.content.items.osrs.FunnyGear
 
 val FIRST = CombatStyle.FIRST
 val SECOND = CombatStyle.SECOND
@@ -431,6 +432,37 @@ enum class CombatAnimation(
         blockAnimation = Animation(9048),
         weaponType = WeaponType.FLAIL,
         itemIds = (Items.IVANDIS_FLAIL_30..13146).toList(),
+    ),
+    // GRAPPIG-2912 ([gg.rsmod.plugins.content.items.osrs.FunnyGear]): the OSRS moves HUMAN_SKI_ATTACK / _DEFEND, HUMAN_CARROT_SWORD_ATTACK and
+    // HUMAN_APE_ATTACK / _DEFEND; the baguette swings like a sword (Near-Reality item definitions: 390).
+    SKIS_OWN(
+        style(CombatStyle.FIRST, Animation(FunnyGear.seq(9347))),
+        style(CombatStyle.SECOND, Animation(FunnyGear.seq(9347))),
+        style(CombatStyle.THIRD, Animation(FunnyGear.seq(9347))),
+        blockAnimation = Animation(FunnyGear.seq(9348)),
+        itemIds = FunnyGear.ids(26649),
+    ),
+    CARROT_SWORD_OWN(
+        style(CombatStyle.FIRST, Animation(FunnyGear.seq(8640))),
+        style(CombatStyle.SECOND, Animation(FunnyGear.seq(8640))),
+        style(CombatStyle.THIRD, Animation(FunnyGear.seq(8640))),
+        weaponType = WeaponType.HAMMER_EXTRA,
+        itemIds = FunnyGear.ids(24537),
+    ),
+    CURSED_BANANA_OWN(
+        style(CombatStyle.FIRST, Animation(FunnyGear.seq(6278))),
+        style(CombatStyle.SECOND, Animation(FunnyGear.seq(6278))),
+        style(CombatStyle.THIRD, Animation(FunnyGear.seq(6278))),
+        blockAnimation = Animation(FunnyGear.seq(6279)),
+        weaponType = WeaponType.HAMMER_EXTRA,
+        itemIds = FunnyGear.ids(25500),
+    ),
+    STALE_BAGUETTE_OWN(
+        style(CombatStyle.FIRST, Animation(390)),
+        style(CombatStyle.SECOND, Animation(390)),
+        style(CombatStyle.THIRD, Animation(390)),
+        weaponType = WeaponType.HAMMER_EXTRA,
+        itemIds = FunnyGear.ids(20590),
     ),
     // (Declared last on purpose: getItemAnimation's weapon-type fallback takes the FIRST entry of a type, which must stay LONGSWORD.)
     ;

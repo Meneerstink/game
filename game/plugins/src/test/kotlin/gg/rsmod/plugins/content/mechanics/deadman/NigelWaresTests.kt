@@ -6,6 +6,7 @@ import gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** SPELER-20261210-9/06: 5,000 Deadman Points per prayer scroll at Nigel (owner 13-12), all or nothing. */
 class NigelWaresTests {
@@ -85,5 +86,24 @@ class NigelWaresTests {
             assertEquals(0, points())
             assertEquals(1L, f.count(gear.item))
         }
+    }
+
+    @Test
+    fun `a costume comes whole or not at all`() {
+        val clown = gg.rsmod.plugins.content.items.osrs.FunnyGear.Costume.CLOWN
+        assertEquals(5, clown.items.size)
+        clown.items.forEach { f.define(it) }
+        points(clown.price - 1)
+        assertEquals(NigelWares.Result.NOT_ENOUGH, NigelWares.buyCostume(f.player, clown))
+        points(clown.price)
+        val room = f.inventory.capacity - 4
+        repeat(room) { f.inventory[it] = Item(995 + it * 2 + 1, 1) } // four free slots for five pieces
+        assertEquals(NigelWares.Result.NO_SPACE, NigelWares.buyCostume(f.player, clown))
+        assertEquals(clown.price, points())
+        assertTrue(clown.items.all { f.count(it) == 0L })
+        f.inventory[0] = null
+        assertEquals(NigelWares.Result.OK, NigelWares.buyCostume(f.player, clown))
+        assertEquals(0, points())
+        assertTrue(clown.items.all { f.count(it) == 1L })
     }
 }

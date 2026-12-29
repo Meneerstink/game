@@ -7,6 +7,7 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.content.items.osrs.CrystalColours
+import gg.rsmod.plugins.content.items.osrs.FunnyGear
 import gg.rsmod.plugins.content.items.osrs.OsrsBootsCapes
 import gg.rsmod.plugins.content.items.osrs.OsrsRaidUpgrades
 import gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons as M
@@ -134,6 +135,21 @@ object NigelWares {
         if (!DeadmanInventory.add(inventory, Item(gear.item, gear.amount))) return Result.NO_SPACE
         gear.extra?.let { if (!DeadmanInventory.add(inventory, Item(it))) return Result.NO_SPACE }
         if (!PointBalance.take(player.attr, POINTS, gear.price)) return Result.NOT_ENOUGH
+        DeadmanInventory.publish(inventory, player.inventory)
+        player.persistNow()
+        return Result.OK
+    }
+
+    /** GRAPPIG-2912: a whole costume of [FunnyGear] at once, or nothing. */
+    fun buyCostume(
+        player: Player,
+        costume: FunnyGear.Costume,
+    ): Result {
+        if (costume.items.isEmpty()) return Result.NO_ITEM
+        if (NigelRewardStore.balance(player) < costume.price) return Result.NOT_ENOUGH
+        val inventory = ItemContainer(player.inventory)
+        if (!costume.items.all { DeadmanInventory.add(inventory, Item(it)) }) return Result.NO_SPACE
+        if (!PointBalance.take(player.attr, POINTS, costume.price)) return Result.NOT_ENOUGH
         DeadmanInventory.publish(inventory, player.inventory)
         player.persistNow()
         return Result.OK

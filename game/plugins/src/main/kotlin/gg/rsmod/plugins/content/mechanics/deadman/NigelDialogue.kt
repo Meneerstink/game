@@ -4,6 +4,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.items.osrs.CrystalColours
+import gg.rsmod.plugins.content.items.osrs.FunnyGear
 import gg.rsmod.plugins.content.mechanics.prayer.PrayerScrolls
 
 /**
@@ -28,6 +29,8 @@ object NigelDialogue {
     private const val CRYSTALS = "Can I buy a clan crystal?"
     /** OSRS-ONTBREKEND-2012 / SPELER-20261219-8: OSRS gear whose OSRS source this server lacks ([NigelWares.Gear]). */
     private const val GEAR = "Can I buy some rare gear?"
+    /** GRAPPIG-2912: the fifty funny OSRS items ([FunnyGear]). */
+    private const val COSTUMES = "Do you have anything funny to wear?"
     private const val BLUEPRINTS = "Do you have any spare exit portal blueprints?"
     private const val ARMOUR = "Deadman armour."
     private const val GOODBYE = "Goodbye."
@@ -75,7 +78,7 @@ object NigelDialogue {
         chatNpc("I'm Nigel. It is my job to tell you about Deadman Mode.", npc = npc.id)
         repeat(20) {
             val blueprints = NigelRewardStore.unlocked(player, NigelRewardStore.Reward.BLUEPRINTS)
-            val menu = listOfNotNull(QUESTION, XP, REWARDS, SIGIL_STORE, SCROLLS, CRYSTALS, GEAR, if (blueprints) BLUEPRINTS else null, ARMOUR, GOODBYE)
+            val menu = listOfNotNull(QUESTION, XP, REWARDS, SIGIL_STORE, SCROLLS, CRYSTALS, GEAR, COSTUMES, if (blueprints) BLUEPRINTS else null, ARMOUR, GOODBYE)
             when (paged(menu)) {
                 QUESTION -> if (!question(npc)) return@with
                 XP -> { NigelExperience.adjust(this, npc.id); return@with }
@@ -84,6 +87,7 @@ object NigelDialogue {
                 SCROLLS -> { scrolls(npc); return@with }
                 CRYSTALS -> { crystals(npc); return@with }
                 GEAR -> { gear(npc); return@with }
+                COSTUMES -> { costumes(npc); return@with }
                 BLUEPRINTS -> { blueprints(npc); return@with }
                 ARMOUR -> { armour(npc); return@with }
                 GOODBYE -> { chatPlayer("Goodbye."); return@with }
@@ -250,6 +254,22 @@ object NigelDialogue {
         if (!Dmm2Interactions.near(player, npc)) return
         when (NigelWares.buyGear(player, gear)) {
             NigelWares.Result.OK -> chatNpc("Here you go. Use it well.", npc = npc.id)
+            NigelWares.Result.NO_SPACE -> player.message("You don't have enough inventory space.")
+            else -> player.message("You don't have enough Deadman Points.")
+        }
+    }
+
+    private suspend fun QueueTask.costumes(npc: Npc) {
+        chatPlayer(COSTUMES)
+        chatNpc("Funny? I'm a serious man. But I do have a chest full of costumes, and I want to get rid of them.", npc = npc.id)
+        val costumes = FunnyGear.FOR_SALE
+        val rows = costumes.map { "${it.named} (${"%,d".format(java.util.Locale.ENGLISH, it.price)})" } + "Never mind."
+        val picked = paged(rows) ?: return
+        val costume = costumes.getOrNull(rows.indexOf(picked)) ?: return
+        if (options("Yes.", "No.", title = "Buy: ${costume.named}, for ${"%,d".format(java.util.Locale.ENGLISH, costume.price)} Deadman Points?") != 1) return
+        if (!Dmm2Interactions.near(player, npc)) return
+        when (NigelWares.buyCostume(player, costume)) {
+            NigelWares.Result.OK -> chatNpc("Here you go. Please don't wear it near me.", npc = npc.id)
             NigelWares.Result.NO_SPACE -> player.message("You don't have enough inventory space.")
             else -> player.message("You don't have enough Deadman Points.")
         }
