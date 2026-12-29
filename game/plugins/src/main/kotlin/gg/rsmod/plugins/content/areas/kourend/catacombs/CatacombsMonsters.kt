@@ -43,7 +43,16 @@ object CatacombsMonsters {
     const val DRAGON_FIRE = 15610 // 81
     const val METAL_DRAGON_MELEE = 15611 // 91
     const val BRUTAL_CAST = 18168 // 6722
-    const val DRAGONFIRE_GFX = 1
+    /**
+     * SPELER-20261228-14: the breath of the rev-667 dragons, out of the mouth of their model. These dragons wear that model since 28-12; the
+     * OSRS breath (1) is made for the OSRS model and burned at their tail.
+     */
+    const val DRAGONFIRE_GFX = 2465
+    // The magic of the brutal dragons: OSRS spot animations 133, 130 and 88 under their local ids. The rev-667 cache has other
+    // graphics on the OSRS numbers (133 is a purple cloud).
+    const val BLUE_BALL = 3105
+    const val RED_BALL = 3114
+    const val BLACK_BALL = 3155
     const val CRAB_ATTACK = 1312
     const val CRAB_BLOCK = 1313
     const val CRAB_DEATH = 1314
@@ -100,13 +109,11 @@ object CatacombsMonsters {
                     val id = section["id"].asString
                     section.addProperty("anim", v.anims[id] ?: v.anim)
                     v.max[id]?.let { max -> section["hits"].asJsonArray.forEach { it.asJsonObject.addProperty("max", max * 10) } }
-                    // The fire of the rev-667 dragon model comes out of its own mouth animation; these have the old breath.
-                    if (id == "dragonfire") section.add("gfx", gson.toJsonTree(listOf(NpcAttacks.Gfx(id = DRAGONFIRE_GFX, height = 100))))
                 }
                 gson.fromJson(row, NpcAttacks.Row::class.java)
             }
-        return versions + brutal(BRUTAL_BLUE, "brutal_blue_dragon", 21, 133) + brutal(BRUTAL_RED, "brutal_red_dragon", 22, 130) +
-            brutal(BRUTAL_BLACK, "brutal_black_dragon", 29, 88) +
+        return versions + brutal(BRUTAL_BLUE, "brutal_blue_dragon", 21, BLUE_BALL) + brutal(BRUTAL_RED, "brutal_red_dragon", 22, RED_BALL) +
+            brutal(BRUTAL_BLACK, "brutal_black_dragon", 29, BLACK_BALL) +
             NpcAttacks.Row(
                 id = KING_SAND_CRAB, name = "King Sand Crab", combatDef = combatDef("king_sand_crab"),
                 attacks = listOf(NpcAttacks.Attack(id = "melee", anim = CRAB_ATTACK, hits = listOf(NpcAttacks.HitDef("crush", "crush", max = 60)))),
@@ -133,7 +140,7 @@ object CatacombsMonsters {
                     ),
                     NpcAttacks.Attack(
                         id = "dragonfire", range = BRUTAL_RANGE, anim = DRAGON_FIRE, targetSounds = listOf(NpcAttacks.Sound(3750)),
-                        gfx = listOf(NpcAttacks.Gfx(id = DRAGONFIRE_GFX, height = 100)),
+                        gfx = listOf(NpcAttacks.Gfx(id = DRAGONFIRE_GFX)),
                         hits = listOf(NpcAttacks.HitDef("dragonfire", "dragonfire", special = true, max = 500)),
                     ),
                 ),

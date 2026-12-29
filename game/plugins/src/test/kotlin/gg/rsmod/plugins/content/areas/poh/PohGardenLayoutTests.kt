@@ -23,6 +23,16 @@ class PohGardenLayoutTests {
         assertTrue(PlayerHouse.SPIRITUAL_FAIRY_TREE in PlayerHouse.PLACED_OBJECTS && PlayerHouse.PORTAL in PlayerHouse.PLACED_OBJECTS)
     }
 
+    /** POH-OBELISK-DUMMY-2712: gone from the owner's own houses, kept in everybody else's. */
+    @Test
+    fun `only the owner's houses go without the obelisk and the combat dummy`() {
+        assertTrue(listOf("Anudd", "anudd2", "anudd22").all { PlayerHouse.withoutObeliskAndDummy(it) })
+        assertTrue(listOf("anudd3", "teamtest1", "").none { PlayerHouse.withoutObeliskAndDummy(it) })
+        val garden = source.substringAfter("private fun furnishGarden(").substringBefore("fun spawnTheme(")
+        assertTrue("if (obelisk) room.spawn(OBELISK, 10, 0, 1, 1)" in garden && "if (obelisk) room.spawn(TRANSPORT_MARKER, 22, 0, 1, 1)" in garden)
+        assertTrue("if (!withoutObeliskAndDummy(player.username)) player.attr[PENDING_DUMMY_ATTR]" in source)
+    }
+
     /** A23: each edging space gets the piece with its own shape (OSRS cache geometry, see [PlayerHouse.OTHERWORLDLY_EDGES]). */
     @Test
     fun `Otherworldly pieces match their spaces by shape`() {

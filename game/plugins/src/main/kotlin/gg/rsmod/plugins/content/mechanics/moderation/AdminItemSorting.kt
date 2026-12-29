@@ -90,6 +90,8 @@ object AdminItemSorting {
         SUMMONING(Group.SUPPLIES, "Summoning"),
 
         KITS(Group.EXTRA, "Ornament kits and sets"),
+        /** Owner 29-12 "itemtool moet ook optie in de pets dan battlepets hebben sorteren": the pets that fight, apart from the others. */
+        BATTLE_PETS(Group.EXTRA, "Battle pets"),
         PETS(Group.EXTRA, "Pets"),
         CLUES(Group.EXTRA, "Clues"),
 
@@ -114,6 +116,8 @@ object AdminItemSorting {
     enum class Section(val key: Char, val label: String) {
         L80('a', "Level 80 and higher"), L70('b', "Level 70 to 79"), L60('c', "Level 60 to 69"), L40('d', "Level 40 to 59"), L1('e', "Level 1 to 39"),
         NONE('f', "No level needed"), PLAIN('z', ""),
+        /** The two pet lists: as you get him, and with a burden trinket on him. */
+        PET('p', "Pets"), PET_UPGRADED('q', "Upgraded"),
     }
 
     enum class Style { MELEE, RANGED, MAGIC, ALL }

@@ -41,6 +41,7 @@ import gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics
 import gg.rsmod.plugins.content.mechanics.moderation.AdminItemSorting.Category
 import gg.rsmod.plugins.content.mechanics.moderation.AdminItemSorting.Section
 import gg.rsmod.plugins.content.mechanics.photo.PhotoStudio
+import gg.rsmod.plugins.content.skills.summoning.FightingPet
 import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem
 import gg.rsmod.plugins.content.mechanics.removed.RemovedItems
@@ -153,7 +154,7 @@ object AdminItems {
             val category = categoryOf(def)
             if (category.isGear) best[def.id] = requirement(def) * 10_000 + AdminItemSorting.power(def)
             val copy = isPartOf(def, names, fullest) || first[copyKey(def)] != def.id
-            def to Entry(def.id, category, AdminItemSorting.section(category, requirement(def)), copy || category.group == AdminItemSorting.Group.SEARCH_ONLY, def.id >= FIRST_OSRS_ID)
+            def to Entry(def.id, category, sectionOf(def, category), copy || category.group == AdminItemSorting.Group.SEARCH_ONLY, def.id >= FIRST_OSRS_ID)
         }
         // As the window shows them: list by list, best gear first, then by name.
         return order.sortedWith(compareBy({ it.second.category }, { it.second.section }, { -(best[it.first.id] ?: 0) }, { it.first.name.trim().lowercase() }, { it.first.id })).map { it.second }
@@ -191,7 +192,7 @@ object AdminItems {
         val category = categoryOf(def)
         val name = def.name.trim().lowercase()
         val part = def.equipSlot >= 0 && WORN_DOWN.matches(name) || POISONED.matches(name)
-        return Entry(def.id, category, AdminItemSorting.section(category, requirement(def)), part || category.group == AdminItemSorting.Group.SEARCH_ONLY, def.id >= FIRST_OSRS_ID)
+        return Entry(def.id, category, sectionOf(def, category), part || category.group == AdminItemSorting.Group.SEARCH_ONLY, def.id >= FIRST_OSRS_ID)
     }
 
     private fun isListed(def: ItemDef): Boolean = spawnable(def) && !isBroken(def) && !isUnwearable(def) && !isDead(def)
@@ -228,6 +229,13 @@ object AdminItems {
             def.lendTemplateId < 0 && def.recolourTemplateId < 0 && !RemovedItems.blocksSpawn(def) && def.id !in RemovedPotions.itemIds
     }
 
+    private fun sectionOf(def: ItemDef, category: Category): Section =
+        when {
+            category != Category.PETS && category != Category.BATTLE_PETS -> AdminItemSorting.section(category, requirement(def))
+            Pets.variantOfItem(def.id)?.item == def.id -> Section.PET
+            else -> Section.PET_UPGRADED
+        }
+
     private fun categoryOf(def: ItemDef): Category {
         when (def.id) {
             in foods -> return Category.FOOD
@@ -235,7 +243,7 @@ object AdminItems {
             in summoning -> return Category.SUMMONING
         }
         val name = def.name.trim()
-        if (Pets.isPetItem(def.id)) return Category.PETS
+        if (Pets.isPetItem(def.id)) return if (FightingPet.of(Pets.variantOfItem(def.id)) != null) Category.BATTLE_PETS else Category.PETS
         if (TELEPORT.matches(name)) return Category.TELEPORTS
         if (def.equipSlot < 0) {
             val options = def.inventoryMenu.filterNotNull().map { it.lowercase() }

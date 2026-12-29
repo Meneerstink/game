@@ -731,7 +731,7 @@ object PlayerHouse {
         furnishPvmRoom(frame(Room.PVM_ROOM))
         furnishPortalChamber(frame(Room.PORTAL_CHAMBER))
 
-        player.attr[PENDING_DUMMY_ATTR] = map to frame(Room.PVM_ROOM).tile(2, 3)
+        if (!withoutObeliskAndDummy(player.username)) player.attr[PENDING_DUMMY_ATTR] = map to frame(Room.PVM_ROOM).tile(2, 3)
         player.attr[PENDING_SERVANT_ATTR] = map to frame(Room.DINING_ROOM).tile(1, 2)
         player.timers[DUMMY_SPAWN_TIMER] = DUMMY_SPAWN_DELAY
         keepOffset?.let { (dx, dz) ->
@@ -1011,12 +1011,13 @@ object PlayerHouse {
         room: RoomFrame,
     ) {
         room.spawn(POOL, 10, 0, 6, 0)
-        room.spawn(OBELISK, 10, 0, 1, 1)
+        val obelisk = !withoutObeliskAndDummy(player.username)
+        if (obelisk) room.spawn(OBELISK, 10, 0, 1, 1)
         room.spawn(SPIRITUAL_FAIRY_TREE, 10, 0, 0, 6)
         // Minimap icons: the transport arrow on the tree's and the obelisk's tile (the ground-decoration layer under a
         // scenery loc) and the purple portal on the exit portal's.
         room.spawn(TRANSPORT_MARKER, 22, 0, 0, 6)
-        room.spawn(TRANSPORT_MARKER, 22, 0, 1, 1)
+        if (obelisk) room.spawn(TRANSPORT_MARKER, 22, 0, 1, 1)
         room.spawn(PORTAL_MARKER, 22, 0, 3, 3)
         if (hasGardenTheme(player) || buildMode) spawnTheme(player, room)
     }
@@ -1035,13 +1036,22 @@ object PlayerHouse {
         THEME_EDGES.forEach { edge ->
             // A marker tile keeps its minimap icon (one ground decoration per tile); the edging under the obelisk and the
             // exit portal is hidden by them anyway.
-            if (edge.x to edge.z in MARKER_TILES) return@forEach
+            if (edge.x to edge.z in MARKER_TILES && !(edge.x to edge.z == OBELISK_TILE && withoutObeliskAndDummy(player.username))) return@forEach
             room.spawn(if (built) theme.edge(edge.space) else edge.space, 22, edge.rot, edge.x, edge.z)
         }
     }
 
     /** Garden tiles holding a minimap marker (exit portal 3,3, obelisk 1,1, tree 0,6). */
-    private val MARKER_TILES = setOf(3 to 3, 1 to 1, 0 to 6)
+    private val OBELISK_TILE = 1 to 1
+    private val MARKER_TILES = setOf(3 to 3, OBELISK_TILE, 0 to 6)
+
+    /**
+     * POH-OBELISK-DUMMY-2712 (owner 2026-12-27 "kun je nu de obelisk uit me huis weghalen en de combat dummy"): his own houses go without
+     * these two; every player's house keeps them.
+     */
+    private val WITHOUT_OBELISK_AND_DUMMY = setOf("anudd", "anudd2", "anudd22")
+
+    fun withoutObeliskAndDummy(houseOwner: String): Boolean = houseOwner.lowercase() in WITHOUT_OBELISK_AND_DUMMY
 
     /** Spawns the house combat dummy once the owner is inside the house it was built for. */
     fun spawnDummy(player: Player) {
