@@ -310,4 +310,15 @@ class KourendMonstersTests {
         for ((id, name) in people) assertEquals(name, defs.getNullable(NpcDef::class.java, id)?.name, "npc $id")
         assertEquals("Manhole", defs.getNullable(gg.rsmod.game.fs.def.ObjectDef::class.java, 70192)?.name)
     }
+
+    /** SPELER-20261228-14: the dragons wear the rev-667 model, so their breath is the rev-667 one; magic = OSRS 133 / 130 / 88 under local ids. */
+    @Test
+    fun `the dragons of the catacombs breathe and cast with graphics that fit their model`() {
+        val rows = gg.rsmod.plugins.content.areas.kourend.catacombs.CatacombsMonsters.attackRows(File("../../data/cfg/npcs/npc-attacks.json")).associateBy { it.id }
+        for (id in listOf(15446, 15447, 15448, 15466, 15467, 15468)) {
+            assertEquals(listOf(2465), rows.getValue(id).attacks.single { it.id == "dragonfire" }.gfx.map { it.id }, "breath of $id")
+        }
+        val balls = mapOf(15466 to 3105, 15467 to 3114, 15468 to 3155)
+        for ((id, ball) in balls) assertEquals(listOf(ball), rows.getValue(id).attacks.single { it.id == "magic" }.projectiles.map { it.id }, "magic of $id")
+    }
 }
