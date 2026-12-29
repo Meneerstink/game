@@ -51,9 +51,9 @@ object SkillGuideSummoningTool {
         val items = rows("pets_667.tsv").associate { it[0] to it[1].toInt() }
         val fighting = rows("pet_access.tsv").map { (name, access) ->
             val line = when (access) {
-                "LEGENDARY" -> "Fighting pet of 78 Legendary"
-                "MEMBER" -> "Fighting pet of 78 Member"
-                else -> "Fighting pet"
+                "LEGENDARY" -> "Battle pet of 78 Legendary"
+                "MEMBER" -> "Battle pet of 78 Member"
+                else -> "Battle pet"
             }
             Entry(items.getValue(name), name, line)
         }
