@@ -19,6 +19,7 @@ import gg.rsmod.plugins.content.inter.bank.Bank
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue
 import gg.rsmod.plugins.content.mechanics.vote.VoteCasket
+import gg.rsmod.plugins.content.newplayer.DeathsDelegate
 import gg.rsmod.plugins.content.skills.summoning.BarrowsPets
 import gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets
 import gg.rsmod.plugins.content.skills.summoning.Pets
@@ -167,6 +168,17 @@ class MembershipTests {
         }
         assertEquals(free, BarrowsPets.claimable(member), "the Barrows pets are Legendary")
         assertEquals(7, BarrowsPets.claimable(legendary).size)
+    }
+
+    /** PETSPEC-2912: Death gives a new player Scrap, once. */
+    @Test
+    fun `the starter pet is given once`() {
+        val p = player()
+        val scrap = assertNotNull(UniquePet.SCRAP.variant)
+        assertTrue(DeathsDelegate.giveStarterPet(p))
+        assertTrue(Pets.owns(p, scrap.pet))
+        assertFalse(DeathsDelegate.giveStarterPet(p))
+        assertTrue(BarrowsPets.claimable(p).isEmpty(), "Perdu has no second one")
     }
 
     @Test
