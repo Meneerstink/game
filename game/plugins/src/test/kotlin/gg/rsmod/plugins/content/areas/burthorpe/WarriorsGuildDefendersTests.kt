@@ -32,8 +32,9 @@ class WarriorsGuildDefendersTests {
         WarriorsGuildDefenders.earn(p, Items.RUNE_DEFENDER)
         assertNull(WarriorsGuildDefenders.next(p, 4291), "the 56s give no dragon defender")
         assertEquals(Items.DRAGON_DEFENDER, WarriorsGuildDefenders.next(p, 4292))
-        assertEquals(50, WarriorsGuildDefenders.chance(Items.RUNE_DEFENDER))
-        assertEquals(100, WarriorsGuildDefenders.chance(Items.DRAGON_DEFENDER))
+        assertEquals(1 / 12.5, WarriorsGuildDefenders.chance(Items.RUNE_DEFENDER), 1e-12)
+        assertEquals(1 / 25.0, WarriorsGuildDefenders.chance(Items.DRAGON_DEFENDER), 1e-12)
+        assertEquals(1 / 50.0, WarriorsGuildDefenders.normalChance(Items.BRONZE_DEFENDER), 1e-12)
     }
 
     @Test

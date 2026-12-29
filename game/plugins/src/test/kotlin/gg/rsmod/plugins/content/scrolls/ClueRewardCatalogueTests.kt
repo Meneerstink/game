@@ -29,15 +29,19 @@ class ClueRewardCatalogueTests {
         val event = catalogue.outcomes.getValue(ClueScrollTier.HARD).single { it.rows.size > 1 }
         assertEquals(setOf(2437, 2441, 2443), event.rows.map { it.osrsId }.toSet())
         assertTrue(event.rows.all { it.minimum == 5 && it.maximum == 5 })
-        assertEquals(1.0 / 16210, event.probability, 1e-15) // owner: reject four shop-only kit slots out of 1625
+        assertEquals(3.0 / 16210, event.probability, 1e-15) // a unique: 3x (owner 29-12)
+        assertEquals(1.0 / 16210, catalogue.normalOutcomes.getValue(ClueScrollTier.HARD).single { it.rows.size > 1 }.probability, 1e-15) // owner: reject four shop-only kit slots out of 1625
         assertEquals(1.0 + 1.0 / 8125, catalogue.tiers.getValue(ClueScrollTier.HARD).sumOf { it.probability }, 1e-12)
     }
 
-    @Test fun `ranger boots and third age keep the exact OSRS per roll chances`() {
+    @Test fun `ranger boots and third age are three times the exact OSRS per roll chances`() {
         assertEquals(1.0 / 1133, catalogue.tiers.getValue(ClueScrollTier.MEDIUM).single { it.osrsId == 2577 }.probability, 1e-15)
         assertEquals(1.0 / 211250, catalogue.tiers.getValue(ClueScrollTier.HARD).single { it.osrsId == 10350 }.probability, 1e-15)
         val expected = (3..5).map { 1.0 - Math.pow(1.0 - 1.0 / 1133, it.toDouble()) }.average()
-        assertEquals(expected, catalogue.casketChance(ClueScrollTier.MEDIUM, 2577), 1e-15)
+        assertEquals(expected, catalogue.casketChance(ClueScrollTier.MEDIUM, 2577, from = catalogue.normalOutcomes), 1e-15)
+        val boosted = (3..5).map { 1.0 - Math.pow(1.0 - 3.0 / 1133, it.toDouble()) }.average()
+        assertEquals(boosted, catalogue.casketChance(ClueScrollTier.MEDIUM, 2577), 1e-15)
+        for (tier in ClueScrollTier.values()) assertEquals(1.0, catalogue.outcomes.getValue(tier).sumOf { it.probability }, 1e-12)
     }
 
     @Test fun `missing assets are reported without removing or boosting their slots`() {
@@ -55,7 +59,7 @@ class ClueRewardCatalogueTests {
     @Test fun `shop-only kits never roll and all other source weights are preserved relatively`() {
         for (tier in ClueScrollTier.values()) {
             val source = catalogue.sourceOutcomes.getValue(tier)
-            val allowed = catalogue.outcomes.getValue(tier)
+            val allowed = catalogue.normalOutcomes.getValue(tier)
             assertTrue(allowed.flatMap { it.rows }.none { it.shopOnly })
             val mass = source.filter { entry -> entry.rows.none { it.shopOnly } }.sumOf { it.probability }
             allowed.forEach { outcome ->

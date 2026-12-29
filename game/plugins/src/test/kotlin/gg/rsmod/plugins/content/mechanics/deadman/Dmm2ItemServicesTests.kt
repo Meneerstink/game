@@ -230,7 +230,7 @@ class Dmm2ItemServicesTests {
             f.inventory[0] = Item(id(ItemId.FORTUITY))
             val drops = gg.rsmod.plugins.content.drops.DropTableFactory
             // The bracket's own rate (DMM-ARMAGEDDON D2 brackets) plus Fortuity's +1 on a boss only.
-            val base = gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.of(f.player).dropRate
+            val base = gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.DROP_RATE
             assertEquals(base + 1.0, drops.killRate(f.player, npcId = 9001))
             assertEquals(base, drops.killRate(f.player, npcId = 9002))
             assertEquals(base, drops.killRate(f.player, npcId = 9003))

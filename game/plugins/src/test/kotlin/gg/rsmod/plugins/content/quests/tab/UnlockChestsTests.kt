@@ -61,6 +61,7 @@ class UnlockChestsTests {
         val small = UnlockChests.SMALL.lines(player(99))
         LarransChests.DAGONHAI.forEach { piece ->
             assertEquals(1.0 / 256, big.single { it.item == piece }.normal, 1e-12)
+            assertEquals(1.0 / 128, big.single { it.item == piece }.your, 1e-12)
             assertTrue(small.none { it.item == piece })
         }
     }

@@ -71,6 +71,9 @@ import kotlin.math.sqrt
  * Old cause: Player.addXp = xp * interpolate(1.0, 5.0, level) * bonus (the 2011 curve: ~x5.04 at 99 for every skill, x1 at
  * level 1); quest XP / quest lamps / the Wolf Whistle reward used modifiers = false (exact); the drop roll had no factor.
  *
+ * XP-DROPS-PER-BRACKET-2912 (owner 2026-12-29) replaced every number above: combat XP 10x / 7x / 5x / 4x / 3x by combat level, skilling XP
+ * 10x / 7x / 5x / 4x by the level of that skill, drops 2x for everybody, charms 3x, clue scrolls 1x. No rate depends on a level once reached.
+ *
  * The test runs on the real engine: real cache definitions, a real World, real Client players and the compiled level-up
  * script (the red line is sent from the real level-up route), the real 1,707 bulk npc drop tables.
  */
@@ -87,7 +90,7 @@ class AnnihilationRatesTests {
     // ------------------------------------------------------------------------------------------------------------- N92 XP
 
     @Test
-    fun `N92 owner case - combat 126 with every skill 99 gains combat XP at 15x and skilling XP at 10x`() {
+    fun `N92 owner case - combat 126 with every skill 99 gains combat XP at 3x and skilling XP at 4x`() {
         val owner = player("n92owner", OWNER_TILE)
         for (skill in 0 until SKILL_COUNT) owner.skills.setBaseXp(skill, OWNER_XP)
         owner.calculateAndSetCombatLevel()
@@ -96,18 +99,18 @@ class AnnihilationRatesTests {
         val attack = gain(owner, Skills.ATTACK, 4.0) // one 1-damage melee hit: 4 raw Attack XP
         val hitpoints = gain(owner, Skills.CONSTITUTION, 1.33)
         val woodcutting = gain(owner, Skills.WOODCUTTING, 25.0) // one normal log
-        assertEquals("Attack: 4 raw x 15 (Armageddon 111+ combat), not the 2011 curve x5.04", 60.0, attack, 1e-6)
-        assertEquals("Hitpoints count as combat (wiki: ALL combat skills including Hitpoints)", 1.33 * 15, hitpoints, 1e-6)
-        assertEquals("Woodcutting: 25 raw x 10 (skilling is 10x in every bracket)", 250.0, woodcutting, 1e-6)
+        assertEquals("Attack: 4 raw x 3 (111+ combat)", 12.0, attack, 1e-6)
+        assertEquals("Hitpoints count as combat (wiki: ALL combat skills including Hitpoints)", 1.33 * 3, hitpoints, 1e-6)
+        assertEquals("Woodcutting: 25 raw x 4 (level 99)", 100.0, woodcutting, 1e-6)
         val prayer = gain(owner, Skills.PRAYER, 10.0)
         val summoning = gain(owner, Skills.SUMMONING, 10.0) // one pouch-sized gain
-        assertEquals("Prayer counts as combat: 10 raw x 15", 150.0, prayer, 1e-6)
-        assertEquals("Summoning is NOT combat for XP (owner 2026-10-18, VRAGEN 33 = B): 10 raw x 10 at combat 126, not x15", 100.0, summoning, 1e-6)
-        assertEquals("xpMultiplier(Summoning) tells the real gain", 10.0, owner.xpMultiplier(Skills.SUMMONING), 1e-9)
+        assertEquals("Prayer counts as combat: 10 raw x 3", 30.0, prayer, 1e-6)
+        assertEquals("Summoning is NOT combat for XP (owner 2026-10-18, VRAGEN 33 = B): 10 raw x 4 at level 99", 40.0, summoning, 1e-6)
+        assertEquals("xpMultiplier(Summoning) tells the real gain", 4.0, owner.xpMultiplier(Skills.SUMMONING), 1e-9)
     }
 
     @Test
-    fun `N92 class - every skill gains exactly its bracket rate in every bracket and xpMultiplier tells the real gain`() {
+    fun `N92 class - every skill gains exactly its rate in every combat bracket and xpMultiplier tells the real gain`() {
         val failures = mutableListOf<String>()
         for (target in listOf(3, 50, 51, 70, 71, 90, 91, 110, 111, 126)) {
             val p = player("n92c$target", OWNER_TILE)
@@ -116,7 +119,7 @@ class AnnihilationRatesTests {
             for (skill in 0 until SKILL_COUNT) {
                 if (gg.rsmod.game.model.skill.SkillSet.isRemovedSkill(skill)) continue // DGN: Dungeoneering gains nothing
                 val combatSkill = skill in COMBAT_SKILLS
-                val expected = if (combatSkill) tier.combatXp else tier.skillingXp
+                val expected = if (combatSkill) tier.combatXp else skillRate(p.skills.getMaxLevel(skill))
                 val shown = p.xpMultiplier(skill)
                 val got = gain(p, skill, 10.0)
                 if (abs(got - 10.0 * expected) > 1e-6) failures += "combat $target skill $skill: gained $got for 10 raw, expected ${10.0 * expected}"
@@ -127,15 +130,101 @@ class AnnihilationRatesTests {
     }
 
     @Test
-    fun `PROJECT48 D2 - the rate table is the Armageddon table on exactly the five combat brackets`() {
+    fun `XP-DROPS 2912 - every skilling skill changes rate exactly at 51, 71 and 91 of its own level, whatever the combat level`() {
+        val failures = mutableListOf<String>()
+        for (combat in listOf(3, 126)) {
+            val p = player("x2912s$combat", OWNER_TILE)
+            for (skill in 0 until SKILL_COUNT) {
+                if (gg.rsmod.game.model.skill.SkillSet.isRemovedSkill(skill) || skill in COMBAT_SKILLS) continue
+                setCombat(p, combat)
+                for ((level, expected) in listOf(1 to 10.0, 50 to 10.0, 51 to 7.0, 70 to 7.0, 71 to 5.0, 90 to 5.0, 91 to 4.0, 99 to 4.0)) {
+                    p.skills.setBaseLevel(skill, level)
+                    val got = gain(p, skill, 1.0)
+                    if (abs(got - expected) > 1e-6) failures += "combat $combat skill $skill level $level: 1 raw gave $got, expected $expected"
+                }
+            }
+        }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    @Test
+    fun `XP-DROPS 2912 - the level of a combat skill does not count, only the combat level`() {
+        val p = player("x2912c", OWNER_TILE)
+        setCombat(p, 3)
+        p.skills.setBaseLevel(Skills.MAGIC, 40) // High Alchemy on a low combat level stays 10x (owner 29-12 "Ja, zo laten")
+        p.skills.setBaseLevel(Skills.PRAYER, 45)
+        p.calculateAndSetCombatLevel()
+        assertTrue("precondition: combat ${p.combatLevel}", p.combatLevel <= 50)
+        assertEquals(10.0, p.xpMultiplier(Skills.MAGIC), 0.0)
+        assertEquals(10.0, p.xpMultiplier(Skills.PRAYER), 0.0)
+        val q = player("x2912d", OWNER_TILE)
+        setCombat(q, 126)
+        q.skills.setBaseLevel(Skills.PRAYER, 90)
+        q.calculateAndSetCombatLevel()
+        assertTrue("precondition: combat ${q.combatLevel}", q.combatLevel >= 111)
+        assertEquals("Prayer 90 at combat 111+", 3.0, q.xpMultiplier(Skills.PRAYER), 0.0)
+    }
+
+    @Test
+    fun `XP-DROPS 2912 - one red line when a skill passes 50, 70 or 90, none at any other level`() {
+        val p = player("x2912r", OWNER_TILE)
+        setCombat(p, 3)
+        login(p)
+        for (level in 48..98) {
+            p.skills.setBaseXp(Skills.FISHING, SkillSet.getXpForLevel(level).toDouble())
+            val before = rateLines(p).size
+            p.addXp(Skills.FISHING, (SkillSet.getXpForLevel(level + 1) - SkillSet.getXpForLevel(level)) / skillRate(level) + 0.01)
+            assertEquals("fishing is ${level + 1}", level + 1, p.skills.getMaxLevel(Skills.FISHING))
+            val new = rateLines(p).drop(before)
+            val expected = when (level + 1) { 51 -> "7x"; 71 -> "5x"; 91 -> "4x"; else -> null }
+            assertEquals("lines at ${level + 1}", listOfNotNull(expected?.let { "<col=ef1020>Your Fishing XP rate is now $it.</col>" }), new)
+        }
+    }
+
+    @Test
+    fun `XP-DROPS 2912 - charms 3x, clue scrolls 1x and everything else 2x in one table, one step more with the trinket`() {
+        val clue = gg.rsmod.plugins.content.scrolls.ClueScrollTier.HARD.scrollId
+        assertTrue("clue scroll item", clue > 0)
+        val build = DropTableFactory.build { main { total(1000); obj(clue, slots = 10); obj(gg.rsmod.plugins.api.cfg.Items.BLUE_CHARM, slots = 20); obj(WHIP, slots = 5); obj(COINS, slots = 100) } }
+        val p = player("x2912l", DROP_TILE)
+        val table = gg.rsmod.plugins.content.drops.DropTableBuilder(p, SecureRandom()).apply(build).build().single()
+        fun check(rate: Double, vararg expected: Double) = expected.forEachIndexed { i, e -> assertEquals("line $i at $rate", e, DropTableFactory.lineChances(table, rate)[i], 1e-12) }
+        check(1.0, 0.010, 0.020, 0.005, 0.100)
+        check(2.0, 0.010, 0.060, 0.010, 0.200)
+        check(3.0, 0.010, 0.080, 0.015, 0.300)
+        // A full table: the clue keeps its chance and its presence takes nothing from the rare line.
+        val full = gg.rsmod.plugins.content.drops.DropTableBuilder(p, SecureRandom()).apply(DropTableFactory.build { main { total(1000); obj(clue, slots = 10); obj(WHIP, slots = 5); obj(COINS, slots = 985) } }).build().single()
+        val got = DropTableFactory.lineChances(full, 2.0)
+        assertEquals(0.010, got[0], 1e-12)
+        assertEquals(0.010, got[1], 1e-12)
+        assertEquals("the coins fill what is left", 0.980, got[2], 1e-12)
+    }
+
+    @Test
+    fun `XP-DROPS 2912 - an adult dragon leaves two bones, a baby, a lava dragon and other monsters keep theirs`() {
+        val bones = gg.rsmod.plugins.content.drops.DragonBones
+        for (name in listOf("Green dragon", "Blue dragon", "King Black Dragon", "Mithril dragon", "Rune dragon", "Brutal black dragon", "Elvarg")) assertTrue(name, bones.doubled(name))
+        for (name in listOf("Baby blue dragon", "Lava dragon", "Vorkath", "Drake", "Wyrm", "Skeletal Wyvern", "Goblin", "")) assertTrue(name, !bones.doubled(name))
+        val p = player("x2912b", DROP_TILE)
+        fun table(item: Int) = gg.rsmod.plugins.content.drops.DropTableBuilder(p, SecureRandom()).apply(DropTableFactory.build { guaranteed { obj(item); obj(COINS) } }).build()
+        fun items(name: String, item: Int) = DropTableFactory.guaranteedItems(bones.twoPerKill(name, table(item)).single()).map { it.id to it.amount }
+        assertEquals(listOf(BONES to 2, COINS to 1), items("Green dragon", BONES))
+        assertEquals(listOf(BONES to 1, COINS to 1), items("Lava dragon", BONES))
+        assertEquals("only dragon bones", listOf(1753 to 1, COINS to 1), items("Green dragon", 1753))
+    }
+
+    @Test
+    fun `XP-DROPS 2912 - the owner's XP table on exactly the five combat brackets and drops 2x in every one`() {
         val tiers = gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.values().toList()
         assertEquals(WIKI.map { it.levels }, tiers.map { it.levels })
         assertEquals(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.values().map { it.levels }, tiers.map { it.levels })
         assertEquals(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.values().map { it.label }, tiers.map { it.label })
+        assertEquals(listOf(1..50, 51..70, 71..90, 91..99), gg.rsmod.plugins.content.mechanics.pvp.annihilation.SkillingRate.values().map { it.levels })
+        assertEquals(listOf(10.0, 7.0, 5.0, 4.0), gg.rsmod.plugins.content.mechanics.pvp.annihilation.SkillingRate.values().map { it.xp })
+        assertEquals(2.0, gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.DROP_RATE, 0.0)
+        assertEquals(3.0, gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.CHARM_RATE, 0.0)
         WIKI.zip(tiers).forEach { (w, t) ->
             assertEquals("${t.label} combat", w.combatXp, t.combatXp, 0.0)
-            assertEquals("${t.label} skilling", w.skillingXp, t.skillingXp, 0.0)
-            assertEquals("${t.label} drops", w.dropRate, t.dropRate, 0.0)
         }
     }
 
@@ -204,10 +293,10 @@ class AnnihilationRatesTests {
         val startXp = s.skills.getCurrentXp(Skills.SUMMONING)
         repeat(27) { s.inventory.add(gg.rsmod.plugins.api.cfg.Items.BRONZE_DAGGER) }
         assertTrue(SummoningKit.claim(s, NewPlayerConfig.DEFAULTS))
-        val rate = WIKI.first().skillingXp // VRAGEN 33 = B: Summoning = skilling rate, 10x in every bracket
+        val rate = skillRate(1) // VRAGEN 33 = B: Summoning = skilling rate, 10x up to level 50
         assertEquals("Wolf Whistle 276 XP x 10", startXp + 276.0 * rate, s.skills.getCurrentXp(Skills.SUMMONING), 1e-6)
         assertTrue("the whistle line prints the real gain: ${messages(s)}", messages(s).any { it.startsWith("Wolf Whistle:") && "2,760 Summoning XP" in it })
-        // The kit line: "You receive Summoning supplies to train to level 55: 3 spirit wolf, 2 granite crab pouches."
+        // The kit line: "You receive Summoning supplies to train to level 40: 3 spirit wolf, 2 granite crab pouches."
         val line = messages(s).single { it.startsWith("You receive Summoning supplies") }
         val counts =
             line.substringAfter(": ").removeSuffix(" pouches.").split(", ").map { part ->
@@ -227,8 +316,8 @@ class AnnihilationRatesTests {
     }
 
     @Test
-    fun `N92 red line - exactly once per rate change at 51, 71 and 111, none at 91 (same rates), never at relog, never for an existing account`() {
-        for (border in listOf(51, 71, 111)) {
+    fun `N92 red line - exactly once per rate change at 51, 71, 91 and 111, never at relog, never for an existing account`() {
+        for (border in listOf(51, 71, 91, 111)) {
             val p = player("n92b$border", OWNER_TILE)
             val (others, attack) = crossing(border)
             setLevels(p, others, attack)
@@ -243,7 +332,7 @@ class AnnihilationRatesTests {
             assertEquals("one red rate line when combat reaches $border: ${messages(p)}", 1, lines.size)
             val text = lines.single()
             assertTrue("red: $text", text.startsWith("<col=ef1020>"))
-            assertTrue("names the new XP and drop rates: $text", "${fmt(above.combatXp)}x combat" in text && "${fmt(above.skillingXp)}x skilling" in text && "drop rate ${fmt(above.dropRate)}x" in text)
+            assertEquals("names the new combat rate", "<col=ef1020>Your combat XP rate is now ${fmt(above.combatXp)}x.</col>", text)
             // The next gain already runs at the new rate.
             assertEquals(10.0 * above.combatXp, gain(p, Skills.ATTACK, 10.0), 1e-6)
             // Relog: no second line.
@@ -252,21 +341,11 @@ class AnnihilationRatesTests {
             // Another level-up inside the same bracket: no line.
             levelUp(p, Skills.STRENGTH, above)
             assertEquals("level-up inside the bracket: still one line ${messages(p)}", 1, rateLines(p).size)
-            // Never down (Annihilation "it is not possible to move back down a combat bracket"), even if a level is lowered.
+            // Only the combat level counts (owner 29-12), so a lowered level goes back to the rate of that level.
             p.skills.setBaseLevel(Skills.ATTACK, 1)
             p.calculateAndSetCombatLevel()
             assertTrue("precondition: combat lowered to ${p.combatLevel}", p.combatLevel < border)
-            assertEquals("the rate never drops", 10.0 * above.combatXp, gain(p, Skills.STRENGTH, 10.0), 1e-6)
-        }
-        // 90 -> 91: a new bracket but every rate stays (Armageddon 71-90 = 91-110): no "now" line.
-        run {
-            val p = player("n92b91", OWNER_TILE)
-            val (others, attack) = crossing(91)
-            setLevels(p, others, attack)
-            login(p)
-            levelUp(p, Skills.ATTACK, WIKI.single { 90 in it.levels })
-            assertEquals(91, p.combatLevel)
-            assertEquals("no rate line at 91 (rates unchanged): ${messages(p)}", 0, rateLines(p).size)
+            assertEquals("the rate of the level he has", 10.0 * WIKI.single { p.combatLevel in it.levels }.combatXp, gain(p, Skills.STRENGTH, 10.0), 1e-6)
         }
         val veteran = player("n92vet", OWNER_TILE)
         for (skill in 0 until SKILL_COUNT) veteran.skills.setBaseXp(skill, OWNER_XP)
@@ -309,7 +388,7 @@ class AnnihilationRatesTests {
             val tier = WIKI.single { target in it.levels }
             for (skill in 0 until SKILL_COUNT) {
                 if (gg.rsmod.game.model.skill.SkillSet.isRemovedSkill(skill)) continue // DGN: no rate for a removed skill
-                val expected = if (skill in COMBAT_SKILLS) tier.combatXp else tier.skillingXp
+                val expected = if (skill in COMBAT_SKILLS) tier.combatXp else skillRate(p.skills.getMaxLevel(skill))
                 val name = Skills.getSkillName(world, skill).lowercase()
                 // The command first, then the gain: both read the same tier (a gain can level the player up and move the tier).
                 val answers = listOf(name, skill.toString()).filter { it.isNotBlank() }.map { it to rate(p, it).singleOrNull() }
@@ -331,17 +410,17 @@ class AnnihilationRatesTests {
     }
 
     @Test
-    fun `N92 rate command - the owner's 138 account, a new account and the tier rise (never down)`() {
+    fun `N92 rate command - the owner's 138 account, a new account and the tier rise`() {
         val owner = player("n92rowner", OWNER_TILE)
         for (skill in 0 until SKILL_COUNT) owner.skills.setBaseXp(skill, OWNER_XP)
         owner.calculateAndSetCombatLevel()
         assertEquals(126, owner.combatLevel)
         // Keurmeester round 3, VPS teamtest1 (combat 138, console, key `): 'rate attack' showed 5.04x, 'rate summoning' 5.04x.
-        assertEquals("rate attack at 138", "Your experience rate for attack is 15x", rate(owner, "attack").single())
-        assertEquals("rate summoning at 138 (VRAGEN 33 = B: skilling rate)", "Your experience rate for summoning is 10x", rate(owner, "summoning").single())
-        assertEquals("rate prayer at 126 (Prayer = combat)", "Your experience rate for prayer is 15x", rate(owner, "prayer").single())
-        assertEquals("rate woodcutting at 138", "Your experience rate for woodcutting is 10x", rate(owner, "woodcutting").single())
-        assertEquals("rate 0 at 138", "Your experience rate for attack is 15x", rate(owner, "0").single())
+        assertEquals("rate attack at 138", "Your experience rate for attack is 3x", rate(owner, "attack").single())
+        assertEquals("rate summoning at 138 (VRAGEN 33 = B: skilling rate)", "Your experience rate for summoning is 4x", rate(owner, "summoning").single())
+        assertEquals("rate prayer at 126 (Prayer = combat)", "Your experience rate for prayer is 3x", rate(owner, "prayer").single())
+        assertEquals("rate woodcutting at 138", "Your experience rate for woodcutting is 4x", rate(owner, "woodcutting").single())
+        assertEquals("rate 0 at 138", "Your experience rate for attack is 3x", rate(owner, "0").single())
 
         // New account (VPS vpsfresh9331, combat 3): 'rate attack' showed 1.00x.
         val fresh = player("n92rfresh", OWNER_TILE)
@@ -349,22 +428,22 @@ class AnnihilationRatesTests {
         assertEquals("rate attack at combat 3", "Your experience rate for attack is 10x", rate(fresh, "attack").single())
         assertEquals("rate woodcutting at combat 3", "Your experience rate for woodcutting is 10x", rate(fresh, "woodcutting").single())
 
-        // The command follows the tier the red line announces: 15x from combat 71, and a lowered level never lowers it.
+        // The command follows the tier the red line announces: 5x from combat 71, and a lowered level goes back.
         val climber = player("n92rclimb", OWNER_TILE)
         val (others, attack) = crossing(71)
         setLevels(climber, others, attack)
         login(climber)
-        assertEquals("rate attack at combat 70", "Your experience rate for attack is 10x", rate(climber, "attack").single())
+        assertEquals("rate attack at combat 70", "Your experience rate for attack is 7x", rate(climber, "attack").single())
         levelUp(climber, Skills.ATTACK, WIKI.single { 70 in it.levels })
         assertEquals(71, climber.combatLevel)
-        assertEquals("rate attack at combat 71", "Your experience rate for attack is 15x", rate(climber, "attack").single())
+        assertEquals("rate attack at combat 71", "Your experience rate for attack is 5x", rate(climber, "attack").single())
         assertEquals("rate woodcutting at combat 71", "Your experience rate for woodcutting is 10x", rate(climber, "woodcutting").single())
         login(climber)
-        assertEquals("rate attack after a relog", "Your experience rate for attack is 15x", rate(climber, "attack").single())
+        assertEquals("rate attack after a relog", "Your experience rate for attack is 5x", rate(climber, "attack").single())
         climber.skills.setBaseLevel(Skills.ATTACK, 1)
         climber.calculateAndSetCombatLevel()
         assertTrue("precondition: combat lowered to ${climber.combatLevel}", climber.combatLevel < 71)
-        assertEquals("rate attack after a lowered level (never down)", "Your experience rate for attack is 15x", rate(climber, "attack").single())
+        assertEquals("rate attack after a lowered level", "Your experience rate for attack is ${fmt(WIKI.single { climber.combatLevel in it.levels }.combatXp)}x", rate(climber, "attack").single())
     }
 
     @Test
@@ -442,7 +521,7 @@ class AnnihilationRatesTests {
                     4.0 to Expect(4 / 128.0, 1 - 4 / 128.0 - 16 / 128.0, 16 / 128.0, 4 / 1000.0),
                     5.0 to Expect(5 / 128.0, 1 - 5 / 128.0 - 20 / 128.0, 20 / 128.0, 5 / 1000.0),
                 )
-            for ((combat, k) in listOf(126 to 4.0, 3 to 2.0, 85 to 3.0, 70 to 3.0)) {
+            for ((combat, k) in listOf(126 to 2.0, 3 to 2.0)) {
                 val e = expected.getValue(k)
                 val killer = player("n100k$combat", DROP_TILE)
                 setCombat(killer, combat)
@@ -506,7 +585,7 @@ class AnnihilationRatesTests {
         assertTrue("the real bulk tables (${bulk.size})", bulk.size > 1_000)
         bulk.forEach { (npc, table) -> DropTableFactory.register(table, VIEWER_OFFSET + npc) }
         val failures = mutableListOf<String>()
-        for ((combat, k) in listOf(3 to 2.0, 70 to 3.0, 90 to 3.0, 126 to 4.0)) {
+        for ((combat, k) in listOf(3 to 2.0, 70 to 2.0, 90 to 2.0, 126 to 2.0)) {
             val viewer = player("n100v$combat", DROP_TILE)
             setCombat(viewer, combat)
             for (npc in bulk.keys) {
@@ -537,7 +616,7 @@ class AnnihilationRatesTests {
         val afterMiss = 101.0 / 102
         val rolls = 7
         val kills = 6_000
-        for (rate in listOf(1.0, 3.0, 4.0, 5.0)) {
+        for (rate in listOf(1.0, 2.0, 3.0)) {
             val player = player("n100b${rate.toInt()}", DROP_TILE)
             Barrows.Brother.values().forEach { player.attr[it.killedAttr] = true }
             player.attr[Barrows.KILL_LEVELS] = 1000
@@ -585,7 +664,7 @@ class AnnihilationRatesTests {
     @Test
     fun `N100 breach monsters - the unique chances get the rate, the regular lines are served rarest first, one line per roll`() {
         val megaRare = BreachLoot.MEGA_RARE.toSet()
-        for (rate in listOf(1.0, 3.0, 4.0, 5.0)) {
+        for (rate in listOf(1.0, 2.0, 3.0)) {
             val chances = BreachLoot.regularChances(rate)
             val total = BreachLoot.REGULAR.sumOf { it.weight }.toDouble()
             val weights = BreachLoot.REGULAR.map { it.weight / total }
@@ -661,11 +740,12 @@ class AnnihilationRatesTests {
                     previous = entries[i].index
                     if (entries[i].drop is DropEntry.NothingDrop) 0.0 else share
                 }
-            val boosted = if (top && !guaranteed) DropBoost.chances(base, k) else base
+            val rates = DoubleArray(entries.size) { i -> lineRate(entries[i].drop, k) }
+            val boosted = if (top && !guaranteed) DropBoost.chances(base, rates) else base
             if (top && !guaranteed) {
                 if (boosted.sum() > 1.0 + 1e-9) broken += "table ${table.name} at ${k}x adds up to ${boosted.sum()} (more than one pick)"
                 base.indices.forEach { i ->
-                    if (boosted[i] > min(1.0, k * base[i]) + 1e-9 || boosted[i] < 0.5 * base[i] - 1e-9) broken += "table ${table.name} at ${k}x line $i: ${base[i]} -> ${boosted[i]}"
+                    if (boosted[i] > min(1.0, rates[i] * base[i]) + 1e-9 || boosted[i] < 0.5 * base[i] - 1e-9) broken += "table ${table.name} at ${k}x line $i: ${base[i]} -> ${boosted[i]}"
                 }
             }
             for ((i, entry) in entries.withIndex()) {
@@ -682,6 +762,22 @@ class AnnihilationRatesTests {
         tables.forEach { walk(it, 1.0, top = true, guaranteed = it.name.equals(GUARANTEED_TABLE_NAME, ignoreCase = true)) }
         return out
     }
+
+    /** The test's own reading of the owner's rule: clue scrolls 1x, charms one step above the rest. */
+    private fun lineRate(drop: DropEntry, k: Double): Double {
+        val items = when (drop) {
+            is DropEntry.ItemDrop -> listOf(drop.item.id)
+            is DropEntry.ItemRangeDrop -> listOf(drop.item.id)
+            is DropEntry.MultiDrop -> drop.items.map { it.id }
+            else -> return k
+        }
+        if (k <= 1.0) return k
+        if (items.any { gg.rsmod.plugins.content.scrolls.ClueOwnership.tier(it) != null }) return 1.0
+        return if (items.all { it in listOf(12158, 12159, 12160, 12163) }) k + 1 else k
+    }
+
+    /** Owner 29-12: 10x to level 50, 7x to 70, 5x to 90, 4x to 99. */
+    private fun skillRate(level: Int): Double = when { level <= 50 -> 10.0; level <= 70 -> 7.0; level <= 90 -> 5.0; else -> 4.0 }
 
     private fun tolerance(p: Double): Double = 5 * sqrt(KILLS * p * (1 - p)) + 2
 
@@ -705,7 +801,7 @@ class AnnihilationRatesTests {
     ) {
         val level = p.skills.getMaxLevel(skill)
         val need = SkillSet.getXpForLevel(level + 1) - p.skills.getCurrentXp(skill)
-        val rate = if (skill in COMBAT_SKILLS) tier.combatXp else tier.skillingXp
+        val rate = if (skill in COMBAT_SKILLS) tier.combatXp else skillRate(level)
         p.addXp(skill, need / rate + 0.01)
         assertEquals("one level in skill $skill", level + 1, p.skills.getMaxLevel(skill))
     }
@@ -798,18 +894,17 @@ class AnnihilationRatesTests {
         return client
     }
 
-    data class Tier(val levels: IntRange, val combatXp: Double, val skillingXp: Double, val dropRate: Double)
+    data class Tier(val levels: IntRange, val combatXp: Double)
 
     companion object {
-        /** OSRS Wiki "Deadman: Annihilation" (fetched 2026-10-17): bracket | combat XP | skilling XP | drop rate. */
+        /** The owner's own table (29-12-2026): combat bracket | combat XP. */
         val WIKI =
             listOf(
-                // PROJECT48 D2 (owner 22-11 "6A"): OSRS Wiki "Deadman: Armageddon" #Multipliers.
-                Tier(3..50, 10.0, 10.0, 2.0),
-                Tier(51..70, 10.0, 10.0, 3.0),
-                Tier(71..90, 15.0, 10.0, 3.0),
-                Tier(91..110, 15.0, 10.0, 3.0),
-                Tier(111..126, 15.0, 10.0, 4.0),
+                Tier(3..50, 10.0),
+                Tier(51..70, 7.0),
+                Tier(71..90, 5.0),
+                Tier(91..110, 4.0),
+                Tier(111..126, 3.0),
             )
 
         /** Prayer counts as combat (wiki); Summoning does NOT - it gains the skilling rate (VRAGEN 33 = B); Slayer is skilling. */
