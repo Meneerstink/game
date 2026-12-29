@@ -140,6 +140,14 @@ object ClientHudConfig {
             bool("chatbox.friendLogin", true),
             bool("chatbox.timestamps", false), // RuneLite Timestamp plugin: off by default
             bool("chatbox.notifyOnPM", false),
+            // CHATKLEUREN-2912: All Settings > Chat > Chat Colour (AllSettings.CHAT_COLOURS); drawn by the client's RspsChatColours, the same defaults.
+            color("chatbox.opaquePublic", "0000ff"), color("chatbox.transparentPublic", "9090ff"),
+            color("chatbox.opaquePrivate", "7f0000"), color("chatbox.transparentPrivate", "bf2020"),
+            color("chatbox.opaqueFriends", "7f0000"), color("chatbox.transparentFriends", "ef5050"),
+            color("chatbox.opaqueBroadcast", "a53fff"), color("chatbox.transparentBroadcast", "a53fff"),
+            color("chatbox.opaqueTrade", "7f007f"), color("chatbox.transparentTrade", "df20ff"),
+            color("chatbox.opaqueChallenge", "7e3200"), color("chatbox.transparentChallenge", "ff20df"),
+            color("chatbox.petOwn", "a55aff"), color("chatbox.petEnemy", "ff5a4a"), color("chatbox.petReady", "5ae650"),
             // RUNELITE-GELIJK-1212/14: RuneLite Chat Filter, Chat History and Chat Notifications (1.13.10; the word lists are client text).
             bool("chatfilter.enabled", false),
             choice("chatfilter.filterType", "CENSOR_WORDS", "CENSOR_WORDS", "CENSOR_MESSAGE", "REMOVE_MESSAGE"),

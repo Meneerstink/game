@@ -190,10 +190,10 @@ class UniquePetsTests {
             assertEquals(pet.special != FightingPet.Special.NONE, pet in PetMessages.SPECIALS, "${pet.petName} special")
         }
         val dick = PetMessages.EFFECTS.getValue(UniquePet.LIL_DICK)
-        assertEquals("Drained 2 Prayer points from Zezima.", PetMessages.fill(dick.ours!!, "Zezima", 2))
-        assertEquals("Drained 1 Prayer point from Zezima.", PetMessages.fill(dick.ours!!, "Zezima", 1))
+        assertEquals("{p} STEALS 2 of Zezima's Prayer points!", PetMessages.fill(dick.ours!!, "Zezima", 2))
+        assertEquals("{p} STEALS 1 of Zezima's Prayer points!", PetMessages.fill(dick.ours!!, "Zezima", 1))
         val ahrim = PetMessages.SPECIALS.getValue(BarrowsPets.Brother.AHRIM)
-        assertEquals("Curse on you: 10 Strength drained!", PetMessages.fill(ahrim.theirs!!, "Zezima", 10))
+        assertEquals("{p} CURSES you! 10 Strength drained!", PetMessages.fill(ahrim.theirs!!, "Zezima", 10))
     }
 
     @Test

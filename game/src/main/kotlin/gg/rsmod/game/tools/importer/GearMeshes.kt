@@ -27,18 +27,14 @@ object GearMeshes {
         val ownHead: ((DonatorPetTool.Meshes) -> TexturedMesh667)? = null,
     )
 
-    /** Two eyes in [eye] with a brighter [heart] at [height] and [depth], [apart] from the middle; the glow under him from [rim] to [middle]. */
+    /** Two eyes in [eye] with a brighter [heart] at [height] and [depth], [apart] from the middle. The light on the floor: [PetGlowTool]. */
     private class Light(
         val eye: Int,
         val heart: Int,
-        val rim: Int,
-        val middle: Int,
         val height: Int = -748,
         val depth: Int = -54,
         val apart: Int = 14,
         val width: Int = 11,
-        /** Owner 2026-12-28: "sommige geef je een gloed eronder sommige niet". */
-        val glows: Boolean = true,
     ) {
         fun eyes() = QueenMeshes.eyes(0, eye, heart, height, depth, apart, width)
     }
@@ -126,7 +122,7 @@ object GearMeshes {
 
     // ---- PKERPETS-2812 (owner 2026-12-28: "ik wil ze allemaal behalve claw daddy", his weapons) --------------------------------------------
 
-    private fun hsl(
+    internal fun hsl(
         hue: Int,
         saturation: Int,
         light: Int,
@@ -187,15 +183,12 @@ object GearMeshes {
         )
     }
 
-    /** Red eyes deep in the hood; under him the gold of the Witch (PETWENS-2912, owner: "geef cold blooded een gouden gloed onder hem"). */
-    private val HOOD_LIGHT = Light(936, 968, QueenMeshes.GOLD, QueenMeshes.GOLD_HEART, height = -740, depth = -62, apart = 13)
+    /** Red eyes deep in the hood; under him the gold of the Witch, [PetGlowTool] (PETWENS-2912, owner: "geef cold blooded een gouden gloed onder hem"). */
+    private val HOOD_LIGHT = Light(936, 968, height = -740, depth = -62, apart = 13)
 
     /** Blood red where the warlock's robes are orange, black where they are brown; a darker pumpkin. */
     private val JACKS_ROBES = mapOf(5058 to 10, 5046 to 14, 4370 to 930, 4365 to 920)
     private val JACKS_PUMPKIN = mapOf(6963 to 5930, 6959 to 5925, 7083 to 5940, 7073 to 5930)
-
-    /** What [QueenMeshes.unlit] leaves out of an icon. */
-    val GLOW_COLOURS: Set<Int> by lazy { LOOKS.values.mapNotNull { it.light }.filter { it.glows }.flatMap { listOf(it.rim, it.middle) }.toSet() }
 
     /** PETWENS-2912 (owner 29-12-2026: "geef zuriel ook een occult necklace aan"): he had it on already, but inside the high collar of his robe. */
     private val OVER_THE_COLLAR: (TexturedMesh667) -> TexturedMesh667 = { PetMeshes.moved(PetMeshes.fine(it), 1.0, doubleArrayOf(0.0, 24.0, -16.0)) }
@@ -216,14 +209,14 @@ object GearMeshes {
                     ankouSet(BLACK_BONES, 8) + Part(BLESSED_SWORD, BLESSED_GOLD) + Part(INFERNAL_CAPE),
                     head = listOf(Part(ANKOU_HEAD, shape = BLACK_SKULL)),
                     skin = 8,
-                    light = Light(hsl(0, 7, 50), hsl(0, 7, 80), hsl(0, 7, 34), hsl(0, 7, 60)),
+                    light = Light(hsl(0, 7, 50), hsl(0, 7, 80)),
                 ),
             "jack" to
                 Look(
                     listOf(Part(19177, JACKS_PUMPKIN), Part(42688, JACKS_ROBES), Part(42689, JACKS_ROBES), Part(74928, mapOf(4922 to 8)), Part(INFERNAL_CAPE), Part(SANGUINE_SCYTHE), Part(PRIMORDIAL)),
                     head = listOf(Part(40026, JACKS_PUMPKIN + (55232 to 8))),
                     skin = 8,
-                    light = Light(960, 6080, hsl(1, 7, 50), hsl(4, 7, 68), height = -756, depth = -78, apart = 18, width = 14, glows = false),
+                    light = Light(960, 6080, height = -756, depth = -78, apart = 18, width = 14),
                 ),
             "amlodd" to
                 Look(
@@ -336,8 +329,7 @@ object GearMeshes {
         LOOKS.getValue(key).let { look ->
             val body = put(m, look.worn, look.skin)
             val light = look.light ?: return@let body
-            val seeing = PetMeshes.rigged(listOf(body, light.eyes()).map { PetMeshes.Limb(it) })
-            if (light.glows) QueenMeshes.glowing(m, seeing, light.rim, light.middle) else seeing
+            PetMeshes.rigged(listOf(body, light.eyes()).map { PetMeshes.Limb(it) })
         }
 
     fun head(

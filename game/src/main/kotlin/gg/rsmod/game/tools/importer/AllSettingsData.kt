@@ -27,6 +27,15 @@ object AllSettingsData {
     const val TEXT = 8
     const val COLOUR = 9
 
+    /**
+     * CHATKLEUREN-2912 (owner 29-12, plate CHATKLEUREN-NIEUW-2912): rows OSRS has not got, the colours of the messages about combat pets; an example in the
+     * chosen colour stands under each. The rows for chat this game has not got (Auto chat, Clan chat, 'Did you know?') are out.
+     */
+    const val PET_OWN = 9001
+    const val PET_ENEMY = 9002
+    const val PET_READY = 9003
+    const val PET_RESET = 9004
+
     class Row(
         val category: Int,
         val type: Int,
@@ -70,16 +79,27 @@ object AllSettingsData {
             Row(2, 0, "Filter out boss kill-count with spam-filter", "When enabled, boss kill-count will no longer appear in chat when you kill a boss.", emptyList(), 41, "", 0),
             Row(2, 5, "Chat Colour - Opaque", "", emptyList(), -1, "", 0),
             Row(2, 8, "The following options control which colour to display chat messages in an opaque chatbox.", "", emptyList(), -1, "", 0),
-            Row(2, 9, "Public chat", "", emptyList(), 87, "", 255),
-            Row(2, 9, "Private chat", "", emptyList(), 89, "", 8323072),
-            Row(2, 9, "Auto chat", "", emptyList(), 92, "", 2105583),
-            Row(2, 9, "Broadcast", "", emptyList(), 94, "", 0),
-            Row(2, 9, "Friend chat", "", emptyList(), 97, "", 8323072),
-            Row(2, 9, "Clan chat", "", emptyList(), 99, "", 8323072),
-            Row(2, 9, "Incoming trade request", "", emptyList(), 101, "", 8323199),
-            Row(2, 9, "Incoming challenge request", "", emptyList(), 103, "", 8270336),
-            Row(2, 9, "'Did you know?' message", "", emptyList(), 434, "", 26112),
+            Row(2, 9, "Public chat", "", emptyList(), 87, "", 0x0000FF),
+            Row(2, 9, "Private chat", "", emptyList(), 89, "", 0x7F0000),
+            Row(2, 9, "Friend chat", "", emptyList(), 97, "", 0x7F0000),
+            Row(2, 9, "Broadcast", "", emptyList(), 94, "", 0xA53FFF),
+            Row(2, 9, "Incoming trade request", "", emptyList(), 101, "", 0x7F007F),
+            Row(2, 9, "Incoming challenge request", "", emptyList(), 103, "", 0x7E3200),
             Row(2, 6, "Reset opaque chat colours", "", emptyList(), 107, "", 2044),
+            Row(2, 5, "Chat Colour - Transparent", "", emptyList(), -1, "", 0),
+            Row(2, 8, "The following options control which colour to display chat messages in a transparent chatbox.", "", emptyList(), -1, "", 0),
+            Row(2, 9, "Public chat", "", emptyList(), 88, "", 0x9090FF),
+            Row(2, 9, "Private chat", "", emptyList(), 90, "", 0xBF2020),
+            Row(2, 9, "Friend chat", "", emptyList(), 98, "", 0xEF5050),
+            Row(2, 9, "Broadcast", "", emptyList(), 95, "", 0xA53FFF),
+            Row(2, 9, "Incoming trade request", "", emptyList(), 102, "", 0xDF20FF),
+            Row(2, 9, "Incoming challenge request", "", emptyList(), 104, "", 0xFF20DF),
+            Row(2, 6, "Reset transparent chat colours", "", emptyList(), 108, "", 2044),
+            Row(2, 5, "Chat Colour - Combat pets", "", emptyList(), -1, "", 0),
+            Row(2, 9, "Your combat pet", "What your own pet does.<br><col=a55aff>Durial321 has FROZEN Iron Mike!</col>", emptyList(), PET_OWN, "", 0xA55AFF),
+            Row(2, 9, "Enemy combat pet", "What a pet does to you, or your pet is defeated.<br><col=ff5a4a>Zezima's pet Durial321 ATTACKS you!</col>", emptyList(), PET_ENEMY, "", 0xFF5A4A),
+            Row(2, 9, "Combat pet ready", "Your pet is ready, or you defeated one.<br><col=5ae650>Durial321 is READY to fight again!</col>", emptyList(), PET_READY, "", 0x5AE650),
+            Row(2, 6, "Reset combat pet colours", "", emptyList(), PET_RESET, "", 2044),
             Row(3, 5, "Control Options", "", emptyList(), -1, "", 0),
             Row(3, 0, "Player Trade options", "Select whether Trade options are shown on other players, if available.", emptyList(), 312, "", 0),
             Row(3, 0, "Player Report options", "Select whether Report options are shown on other players, if available.", emptyList(), 372, "", 0),
@@ -197,14 +217,15 @@ object AllSettingsData {
 
     /**
      * Group A: the rows that work here (OSRS setting ids). Every other row (group B) is drawn locked - grey text, the grey toggle box -
-     * as OSRS draws a setting whose requirement is not met, until it is built. The chat colours open Chat Setup (982) for now.
+     * as OSRS draws a setting whose requirement is not met, until it is built.
      */
     // Removed rows (owner 11-12 'instellingen die niet ok zijn in onze server mogen eruit'): 65 Alchemy on untradeables (alchemy here
     // refuses every untradeable, alchemy.plugin.kts) and 143 Divine potion durations (the owner removed the divine potions, RemovedPotions).
     val WORKING =
         setOf(
             319, 30, 31, 32, 468, // volumes + reset
-            44, 119, 87, 89, 92, 94, 97, 99, 101, 103, 434, 107, // chat: friend login, timestamps, colours
+            44, 119, // chat: friend login, timestamps
+            87, 89, 97, 94, 101, 103, 107, 88, 90, 98, 95, 102, 104, 108, PET_OWN, PET_ENEMY, PET_READY, PET_RESET, // the chat colours (AllSettings.CHAT_COLOURS)
             55, 56, 206, 58, 57, // controls: attack options, skull prevention, restore keybinds, esc
             16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, // controls: the fourteen side-panel keybinds
             15, 14, 13, // display: brightness, zoom, scroll-wheel zoom
