@@ -29,8 +29,8 @@ enum class PestControlTier(
      */
     val portalLifepoints: Int,
     /**
-     * Commendation points per won game: six times OSRS's novice 3 / intermediate 4 / veteran 5 (owner 2026-10-10 "6x points": full void
-     * in about 29 veteran games instead of 170; the item prices stay OSRS's).
+     * Commendation points per won game: five times OSRS's novice 3 / intermediate 4 / veteran 5 (owner 2026-12-29 "5x", was 6x; the item
+     * prices stay OSRS's).
      */
     val pointsPerWin: Int,
     /** Index into the monster tables below (2009scape PCPortalNPC.getDifficultyIndex). */
@@ -47,9 +47,9 @@ enum class PestControlTier(
     val gangplankId: Int,
     val exitLadderId: Int,
 ) {
-    NOVICE("Novice", 40, Npcs.PORTAL, 200, 18, 0, Tile(2657, 2639, 0), Area(2659, 2637, 2664, 2644), Tile(2661, 2639, 0), 14315, 14314),
-    INTERMEDIATE("Intermediate", 70, Npcs.PORTAL_6150, 250, 24, 1, Tile(2644, 2644, 0), Area(2637, 2641, 2642, 2648), Tile(2640, 2644, 0), 25631, 25629),
-    VETERAN("Veteran", 100, Npcs.PORTAL_6150, 250, 30, 2, Tile(2638, 2653, 0), Area(2631, 2648, 2636, 2655), Tile(2634, 2653, 0), 25632, 25630),
+    NOVICE("Novice", 40, Npcs.PORTAL, 200, 15, 0, Tile(2657, 2639, 0), Area(2659, 2637, 2664, 2644), Tile(2661, 2639, 0), 14315, 14314),
+    INTERMEDIATE("Intermediate", 70, Npcs.PORTAL_6150, 250, 20, 1, Tile(2644, 2644, 0), Area(2637, 2641, 2642, 2648), Tile(2640, 2644, 0), 25631, 25629),
+    VETERAN("Veteran", 100, Npcs.PORTAL_6150, 250, 25, 2, Tile(2638, 2653, 0), Area(2631, 2648, 2636, 2655), Tile(2634, 2653, 0), 25632, 25630),
     ;
 
     val shieldedPortalBaseId: Int get() = portalBaseId + 4

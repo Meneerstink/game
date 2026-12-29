@@ -20,13 +20,13 @@ import gg.rsmod.plugins.api.ext.player
  * - Bob (smith) (rev 2011-12-20): "Bob can recharge the frozen key".
  * - God Wars Dungeon (rev 2011-12-30): "Players who die or leave the dungeon receive the message "The power of all those you slew
  *   in the dungeon drains from your body," meaning their kill count has been reset."
+ *   Not here since 2026-12-29 (owner): the kill count stays, only the Zaros one is wiped ([GodWars.leaveDungeon]).
  * ADAPTED: a key with no charges is refused with the existing key-hole text (no 2011 refusal text found); Bob's recharge dialogue
  * lines follow the Barrows repair dialogue (no 2011 transcript). SOURCE_GAP: base or boosted Smithing (base used). OWNER QUESTIONS:
  * 22 destruction at the last charge (owner addendum vs the April 2011 patch), 23 The Dig Site gate on assembly (quest not built).
  */
 object FrozenKey {
     const val MAX_CHARGES = 5
-    const val MSG_KILLCOUNT_DRAINED = "The power of all those you slew in the dungeon drains from your body."
 
     /** A key assembled before charges existed has never opened the door: it counts as full. */
     fun charges(item: Item): Int = if (item.id == Items.FROZEN_KEY_20120) item.attr[ItemAttribute.CHARGES] ?: MAX_CHARGES else 0

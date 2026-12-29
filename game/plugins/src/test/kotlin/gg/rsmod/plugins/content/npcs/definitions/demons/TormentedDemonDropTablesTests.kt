@@ -27,7 +27,8 @@ class TormentedDemonDropTablesTests {
     @Test
     fun `the main table has the wiki chances and amounts`() {
         val main = HashMap<Int, Double>()
-        voidExpectation("tormented_demon_main", null, 1.0, main)
+        voidExpectation("tormented_demon_synapse", null, 1 / (0.998 * 0.998), main)
+        listOf(23028, 23741).forEach { main.remove(it) } // the two uniques, tested below
         val wiki =
             mapOf(
                 1127 to 51 / 4.0, 1215 to 51 / 3.0, 1392 to 51 / 3.0, 1201 to 51 / 2.0, 562 to 51 / 4.0, 892 to 51 / 4.0, 566 to 51 / 2.0,

@@ -11,6 +11,7 @@ import gg.rsmod.plugins.content.mechanics.pvp.Killstreaks
 import gg.rsmod.plugins.content.mechanics.pvp.PvpSkull
 import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 import gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier
+import gg.rsmod.plugins.content.mechanics.pvp.annihilation.SkillingRate
 import gg.rsmod.plugins.content.mechanics.pvp.breach.BreachLoot
 import gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach
 import gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestConfig
@@ -292,16 +293,20 @@ object QuestTabInfo {
 
     private fun bracketPage(player: Player): Page {
         val mine = AnnihilationTier.of(player)
-        val rows = listOf(listOf("Level", "Combat XP", "Skills XP", "Drops")) +
-            AnnihilationTier.values().map { listOf(if (it == mine) "${it.label}  (you)" else it.label, rate(it.combatXp), rate(it.skillingXp), rate(it.dropRate)) }
+        // XP-DROPS-PER-BRACKET-2912: both rates use the same steps, so one table holds them; a skill ends at 99, below the last bracket.
+        val rows = listOf(listOf("Level", "Combat XP", "Skills XP")) +
+            AnnihilationTier.values().map { tier ->
+                val skill = SkillingRate.values().getOrNull(tier.ordinal)
+                listOf(if (tier == mine) "${tier.label}  (you)" else tier.label, rate(tier.combatXp), skill?.let { rate(it.xp) } ?: "-")
+            }
         // DMM-ARMAGEDDON D8: the player's bracket never goes down, so it is the reached one (not the bare combat level).
         val range = gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.of(player).levels
         return Page(
-            "Your combat level sets your rates",
+            "Your level sets your XP rate",
             table = rows,
             highlight = 1 + AnnihilationTier.values().indexOf(mine),
-            text = "Prayer and Hitpoints count as combat skills. Your rates never go down again. Quests, lamps and other " +
-                "rewards give their exact XP.<br><br>" +
+            text = "Combat, Prayer and Hitpoints use your combat level, every other skill its own level. Rewards give exact XP.<br>" +
+                "Rare drops are ${rate(AnnihilationTier.DROP_RATE)} as often for everyone, charms ${rate(AnnihilationTier.CHARM_RATE)}.<br>" +
                 "You only fight players of your own combat bracket (see below).",
             bar = "You: combat ${col(WHITE, "${player.combatLevel}")} - you fight ${col(WHITE, "${range.first} - ${range.last}")}",
         )

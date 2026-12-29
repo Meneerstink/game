@@ -16,6 +16,9 @@ object CoxLoot {
     const val POINTS_PER_PERCENT = 8676
     const val UNIQUE_CAP = 570_000
     const val COMMON_CAP = 131_071
+
+    /** XP-DROPS-PER-BRACKET-2912 (owner 2026-12-29 "3x"): the chance of a unique roll, for everybody, at most 100 %. */
+    const val UNIQUE_RATE = 3.0
     const val MAX_UNIQUES = 6
 
     class Unique(val osrs: Int, val name: String, val weight: Int)
@@ -50,20 +53,29 @@ object CoxLoot {
     const val ANCIENT_TABLET = 21046
     const val DARK_JOURNAL = 20899
     const val OLMLET = 20851
+    const val OLMLET_CHANCE = 53
     const val ELITE_CLUE = 12073
 
-    /** The number of uniques for [teamPoints]: each 570,000 (or the rest) rolls once with points / 8,676 percent, at most six rolls. */
-    fun uniqueCount(teamPoints: Int, random: Random): Int {
+    /** The OSRS chance of one unique roll over [points] (at most 570,000): points / 8,676 percent. */
+    fun normalUniqueChance(points: Int): Double = minOf(points.coerceAtLeast(0), UNIQUE_CAP).toDouble() / POINTS_PER_PERCENT / 100.0
+
+    fun uniqueChance(points: Int): Double = minOf(1.0, UNIQUE_RATE * normalUniqueChance(points))
+
+    /** The Olmlet stays on its OSRS chance per raid (owner 29-12: the pet is not boosted), so the extra uniques do not roll for it. */
+    fun petShare(points: Int): Double = uniqueChance(points).let { if (it <= 0.0) 0.0 else normalUniqueChance(points) / it }
+
+    /** The uniques for [teamPoints], one entry each: whether it rolls for the Olmlet. Each 570,000 (or the rest) rolls once, at most six rolls. */
+    fun uniqueRolls(teamPoints: Int, random: Random): List<Boolean> {
         var left = teamPoints.coerceAtLeast(0)
-        var count = 0
+        val hits = ArrayList<Boolean>()
         var rolls = 0
         while (left > 0 && rolls < MAX_UNIQUES) {
             val pts = minOf(UNIQUE_CAP, left)
             left -= pts
             rolls++
-            if (random.nextDouble() * 100.0 < pts.toDouble() / POINTS_PER_PERCENT) count++
+            if (random.nextDouble() < uniqueChance(pts)) hits += random.nextDouble() < petShare(pts)
         }
-        return count
+        return hits
     }
 
     fun pickUnique(random: Random): Unique {
@@ -108,11 +120,11 @@ object CoxLoot {
      * replaces one common roll (tsps: 'An ancient tablet (1 in 10, if not owned) replaces one roll'); the dark journal when not banked;
      * the elite clue 1/12 without a unique; the Olmlet 1/53 with one.
      */
-    fun chest(unique: Unique?, personalPoints: Int, hasTablet: Boolean, hasJournal: Boolean, random: Random): List<Drop> {
+    fun chest(unique: Unique?, personalPoints: Int, hasTablet: Boolean, hasJournal: Boolean, random: Random, petRoll: Boolean = true): List<Drop> {
         val out = ArrayList<Drop>()
         if (unique != null) {
             out += Drop(unique.osrs, 1, false)
-            if (random.nextInt(53) == 0) out += Drop(OLMLET, 1, false)
+            if (petRoll && random.nextInt(OLMLET_CHANCE) == 0) out += Drop(OLMLET, 1, false)
         } else {
             val rolls = commons(personalPoints, random).toMutableList()
             if (!hasTablet && random.nextInt(10) == 0) rolls[1] = Drop(ANCIENT_TABLET, 1, false)

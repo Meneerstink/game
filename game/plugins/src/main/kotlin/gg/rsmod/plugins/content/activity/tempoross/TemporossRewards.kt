@@ -76,6 +76,9 @@ object TemporossRewards {
         Unique(FishingItems.FISH_BARREL, 400, once = true), Unique(Tempoross.TACKLE_BOX, 400, once = true),
     )
     const val PET_CHANCE = 8000
+
+    /** XP-DROPS-PER-BRACKET-2912 (owner 2026-12-29 "3x"): the [UNIQUES]; the pet, the pages and the casket stay OSRS. */
+    const val UNIQUE_RATE = 3.0
     private const val PAGES = 25
     private const val PAGES_CHANCE = 149.0 / 8000
 
@@ -117,7 +120,7 @@ object TemporossRewards {
     fun roll(level: Int, owns: (Int) -> Boolean, random: Random = Random.Default): Item? {
         if (random.nextInt(PET_CHANCE) == 0) return null
         for (unique in UNIQUES) {
-            if (random.nextInt(unique.chance) != 0) continue
+            if (random.nextDouble() >= UNIQUE_RATE / unique.chance) continue
             return if (unique.once && owns(unique.item)) Item(Items.TOME_SOAKED_PAGE, PAGES) else Item(unique.item)
         }
         if (random.nextDouble() < PAGES_CHANCE) return Item(Items.TOME_SOAKED_PAGE, random.nextInt(5, 10))
@@ -125,7 +128,7 @@ object TemporossRewards {
     }
 
     /** What the Drop Viewer lists: item, amounts and the chance per search at Fishing [level]. */
-    fun lines(level: Int): List<Triple<Int, String, Double>> {
+    fun lines(level: Int, uniqueRate: Double = UNIQUE_RATE): List<Triple<Int, String, Double>> {
         val main = MAIN.sumOf { it.weight } + FISH_WEIGHT.toDouble()
         val fish = fishFor(level)
         val fishTotal = fish.sumOf { it.weight }.toDouble()
@@ -133,8 +136,8 @@ object TemporossRewards {
         var left = 1 - 1.0 / PET_CHANCE
         val out = mutableListOf<Triple<Int, String, Double>>()
         for (unique in UNIQUES) {
-            out += Triple(unique.item, "1", left / unique.chance)
-            left -= left / unique.chance
+            out += Triple(unique.item, "1", left * uniqueRate / unique.chance)
+            left -= left * uniqueRate / unique.chance
         }
         out += Triple(Items.TOME_SOAKED_PAGE, "5-9", left * PAGES_CHANCE)
         left *= 1 - PAGES_CHANCE

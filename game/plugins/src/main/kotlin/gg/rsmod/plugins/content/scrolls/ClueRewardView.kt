@@ -14,7 +14,8 @@ object ClueRewardView {
             val low = rows.minOf { it.minimum }
             val high = rows.maxOf { it.maximum }
             val chance = catalogue.casketChance(tier, osrs, rolls)
-            DropSources.Line("clue:$osrs", item, name(item), if (low == high) "$low" else "$low-$high", chance, chance,
+            val normal = catalogue.casketChance(tier, osrs, rolls, catalogue.normalOutcomes)
+            DropSources.Line("clue:$osrs", item, name(item), if (low == high) "$low" else "$low-$high", chance, normal,
                 note = "${rolls.first}-${rolls.last} rolls; quantity per roll")
         }
 

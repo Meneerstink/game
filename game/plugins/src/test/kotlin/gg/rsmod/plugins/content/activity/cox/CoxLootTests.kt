@@ -16,21 +16,24 @@ class CoxLootTests {
     }
 
     @Test
-    fun `570,000 points give a 65,7 percent unique chance and the rest rolls again`() {
+    fun `a unique is three times the OSRS chance, at most 100 percent, and the rest rolls again`() {
         val r = Random(1)
         val n = 200_000
-        val one = (0 until n).count { CoxLoot.uniqueCount(570_000, r) == 1 }.toDouble() / n
-        assertTrue(one in 0.650..0.664, "570k -> $one")
-        // 855,000 points: 65.7% then 32.85% (Wiki example) -> expected uniques 0.657 + 0.3285 = 0.9855
-        val mean = (0 until n).sumOf { CoxLoot.uniqueCount(855_000, r) }.toDouble() / n
-        assertTrue(mean in 0.975..0.996, "855k mean -> $mean")
-        assertEquals(0, CoxLoot.uniqueCount(0, r))
+        assertEquals(26_025 / 867_600.0, CoxLoot.normalUniqueChance(26_025), 1e-12)
+        assertEquals(3 * 26_025 / 867_600.0, CoxLoot.uniqueChance(26_025), 1e-12)
+        assertEquals(1.0, CoxLoot.uniqueChance(570_000), 0.0)
+        val rolls = (0 until n).map { CoxLoot.uniqueRolls(86_760, r) }
+        assertTrue(rolls.count { it.size == 1 }.toDouble() / n in 0.295..0.305, "86,760 points: 10% x 3")
+        // The Olmlet keeps its OSRS chance per raid: one unique in three rolls for it.
+        assertTrue(rolls.sumOf { hits -> hits.count { it } }.toDouble() / n in 0.097..0.103, "10% of the raids roll for the pet")
+        assertEquals(2, CoxLoot.uniqueRolls(1_140_000, r).size)
+        assertEquals(0, CoxLoot.uniqueRolls(0, r).size)
     }
 
     @Test
     fun `at most six uniques however many points`() {
         val r = Random(2)
-        repeat(1000) { assertTrue(CoxLoot.uniqueCount(100_000_000, r) <= 6) }
+        repeat(1000) { assertTrue(CoxLoot.uniqueRolls(100_000_000, r).size <= 6) }
     }
 
     @Test

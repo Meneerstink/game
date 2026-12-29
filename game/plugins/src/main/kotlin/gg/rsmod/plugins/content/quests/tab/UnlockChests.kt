@@ -92,7 +92,7 @@ object UnlockChests {
         return lines
     }
 
-    private fun unique(player: Player, item: Int, chance: Double) = DropSources.Line("unique:$item", item, DropSources.itemName(player.world, item), "1", chance, chance)
+    private fun unique(player: Player, item: Int, chance: Double, normal: Double = chance) = DropSources.Line("unique:$item", item, DropSources.itemName(player.world, item), "1", chance, normal)
 
     private fun brimstone(player: Player): List<DropSources.Line> =
         (0..999).mapNotNull { BrimstoneChest.unique(it) }.groupingBy { it }.eachCount().map { (item, n) -> unique(player, item, n / 1000.0) } +
@@ -101,7 +101,7 @@ object UnlockChests {
             }
 
     private fun larran(player: Player, big: Boolean): List<DropSources.Line> =
-        (if (big) LarransChests.DAGONHAI.map { unique(player, it, 1.0 / LarransChests.DAGONHAI_CHANCE) } else emptyList()) +
+        (if (big) LarransChests.DAGONHAI.map { unique(player, it, 1.0 * LarransChests.DAGONHAI_RATE / LarransChests.DAGONHAI_CHANCE, 1.0 / LarransChests.DAGONHAI_CHANCE) } else emptyList()) +
             rows(player, if (big) LarransChests.BIG_TABLE else LarransChests.SMALL_TABLE, 1.0) { kind ->
                 (if (big) kind?.big else kind?.small)?.let { kind!!.item to it }
             }

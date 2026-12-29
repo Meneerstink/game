@@ -2,27 +2,27 @@
 # Pikkupstix hands out once and the Deadman Mode starter chest. The running server reads this file
 # at boot (NewPlayerConfig); a value missing here falls back to the default written next to it.
 
-# N92 (owner 2026-10-17): the XP rate is the Deadman Annihilation tier (combat 10x/15x/15x/20x per combat bracket, skilling
-# 10x), one table in plugins mechanics/pvp/annihilation/AnnihilationTier.kt; the old xp.normal_rate knob, the level curve and
+# XP rates (owner 2026-12-29): combat 10x/7x/5x/4x/3x by combat bracket, a skill 10x/7x/5x/4x by its own level; one table in plugins mechanics/pvp/annihilation/AnnihilationTier.kt; the old xp.normal_rate knob, the level curve and
 # the time-played bonus are gone. Only the AFK area below keeps its own fixed numbers.
 
 afk_area:
   # XP per game tick (0.6 s) while a player trains at a station in the AFK area, multiplied by rate. This XP is added
-  # raw: the Annihilation XP rate does NOT apply, so what you set here is exactly what players get.
-  # Default 30 per tick = 180,000 XP an hour; level 55 (166,636 XP) takes about 55 minutes from level 1.
+  # raw: the XP rate does NOT apply, so what you set here is exactly what players get.
+  # Default 30 per tick = 180,000 XP an hour; level 40 (37,224 XP) takes about 12 minutes from level 1.
   # OWNER: fill in the Skilling Basement XP rate you want - these two values are defaults (the same for all 15 skills);
   # rate multiplies xp_per_tick. The server reads them at boot.
   rate: 1.0
   xp_per_tick: 30
   # Training stops exactly at the XP of this level (never above it) and a skill already at it cannot train here.
-  level_cap: 55
+  # Owner 2026-12-29: "Alleen tot level 40" (was 55).
+  level_cap: 40
 
 summoning_kit:
   # Pikkupstix hands every account this kit once, together with the Wolf Whistle completion. The amounts are
   # computed from the plan below: pouches are infused level by level (each pouch's cache XP times
-  # the account's own Annihilation XP rate) until target_level is reached, and each pouch needs its charm, its
+  # the account's own Summoning XP rate, 10x up to level 50) until target_level is reached, and each pouch needs its charm, its
   # spirit shards, one empty pouch and its tertiary. A plan row uses the pouch from its level until the next row starts.
-  target_level: 55
+  target_level: 40
   plan:
     - { pouch: SPIRIT_WOLF, from_level: 1 }
     - { pouch: GRANITE_CRAB, from_level: 16 }

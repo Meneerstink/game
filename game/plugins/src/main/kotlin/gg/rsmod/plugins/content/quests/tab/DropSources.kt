@@ -34,9 +34,9 @@ import kotlin.math.pow
  * Everything a kill (or a chest) can give, per Drop Viewer entry (N108 + A37, owner design 2026-10-24 GOEDGEKEURD 01-03, spec
  * NACHTOPDRACHT sections A, E and G). Every chance is read from the code the reward itself runs - nothing here is a second list:
  *
- *  - monster tables: [DropTableFactory.tables] + [DropTableFactory.lineChances] (the roll's own chances, the Annihilation rate
+ *  - monster tables: [DropTableFactory.tables] + [DropTableFactory.lineChances] (the roll's own chances, the 2x rate
  *    included); a shared nested table ("Rare drop table") is one line that folds open to its own lines, rolled at 1x inside;
- *  - the boss pet: [Pets.dropChance] (the `on_npc_killed` roll, with the bracket boost since N313; a breach boss its own pet);
+ *  - the boss pet: [Pets.dropChance] (the `on_npc_killed` roll, with the 2x since N313; a breach boss its own pet);
  *  - the tier 1 Deadman emblem: [DeadmanEmblem.dropChance] (150+ hp, only without an emblem, +10% in the Wilderness);
  *  - breach monsters: [BreachLoot] (the chest-list extra without pets (N306), the rare trigger, the prayer scroll, the two regular rolls) and the
  *    Archaic emblem for 250+ damage;
@@ -483,7 +483,7 @@ object DropSources {
         }
     }
 
-    /** N313: the boss pet of [npc] - Normal the OSRS chance, Your chance with the bracket boost (the roll's own [Pets.dropChance]). */
+    /** N313: the boss pet of [npc] - Normal the OSRS chance, Your chance with the 2x of every kill (the roll's own [Pets.dropChance]). */
     private fun petLine(world: World, npc: Int, rate: Double): Line? {
         val pet = Pets.dropFor(npc) ?: return null
         val item = Pets.baseItem(pet.pet) ?: return null
@@ -571,7 +571,7 @@ object DropSources {
 
     /**
      * N279 (owner 2026-10-24, replaces the N272 price order): the pet at the top, then the rarest on the NORMAL chance (the order of
-     * a monster never moves with the bracket), the same item together ([DropGroups.RAREST_FIRST]). The viewer then puts the lines
+     * a monster never moves with the rate), the same item together ([DropGroups.RAREST_FIRST]). The viewer then puts the lines
      * in their groups ([DropGroups]); the Always bar stays apart, in its own order.
      */
     fun sorted(world: World, lines: List<Line>): List<Line> = lines.sortedWith(compareBy<Line> { it.tag != Tag.PET }.then(DropGroups.RAREST_FIRST))
@@ -595,7 +595,7 @@ object DropSources {
 
     private fun breachView(world: World, rate: Double, npc: Int): View {
         val lines = ArrayList<Line>()
-        // N306: a breach boss gives only its own pet (pet_tiers drop npcs), with the bracket boost (N313).
+        // N306: a breach boss gives only its own pet (pet_tiers drop npcs), at the 2x of every kill (N313).
         petLine(world, npc, rate)?.let { lines += it }
         lines += trinketLines(world, npc)
         // The chest-list extra roll (BreachLoot.roll, BREACH_EXTRA_CHANCE), then one pick of the chest list's items (no pets, N306).
@@ -691,8 +691,10 @@ object DropSources {
             val chance = 1.0 / TemporossRewards.PET_CHANCE
             lines += Line("pet", pet, itemName(world, pet), "1", chance, chance, Tag.PET)
         }
-        TemporossRewards.lines(player.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.FISHING)).forEachIndexed { i, (item, amount, chance) ->
-            lines += Line("pool$i", item, itemName(world, item), amount, chance, chance)
+        val level = player.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.FISHING)
+        val normal = TemporossRewards.lines(level, uniqueRate = 1.0)
+        TemporossRewards.lines(level).forEachIndexed { i, (item, amount, chance) ->
+            lines += Line("pool$i", item, itemName(world, item), amount, chance, normal[i].third)
         }
         return View(emptyList(), sorted(world, lines))
     }
@@ -734,7 +736,7 @@ object DropSources {
     }
 
     /** N462 the ToA chest for one reference raid ([TOA_REFERENCE_POINTS] points, solo, Normal): every chance from [ToaLoot] (Chest wiki
-     *  oldid 15385393 formulas). Raid loot has no bracket boost (bracketLine: "no boost here"). */
+     *  oldid 15385393 formulas), the purple 3x for everybody. */
     const val TOA_REFERENCE_POINTS = 20_000
     val TOA_REFERENCE_LEVEL = gg.rsmod.plugins.content.activity.toa.core.ToaMode.NORMAL.raidLevel
 
@@ -744,12 +746,12 @@ object DropSources {
         val points = TOA_REFERENCE_POINTS
         val level = TOA_REFERENCE_LEVEL
         val purple = loot.purpleChance(points, level)
+        val normalPurple = loot.normalPurpleChance(points, level)
         val weights = gg.rsmod.plugins.content.activity.toa.core.ToaLoot.Unique.values().sumOf { it.weight }.toDouble()
         val lines = ArrayList<Line>()
         gg.rsmod.plugins.content.activity.toa.core.ToaLoot.Unique.values().forEach { u ->
             val id = local(u.osrsItem) ?: return@forEach
-            val p = purple * u.weight / weights
-            lines += Line("toa:${u.name}", id, itemName(world, id), "1", p, p)
+            lines += Line("toa:${u.name}", id, itemName(world, id), "1", purple * u.weight / weights, normalPurple * u.weight / weights)
         }
         local(loot.TUMEKENS_GUARDIAN)?.let { id ->
             val p = loot.petChance(points, level)
@@ -773,12 +775,10 @@ object DropSources {
         val commons = gg.rsmod.plugins.content.activity.toa.core.ToaLoot.Common.values().mapNotNull { c ->
             val id = local(c.osrsItem) ?: return@mapNotNull null
             val shown = if (c.noted) world.definitions.getNullable(ItemDef::class.java, id)?.noteLinkId?.takeIf { it > 0 } ?: id else id
-            val p = roll * (1 - purple)
-            Line("toa:common:${c.name}", shown, itemName(world, shown), loot.commonAmount(c, points, level).toString(), p, p)
+            Line("toa:common:${c.name}", shown, itemName(world, shown), loot.commonAmount(c, points, level).toString(), roll * (1 - purple), roll * (1 - normalPurple))
         }
         local(gg.rsmod.plugins.content.activity.toa.core.ToaLoot.Common.COINS.osrsItem)?.let { icon ->
-            val p = 1 - purple
-            lines += Line("toa:commons", icon, "Common loot", "1", p, p, Tag.TABLE, sorted(world, commons), sub = "3 rolls, without a purple")
+            lines += Line("toa:commons", icon, "Common loot", "1", 1 - purple, 1 - normalPurple, Tag.TABLE, sorted(world, commons), sub = "3 rolls, without a purple")
         }
         // Challenge rewards (owner 2026-11-06 22:1x): from Expert, nobody in the party died, never one you own.
         (loot.CHALLENGE_KITS + loot.REMNANTS.first()).forEach { osrs ->
@@ -790,7 +790,7 @@ object DropSources {
 
     /**
      * CoX: the Ancient chest for one reference raid of [COX_REFERENCE_POINTS] points (OSRS Wiki Ancient chest, Olmlet note: 'with 26,025
-     * points per raid, the Olmlet rate is ~1/1,765'), solo, normal mode - every chance from CoxLoot (Wiki numbers). Shown only once the raid
+     * points per raid, the Olmlet rate is ~1/1,765'), solo, normal mode - every chance from CoxLoot (Wiki numbers, uniques 3x for everybody). Shown only once the raid
      * is released (CoxRelease.OPEN).
      */
     const val COX_REFERENCE_POINTS = 26_025
@@ -798,29 +798,28 @@ object DropSources {
     private fun coxView(world: World): View {
         val loot = gg.rsmod.plugins.content.activity.cox.CoxLoot
         val local = gg.rsmod.plugins.content.activity.cox.CoxLootItems::local
-        val unique = minOf(COX_REFERENCE_POINTS, loot.UNIQUE_CAP).toDouble() / loot.POINTS_PER_PERCENT / 100.0
+        val unique = loot.uniqueChance(COX_REFERENCE_POINTS)
+        val normal = loot.normalUniqueChance(COX_REFERENCE_POINTS)
         val weights = loot.UNIQUES.sumOf { it.weight }.toDouble()
         val lines = ArrayList<Line>()
         loot.UNIQUES.forEach { u ->
             val id = local(u.osrs) ?: return@forEach
-            val p = unique * u.weight / weights
-            lines += Line("cox:${u.osrs}", id, itemName(world, id), "1", p, p)
+            lines += Line("cox:${u.osrs}", id, itemName(world, id), "1", unique * u.weight / weights, normal * u.weight / weights)
         }
-        local(loot.OLMLET)?.let { id -> val p = unique / 53.0; lines += Line("cox:pet", id, itemName(world, id), "1", p, p, Tag.PET) }
-        local(loot.ELITE_CLUE)?.let { id -> val p = (1 - unique) / 12.0; lines += Line("cox:clue", id, itemName(world, id), "1", p, p) }
-        local(loot.ANCIENT_TABLET)?.let { id -> val p = (1 - unique) / 10.0; lines += Line("cox:tablet", id, itemName(world, id), "1", p, p, note = "If you do not own one") }
+        local(loot.OLMLET)?.let { id -> val p = normal / loot.OLMLET_CHANCE; lines += Line("cox:pet", id, itemName(world, id), "1", p, p, Tag.PET) }
+        local(loot.ELITE_CLUE)?.let { id -> lines += Line("cox:clue", id, itemName(world, id), "1", (1 - unique) / 12.0, (1 - normal) / 12.0) }
+        local(loot.ANCIENT_TABLET)?.let { id -> lines += Line("cox:tablet", id, itemName(world, id), "1", (1 - unique) / 10.0, (1 - normal) / 10.0, note = "If you do not own one") }
         local(loot.DARK_JOURNAL)?.let { id -> lines += Line("cox:journal", id, itemName(world, id), "1", 1.0, 1.0, note = "If it is not in your bank") }
         // Two different rolls on the 33 commons; quantities at the reference points (max x points / 131,071).
         val share = minOf(COX_REFERENCE_POINTS, loot.COMMON_CAP).toDouble() / loot.COMMON_CAP
         val commons = loot.COMMONS.mapNotNull { c ->
             val id = local(c.osrs) ?: return@mapNotNull null
             val shown = if (c.noted) world.definitions.getNullable(ItemDef::class.java, id)?.noteLinkId?.takeIf { it > 0 } ?: id else id
-            val p = 2.0 / loot.COMMONS.size * (1 - unique)
-            Line("cox:common:${c.osrs}", shown, itemName(world, shown), maxOf(1, (c.max * share).toInt()).toString(), p, p)
+            val p = 2.0 / loot.COMMONS.size
+            Line("cox:common:${c.osrs}", shown, itemName(world, shown), maxOf(1, (c.max * share).toInt()).toString(), p * (1 - unique), p * (1 - normal))
         }
         local(560)?.let { icon ->
-            val p = 1 - unique
-            lines += Line("cox:commons", icon, "Common loot", "1", p, p, Tag.TABLE, sorted(world, commons), sub = "2 rolls, if no unique")
+            lines += Line("cox:commons", icon, "Common loot", "1", 1 - unique, 1 - normal, Tag.TABLE, sorted(world, commons), sub = "2 rolls, if no unique")
         }
         return View(emptyList(), sorted(world, lines))
     }
@@ -862,9 +861,9 @@ object DropSources {
     /** Per item: every entry that can give it, with the chance per kill (your, normal), at one drop rate. */
     class ItemIndex(val names: Map<Int, String>, val sources: Map<Int, List<Triple<Source, Double, Double>>>)
 
-    // Snapshot the bracket and Fortuity effect separately; neither may leak into the other player's search.
+    // Snapshot the drop rate and the Fortuity effect separately; neither may leak into the other player's search.
     private val indexes = java.util.concurrent.ConcurrentHashMap<String, ItemIndex>()
-    private fun bracketRate(player: Player) = gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.of(player).dropRate
+    private fun bracketRate(player: Player) = gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.DROP_RATE
     private fun indexKey(rate: Double, bonus: Double) = "$rate|$bonus"
     private fun indexRate(player: Player, source: Source, rate: Double, bonus: Double): Double {
         val npc = when (source.kind) {
@@ -880,7 +879,7 @@ object DropSources {
     @Volatile private var warming = false
 
     /**
-     * Builds the item index of every bracket rate on the game thread, a few dozen entries per tick (first login after a start), so
+     * Builds the item index of the drop rate on the game thread, a few dozen entries per tick (first login after a start), so
      * no player's first search waits ~1 s in one tick. A search before it is done builds what it needs itself.
      */
     fun warmUp(player: Player) {
@@ -911,9 +910,9 @@ object DropSources {
 
     private const val WARM_UP_PER_TICK = 40
 
-    private val RATES: List<Double> by lazy { gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.values().map { it.dropRate }.distinct() }
+    private val RATES: List<Double> = listOf(gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.DROP_RATE)
 
-    /** Built once per bracket rate and Fortuity state; personal source variants are refreshed per viewer. */
+    /** Built once per drop rate and Fortuity state; personal source variants are refreshed per viewer. */
     fun itemIndex(player: Player, rate: Double = bracketRate(player)): ItemIndex {
         val bonus = gg.rsmod.plugins.content.mechanics.deadman.DeadmanTrinkets.bonus(player)
         val key = indexKey(rate, bonus)

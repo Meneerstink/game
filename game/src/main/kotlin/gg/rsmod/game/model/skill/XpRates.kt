@@ -6,7 +6,7 @@ import gg.rsmod.game.model.entity.Player
  * The ONE experience-rate rule (N92, owner 2026-10-17 "VERVANGEN: alleen de Annihilation-rate telt"): [Player.addXp]
  * multiplies every gain that applies its modifiers by [of] - nothing else (the 2011 level curve x1 -> x5 and the
  * time-played bonus XP are gone for normal XP). The plugins install [factor] at load from their Annihilation tier table
- * (`mechanics/pvp/annihilation/AnnihilationTier`: combat 10x/15x/15x/20x per combat bracket, skilling 10x), the same way the
+ * (`mechanics/pvp/annihilation/AnnihilationTier`: combat 10x to 3x per combat bracket, a skill 10x to 4x by its own level), the same way the
  * Void donor reads one `BonusExperience.multiplier` for every gain. Without plugins (engine unit tests) a gain is exact.
  * A call with `modifiers = false` (the AFK area's own fixed numbers, conformance bots) stays exact.
  */

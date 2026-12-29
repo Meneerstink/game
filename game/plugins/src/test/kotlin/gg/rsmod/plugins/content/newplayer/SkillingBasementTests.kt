@@ -35,7 +35,7 @@ import kotlin.test.assertTrue
 
 /**
  * The Skilling Basement "Guild Cellar" (owner 2026-09-26): the 15 stations on the real map, training through level-ups,
- * the exact level-55 cap, sessions (one station at a time, no double ticks, no XP after leaving or logging out), the
+ * the exact level-40 cap, sessions (one station at a time, no double ticks, no XP after leaving or logging out), the
  * safe zone, the Survival Expert's one-time talks and the hall entrance with its own dungeon icon.
  */
 class SkillingBasementTests {
@@ -231,10 +231,10 @@ class SkillingBasementTests {
     @Test
     fun `basement messages are plain English`() {
         assertEquals(
-            "Your Fishing is already level 55, the highest level you can train here. Train it further out in the world.",
-            AfkArea.alreadyCappedMessage("Fishing", 55),
+            "Your Fishing is already level 40, the highest level you can train here. Train it further out in the world.",
+            AfkArea.alreadyCappedMessage("Fishing", 40),
         )
-        assertEquals("Your Fishing has reached level 55, the highest level you can train here.", AfkArea.capReachedMessage("Fishing", 55))
+        assertEquals("Your Fishing has reached level 40, the highest level you can train here.", AfkArea.capReachedMessage("Fishing", 40))
         assertEquals("Fishing", AfkArea.joinNames(listOf("Fishing")))
         assertEquals("Fishing and Mining", AfkArea.joinNames(listOf("Fishing", "Mining")))
         assertEquals("Cooking, Fishing and Mining", AfkArea.joinNames(listOf("Cooking", "Fishing", "Mining")))
@@ -243,7 +243,7 @@ class SkillingBasementTests {
         // Talk-to is a conversation with questions, not the welcome speech again.
         listOf("What is this place?", "How does the training work?", "Where do I find each skill?", "Goodbye.").forEach { assertTrue(it in script, it) }
         // Every welcome line fits one dialogue box (the old ones were two long lines per box).
-        (AfkArea.introLines(55) + AfkArea.WHERE_LINES + AfkArea.capLines("Construction", 55)).forEach { assertTrue(it.length <= 150, it) }
+        (AfkArea.introLines(40) + AfkArea.WHERE_LINES + AfkArea.capLines("Construction", 40)).forEach { assertTrue(it.length <= 150, it) }
     }
 
     @Test
@@ -287,8 +287,8 @@ class SkillingBasementTests {
                 level = now
             }
         }
-        assertEquals(54, levelUps + 1, "levels 2..54 passed while training went on, 55 ends it")
-        assertEquals("Your Fishing level is now 54.", account.messages.last())
+        assertEquals(39, levelUps + 1, "levels 2..39 passed while training went on, 40 ends it")
+        assertEquals("Your Fishing level is now 39.", account.messages.last())
         assertTrue(account.messages.all { it.startsWith("Your Fishing level is now ") })
         // Outside the basement the normal level-up (window, jingle, fireworks) runs: quietLevelUp does not take it.
         val outside = Account(Tile(3164, 3490, 0))
@@ -302,14 +302,14 @@ class SkillingBasementTests {
     }
 
     @Test
-    fun `the cap is exactly level 55 even with large rates, and a level 55 skill cannot train`() {
-        val cap = SkillSet.getXpForLevel(55)
-        assertEquals(166636.0, Math.floor(cap))
+    fun `the cap is exactly level 40 even with large rates, and a level 40 skill cannot train`() {
+        val cap = SkillSet.getXpForLevel(40)
+        assertEquals(37224.0, Math.floor(cap))
         listOf(NewPlayerConfig.DEFAULTS, NewPlayerConfig.DEFAULTS.copy(afkRate = 7.3, afkXpPerTick = 999.0), NewPlayerConfig.DEFAULTS.copy(afkRate = 0.37)).forEach { config ->
             val account = Account()
             while (AfkArea.train(account.player, Skills.MINING, config)) Unit
             assertEquals(cap, account.skills.getCurrentXp(Skills.MINING))
-            assertEquals(55, account.skills.getMaxLevel(Skills.MINING))
+            assertEquals(40, account.skills.getMaxLevel(Skills.MINING))
             assertFalse(AfkArea.train(account.player, Skills.MINING, config))
             assertEquals(cap, account.skills.getCurrentXp(Skills.MINING))
             // Every tick is raw XP: no level curve, bonus XP or xp.normal_rate can push it over the cap.
@@ -382,10 +382,10 @@ class SkillingBasementTests {
         assertFalse(AfkArea.markCapped(account.player, Skills.MINING))
         assertTrue(AfkArea.markCapped(account.player, Skills.FISHING))
         assertTrue(AfkArea.INTRO_SEEN.persistenceKey != null && AfkArea.CAPPED_SKILLS.persistenceKey != null, "saved on the account")
-        val intro = AfkArea.introLines(55).joinToString(" ")
-        listOf("level 55", "safe zone", "as long as you like", "chat message", "Walk away").forEach { assertTrue(it in intro, it) }
-        val capped = AfkArea.capLines("Mining", 55).joinToString(" ")
-        listOf("Mining", "level 55", "normal RuneScape way", "other skills").forEach { assertTrue(it in capped, it) }
+        val intro = AfkArea.introLines(40).joinToString(" ")
+        listOf("level 40", "safe zone", "as long as you like", "chat message", "Walk away").forEach { assertTrue(it in intro, it) }
+        val capped = AfkArea.capLines("Mining", 40).joinToString(" ")
+        listOf("Mining", "level 40", "normal RuneScape way", "other skills").forEach { assertTrue(it in capped, it) }
     }
 
     @Test
@@ -403,7 +403,7 @@ class SkillingBasementTests {
         val text = File("../../data/cfg/new_player.yml").readText()
         assertTrue("OWNER" in text.substringAfter("afk_area:").substringBefore("summoning_kit:"), "the owner marker on the XP rate")
         val loaded = NewPlayerConfig.load(File("../../data/cfg/new_player.yml"))
-        assertEquals(55, loaded.afkLevelCap)
+        assertEquals(40, loaded.afkLevelCap)
     }
 
     companion object {

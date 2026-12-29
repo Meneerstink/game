@@ -14,7 +14,7 @@ import gg.rsmod.plugins.content.skills.slayer.SlayersStaffE
 /**
  * GIDSEN-DROPS-LOG-2812: drops that are rolled beside the drop table, so the Drop Viewer never showed them and a search for the item found
  * nothing: the Brimstone key (Konar's task), Larran's key and the Slayer's enchantment (Krystilia's task), the defenders of the Warriors'
- * Guild and the Brittle key. The chances are the roll's own functions; the bracket does not change them.
+ * Guild and the Brittle key. The chances are the roll's own functions; only the defenders are boosted (4x).
  */
 object DropSourcesExtra {
     const val KONAR = "Only on Konar's task"
@@ -32,6 +32,9 @@ object DropSourcesExtra {
             val chance = 1.0 / denominator
             out += DropSources.Line("extra:$key", item, DropSources.itemName(world, item), "1", chance, chance, sub = sub)
         }
+        fun defender(item: Int) {
+            out += DropSources.Line("extra:defender:$item", item, DropSources.itemName(world, item), "1", WarriorsGuildDefenders.chance(item), WarriorsGuildDefenders.normalChance(item), sub = GUILD)
+        }
         if (combat?.slayerAssignment?.let { it in Konar.LOCATIONS } == true) line("brimstone", BrimstoneChest.KEY, BrimstoneChest.denominator(source.level, slayerMonster), KONAR)
         val boss = Krystilia.BOSS_TASKS.any { name in it.names }
         if (boss || Krystilia.TASKS.any { name in it.names }) {
@@ -40,7 +43,7 @@ object DropSourcesExtra {
         }
         if (source.npcs.any { it in WarriorsGuildDefenders.CYCLOPES }) {
             WarriorsGuildDefenders.ORDER.filter { it != Items.DRAGON_DEFENDER || source.npcs.any { npc -> npc in WarriorsGuildDefenders.STRONG_CYCLOPES } }
-                .forEach { line("defender:$it", it, WarriorsGuildDefenders.chance(it), GUILD) }
+                .forEach(::defender)
         }
         if (name == "gargoyle") BossIds.item(GuardiansFight.ITEM_KEY)?.let { line("brittle", it, GuardiansFight.KEY_ONE_IN, GARGOYLE) }
         return out

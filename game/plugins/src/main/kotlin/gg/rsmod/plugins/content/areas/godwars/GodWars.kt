@@ -351,7 +351,7 @@ object GodWars {
 
     /**
      * The piece [npc] drops this kill, or null: Darkan's roll of 0..500 inclusive, a hit at 10 or lower. [rate] is the killer's
-     * Annihilation drop rate (N100, owner 2026-10-18 VRAGEN 34 b = B: the Godwars key pieces get the boost): the chance 11/501
+     * drop rate (2x; N100, owner 2026-10-18 VRAGEN 34 b = B: the Godwars key pieces get the boost): the chance 11/501
      * becomes rate x 11/501 (at most 100 %), the same hit window made [rate] times wider; 1.0 = Darkan's roll unchanged.
      */
     fun rollFrozenKeyPiece(npc: Npc, roll: Int, rate: Double = 1.0): Int? {
@@ -380,8 +380,13 @@ object GodWars {
         God.values().forEach { player.setVarbit(it.varbit, getKillCount(player, it)) }
     }
 
-    fun resetKillCounts(player: Player) {
-        God.values().forEach { setKillCount(player, it, 0) }
+    /**
+     * Leaving the dungeon (walking, teleport, death, a private chamber): the kills for Bandos, Armadyl, Saradomin and Zamorak stay (XP-DROPS-PER-BRACKET-2912,
+     * owner 2026-12-29, as in Deadman: Annihilation); a boss door still takes 40. The Zaros kills are gone, because the door to Nex does not
+     * take them (owner 2026-10-06): kept, 40 kills would open it for ever.
+     */
+    fun leaveDungeon(player: Player) {
+        setKillCount(player, God.ZAROS, 0)
     }
 
     /** Recomputes which gods the player is protected from, based on worn equipment names. */

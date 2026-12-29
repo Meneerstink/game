@@ -54,9 +54,11 @@ class ToaCoreTests {
 
     @Test
     fun `purple chance follows the wiki formula and caps at 55 percent`() {
-        assertEquals(10_000 / (100.0 * 10_500), ToaLoot.purpleChance(10_000, 0), 1e-12)
-        assertEquals(20_000 / (100.0 * (10_500 - 20 * 300)), ToaLoot.purpleChance(20_000, 300), 1e-12)
-        assertEquals(0.55, ToaLoot.purpleChance(5_000_000, 300))
+        assertEquals(10_000 / (100.0 * 10_500), ToaLoot.normalPurpleChance(10_000, 0), 1e-12)
+        assertEquals(3 * 10_000 / (100.0 * 10_500), ToaLoot.purpleChance(10_000, 0), 1e-12)
+        assertEquals(20_000 / (100.0 * (10_500 - 20 * 300)), ToaLoot.normalPurpleChance(20_000, 300), 1e-12)
+        assertEquals(0.55, ToaLoot.normalPurpleChance(5_000_000, 300))
+        assertEquals(1.0, ToaLoot.purpleChance(5_000_000, 300))
         assertEquals(350 + 170 / 6.0, ToaLoot.purpleRaidLevel(600), 1e-12)
     }
 
@@ -101,8 +103,8 @@ class ToaCoreTests {
                 assertTrue(ToaLoot.Common.values().none { it.osrsItem in winnerDrops }, "purple winner got commons")
             }
         }
-        // 80,000 party points at raid level 300: 80000 / 450000 = 17.8%.
-        assertTrue(purples in 280..440, "purples $purples")
+        // 80,000 party points at raid level 300: 80000 / 450000 = 17.8%, three times that since 2026-12-29 = 53.3%.
+        assertTrue(purples in 980..1155, "purples $purples")
     }
 
     @Test

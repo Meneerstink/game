@@ -15,7 +15,7 @@ import kotlin.math.floor
  *   (The +15 % of the OSRS Wilderness Slayer Cave and superior monsters do not exist here.)
  * - Larran's small chest (OSRS 33343, north-east of the Chaos Temple, 3281,3659) and big chest (OSRS 34829, the ship west of the Pirates'
  *   Hideout, 3018,3955 plane 1): Unlock with a key. Loot: OSRS Wiki "Larran's small chest" / "Larran's big chest" (2026-11-05), main table
- *   out of 60; the big chest pre-rolls each Dagon'hai piece 1/256; 3/60 (1/20) the fish table, whose fish follow the player's Fishing level
+ *   out of 60; the big chest pre-rolls each Dagon'hai piece (OSRS 1/256, here 1/128); 3/60 (1/20) the fish table, whose fish follow the player's Fishing level
  *   (Module:Slayer chest fish chart + Module:Skilling success chart interp: sequential rolls manta, turtle, shark, monkfish, swordfish, tuna,
  *   else lobster; manta / turtle / shark roll a sub-table fish 2/8, raw shark 3/8, shark lure 3/8; big = brimstone quantities x1.5).
  * - Not in this game (left as nothing, every other rate stays OSRS): Celastrus / Dragonfruit tree / Redwood tree seed, Shark lure.
@@ -121,9 +121,10 @@ object LarransChests {
         LOBSTER(Items.RAW_LOBSTER_NOTED, 163..342, 150..525),
     }
 
-    /** The Dagon'hai pieces of the big chest, each 1 in [DAGONHAI_CHANCE]. */
+    /** The Dagon'hai pieces of the big chest: OSRS 1 in [DAGONHAI_CHANCE] each, here [DAGONHAI_RATE] times that (owner 2026-12-29 "2x"). */
     val DAGONHAI = listOf(Items.DAGONHAI_HAT, Items.DAGONHAI_ROBE_TOP, Items.DAGONHAI_ROBE_BOTTOM)
     const val DAGONHAI_CHANCE = 256
+    const val DAGONHAI_RATE = 2
 
     /** The fish in the order they are rolled, with their chance at Fishing [level]; none of them = a lobster. */
     fun fishOrder(level: Int): List<Pair<Fish, Double>> =
@@ -157,7 +158,7 @@ object LarransChests {
         val world = player.world
         val out = ArrayList<Item>()
         if (big) {
-            DAGONHAI.forEach { if (world.random(DAGONHAI_CHANCE - 1) == 0) out += Item(it) }
+            DAGONHAI.forEach { if (world.random(DAGONHAI_CHANCE - 1) < DAGONHAI_RATE) out += Item(it) }
         }
         val table = if (big) BIG_TABLE else SMALL_TABLE
         var pick = world.random(table.sumOf { it.weight } - 1)

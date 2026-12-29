@@ -14,7 +14,7 @@ import gg.rsmod.plugins.api.cfg.FacialExpression
 
 on_world_init {
     val cap = NewPlayerConfig.current.afkLevelCap
-    // "<Skill> - AFK up to level 55" on every station's examine
+    // "<Skill> - AFK up to level 40" on every station's examine
     AfkArea.STATIONS.forEach { station ->
         val examine = "${Skills.getSkillName(world, station.skill)} - AFK up to level $cap."
         if (station.npc) {

@@ -40,8 +40,9 @@ class GodWarsFrozenKeyTests {
         assertTrue("FrozenKey.withCharges(key, FrozenKey.charges(key) - 1)" in door)
         assertTrue("FROZEN_KEY_20120" !in door, "the door no longer accepts a key without charges")
         val exit = dungeon.substringAfter("on_exit_region(region)").substringBefore("on_login")
-        assertTrue(exit.indexOf("GodWars.resetKillCounts(player)") in 0 until exit.indexOf("player.message(FrozenKey.MSG_KILLCOUNT_DRAINED)"))
-        assertEquals("The power of all those you slew in the dungeon drains from your body.", FrozenKey.MSG_KILLCOUNT_DRAINED)
+        // XP-DROPS-PER-BRACKET-2912 (owner 29-12): the kills stay when you leave, only Zaros is wiped, and nothing is said about it.
+        assertEquals(2, Regex("""GodWars\.leaveDungeon\(player\)""").findAll(exit).count(), "both ways out: the region and a private chamber")
+        assertTrue("KILLCOUNT_DRAINED" !in dungeon)
         val assembly = File("$root/npcs/definitions/godwars/godwars_frozen_key.plugin.kts").readText()
         // ItemContainer.add(Item) keeps only id + amount, so a new key relies on "no attribute = five charges".
         assertTrue("player.inventory.add(Items.FROZEN_KEY_20120)" in assembly && "FrozenKey.charges" in assembly)

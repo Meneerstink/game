@@ -28,6 +28,9 @@ object WarriorsGuildDefenders {
     const val CHANCE = 50
     const val DRAGON_CHANCE = 100
 
+    /** XP-DROPS-PER-BRACKET-2912 (owner 2026-12-29 "4x, zoals Apocalypse"): 1/12.5 for bronze through rune, 1/25 for dragon. */
+    const val RATE = 4.0
+
     /** The cyclopes on the Warriors' Guild top floor (spawns_11319, height 2); the 76s may give the dragon defender. */
     val CYCLOPES = setOf(4291, 4292, 6078, 6079, 6080, 6081)
     val STRONG_CYCLOPES = setOf(4292, 6079, 6081)
@@ -68,7 +71,10 @@ object WarriorsGuildDefenders {
         return ORDER[index]
     }
 
-    fun chance(defender: Int): Int = if (defender == Items.DRAGON_DEFENDER) DRAGON_CHANCE else CHANCE
+    /** The OSRS chance of [defender] per kill. */
+    fun normalChance(defender: Int): Double = 1.0 / if (defender == Items.DRAGON_DEFENDER) DRAGON_CHANCE else CHANCE
+
+    fun chance(defender: Int): Double = RATE * normalChance(defender)
 
     /** Records [defender] as earned. */
     fun earn(

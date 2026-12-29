@@ -58,19 +58,23 @@ val vampyre =
 
 
             // Rarest 1 or 2 in 131k
-            obj(Items.BRAWLING_GLOVES_AGILITY, slots = 1)
-            obj(Items.BRAWLING_GLOVES_COOKING, slots = 1)
-            obj(Items.BRAWLING_GLOVES_FISHING, slots = 1)
-            obj(Items.BRAWLING_GLOVES_FM, slots = 1)
-            obj(Items.BRAWLING_GLOVES_HUNTER, slots = 2)
-            obj(Items.BRAWLING_GLOVES_MAGIC, slots = 1)
-            obj(Items.BRAWLING_GLOVES_MELEE, slots = 1)
-            obj(Items.BRAWLING_GLOVES_MINING, slots = 1)
-            obj(Items.BRAWLING_GLOVES_PRAYER, slots = 1)
-            obj(Items.BRAWLING_GLOVES_RANGED, slots = 1)
-            obj(Items.BRAWLING_GLOVES_SMITHING, slots = 2)
-            obj(Items.BRAWLING_GLOVES_THIEVING, slots = 1)
-            obj(Items.BRAWLING_GLOVES_WC, slots = 1)
+            if (gg.rsmod.plugins.content.items.armor.BrawlingGloves.ACTIVE) {
+                obj(Items.BRAWLING_GLOVES_AGILITY, slots = 1)
+                obj(Items.BRAWLING_GLOVES_COOKING, slots = 1)
+                obj(Items.BRAWLING_GLOVES_FISHING, slots = 1)
+                obj(Items.BRAWLING_GLOVES_FM, slots = 1)
+                obj(Items.BRAWLING_GLOVES_HUNTER, slots = 2)
+                obj(Items.BRAWLING_GLOVES_MAGIC, slots = 1)
+                obj(Items.BRAWLING_GLOVES_MELEE, slots = 1)
+                obj(Items.BRAWLING_GLOVES_MINING, slots = 1)
+                obj(Items.BRAWLING_GLOVES_PRAYER, slots = 1)
+                obj(Items.BRAWLING_GLOVES_RANGED, slots = 1)
+                obj(Items.BRAWLING_GLOVES_SMITHING, slots = 2)
+                obj(Items.BRAWLING_GLOVES_THIEVING, slots = 1)
+                obj(Items.BRAWLING_GLOVES_WC, slots = 1)
+            } else {
+                nothing(15)
+            }
 
             val takenSlots = 1146
             val remaining = 131_190 - takenSlots

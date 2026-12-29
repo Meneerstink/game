@@ -2,7 +2,7 @@
   "source": "OSRS Wiki Tormented Demon (dropsline 2026-12-16) = oldschooljs TormentedDemon.ts + TreeHerbSeedTable.ts (watermelon 10.5 and magic 5.5 of 125 as on the Wiki); owner 2026-12-22 '1 osrs ja zet live' (replaces the Void table of 2026-09-13 B7 decision 6)",
   "excluded": [
     {
-      "table": "tormented_demon_main",
+      "table": "tormented_demon_synapse",
       "entry": "smouldering_gland 2/51, smouldering_pile_of_flesh 2/51, smouldering_heart 1/51",
       "reason": "item not in our cache: its slots give nothing"
     },
@@ -85,144 +85,124 @@
     },
     "tormented_demon_synapse": {
       "type": "first",
-      "roll": 500,
+      "roll": 12750000,
       "drops": [
         {
           "key": "tormented_synapse",
           "item": 23028,
           "min": 1,
           "max": 1,
-          "chance": 1
+          "chance": 25500
         },
-        {
-          "table": "tormented_demon_claw",
-          "chance": 499
-        }
-      ]
-    },
-    "tormented_demon_claw": {
-      "type": "first",
-      "roll": 500,
-      "drops": [
         {
           "key": "burning_claw",
           "item": 23741,
           "min": 1,
           "max": 1,
-          "chance": 1
+          "chance": 25449
         },
-        {
-          "table": "tormented_demon_main",
-          "chance": 499
-        }
-      ]
-    },
-    "tormented_demon_main": {
-      "type": "first",
-      "roll": 51,
-      "drops": [
         {
           "key": "rune_platebody",
           "item": 1127,
           "min": 1,
           "max": 1,
-          "chance": 4
+          "chance": 996004
         },
         {
           "key": "dragon_dagger",
           "item": 1215,
           "min": 1,
           "max": 1,
-          "chance": 3
+          "chance": 747003
         },
         {
           "key": "battlestaff_noted",
           "item": 1392,
           "min": 1,
           "max": 1,
-          "chance": 3
+          "chance": 747003
         },
         {
           "key": "rune_kiteshield",
           "item": 1201,
           "min": 1,
           "max": 1,
-          "chance": 2
+          "chance": 498002
         },
         {
           "key": "chaos_rune",
           "item": 562,
           "min": 25,
           "max": 100,
-          "chance": 4
+          "chance": 996004
         },
         {
           "key": "rune_arrow",
           "item": 892,
           "min": 65,
           "max": 125,
-          "chance": 4
+          "chance": 996004
         },
         {
           "key": "soul_rune",
           "item": 566,
           "min": 50,
           "max": 75,
-          "chance": 2
+          "chance": 498002
         },
         {
           "key": "manta_ray",
           "item": 391,
           "min": 1,
           "max": 2,
-          "chance": 4
+          "chance": 996004
         },
         {
           "key": "prayer_potion_4",
           "item": 2434,
           "min": 1,
           "max": 1,
-          "chance": 1
+          "chance": 249001
         },
         {
           "key": "prayer_potion_2",
           "item": 141,
           "min": 2,
           "max": 2,
-          "chance": 1
+          "chance": 249001
         },
         {
           "table": "tormented_demon_bows",
-          "chance": 6
+          "chance": 1494006
         },
         {
           "key": "malicious_ashes",
           "item": 26163,
           "min": 2,
           "max": 3,
-          "chance": 2
+          "chance": 498002
         },
         {
           "key": "fire_orb_noted",
           "item": 570,
           "min": 5,
           "max": 7,
-          "chance": 2
+          "chance": 498002
         },
         {
           "key": "dragon_arrowtips",
           "item": 11237,
           "min": 30,
           "max": 40,
-          "chance": 1
+          "chance": 249001
         },
         {
           "table": "tormented_demon_herbs",
-          "chance": 6
+          "chance": 1494006
         },
         {
           "table": "tormented_demon_seeds",
-          "chance": 1
+          "chance": 249001
         }
       ]
     },

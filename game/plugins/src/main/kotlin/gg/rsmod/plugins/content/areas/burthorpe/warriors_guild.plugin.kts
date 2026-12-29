@@ -171,7 +171,7 @@ WarriorsGuildAnimator.Set.values().forEach { set ->
 on_npc_killed { killer, npc ->
     if (npc.id !in WarriorsGuildDefenders.CYCLOPES || !WarriorsGuildDefenders.inGuild(npc.tile)) return@on_npc_killed
     val defender = WarriorsGuildDefenders.next(killer, npc.id) ?: return@on_npc_killed
-    if (world.random(WarriorsGuildDefenders.chance(defender) - 1) != 0) return@on_npc_killed
+    if (world.randomDouble() >= WarriorsGuildDefenders.chance(defender)) return@on_npc_killed
     WarriorsGuildDefenders.earn(killer, defender)
     // OSRS Collection log 'Cyclopes'.
     runCatching {
