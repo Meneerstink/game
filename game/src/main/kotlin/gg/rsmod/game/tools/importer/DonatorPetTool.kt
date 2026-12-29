@@ -1127,12 +1127,17 @@ object DonatorPetTool {
         commit(mutations, apply, "HEADICONS")
     }
 
-    /** PETSPEC-2912: a "<name> remote" per fighting pet: a copy of its item with the two buttons, written to [REMOTES_TABLE] (item, pet). */
-    private fun remotes(apply: Boolean) {
+    /** PETSPEC-2912: a "<name> remote" per fighting pet: a copy of its item with the two buttons, written to [REMOTES_TABLE] (item, pet).
+     * [until]: only the pets up to and including that key, so the ids come out in the order the pets were made. */
+    private fun remotes(
+        apply: Boolean,
+        until: String? = null,
+    ) {
         val assetMap = File(OsrsItemImportTool.ASSET_MAP)
         val mapped = ImportBatchOrchestrator.readExistingMapping(assetMap).itemLocalIdBySourceIdentity
         val items = rows(CLASSIC_PETS_TABLE).associate { it[0] to it[1].trim().toInt() }
-        val wanted = ALL.filter { it.fights }
+        val last = until?.let { key -> ALL.indexOfFirst { it.key == key }.also { check(it >= 0) { "no pet $key" } } } ?: ALL.lastIndex
+        val wanted = ALL.take(last + 1).filter { it.fights }
         val ids = HashMap<String, Int>()
         wanted.forEach { pet -> mapped[remoteItemIdentity(pet)]?.let { ids[pet.name] = it } }
         val missing = wanted.filter { it.name !in ids }
@@ -1185,7 +1190,7 @@ object DonatorPetTool {
             "options" -> options("--apply" in args)
             "names" -> names("--apply" in args)
             "headicons" -> headIcons("--apply" in args)
-            "remotes" -> remotes("--apply" in args)
+            "remotes" -> remotes("--apply" in args, args.indexOf("--until").takeIf { it >= 0 }?.let { args[it + 1] })
             "camera" -> camera("--apply" in args)
             "heads" -> heads("--apply" in args)
             "icon" -> icon("--apply" in args, "--see-through" in args)
