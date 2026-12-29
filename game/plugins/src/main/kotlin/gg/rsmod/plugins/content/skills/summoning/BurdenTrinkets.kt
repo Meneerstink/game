@@ -133,7 +133,7 @@ object BurdenTrinkets {
     }
 
     /** The name a pet goes by while upgraded (design v6: for everyone - above the pet, the menu, Follower Details). */
-    fun upgradedName(name: String): String = "Upgraded $name"
+    fun upgradedName(name: String): String = if (FightingPet.ALL.any { it.petName == name }) "$name Prime" else "Upgraded $name"
 
     /** The name the player knows [pet] by: the follower's own name (N427: "Zilyana Jr.", not the item's "Pet Zilyana") of the form that is out, else of its first form. */
     fun petName(
@@ -250,7 +250,7 @@ object BurdenTrinkets {
         player.playSound(BIND_SOUND)
         ok.replaces?.let { player.message("Your ${it.trinketName} is no longer bound; it stays yours.") }
         player.message("You bind the ${tier.trinketName} to your ${ok.name}.")
-        player.message("<col=$PURPLE>Your ${ok.name} has become an ${upgradedName(ok.name)}: it now carries ${tier.slots} items for you!</col>")
+        player.message("<col=$PURPLE>Your ${ok.name} is now ${upgradedName(ok.name)}: it now carries ${tier.slots} items for you!</col>")
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.SUMMON) { "burden trinket ${tier.trinketName} bound to ${ok.pet} for ${player.username}" }
         return true
     }

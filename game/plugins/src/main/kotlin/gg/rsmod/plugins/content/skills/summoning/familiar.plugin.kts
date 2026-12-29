@@ -653,6 +653,8 @@ arrayOf(
     SummoningUi.ORB to 25,
 ).forEach { (parent, component) ->
     on_button(parent, component) {
+        // PETSPEC-2912: with a fighting pet out the bar is his special move.
+        if (Familiar.current(player) == null && BarrowsPets.useSpecial(player)) return@on_button
         if (parent == SummoningUi.PANEL && SummoningUi.refuseDark(player, component)) return@on_button
         SummoningSpecialMoves.castInstant(player)
     }

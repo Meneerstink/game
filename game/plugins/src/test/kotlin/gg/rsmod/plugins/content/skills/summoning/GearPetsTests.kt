@@ -33,12 +33,18 @@ class GearPetsTests {
     }
 
     @Test
-    fun `an effect or a special only where the gear has one`() {
+    fun `an effect only where the gear has one, a special for each`() {
         assertEquals(
             mapOf(UniquePet.IORWERTH to Effect.LEECH_BLOOD, UniquePet.ZURIEL to Effect.MIASMA, UniquePet.DEADMAN to Effect.LEECH_BLOOD),
             ten.filter { it.effect != Effect.NONE }.associateWith { it.effect },
         )
-        assertEquals(mapOf(UniquePet.MORRIGAN to Special.AIMED_SHOT, UniquePet.DEADMAN to Special.DISRUPT), ten.filter { it.special != Special.NONE }.associateWith { it.special })
+        assertEquals(
+            listOf(
+                Special.SNIPE, Special.DOUBLE_SHOT, Special.RAPID_FIRE, Special.BLOOD_ARROW, Special.FIRST_AID, Special.CRYSTAL_SKIN, Special.DARK_BOW, Special.AIMED_SHOT,
+                Special.MIASMIC_BARRAGE, Special.DISRUPT,
+            ),
+            ten.map { it.special },
+        )
         val world = mockk<World>(relaxed = true)
         val pet = mockk<Npc>(relaxed = true).also { every { it.world } returns world }
         for (each in stronger) {
@@ -55,7 +61,7 @@ class GearPetsTests {
         assertEquals(HitType.MAGIC, disrupt.hitType)
         assertTrue(disrupt.impactGraphic > 0 && disrupt.sound > 0 && disrupt.second > 0)
         for (move in listOf(shot, disrupt)) assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, move.animation!!))
-        assertNull(BarrowsPets.move(UniquePet.AMLODD))
+        assertNull(BarrowsPets.move(UniquePet.CRWYS), "three of his ordinary arrows")
     }
 
     @Test

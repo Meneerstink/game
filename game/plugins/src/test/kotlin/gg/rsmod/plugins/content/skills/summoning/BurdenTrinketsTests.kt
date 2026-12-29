@@ -163,12 +163,12 @@ class BurdenTrinketsTests {
         Pets.installUpgrades(Pets.parseUpgrades(File(DIR, "pet_upgrades.tsv").readLines()))
         val defs = SummoningTestCache.definitions
         val npcs = Pets.variants.map { it.npc }.distinct()
-        assertEquals(417, npcs.size)
+        assertEquals(418, npcs.size)
         npcs.forEach { base ->
             val up = requireNotNull(Pets.upgradedNpc(base)) { "pet npc $base has no Upgraded copy" }
             val b = defs.get(gg.rsmod.game.fs.def.NpcDef::class.java, base)
             val u = defs.get(gg.rsmod.game.fs.def.NpcDef::class.java, up)
-            assertEquals("Upgraded ${b.name}", u.name, "npc $up")
+            assertEquals(BurdenTrinkets.upgradedName(b.name), u.name, "npc $up")
             assertEquals(b.chatheadModels?.toList(), u.chatheadModels?.toList(), "npc $up head")
             assertEquals(b.size, u.size, "npc $up size")
             assertEquals(b.basId, u.basId, "npc $up animations")

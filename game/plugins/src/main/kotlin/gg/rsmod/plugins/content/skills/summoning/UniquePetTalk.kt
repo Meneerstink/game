@@ -615,6 +615,28 @@ HOMES | 9808 9551 11413
 WORN | Fire cape | Infernal | Saradomin | Obsidian
 """
 
+    private const val SCRAP = """
+CHAT | (happy)Woof! Did you know they sell pets in the Store? | >You are a pet. | (sad)I was FREE. They have some with swords.
+CHAT | >Where did Death find you? | (think)Behind his office. I was eating something. | >What was it? | (evil)Evidence.
+CHAT | >Why do they call you Scrap? | (happy)Because that's what I eat, what I start and what I'm worth!
+CHAT | (happy)Woof! I brought you something! | >There's nothing here. | (think)I ate it on the way.
+CHAT | >Do you know any tricks? | (happy)Sit, sleep and bite. | >In that order? | (evil)Depends who's asking.
+CHAT | (worried)Is it bath day? | >No. | (happy)Good. The fleas were worried too.
+CHAT | >Are you a guard dog? | (happy)Yes! I guard the food. | >From whom? | (angry)From YOU.
+CHAT | (think)Those pets in the Store have armour, you know. | >You have fur. | (sad)Most of it.
+HURT | (sad)Something bit me. | >You bit yourself, Scrap. | (angry)Then I bite HARD!
+HOME | (worried)This is where it all began. The tall one with the scythe. | >Death? | (happy)Lovely man. Terrible at throwing sticks.
+WEARING | (happy)You wear cheap stuff! Just like me! | >I'm only starting out. | (happy)Then we'll be cheap together! Woof!
+FIRST | (happy)A BONE! Is it for me? | >Only if you sit. | (sad)I AM sitting. My legs are just short.
+LAST | (happy)Meat! MEAT! | >It's my dinner. | (evil)It WAS your dinner.
+STRANGER | (angry)Grrr! Have you got a sausage? No? Then GRRR!
+GREET | (happy)Woof! You smell of another dog. Is he nice?
+HUSH | (sad)Fine. I'll just whine very softly.
+LOUD | (happy)WOOF! WOOF! Sorry. I saved those up.
+HOMES | 12639 12850
+WORN | Bronze | Iron | Leather | Wizard | Deadman's
+"""
+
     private const val JACK = """
 CHAT | >Why do they call you the Rusher? | (happy)NEXT QUESTION! | >But you didn't... | (angry)TOO SLOW! NEXT!
 CHAT | (happy)Guess what's in my head! | >Seeds? | (sad)...Who told you?
@@ -667,6 +689,7 @@ WORN | Jack lantern | Scythe | Infernal | Pumpkin
             UniquePet.COLD_BLOODED to COLD,
             UniquePet.HOLY_SMOKE to SMOKE,
             UniquePet.JACK to JACK,
+            UniquePet.SCRAP to SCRAP,
         )
 
     private val FACES =

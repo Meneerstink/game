@@ -36,14 +36,14 @@ class UpgradedPetItemTests {
     @Test
     fun `every pet item has one Upgraded copy in the cache, named after it`() {
         val rows = File(DIR, "pet_item_upgrades.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-        assertEquals(417, rows.size)
-        assertEquals(417, Pets.upgradedItems.size)
+        assertEquals(418, rows.size)
+        assertEquals(418, Pets.upgradedItems.size)
         val defs = SummoningTestCache.definitions
         rows.forEach { (base, up, name) ->
             val copy = defs.get(gg.rsmod.game.fs.def.ItemDef::class.java, up.toInt())
             val plain = defs.get(gg.rsmod.game.fs.def.ItemDef::class.java, base.toInt())
             assertEquals(name, copy.name)
-            assertEquals("Upgraded ${plain.name}", copy.name)
+            assertEquals(BurdenTrinkets.upgradedName(plain.name), copy.name)
             assertEquals(plain.inventoryMenu.toList(), copy.inventoryMenu.toList(), "$name keeps the pet's options")
             assertEquals(Pets.variantOfItem(base.toInt()), Pets.variantOfItem(up.toInt()), "$name is the same pet")
             assertTrue(Pets.isPetItem(up.toInt()))

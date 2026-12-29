@@ -617,7 +617,7 @@ object SummoningUi {
             if (!active) addAll(listOf(49, 51))
             if (!active || (pet && !upgraded)) add(69)
             if (capabilities?.supports(FamiliarAction.TAKE_BOB) != true && !upgraded) add(67)
-            if (!special) add(PANEL_SPECIAL)
+            if (!special && (npcId == null || BarrowsPets.fighter(npcId)?.special.let { it == null || it == FightingPet.Special.NONE })) add(PANEL_SPECIAL)
             if (capabilities?.supports(FamiliarAction.ATTACK) != true && (npcId == null || !BarrowsPets.canFight(npcId))) add(65)
         }
         player.attr[DARK_BUTTONS] = dark
@@ -663,7 +663,6 @@ object SummoningUi {
                 follower == null -> "You don't have a follower."
                 button == 67 -> "Your follower isn't carrying anything."
                 button == 69 -> "You can't renew a pet."
-                button == PANEL_SPECIAL && BarrowsPets.fighter(follower.id)?.special?.let { it != FightingPet.Special.NONE } == true -> "Your pet uses its special move by itself, every two minutes."
                 button == PANEL_SPECIAL -> "Your follower doesn't have a special move."
                 button == 65 -> "Your follower can't fight."
                 else -> "Your follower can't do that."

@@ -57,25 +57,31 @@ class PetMessagesTests {
     private val enemy = player("durial", his)
     private val monster = mockk<Npc>(relaxed = true)
 
+    private fun his(text: String, colour: String = PetMessages.THEIRS, pet: String = "") = PetMessages.line(colour, pet, text)
+
     @Test
-    fun `no line starts with Your and a monster is your opponent`() {
-        val lines = PetMessages.EFFECTS.values + PetMessages.SPECIALS.values + listOf(PetMessages.FREEZES, PetMessages.RISES, PetMessages.FIGHTS)
-        lines.flatMap { listOfNotNull(it.ours, it.theirs) }.forEach { assertFalse(it.startsWith("Your"), it) }
+    fun `his name in brackets, then a short line`() {
+        assertEquals("<col=6ec8ff><shad=000000>[Crazy Gnome]</col> <col=ffffff><shad=000000>Huge godsword hit on Goblin!", PetMessages.line(PetMessages.OURS, "Crazy Gnome", PetMessages.fill("huge godsword hit on {e}!", "Goblin")))
+        val lines = PetMessages.EFFECTS.values + PetMessages.SPECIALS.values + PetMessages.PRAYERS.values + listOf(PetMessages.FREEZES, PetMessages.RISES, PetMessages.FIGHTS, PetMessages.WRATH)
+        lines.flatMap { listOfNotNull(it.ours, it.theirs) }.forEach {
+            assertFalse("{pet}" in it || "{b}" in it, it)
+            assertTrue(it.length <= 62, "too long: $it")
+        }
         PetMessages.special(owner, UniquePet.CRAZY_GNOME, monster)
-        assertEquals(listOf(PetMessages.OURS + "Crazy Gnome lands a huge godsword hit on your opponent!"), mine)
+        assertEquals(1, mine.size)
     }
 
     @Test
-    fun `gold for his own pet, red for the enemy`() {
+    fun `blue for his own pet, red for the enemy`() {
         PetMessages.special(owner, BarrowsPets.Brother.KARIL, enemy, 10)
-        assertEquals(listOf(PetMessages.OURS + "Karil the Silent hits Durial with a tainted bolt and drains 10 Ranged!"), mine)
-        assertEquals(listOf(PetMessages.THEIRS + "Zezima's Karil the Silent hits you with a tainted bolt and drains 10 Ranged!"), his)
+        assertEquals(listOf(PetMessages.line(PetMessages.OURS, "Karil the Silent", "Tainted bolt in Durial: 10 Ranged drained!")), mine)
+        assertEquals(listOf(his("Tainted bolt: 10 Ranged drained!", pet = "Zezima's Karil the Silent")), his)
     }
 
     @Test
     fun `the same effect once in thirty seconds, a special every time`() {
         repeat(3) { PetMessages.effect(owner, UniquePet.IORWERTH, enemy, 1) }
-        assertEquals(listOf(PetMessages.OURS + "Iorwerth's blood fury heals him 1 hitpoint."), mine)
+        assertEquals(listOf(PetMessages.line(PetMessages.OURS, "Iorwerth", "Blood fury: healed 1.")), mine)
         assertEquals(1, his.size)
         cycle += PetMessages.EFFECT_MEMORY
         PetMessages.effect(owner, UniquePet.IORWERTH, enemy, 5)
@@ -85,10 +91,17 @@ class PetMessagesTests {
     }
 
     @Test
-    fun `Verac and Torag against a monster`() {
+    fun `what a monster has not got is left out`() {
         PetMessages.special(owner, BarrowsPets.Brother.VERAC, monster)
         PetMessages.special(owner, BarrowsPets.Brother.TORAG, monster, 10)
-        assertEquals(listOf("Verac the Merciless can't be stopped!", "Tank Torag hammers your opponent and drains Defence!"), mine.map { it.removePrefix(PetMessages.OURS) })
+        PetMessages.special(owner, UniquePet.DURIAL321, monster)
+        PetMessages.special(owner, UniquePet.LIL_DICK, monster)
+        PetMessages.special(owner, UniquePet.IORWERTH, monster, 0)
+        val e = PetMessages.name(monster)
+        assertEquals(
+            listOf("Can't be stopped!", "Hammers $e: Defence drained!", "Whip lash on $e!", "Boo! Right in $e's face!", "Blood arrow in $e!"),
+            mine.map { it.substringAfterLast('>') },
+        )
     }
 
     @Test
@@ -98,9 +111,9 @@ class PetMessagesTests {
         PetMessages.recovered(owner, "1 HP Dharok")
         assertEquals(
             listOf(
-                PetMessages.THEIRS + "1 HP Dharok has been defeated and returns to your backpack.",
-                PetMessages.THEIRS + "1 HP Dharok has been defeated. Your backpack is full, so Perdu at the Grand Exchange has your pet.",
-                PetMessages.GOOD + "1 HP Dharok is ready to fight again.",
+                his("Defeated. Back in your backpack.", pet = "1 HP Dharok"),
+                his("Defeated. Your backpack is full: Perdu at the Grand Exchange has your pet.", pet = "1 HP Dharok"),
+                his("Ready to fight.", PetMessages.GOOD, "1 HP Dharok"),
             ),
             mine,
         )

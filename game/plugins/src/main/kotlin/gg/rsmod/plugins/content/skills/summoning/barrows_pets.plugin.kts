@@ -73,6 +73,58 @@ on_world_init {
 // PETS-9-2712 (owner 2026-12-27: "zo kan hij ze live bekijken"): every fighting pet, closed ones too. The normal way in, so it is owned like a
 // bought one. `::fightpet` lists them, `::fightpet durial321` gives one, `::fightpet all` every one that is still missing,
 // `::fightpet bank` the same straight into the bank, with the ones in the backpack.
+/**
+ * PETSPEC-2912 (owner 2026-12-29: "filmpje wil maken ik zijn ice barrage/special ability kan triggeren met een knop"): his next attack lands and is his
+ * effect or his special, in a real fight. The Pet remote in the backpack does the same.
+ */
+fun remote(
+    player: gg.rsmod.game.model.entity.Player,
+    kind: PetFilm.Kind,
+) {
+    val brother = Pets.current(player)?.let { BarrowsPets.fighter(it.id) }
+    when {
+        brother == null -> player.message("You don't have a combat pet out.")
+        kind == PetFilm.Kind.EFFECT && !PetFilm.hasEffect(brother) -> player.message("${brother.petName} has no effect.")
+        else -> {
+            BarrowsPets.remote(player, kind)
+            player.message("${brother.petName}: ${if (kind == PetFilm.Kind.EFFECT) "effect" else "special"} on the next attack.")
+        }
+    }
+}
+
+/** PETSPEC-2912, data/cfg/pets/pet_remotes.tsv (item, pet), written by DonatorPetTool: the button with the pet's own icon, for his films. */
+val petRemotes: Map<Int, String> =
+    java.io.File("./data/cfg/pets/pet_remotes.tsv").takeIf { it.isFile }?.readLines().orEmpty()
+        .filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }.associate { it[0].trim().toInt() to it[1].trim() }
+
+fun isAdmin(player: gg.rsmod.game.model.entity.Player): Boolean = player.world.privileges.isEligible(player.privilege, gg.rsmod.game.model.priv.Privilege.ADMIN_POWER)
+
+petRemotes.keys.forEach { item ->
+    on_item_option(item = item, option = "use effect") { if (isAdmin(player)) remote(player, PetFilm.Kind.EFFECT) }
+    on_item_option(item = item, option = "use special") { if (isAdmin(player)) remote(player, PetFilm.Kind.SPECIAL) }
+}
+
+// The remote of the pet that is out.
+on_command("petremote", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
+    val brother = Pets.current(player)?.let { BarrowsPets.fighter(it.id) }
+    val item = petRemotes.entries.firstOrNull { it.value == brother?.petName }?.key
+    when {
+        brother == null -> player.message("You don't have a combat pet out.")
+        item == null -> player.message("There is no remote for ${brother.petName}.")
+        player.inventory.contains(item) -> player.message("You already have the remote of ${brother.petName}.")
+        !player.inventory.add(item, 1).hasSucceeded() -> player.message("Your backpack is full.")
+        else -> player.message("${brother.petName} remote: Use effect or Use special, and his next attack is that.")
+    }
+}
+
+on_command("petfx", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
+    when (player.getCommandArgs().firstOrNull()?.lowercase()) {
+        "effect" -> remote(player, PetFilm.Kind.EFFECT)
+        "special" -> remote(player, PetFilm.Kind.SPECIAL)
+        else -> player.message("Usage: ::petfx <effect | special>")
+    }
+}
+
 on_command("fightpet", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
     val text = player.getCommandArgs().joinToString(" ")
     if (text.isBlank()) {

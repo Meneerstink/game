@@ -73,6 +73,12 @@ object DonatorPetTool {
          * it another player could only reach them with a spell. The server refuses it on your own pet and where the owners may not fight.
          */
         val fights: Boolean get() = unique || sourceNpc in 2025..2030
+
+        /** With a burden trinket. PETSPEC-2912 (owner 2026-12-29, names): a fighting pet is "<name> Prime", any other pet stays "Upgraded <name>". */
+        val upgradedName: String get() = if (fights) "$name Prime" else "Upgraded $name"
+
+        /** PETSPEC-2912: the opcode 102 headicon of the pets that pray ([gg.rsmod.plugins.content.skills.summoning.PetPrayers]); -1 = none. */
+        val headIcon: Int get() = HEAD_ICONS[key] ?: -1
     }
 
     /** Reads a model of the cache in fine units. */
@@ -290,13 +296,15 @@ object DonatorPetTool {
             gear("meilyr", "Meilyr", 80),
             gear("trahaearn", "Trahaearn", 80),
             gear("annihilation", "Annihilation", 80),
-            gear("morrigan", "Morrigan", 80, bas = GearMeshes.CANNON_BAS),
-            gear("zuriel", "Zuriel", 80, bas = GearMeshes.STAFF_BAS),
+            gear("morrigan", "Loose Cannon", 80, bas = GearMeshes.CANNON_BAS),
+            gear("zuriel", "Slow Death", 80, bas = GearMeshes.STAFF_BAS),
             gear("deadman", "Deadman", 80),
             // PKERPETS-2812 (owner 2026-12-28: "angstaanjagende combatpets echte pkers"): three, two of them an Ankou.
             gear("cold_blooded", "Cold Blooded", 80, bas = GearMeshes.KARIL_BAS),
             gear("holy_smoke", "Holy Smoke", 80, bas = GearMeshes.BLESSED_SWORD_BAS),
             gear("jack", "Jack the Rusher", 80, bas = GearMeshes.SCYTHE_BAS),
+            // PETSPEC-2912 (owner 2026-12-29: "volg je advies voor alles ook de voorstelle"): the starter pet, the 667 Bulldog with its own body and head.
+            Pet("scrap", "Scrap", 6968, 90, 2400, unique = true, yan = 1900),
         )
 
     val ALL = PETS + UNIQUE
@@ -310,6 +318,14 @@ object DonatorPetTool {
     fun itemIdentity(pet: Pet) = "donator_pet:${pet.key}"
 
     fun upgradedItemIdentity(pet: Pet) = "donator_pet_upgraded:${pet.key}"
+
+    /** PETSPEC-2912: the admin's button of a fighting pet, with the pet's own icon. */
+    fun remoteItemIdentity(pet: Pet) = "donator_pet_remote:${pet.key}"
+
+    /** Soul Split over the Witch, Ruinous Purge over Cold Blooded (gg.rsmod.plugins.api.PrayerIcon). */
+    val HEAD_ICONS = mapOf("spooky_queen" to 20, "cold_blooded" to 32)
+    const val REMOTES_TABLE = "data/cfg/pets/pet_remotes.tsv"
+    val REMOTE_OPTIONS = listOf("Use effect", "Use special")
 
     class Segment(val opcode: Int, val start: Int, val end: Int)
 
@@ -412,7 +428,7 @@ object DonatorPetTool {
         val renamed = NpcRenameTool.rename(NpcOptionsTool.withOptions(source, options), pet.name, newLevel = 0).renamed
         val out = ByteArrayOutputStream(renamed.size + 8)
         for (s in segments(renamed)) {
-            if (s.opcode == 97 || s.opcode == 98 || s.opcode == 141) continue
+            if (s.opcode == 97 || s.opcode == 98 || s.opcode == 141 || (s.opcode == 102 && pet.headIcon >= 0)) continue
             check(s.opcode != 106 && s.opcode != 118) { "npc ${pet.sourceNpc} has varbit transforms - a copy would turn into another npc" }
             if (pet.unique && s.opcode == 12) continue
             if (heads.isNotEmpty() && (s.opcode == 60 || s.opcode == 242)) continue
@@ -450,6 +466,7 @@ object DonatorPetTool {
         }
         if (heads.isNotEmpty()) out.write(modelList(heads, 60, ModelArchive.NPC_WIDE_HEADS))
         if (pet.bas >= 0) out.write(byteArrayOf(127, (pet.bas ushr 8).toByte(), pet.bas.toByte()))
+        if (pet.headIcon >= 0) out.write(byteArrayOf(102, (pet.headIcon ushr 8).toByte(), pet.headIcon.toByte()))
         out.write(141)
         out.write(0)
         return out.toByteArray()
@@ -479,7 +496,7 @@ object DonatorPetTool {
             options[1] = "Attack"
             options[3] = "Store"
         }
-        return NpcRenameTool.rename(NpcOptionsTool.withOptions(petNpc, options), "Upgraded ${pet.name}").renamed
+        return NpcRenameTool.rename(NpcOptionsTool.withOptions(petNpc, options), pet.upgradedName).renamed
     }
 
     /**
@@ -743,8 +760,8 @@ object DonatorPetTool {
                     fun model(local: Map<String, Int>) = local[meshIdentity(pet, "model")] ?: direct.getValue(pet.key)
                     listOf(
                         ImportBatchOrchestrator.ItemSource(itemIdentity(pet), pet.name, own) { local -> itemBytes(pet, pet.name, model(local)) },
-                        ImportBatchOrchestrator.ItemSource(upgradedItemIdentity(pet), "Upgraded ${pet.name}", own) { local ->
-                            itemBytes(pet, "Upgraded ${pet.name}", model(local))
+                        ImportBatchOrchestrator.ItemSource(upgradedItemIdentity(pet), pet.upgradedName, own) { local ->
+                            itemBytes(pet, pet.upgradedName, model(local))
                         },
                     )
                 }
@@ -791,7 +808,7 @@ object DonatorPetTool {
                 val petId = knownNpc ?: free++
                 val upId = knownUp ?: free++
                 npcIds[pet.key] = petId to upId
-                for ((id, bytes, name) in listOf(Triple(petId, petBytes, pet.name), Triple(upId, upBytes, "Upgraded ${pet.name}"))) {
+                for ((id, bytes, name) in listOf(Triple(petId, petBytes, pet.name), Triple(upId, upBytes, pet.upgradedName))) {
                     val def = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(bytes)) }
                     check(!pet.unique || def.size == 1) { "npc $id '$name' is ${def.size} tiles wide" }
                     check(def.name == name && def.transforms == null && def.combatLevel <= 0) { "npc $id '$name' decodes as '${def.name}' level ${def.combatLevel}" }
@@ -823,8 +840,8 @@ object DonatorPetTool {
             val upItem = itemIds.getValue(upgradedItemIdentity(pet))
             val (npc, upNpc) = npcIds.getValue(pet.key)
             appendRow(CLASSIC_PETS_TABLE, "${pet.name}\t$item\t$npc")
-            appendRow(UPGRADES_TABLE, "$npc\t$upNpc\tUpgraded ${pet.name}")
-            appendRow(ITEM_UPGRADES_TABLE, "$item\t$upItem\tUpgraded ${pet.name}")
+            appendRow(UPGRADES_TABLE, "$npc\t$upNpc\t${pet.upgradedName}")
+            appendRow(ITEM_UPGRADES_TABLE, "$item\t$upItem\t${pet.upgradedName}")
             println("PET ${pet.name}: item $item / $upItem, npc $npc / $upNpc")
         }
         println("TABLES written: $CLASSIC_PETS_TABLE, $UPGRADES_TABLE, $ITEM_UPGRADES_TABLE")
@@ -876,9 +893,9 @@ object DonatorPetTool {
                 // The other bodies of a pet carry its name too ([QueenPetTool]): the Haunted Queen while she fades away.
                 val shapes =
                     rows(QueenPetTool.FORMS_TABLE).filter { pet.name == "Haunted Queen" && it[0].startsWith("ghost_faded") }.map {
-                        it[1].trim().toInt() to (if (it[0].endsWith("_upgraded")) "Upgraded ${pet.name}" else pet.name)
+                        it[1].trim().toInt() to (if (it[0].endsWith("_upgraded")) pet.upgradedName else pet.name)
                     }
-                for ((id, name) in listOf(npc to pet.name, upNpc to "Upgraded ${pet.name}") + shapes) {
+                for ((id, name) in listOf(npc to pet.name, upNpc to pet.upgradedName) + shapes) {
                     val current = requireNotNull(library.data(INDEX_NPC, id ushr 7, id and 0x7F)) { "npc $id missing" }
                     val before = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(current)) }
                     if (before.name == name) continue
@@ -888,7 +905,7 @@ object DonatorPetTool {
                     println("PLAN npc $id '${before.name}' -> '$name'")
                     mutations += CacheMutation(INDEX_NPC, id ushr 7, id and 0x7F, next, "PETNAMEN npc $id", CacheItemProbeTool.sha1(current))
                 }
-                for ((id, name) in listOf(item to pet.name, upItem to "Upgraded ${pet.name}")) {
+                for ((id, name) in listOf(item to pet.name, upItem to pet.upgradedName)) {
                     val current = requireNotNull(library.data(INDEX_ITEM, id ushr 8, id and 0xFF)) { "item $id missing" }
                     val was = ItemDefCodec.readName(current)
                     if (was == name) continue
@@ -1076,6 +1093,83 @@ object DonatorPetTool {
         commit(mutations, apply, "ICON")
     }
 
+    /** PETSPEC-2912: the praying pets get their headicon, the follower and its copy with a trinket, in place. */
+    private fun headIcons(apply: Boolean) {
+        val mutations = ArrayList<CacheMutation>()
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        try {
+            for (pet in ALL.filter { it.headIcon >= 0 }) {
+                val npc = rows(CLASSIC_PETS_TABLE).first { it[0] == pet.name }[2].trim().toInt()
+                val upNpc = rows(UPGRADES_TABLE).first { it[0].trim().toInt() == npc }[1].trim().toInt()
+                for (id in listOf(npc, upNpc)) {
+                    val current = requireNotNull(library.data(INDEX_NPC, id ushr 7, id and 0x7F)) { "npc $id missing" }
+                    val out = ByteArrayOutputStream(current.size + 4)
+                    segments(current).filter { it.opcode != 102 }.forEach { out.write(current, it.start, it.end - it.start) }
+                    out.write(byteArrayOf(102, (pet.headIcon ushr 8).toByte(), pet.headIcon.toByte(), 0))
+                    val next = out.toByteArray()
+                    if (next.contentEquals(current)) continue
+                    val before = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(current)) }
+                    val after = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(next)) }
+                    check(after.name == before.name && after.size == before.size && after.options.toList() == before.options.toList()) { "npc $id does not decode back" }
+                    println("PLAN npc $id '${after.name}' headicon ${pet.headIcon}")
+                    mutations += CacheMutation(INDEX_NPC, id ushr 7, id and 0x7F, next, "PETSPEC headicon npc $id", CacheItemProbeTool.sha1(current))
+                }
+            }
+        } finally {
+            library.close()
+        }
+        commit(mutations, apply, "HEADICONS")
+    }
+
+    /** PETSPEC-2912: a "<name> remote" per fighting pet: a copy of its item with the two buttons, written to [REMOTES_TABLE] (item, pet). */
+    private fun remotes(apply: Boolean) {
+        val assetMap = File(OsrsItemImportTool.ASSET_MAP)
+        val mapped = ImportBatchOrchestrator.readExistingMapping(assetMap).itemLocalIdBySourceIdentity
+        val items = rows(CLASSIC_PETS_TABLE).associate { it[0] to it[1].trim().toInt() }
+        val wanted = ALL.filter { it.fights }
+        val ids = HashMap<String, Int>()
+        wanted.forEach { pet -> mapped[remoteItemIdentity(pet)]?.let { ids[pet.name] = it } }
+        val missing = wanted.filter { it.name !in ids }
+        println("REMOTES: ${ids.size} there already, missing ${missing.map { it.name }}")
+        if (missing.isNotEmpty()) {
+            val census = ModelNamespaceCensusTool.census(OsrsItemImportTool.TARGETS[0], OsrsItemImportTool.TARGETS[1], assetMap)
+            val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+            val batch =
+                try {
+                    missing.map { pet ->
+                        val base = items.getValue(pet.name)
+                        val current = requireNotNull(library.data(INDEX_ITEM, base ushr 8, base and 0xFF)) { "item $base missing" }
+                        val named = ItemDefCodec.cloneWithOverrides(current, mapOf(2 to "${pet.name} remote"))
+                        val out = ByteArrayOutputStream(named.size + 32)
+                        out.write(named, 0, named.size - 1)
+                        REMOTE_OPTIONS.forEachIndexed { i, option ->
+                            out.write(35 + i)
+                            out.write(option.toByteArray(Charsets.ISO_8859_1))
+                            out.write(0)
+                        }
+                        out.write(0)
+                        val bytes = out.toByteArray()
+                        check(ItemDefCodec.readName(bytes) == "${pet.name} remote") { "${pet.name} remote does not decode back" }
+                        ImportBatchOrchestrator.ItemSource(remoteItemIdentity(pet), "${pet.name} remote", emptyList()) { _ -> bytes }
+                    }
+                } finally {
+                    library.close()
+                }
+            ImportBatchOrchestrator.orchestrate(
+                targets = OsrsItemImportTool.TARGETS, batch = batch, assetMapFile = assetMap, modelSafeFreeStart = census.safeFreeRange.first,
+                modelSafeFreeEnd = census.safeFreeRange.last, apply = apply, modelCandidates = OsrsItemImportTool.meshModelCandidates(census),
+            ) { plan ->
+                plan.items.forEach {
+                    println("PLAN item ${it.localId} '${it.source.name}' bytes=${it.bytes.size}")
+                    ids[it.source.name.removeSuffix(" remote")] = it.localId
+                }
+            }
+        }
+        if (!apply) return
+        File(REMOTES_TABLE).writeText("# item\tpet - PETSPEC-2912, written by DonatorPetTool remotes\n" + wanted.joinToString("") { "${ids.getValue(it.name)}\t${it.name}\n" })
+        println("TABLE written: $REMOTES_TABLE")
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         when (args.getOrNull(0)) {
@@ -1084,6 +1178,8 @@ object DonatorPetTool {
             "figures" -> figures("--apply" in args)
             "options" -> options("--apply" in args)
             "names" -> names("--apply" in args)
+            "headicons" -> headIcons("--apply" in args)
+            "remotes" -> remotes("--apply" in args)
             "camera" -> camera("--apply" in args)
             "heads" -> heads("--apply" in args)
             "icon" -> icon("--apply" in args, "--see-through" in args)

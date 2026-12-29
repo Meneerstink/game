@@ -1202,6 +1202,48 @@ CARRY | You gave the burning guy your PAPERS?
 RANDOM | I quit smoking once. Worst ten seconds of my life. | They said I couldn't cook. Now they say nothing. | Everybody loves me in winter. | I've been thrown out of forty-one libraries.
 """
 
+    private const val SCRAP = """
+APPEARS | WOOF! Where's the food? | Sniff. You again. Good. | I was asleep in there!
+PUT_AWAY | Wake me when it's dinner. | Back in the bag? It smells of fish!
+FIGHTS | Grrr! Is it edible? | I'll take the ankles!
+FIGHTS_PLAYER | I'm going for the trousers! | Bad human! BAD HUMAN!
+PLAYER_ATTACKS | Hey! Only I may bite my master! | GRRR! Wrong dog, pal!
+NPC_ATTACKS | Get off him! He's holding the snacks! | WOOF! That's MY human!
+BOSS | That is NOT a cat.
+OWNER_ZERO | Zero? I've licked harder than that! | You missed. I saw it. I'm telling everyone. | Bite it! Like THIS!
+OWNER_BIG_HIT | Who's a good human? YOU are! | WOOF! Do that again!
+OWNER_HURT | Don't bleed on my bed! | Lick it! That's what I do! | Ouch! Even I felt that!
+OWNER_LOW | Eat! Or can I have it? | EAT! I can't open the food bag alone! | Don't you dare leave me with the neighbours!
+NO_FOOD | No food left? What do you mean NO FOOD?!
+BOTH_LOW | We're both going to the vet! | Tail between the legs, master! RUN!
+OWNER_EATS | Are you going to finish that? | Crumb! Crumb on the floor! MINE!
+ENEMY_EATS | He's eating without sharing! | Drop it! DROP IT!
+ENEMY_PRAYS | Praying? I roll over. It works better.
+ENEMY_RUNS | A CHASE! I LOVE A CHASE!
+PET_MISSES | I bit my own tongue. | I sneezed. Doesn't count. | My teeth are a bit loose, alright?
+EFFECT | Got your leg! | Mmmf! Not letting go!
+SPECIAL | WOOF! WOOF! CHOMP! | WHO'S A GOOD BOY?!
+WEAK | *Whimper* ...ow... | My paw! Not the good paw!
+DEFEATED | Play... dead... | Tell the cat... I hate her...
+KILL_PLAYER | I'm burying him in the garden! | Fetch THAT, bitch!
+WINS | Can we keep the bones? | Good dog. Me. I'm the good dog.
+OWNER_DIES | He's playing dead. He's really good at it.
+OWNER_DIES_PLAYER | He threw no ball. He threw you.
+OWNER_DIES_WEAK | You lost to THAT? I've eaten bigger things!
+TELEPORT | I just found the perfect tree! | Woof! My tail is still back there!
+PRAYER_OUT | Out of prayer? Try begging. Big eyes, like this.
+SKULL | You've got a bone on your head! CAN I HAVE IT?
+RUN_OUT | Out of breath? On two legs? Pathetic!
+GOOD_DROP | HOLY SHIT! Is it a sausage? | That's worth a LOT of bones!
+BAD_DROP | I've dug up better turds.
+LEVEL | Level up! Do we get a biscuit? | Good human! Sit! Stay! Level!
+BANK | All that space and no dog food? | I buried a coin here once. Dig!
+AFK | He's asleep. I'm having his lunch. | Hello? Throw something!
+SKILL | Is this work? It doesn't look like walkies. | I'll watch. With my eyes shut.
+CARRY | I'm a dog, not a donkey! | Your stuff is on my back. So are the fleas.
+RANDOM | Woof! They got BIGGER dogs in that Store! | I was free. You get what you pay for. | I ate your left sock. | Something died here. I rolled in it. | Can we look at the Store? Just LOOK?
+"""
+
     private const val JACK = """
 APPEARS | GO GO GO! Where are we going?! | Jack's here! Who's first?! WHO'S FIRST?!
 PUT_AWAY | No! NO! I was just warming up! | I'll be out of here in three seconds! Two! One!
@@ -1275,6 +1317,7 @@ RANDOM | I have no brain. Just a candle and some very bad ideas. | One day I'll 
             UniquePet.COLD_BLOODED to COLD,
             UniquePet.HOLY_SMOKE to SMOKE,
             UniquePet.JACK to JACK,
+            UniquePet.SCRAP to SCRAP,
         )
 
     val LINES: Map<FightingPet, Map<Moment, List<String>>> = TEXTS.entries.associate { (pet, text) -> pet to BarrowsPetLines.parse(text) }
@@ -1310,11 +1353,20 @@ RANDOM | I have no brain. Just a candle and some very bad ideas. | One day I'll 
             UniquePet.COLD_BLOODED to "You won't hear him coming. You'll hear the bolt.",
             UniquePet.HOLY_SMOKE to "He's been on fire for years. He likes it.",
             UniquePet.JACK to "All smile, no brakes.",
+            UniquePet.SCRAP to "Free, fat and full of fleas.",
         )
 
     /** Two of them who meet; pairs without a row say hello ([BarrowsPetTalk.Script.greets]). */
     val QUARRELS: List<Quarrel> =
         listOf(
+            quarrel(
+                UniquePet.SCRAP, UniquePet.LIL_CHICKEN,
+                "Hello, lunch.", "I'm a WARRIOR!", "Hello, angry lunch.",
+            ),
+            quarrel(
+                UniquePet.SCRAP, UniquePet.COLD_BLOODED,
+                "You're all bones.", "Don't.", "Just one. A small one.", "I said DON'T.",
+            ),
             quarrel(
                 UniquePet.CADARN, UniquePet.IORWERTH,
                 "Who said you could wear pigtails?", "Omigosh, who said YOU could?", "...Yours are nicer.",
