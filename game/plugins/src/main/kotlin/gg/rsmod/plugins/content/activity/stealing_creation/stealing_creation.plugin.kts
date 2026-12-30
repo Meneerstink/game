@@ -32,6 +32,9 @@ on_obj_option(obj = StealingCreationLobbyData.BLUE_STILE, option = "Climb-over")
 
 on_obj_option(obj = StealingCreationLobbyData.RED_STILE, option = "Climb-over") { stile(this, joinRed = true) }
 
+// Audit 30-12: who logged out in the pen kept counting for his team.
+on_logout { StealingCreationLobbyHandler.leave(player, move = false) }
+
 world.timers[ScLobbyTick] = StealingCreationLobbyData.LOBBY_TICK_INTERVAL
 on_timer(ScLobbyTick) {
     StealingCreationLobbyHandler.tick()
