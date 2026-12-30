@@ -97,7 +97,7 @@ object PohSweep {
                                         obj != null && obj.rot != s.houseRot -> fails += "$style $type r$rot: $key ($id) rot ${obj.rot} != ${s.houseRot}"
                                     }
                                     if (tile.x < c2.x || tile.z < c2.z || tile.x > c2.x + 7 || tile.z > c2.z + 7) fails += "$style $type r$rot: $key ($id) outside its room at $tile"
-                                    if (!buildMode && PohRooms.objectsAt(world, s.tile).any { it.id == s.loc }) fails += "$style $type r$rot: hotspot ${s.loc} still shows under $key"
+                                    if (!buildMode && id != s.loc && PohRooms.objectsAt(world, s.tile).any { it.id == s.loc }) fails += "$style $type r$rot: hotspot ${s.loc} still shows under $key"
                                 }
                             }
                         }

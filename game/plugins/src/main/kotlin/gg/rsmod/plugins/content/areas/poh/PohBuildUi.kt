@@ -167,6 +167,7 @@ object PohBuildUi {
         qty: Int,
     ): String {
         if (qty <= 1 || name.endsWith("s")) return name
+        if (name.endsWith("leaf")) return name.dropLast(1) + "ves"
         val of = name.indexOf(" of ")
         return if (of > 0) name.substring(0, of) + "s" + name.substring(of) else name + "s"
     }
