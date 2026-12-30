@@ -13,7 +13,7 @@ import gg.rsmod.plugins.content.magic.canTeleport
 listOf(Objs.MAGIC_GUILD_DOOR, Objs.MAGIC_GUILD_DOOR_1601).forEach {
     on_obj_option(obj = it, option = "open") {
         val obj = player.getInteractingGameObj()
-        if (player.tile.z <= obj.tile.z && player.skills.getMaxLevel(Skills.MAGIC) < 66) {
+        if (player.tile.z <= obj.tile.z && player.skills.getCurrentLevel(Skills.MAGIC) < 66) {
             player.queue {
                 messageBox("You need a Magic level of 66 to access the Magic Guild.")
             }

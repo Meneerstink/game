@@ -68,7 +68,7 @@ class FightCavesFixesTests {
         assertEquals("wave spawn + Jad healers", 2, Regex("NO_DISTANCE_CHECK_ATTR] = true").findAll(kt).count())
         val combat = File("src/main/kotlin/gg/rsmod/plugins/content/combat/Combat.kt").readText()
         val engage = combat.substringAfter("fun canEngage(").substringBefore("val pvp =")
-        assertTrue(engage.contains("!noDistanceCheck && !pawn.tile.isWithinRadius(target.tile, maxDistance)"))
+        assertTrue(engage.contains("!noDistanceCheck && !bodiesWithin(pawn, target, maxDistance)"))
     }
 
     @Test

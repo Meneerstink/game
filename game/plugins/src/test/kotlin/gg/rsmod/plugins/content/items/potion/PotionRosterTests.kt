@@ -122,7 +122,7 @@ class PotionRosterTests {
     }
 
     @Test
-    fun `zamorak brew uses the Void 2011 boosts and refuses nothing at full health`() {
+    fun `zamorak brew has the OSRS boosts and drains and takes 12 percent of the hitpoints`() {
         val p = player()
         assertTrue(PotionType.ZAMORAK_BREW.canDrink(p))
         assertEquals(11, PotionEffects.zamorakBrewDamage(p))
