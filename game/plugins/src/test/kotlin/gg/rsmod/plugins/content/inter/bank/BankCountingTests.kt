@@ -127,7 +127,7 @@ class BankCountingTests {
             var id = 1
             for (slot in 0 until size) {
                 if (player.bank[slot] != null) continue
-                while (player.bank.getItemCount(id) > 0 || id == Items.SHARK) id++
+                while (player.bank.getItemCount(id) > 0 || id == Items.SHARK || Item(id).getDef(DEFINITIONS).noted) id++
                 player.bank[slot] = Item(id, 1)
             }
             player.inventory[0] = Item(Items.SHARK, 1)

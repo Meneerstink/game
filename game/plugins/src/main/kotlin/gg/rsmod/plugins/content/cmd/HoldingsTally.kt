@@ -44,10 +44,11 @@ object HoldingsTally {
 
         fun add(place: String, id: Int, amount: Long) {
             if (id <= 0 || amount <= 0) return
-            val def = world?.definitions?.getNullable(ItemDef::class.java, id)
-            val real = if (def != null && def.noteTemplateId > 0) def.noteLinkId else id
-            places.getOrPut(place) { TreeMap() }.merge(real, amount, Long::plus)
+            places.getOrPut(place) { TreeMap() }.merge(real(id), amount, Long::plus)
         }
+
+        /** The item itself for a note. */
+        private fun real(id: Int): Int = world?.definitions?.getNullable(ItemDef::class.java, id)?.takeIf { it.noteTemplateId > 0 }?.noteLinkId ?: id
 
         fun add(place: String, item: Item) {
             if (item.amount <= 0) return // a bank placeholder
@@ -55,7 +56,7 @@ object HoldingsTally {
             val attr = item.attr
             add("$place/inside", attr[ItemAttribute.ATTACHED_ITEM_ID] ?: 0, (attr[ItemAttribute.ATTACHED_ITEM_COUNT] ?: 0).toLong())
             POUCH.forEach { (id, amount) -> add("$place/inside", attr[id] ?: 0, (attr[amount] ?: 0).toLong()) }
-            attr[ItemAttribute.CHARGES]?.takeIf { it != 0 }?.let { number("charges:${item.id}", it.toLong()) }
+            attr[ItemAttribute.CHARGES]?.takeIf { it != 0 }?.let { number("charges:${real(item.id)}", it.toLong()) }
         }
 
         fun add(place: String, container: ItemContainer?) { container?.rawItems?.forEach { if (it != null) add(place, it) } }

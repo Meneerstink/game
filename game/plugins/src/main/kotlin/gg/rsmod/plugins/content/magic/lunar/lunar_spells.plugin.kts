@@ -180,7 +180,7 @@ on_magic_spell_button("Vengeance Group") { metadata ->
         player.message("You can only cast vengeance spells every 30 seconds.")
         return@on_magic_spell_button
     }
-    if (player.castLunar(metadata, xp = 95.0, animation = 4410, graphic = 726, height = 96, sound = Sfx.LUNAR_VENGENCE)) {
+    if (player.castLunar(metadata, xp = 120.0, animation = 4410, graphic = 726, height = 96, sound = Sfx.LUNAR_VENGENCE)) {
         (nearbyPlayers(player, radius = 1).filter(AcceptAid::accepts) + player).forEach { p ->
             if (!Vengeance.isActive(p)) {
                 Vengeance.prime(p)
@@ -486,7 +486,7 @@ on_magic_spell_button("Make Leather") { metadata ->
         player.message("You have no hides to tan.")
         return@on_magic_spell_button
     }
-    if (player.castLunar(metadata, xp = 83.0, animation = 4413, graphic = 733, height = 130, sound = Sfx.LUNAR_CAST)) {
+    if (player.castLunar(metadata, xp = 87.0, animation = 4413, graphic = 733, height = 130, sound = Sfx.LUNAR_CAST)) {
         val count = minOf(5, player.inventory.getItemCount(hide.id))
         if (player.inventory.remove(hide.id, count, assureFullRemoval = true).hasSucceeded()) {
             player.inventory.add(MAKE_LEATHER.getValue(hide.id), count)
@@ -499,7 +499,7 @@ on_magic_spell_button("Hunter Kit") { metadata ->
         player.message("You don't have enough inventory space.")
         return@on_magic_spell_button
     }
-    if (player.castLunar(metadata, xp = 71.0, animation = 6303, graphic = 1074, sound = 3615)) {
+    if (player.castLunar(metadata, xp = 70.0, animation = 6303, graphic = 1074, sound = 3615)) {
         player.inventory.add(Items.HUNTER_KIT)
     }
 }
@@ -547,7 +547,7 @@ on_interface_close(MonsterInformation.INTERFACE) { MonsterInformation.onClosed(p
 on_spell_on_player(430, SpellbookData.STAT_SPY.component) {
     val target = player.getInteractingPlayer()
     val metadata = spell(SpellbookData.STAT_SPY)
-    if (player.castLunar(metadata, xp = 75.0, animation = 6293, graphic = 1060, sound = 3620)) {
+    if (player.castLunar(metadata, xp = 76.0, animation = 6293, graphic = 1060, sound = 3620)) {
         target.graphic(734, 0)
         StatSpy.open(player, target) // STAT-SPY-CHATBOX-1812: the cache's Stat Spy window 523 (Darkan), no longer a chat line
     }
@@ -590,7 +590,7 @@ on_magic_spell_button("Disruption Shield") { metadata ->
         player.message("You already have a disruption shield active.")
         return@on_magic_spell_button
     }
-    if (player.castLunar(metadata, xp = 90.0, animation = 4410, graphic = 726, height = 96, sound = Sfx.LUNAR_CAST)) {
+    if (player.castLunar(metadata, xp = 97.0, animation = 4410, graphic = 726, height = 96, sound = Sfx.LUNAR_CAST)) {
         player.attr[DISRUPTION_SHIELD_ATTR] = true
         player.message("You cast a disruption shield.")
     }
@@ -613,7 +613,7 @@ on_spell_on_item(430, SpellbookData.SPIRITUALISE_FOOD.component) {
         player.message("You need a familiar to cast this spell.")
         return@on_spell_on_item
     }
-    if (player.castLunar(metadata, xp = 80.0, animation = 4413, graphic = 733, height = 130, sound = Sfx.LUNAR_CAST)) {
+    if (player.castLunar(metadata, xp = 81.0, animation = 4413, graphic = 733, height = 130, sound = Sfx.LUNAR_CAST)) {
         if (player.inventory.remove(item.id, 1).hasSucceeded()) {
             val heal = food.hitpoints // Food.heal is the x10 ledger; familiar lifepoints are 1:1
             familiar.setCurrentLifepoints(minOf(familiar.getCurrentLifepoints() + heal, familiar.getMaximumLifepoints()))
