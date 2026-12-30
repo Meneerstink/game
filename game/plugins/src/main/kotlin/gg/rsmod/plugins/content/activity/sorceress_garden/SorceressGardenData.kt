@@ -30,8 +30,9 @@ enum class GardenSeason(
     val sqirkJuiceItem: Int,
     val thievingLevelReq: Int,
     val fruitXp: Double,
-    /** Landing tile after opening the gate - the season's first elemental's first patrol point (a verified walkable tile inside the garden), not an invented coordinate. */
-    val entryTile: Tile,
+    /** The tiles on both sides of the gate (darkan SorceressGardenController.Gate). The old landing tile was an elemental's own patrol point. */
+    val inside: Tile,
+    val outside: Tile,
     /** clean herb item id to relative chance-weight, out of [herbTableTotal] - the OSRS Wiki table (Mod Ash 7 December 2016); Void had guam twice where irit belongs. */
     val herbTable: List<Pair<Int, Int>>,
     val herbTableTotal: Int,
@@ -45,7 +46,8 @@ enum class GardenSeason(
         sqirkJuiceItem = Items.WINTER_SQIRKJUICE,
         thievingLevelReq = 0,
         fruitXp = 30.0,
-        entryTile = Tile(2899, 5468),
+        inside = Tile(2902, 5470),
+        outside = Tile(2903, 5470),
         herbTable =
             listOf(
                 Items.CLEAN_GUAM to 16,
@@ -64,7 +66,8 @@ enum class GardenSeason(
         sqirkJuiceItem = Items.SPRING_SQIRKJUICE,
         thievingLevelReq = 25,
         fruitXp = 40.0,
-        entryTile = Tile(2922, 5459),
+        inside = Tile(2921, 5473),
+        outside = Tile(2920, 5473),
         herbTable =
             listOf(
                 Items.CLEAN_GUAM to 16,
@@ -85,7 +88,8 @@ enum class GardenSeason(
         sqirkJuiceItem = Items.AUTUMN_SQIRKJUICE,
         thievingLevelReq = 45,
         fruitXp = 50.0,
-        entryTile = Tile(2908, 5460),
+        inside = Tile(2913, 5462),
+        outside = Tile(2913, 5463),
         herbTable =
             listOf(
                 Items.CLEAN_GUAM to 16,
@@ -109,7 +113,8 @@ enum class GardenSeason(
         sqirkJuiceItem = Items.SUMMER_SQIRKJUICE,
         thievingLevelReq = 65,
         fruitXp = 60.0,
-        entryTile = Tile(2907, 5483),
+        inside = Tile(2910, 5481),
+        outside = Tile(2910, 5480),
         herbTable =
             listOf(
                 Items.CLEAN_GUAM to 16,
@@ -130,9 +135,11 @@ enum class GardenSeason(
     ;
 
     companion object {
-        /** Fountain: teleport-out point for every season, and the hub outside all four gates. */
         val FOUNTAIN_OBJ = Objs.FOUNTAIN_21764
+        /** The hub outside all four gates: where a picked fruit or an elemental sends you. */
         val EXIT_TILE = Tile(2911, 5470)
+        /** The Sorceress's house: where a drink from the fountain brings you (Void SorceressGarden.kt). */
+        val HOUSE_TILE = Tile(3321, 3141)
 
         fun bySqirk(item: Int) = values().first { it.sqirkItem == item }
     }

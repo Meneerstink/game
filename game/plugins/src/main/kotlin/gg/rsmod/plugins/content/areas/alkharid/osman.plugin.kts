@@ -71,7 +71,7 @@ on_npc_option(npc = Npcs.OSMAN, option = "talk-to") {
 
             else ->
                 if (player.finishedQuest(osmanPrinceAliRescue)) {
-                    chatNpc("Well done. A great rescue. I will remember you if I have anything dangerous to do.")
+                    SqirkJuiceTrade.talk(this)
                 } else {
                     chatNpc("You'll need to find Leela near the Draynor Village jail. She's expecting you.")
                 }

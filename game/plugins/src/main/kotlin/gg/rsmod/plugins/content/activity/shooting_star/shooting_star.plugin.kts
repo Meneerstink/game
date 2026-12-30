@@ -4,6 +4,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.ext.getInteractingGameObj
+import gg.rsmod.plugins.api.ext.messageBox
 
 /**
  * Q-056 (part 2/3): Shooting Star. See `ShootingStarHandler.kt`/`ShootingStarMining.kt`/
@@ -35,13 +36,23 @@ ShootingStarTierObjects.forEach { tierObj ->
         }
     }
     on_obj_option(obj = tierObj, option = "Prospect") {
-        player.filterableMessage("There is ${ShootingStarState.percentageRemaining()}% left of this layer.")
+        val layer = ShootingStarState.layer
+        if (layer == null) {
+            player.filterableMessage("Star has been mined...")
+        } else {
+            player.queue {
+                messageBox(
+                    "This is a size ${layer.size} star. A Mining level of at least ${layer.miningLevel} is required",
+                    "to mine this layer. There is ${ShootingStarState.percentageRemaining()}% left of this layer.",
+                )
+            }
+        }
     }
 }
 
 on_obj_option(obj = Objs.SHOOTING_STAR_NOTICEBOARD, option = "Read") {
     player.message(
-        "A shooting star has crashed nearby! Mine it for stardust, then exchange the stardust " +
+        "A shooting star crashes somewhere in the world every hour. Mine it for stardust, then exchange the stardust " +
             "with the star sprite that appears once it's exhausted.",
     )
 }

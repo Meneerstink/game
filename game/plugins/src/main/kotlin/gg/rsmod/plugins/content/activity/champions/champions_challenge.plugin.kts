@@ -70,9 +70,19 @@ on_obj_option(10554, "Climb-up") {
 
 on_obj_option(10553, "Open") {
     val inside = player.tile.x <= ChampionsChallenge.GATE_X
-    if (!inside && player.attr[ChampionsChallenge.ACCEPTED] == null) {
-        player.queue { chatNpc("You need to arrange a challenge with me before you enter the arena.", npc = ChampionsChallenge.LARXUS) }
-        return@on_obj_option
+    if (!inside) {
+        // Asked again here: something can be put on or picked up between the statue and the gate.
+        val champion = player.attr[ChampionsChallenge.ACCEPTED]
+        val refusal =
+            if (champion == null) {
+                "You need to arrange a challenge with me before you enter the arena."
+            } else {
+                ChampionsChallenge.entryRefusal(player, champion)
+            }
+        if (refusal != null) {
+            player.queue { chatNpc(refusal, npc = ChampionsChallenge.LARXUS) }
+            return@on_obj_option
+        }
     }
     player.lockingQueue {
         player.playSound(Sfx.PORTCULLIS_OPEN)

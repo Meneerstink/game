@@ -3,7 +3,9 @@ package gg.rsmod.plugins.content.mechanics.clan
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.KILLER_ATTR
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.mechanics.death.SafeDeath
+import gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions
 
 /**
  * Full (customizable-rules) Clan Wars: clan-vs-clan challenge, rule/arena/victory-condition
@@ -17,13 +19,8 @@ import gg.rsmod.plugins.content.mechanics.death.SafeDeath
  * real obj id/placement for that specific room has been verified in this project's cache yet -
  * a disclosed simplification, not a guess at geometry.
  *
- * Rule enforcement implemented for real: ITEMS_LOST (wired into [SafeDeath] - the war is only
- * registered as a safe death zone when this rule is NOT active, exactly inverting Novite's own
- * semantics for the flag). NO_FOOD/NO_POTIONS/NO_PRAYER/NO_MELEE/NO_RANGE/NO_MAGIC/NO_FAMILIARS
- * are configured and tracked in [ClanWarsMatch.rules] (queryable by any future code) but NOT yet
- * enforced - each would require touching the combat-style, prayer-activation, and item-consume
- * subsystems broadly; left as a named remaining gap rather than a partial/fake enforcement, to
- * keep this batch's blast radius to new files (+2 small additive `Clans.kt` helpers).
+ * The rules: ITEMS_LOST turns the safe death off ([SafeDeath]); the others are [ClanWarRules] (audit 30-12: until then they could be
+ * chosen but did nothing, and members of one clan could kill each other).
  */
 val CLAN_WAR_TIMER = TimerKey()
 val PENDING_RULES = gg.rsmod.game.model.attr.AttributeKey<MutableSet<ClanWarRule>>()
@@ -64,18 +61,21 @@ fun endWar(match: ClanWarsMatch) {
     ClanWarsMatch.lastEnded = match
     ClanWarsMatch.lastEndedCycle = world.currentCycle
     ClanWarsMatch.active = null
-    val firstMsg =
+    // A knock-out is won by whoever still stands; the other wars by kills. On kills alone, a side that never came made it a draw.
+    val lead =
+        if (match.isKnockout() && match.firstPlayers.isEmpty() != match.secondPlayers.isEmpty()) {
+            if (match.secondPlayers.isEmpty()) 1 else -1
+        } else {
+            match.firstKills.compareTo(match.secondKills)
+        }
+    fun outcome(score: Int) =
         when {
-            match.firstKills == match.secondKills -> "Your clan war ended in a draw."
-            match.firstKills > match.secondKills -> "Your clan is victorious!"
+            score == 0 -> "Your clan war ended in a draw."
+            score > 0 -> "Your clan is victorious!"
             else -> "Your clan has been defeated."
         }
-    val secondMsg =
-        when {
-            match.firstKills == match.secondKills -> "Your clan war ended in a draw."
-            match.secondKills > match.firstKills -> "Your clan is victorious!"
-            else -> "Your clan has been defeated."
-        }
+    val firstMsg = outcome(lead)
+    val secondMsg = outcome(-lead)
     (match.firstPlayers + match.secondPlayers).forEach { it.attr.remove(CLAN_WAR_ACCEPTED_TERMS) }
     match.firstPlayers.forEach {
         it.filterableMessage(firstMsg)
@@ -121,22 +121,52 @@ on_player_death {
     checkVictory(match)
 }
 
-on_login {
-    player.timers[CLAN_WAR_TIMER] = 1
+/** One clock for the whole war. It hung on every player's own timer, so a war with twenty people online ran twenty times too fast. */
+on_world_init {
+    world.timers[CLAN_WAR_TIMER] = 1
+    ActivityRestrictions.register(ClanWarRules::activityRefusal)
 }
 
 on_timer(CLAN_WAR_TIMER) {
-    val match = ClanWarsMatch.active
-    if (match != null && !match.started) {
-        if (--match.preWarTicks <= 0) {
-            match.started = true
-            match.ticksLeft = match.timeLimit
-            (match.firstPlayers + match.secondPlayers).forEach { it.filterableMessage("The clan war has begun!") }
-        }
-    } else if (match != null && match.started && match.timeLimit != -1) {
-        if (--match.ticksLeft <= 0) endWar(match)
+    world.timers[CLAN_WAR_TIMER] = 1
+    ClanWarsMatch.active?.let(::tickWar)
+}
+
+fun tickWar(match: ClanWarsMatch) {
+    if (!match.started) {
+        if (--match.preWarTicks > 0) return
+        match.started = true
+        match.ticksLeft = match.timeLimit
+        (match.firstPlayers + match.secondPlayers).forEach { it.filterableMessage("The clan war has begun!") }
+        // Nobody of one side came: a knock-out is over at once.
+        checkVictory(match)
+    } else if (match.firstPlayers.isEmpty() && match.secondPlayers.isEmpty()) {
+        endWar(match) // Everybody left: a war without an end kept every other war from starting.
+    } else if (match.timeLimit != -1 && --match.ticksLeft <= 0) {
+        endWar(match)
     }
-    player.timers[CLAN_WAR_TIMER] = 1
+}
+
+/** A player who logs out leaves the war; otherwise a knock-out waited for him forever. */
+on_logout {
+    val match = ClanWarsMatch.active ?: return@on_logout
+    if (match.firstPlayers.remove(player) || match.secondPlayers.remove(player)) {
+        if (match.started) checkVictory(match)
+    }
+}
+
+/** He comes back in the hall, not alone in an arena he cannot walk out of. */
+on_login {
+    if (ClanWarArena.values().any { ClanWarRules.inArena(player.tile, it) }) {
+        player.moveTo(Tile(world_random(3266, 3270), world_random(3679, 3682), 0))
+    }
+}
+
+can_attack { attacker, target ->
+    if (attacker !is Player || target !is Player) return@can_attack true
+    val refusal = ClanWarRules.attackRefusal(attacker, target, CombatConfigs.getCombatClass(attacker)) ?: return@can_attack true
+    if (world.plugins.notifyAttackRefusal) attacker.message(refusal)
+    false
 }
 
 /*
@@ -235,8 +265,8 @@ on_command("clanwaraccept") {
         val match = ClanWarsMatch(leaderClan, opponentClan, arena)
         match.rules.addAll(player.attr[PENDING_RULES].orEmpty())
         match.rules.addAll(other.attr[PENDING_RULES].orEmpty())
-        match.victoryType = player.attr[PENDING_VICTORY] ?: -1
-        match.timeLimit = player.attr[PENDING_TIME] ?: -1
+        match.victoryType = player.attr[PENDING_VICTORY] ?: other.attr[PENDING_VICTORY] ?: -1
+        match.timeLimit = player.attr[PENDING_TIME] ?: other.attr[PENDING_TIME] ?: -1
         ClanWarsMatch.active = match
         player.attr.remove(CLAN_WAR_OPPONENT)
         other.attr.remove(CLAN_WAR_OPPONENT)
@@ -272,6 +302,10 @@ on_command("clanwarenter") {
     gg.rsmod.plugins.content.mechanics.pvp.RemoteAccess.travel(player, "enter the Clan War arena") {
         val current = ClanWarsMatch.active
         if (current !== match) return@travel
+        if (match.started && match.isKnockout()) {
+            player.message("The clan war has already begun.")
+            return@travel
+        }
         val spawn = if (team == 1) match.arena.firstSpawn() else match.arena.secondSpawn()
         if (team == 1) match.firstPlayers.add(player) else match.secondPlayers.add(player)
         player.moveTo(spawn)
