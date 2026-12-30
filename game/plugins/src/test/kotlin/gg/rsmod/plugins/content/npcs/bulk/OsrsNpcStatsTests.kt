@@ -53,7 +53,7 @@ class OsrsNpcStatsTests {
     fun `only the named fields change`() {
         val def = NpcCombatDef.DEFAULT.copy(lifepoints = 400, stats = listOf(38, 38, 42, 40, 1), attackAnimation = 422)
         val out = OsrsNpcStats.apply(def, mapOf("hitpoints" to 10, "defence" to 12, "slash" to 7, "strengthBonus" to 5, "respawn" to 25))
-        assertEquals(100, out.lifepoints)
+        assertEquals(10, out.lifepoints) // hitpoints are 1:1 since NpcCombatDsl; the first version gave ten times as many
         assertEquals(listOf(38, 38, 12, 40, 1), out.stats)
         assertEquals(7, out.bonuses[BonusSlot.DEFENCE_SLASH.id])
         assertEquals(5, out.bonuses[NPC_STRENGTH_BONUS_INDEX])

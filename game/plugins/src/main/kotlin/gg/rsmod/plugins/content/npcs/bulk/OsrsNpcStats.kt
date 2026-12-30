@@ -46,7 +46,7 @@ object OsrsNpcStats {
             }
         }
         return def.copy(
-            lifepoints = values["hitpoints"]?.times(10) ?: def.lifepoints,
+            lifepoints = values["hitpoints"] ?: def.lifepoints,
             stats = stats,
             bonuses = bonuses,
             attackSpeed = values["speed"] ?: def.attackSpeed,
