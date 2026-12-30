@@ -526,6 +526,22 @@ class PluginRepository(
         fallbackNpcCombatDefs[npc] = def
     }
 
+    /** Corrections on top of every combat definition, hand-written or bulk (audit 30-12: one table with the OSRS Wiki values). */
+    internal val npcCombatDefEdits = Int2ObjectOpenHashMap<(NpcCombatDef) -> NpcCombatDef>()
+
+    fun bindNpcCombatDefEdit(
+        npc: Int,
+        edit: (NpcCombatDef) -> NpcCombatDef,
+    ) {
+        check(!npcCombatDefEdits.containsKey(npc)) { "Npc combat definition edit has been previously set: $npc" }
+        npcCombatDefEdits[npc] = edit
+    }
+
+    private fun applyNpcCombatDefEdits() {
+        npcCombatDefEdits.forEach { (npc, edit) -> npcCombatDefs[npc]?.let { npcCombatDefs[npc] = edit(it) } }
+        npcCombatDefEdits.clear()
+    }
+
     /**
      * Holds all valid shops set from plugins for this [PluginRepository].
      */
@@ -565,6 +581,7 @@ class PluginRepository(
     ) {
         loadPlugins(server, jarPluginsDirectory)
         applyFallbackNpcCombatDefs()
+        applyNpcCombatDefEdits()
         loadServices(server, world)
         spawnEntities()
     }

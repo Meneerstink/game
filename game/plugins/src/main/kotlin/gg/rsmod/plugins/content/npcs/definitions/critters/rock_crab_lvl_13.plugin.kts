@@ -32,7 +32,7 @@ on_npc_death(*ids) {
     npc.walkRadius = 0
     npc.static = true
     world.queue {
-        wait(25)
+        wait(50) // OSRS Wiki "Rock Crab": respawn time 50
         world.spawn(npc)
     }
 }
