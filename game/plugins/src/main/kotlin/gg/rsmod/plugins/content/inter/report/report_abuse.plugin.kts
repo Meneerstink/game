@@ -14,6 +14,11 @@ val REPORT_BUTTON_COMPONENT = 13
 val REPORT_CLOSE_COMPONENTS = intArrayOf(3, 17, 48, 126, 127, 128, 131, 132, 133, 137)
 
 on_button(interfaceId = REPORT_BUTTON_PARENT, component = REPORT_BUTTON_COMPONENT) {
+    // SPELER-20261229-9: not over an open window (Void ReportAbuse.kt: hasMenuOpen -> the same line).
+    if (player.interfaces.getModal() != -1) {
+        player.message(gg.rsmod.game.model.interf.OpenWindowRule.MESSAGE)
+        return@on_button
+    }
     // INTERFACES-OSRS-GROOTTE 03: the OSRS 'Report' window (875) in the chatbox when the osrsui port is in the cache.
     if (ReportAbuseOsrs.WINDOW != null) {
         ReportAbuseOsrs.open(player)
