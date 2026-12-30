@@ -409,7 +409,7 @@ gg.rsmod.game.CommandServerCommands.handlers["nearnpcs"] = { w, a ->
             if (n.tile.height == p.tile.height && n.tile.isWithinRadius(p.tile, r) && !n.isDead()) {
                 // NPC-SOORT-DRAKEN (24-11): the species tags too (fiery, dragon, demon ...) - what the Pearl bolts (e) / Fire cape rules read.
                 val sp = n.combatDef.species.joinToString("+") { it.toString().lowercase() }
-                near += "${n.id}#${n.index}@${n.tile.x},${n.tile.z} hp=${n.getCurrentLifepoints()} t=${who(n.getCombatTarget())}" +
+                near += "${n.id}#${n.index}@${n.tile.x},${n.tile.z} hp=${n.getCurrentLifepoints()} t=${who(n.getCombatTarget())} s=${n.getSize()}" +
                     if (sp.isEmpty()) "" else " sp=$sp"
             }
         }
@@ -562,8 +562,8 @@ gg.rsmod.game.CommandServerCommands.handlers["ifbutton"] = { w, a ->
     val comp = a.getOrNull(2)?.toIntOrNull()
     val option = a.getOrNull(3)?.toIntOrNull() ?: 1
     val slot = a.getOrNull(4)?.toIntOrNull() ?: -1 // fixronde 26-11: a slot of a grid (CoX storage side panel 1125)
-    if (p == null || iface == null || comp == null || option !in 1..10) "usage: ifbutton <name> <interface> <component> [option 1-10] [slot] [opcode, default 61]"
-    else if (p.gameSystem.inject(gg.rsmod.game.message.impl.IfButtonMessage((iface shl 16) or comp, option - 1, slot, -1, a.getOrNull(5)?.toIntOrNull() ?: 61)))
+    if (p == null || iface == null || comp == null || option !in 1..10) "usage: ifbutton <name> <interface> <component> [option 1-10] [slot] [opcode, default 61] [item id]"
+    else if (p.gameSystem.inject(gg.rsmod.game.message.impl.IfButtonMessage((iface shl 16) or comp, option - 1, slot, a.getOrNull(6)?.toIntOrNull() ?: -1, a.getOrNull(5)?.toIntOrNull() ?: 61)))
         "button $iface:$comp op$option for ${p.username} (visible=${p.interfaces.isVisible(iface)})"
     else "no handler"
 }

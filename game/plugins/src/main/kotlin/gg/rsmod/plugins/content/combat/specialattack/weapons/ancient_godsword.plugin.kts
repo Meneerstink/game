@@ -49,7 +49,7 @@ SpecialAttacks.register(AncientGodsword.SPECIAL_ENERGY, Items.ANCIENT_GODSWORD) 
             GearTrace.event(gearAction, "SACRIFICE_CANCEL", attacker, victim) { "reason=inactive" }
             return@queue
         }
-        if (victim.tile.height != attacker.tile.height || victim.tile.getDistance(attacker.tile) >= AncientGodsword.ESCAPE_DISTANCE) {
+        if (AncientGodsword.escaped(attacker, victim)) {
             GearTrace.event(gearAction, "SACRIFICE_CANCEL", attacker, victim) {
                 "reason=out-of-range distance=${victim.tile.getDistance(attacker.tile)}"
             }

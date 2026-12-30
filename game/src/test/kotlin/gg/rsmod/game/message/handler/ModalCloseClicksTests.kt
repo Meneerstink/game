@@ -1,14 +1,19 @@
 package gg.rsmod.game.message.handler
 
 import gg.rsmod.game.message.impl.IfButtonMessage
+import gg.rsmod.game.message.impl.OpHeldTMessage
 import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Client
+import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.model.queue.QueueTaskSet
 import gg.rsmod.game.plugin.PluginRepository
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -54,6 +59,40 @@ class ModalCloseClicksTests {
             every { plugins.executeButton(client, any(), any()) } returns true
             IfButton1Handler().handle(client, world, IfButtonMessage(hash, 0, 0, -1, 61))
             verify(exactly = expected) { client.closeInterfaceModal() }
+        }
+    }
+
+    /** Audit 30-12: Beefy Bill still paid for beef that was alched or worn away while his question was open. */
+    @Test
+    fun `an item action ends an open conversation and only then`() {
+        for ((child, expected) in listOf(12 to 1, 13 to 1, -1 to 0)) {
+            val client = mockk<Client>(relaxed = true)
+            val queues = mockk<QueueTaskSet>(relaxed = true)
+            every { client.queues } returns queues
+            every { client.interfaces.isOccupied(any(), any()) } answers { firstArg<Int>() == 752 && secondArg<Int>() == child }
+            every { client.closeDialogue() } answers { callOriginal() }
+            client.closeDialogue()
+            verify(exactly = expected) { queues.terminateTasks(keepPersistent = true) }
+        }
+    }
+
+    @Test
+    fun `a spell on an item ends the conversation before the spell runs`() {
+        val client = mockk<Client>(relaxed = true)
+        val world = mockk<World>(relaxed = true)
+        val plugins = mockk<PluginRepository>(relaxed = true)
+        val pack = mockk<ItemContainer>(relaxed = true)
+        every { world.plugins } returns plugins
+        every { client.world } returns world
+        every { client.attr } returns AttributeMap()
+        every { client.lock } returns LockState.NONE
+        every { client.inventory } returns pack
+        every { pack[3] } returns Item(1127)
+        every { plugins.executeSpellOnItem(client, any()) } returns true
+        OpHeldTHandler().handle(client, world, OpHeldTMessage(192 shl 16 or 59, 679 shl 16, spellSlot = -1, itemSlot = 3, item = 1127))
+        verifyOrder {
+            client.closeDialogue()
+            plugins.executeSpellOnItem(client, 192 shl 16 or 59)
         }
     }
 }

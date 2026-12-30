@@ -254,7 +254,7 @@ on_npc_option(npc = Npcs.CAMARST, option = "talk-to") {
                 } else {
                     chatPlayer("Sure, I'll take a beer.", wrap = true)
                     if (player.inventory.remove(Items.COINS_995, 2).hasSucceeded()) {
-                        player.inventory.add(Items.BEER)
+                        giveOrDrop(player, Item(Items.BEER))
                     }
                 }
             }

@@ -124,7 +124,7 @@ object GraniteMaul {
     fun inReach(
         player: Player,
         target: Pawn,
-    ): Boolean = !target.isDead() && player.tile.getDistance(target.tile) <= player.getSize() && Combat.canAttack(player, target, MeleeCombatStrategy)
+    ): Boolean = !target.isDead() && Combat.bodyWithin(player.tile, target, player.getSize()) && Combat.canAttack(player, target, MeleeCombatStrategy)
 
     /** Performs the smash(es) without touching the attack delay; [drain] false when the caller already used the energy. */
     fun smash(

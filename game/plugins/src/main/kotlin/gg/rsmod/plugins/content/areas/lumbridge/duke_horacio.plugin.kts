@@ -69,7 +69,7 @@ suspend fun dragonSlayerQuest(it: QueueTask) {
             if (it.player.hasItem(Items.ANTIDRAGON_SHIELD)) {
                 it.chatNpc("You've already got a shield.")
             } else {
-                it.player.inventory.add(Items.ANTIDRAGON_SHIELD)
+                giveOrDrop(it.player, Item(Items.ANTIDRAGON_SHIELD))
                 it.itemMessageBox("The Duke hands you the shield.", item = Items.ANTIDRAGON_SHIELD)
             }
         }

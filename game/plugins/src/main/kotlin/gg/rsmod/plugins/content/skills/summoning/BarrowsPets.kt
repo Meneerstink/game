@@ -481,7 +481,7 @@ object BarrowsPets {
     internal fun nearOwner(
         player: Player,
         target: Pawn,
-    ): Boolean = target.tile.isWithinRadius(player.tile, Familiar.FOLLOW_RECOVERY_DISTANCE)
+    ): Boolean = gg.rsmod.plugins.content.combat.Combat.bodyWithin(player.tile, target, Familiar.FOLLOW_RECOVERY_DISTANCE)
 
     /** As far as the pet that reaches furthest shoots. */
     const val LEAVES_BEHIND = 9
@@ -577,7 +577,7 @@ object BarrowsPets {
         }
         if (!mayFight(player, pet, target, silent)) return false
         if (FamiliarCombat.refusedBySkullPrevention(player, target, silent)) return false
-        if (!player.world.plugins.canAttack(player, target) || !Combat.canEngage(pet, target)) {
+        if (!player.world.plugins.canAttack(player, target) || !(if (silent) Combat.canEngageQuietly(pet, target) else Combat.canEngage(pet, target))) {
             if (!silent) player.message(PetMessages.NOT_THAT)
             return false
         }
@@ -1199,7 +1199,7 @@ object BarrowsPets {
         pet.world.npcs.forEach { npc ->
             if (npc !== target && npc !== pet && npc.owner == null && npc.isAlive() && npc.tile.height == centre.height && npc.tile.isWithinRadius(centre, 1)) near += npc
         }
-        return near.filter { mayFight(owner, pet, it, silent = true) && pet.world.plugins.canAttack(owner, it) && Combat.canEngage(pet, it) }.take(AREA_EXTRA)
+        return near.filter { mayFight(owner, pet, it, silent = true) && pet.world.plugins.canAttack(owner, it) && Combat.canEngageQuietly(pet, it) }.take(AREA_EXTRA)
     }
 
     /** An ice cast that hits: its graphic and sound on [target], and the short freeze when nothing else holds it. True when it froze him. */

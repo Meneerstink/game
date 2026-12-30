@@ -256,7 +256,7 @@ WarriorsGuildAnimator.DUMMIES.forEach { id ->
         }
         dummyHitBy += player.username
         player.addXp(Skills.ATTACK, WarriorsGuildAnimator.DUMMY_XP)
-        player.inventory.add(Items.WARRIOR_GUILD_TOKEN, WarriorsGuildAnimator.DUMMY_TOKENS)
+        giveOrDrop(player, Item(Items.WARRIOR_GUILD_TOKEN, WarriorsGuildAnimator.DUMMY_TOKENS))
         player.message(WarriorsGuildAnimator.MSG_DUMMY_HIT)
     }
 }
@@ -290,7 +290,7 @@ listOf(WarriorsGuildAnimator.SHOT_18LB, WarriorsGuildAnimator.SHOT_22LB).forEach
             wait(distance / 2 + 1)
             player.addXp(Skills.STRENGTH, WarriorsGuildAnimator.shotXp(x))
             val tokens = WarriorsGuildAnimator.shotTokens(weight, distance)
-            player.inventory.add(Items.WARRIOR_GUILD_TOKEN, tokens)
+            giveOrDrop(player, Item(Items.WARRIOR_GUILD_TOKEN, tokens))
             player.message("You throw the shot $distance yard${if (distance == 1) "" else "s"} and earn $tokens token${if (tokens == 1) "" else "s"}.")
             player.lock = LockState.NONE
         }
@@ -484,7 +484,7 @@ on_world_init {
                 if (WarriorsGuildAnimator.blocks(style, shot)) {
                     p.animate(WarriorsGuildAnimator.BLOCK_ANIMS[shot])
                     p.addXp(Skills.DEFENCE, WarriorsGuildAnimator.CATAPULT_XP)
-                    p.inventory.add(Items.WARRIOR_GUILD_TOKEN, WarriorsGuildAnimator.CATAPULT_TOKENS)
+                    giveOrDrop(p, Item(Items.WARRIOR_GUILD_TOKEN, WarriorsGuildAnimator.CATAPULT_TOKENS))
                     p.message(WarriorsGuildAnimator.MSG_DEFLECT)
                 } else {
                     p.message(WarriorsGuildAnimator.MSG_DEFLECT_FAIL)

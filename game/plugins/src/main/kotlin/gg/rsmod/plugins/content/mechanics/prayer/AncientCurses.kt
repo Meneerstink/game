@@ -1684,7 +1684,7 @@ object AncientCurses {
                     // N24 round 3: the one silent area-victim check (SpecialAttackSupport.canSplash) - the option of the definition the
                     // player sees (an awake strykewyrm's transmog), lifepoints, the Slayer gate (Darkan Strykewyrm.kt:114-124 zeroes every hit
                     // of a player below the level), Deadman guards and the can_attack hooks (Novite Player.sendDeath: controller canHit(npc)).
-                    if (it.tile.isWithinRadius(origin, 2) &&
+                    if (gg.rsmod.plugins.content.combat.Combat.bodyWithin(origin, it, 2) &&
                         gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport.canSplash(player, it)
                     ) {
                         it.hit(damage = world.random(damage), source = player)

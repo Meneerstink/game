@@ -26,8 +26,8 @@ import gg.rsmod.plugins.content.inter.attack.AttackTab
  *   ticks); messages "You are still full of adrenaline. You'll be able to drink in [time remaining].", "You now feel capable of drinking
  *   another dose of surge potion." and "Drinking this would have no effect." (at 100 % energy).
  * - Goading potion: 9x9 area (radius 4), line of sight, 6-tick cycle "starting one tick after drinking", "Each dose ... will last for 6
- *   minutes" (600 ticks = 100 cycles of 6 ticks; RuneLite: counter x 6 ticks - it was 60 cycles, 3.6 minutes, until 2026-10-01). SOURCE_GAP/BLOCKED: the cancellation by cup of tea or teleport and its
- *   expiry messages are not wired (no sourced message text); the effect simply runs out. Recipe BLOCKED (aldarium).
+ *   minutes" (600 ticks = 100 cycles of 6 ticks; RuneLite: counter x 6 ticks - it was 60 cycles, 3.6 minutes, until 2026-10-01). A cup of tea, a teleport or death ends it early ([endGoading]); SOURCE_GAP: the expiry messages
+ *   have no sourced text. Recipe BLOCKED (aldarium).
  * Every timed effect is one counter per player (a single varbit in OSRS): a new dose restarts it. SOURCE_GAP: whether the remedy's 16 % is
  * taken from the base or the current level (base used, as for every OSRS restore potion); the first remedy and regeneration tick lands one
  * cycle after drinking; the surge time-remaining wording (ADAPTED: seconds).
@@ -46,7 +46,7 @@ object BrewPotions {
     const val SURGE_READY_MESSAGE = "You now feel capable of drinking another dose of surge potion."
     const val SURGE_NO_EFFECT_MESSAGE = "Drinking this would have no effect."
 
-    val MENAPHITE_TIMER = TimerKey()
+    val MENAPHITE_TIMER = TimerKey(resetOnDeath = true)
     val MENAPHITE_LEFT = AttributeKey<Int>()
     val PRAYER_REGEN_TIMER = TimerKey(resetOnDeath = true)
     val PRAYER_REGEN_LEFT = AttributeKey<Int>()
@@ -56,8 +56,14 @@ object BrewPotions {
     const val GOADING_INTERVAL = 6
     const val GOADING_CYCLES = 100
     const val GOADING_RADIUS = 4
-    val GOADING_TIMER = TimerKey()
+    val GOADING_TIMER = TimerKey(resetOnDeath = true)
     val GOADING_LEFT = AttributeKey<Int>()
+
+    /** AUDIT-3012: only what this player could attack is goaded; citizens and shopkeepers without "Attack" walked up and hit him. */
+    fun goadable(player: Player, npc: gg.rsmod.game.model.entity.Npc): Boolean =
+        (npc.owner == null || npc.owner === player && !npc.publicOwner) && npc.combatDef.lifepoints != -1 &&
+            gg.rsmod.plugins.content.combat.Combat.attackOptionDef(npc).isAttackable() && npc.world.plugins.canAttack(player, npc, false) &&
+            (!gg.rsmod.plugins.content.mechanics.pvp.CityGuards.isGuard(npc) || gg.rsmod.plugins.content.mechanics.pvp.CityGuards.mayBeAttackedBy(npc, player))
 
     private val MELEE_TRIO = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)
     private val COMBAT_STATS = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGED, Skills.MAGIC)
@@ -153,6 +159,12 @@ object BrewPotions {
     fun drinkGoading(p: Player) {
         p.attr[GOADING_LEFT] = GOADING_CYCLES
         p.timers[GOADING_TIMER] = 1
+    }
+
+    /** OSRS Wiki Goading potion: "The effect can be ended early by drinking a cup of tea or teleporting away." */
+    fun endGoading(p: Player) {
+        p.timers.remove(GOADING_TIMER)
+        p.attr.remove(GOADING_LEFT)
     }
 
     /** Consumes one goading cycle; false once the six minutes are over. */

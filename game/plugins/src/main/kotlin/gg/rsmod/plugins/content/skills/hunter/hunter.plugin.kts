@@ -9,6 +9,22 @@ on_item_option(item = Items.BOX_TRAP, option = 1) {
     Hunter.layTrap(player, Items.BOX_TRAP, player.getInteractingItemSlot())
 }
 
+// Audit 30-12: Aleck's magic box ("Activate") and rabbit snare ("Lay") answered nothing.
+on_item_option(item = Items.MAGIC_BOX, option = "activate") { Hunter.layTrap(player, Items.MAGIC_BOX, player.getInteractingItemSlot()) }
+on_item_option(item = Items.RABBIT_SNARE, option = "lay") { Hunter.layTrap(player, Items.RABBIT_SNARE, player.getInteractingItemSlot()) }
+// The jadinkos of the Herblore Habitat are not in this world, so the plant has nowhere to stand (Wiki: it only grows there).
+on_item_option(item = Items.MARASAMAW_PLANT, option = "lay") { player.message("The marasamaw plant will only grow in the Herblore Habitat.") }
+listOf(HunterCreatures.MAGIC_BOX_SET, RabbitSnaring.SNARE_SET, RabbitSnaring.SNARE_FULL).forEach { obj ->
+    on_obj_option(obj = obj, option = 1) { Hunter.collect(player, player.getInteractingGameObj()) }
+}
+listOf(HunterCreatures.MAGIC_BOX_SET, RabbitSnaring.SNARE_SET).forEach { obj ->
+    on_obj_option(obj = obj, option = 2) { Hunter.investigate(player, player.getInteractingGameObj()) }
+}
+on_obj_option(obj = Objs.RABBIT_HOLE, option = 1) { RabbitSnaring.flush(player, player.getInteractingGameObj()) }
+HunterCreatures.BAITS.forEach { bait ->
+    on_item_on_obj(obj = HunterCreatures.BOX_SET, item = bait) { Hunter.bait(player, player.getInteractingGameObj(), bait) }
+}
+
 // Set traps: option 1 = Dismantle (19175 Bird snare 'Dismantle, Investigate', 19187 Box trap). Full traps: option 1 = Check.
 listOf(HunterCreatures.SNARE_SET, HunterCreatures.BOX_SET).forEach { obj ->
     on_obj_option(obj = obj, option = 1) {

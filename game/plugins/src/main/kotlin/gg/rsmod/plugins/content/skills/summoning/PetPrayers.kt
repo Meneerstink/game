@@ -211,7 +211,7 @@ object PetPrayers {
             wait(1)
             if (wrath != Wrath.RETRIBUTION) look.blast(npc, origin)
             for (victim in victims) {
-                if (victim.isDead() || victim is Player && !victim.isOnline || !victim.tile.isWithinRadius(origin, WRATH_TILES)) continue
+                if (victim.isDead() || victim is Player && !victim.isOnline || !gg.rsmod.plugins.content.combat.Combat.bodyWithin(origin, victim, WRATH_TILES)) continue
                 victim.hit(damage = npc.world.random(if (victim is Player) WRATH_PLAYERS else WRATH_MONSTERS), source = owner)
             }
         }
@@ -232,7 +232,7 @@ object PetPrayers {
             near += foe
         }
         return near.filter {
-            !it.isDead() && it.tile.height == origin.height && it.tile.isWithinRadius(origin, WRATH_TILES) && BarrowsPets.mayFight(owner, npc, it, silent = true) &&
+            !it.isDead() && it.tile.height == origin.height && gg.rsmod.plugins.content.combat.Combat.bodyWithin(origin, it, WRATH_TILES) && BarrowsPets.mayFight(owner, npc, it, silent = true) &&
                 (if (it is Player) AreaState.canDeathEffectHit(owner, it) else npc.world.plugins.canAttack(owner, it))
         }
     }

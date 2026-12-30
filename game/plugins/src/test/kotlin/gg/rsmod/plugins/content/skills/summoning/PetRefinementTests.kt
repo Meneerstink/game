@@ -187,6 +187,23 @@ class PetRefinementTests {
         }
     }
 
+    /** PET-AUDIT-3012: Zebak (nine tiles) stood with his corner fifteen tiles from an owner who fought him from the edge of the water. */
+    @Test
+    fun `a pet helps against a large monster as far as his body reaches`() {
+        val (owner, _) = out(UniquePet.GHOST_QUEEN)
+        val zebak = mockk<Npc>(relaxed = true)
+        every { zebak.tile } returns Tile(3200, 3200)
+        every { zebak.getSize() } returns 9
+        val far = Familiar.FOLLOW_RECOVERY_DISTANCE
+        for ((tile, near) in listOf(
+            Tile(3208 + far, 3204) to true, Tile(3209 + far, 3204) to false, Tile(3200 - far, 3204) to true, Tile(3199 - far, 3204) to false,
+            Tile(3204, 3208 + far) to true, Tile(3204, 3209 + far) to false, Tile(3204, 3204) to true, Tile(3204, 3204, 1) to false,
+        )) {
+            every { owner.tile } returns tile
+            assertEquals(near, BarrowsPets.nearOwner(owner, zebak), "owner at $tile")
+        }
+    }
+
     // ---- the little one behind a pet ----
 
     /** SPELER-20261228-3: fetched back beside his owner, he does not run back to the enemy he was fetched away from. */
@@ -218,6 +235,28 @@ class PetRefinementTests {
         assertTrue(FamiliarCombat.leftBehind(owner, pet, enemy))
         walking = false
         assertFalse(FamiliarCombat.leftBehind(owner, pet, enemy), "his owner stands still in reach of him")
+    }
+
+    /** Audit 30-12: in the ticks between two blows he went on running towards an enemy who had teleported to the other end of the world. */
+    @Test
+    fun `a follower waiting for its next blow stops at once when the enemy is gone`() {
+        val (_, pet) = out(UniquePet.GHOST_QUEEN)
+        every { pet.tile } returns Tile(3200, 3200)
+        val enemy = mockk<Npc>(relaxed = true)
+        every { enemy.tile } returns Tile(3200, 3300)
+        pet.attr[gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR] = WeakReference(enemy)
+        val tasks = gg.rsmod.game.model.queue.impl.PawnQueueTaskSet()
+        var kept: Any? = null
+        var ended = false
+        tasks.queue(pet, kotlinx.coroutines.Dispatchers.Unconfined, gg.rsmod.game.model.queue.TaskPriority.STRONG, {
+            kept = FamiliarCombat.keepUp(this, pet, ticks = 6, range = 1, shoots = false)
+            ended = true
+        })
+        tasks.cycle()
+        assertTrue(ended, "no waiting out the attack delay")
+        assertEquals(enemy, kept, "the fight itself decides to let go of him")
+        verify(exactly = 1) { pet.stopMovement() }
+        verify(exactly = 0) { pet.walkPath(any(), any(), any()) }
     }
 
     private fun field(vararg blocked: Tile): CollisionManager {

@@ -119,6 +119,10 @@ object ObjectPathAction {
         }
     }
 
+    /** The definition of the form this player sees; an object hidden for them (transform -1) falls back to its own (audit 30-12: a click on one crashed). */
+    internal fun shownDef(player: Player, obj: GameObject, transformedId: Int): ObjectDef =
+        player.world.definitions.getNullable(ObjectDef::class.java, transformedId) ?: player.world.definitions.get(ObjectDef::class.java, obj.id)
+
     val itemOnObjectPlugin: Plugin.() -> Unit = {
         val player = ctx as Player
 
@@ -139,7 +143,7 @@ object ObjectPathAction {
                 // Same bounded registry as unhandled options; the "option" column carries the used item id.
                 UnhandledInteractions.record(
                     UnhandledInteractions.Key(obj.id, transformedId, item.id, obj.tile.x, obj.tile.z, obj.tile.height),
-                    player.world.definitions.get(ObjectDef::class.java, transformedId).name,
+                    shownDef(player, obj, transformedId).name,
                     "item ${item.id}",
                     obj.type,
                     obj.rot,
@@ -171,7 +175,7 @@ object ObjectPathAction {
             } || player.world.plugins.executeObjectFallback(player, obj, opt!!)
             if (!handled) {
                 player.writeMessage(Entity.NOTHING_INTERESTING_HAPPENS)
-                val unhandledDef = player.world.definitions.get(ObjectDef::class.java, transformedId)
+                val unhandledDef = shownDef(player, obj, transformedId)
                 UnhandledInteractions.record(
                     UnhandledInteractions.Key(obj.id, transformedId, opt!!, obj.tile.x, obj.tile.z, obj.tile.height),
                     unhandledDef.name,
@@ -188,7 +192,7 @@ object ObjectPathAction {
                  * another, and because the option index is what `on_obj_option` actually binds.
                  */
                 if (player.world.devContext.debugObjects) {
-                    val def = player.world.definitions.get(ObjectDef::class.java, transformedId)
+                    val def = shownDef(player, obj, transformedId)
                     val option = def.options.getOrNull(opt!! - 1)
                     player.writeConsoleMessage(
                         "Unhandled object action: [id=${obj.id}, transform=$transformedId, " +
@@ -216,7 +220,7 @@ object ObjectPathAction {
                 player.writeMessage(Entity.NOTHING_INTERESTING_HAPPENS)
                 UnhandledInteractions.record(
                     UnhandledInteractions.Key(obj.id, transformedId, (parent shl 16) or child, obj.tile.x, obj.tile.z, obj.tile.height),
-                    player.world.definitions.get(ObjectDef::class.java, transformedId).name,
+                    shownDef(player, obj, transformedId).name,
                     "interface $parent:$child",
                     obj.type,
                     obj.rot,

@@ -1276,6 +1276,15 @@ abstract class Player(
      */
     override fun isDead(): Boolean = super.isDead() || attr[DEATH_FLAG] == true
 
+    /**
+     * Ends the conversation in the chatbox, as every inventory action does in OSRS (HeldOpScript ifClose). Audit 30-12: wearing an item or
+     * casting a spell on one left "Yes, please / No, thanks" open, so what the conversation had counted could be alched or worn before the
+     * answer - and the answer still paid out. An ongoing fight keeps going ([Pawn.interruptQueues] keepPersistent).
+     */
+    internal fun closeDialogue() {
+        if (interfaces.isOccupied(CHATBOX, 12) || interfaces.isOccupied(CHATBOX, 13)) queues.terminateTasks(keepPersistent = true)
+    }
+
     internal fun closeInterfaceModal() {
         world.plugins.executeModalClose(this)
     }
@@ -1485,6 +1494,9 @@ abstract class Player(
             .toString()
 
     companion object {
+        /** The chatbox interface; conversations sit on its children 12 and 13. */
+        private const val CHATBOX = 752
+
         /** Our own number (not in the cache): RspsFollowerXp in the client reads it, pairs of skill and experience. */
         const val FOLLOWER_XP_SCRIPT = 78_012
 

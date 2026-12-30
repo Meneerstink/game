@@ -53,7 +53,7 @@ class OsrsPotionsBrewsImportTests {
             }
         }
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/items/potion/brew_potions.plugin.kts").readText()
-        assertTrue("on_timer(BrewPotions.MENAPHITE_TIMER)" in plugin && "on_timer(BrewPotions.PRAYER_REGEN_TIMER)" in plugin && "on_timer(BrewPotions.SURGE_COOLDOWN)" in plugin)
+        assertTrue("on_timer(BrewPotions.MENAPHITE_TIMER)" in plugin && "on_timer(BrewPotions.PRAYER_REGEN_TIMER)" in plugin && "on_timer(BrewPotions.SURGE_COOLDOWN)" in plugin && "if (!BrewPotions.goadable(player, npc)) continue" in plugin)
         assertTrue("val essence = 20 * doses" in plugin && "player.skills.getCurrentLevel(Skills.HERBLORE) < 91" in plugin)
         assertEquals(listOf(6, 100, 4), listOf(BrewPotions.GOADING_INTERVAL, BrewPotions.GOADING_CYCLES, BrewPotions.GOADING_RADIUS), "6-tick cycle, 6 minutes, 9x9")
         assertEquals(600, BrewPotions.GOADING_INTERVAL * BrewPotions.GOADING_CYCLES, "a dose lasts 6 minutes = 600 ticks")
@@ -61,5 +61,26 @@ class OsrsPotionsBrewsImportTests {
         listOf("Combat.slayerLevelTooLow(player, npc)", "if (!multi) return@on_timer", "npc.getCombatTarget() != null", "world.collision.raycast(npc.tile, player.tile, projectile = true)")
             .forEach { assertTrue(it in plugin, it) }
         assertTrue("DivinePotions.TIMERS.values.forEach { p.timers.remove(it) }" in File("src/main/kotlin/gg/rsmod/plugins/content/items/potion/BrewPotions.kt").readText())
+    }
+
+    /** AUDIT-3012: in Varrock a citizen without "Attack" walked up to the drinker and hit him. */
+    @Test
+    fun `a goading potion only draws what the drinker could attack`() {
+        val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        fun npc(option: String, mayAttack: Boolean = true, owner: gg.rsmod.game.model.entity.Player? = null) =
+            io.mockk.mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true).also { n ->
+                io.mockk.every { n.id } returns 1
+                io.mockk.every { n.def } returns gg.rsmod.game.fs.def.NpcDef(1).also { it.options[0] = option }
+                io.mockk.every { n.getTransmogId() } returns -1
+                io.mockk.every { n.owner } returns owner
+                io.mockk.every { n.combatDef } returns gg.rsmod.game.model.combat.NpcCombatDef.DEFAULT.copy(lifepoints = 10)
+                val plugins = n.world.plugins
+                io.mockk.every { plugins.canAttack(player, n, false) } returns mayAttack
+            }
+        assertTrue(BrewPotions.goadable(player, npc("Attack")))
+        assertEquals(false, BrewPotions.goadable(player, npc("Talk-to")), "a citizen")
+        assertEquals(false, BrewPotions.goadable(player, npc("Attack", mayAttack = false)), "refused by a rule of the place")
+        assertEquals(false, BrewPotions.goadable(player, npc("Attack", owner = io.mockk.mockk(relaxed = true))), "somebody else's monster")
+        assertTrue(BrewPotions.GOADING_TIMER.resetOnDeath && BrewPotions.MENAPHITE_TIMER.resetOnDeath)
     }
 }

@@ -115,7 +115,7 @@ suspend fun duringRestlessGhost(it: QueueTask) {
                     )
                     it.chatNpc("I'll tell you what I can do, though - take this amulet.")
                     it.itemMessageBox("Father Urhney gives you an amulet.", item = Items.GHOSTSPEAK_AMULET)
-                    it.player.inventory.add(Items.GHOSTSPEAK_AMULET)
+                    giveOrDrop(it.player, Item(Items.GHOSTSPEAK_AMULET))
                     it.chatNpc("It's a ghostspeak amulet.")
                     it.chatNpc(
                         "It's called that because, when you wear it, you can speak",
@@ -162,7 +162,7 @@ suspend fun duringRestlessGhost(it: QueueTask) {
                     )
                     it.chatNpc("I'll tell you what I can do, though - take this amulet.")
                     it.itemMessageBox("Father Urhney gives you an amulet.", item = Items.GHOSTSPEAK_AMULET)
-                    it.player.inventory.add(Items.GHOSTSPEAK_AMULET)
+                    giveOrDrop(it.player, Item(Items.GHOSTSPEAK_AMULET))
                     it.player.advanceToNextStage(theRestLessGhost)
                     it.chatNpc("It's a ghostspeak amulet.")
                     it.chatNpc(
@@ -309,7 +309,7 @@ suspend fun talkingToGhost(it: QueueTask) {
                     facialExpression = FacialExpression.ANGRY,
                 )
                 it.itemMessageBox("Father Urhney hands you an amulet.", item = Items.GHOSTSPEAK_AMULET)
-                it.player.inventory.add(Items.GHOSTSPEAK_AMULET)
+                giveOrDrop(it.player, Item(Items.GHOSTSPEAK_AMULET))
                 it.chatNpc(
                     "Be more careful this time.",
                     npc = Npcs.FATHER_URHNEY,
@@ -409,7 +409,7 @@ suspend fun postQuest(it: QueueTask) {
                     facialExpression = FacialExpression.ANGRY,
                 )
                 it.itemMessageBox("Father Urhney hands you an amulet.", item = Items.GHOSTSPEAK_AMULET)
-                it.player.inventory.add(Items.GHOSTSPEAK_AMULET)
+                giveOrDrop(it.player, Item(Items.GHOSTSPEAK_AMULET))
                 it.chatNpc(
                     "Be more careful this time.",
                     npc = Npcs.FATHER_URHNEY,

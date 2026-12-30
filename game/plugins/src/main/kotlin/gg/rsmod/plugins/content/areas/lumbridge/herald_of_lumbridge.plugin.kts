@@ -92,7 +92,7 @@ suspend fun mainChat(it: QueueTask) {
         when (it.options("Yes", "No", title = "Accept this Lumbridge herald cape?")) {
             1 -> {
                 it.chatPlayer("Sure, I'll take one!")
-                it.player.inventory.add(Item(Items.HERALD_CAPE_21435))
+                giveOrDrop(it.player, Item(Items.HERALD_CAPE_21435))
                 it.chatNpc("Wonderful! Let's take a look at the customisations we can", "do...")
                 it.player.openInterface(interfaceId = CUSTOMISATION_INTERFACE, dest = InterfaceDestination.MAIN_SCREEN)
             }

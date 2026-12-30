@@ -26,8 +26,13 @@ val GIANT_POUCH_DEGRADATION_VARP = 773
 val darkMage = Npcs.DARK_MAGE_2262
 
 on_npc_option(darkMage, option = "repair-pouches") {
+    // Donor friendscape DarkMageDialogue.kt (OSRS lines); without a worn pouch he used to say nothing at all.
     player.queue {
-        restoreAllPouches(player)
+        if (!restoreAllPouches(player)) {
+            chatNpc("You don't seem to have any pouches in need of repair. Leave me alone!", npc = darkMage, facialExpression = FacialExpression.ANGRY)
+        } else {
+            chatNpc("There, I have repaired your pouches. Now leave me alone. I'm concentrating!", npc = darkMage, facialExpression = FacialExpression.ANGRY)
+        }
     }
 }
 
@@ -131,14 +136,16 @@ on_item_option(item = Items.GIANT_POUCH_5515, option = "check") {
 }
 
 on_item_option(item = Items.LARGE_POUCH_5513, option = "check") {
-    player.message("Your giant pouch is worn out. Talk to the Dark mage to repair it.")
+    player.message("Your large pouch is worn out. Talk to the Dark mage to repair it.")
 }
 
 on_item_option(item = Items.MEDIUM_POUCH_5511, option = "check") {
     player.message("Your medium pouch is worn out. Talk to the Dark mage to repair it.")
 }
 
-fun restoreAllPouches(player: Player) {
+/** True when at least one pouch was worn. */
+fun restoreAllPouches(player: Player): Boolean {
+    var repaired = false
     val pouchesToRepair =
         listOf(
             PouchRepairInfo(Items.GIANT_POUCH, Items.GIANT_POUCH, Pouch.GIANT_POUCH, "giant"),
@@ -150,13 +157,16 @@ fun restoreAllPouches(player: Player) {
         )
 
     pouchesToRepair.forEach { pouchInfo ->
-        if (player.inventory.contains(pouchInfo.degradedItemId)) {
+        val worn = pouchInfo.degradedItemId != pouchInfo.repairedItemId || player.getPouchDegradation(pouchInfo.pouch) > 0
+        if (worn && player.inventory.contains(pouchInfo.degradedItemId)) {
+            repaired = true
             player.inventory.remove(pouchInfo.degradedItemId)
             player.inventory.add(pouchInfo.repairedItemId)
             player.setVarp(pouchDegradationVarpId(pouchInfo.pouch), 0)
             player.message("The Dark mage has repaired your ${pouchInfo.pouchSize} pouch.")
         }
     }
+    return repaired
 }
 
 data class PouchRepairInfo(

@@ -57,7 +57,7 @@ object UndeadThralls {
                 repeat(duration) { age ->
                     wait(1)
                     if (!player.isOnline || player.isDead() || player.attr[ACTIVE] !== actor || !actor.isSpawned()) return@queue
-                    val target = player.attr[LAST_DAMAGED]?.get()?.takeIf { it.isSpawned() && !it.isDead() && Combat.canEngage(player, it) }
+                    val target = player.attr[LAST_DAMAGED]?.get()?.takeIf { it.isSpawned() && !it.isDead() && Combat.canEngageQuietly(player, it) }
                     look.follow(actor, player, target)
                     if (age % ATTACK_TICKS == ATTACK_TICKS - 1 && target != null && look.reach(actor, target, choice)) {
                         val delay = look.attack(actor, target, choice)

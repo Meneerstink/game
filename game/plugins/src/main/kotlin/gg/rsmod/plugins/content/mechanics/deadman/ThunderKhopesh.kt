@@ -88,7 +88,7 @@ object ThunderKhopesh {
                 if (target is gg.rsmod.game.model.entity.Npc && !target.isSpawned()) continue
                 if (target is Player && !target.isOnline) continue
                 if (target !== original && (!player.tile.isMulti(player.world) || !target.tile.isMulti(player.world))) continue
-                if (target.isDead() || !withinBolt(tile, target.tile, target.getSize()) || !Combat.canEngage(player, target)) continue
+                if (target.isDead() || !withinBolt(tile, target.tile, target.getSize()) || !Combat.canEngageQuietly(player, target)) continue
                 val prayer = if (target is Player && target.isProtectedFrom(CombatClass.MAGIC) && !AncientCurses.deflects(target, CombatClass.MAGIC)) 0.6 else 1.0
                 val low = kotlin.math.floor(minimum * prayer).toInt()
                 val high = kotlin.math.floor(maximum * prayer).toInt().coerceAtLeast(low)

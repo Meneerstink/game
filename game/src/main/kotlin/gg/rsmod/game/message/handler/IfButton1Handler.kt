@@ -202,6 +202,7 @@ class IfButton1Handler : MessageHandler<IfButtonMessage> {
             // Accepted inventory actions count even when they only check charges, examine, or fail to equip.
             client.recordAction()
             if (option == 2) {
+                client.closeDialogue()
                 val result = EquipAction.equip(client, item, slot)
                 if (result == EquipAction.Result.UNHANDLED) {
                     UnhandledInteractions.recordInteraction("item", item.id, 2, "item", "slot=$slot")

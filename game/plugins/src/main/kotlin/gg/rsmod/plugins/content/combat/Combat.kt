@@ -148,6 +148,13 @@ object Combat {
     }
 
     /**
+     * The definition [target] is judged by when [attacker] wants to fight it. PET-AUDIT-3012: a familiar or pet fights what its owner sees.
+     * On the base form it never attacked an awake strykewyrm, Tekton, Vasa or the Vanguards (their resting form has no "Attack") while its
+     * owner fought them. Other npc attackers keep the base definition.
+     */
+    fun attackDefFor(attacker: Pawn, target: Npc): gg.rsmod.game.fs.def.NpcDef = if (actingFor(attacker) != null) attackOptionDef(target) else target.def
+
+    /**
      * Ends [pawn]'s fight. The pawn also stops facing that target (owner 2026-09-25: after combat ended - a weapon switch left
      * without ammo, "already under attack", a lock - the player kept turning towards the npc). [keepFacing] is only for a
      * manual single cast, which ends the fight but still looks at the target it just cast on.
@@ -502,6 +509,26 @@ object Combat {
             }
         }
 
+    /**
+     * Whether the bodies of [a] and [b] - not their south-west corners - are within [radius] tiles. AUDIT-3012: Zebak is nine tiles wide, so a
+     * bow with ten tiles of reach was refused on him from the back of his platform and no follower joined in; and from the north or east side of
+     * any large monster the granite maul never smashed.
+     */
+    fun bodiesWithin(a: Pawn, b: Pawn, radius: Int): Boolean {
+        fun gap(from: Int, fromSize: Int, to: Int, toSize: Int) = maxOf(to - (from + fromSize - 1), from - (to + toSize - 1), 0)
+        val sizeA = a.getSize().coerceAtLeast(1)
+        val sizeB = b.getSize().coerceAtLeast(1)
+        return a.tile.height == b.tile.height && gap(a.tile.x, sizeA, b.tile.x, sizeB) <= radius && gap(a.tile.z, sizeA, b.tile.z, sizeB) <= radius
+    }
+
+    /** Whether the body of [target] is within [radius] tiles of [from]. */
+    fun bodyWithin(from: gg.rsmod.game.model.Tile, target: Pawn, radius: Int): Boolean {
+        val reach = target.getSize().coerceAtLeast(1) - 1
+        val dx = from.x - from.x.coerceIn(target.tile.x, target.tile.x + reach)
+        val dz = from.z - from.z.coerceIn(target.tile.z, target.tile.z + reach)
+        return from.height == target.tile.height && kotlin.math.abs(dx) <= radius && kotlin.math.abs(dz) <= radius
+    }
+
     /** The player [pawn] fights for: itself, or the owner credited with a familiar's damage (DAMAGE_CREDIT_ATTR). */
     private fun actingFor(pawn: Pawn): Player? = pawn as? Player ?: pawn.attr[gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR]?.get() as? Player
 
@@ -564,6 +591,45 @@ object Combat {
             !gg.rsmod.plugins.content.mechanics.pvp.PvpSkull.isSkulled(attacker) &&
             !gg.rsmod.plugins.content.mechanics.pvp.PvpSkull.isRetaliation(attacker, target)
 
+    /** True while a follower, a thrall or an area attack asks by itself: its owner is told nothing. */
+    private var quiet = false
+
+    /** [canEngage] without a word to the player: asked every tick by what fights for him (AUDIT-3012: a thrall repeated "You can't attack this npc."). */
+    fun canEngageQuietly(
+        pawn: Pawn,
+        target: Pawn,
+    ): Boolean {
+        val before = quiet
+        quiet = true
+        try {
+            return canEngage(pawn, target)
+        } finally {
+            quiet = before
+        }
+    }
+
+    private fun say(
+        player: Player?,
+        text: String,
+    ) {
+        if (!quiet) player?.message(text)
+    }
+
+    /** AUDIT-3012: hitting back by itself repeated the risk line on every blow of the enemy; a click still gets its answer (risk_skull.plugin.kts). */
+    private fun sayRisk(
+        player: Player?,
+        text: String,
+    ) {
+        if (quiet || player == null) return
+        val now = player.world.currentCycle
+        if (now - (player.attr[RISK_TOLD_AT] ?: (now - RISK_TOLD_EVERY)) < RISK_TOLD_EVERY) return
+        player.attr[RISK_TOLD_AT] = now
+        player.message(text)
+    }
+
+    private val RISK_TOLD_AT = AttributeKey<Int>()
+    private const val RISK_TOLD_EVERY = 100
+
     fun canEngage(
         pawn: Pawn,
         target: Pawn,
@@ -572,7 +638,7 @@ object Combat {
         if (!photoStudio.canAttack(pawn, target)) return false
         // Temporary Slayer boosts can expire during a fight; the same requirement applies on every combat cycle.
         if (pawn is Player && target is Npc && slayerLevelTooLow(pawn, target)) {
-            pawn.message(SLAYER_LEVEL_MESSAGE)
+            say(pawn, SLAYER_LEVEL_MESSAGE)
             return false
         }
         if (target.attr[gg.rsmod.plugins.content.mechanics.deadman.UndeadThralls.THRALL] == true) return false
@@ -591,7 +657,7 @@ object Combat {
                 else -> Player.NORMAL_VIEW_DISTANCE
             }
         val noDistanceCheck = pawn is Npc && pawn.attr[NO_DISTANCE_CHECK_ATTR] == true
-        if (!noDistanceCheck && !pawn.tile.isWithinRadius(target.tile, maxDistance)) {
+        if (!noDistanceCheck && !bodiesWithin(pawn, target, maxDistance)) {
             return false
         }
 
@@ -604,7 +670,7 @@ object Combat {
         // to become skulled"; an existing skull may still be extended, a retaliation never skulls). Also before resources are consumed.
         val foe = target as? Player ?: (target as? Npc)?.takeIf { it.publicOwner && it.owner !== pawn }?.owner
         if (pawn is Player && foe != null && skullPreventionBlocks(pawn, foe)) {
-            pawn.message(SKULL_PREVENTION_MESSAGE)
+            say(pawn, SKULL_PREVENTION_MESSAGE)
             return false
         }
         // PETS-NALOPEN-2812: his familiar or combat pet would skull him just the same ("in any way that would cause you to become skulled").
@@ -623,7 +689,7 @@ object Combat {
             }
 
             if (pawn.invisible && pvp) {
-                pawn.message("You can't attack while invisible.")
+                say(pawn, "You can't attack while invisible.")
                 return false
             }
         } else if (pawn is Npc) {
@@ -641,11 +707,11 @@ object Combat {
             // "You probably don't want to do that." on every route (click, spell, special, queue).
             // QUESTS-VOLLEDIG/16: the Fire Warrior of Lesarkus (ice arrows only) and Lucien (the Armadyl pendant).
             gg.rsmod.plugins.content.quests.foundation.bracket.TempleOfIkov.refusal(pawn, target)?.let {
-                (pawn as? Player)?.message(it)
+                say(pawn as? Player, it)
                 return false
             }
             if (pawn is Player && CityGuards.isGuard(target) && !CityGuards.mayBeAttackedBy(target, pawn)) {
-                pawn.message(CityGuards.ATTACK_REFUSED_MESSAGE)
+                say(pawn, CityGuards.ATTACK_REFUSED_MESSAGE)
                 return false
             }
             // The same rule for a pawn fighting for a player (a familiar, DAMAGE_CREDIT_ATTR): the owner may not send it at a
@@ -661,7 +727,7 @@ object Combat {
             // keep the ordinary cache-option gate below.
             val ownerOnly = target.owner != null && target.attr[OWNER_ONLY_TARGET_ATTR] == true
             if (ownerOnly && pawn is Player && target.owner !== pawn && target.owner !== photoStudio.ownerOf(pawn)) {
-                if (pawn.world.plugins.notifyAttackRefusal) pawn.message("You can't attack this npc.")
+                if (pawn.world.plugins.notifyAttackRefusal) say(pawn, "You can't attack this npc.")
                 return false
             }
             val publicFamiliar = target.owner != null && target.publicOwner && !ownerOnly
@@ -674,13 +740,13 @@ object Combat {
                 !gg.rsmod.plugins.content.skills.summoning.BarrowsPets.mayBeAttackedBy(target, fightsFor)
             ) {
                 if (pawn is Player && pawn.world.plugins.notifyAttackRefusal) {
-                    pawn.message(if (fightingPet && target.owner === pawn) gg.rsmod.plugins.content.skills.summoning.PetMessages.OWN_PET else "You can't attack this npc.")
+                    say(pawn, if (fightingPet && target.owner === pawn) gg.rsmod.plugins.content.skills.summoning.PetMessages.OWN_PET else "You can't attack this npc.")
                 }
                 return false
             }
             if (publicFamiliar && pawn is Player) {
                 if (target.owner === pawn || !pawn.tile.isMulti(pawn.world) || !target.tile.isMulti(pawn.world)) {
-                    if (pawn.world.plugins.notifyAttackRefusal) pawn.message("You can't attack this npc.")
+                    if (pawn.world.plugins.notifyAttackRefusal) say(pawn, "You can't attack this npc.")
                     return false
                 }
             }
@@ -691,12 +757,12 @@ object Combat {
             // exception above, while npc attackers may still fight an owned familiar.
             val npcOnlyTarget = pawn !is Player && target.attr[NPC_ONLY_TARGET_ATTR] == true
             // N24: a player is gated on the definition his client shows (the transmog's), an npc attacker on the base one.
-            val gateDef = if (pawn is Player) attackOptionDef(target) else target.def
+            val gateDef = attackDefFor(pawn, target)
             val verbAttackable = gateDef.isAttackable() || (pawn is Player && target.attr[PLAYER_ATTACKABLE_ATTR] == true)
             if ((!verbAttackable && !publicFamiliar && !npcOnlyTarget && (pawn is Player || target.owner == null)) ||
             target.combatDef.lifepoints == -1) {
                 // Owner 2026-09-24: players only ever see the game message, never internal npc ids.
-                (pawn as? Player)?.message("You can't attack this npc.")
+                say(pawn as? Player, "You can't attack this npc.")
                 return false
             }
 
@@ -712,7 +778,7 @@ object Combat {
             if (pvp) {
                 pawn as Player
                 gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.attackRefusal(pawn, target)?.let {
-                    pawn.message(it)
+                    say(pawn, it)
                     return false
                 }
 
@@ -728,21 +794,21 @@ object Combat {
                     // every other reason - the zone is what forbids the attack there.
                     val home = pawn.world.gameContext.home
                     if (!AreaState.isPvpAllowed(pawn.zoneTile(), home) || !AreaState.isPvpAllowed(target.zoneTile(), home)) {
-                        pawn.message(AreaState.SAFE_ZONE_ATTACK_MESSAGE)
+                        say(pawn, AreaState.SAFE_ZONE_ATTACK_MESSAGE)
                         return false
                     }
                     if (!AreaState.isWithinCombatLevelRange(pawn, target)) {
                         // DMM-ARMAGEDDON D8: only players of your own combat bracket.
-                        pawn.message("You can only attack players in your own combat bracket (${gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.of(pawn).label}).")
+                        say(pawn, "You can only attack players in your own combat bracket (${gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.of(pawn).label}).")
                         return false
                     }
                 }
 
                 if (!AreaState.canPlayersFight(pawn, target)) {
                     if (KillGrace.isProtected(target)) {
-                        pawn.message("That player has just won a fight and can't be attacked for a moment.")
+                        say(pawn, "That player has just won a fight and can't be attacked for a moment.")
                     } else {
-                        pawn.message("You can't attack players here.")
+                        say(pawn, "You can't attack players here.")
                     }
                     return false
                 }
@@ -762,7 +828,7 @@ object Combat {
             }
             val refusal = AttackRisk.refusal(pawn, target)
             if (refusal != null) {
-                if (pawn.world.plugins.notifyAttackRefusal) actingFor(pawn)?.message(refusal)
+                if (pawn.world.plugins.notifyAttackRefusal) sayRisk(actingFor(pawn), refusal)
                 return false
             }
         }

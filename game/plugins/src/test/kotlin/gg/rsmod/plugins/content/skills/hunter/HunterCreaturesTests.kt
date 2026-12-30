@@ -64,6 +64,7 @@ class HunterCreaturesTests {
                 "Black salamander" to (67 to 319.2),
                 "Wild kebbit" to (23 to 128.0), "Barb-tailed kebbit" to (33 to 168.0), "Prickly kebbit" to (37 to 204.0),
                 "Sabre-toothed kebbit" to (51 to 200.0),
+                "Wimpy bird" to (39 to 167.0), "Pawya" to (66 to 400.0), "Grenwall" to (77 to 1100.0), "Imp" to (71 to 450.0),
             )
         assertEquals(wiki.keys, HunterCreatures.ALL.map { it.name }.toSet())
         wiki.forEach { (name, v) ->
@@ -80,6 +81,27 @@ class HunterCreaturesTests {
         }
         assertEquals(Items.BOX_TRAP, c("Grey chinchompa").trapItem)
         assertEquals(listOf(Items.RED_CHINCHOMPA to 1..1), c("Red chinchompa").loot)
+    }
+
+    @Test
+    fun `the pawya wants a papaya, the grenwall raw pawya meat, and the imp keeps the magic box`() {
+        assertEquals(Items.PAPAYA_FRUIT, c("Pawya").bait)
+        assertEquals(Items.RAW_PAWYA_MEAT, c("Grenwall").bait)
+        assertEquals(setOf("Pawya", "Grenwall"), HunterCreatures.ALL.filter { it.bait != 0 }.map { it.name }.toSet())
+        fun trap(item: Int, caught: HunterCreature?, bait: Int = 0) = Hunter.ActiveTrap(mockk(), item, Tile(3200, 3200), mockk(), caught, bait = bait)
+        assertEquals(listOf(Items.BOX_TRAP, Items.PAPAYA_FRUIT), Hunter.returnsOf(trap(Items.BOX_TRAP, null, Items.PAPAYA_FRUIT)))
+        assertEquals("eaten bait is gone", listOf(Items.BOX_TRAP), Hunter.returnsOf(trap(Items.BOX_TRAP, c("Pawya"), Items.PAPAYA_FRUIT)))
+        assertEquals(listOf(Items.MAGIC_BOX), Hunter.returnsOf(trap(Items.MAGIC_BOX, null)))
+        assertTrue(Hunter.returnsOf(trap(Items.MAGIC_BOX, c("Imp"))).isEmpty())
+        assertEquals(setOf(Items.BIRD_SNARE, Items.BOX_TRAP, Items.MAGIC_BOX, Items.RABBIT_SNARE), HunterCreatures.SET_OBJECTS.keys)
+    }
+
+    @Test
+    fun `a ferret stays with 81 percent at level 27 and always at 99`() {
+        assertEquals(0.81, RabbitSnaring.ferretStays(27), 1e-9)
+        assertEquals(1.0, RabbitSnaring.ferretStays(99), 1e-9)
+        assertEquals(1.0, RabbitSnaring.ferretStays(120), 1e-9)
+        assertEquals(listOf(Items.BONES, Items.RAW_RABBIT, Items.RABBIT_FOOT), RabbitSnaring.RABBIT.loot.map { it.first })
     }
 
     @Test

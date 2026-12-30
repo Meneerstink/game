@@ -112,7 +112,7 @@ fun cleanOne(player: Player) {
         } else {
             Item(COMMON_ARTEFACTS[world.random(3)])
         }
-    player.inventory.add(found)
+    giveOrDrop(player, found)
 }
 
 // Unremarkable finds (wiki weights 26/26/26/13/13/13).

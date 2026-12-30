@@ -165,6 +165,8 @@ object Sweeps {
             val weapon = Item(def.id, if (def.stackable) 5000 else 1)
             bot.equipment[3] = null
             bot.inventory.removeAll()
+            // Deadman: two players only fight when both risk 100,000 coins; without it no weapon of the pvp sweep ever swung (audit 30-12).
+            if (target is Player) for (p in listOf(bot, target)) while (p.inventory.getItemCount(Items.RUNE_PLATEBODY) < 5) if (p.inventory.add(Items.RUNE_PLATEBODY, 1).hasFailed()) break
             bot.inventory.add(weapon)
             val worn =
                 gg.rsmod.game.action.EquipAction.equip(bot, weapon, bot.inventory.getItemIndex(def.id, skipAttrItems = false)) ==
@@ -221,7 +223,7 @@ object Sweeps {
                 window(6) {
                     // attack() resets interactions (and the pending cast) - the spell is set after it, before the combat loop runs.
                     bot.attack(dummy)
-                    bot.attr[Combat.CASTING_SPELL] = spell
+                    gg.rsmod.plugins.content.combat.magic.Autocast.markManualCast(bot, spell, dummy)
                 }
             val verdicts = judgeSwing(lines, "cast").toMutableList()
             if (spell.projectile >= 0 && lines.none { it.contains("projectile gfx=${spell.projectile}") }) verdicts += "projectile ${spell.projectile} never sent"

@@ -39,7 +39,7 @@ on_npc_option(npc = Npcs.CANDLE_SELLER, option = "talk-to") {
             FIRST_OPTION -> {
                 chatPlayer("Yes please.")
                 if (player.inventory.remove(Items.COINS_995, 1000).hasSucceeded()) {
-                    player.inventory.add(Items.LIT_CANDLE)
+                    giveOrDrop(player, Item(Items.LIT_CANDLE))
                     chatNpc("Here you go then.")
                     chatNpc(
                         *"I should warn you, though, it can be dangerous to take a naked flame down there. You'd be better off making a lantern."

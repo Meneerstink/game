@@ -94,6 +94,7 @@ class OpHeld5Handler : MessageHandler<OpHeld5Message> {
             client.writeConsoleMessage("Item id=${item.id}, name=${def.name}, amount=${item.amount}, slot=$slot")
         }
 
+        client.closeDialogue()
         client.attr[INTERACTING_ITEM] = WeakReference(item)
         client.attr[INTERACTING_ITEM_ID] = item.id
         client.attr[INTERACTING_ITEM_SLOT] = slot

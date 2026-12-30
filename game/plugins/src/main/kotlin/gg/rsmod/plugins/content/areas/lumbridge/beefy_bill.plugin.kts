@@ -109,9 +109,7 @@ fun beefExchange(beefexchange: QueueTask) {
             )
         ) {
             FIRST_OPTION -> { // Handles the removal and addition of items from inventory to bank
-                player.inventory.remove(item = Item(Items.RAW_BEEF, amount = playerbeefcount), assureFullRemoval = true)
-                player.bank.add(item = Items.RAW_BEEF, amount = bankbeefcount, assureFullInsertion = true)
-                chatNpc("Pleasure doing business with ya, mate!")
+                sendToBank(player, Items.RAW_BEEF, playerbeefcount, bankbeefcount)
             }
             SECOND_OPTION -> {
                 // terminate
@@ -134,9 +132,7 @@ fun hideExchange(hideexchange: QueueTask) {
             )
         ) {
             FIRST_OPTION -> { // Handles the removal and addition of items from inventory to bank
-                player.inventory.remove(item = Item(Items.COWHIDE, amount = playerhidecount), assureFullRemoval = true)
-                player.bank.add(item = Items.COWHIDE, amount = bankhidecount, assureFullInsertion = true)
-                chatNpc("Pleasure doing business with ya, mate!")
+                sendToBank(player, Items.COWHIDE, playerhidecount, bankhidecount)
             }
             SECOND_OPTION -> {
                 // terminate
@@ -159,12 +155,7 @@ fun flourExchange(flourexchange: QueueTask) {
             )
         ) {
             FIRST_OPTION -> { // Handles the removal and addition of items from inventory to bank
-                player.inventory.remove(
-                    item = Item(Items.POT_OF_FLOUR, amount = playerflourcount),
-                    assureFullRemoval = true,
-                )
-                player.bank.add(item = Items.POT_OF_FLOUR, amount = bankflourcount, assureFullInsertion = true)
-                chatNpc("Pleasure doing business with ya, mate!")
+                sendToBank(player, Items.POT_OF_FLOUR, playerflourcount, bankflourcount)
             }
             SECOND_OPTION -> {
                 // terminate
@@ -193,5 +184,13 @@ on_item_on_npc(Items.RAW_BEEF, Npcs.BEEFY_BILL) {
 on_item_on_npc(Items.POT_OF_FLOUR, Npcs.BEEFY_BILL) {
     player.queue {
         flourExchange(this)
+    }
+}
+
+suspend fun QueueTask.sendToBank(player: Player, item: Int, carried: Int, banked: Int) {
+    when (BeefyBank.send(player.inventory, player.bank, item, carried, banked)) {
+        BeefyBank.Result.DONE -> chatNpc("Pleasure doing business with ya, mate!")
+        BeefyBank.Result.BANK_FULL -> player.message("There is not enough space left in your bank.")
+        BeefyBank.Result.LOAD_CHANGED -> Unit
     }
 }

@@ -123,6 +123,7 @@ fun Pawn.prepareForTeleport() {
     // N511 (owner 2026-11-01 D6, OSRS Deadman): teleporting ends the post-kill grace.
     (this as? Player)?.let { gg.rsmod.plugins.content.mechanics.pvp.KillGrace.endEarly(it) }
     (this as? Player)?.let { gg.rsmod.plugins.content.items.osrs.SunlightSpear.onTeleport(it) }
+    (this as? Player)?.let { gg.rsmod.plugins.content.items.potion.BrewPotions.endGoading(it) }
     stopMovement()
     resetInteractions()
     clearHits()

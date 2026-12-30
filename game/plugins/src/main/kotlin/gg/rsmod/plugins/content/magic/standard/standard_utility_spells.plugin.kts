@@ -214,6 +214,11 @@ BOLT_ENCHANTS.forEach { enchant ->
                     player.message("You need at least 10 bolts to cast this spell.")
                     return@queue
                 }
+                // AUDIT-3012: from a larger stack the ten enchanted bolts had nowhere to go in a full inventory and were lost, with the runes.
+                if (player.inventory.isFull && player.inventory.requiresFreeSlotToAdd(enchanted) && player.inventory.getItemCount(bolt) > 10) {
+                    player.message("You don't have enough inventory space to do that.")
+                    return@queue
+                }
                 if (!MagicSpells.canCast(player, enchant.level, enchant.runes)) return@queue
                 MagicSpells.removeRunes(player, enchant.runes, SpellbookData.ENCHANT_CROSSBOW_BOLT.uniqueId)
                 player.animate(4462)

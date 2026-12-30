@@ -102,7 +102,7 @@ suspend fun needHelp(it: QueueTask) {
                     "Here, take it, it is important to pool our research.",
                     "Now leave me be, I must concentrate!",
                 )
-                it.player.inventory.add(Items.ABYSSAL_BOOK)
+                giveOrDrop(it.player, Item(Items.ABYSSAL_BOOK))
             }
             2 -> {
                 it.chatPlayer("Actually, I can't think of anything right now...")

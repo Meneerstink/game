@@ -252,7 +252,7 @@ suspend fun giveTask(
         }
 
         if (!player.attr.has(STARTED_SLAYER)) {
-            player.inventory.add(Item(Items.ENCHANTED_GEM))
+            giveOrDrop(player, Item(Items.ENCHANTED_GEM))
             it.chatNpc(
                 Konar.area(player)?.let { area -> "You are to bring balance to ${player.attr[SLAYER_AMOUNT]} ${selectedAssignment.assignment.identifier.lowercase()} in ${area.place}." }
                     ?: "We'll start you off hunting ${selectedAssignment.assignment.identifier.lowercase()}, you'll need to kill ${player.attr[SLAYER_AMOUNT]} of them.",

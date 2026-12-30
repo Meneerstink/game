@@ -40,6 +40,7 @@ on_timer(BrewPotions.GOADING_TIMER) {
             val chunk = world.chunks.get(tile, createIfNeeded = false) ?: continue
             for (npc in chunk.getEntities<Npc>(tile, EntityType.NPC)) {
                 if (npc.timers.has(ACTIVE_COMBAT_TIMER) || npc.getCombatTarget() != null || !npc.lock.canAttack()) continue
+                if (!BrewPotions.goadable(player, npc)) continue
                 if (npc.aggroCheck?.invoke(npc, player) == true) continue
                 if (gg.rsmod.plugins.content.combat.Combat.slayerLevelTooLow(player, npc)) continue
                 if (npc.tile.height != player.tile.height || !world.collision.raycast(npc.tile, player.tile, projectile = true)) continue

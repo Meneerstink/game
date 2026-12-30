@@ -126,4 +126,28 @@ class FamiliarAttackGateTests {
             verify(exactly = if (allowed) 1 else 0) { familiar.attack(target, any()) }
         }
     }
+
+    /** PET-AUDIT-3012: Tekton, Vasa, the Vanguards and the strykewyrms rest in a form without "Attack"; their followers' owners fought them alone. */
+    @Test
+    fun `a familiar and a pet fight the form their owner sees and leave it alone when it rests`() {
+        val resting = NpcDef(15252).also { it.options[0] = "Examine" }
+        val awake = NpcDef(15254).also { it.options[0] = "Attack" }
+        every { world.definitions.getNullable(NpcDef::class.java, 15254) } returns awake
+        every { world.definitions.getNullable(NpcDef::class.java, 15252) } returns resting
+        val owner = player(danger)
+        val familiar = familiar(owner)
+        val tekton = npc(15252, danger.transform(2, 0))
+        every { tekton.def } returns resting
+        every { tekton.getTransmogId() } returns -1
+        assertFalse(Combat.canEngage(familiar, tekton), "asleep")
+        assertFalse(FamiliarCombat.commandAttack(owner, tekton))
+        every { tekton.getTransmogId() } returns 15254
+        assertTrue(Combat.canEngage(familiar, tekton), "awake: the form his owner sees")
+        assertTrue(FamiliarCombat.commandAttack(owner, tekton))
+        verify(exactly = 1) { familiar.attack(tekton, any()) }
+        // And a form that lost its option ends the fight.
+        every { tekton.def } returns awake
+        every { tekton.getTransmogId() } returns 15252
+        assertFalse(Combat.canEngage(familiar, tekton))
+    }
 }
