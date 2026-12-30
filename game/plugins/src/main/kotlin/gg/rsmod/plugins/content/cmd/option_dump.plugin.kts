@@ -96,7 +96,7 @@ gg.rsmod.game.CommandServerCommands.handlers["optall"] = { w, a ->
         if (closed.isUnavailable(ids, obj.tile.x, obj.tile.z, obj.tile.height)) return "closed"
         if (def.name.equals("Fairy ring", ignoreCase = true) && wanted == "use") return "fairy"
         if (ladders.isLadder(def)) {
-            val directions = ladders.optionDirection(option)?.let { listOf(it) } ?: if (wanted == "climb") ladders.Direction.values().toList() else emptyList()
+            val directions = ladders.optionDirection(option)?.let { listOf(it) } ?: if (wanted == "climb") gg.rsmod.plugins.content.mechanics.ladders.GenericLadders.Direction.values().toList() else emptyList()
             val around = listOf(obj.tile, obj.tile.transform(1, 0), obj.tile.transform(-1, 0), obj.tile.transform(0, 1), obj.tile.transform(0, -1))
             if (directions.any { d -> around.any { ladders.destination(w, obj, it, d) != null } }) return "ladder"
         }
