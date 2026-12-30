@@ -4,6 +4,7 @@ import gg.rsmod.game.model.attr.INTERACTING_PLAYER_ATTR
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
 import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
+import gg.rsmod.plugins.content.mechanics.pvp.PvpSkull
 import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
 import java.lang.ref.WeakReference
 
@@ -93,23 +94,25 @@ fun sendToAbyss(
         p.playSound(Sfx.CURSE_HIT)
         p.moveTo(targetTile)
         p.setCurrentPrayerPoints(0)
+        PvpSkull.onAbyssEntered(p)
     }
 }
 
+// Prices: OSRS Wiki "Battle Runes" (storeline, the Mage of Zamorak's stock of 100 / 50); were the 667 cache values.
 create_shop(
     "Battle Runes",
     currency = CoinCurrency(),
     purchasePolicy = PurchasePolicy.BUY_STOCK,
     containsSamples = false,
 ) {
-    items[0] = ShopItem(Items.FIRE_RUNE, amount = 100, sellPrice = 17, buyPrice = 5)
-    items[1] = ShopItem(Items.WATER_RUNE, amount = 100, sellPrice = 17, buyPrice = 5)
-    items[2] = ShopItem(Items.AIR_RUNE, amount = 100, sellPrice = 17, buyPrice = 5)
-    items[3] = ShopItem(Items.EARTH_RUNE, amount = 100, sellPrice = 17, buyPrice = 5)
-    items[4] = ShopItem(Items.MIND_RUNE, amount = 100, sellPrice = 3, buyPrice = 5)
-    items[5] = ShopItem(Items.BODY_RUNE, amount = 100, sellPrice = 3, buyPrice = 5)
-    items[6] = ShopItem(Items.CHAOS_RUNE, amount = 50, sellPrice = 140, buyPrice = 42)
-    items[7] = ShopItem(Items.DEATH_RUNE, amount = 50, sellPrice = 310, buyPrice = 93)
+    items[0] = ShopItem(Items.FIRE_RUNE, amount = 100, sellPrice = 5, buyPrice = 1)
+    items[1] = ShopItem(Items.WATER_RUNE, amount = 100, sellPrice = 5, buyPrice = 1)
+    items[2] = ShopItem(Items.AIR_RUNE, amount = 100, sellPrice = 5, buyPrice = 1)
+    items[3] = ShopItem(Items.EARTH_RUNE, amount = 100, sellPrice = 5, buyPrice = 1)
+    items[4] = ShopItem(Items.MIND_RUNE, amount = 100, sellPrice = 3, buyPrice = 1)
+    items[5] = ShopItem(Items.BODY_RUNE, amount = 100, sellPrice = 3, buyPrice = 1)
+    items[6] = ShopItem(Items.CHAOS_RUNE, amount = 50, sellPrice = 117, buyPrice = 36)
+    items[7] = ShopItem(Items.DEATH_RUNE, amount = 50, sellPrice = 234, buyPrice = 72)
 }
 
 on_npc_option(npc = mageOfZamorak, option = "teleport") {

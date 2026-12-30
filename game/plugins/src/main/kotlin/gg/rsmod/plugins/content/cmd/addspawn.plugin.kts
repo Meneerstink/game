@@ -62,7 +62,8 @@ fun tryWithUsage(
         tryUnit.invoke(args)
     } catch (e: Exception) {
         player.message(failMessage, type = ChatMessageType.CONSOLE)
-        gg.rsmod.game.model.Trace.crash("addspawn command", e)
+        // No or wrong arguments is a typing mistake, not a crash; only a real failure of the command goes to the crash log.
+        if (e !is IllegalArgumentException && e !is IndexOutOfBoundsException) gg.rsmod.game.model.Trace.crash("staff command", e)
     }
 }
 

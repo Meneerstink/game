@@ -1157,11 +1157,6 @@
   usage: "::hotspot"
   description: "Show the current Wilderness hotspot (daily objective location)."
   example: "::hotspot"
-- name: house
-  rank: player
-  usage: "::house"
-  description: "Open the house (Construction) menu."
-  example: "::house"
 - name: osrsui
   rank: admin
   usage: "::osrsui toolstore | pethouse [n] | report [name] | costumes [piece] [n]"
@@ -1426,21 +1421,6 @@
   usage: "::vote"
   description: "Show the toplists to vote on: a vote casket (500,000 coins) per site every 12 hours, straight into your bank."
   example: "::vote"
-- name: bots
-  rank: moderator
-  usage: "::bots on|off|status"
-  description: "PK bots master switch (off = every bot disappears at once). Moderators: on/off/status. Admins also: max, loot, colour, gap, botfights, ignorestaff, idle, pvpzone, world, skillerlevel, xp. Always OFF after a restart."
-  example: "::bots on"
-- name: bot
-  rank: moderator
-  usage: "::bot spawn [1-5] | list | despawn <name|all> | tpto <name>"
-  description: "PK bots. Moderators: spawn a bot that fights you (difficulty 1-5, stand on a PvP tile), list, despawn, teleport to a bot. Admins also: arena, roam, do/profile/order (bots everywhere), gearme, curses, log."
-  example: "::bot spawn 3"
-- name: botduel
-  rank: moderator
-  usage: "::botduel [1-5] | stop"
-  description: "Level-matched practice fight against a PK bot; nobody loses items and it never gives XP or points."
-  example: "::botduel 3"
 - name: petheads
   rank: admin
   usage: "::petheads [from] [count] [ticks] | ::petheads npc <id> ..."

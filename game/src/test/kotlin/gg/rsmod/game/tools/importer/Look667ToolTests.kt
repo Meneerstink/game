@@ -57,7 +57,8 @@ class Look667ToolTests {
                 assertTrue(defs.get(AnimDef::class.java, shown.toInt()).frameLength > 0, "$npc $osrs -> $shown $remark")
             }
             rows("npcs.tsv").forEach { (npc, name, source) ->
-                assertEquals(name, defs.get(NpcDef::class.java, npc.toInt()).name)
+                // Owner 2026-12-30: every upgraded pet shows as "Upgr. <name>"; the list keeps the name of the import.
+                assertEquals(name.replace("Upgraded ", "Upgr. "), defs.get(NpcDef::class.java, npc.toInt()).name)
                 assertContentEquals(defs.get(NpcDef::class.java, source.toInt()).models, defs.get(NpcDef::class.java, npc.toInt()).models, "$npc $name")
             }
             rows("newnpcs.tsv").forEach { (copy, original, name) ->

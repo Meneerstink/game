@@ -67,7 +67,7 @@ val elderchaosdruidDrops = DropTableFactory.build {
         obj(Items.COINS_995, quantity = 250, slots = 6)
         obj(Items.VIAL_OF_WATER, quantity = 4, slots = 10)
         obj(Items.STEEL_LONGSWORD, quantity = 1, slots = 5)
-        nothing(2) // Missing item: Dark fishing bait; source quantity 10-24, chance 2/129.
+        obj(Items.DARK_FISHING_BAIT, 10..24, slots = 2)
         obj(Items.SNAPE_GRASS, quantity = 4, slots = 1)
         if (WildernessNpcDrops.observatory(player)) obj(Items.UNHOLY_MOULD, slots = 1)
         table(WildernessNpcDrops.druidHerbs, slots = 55)

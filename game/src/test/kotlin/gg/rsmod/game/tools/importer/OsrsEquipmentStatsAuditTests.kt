@@ -120,7 +120,9 @@ class OsrsEquipmentStatsAuditTests {
                 (24951 to "defence_magic") to -2, // Deadman's legs
                 (24956 to "attack_speed") to 4, // Starter staff
                 (25710 to "attack_speed") to 5, // Western banner 2
-            )
+            ) +
+                // The numbered crystal bow (4212, 4214-4223): the build has 0. 70 when full, 2 less for every tenth (night run 2026-12-30).
+                mapOf((4212 to "ranged_strength") to 70) + (0..9).associate { (4214 + it to "ranged_strength") to 70 - 2 * it }
 
         private fun OsrsEquipmentStatsAudit.Mismatch.isWikiValue(): Boolean = local != null && WIKI[localId to field] == local
 

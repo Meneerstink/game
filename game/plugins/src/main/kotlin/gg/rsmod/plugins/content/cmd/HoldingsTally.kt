@@ -99,7 +99,7 @@ object HoldingsTally {
         "boss_recovery_items" to { t, k, v -> json(t, k, v.toString()) },
         "mimic_recovery_items" to { t, k, v -> json(t, k, v.toString()) },
         "cox_unclaimed_reward" to { t, k, v -> CoxRewards.decode(v.toString()).forEach { t.add(k, it.item, it.amount.toLong()) } },
-        "cox_private_storage" to { t, k, v -> pairs(t, k, v.toString(), ',') },
+        "cox_private_storage" to { t, k, v -> LootKeys.decode(v.toString()).forEach { t.add(k, it) } },
         "toa_personal_reward" to { t, k, v -> ToaPersonalReward.decode(v.toString()).items.forEach { t.add(k, it.id, it.amount.toLong()) } },
         "osrs_gem_bag" to { t, k, v -> pairs(t, k, v.toString(), ',') },
         "p48_fish_barrel" to { t, k, v -> pairs(t, k, v.toString(), ',') },

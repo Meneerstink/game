@@ -2,6 +2,8 @@ package gg.rsmod.plugins.content.areas.poh
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.model.item.ItemAttribute
 import gg.rsmod.plugins.api.ext.message
 
 /**
@@ -195,6 +197,25 @@ object PohStorage {
         map.getValue(family).add(itemId)
         write(player, map)
     }
+
+    /**
+     * Moves one [itemId] from the inventory into [family]. Only a plain one: the room keeps ids, so an item with charges or a broken one (an
+     * item attribute) would come back whole or empty (TESTPLAN-3012, 229). False = the player carries no plain one.
+     */
+    fun storeFrom(
+        player: Player,
+        family: Family,
+        itemId: Int,
+    ): Boolean {
+        val slot = player.inventory.rawItems.indexOfFirst { it != null && it.id == itemId && isPlain(it) }
+        if (slot == -1) return false
+        val item = player.inventory[slot]!!
+        player.inventory[slot] = if (item.amount > 1) Item(item, item.amount - 1) else null
+        put(player, family, itemId)
+        return true
+    }
+
+    fun isPlain(item: Item): Boolean = item.attr.keys.all { it == ItemAttribute.BANK_TAB }
 
     /**
      * Owner 2026-10-10 removed the costume room from the house: everything still stored moves to the bank. An item the bank

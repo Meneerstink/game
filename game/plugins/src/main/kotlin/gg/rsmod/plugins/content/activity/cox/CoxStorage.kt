@@ -1,10 +1,13 @@
 package gg.rsmod.plugins.content.activity.cox
 
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.mechanics.pvp.LootKeys
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -37,7 +40,10 @@ object CoxStorage {
     private val SHARED_RANGES = listOf(307..307, 590..590, 952..952, 1265..1265, 1267..1267, 1349..1349, 1351..1351, 1523..1523, 2347..2347,
         5341..5341, 5343..5343, 10010..10010, 20800..20801, 20853..20853, 20855..20868, 20870..20883, 20901..20996, 21036..21036)
 
-    /** Private storage per account: "localId:amount,..." (persists; the mountain's unit hands it out). */
+    /**
+     * Private storage per account: "localId:amount[:ATTR=value;...],..." (persists; the mountain's unit hands it out). TESTPLAN-3012 (229): written
+     * by LootKeys.encode, so a charged weapon, a filled rune pouch or a broken item comes out exactly as it went in (it used to come out fresh / empty).
+     */
     val PRIVATE = AttributeKey<String>(persistenceKey = "cox_private_storage")
 
     /**
@@ -51,15 +57,14 @@ object CoxStorage {
 
     private data class View(val shared: Boolean, val size: Int, val mount: Boolean, val raidId: Long)
     private val views = ConcurrentHashMap<String, View>()
-    private val shared = ConcurrentHashMap<Long, MutableList<IntArray>>()
+    private val shared = ConcurrentHashMap<Long, MutableList<Item>>()
     private val tiers = ConcurrentHashMap<Long, Int>()
 
     private fun key(p: Player) = p.username.lowercase()
 
-    fun privateItems(p: Player): MutableList<IntArray> =
-        p.attr[PRIVATE].orEmpty().split(',').filter { it.contains(':') }.map { e -> e.split(':').let { intArrayOf(it[0].toInt(), it[1].toInt()) } }.toMutableList()
+    fun privateItems(p: Player): MutableList<Item> = LootKeys.decode(p.attr[PRIVATE].orEmpty()).toMutableList()
 
-    private fun savePrivate(p: Player, items: List<IntArray>) { p.attr[PRIVATE] = items.joinToString(",") { "${it[0]}:${it[1]}" } }
+    private fun savePrivate(p: Player, items: List<Item>) { p.attr[PRIVATE] = LootKeys.encode(items) }
 
     private fun stackable(p: Player, id: Int) = p.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, id).let { it.stackable || it.noted }
 
@@ -70,7 +75,7 @@ object CoxStorage {
     fun clearRaidItems(p: Player) {
         val raidOnly = CoxRaids.raidOnlyLocal()
         val items = privateItems(p)
-        if (items.removeAll { it[0] in raidOnly }) savePrivate(p, items)
+        if (items.removeAll { it.id in raidOnly }) savePrivate(p, items)
         p.attr.remove(PRIVATE_RAID)
     }
 
@@ -135,13 +140,13 @@ object CoxStorage {
         val iface = CoxInterfaces.of(if (v.shared) 550 else 271) ?: return
         val first = if (v.shared) SHARED_SLOTS else PRIVATE_SLOTS
         val shown = if (v.shared) SHARED_SHOWN else PRIVATE_SHOWN
-        val list: List<IntArray> = if (v.shared) shared[v.raidId].orEmpty() else privateItems(p)
+        val list: List<Item> = if (v.shared) shared[v.raidId].orEmpty() else privateItems(p)
         for (s in 0 until shown) {
             val e = list.getOrNull(s)
             if (e == null) p.setComponentHidden(iface, first + s, true)
             else {
                 // HERCONTROLE-COX 08: OSRS "Withdraw-1 <col=ff9040>Item" (the 667 client only shows the component's opbase).
-                p.setComponentItemNamed(iface, first + s, e[0], e[1])
+                p.setComponentItemNamed(iface, first + s, e.id, e.amount)
                 p.setComponentHidden(iface, first + s, false)
             }
         }
@@ -150,15 +155,60 @@ object CoxStorage {
 
     // ------------------------------------------------------------------ moving items
 
-    private fun add(list: MutableList<IntArray>, size: Int, id: Int, amount: Int, stack: Boolean): Int {
-        if (stack) {
-            list.firstOrNull { it[0] == id }?.let { it[1] += amount; return amount }
-            if (list.size >= size) return 0
-            list += intArrayOf(id, amount); return amount
+    private fun add(list: MutableList<Item>, size: Int, id: Int, amount: Int, stack: Boolean) {
+        val held = if (stack) list.firstOrNull { it.id == id && !it.hasAnyAttr() && it.amount <= Int.MAX_VALUE - amount } else null
+        when {
+            held != null -> held.amount += amount
+            stack -> if (list.size < size) list += Item(id, amount)
+            else -> repeat(minOf(amount, size - list.size).coerceAtLeast(0)) { list += Item(id, 1) }
         }
-        val n = minOf(amount, size - list.size).coerceAtLeast(0)
-        repeat(n) { list += intArrayOf(id, 1) }
-        return n
+    }
+
+    /** Moves up to [amount] of the item in [slot] (that slot first) from [from] into [list], attributes and all; returns how many moved. */
+    internal fun store(from: ItemContainer, slot: Int, amount: Int, list: MutableList<Item>, size: Int, stack: Boolean): Int {
+        val id = from[slot]?.id ?: return 0
+        var left = amount
+        for (s in listOf(slot) + (0 until from.capacity).filter { it != slot }) {
+            if (left <= 0) break
+            val item = from[s]?.takeIf { it.id == id } ?: continue
+            if (stack && !item.hasAnyAttr()) {
+                val held = list.firstOrNull { it.id == id && !it.hasAnyAttr() }
+                val room = if (held != null) Int.MAX_VALUE - held.amount else if (list.size < size) Int.MAX_VALUE else 0
+                val n = minOf(item.amount, left, room)
+                if (n <= 0) break
+                if (held != null) held.amount += n else list += Item(id, n)
+                from[s] = if (n == item.amount) null else Item(item, item.amount - n)
+                left -= n
+            } else {
+                if (list.size >= size) break
+                list += Item(item)
+                from[s] = null
+                left -= item.amount
+            }
+        }
+        return amount - left
+    }
+
+    /** Moves up to [amount] of the item in storage slot [slot] (that slot first, then the last ones) from [list] into [to]; returns how many moved. */
+    internal fun take(list: MutableList<Item>, slot: Int, amount: Int, to: ItemContainer, stack: Boolean): Int {
+        val first = list.getOrNull(slot) ?: return 0
+        var left = amount
+        for (item in listOf(first) + list.filter { it.id == first.id && it !== first }.reversed()) {
+            if (left <= 0) break
+            if (stack && !item.hasAnyAttr()) {
+                val n = minOf(item.amount, left, Int.MAX_VALUE - to.getItemCount(item.id))
+                if (n <= 0 || !to.add(item.id, n, applyCreationRedirect = false).hasSucceeded()) break
+                item.amount -= n
+                left -= n
+            } else {
+                val free = (0 until to.capacity).firstOrNull { to[it] == null } ?: break
+                to[free] = Item(item)
+                left -= item.amount
+                item.amount = 0
+            }
+        }
+        list.removeAll { it.amount <= 0 }
+        return amount - left
     }
 
     /** From the side panel: [slot] of the inventory, [amount] (Int.MAX_VALUE = all). */
@@ -170,10 +220,8 @@ object CoxStorage {
         if (id == CoxIds.item(KINDLING)) { p.message("You can't store kindling."); return }
         if (v.shared && !sharedTakes(id)) { p.message("The shared storage unit cannot hold that item."); return }
         val list = if (v.shared) shared.getOrPut(v.raidId) { mutableListOf() } else privateItems(p)
-        val want = minOf(amount, p.inventory.getItemCount(id))
-        val stored = add(list, v.size, id, want, stackable(p, id))
+        val stored = store(p.inventory, slot, minOf(amount, p.inventory.getItemCount(id)), list, v.size, stackable(p, id))
         if (stored <= 0) { p.message(if (v.shared) "The shared storage is full." else "Not enough space in your private storage."); return }
-        p.inventory.remove(id, stored)
         if (!v.shared) { savePrivate(p, list); if (id in CoxRaids.raidOnlyLocal()) p.attr[PRIVATE_RAID] = tag(v.raidId) }
         if (v.shared) p.world.players.entries.filterNotNull().filter { views[key(it)]?.let { o -> o.shared && o.raidId == v.raidId } == true }.forEach { refresh(it) }
         else refresh(p)
@@ -183,22 +231,10 @@ object CoxStorage {
     fun withdraw(p: Player, slot: Int, amount: Int) {
         val v = views[key(p)] ?: return
         val list = if (v.shared) shared[v.raidId] ?: return else privateItems(p)
-        val id = list.getOrNull(slot)?.get(0) ?: return
-        val have = list.filter { it[0] == id }.sumOf { it[1] }
-        val stack = stackable(p, id)
-        val room = if (stack) (if (p.inventory.contains(id) || p.inventory.freeSlotCount > 0) Int.MAX_VALUE else 0) else p.inventory.freeSlotCount
-        val want = minOf(amount, have, room)
-        if (want <= 0) { p.message("Not enough space in your inventory."); return }
-        // Into the inventory first, out of the storage after: a failed add (a full stack) must never lose the items.
-        if (!p.inventory.add(id, want).hasSucceeded()) { p.message("Not enough space in your inventory."); return }
-        var left = want
-        val it = list.listIterator(list.size)
-        while (it.hasPrevious() && left > 0) {
-            val e = it.previous()
-            if (e[0] != id) continue
-            val out = minOf(e[1], left); e[1] -= out; left -= out
-            if (e[1] <= 0) it.remove()
-        }
+        val id = list.getOrNull(slot)?.id ?: return
+        val have = list.filter { it.id == id }.sumOf { it.amount.toLong() }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val moved = take(list, slot, minOf(amount, have), p.inventory, stackable(p, id))
+        if (moved <= 0) { p.message("Not enough space in your inventory."); return }
         if (!v.shared) savePrivate(p, list)
         if (v.shared) p.world.players.entries.filterNotNull().filter { views[key(it)]?.let { o -> o.shared && o.raidId == v.raidId } == true }.forEach { refresh(it) }
         else refresh(p)

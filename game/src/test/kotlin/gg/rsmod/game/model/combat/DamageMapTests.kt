@@ -50,7 +50,7 @@ class DamageMapTests {
         val source = source("src/main/kotlin/gg/rsmod/game/action/PlayerDeathAction.kt")
 
         assertTrue("player.damageMap.getMostDamage(KILL_CREDIT_WINDOW_CYCLES)" in source)
-        assertTrue("private const val KILL_CREDIT_WINDOW_CYCLES = 100" in source)
+        assertTrue("const val KILL_CREDIT_WINDOW_CYCLES = 100" in source)
         assertTrue("player.damageMap.reset()" in source)
     }
 

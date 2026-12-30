@@ -51,6 +51,20 @@ class PvpSkullTests {
     }
 
     @Test
+    fun `entering the Abyss skulls the player for 5 minutes and entering again starts the timer over`() {
+        val home = Tile(3140, 3640, 0)
+        val player = newPlayer(tile = home, home = home)
+
+        PvpSkull.onAbyssEntered(player)
+
+        assertTrue(PvpSkull.isSkulled(player))
+        assertEquals(PvpSkull.SKULL_DURATION_CYCLES, player.timers[SKULL_ICON_DURATION_TIMER])
+        player.timers[SKULL_ICON_DURATION_TIMER] = 40
+        PvpSkull.onAbyssEntered(player)
+        assertEquals(PvpSkull.SKULL_DURATION_CYCLES, player.timers[SKULL_ICON_DURATION_TIMER])
+    }
+
+    @Test
     fun `attacking again while already skulled resets the timer back to 5 minutes`() {
         val home = Tile(3140, 3640, 0)
         val attacker = newPlayer(tile = home, home = home)

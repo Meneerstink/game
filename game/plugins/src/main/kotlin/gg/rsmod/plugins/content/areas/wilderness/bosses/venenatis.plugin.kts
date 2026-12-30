@@ -280,7 +280,7 @@ set_combat_def(npc = VenenatisCombat.SPINDEL) {
 
 spawn_npc(npc = VenenatisCombat.SPINDEL, x = VenenatisCombat.SPINDEL_ARENA.spawn.x, z = VenenatisCombat.SPINDEL_ARENA.spawn.z, height = VenenatisCombat.SPINDEL_ARENA.spawn.height, walkRadius = 0)
 
-// OSRS Wiki "Spindel" drops (2026-11-02). Not ported: Dark fishing bait (1/128 - not in this game, left as nothing), Brimstone key
+// OSRS Wiki "Spindel" drops (2026-11-02). Not ported: Brimstone key
 // (Konar only), Wilderness Slayer tertiaries. The pet (Venenatis spiderling 1/2,800) is rolled by Pets (pet_tiers.tsv).
 val spindelDrops =
     DropTableFactory.build {
@@ -328,7 +328,7 @@ val spindelDrops =
             obj(Items.COINS_995, quantity = 14_000, slots = 21)
             obj(Items.SUPERCOMPOST_NOTED, quantity = 60, slots = 4)
             obj(Items.ANTIPOISON_4_NOTED_5953, quantity = 6, slots = 3) // OSRS "Antidote++(4)" = the 667 Antipoison++ (4)
-            nothing(1) // Dark fishing bait (not in this game)
+            obj(Items.DARK_FISHING_BAIT, quantity = 200, slots = 1)
             obj(Items.MAGIC_SEED, slots = 1)
             obj(Items.PALM_TREE_SEED, slots = 1)
         }

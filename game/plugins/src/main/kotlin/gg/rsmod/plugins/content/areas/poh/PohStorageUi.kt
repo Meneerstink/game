@@ -142,7 +142,7 @@ object PohStorageUi {
             player.message("You take the item from the box.")
             return
         }
-        val carried = set.ids.filter { player.inventory.contains(it) }
+        val carried = set.ids.filter { id -> player.inventory.rawItems.any { it != null && it.id == id && PohStorage.isPlain(it) } }
         if (carried.isEmpty()) {
             player.message("You don't have that item in your inventory.")
             return
@@ -167,7 +167,7 @@ object PohStorageUi {
             return
         }
         carried.forEach { id ->
-            if (player.inventory.remove(id).hasSucceeded()) PohStorage.put(player, set.family, id)
+            PohStorage.storeFrom(player, set.family, id)
         }
         player.message("You put the item into the box.")
     }
