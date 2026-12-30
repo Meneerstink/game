@@ -104,7 +104,7 @@ enum class SmithingType(
     TYPE_WIRE(
         barRequirement = 1,
         componentId = 83,
-        buttonIds = arrayOf(96, 95, 94, 93),
+        buttonIds = arrayOf(88, 87, 86, 85),
         producedAmount = 1,
     ),
 
@@ -204,7 +204,7 @@ enum class SmithingType(
     TYPE_GRAPPLE_TIP(
         barRequirement = 1,
         componentId = 171,
-        buttonIds = arrayOf(175, 176, 174, 173, 172),
+        buttonIds = arrayOf(176, 175, 174, 173),
         producedAmount = 1,
     ),
 
@@ -214,7 +214,7 @@ enum class SmithingType(
     TYPE_STUDS(
         barRequirement = 1,
         componentId = 99,
-        buttonIds = arrayOf(96, 95, 94, 93),
+        buttonIds = arrayOf(104, 103, 102, 101),
         producedAmount = 1,
     ),
 

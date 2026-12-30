@@ -86,4 +86,12 @@ class SmithingUiTests {
         assertEquals("Smith <col=ff9040>Bronze dagger</col>", SmithingUi.opText(dagger, "Bronze dagger"))
         for (kinds in SmithingUi.SLOT_TYPES.values) kinds.forEach { assertTrue(it in SmithingUi.LABELS, "label for $it") }
     }
+
+    /** Audit 30-12: in the 667 window (300) wire and studs listened to the buttons of the iron spit, and "Make 1" grapple tip made five. */
+    @Test
+    fun `every product of the 667 smithing window has its own four buttons`() {
+        gg.rsmod.plugins.content.skills.smithing.data.SmithingType.values().filter { it.componentId > 0 }.forEach {
+            assertEquals(listOf(it.componentId + 5, it.componentId + 4, it.componentId + 3, it.componentId + 2), it.buttonIds.toList(), it.name)
+        }
+    }
 }
