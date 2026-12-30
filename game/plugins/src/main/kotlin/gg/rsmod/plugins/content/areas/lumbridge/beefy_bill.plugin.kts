@@ -155,12 +155,7 @@ fun flourExchange(flourexchange: QueueTask) {
             )
         ) {
             FIRST_OPTION -> { // Handles the removal and addition of items from inventory to bank
-                player.inventory.remove(
-                    item = Item(Items.POT_OF_FLOUR, amount = playerflourcount),
-                    assureFullRemoval = true,
-                )
-                player.bank.add(item = Items.POT_OF_FLOUR, amount = bankflourcount, assureFullInsertion = true)
-                chatNpc("Pleasure doing business with ya, mate!")
+                sendToBank(player, Items.POT_OF_FLOUR, playerflourcount, bankflourcount)
             }
             SECOND_OPTION -> {
                 // terminate
@@ -192,13 +187,10 @@ on_item_on_npc(Items.POT_OF_FLOUR, Npcs.BEEFY_BILL) {
     }
 }
 
-/** Nothing moves unless all of it can: a full bank used to swallow the whole load, a smaller pack than counted used to double it. */
 suspend fun QueueTask.sendToBank(player: Player, item: Int, carried: Int, banked: Int) {
-    if (player.inventory.getItemCount(item) < carried) return
-    if (player.bank.add(item = item, amount = banked, assureFullInsertion = true).hasFailed()) {
-        player.message("There is not enough space left in your bank.")
-        return
+    when (BeefyBank.send(player.inventory, player.bank, item, carried, banked)) {
+        BeefyBank.Result.DONE -> chatNpc("Pleasure doing business with ya, mate!")
+        BeefyBank.Result.BANK_FULL -> player.message("There is not enough space left in your bank.")
+        BeefyBank.Result.LOAD_CHANGED -> Unit
     }
-    player.inventory.remove(item = item, amount = carried, assureFullRemoval = true)
-    chatNpc("Pleasure doing business with ya, mate!")
 }

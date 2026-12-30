@@ -120,7 +120,7 @@ object ObjectPathAction {
     }
 
     /** The definition of the form this player sees; an object hidden for them (transform -1) falls back to its own (audit 30-12: a click on one crashed). */
-    private fun shownDef(player: Player, obj: GameObject, transformedId: Int): ObjectDef =
+    internal fun shownDef(player: Player, obj: GameObject, transformedId: Int): ObjectDef =
         player.world.definitions.getNullable(ObjectDef::class.java, transformedId) ?: player.world.definitions.get(ObjectDef::class.java, obj.id)
 
     val itemOnObjectPlugin: Plugin.() -> Unit = {

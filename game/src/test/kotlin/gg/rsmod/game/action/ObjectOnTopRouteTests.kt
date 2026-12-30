@@ -63,6 +63,18 @@ class ObjectOnTopRouteTests {
         assertEquals(stairs.tile.step(Direction.WEST), plan.route.tail)
     }
 
+    /** Audit 30-12: a varbit can hide an object from one player (transform -1); his click on it crashed the action. */
+    @Test
+    fun `an object hidden from this player falls back to its own definition`() {
+        val own = ObjectDef(STAIRS).apply { name = "Stairs" }
+        val definitions = mockk<DefinitionSet>()
+        every { definitions.getNullable(ObjectDef::class.java, -1) } returns null
+        every { definitions.get(ObjectDef::class.java, STAIRS) } returns own
+        val player = mockk<Player>(relaxed = true)
+        every { player.world.definitions } returns definitions
+        assertEquals(own, ObjectPathAction.shownDef(player, stairs, -1))
+    }
+
     private fun plan(
         standing: Tile,
         closed: List<Tile>,
