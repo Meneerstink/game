@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.activity.shooting_star
 
-import gg.rsmod.plugins.api.ext.getCurrentLifepoints
 import gg.rsmod.plugins.api.ext.addXp
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.game.model.entity.Player
@@ -60,7 +59,7 @@ object ShootingStarHandler {
             val tile = ShootingStarState.tile ?: return@queue
             val nearby = world.players.entries.filterNotNull().filter { it.tile.getDistance(tile) <= 1 }
             nearby.forEach { p ->
-                p.hit(damage = RANDOM.nextInt(10, 51).coerceAtMost(p.getCurrentLifepoints() / 2)) // Void: 10 to 50; never the end of anybody // Void ShootingStar.kt: 10 to 49 of 990 life points
+                p.hit(damage = RANDOM.nextInt(10, 51).coerceAtMost(p.getCurrentLifepoints() / 2)) // Void ShootingStar.kt: 10 to 50 of 990 life points; never the end of anybody
             }
             val obj = DynamicObject(ShootingStarTierObjects[tierIndex], 10, 0, tile)
             world.spawn(obj)

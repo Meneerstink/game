@@ -1,7 +1,10 @@
 package gg.rsmod.plugins.content.activity.shooting_star
 
+import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
+import gg.rsmod.plugins.api.cfg.Npcs
+import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -21,6 +24,7 @@ class ShootingStarLayerTests {
 
     @Test fun `an empty layer makes the star one size smaller and the last one frees the sprite`() {
         val world = mockk<World>(relaxed = true)
+        every { world.definitions.get(NpcDef::class.java, Npcs.STAR_SPRITE) } returns NpcDef(Npcs.STAR_SPRITE)
         ShootingStarState.tile = Tile(3276, 3174)
         ShootingStarState.tierIndex = StarLayer.SIZE_2.ordinal
         repeat(StarLayer.SIZE_2.stardust - 1) { ShootingStarHandler.onOreCollected(world) }
