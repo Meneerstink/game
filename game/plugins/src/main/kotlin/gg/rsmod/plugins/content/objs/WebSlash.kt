@@ -16,4 +16,16 @@ object WebSlash {
 
     /** Every weapon class that cuts a web. */
     val SLASHING: Set<WeaponType> = WeaponType.values().filter(::canSlash).toSet()
+
+    /**
+     * Audit 30-12, OSRS Wiki "Web" (Mod Ash): the chance in percent that a blade cuts the web. A knife 50; a weapon 20 from +1 slash, its slash bonus
+     * from +20 to +99 (a slash sword at least 50), always from +100. The old rule grew tired: after three webs it could not succeed for a while.
+     */
+    fun weaponChance(type: WeaponType, slashBonus: Int): Int {
+        if (type !in SLASHING || type == WeaponType.SALAMANDER) return 0
+        val scaled = if (slashBonus >= 20) slashBonus.coerceAtMost(100) else 20
+        return if (type == WeaponType.LONG_SWORD) scaled.coerceAtLeast(KNIFE) else scaled
+    }
+
+    const val KNIFE = 50
 }

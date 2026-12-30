@@ -334,6 +334,9 @@ enum class PotteryData(
             return all.firstOrNull { (_, p) -> p.fired != -1 } ?: all.firstOrNull()
         }
 
+        /** What of the [carried] items can go in the oven, each piece once. */
+        fun ovenPieces(carried: List<Int>): List<Int> = carried.distinct().filter { id -> find(id)?.second?.let { it.unfired == id && it.fired != -1 } == true }
+
         fun findPotteryDataByItem(item: Int): PotteryData? = find(item)?.first
 
         fun findPotteryItemByItem(item: Int): PotteryItem? = find(item)?.second

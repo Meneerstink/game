@@ -22,7 +22,8 @@ listOf(Objs.CABBAGE_1161, 22301, 11494).forEach { cabbage -> on_obj_option(obj =
                         .get(AnimDef::class.java, Anims.REACH_DOWN)
                         .cycleLength,
                 )
-                player.inventory.add(item = item)
+                // Two players picking the same plant: only the first gets it.
+                if (!obj.isSpawned(world) || !player.inventory.add(item = item).hasSucceeded()) return@queue
                 player.playSound(Sfx.PICK2)
                 world.remove(obj)
                 world.queue {

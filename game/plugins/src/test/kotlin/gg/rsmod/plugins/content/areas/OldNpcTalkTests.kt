@@ -100,4 +100,13 @@ class OldNpcTalkTests {
         assertEquals(250_000, AncientArtifacts.sellAll(bag))
         assertEquals(Items.ANCIENT_STATUETTE, bag[1]!!.id)
     }
+
+    @Test
+    fun `the pottery oven offers pottery and no unfinished potions`() {
+        val carried = listOf(Items.GUAM_POTION_UNF, Items.POT_UNFIRED, Items.POT_UNFIRED, Items.EMPTY_POT, Items.CRACKED_FISHING_URN_UNF, Items.CLAY_RING_UNFIRED)
+        assertEquals(
+            listOf(Items.POT_UNFIRED, Items.CRACKED_FISHING_URN_UNF, Items.CLAY_RING_UNFIRED),
+            gg.rsmod.plugins.content.skills.crafting.pottery.PotteryData.ovenPieces(carried),
+        )
+    }
 }
