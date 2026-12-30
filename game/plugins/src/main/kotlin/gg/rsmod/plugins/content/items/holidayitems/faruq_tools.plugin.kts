@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.items.holidayitems
 
+import gg.rsmod.plugins.content.items.books.openBook
 import gg.rsmod.plugins.content.items.holidayitems.FaruqTools.Check
 
 // Ticker
