@@ -1,6 +1,9 @@
 package gg.rsmod.plugins.content.scrolls
 
-gg.rsmod.game.message.handler.OpHeld5Handler.configureFloor = { ClueGroundItems.configure(it, playerDrop = true) }
+gg.rsmod.game.message.handler.OpHeld5Handler.configureFloor = { floor ->
+    ClueGroundItems.configure(floor, playerDrop = true)
+    gg.rsmod.plugins.content.items.drop.WildernessDrops.configure(world.definitions, floor)
+}
 
 ClueContainers.boxes.forEach { (tier, osrs) ->
     ClueItems.local(osrs)?.let { id ->
