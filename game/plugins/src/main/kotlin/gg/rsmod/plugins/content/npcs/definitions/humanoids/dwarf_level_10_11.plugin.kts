@@ -102,7 +102,7 @@ idsLevel11.forEach {
             respawnDelay = 50
         }
         stats {
-            hitpoints = 180
+            hitpoints = 160 // OSRS Wiki "Dwarf" level 11
             attack = 8
             strength = 8
             defence = 8

@@ -135,7 +135,8 @@ set_combat_def(npc = NEX) {
 
 
 /**
- * Fumus, Umbra, Cruor and Glacies. Lifepoints/stats from the Matrix 718 definitions (Novite donor);
+ * Fumus, Umbra, Cruor and Glacies. Lifepoints, levels and defences: OSRS Wiki "Fumus" / "Umbra" / "Cruor" / "Glacies" (each weak to one
+ * style). `attack` is their magic level, because they only cast;
  * the minions share Nex's model rig and therefore her animation set.
  */
 NexMinionIds.forEach { id ->
@@ -146,19 +147,19 @@ NexMinionIds.forEach { id ->
             respawnDelay = 150
         }
         stats {
-            hitpoints = 6000
-            attack = 147
-            strength = 155
-            defence = 147
-            magic = 147
+            hitpoints = 5000
+            attack = 200
+            strength = 1
+            defence = 200
+            magic = 200
             ranged = 1
         }
         bonuses {
-            defenceStab = 60
-            defenceSlash = 60
-            defenceCrush = 60
-            defenceMagic = 60
-            defenceRanged = 60
+            defenceStab = if (id == Npcs.FUMUS) 25 else 100
+            defenceSlash = if (id == Npcs.CRUOR) 25 else 100
+            defenceCrush = if (id == Npcs.GLACIES) 25 else 100
+            defenceMagic = 150
+            defenceRanged = if (id == Npcs.UMBRA) 25 else 50
         }
         anims {
             attack = 6986
