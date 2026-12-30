@@ -46,7 +46,7 @@ class PohFixedRoomsTests {
         ) = PohConstruct.returnedItems(hotspot, PohFurniture.DECOS.getValue(deco))
         assertEquals(listOf(4071 to 1, 4069 to 1, 4072 to 1), back("ARMOUR_SPACE1", "CW_ARMOUR1"))
         assertTrue(back("FIREPLACE", "CW_ARMOUR1").isEmpty(), "an ordinary piece gives nothing back")
-        val frame = setOf(Items.PLANK, Items.OAK_PLANK, Items.TEAK_PLANK, Items.MAHOGANY_PLANK, Items.GOLD_LEAF, PohBuild.ANY_NAILS)
+        val frame = setOf(Items.PLANK, Items.OAK_PLANK, Items.TEAK_PLANK, Items.MAHOGANY_PLANK, Items.GOLD_LEAF_8784, PohBuild.ANY_NAILS)
         listOf("ARMOUR_SPACE", "ARMOUR_SPACE1", "ARMOUR_SPACE2", "HEAD_TROPHY", "FISHING_TROPHY", "GUILD_TROPHY", "SWORD", "NEXUS_AMULET").forEach { key ->
             val hotspot = assertNotNull(PohFurniture.HOTSPOTS.firstOrNull { it.key == key }, key)
             hotspot.decos.filterNotNull().forEach { deco ->

@@ -163,10 +163,21 @@ class PohServantTests {
     /** CON99-BUTLER-ALLES-BANK (owner 28-11, Deadman): the butler banks building materials and logs only, never loot. */
     @Test
     fun `butler banks only building materials`() {
-        listOf(Items.PLANK, Items.TEAK_PLANK, Items.BOLT_OF_CLOTH, Items.GOLD_LEAF, Items.MARBLE_BLOCK, Items.OAK_LOGS).forEach {
+        listOf(Items.PLANK, Items.TEAK_PLANK, Items.BOLT_OF_CLOTH, Items.GOLD_LEAF_8784, Items.MARBLE_BLOCK, Items.OAK_LOGS).forEach {
             kotlin.test.assertTrue(PohServant.bankable(it), "item $it")
         }
         listOf(Items.ABYSSAL_WHIP, Items.COINS_995, Items.SHARK, Items.DRAGON_BONES).forEach { assertFalse(PohServant.bankable(it), "item $it") }
+    }
+
+    /** The butler carries the gold leaf (8784) and magic stone (8788) that furniture is built with, not their quest namesakes (4692, 4703). */
+    @Test
+    fun `the butler fetches the materials that the furniture really needs`() {
+        val used = PohFurniture.DECOS.values.flatMap { deco -> deco.materials.map { it.first } }.toSet()
+        listOf(8784, 8788).forEach {
+            kotlin.test.assertTrue(it in used, "furniture uses $it")
+            kotlin.test.assertTrue(it in PohServant.FETCHABLE, "the butler fetches $it")
+        }
+        listOf(4692, 4703).forEach { assertFalse(it in PohServant.FETCHABLE || it in used, "quest item $it") }
     }
 
     @Test

@@ -54,7 +54,7 @@ object PohBuild {
             Piece(13296, "Teak table", 38, 360.0, listOf(Items.TEAK_PLANK to 4)),
             Piece(13297, "Carved teak table", 45, 600.0, listOf(Items.TEAK_PLANK to 6, Items.BOLT_OF_CLOTH to 4)),
             Piece(13298, "Mahogany table", 52, 840.0, listOf(Items.MAHOGANY_PLANK to 6)),
-            Piece(13299, "Opulent table", 72, 3100.0, listOf(Items.MAHOGANY_PLANK to 6, Items.BOLT_OF_CLOTH to 4, Items.GOLD_LEAF to 4, Items.MARBLE_BLOCK to 2)),
+            Piece(13299, "Opulent table", 72, 3100.0, listOf(Items.MAHOGANY_PLANK to 6, Items.BOLT_OF_CLOTH to 4, Items.GOLD_LEAF_8784 to 4, Items.MARBLE_BLOCK to 2)),
         )
 
     /**

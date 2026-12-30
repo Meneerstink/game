@@ -671,7 +671,7 @@ object PohConstruct {
     private val RETURNING = setOf("ARMOUR_SPACE", "ARMOUR_SPACE1", "ARMOUR_SPACE2", "HEAD_TROPHY", "FISHING_TROPHY", "GUILD_TROPHY", "SWORD", "NEXUS_AMULET")
 
     /** What such a piece is made of besides that (planks, gold leaf, the talisman's lizardman fangs): used up. */
-    private val FRAME = setOf(24919, Items.PLANK, Items.OAK_PLANK, Items.TEAK_PLANK, Items.MAHOGANY_PLANK, Items.GOLD_LEAF, PohBuild.ANY_NAILS)
+    private val FRAME = setOf(24919, Items.PLANK, Items.OAK_PLANK, Items.TEAK_PLANK, Items.MAHOGANY_PLANK, Items.GOLD_LEAF_8784, PohBuild.ANY_NAILS)
 
     internal fun returnedItems(
         hotspot: String,

@@ -256,7 +256,7 @@ object PohServant {
     val FETCHABLE =
         listOf(
             Items.PLANK, Items.OAK_PLANK, Items.TEAK_PLANK, Items.MAHOGANY_PLANK, Items.SOFT_CLAY, Items.LIMESTONE_BRICK,
-            Items.STEEL_BAR, Items.BOLT_OF_CLOTH, Items.GOLD_LEAF, Items.MARBLE_BLOCK, Items.MAGIC_STONE,
+            Items.STEEL_BAR, Items.BOLT_OF_CLOTH, Items.GOLD_LEAF_8784, Items.MARBLE_BLOCK, Items.MAGIC_STONE_8788,
         )
 
     /**
