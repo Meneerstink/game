@@ -1,6 +1,7 @@
 # PETS-9-2712: who may have which fighting pet (PetAccess.kt). Change the word, restart the server; nothing else is needed.
 # LEGENDARY = free from Perdu with 78 Legendary | MEMBER = free from Perdu with 78 Member | LOS = sold on its own, for good
-# GRATIS = free from Perdu for everybody | DICHT = closed: only an admin gets it (::fightpet) and brings it out
+# GRATIS = free from Perdu for everybody | STARTER = only for whoever chose it from Death's Delegate (Scrap and Knockout Bob are also free from Perdu)
+# DICHT = closed: only an admin gets it (::fightpet) and brings it out
 # name	access
 Blighted Ahrim	LEGENDARY
 1 HP Dharok	LEGENDARY
@@ -8,7 +9,7 @@ Vampire Guthan	LEGENDARY
 Karil the Silent	LEGENDARY
 Tank Torag	LEGENDARY
 Verac the Merciless	LEGENDARY
-Lil' Chicken	DICHT
+Lil' Chicken	STARTER
 Crazy Gnome	DICHT
 Durial321	DICHT
 Lil' Dick	DICHT
@@ -38,7 +39,7 @@ Cold Blooded	DICHT
 Holy Smoke	DICHT
 Jack the Rusher	DICHT
 Scrap	GRATIS
-Sushi Chef	GRATIS
+Sushi Chef	LOS
 Knockout Bob	GRATIS
 Holy Pecker	DICHT
 Hot Wing	DICHT

@@ -126,7 +126,7 @@ class QueenPetsTests {
         for (four in FOUR) for (target in listOf(mockk<Npc>(relaxed = true), mockk<Player>(relaxed = true))) {
             val skeletons = if (four.special == FightingPet.Special.RAISE) PetCompanions.SKELETONS else 0
             val extra = BarrowsPets.maxHit(pet, four, target, special = true) + skeletons - BarrowsPets.maxHit(pet, four, target, special = false)
-            assertTrue(extra in 0..BarrowsPets.SPECIAL_EXTRA, "${four.petName}: +$extra")
+            assertTrue(extra in 0..3, "${four.petName}: +$extra")
         }
     }
 

@@ -45,15 +45,13 @@ class UniquePetsTests {
             PetVoices.load(File(DIR, "pet_voices.tsv"))
         }
 
-        val STARTERS = setOf<FightingPet>(UniquePet.SCRAP, UniquePet.SUSHI_CHEF)
-
-        /** Free from Perdu for everybody (owner 2026-12-29 "2 pets ook open"). */
-        val OPEN = listOf<FightingPet>(UniquePet.SCRAP, UniquePet.SUSHI_CHEF, UniquePet.KNOCKOUT_BOB)
+        /** Free from Perdu for everybody (owner 2026-12-29); Sushi Chef went to the Store on 2026-12-30. */
+        val OPEN = listOf<FightingPet>(UniquePet.SCRAP, UniquePet.KNOCKOUT_BOB)
 
         /** In the game for whoever has one, nobody gets them for nothing (owner 2026-12-29 about the seven funny ones: "volledig in de rsps"). */
         val LOOSE =
             setOf<FightingPet>(
-                UniquePet.SLIPPERY_STEVE, UniquePet.NANA, UniquePet.BANK_ROBBER, UniquePet.YOURE_FIRED, UniquePet.BROKE_BILLY, UniquePet.HEADLESS_BILLY, UniquePet.DEATH,
+                UniquePet.SLIPPERY_STEVE, UniquePet.NANA, UniquePet.BANK_ROBBER, UniquePet.YOURE_FIRED, UniquePet.BROKE_BILLY, UniquePet.HEADLESS_BILLY, UniquePet.DEATH, UniquePet.SUSHI_CHEF,
             )
 
         @AfterClass
@@ -66,13 +64,9 @@ class UniquePetsTests {
     private val access = PetAccess.parse(File(Paths.get("..", "..", "data", "cfg", "pets").toFile(), "pet_access.tsv").readLines())
 
     @Test
-    fun `his numbers, never higher than a Barrows pet, 6 ticks`() {
+    fun `42 of them, 6 ticks but Death`() {
         assertEquals(42, UniquePet.values().size)
-        assertEquals(listOf(4, 6, 5, 4, 5, 5, 7, 6, 5, 5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 5, 6, 5, 5, 6, 3, 3, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5), UniquePet.values().map { it.maxHit })
-        assertEquals(listOf(3, 4, 4, 3, 3, 3, 5, 4, 4, 4, 4, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 2, 2, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4), UniquePet.values().map { it.maxHitPlayers })
         assertTrue(UniquePet.values().all { it.speed == 6 || it == UniquePet.DEATH })
-        val strongest = BarrowsPets.Brother.values().maxOf { it.maxHitPlayers }
-        assertTrue(UniquePet.values().all { it.maxHitPlayers < strongest })
     }
 
     @Test
@@ -88,7 +82,7 @@ class UniquePetsTests {
     fun `every fighting pet has an access row, the brothers Legendary, the new ones closed`() {
         assertEquals(FightingPet.ALL.map { it.petName }.toSet(), access.keys)
         BarrowsPets.Brother.values().forEach { assertEquals(PetAccess.LEGENDARY, access[it.petName], it.petName) }
-        UniquePet.values().forEach { assertEquals(if (it in OPEN) PetAccess.GRATIS else if (it in LOOSE) PetAccess.LOS else PetAccess.DICHT, access[it.petName], it.petName) }
+        UniquePet.values().forEach { assertEquals(if (it in OPEN) PetAccess.GRATIS else if (it == UniquePet.LIL_CHICKEN) PetAccess.STARTER else if (it in LOOSE) PetAccess.LOS else PetAccess.DICHT, access[it.petName], it.petName) }
     }
 
     @Test
@@ -100,6 +94,7 @@ class UniquePetsTests {
             assertTrue(PetAccess.LEGENDARY.fromPerdu(legendary))
             assertEquals(BarrowsPets.Brother.values().toList<FightingPet>() + OPEN, FightingPet.ALL.filter { PetAccess.of(it).fromPerdu(legendary) })
             assertFalse(PetAccess.LOS.fromPerdu(legendary), "sold pets are not free")
+            assertTrue(PetAccess.STARTER.mayBringOut(mockk(relaxed = true)) && !PetAccess.STARTER.fromPerdu(legendary), "only from the Delegate")
             assertTrue(PetAccess.LOS.mayBringOut(mockk(relaxed = true)), "sold pets need no tier")
             PetAccess.install(emptyMap())
             assertTrue(FightingPet.ALL.all { PetAccess.of(it) == PetAccess.DICHT })
@@ -143,15 +138,15 @@ class UniquePetsTests {
     }
 
     @Test
-    fun `the godsword and an enraged Perdu add three at most`() {
+    fun `the godsword and an enraged Perdu add two at most`() {
         val world = mockk<World>(relaxed = true)
         val monster = mockk<Npc>(relaxed = true)
         val player = mockk<Player>(relaxed = true)
-        assertEquals(9, BarrowsPets.maxHit(pet(world, 300), UniquePet.CRAZY_GNOME, monster, special = true))
-        assertEquals(7, BarrowsPets.maxHit(pet(world, 300), UniquePet.CRAZY_GNOME, player, special = true))
+        assertEquals(8, BarrowsPets.maxHit(pet(world, 300), UniquePet.CRAZY_GNOME, monster, special = true))
+        assertEquals(6, BarrowsPets.maxHit(pet(world, 300), UniquePet.CRAZY_GNOME, player, special = true))
         assertEquals(6, BarrowsPets.maxHit(pet(world, 300), UniquePet.ENRAGED_PERDU, monster, special = true))
-        assertEquals(9, BarrowsPets.maxHit(pet(world, 1), UniquePet.ENRAGED_PERDU, monster, special = true))
-        assertEquals(5, BarrowsPets.maxHit(pet(world, 1), UniquePet.STRANGER, monster, special = true), "two stabs, each his ordinary highest")
+        assertEquals(8, BarrowsPets.maxHit(pet(world, 1), UniquePet.ENRAGED_PERDU, monster, special = true))
+        assertEquals(5, BarrowsPets.maxHit(pet(world, 1), UniquePet.STRANGER, monster, special = true), "two stabs, the first his ordinary highest")
     }
 
     @Test
@@ -316,13 +311,9 @@ class UniquePetsTests {
 
     /** PETHD-2912 (owner 2026-12-29: "combat level naar 81 geef scrap ook 211 hp"). */
     @Test
-    fun `Scrap is level 81 with 211 hitpoints, the others keep 300, also after logging out`() {
-        assertEquals(81 to 211, UniquePet.SCRAP.combatLevel to UniquePet.SCRAP.hitpoints)
-        // Owner 2026-12-29: the second starter is "Even sterk als Scrap".
-        assertEquals(81 to 211, UniquePet.SUSHI_CHEF.combatLevel to UniquePet.SUSHI_CHEF.hitpoints)
-        assertTrue((FightingPet.ALL - STARTERS).all { it.hitpoints == BarrowsPets.HITPOINTS && it.combatLevel > UniquePet.SCRAP.combatLevel })
-        val text = "1000000|w:211:Scrap|w:211:Witch"
-        assertEquals(mapOf("Witch" to 211), BarrowsPets.decode(text, 1_000_000, 600).wounds, "211 of 211 is no wound")
+    fun `everybody rests to his own hitpoints, also after logging out`() {
+        val text = "1000000|w:220:Scrap|w:211:Witch|w:50:Somebody gone"
+        assertEquals(mapOf("Witch" to 211), BarrowsPets.decode(text, 1_000_000, 600).wounds, "220 of 220 is no wound")
         assertEquals(100, BarrowsPets.decode("1000000|w:100:Scrap", 1_000_000, 600).wounds["Scrap"])
         assertTrue(BarrowsPets.decode("1000000|w:100:Scrap", 1_000_000 + 86_400_000L, 600).wounds.isEmpty(), "rested to his own full")
     }

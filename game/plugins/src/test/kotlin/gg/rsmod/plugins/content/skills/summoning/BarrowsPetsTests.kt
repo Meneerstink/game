@@ -25,7 +25,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** BARROWS-PETS-2512 (owner 2026-12-25): the six Lil' brothers fight with their own set effect and step sound; BARROWS-PETS-2 (owner 2026-12-26):
- * players too, 300 hitpoints and their own low hits, a special every two minutes, carrying and fighting at once. */
+ * players too, their own hitpoints and low hits, a special every three minutes, carrying and fighting at once. */
 class BarrowsPetsTests {
     companion object {
         private val DIR = Paths.get("..", "..", "data", "cfg", "pets").toFile()
@@ -68,18 +68,16 @@ class BarrowsPetsTests {
     }
 
     @Test
-    fun `300 hitpoints, their own fixed hits and an attack every 6 ticks`() {
-        assertEquals(300, BarrowsPets.HITPOINTS)
-        assertEquals(listOf(8, 10, 7, 6, 7, 7), BarrowsPets.Brother.values().map { it.maxHit })
-        assertEquals(listOf(6, 9, 5, 4, 5, 5), BarrowsPets.Brother.values().map { it.maxHitPlayers })
+    fun `all six in tier 4, 6 and 4 at most and an attack every 6 ticks`() {
+        BarrowsPets.Brother.values().forEach { assertEquals(listOf(4, 6, 4), listOf(it.tier, it.maxHit, it.maxHitPlayers), it.petName) }
         assertEquals(List(6) { 6 }, BarrowsPets.Brother.values().map { it.speed })
     }
 
     @Test
     fun `Dharok hits higher as he weakens, only his special goes past his maximum`() {
         assertEquals(0, BarrowsPets.dharokMinHit(300, 300))
-        assertEquals(2, BarrowsPets.dharokMinHit(150, 300))
-        assertEquals(3, BarrowsPets.dharokMinHit(1, 300))
+        assertEquals(1, BarrowsPets.dharokMinHit(150, 300))
+        assertEquals(2, BarrowsPets.dharokMinHit(1, 300))
         val world = mockk<World>(relaxed = true)
         val asked = mutableListOf<IntRange>()
         every { world.random(capture(asked)) } answers { asked.last().last }
@@ -90,16 +88,18 @@ class BarrowsPetsTests {
         val player = mockk<Player>(relaxed = true)
         BarrowsPets.Brother.values().forEach { assertEquals(it.maxHit, BarrowsPets.roll(pet, it, monster), it.petName) }
         BarrowsPets.Brother.values().forEach { assertEquals(it.maxHitPlayers, BarrowsPets.roll(pet, it, player), it.petName) }
-        assertEquals(listOf(3, 3), asked.map { it.first }.filter { it > 0 }, "only Dharok's lowest hit rises")
-        assertEquals(13, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, monster, special = true))
-        assertEquals(12, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, player, special = true))
-        assertEquals(7, BarrowsPets.roll(pet, BarrowsPets.Brother.VERAC, monster, special = true))
+        assertEquals(listOf(2, 2), asked.map { it.first }.filter { it > 0 }, "only Dharok's lowest hit rises")
+        assertEquals(8, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, monster, special = true))
+        assertEquals(6, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, player, special = true))
+        assertEquals(6, BarrowsPets.roll(pet, BarrowsPets.Brother.VERAC, monster, special = true))
         every { pet.getCurrentLifepoints() } returns 300
-        assertEquals(10, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, monster, special = true))
+        assertEquals(6, BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, monster, special = true))
+        BarrowsPets.roll(pet, BarrowsPets.Brother.DHAROK, monster)
+        assertEquals(1..6, asked.last(), "unhurt his heavy axe still does 1")
     }
 
     @Test
-    fun `the special fills in two minutes, waits for Guthan until there is somebody to heal`() {
+    fun `the special fills in three minutes, waits for Guthan until there is somebody to heal`() {
         val world = mockk<World>(relaxed = true)
         var cycle = 1000
         every { world.currentCycle } answers { cycle }
@@ -114,7 +114,7 @@ class BarrowsPetsTests {
         every { pet.getMaximumLifepoints() } returns 600
         every { pet.getCurrentLifepoints() } returns 600
         BarrowsPets.onSpawn(owner, pet)
-        verify { pet.setCombatLevel(178) }
+        verify { pet.setCombatLevel(162) }
         assertEquals(0, BarrowsPets.specialPoints(owner))
         assertFalse(BarrowsPets.specialDue(owner, pet, BarrowsPets.Brother.AHRIM))
         cycle += BarrowsPets.SPECIAL_CYCLES / 2
@@ -128,11 +128,13 @@ class BarrowsPetsTests {
         assertTrue(BarrowsPets.specialDue(owner, pet, BarrowsPets.Brother.AHRIM))
         assertFalse(BarrowsPets.specialDue(owner, pet, BarrowsPets.Brother.GUTHAN))
         every { owner.getCurrentLifepoints() } returns 80
+        assertFalse(BarrowsPets.specialDue(owner, pet, BarrowsPets.Brother.GUTHAN), "2026-12-30: a pet never heals his owner")
+        every { pet.getCurrentLifepoints() } returns 590
         assertTrue(BarrowsPets.specialDue(owner, pet, BarrowsPets.Brother.GUTHAN))
     }
 
     @Test
-    fun `a special drains three levels, however often it comes`() {
+    fun `a special drains two levels, however often it comes`() {
         val world = mockk<World>(relaxed = true)
         val owner = mockk<Player>(relaxed = true)
         every { owner.world } returns world
@@ -147,7 +149,7 @@ class BarrowsPetsTests {
         stats.setMaxLevel(NpcSkills.DEFENCE, 50)
         stats.setCurrentLevel(NpcSkills.DEFENCE, 45)
         repeat(3) { BarrowsPets.applySpecial(owner, pet, target, BarrowsPets.Brother.TORAG) }
-        assertEquals(42, stats.getCurrentLevel(NpcSkills.DEFENCE))
+        assertEquals(43, stats.getCurrentLevel(NpcSkills.DEFENCE))
     }
 
     @Test
@@ -191,7 +193,7 @@ class BarrowsPetsTests {
         every { world.random(any<Int>()) } returns 0 // every set effect triggers
         val pet = npc(world)
         every { pet.getMaximumLifepoints() } returns 60
-        every { pet.getCurrentLifepoints() } returns 55
+        every { pet.getCurrentLifepoints() } returns 59
         val target = npc(world)
         every { target.timers } returns gg.rsmod.game.model.timer.TimerMap()
         val stats = Npc.Stats(8)
@@ -209,10 +211,10 @@ class BarrowsPetsTests {
         verify { pet.setCurrentLifepoints(60) }
         verify { pet.graphic(PetArrows.onPet(BarrowsPets.GUTHAN_GRAPHIC)) }
         repeat(3) { BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.AHRIM, 5) }
-        assertEquals(48, stats.getCurrentLevel(NpcSkills.STRENGTH))
+        assertEquals(49, stats.getCurrentLevel(NpcSkills.STRENGTH))
         verify(exactly = 1) { target.graphic(BarrowsPets.AHRIM_GRAPHIC, any()) }
         BarrowsPets.applyEffect(owner, pet, target, BarrowsPets.Brother.VERAC, 5)
-        assertEquals(48, stats.getCurrentLevel(NpcSkills.STRENGTH))
+        assertEquals(49, stats.getCurrentLevel(NpcSkills.STRENGTH))
     }
 
     @Test
@@ -300,10 +302,14 @@ class BarrowsPetsTests {
         var cycle = 1000
         every { world.currentCycle } answers { cycle }
         every { world.random(any<IntRange>()) } returns 0
+        every { world.random(BarrowsPetTalk.IDLE_TALK) } returns 900
         every { world.random(any<Int>()) } returns 0
         val said = mutableListOf<String>()
         val owner = mockk<Player>(relaxed = true)
         every { owner.attr } returns AttributeMap()
+        val timers = gg.rsmod.game.model.timer.TimerMap()
+        every { owner.timers } returns timers
+        timers[gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER] = 17
         val pet = npc(world)
         every { pet.owner } returns owner
         every { pet.attr } returns AttributeMap()
@@ -314,16 +320,31 @@ class BarrowsPetsTests {
         assertFalse(shout(BarrowsPetTalk.Moment.OWNER_LOW), "the first line is still being read")
         cycle += BarrowsPetTalk.SHOUT_READ
         assertTrue(shout(BarrowsPetTalk.Moment.OWNER_LOW))
-        cycle += BarrowsPetTalk.SHOUT_COOLDOWN
+        cycle += BarrowsPetTalk.FIGHT_TALK - BarrowsPetTalk.SHOUT_READ - 1
+        assertFalse(shout(BarrowsPetTalk.Moment.OWNER_EATS, food = 9), "once in two and a half minutes")
+        cycle++
         assertTrue(shout(BarrowsPetTalk.Moment.OWNER_EATS, food = 9))
         assertTrue(said.last().startsWith("9 left."), said.last())
-        cycle += BarrowsPetTalk.SHOUT_COOLDOWN
+        cycle += BarrowsPetTalk.FIGHT_TALK
         assertTrue(shout(BarrowsPetTalk.Moment.OWNER_EATS, food = 8))
         assertTrue(said.last().contains("8 left"), "the story goes on: ${said.last()}")
         BarrowsPetTalk.newFight(pet)
-        cycle += BarrowsPetTalk.SHOUT_COOLDOWN
+        cycle += BarrowsPetTalk.FIGHT_TALK
         assertTrue(shout(BarrowsPetTalk.Moment.OWNER_EATS, food = 20))
         assertTrue(said.last().startsWith("20 left."), "a new fight, a new story")
+        // Out of a fight some eleven minutes; the dying master still cannot wait.
+        timers.remove(gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER)
+        every { world.random(BarrowsPetTalk.IDLE_TALK) } returns 1100
+        cycle += BarrowsPetTalk.FIGHT_TALK
+        assertTrue(shout(BarrowsPetTalk.Moment.OWNER_LOW))
+        assertFalse(shout(BarrowsPetTalk.Moment.RANDOM))
+        cycle += 900 - BarrowsPetTalk.FIGHT_TALK
+        assertTrue(shout(BarrowsPetTalk.Moment.RANDOM))
+        cycle += 1099
+        assertFalse(shout(BarrowsPetTalk.Moment.BANK))
+        cycle++
+        assertTrue(shout(BarrowsPetTalk.Moment.BANK))
+        assertEquals(1100.0, BarrowsPetTalk.IDLE_TALK.average())
         cycle += 1000
         owner.attr[BarrowsPetTalk.QUIET] = true
         assertFalse(shout(BarrowsPetTalk.Moment.OWNER_LOW))

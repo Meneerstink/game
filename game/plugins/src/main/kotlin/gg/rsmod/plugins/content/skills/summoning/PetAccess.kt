@@ -22,6 +22,9 @@ enum class PetAccess {
     /** Free from Perdu for everybody. */
     GRATIS,
 
+    /** One of the three a new player chooses from (DeathsDelegate): his for good, but not free from Perdu. */
+    STARTER,
+
     /** Not chosen yet: an admin alone gets it, and an admin alone brings it out. */
     DICHT,
     ;
@@ -31,7 +34,7 @@ enum class PetAccess {
         when (this) {
             LEGENDARY -> Membership.legendary(player)
             MEMBER -> Membership.member(player)
-            LOS, GRATIS -> true
+            LOS, GRATIS, STARTER -> true
             DICHT -> player.world.privileges.isEligible(player.privilege, Privilege.ADMIN_POWER)
         }
 
@@ -40,7 +43,7 @@ enum class PetAccess {
         when (this) {
             LEGENDARY, MEMBER -> mayBringOut(player)
             GRATIS -> true
-            LOS, DICHT -> false
+            LOS, STARTER, DICHT -> false
         }
 
     companion object {

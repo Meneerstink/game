@@ -84,12 +84,12 @@ class PetMessagesTests {
     }
 
     @Test
-    fun `the same effect once in thirty seconds, a special every time`() {
-        repeat(3) { PetMessages.effect(owner, UniquePet.IORWERTH, enemy, 1) }
-        assertEquals(listOf(ours("Iorwerth", "{p} heals 1 with BLOOD FURY!")), mine)
+    fun `the same effect once in ninety seconds, a special every time`() {
+        repeat(3) { PetMessages.effect(owner, UniquePet.DEADMAN, enemy, 1) }
+        assertEquals(listOf(ours("Deadman", "{p} heals 1 with BLOOD FURY!")), mine)
         assertEquals(1, his.size)
         cycle += PetMessages.EFFECT_MEMORY
-        PetMessages.effect(owner, UniquePet.IORWERTH, enemy, 5)
+        PetMessages.effect(owner, UniquePet.DEADMAN, enemy, 5)
         assertEquals(2, mine.size)
         repeat(2) { PetMessages.special(owner, UniquePet.DEADMAN, enemy) }
         assertEquals(4, mine.size)
@@ -103,12 +103,12 @@ class PetMessagesTests {
         PetMessages.special(owner, UniquePet.LIL_DICK, monster)
         PetMessages.special(owner, UniquePet.I_DSCIM_YOU, monster)
         PetMessages.special(owner, UniquePet.BATTLEMAGE_SARA, monster)
-        PetMessages.special(owner, UniquePet.IORWERTH, monster, 0)
+        PetMessages.special(owner, UniquePet.SMALL_MARK, monster, 0)
         val e = PetMessages.name(monster)
         assertEquals(
             listOf(
                 "Verac the Merciless SMASHES into $e!", "Tank Torag HAMMERS $e! Defence drained!", "Durial321 WHIPS $e!", "Lil' Dick SCARES $e! Boo!",
-                "I DSCIM YOU cuts $e DEEP!", "Battlemage Sara SMITES $e!", "Iorwerth lands a BLOOD ARROW!",
+                "I DSCIM YOU cuts $e DEEP!", "Battlemage Sara SMITES $e!", "Small Mark hits $e with BLOOD BARRAGE!",
             ),
             mine.map { it.substringAfterLast('>') },
         )
@@ -151,14 +151,9 @@ class PetMessagesTests {
 
     @Test
     fun `every pet a combat level of its own below the Steel titan`() {
-        assertEquals(listOf(195, 210, 178, 162, 170, 174), BarrowsPets.Brother.values().map { it.combatLevel })
-        assertEquals(
-            listOf(84, 140, 115, 104, 122, 124, 154, 146, 125, 123, 121, 127, 126, 143, 135, 138, 116, 111, 117, 128, 113, 109, 119, 150, 130, 158, 136, 156, 160, 81, 81, 100, 92, 94, 90, 96, 88, 98, 95, 83, 87, 148),
-            UniquePet.values().map { it.combatLevel },
-        )
-        // PETWENS-2912 (owner: "maak durial321 combat pet level 115"): Durial321 has the 115 Amlodd had, so Amlodd is 116 (his "volg je advies" 29-12).
-        // The two starters are as strong as each other (owner 2026-12-29).
-        assertEquals(emptyList<Int>(), (FightingPet.ALL - UniquePet.SUSHI_CHEF).groupBy { it.combatLevel }.filterValues { it.size > 1 }.keys.toList())
+        assertEquals(emptyList<Int>(), FightingPet.ALL.groupBy { it.combatLevel }.filterValues { it.size > 1 }.keys.toList())
+        // A higher tier, a higher level.
+        for (tier in 1..4) assertTrue(FightingPet.ALL.filter { it.tier == tier }.maxOf { it.combatLevel } < FightingPet.ALL.filter { it.tier == tier + 1 }.minOf { it.combatLevel })
         assertTrue(FightingPet.ALL.all { it.combatLevel < 230 })
     }
 
@@ -168,6 +163,8 @@ class PetMessagesTests {
             mapOf(
                 BarrowsPets.Brother.KARIL to 7, UniquePet.GHOST_QUEEN to 8, UniquePet.MORRIGAN to 6, UniquePet.COLD_BLOODED to 7,
                 UniquePet.DEATH to 6,
+                // PETS-TIERS-3012: the weak ones stand closer.
+                UniquePet.LIL_CHICKEN to 5, UniquePet.YOURE_FIRED to 7, UniquePet.LIL_DICK to 7,
             )
         for (pet in FightingPet.ALL) {
             val expected = if (pet.combatClass == gg.rsmod.game.model.combat.CombatClass.MELEE) 1 else far[pet] ?: 9
@@ -211,9 +208,9 @@ class PetMessagesTests {
             assertTrue(all.you.none { it.startsWith(PetMessages.THEIRS + "Zezima") }, pet.petName)
             assertEquals(BarrowsPetTalk.examineOf(pet), all.examine)
         }
-        // Every pet that can cast ice tells it: Ahrim, Cold Blooded and Holy Smoke were left out.
+        // Every pet that can cast ice tells it: Ahrim and Cold Blooded were left out. Holy Smoke has none since 2026-12-30.
         val freezers = FightingPet.ALL.filter { pet -> PetMessages.examples("Zezima", pet).you.any { "has FROZEN" in it } }.map { it.petName }
-        assertEquals(setOf("Blighted Ahrim", "Durial321", "Haunted Queen", "Cold Blooded", "Holy Smoke", "Death"), freezers.toSet())
+        assertEquals(setOf("Blighted Ahrim", "Durial321", "Haunted Queen", "Cold Blooded", "Death"), freezers.toSet())
         val deadman = PetMessages.examples("Zezima", UniquePet.DEADMAN)
         assertTrue(ours("Deadman", "{p} strikes Iron Mike with VOIDWAKER lightning!") in deadman.you)
         assertTrue(PetMessages.line(PetMessages.THEIRS, "Zezima's pet Deadman", "{p} strikes you with VOIDWAKER lightning!") in deadman.opponent)

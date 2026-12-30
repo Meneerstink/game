@@ -21,6 +21,10 @@ object PetArrowTool {
     /** Plain (Meilyr, Annihilation), Iorwerth, Trahaearn, Cadarn, Crwys, Amlodd: OSRS 1888, 1927, 1929, 1931, 1933, 1935. */
     private val SOURCES = listOf(3009, 3565, 3567, 3569, 3571, 3573)
 
+    /** OSRS 3603, VFX_HUMAN_COWBOSS_TELEPORT01. */
+    private const val COW = 3718
+    private const val COW_COPY = 3722
+
     /**
      * SPELER-20261228-1 (owner 2026-12-28: "elke range en mage combat pet controleren"): what the other pets show on themselves - copy, source and the
      * size of the pet it is for (PetArrows.kt has the same ids). 2113 is the Judgement of the Crazy Gnome, drawn at 65.
@@ -34,6 +38,12 @@ object PetArrowTool {
             Triple(3704, 250, SCALE), Triple(3705, 256, SCALE), Triple(3706, 2226, SCALE), Triple(3707, 2109, BIRD), Triple(3708, 1221, BIRD),
             // GEKKEPETS-2912: Quick Smash, Fire Blast; 3715 is [CLOUD].
             Triple(3716, 340, SCALE), Triple(3717, 3113, SCALE),
+            // PETS-TIERS-3012: Sap Warrior for Knockout Bob, Berserker for Death.
+            Triple(3719, 2214, SCALE), Triple(3720, 2266, SCALE),
+            // The puff of smoke of the Bank Robber; the cow of Cow1337, which OsrsFxImportTool brings in (`pets-tier2-fx`): run that one first.
+            Triple(3721, 86, SCALE), Triple(COW_COPY, COW, SCALE),
+            // Deflect Magic, Missiles and Melee, for the Witch.
+            Triple(3723, 2228, SCALE), Triple(3724, 2229, SCALE), Triple(3725, 2230, SCALE),
         )
 
     /** Every copy: its id, the graphic it is made of and its size of 128. */

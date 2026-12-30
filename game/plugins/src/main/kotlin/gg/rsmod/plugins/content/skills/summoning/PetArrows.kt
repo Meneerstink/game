@@ -13,6 +13,13 @@ object PetArrows {
     const val CRWYS = 3689
     const val AMLODD = 3690
 
+    /** Knockout Bob comes and goes with the light of Sap Warrior (2214), Death comes with that of Berserker (2266). */
+    const val SAP_WARRIOR = 3719
+
+    /** The puff of smoke of the Bank Robber (86) and the ghostly cow around Cow1337 (OSRS 3603, here 3718). */
+    const val SMOKE = 3721
+    const val COW = 3722
+
     /**
      * SPELER-20261228-1 (owner 2026-12-28: "elke range en mage combat pet controleren ... omdat de pets klein zijn"): every other graphic a pet
      * shows on himself is made for a man too - a swing past his blade, a cast above his head. The same graphic at the pet's size, by its own id.
@@ -27,6 +34,10 @@ object PetArrows {
             250 to 3704, 256 to 3705, 2226 to 3706, 2109 to 3707, 1221 to 3708,
             // GEKKEPETS-2912: Quick Smash of the Bank Robber, Fire Blast of the penguin.
             340 to 3716, 3113 to 3717,
+            // PETS-TIERS-3012: Sap Warrior, Berserker.
+            2214 to SAP_WARRIOR, 2266 to 3720, 86 to SMOKE, 3718 to COW,
+            // Deflect Magic, Missiles and Melee of the Witch.
+            2228 to 3723, 2229 to 3724, 2230 to 3725,
         )
 
     /** The graphic a pet shows for [graphic]. */

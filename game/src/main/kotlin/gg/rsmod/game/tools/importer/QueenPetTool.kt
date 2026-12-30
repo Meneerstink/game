@@ -279,6 +279,8 @@ object QueenPetTool {
         val source: Int = -1,
         val name: String = "",
         val faded: Boolean = false,
+        /** PETS-TIERS-3012: the prayer over his head, which only this shape has (PetPrayers.icon). */
+        val headIcon: Int = -1,
     )
 
     val FORMS =
@@ -290,20 +292,30 @@ object QueenPetTool {
             Form("pup", 72, source = 7259, name = "Ghost pup"),
             Form("parasite", 24, source = 14509, name = "Little parasite"),
             Form("skeleton", 62, source = 90, name = "Skeleton"),
-        )
+        ) + DonatorPetTool.HEAD_ICONS.map { (pet, icon) -> Form("${pet}_prays", 80, pet = pet, headIcon = icon) } +
+            // PETS-TIERS-3012, the three of tier 5 close to death: Wrath of the Ruinous Powers, Wrath of the curses, Retribution.
+            (DonatorPetTool.HEAD_ICONS.keys + "death").flatMap { pet ->
+                listOf("ruinous_wrath" to 30, "wrath" to 19, "retribution" to 3).map { (name, icon) -> Form("${pet}_prays_$name", 80, pet = pet, headIcon = icon) }
+            } +
+            // What Cold Blooded and Death protect themselves with: the curses' Deflects and the Ruinous Dampens.
+            listOf("deflect_melee" to 12, "deflect_missiles" to 14, "deflect_magic" to 13)
+                .map { (name, icon) -> Form("cold_blooded_prays_$name", 80, pet = "cold_blooded", headIcon = icon) } +
+            listOf("dampen_melee" to 27, "dampen_ranged" to 28, "dampen_magic" to 29).map { (name, icon) -> Form("death_prays_$name", 80, pet = "death", headIcon = icon) }
 
-    /** The npc of [bytes] at another size, with [model] for all its models when given. */
+    /** The npc of [bytes] at another size, with [model] for all its models and [headIcon] over its head when given. */
     private fun resized(
         bytes: ByteArray,
         scale: Int,
         model: Int? = null,
+        headIcon: Int = -1,
     ): ByteArray {
         val out = ByteArrayOutputStream()
         for (s in DonatorPetTool.segments(bytes)) {
-            if (s.opcode == 97 || s.opcode == 98) continue
+            if (s.opcode == 97 || s.opcode == 98 || s.opcode == 102 && headIcon >= 0) continue
             if (model != null && (s.opcode == 1 || s.opcode == ModelArchive.NPC_WIDE_MODELS)) out.write(DonatorPetTool.modelList(listOf(model), 1, ModelArchive.NPC_WIDE_MODELS))
             else out.write(bytes, s.start, s.end - s.start)
         }
+        if (headIcon >= 0) out.write(byteArrayOf(102) + u16(headIcon))
         return out.toByteArray() + byteArrayOf(97) + u16(scale) + byteArrayOf(98) + u16(scale) + byteArrayOf(0)
     }
 
@@ -344,8 +356,8 @@ object QueenPetTool {
                 val npc = rows(DonatorPetTool.CLASSIC_PETS_TABLE).first { it[0] == pet.name }[2].trim().toInt()
                 val upgraded = rows(DonatorPetTool.UPGRADES_TABLE).first { it[0].trim().toInt() == npc }[1].trim().toInt()
                 val model = if (form.faded) DonatorPetTool.madeIds().getValue(DonatorPetTool.meshIdentity(pet, "faded")) else null
-                put(form.key, resized(requireNotNull(library.data(INDEX_NPC, npc ushr 7, npc and 0x7F)), form.scale, model))
-                put("${form.key}_upgraded", resized(requireNotNull(library.data(INDEX_NPC, upgraded ushr 7, upgraded and 0x7F)), form.scale, model))
+                put(form.key, resized(requireNotNull(library.data(INDEX_NPC, npc ushr 7, npc and 0x7F)), form.scale, model, form.headIcon))
+                put("${form.key}_upgraded", resized(requireNotNull(library.data(INDEX_NPC, upgraded ushr 7, upgraded and 0x7F)), form.scale, model, form.headIcon))
             }
         } finally {
             library.close()

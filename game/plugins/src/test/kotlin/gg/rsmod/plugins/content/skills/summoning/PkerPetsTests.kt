@@ -33,11 +33,11 @@ class PkerPetsTests {
     }
 
     @Test
-    fun `now and then an ice spell, one in twelve`() {
+    fun `now and then an ice spell, one in thirteen, and none for Holy Smoke`() {
         val world = mockk<World>(relaxed = true)
         every { world.random(BarrowsPets.DURIAL_ICE_CHANCE - 1) } returns 0
         assertEquals(CombatSpell.ICE_BARRAGE, BarrowsPets.iceSpell(world, UniquePet.COLD_BLOODED))
-        assertEquals(CombatSpell.ICE_BLITZ, BarrowsPets.iceSpell(world, UniquePet.HOLY_SMOKE))
+        assertNull(BarrowsPets.iceSpell(world, UniquePet.HOLY_SMOKE))
         assertNull(BarrowsPets.iceSpell(world, UniquePet.JACK))
         every { world.random(BarrowsPets.DURIAL_ICE_CHANCE - 1) } returns 1
         assertNull(BarrowsPets.iceSpell(world, UniquePet.COLD_BLOODED))
@@ -53,7 +53,7 @@ class PkerPetsTests {
     }
 
     @Test
-    fun `his burn is three damage and the same enemy burns once in ninety seconds`() {
+    fun `his burn is two damage and the same enemy burns once in ninety seconds`() {
         val timers = TimerMap()
         val target = mockk<Player>(relaxed = true).also {
             every { it.timers } returns timers
@@ -68,7 +68,7 @@ class PkerPetsTests {
             every { it.owner } returns owner
         }
         repeat(3) { BarrowsPets.applyEffect(owner, pet, target, UniquePet.HOLY_SMOKE, dealt = 3) }
-        assertEquals(3, Burns.totalDamage(target))
+        assertEquals(2, Burns.totalDamage(target))
         assertEquals(150, timers[BarrowsPets.BURN_REST_TIMER])
     }
 

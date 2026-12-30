@@ -101,11 +101,11 @@ class PetFilm(val kind: Kind, val line: String? = null) {
          */
         fun showsEffect(pet: FightingPet): Boolean =
             when (pet.effect) {
-                Effect.ICE, Effect.POISON, Effect.INFESTATION, Effect.BURN, Effect.FETCH -> true
+                Effect.ICE, Effect.POISON, Effect.INFESTATION, Effect.BURN, Effect.FETCH, Effect.DIZZY -> true
                 // Seen as the set's own light, or as his little one that jumps at the enemy.
                 Effect.DRAIN -> pet is BarrowsPets.Brother || pet.companion != null
                 Effect.NONE, Effect.WRETCHED_STRENGTH, Effect.DEFILER, Effect.LEECH_PRAYER, Effect.LEECH_BLOOD, Effect.COWS,
-                Effect.HOPELESS, Effect.MIASMA, Effect.HOLD,
+                Effect.HOPELESS, Effect.MIASMA,
                 -> false
             }
 
@@ -127,7 +127,7 @@ class PetFilm(val kind: Kind, val line: String? = null) {
 
         /** Healing is only seen on somebody who is hurt. */
         fun needsWounds(pet: FightingPet, kind: Kind): Boolean =
-            kind == Kind.SPECIAL && pet.special in setOf(Special.HEAL, Special.RAGE, Special.BERSERK, Special.FIRST_AID, Special.BLOOD_ARROW, Special.BLOOD_BARRAGE, Special.MAD_COW) || 
+            kind == Kind.SPECIAL && pet.special in setOf(Special.HEAL, Special.RAGE, Special.BERSERK, Special.FIRST_AID, Special.BLOOD_BARRAGE, Special.MAD_COW) || 
                 kind == Kind.EFFECT && pet.effect in setOf(Effect.INFESTATION, Effect.LEECH_BLOOD, Effect.WRETCHED_STRENGTH, Effect.HOPELESS)
     }
 }

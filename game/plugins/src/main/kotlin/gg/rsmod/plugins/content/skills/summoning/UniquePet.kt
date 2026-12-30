@@ -14,6 +14,7 @@ import gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons
 import gg.rsmod.plugins.content.items.osrs.OsrsSeq
 import gg.rsmod.plugins.content.mechanics.deadman.items.ArchiveWeapons
 import gg.rsmod.plugins.content.mechanics.pvp.breach.BreachMonsters
+import gg.rsmod.plugins.content.mechanics.prayer.AncientCurse
 import gg.rsmod.plugins.content.mechanics.weapons.HandCannon
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Effect
 import gg.rsmod.plugins.content.skills.summoning.FightingPet.Special
@@ -22,9 +23,15 @@ import gg.rsmod.plugins.content.skills.summoning.FightingPet.Special
 private const val CRYSTAL_BOW_SOUND = Sfx.CRYSTAL_BOW2
 private const val HUMAN = 90
 
+/** OSRS 14092 / 14095 (the magic made sword, out of its sheath and back) and 13811 (the teleport of the Cow boss), OsrsFxImportTool `pets-tier2-fx`. */
+private const val KATANA_OUT = 18575
+private const val KATANA_AWAY = 18576
+private const val COW_TELEPORT = 18577
+private const val COW_TELEPORT_SOUND = 11305
+
 /**
- * PETS-9-2712 (owner 2026-12-27: "ok helemaal akkoord met de pets"): twelve pets that fight exactly as the Barrows pets do - 300 hitpoints, an
- * attack every 6 ticks, players and monsters - each a little weaker than those. His table: the npc each is made from, the attack animation, the
+ * PETS-9-2712 (owner 2026-12-27: "ok helemaal akkoord met de pets"): twelve pets that fight exactly as the Barrows pets do - an
+ * attack every 6 ticks, players and monsters. How strong each is since 2026-12-30: [PetTiers]. His table: the npc each is made from, the attack animation, the
  * highest hit on a monster and on a player, the effect and the special move (team\dossiers\PETS-9-2712\OPDRACHT.txt).
  *
  * Who may have one is decided per pet in data/cfg/pets/pet_access.tsv ([PetAccess]); all twelve start closed.
@@ -75,10 +82,14 @@ enum class UniquePet(
     override val dance: Int = -1,
     override val ice: List<CombatSpell> = emptyList(),
     override val sweeps: Boolean = false,
-    override val hitpoints: Int = BarrowsPets.HITPOINTS,
+    /** Put away he does this instead of falling down, with [awayGraphic]; coming out he shows [outGraphic]. */
+    private val leaves: Int? = null,
+    override val outGraphic: Int = -1,
+    override val awayGraphic: Int = -1,
+    override val afterRise: AncientCurse? = null,
 ) : FightingPet {
     LIL_CHICKEN(
-        "Lil' Chicken", 3375, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 84, 4, 3, 9, 2302, 2302, 2301, Sfx.EVIL_CHICKEN_ATTACK,
+        "Lil' Chicken", 3375, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 84, 3, 2, 5, 2302, 2302, 2301, Sfx.EVIL_CHICKEN_ATTACK,
         Sfx.TBCU_SPIDER, Sfx.RUBBER_CHICKEN_CLUCK, Effect.NONE, Special.EGG_STORM, scale = 30, props = listOf(Items.EGG, Items.RAW_CHICKEN),
         defendSound = Sfx.CHICKEN_HIT, deathSound = Sfx.CHICKEN_DEATH,
     ),
@@ -92,23 +103,24 @@ enum class UniquePet(
         Sfx.FOOT_TRAMP_1, Sfx.HUMAN_ROAR, Effect.ICE, Special.WHIP_LASH, scale = 80, props = listOf(Items.ABYSSAL_WHIP, Items.GREEN_PARTYHAT),
     ),
     LIL_DICK(
-        "Lil' Dick", RevenantMaledictus.NPC, StyleType.RANGED, FamiliarSkillFocus.RANGED, 104, 4, 3, 9, RevenantMaledictus.ANIM_STANDARD, -1,
+        "Lil' Dick", RevenantMaledictus.NPC, StyleType.RANGED, FamiliarSkillFocus.RANGED, 104, 4, 3, 7, RevenantMaledictus.ANIM_STANDARD, -1,
         RevenantMaledictus.ANIM_DEATH, Sfx.BIGGHOST_ATTACK, Sfx.FOOT_TRAMP_1, Sfx.GRIM_GIANT_TAUNT, Effect.LEECH_PRAYER, Special.BIG_BOO, scale = 30,
         props = listOf(Items.BONES, Items.DOG_BONE), projectile = RevenantMaledictus.GFX_STANDARD, projectileType = ProjectileType.MAGIC,
-        defendSound = Sfx.BIGGHOST_HIT, deathSound = Sfx.BIGGHOST_DEATH, rise = RevenantMaledictus.ANIM_SPAWN,
+        defendSound = Sfx.BIGGHOST_HIT, deathSound = Sfx.BIGGHOST_DEATH, rise = RevenantMaledictus.ANIM_SPAWN, leaves = RevenantMaledictus.ANIM_DEATH,
     ),
     SMALL_MARK(
-        "Small Mark", 14464, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 122, 5, 3, 9, 1979, 424, 836, 106,
+        "Small Mark", 14464, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 122, 5, 4, 9, 1979, 424, 836, 106,
         Sfx.FOOT_TRAMP_1, Sfx.SUROK_MONKSPELL, Effect.LEECH_BLOOD, Special.BLOOD_BARRAGE, scale = 80, props = listOf(Items.BLOOD_RUNE, Items.ANCIENT_STAFF),
         impactGraphic = 377, impactHeight = 0, impactSound = BreachMonsters.SFX_BLOOD_BARRAGE_IMPACT,
     ),
     I_DSCIM_YOU(
-        "I DSCIM YOU", 14469, StyleType.SLASH, FamiliarSkillFocus.ATTACK, 124, 5, 3, 1, 390, 424, 836, 2500,
+        "I DSCIM YOU", 14469, StyleType.SLASH, FamiliarSkillFocus.ATTACK, 124, 5, 4, 1, 390, 424, 836, 2500,
         Sfx.FOOT_TRAMP_1, Sfx.BRAWLER_CRY, Effect.NONE, Special.SEVER, scale = 80, props = listOf(Items.DRAGON_SCIMITAR, Items.ABYSSAL_WHIP),
     ),
     COW1337(
-        "Cow1337", 5210, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 154, 7, 5, 1, 2067, 424, 836, Sfx.DHAROK_ATTACK,
+        "Cow1337", 5210, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 106, 4, 3, 1, 2067, 424, 836, Sfx.DHAROK_ATTACK,
         Sfx.DAGGANOTH_PLATE_BODY, Sfx.MILK_COW, Effect.COWS, Special.MAD_COW, scale = 80, props = listOf(Items.DHAROKS_GREATAXE, Items.BUCKET_OF_MILK),
+        rise = COW_TELEPORT, outGraphic = PetArrows.COW, arrival = COW_TELEPORT_SOUND,
     ),
     ENRAGED_PERDU(
         "Enraged Perdu", 14394, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 146, 6, 4, 1, OsrsSeq.ELDER_MAUL_ATTACK, OsrsSeq.ELDER_MAUL_DEFEND, 836, 3454,
@@ -132,30 +144,30 @@ enum class UniquePet(
         defendSound = Sfx.GNOME_HIT, deathSound = Sfx.GNOME_DEATH,
     ),
     STRANGER(
-        "Backstabber", 1919, StyleType.STAB, FamiliarSkillFocus.ATTACK, 127, 5, 3, 1, 377, 424, 836, 2517,
+        "Backstabber", 1919, StyleType.STAB, FamiliarSkillFocus.ATTACK, 127, 5, 4, 1, 377, 424, 836, 2517,
         Sfx.FOOT_TRAMP_1, Sfx.TOL_WOLF_WHISTLE2, Effect.POISON, Special.DOUBLE_STAB, scale = 80, props = listOf(Items.DRAGON_DAGGER, Items.BLOOD_DIAMOND),
     ),
 
     // QUEENS-2712 (owner 2026-12-27: "pets zo eng mogelijk ze moeten zichzelf verkopen", "jij hebt de leiding voor de 4 pets"): his four choices, the
     // numbers no higher than the twelve above. The two monsters are those of A Soul's Bane, with their own moves.
     HOPELESS_CREATURE(
-        "Hopeless creature", 3655, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 126, 5, 3, 1, 3823, 3826, PetShapes.FALLS, Sfx.ZOMBIE_ATTACK,
+        "Hopeless creature", 3655, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 102, 4, 3, 1, 3823, 3826, PetShapes.FALLS, Sfx.ZOMBIE_ATTACK,
         -1, Sfx.ZOMBIE_ATMOSPHERIC1, Effect.HOPELESS, Special.DESPAIR, scale = 72, props = listOf(Items.SHARK, Items.KNIFE),
         defendSound = Sfx.ZOMBIE_HIT, deathSound = Sfx.ZOMBIE_DEATH, risesAs = "hopeless_rise", companion = PetCompanions.Kind.PARASITE, arrival = Sfx.SUMMON_ZOMBIE,
     ),
     FEAR_REAPER(
-        "Fear reaper", 3649, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 143, 6, 4, 1, 3812, 3811, 3813, Sfx.BANE_REAPER_ATTACK,
+        "Fear reaper", 3649, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 129, 5, 4, 1, 3812, 3811, 3813, Sfx.BANE_REAPER_ATTACK,
         -1, Sfx.HEARTBEAT_BREATHING, Effect.DRAIN, Special.JUMPSCARE, scale = 64, props = listOf(Items.MIRROR_SHIELD, Items.LIT_CANDLE),
         drains = Skills.ATTACK, defendSound = Sfx.BANE_REAPER_HIT, deathSound = Sfx.BANE_REAPER_DEATH, rise = PetShapes.SCARE, arrival = Sfx.SCREAM,
     ),
     SPOOKY_QUEEN(
-        "Witch", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 135, 5, 4, 9, 15769, 424, 836, 122,
-        -1, Sfx.BANSHEE_ATTACK, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.UNHOLY_BOOK),
-        drains = Skills.DEFENCE, graphic = 3151, graphicHeight = 96, projectile = 3152, projectileType = ProjectileType.MAGIC, impactGraphic = 3153, impactHeight = 96,
+        "Witch", 90, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 170, 7, 5, 9, 15769, 424, 836, 122,
+        -1, Sfx.BANSHEE_ATTACK, Effect.NONE, Special.RAISE, scale = 80, props = listOf(Items.SKULL, Items.UNHOLY_BOOK),
+        graphic = 3151, graphicHeight = 96, projectile = 3152, projectileType = ProjectileType.MAGIC, impactGraphic = 3153, impactHeight = 96,
         impactSound = 124, risesAs = "spooky_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.HAND, arrival = Sfx.BIGGHOST_LAUGH,
     ),
     GHOST_QUEEN(
-        "Haunted Queen", 90, StyleType.RANGED, FamiliarSkillFocus.RANGED, 138, 5, 4, 8, OsrsSeq.BALLISTA_ATTACK, OsrsSeq.BALLISTA_DEFEND, 836, 2700,
+        "Haunted Queen", 90, StyleType.RANGED, FamiliarSkillFocus.RANGED, 128, 5, 4, 8, OsrsSeq.BALLISTA_ATTACK, OsrsSeq.BALLISTA_DEFEND, 836, 2700,
         -1, Sfx.HALLOWEEN_GHOST_ATTACK, Effect.FETCH, Special.FADE, scale = 80, props = listOf(Items.HEAVY_BALLISTA_OR, Items.GHOSTSPEAK_AMULET),
         projectile = OsrsGfx.DRAGON_JAVELIN_TRAVEL, projectileType = ProjectileType.JAVELIN, defendSound = Sfx.HALLOWEEN_GHOST_HIT,
         deathSound = Sfx.HALLOWEEN_GHOST_DEATH, risesAs = "ghost_queen_rise", fallsAs = "queen_fall", companion = PetCompanions.Kind.PUP, arrival = Sfx.BIGGHOST_APPEAR,
@@ -166,37 +178,37 @@ enum class UniquePet(
     // player, Morrigan and Deadman 6 and 4; an effect only where the gear has one (the Amulet of blood fury, Miasmic Barrage), a special only
     // where the weapon has one (Hand cannon, Voidwaker); the four funny ones dance now and then.
     AMLODD(
-        "Amlodd", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 116, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Amlodd", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 141, 6, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.BARBASSAULT_HORN, Effect.NONE, Special.SNIPE, scale = 80, props = listOf(Items.CRYSTAL_OF_AMLODD, Items.BLUE_PARTYHAT),
         graphic = PetArrows.AMLODD, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_AMLODD_TRAVEL, projectileType = ProjectileType.ARROW,
     ),
     CADARN(
-        "Cadarn", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 111, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Cadarn", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 138, 6, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.BARBARIAN_GRUNT_ATTACK, Effect.NONE, Special.DOUBLE_SHOT, scale = 80, props = listOf(Items.SHEARS, Items.PINK_DYE),
         graphic = PetArrows.CADARN, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_CADARN_TRAVEL, projectileType = ProjectileType.ARROW, dance = 2414,
     ),
     CRWYS(
-        "Crwys", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 117, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Crwys", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 142, 6, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.GRIM_GIANT_ROAR, Effect.NONE, Special.RAPID_FIRE, scale = 80, props = listOf(Items.BANANA, Items.BLUE_DYE),
         graphic = PetArrows.CRWYS, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_CRWYS_TRAVEL, projectileType = ProjectileType.ARROW, dance = 4280,
     ),
     IORWERTH(
-        "Iorwerth", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 128, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
-        Sfx.FOOT_TRAMP_1, Sfx.TOL_WHISTLE_RUNESCAPE, Effect.LEECH_BLOOD, Special.BLOOD_ARROW, scale = 80, props = listOf(Items.HAND_MIRROR, Items.BONES),
+        "Iorwerth", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 144, 6, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        Sfx.FOOT_TRAMP_1, Sfx.TOL_WHISTLE_RUNESCAPE, Effect.NONE, Special.BLOOD_ARROW, scale = 80, props = listOf(Items.HAND_MIRROR, Items.BONES),
         graphic = PetArrows.IORWERTH, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_IORWERTH_TRAVEL, projectileType = ProjectileType.ARROW, dance = 2106,
     ),
     MEILYR(
-        "Meilyr", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 113, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Meilyr", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 139, 6, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.MOURNING_SNEEZE, Effect.NONE, Special.FIRST_AID, scale = 80, props = listOf(Items.BUCKET_OF_WATER, Items.DIRTY_LAUNDRY),
         graphic = PetArrows.PLAIN, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_ARROW_TRAVEL, projectileType = ProjectileType.ARROW,
     ),
     TRAHAEARN(
-        "Trahaearn", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 109, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Trahaearn", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 137, 6, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.HOWL1, Effect.NONE, Special.CRYSTAL_SKIN, scale = 80, props = listOf(Items.BEER, Items.LYRE),
         graphic = PetArrows.TRAHAEARN, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_TRAHAEARN_TRAVEL, projectileType = ProjectileType.ARROW, dance = 3543,
     ),
     ANNIHILATION(
-        "Annihilation", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 119, 5, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
+        "Annihilation", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 143, 6, 4, 9, Anims.ATTACK_BOW, Anims.BLOCK_UNARMED, 836, CRYSTAL_BOW_SOUND,
         Sfx.FOOT_TRAMP_1, Sfx.DEMON_ATTACK, Effect.NONE, Special.DARK_BOW, scale = 80, props = listOf(Items.BLACK_CANDLE, Items.BALL_OF_WOOL),
         graphic = PetArrows.PLAIN, graphicHeight = 96, projectile = OsrsGfx.FAERDHINEN_ARROW_TRAVEL, projectileType = ProjectileType.ARROW,
     ),
@@ -206,13 +218,13 @@ enum class UniquePet(
         graphic = HandCannon.FIRE_GRAPHIC, projectile = HandCannon.SHOT_GRAPHIC, projectileType = ProjectileType.HAND_CANNON,
     ),
     ZURIEL(
-        "Slow Death", HUMAN, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 130, 5, 4, 9, 10518, Anims.BLOCK_SHIELD, 836, 5371,
+        "Slow Death", HUMAN, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 136, 6, 4, 9, 10518, Anims.BLOCK_SHIELD, 836, 5371,
         Sfx.FOOT_TRAMP_1, Sfx.SHADE_SIGH, Effect.MIASMA, Special.MIASMIC_BARRAGE, scale = 80, props = listOf(Items.ZURIELS_STAFF, Items.CUP_OF_TEA),
         // Miasmic Barrage (CombatSpell.MIASMIC_BARRAGE, SpellSounds); it has nothing that flies.
         graphic = 1853, impactGraphic = 1854, impactHeight = 0, impactSound = 5369,
     ),
     DEADMAN(
-        "Deadman", HUMAN, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 158, 6, 4, 1, 390, Anims.BLOCK_SHIELD, 836, 2500,
+        "Deadman", HUMAN, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 130, 5, 4, 1, 390, Anims.BLOCK_SHIELD, 836, 2500,
         Sfx.DAGGANOTH_PLATE_BODY, Sfx.WATCHTOWER_SHAMAN_CRY, Effect.LEECH_BLOOD, Special.DISRUPT, scale = 80, props = listOf(Items.VOIDWAKER, Items.COINS_995),
     ),
 
@@ -220,14 +232,14 @@ enum class UniquePet(
     // zelfde effecten van de combat pet die we al hebben die met de skeletten" (the Witch); Holy Smoke burns, casts Ice Blitz and calls the
     // lightning of his own sword; Jack hits large monsters up to three times and heals himself now and then.
     COLD_BLOODED(
-        "Cold Blooded", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 136, 5, 4, 7, 2075, 424, 836, 2695,
-        Sfx.FOOT_TRAMP_1, Sfx.SKELETON_RESURRECT, Effect.DRAIN, Special.RAISE, scale = 80, props = listOf(Items.KARILS_CROSSBOW, Items.ICE_COOLER),
-        drains = Skills.DEFENCE, projectile = 27, projectileType = ProjectileType.BOLT, companion = PetCompanions.Kind.HAND, ice = listOf(CombatSpell.ICE_BARRAGE),
+        "Cold Blooded", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 172, 7, 5, 7, 2075, 424, 836, 2695,
+        Sfx.FOOT_TRAMP_1, Sfx.SKELETON_RESURRECT, Effect.NONE, Special.RAISE, scale = 80, props = listOf(Items.KARILS_CROSSBOW, Items.ICE_COOLER),
+        projectile = 27, projectileType = ProjectileType.BOLT, companion = PetCompanions.Kind.HAND, ice = listOf(CombatSpell.ICE_BARRAGE),
+        afterRise = AncientCurse.BERSERKER,
     ),
     HOLY_SMOKE(
-        "Holy Smoke", HUMAN, StyleType.SLASH, FamiliarSkillFocus.ATTACK, 156, 5, 4, 1, OsrsSeq.DH_SWORD_UPDATE_SLASH, OsrsSeq.DH_SWORD_UPDATE_DEFEND, 836, 3846,
+        "Holy Smoke", HUMAN, StyleType.SLASH, FamiliarSkillFocus.ATTACK, 156, 6, 4, 1, OsrsSeq.DH_SWORD_UPDATE_SLASH, OsrsSeq.DH_SWORD_UPDATE_DEFEND, 836, 3846,
         Sfx.FOOT_TRAMP_1, Sfx.GHOUL_ATTACK, Effect.BURN, Special.LIGHTNING, scale = 80, props = listOf(Items.SARADOMIN_SWORD, Items.TINDERBOX_590),
-        ice = listOf(CombatSpell.ICE_BLITZ),
     ),
     JACK(
         "Jack the Rusher", HUMAN, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 160, 6, 4, 1, OsrsMeleeWeapons.SCYTHE_OF_VITUR_ATTACK, OsrsSeq.HUMAN_BANNER_BLOCK, 836,
@@ -236,24 +248,27 @@ enum class UniquePet(
     ),
 
     // PETSPEC-2912 (owner 2026-12-29: "zullen we ook een gratis starter pet maken", "volg je advies voor alles ook de voorstelle"): the 667 Bulldog, free from
-    // Death's Delegate and Perdu, the weakest of all. His skeleton (1491) is the Guard dog's, so are his bites, his fall and his sounds.
+    // Death's Delegate and Perdu, the weakest of all; his passive is [BarrowsPets.refuseToDie] (2026-12-30, the bite that held a player is gone). His skeleton (1491) is the Guard dog's, so are his bites, his fall and his sounds.
     SCRAP(
         "Scrap", 6968, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 81, 3, 2, 1, 6559, 6557, 6558, Sfx.DOG_ATTACK,
-        Sfx.FOOT_TRAMP_1, Sfx.PET_DOG_BARK, Effect.HOLD, Special.GOOD_BOY, scale = 234, props = listOf(Items.BONES, Items.COOKED_MEAT),
-        rise = 6562, defendSound = Sfx.DOG_HIT, deathSound = Sfx.DOG_DEATH, movesAs = "scrap", hitpoints = 211,
+        Sfx.FOOT_TRAMP_1, Sfx.PET_DOG_BARK, Effect.NONE, Special.GOOD_BOY, scale = 234, props = listOf(Items.BONES, Items.COOKED_MEAT),
+        rise = 6562, defendSound = Sfx.DOG_HIT, deathSound = Sfx.DOG_DEATH, movesAs = "scrap",
     ),
 
     // DUOPETS-2912 (owner 2026-12-29): "net als de scrap pet wordt dit ook een gratis pet bij t begin players krijgen dus 2 keuzes", "ornate katana style op
     // Lunge", his "Even sterk als Scrap", "Wasabi" and "All You Can Eat" (three cuts, as Scrap's three bites). Closed until he says so.
     SUSHI_CHEF(
-        "Sushi Chef", HUMAN, StyleType.STAB, FamiliarSkillFocus.CONTROLLED, 81, 3, 2, 1, Anims.ATTACK_LUNGE, Anims.BLOCK_GODSWORD, 836, Sfx.STABSWORD_STAB,
-        Sfx.FOOT_TRAMP_1, Sfx.SLICE_WATERMELON, Effect.BURN, Special.ALL_YOU_CAN_EAT, scale = 80, props = listOf(Items.RAW_TUNA, Items.KNIFE), hitpoints = 211,
+        "Sushi Chef", HUMAN, StyleType.STAB, FamiliarSkillFocus.CONTROLLED, 93, 4, 3, 1, Anims.ATTACK_LUNGE, Anims.BLOCK_GODSWORD, 836, Sfx.STABSWORD_STAB,
+        Sfx.FOOT_TRAMP_1, Sfx.SLICE_WATERMELON, Effect.BURN, Special.ALL_YOU_CAN_EAT, scale = 80, props = listOf(Items.RAW_TUNA, Items.KNIFE),
+        rise = KATANA_OUT, leaves = KATANA_AWAY,
     ),
 
-    // The OSRS clown outfit (his screenshot 171145) with yellow Boxing gloves, "Scheetwolk". His numbers and his effect are still the owner's to choose.
+    // The OSRS clown outfit (his screenshot 171145) with yellow Boxing gloves, "Scheetwolk". Owner 2026-12-30: the second of the three starters, his effect
+    // Dizzy, and "knock out bob krijgt sap warrior animatie bij spawn en despawn": only the look, nothing is sapped.
     KNOCKOUT_BOB(
-        "Knockout Bob", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 100, 5, 4, 1, Anims.HUMANOID_3678, Anims.BLOCK_BOXING_GLOVES, 836, Sfx.BOXING_GLOVE,
-        Sfx.FOOT_TRAMP_1, Sfx.SWAMP_FART_2, Effect.NONE, Special.FART_CLOUD, scale = 80, props = listOf(Items.CHILLI_CON_CARNE, Items.PIE_DISH), movesAs = "boxing",
+        "Knockout Bob", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 86, 3, 2, 1, Anims.HUMANOID_3678, Anims.BLOCK_BOXING_GLOVES, 836, Sfx.BOXING_GLOVE,
+        Sfx.FOOT_TRAMP_1, Sfx.SWAMP_FART_2, Effect.DIZZY, Special.FART_CLOUD, scale = 80, props = listOf(Items.CHILLI_CON_CARNE, Items.PIE_DISH), movesAs = "boxing",
+        rise = AncientCurse.SAP_WARRIOR.castAnimation, leaves = AncientCurse.SAP_WARRIOR.castAnimation, outGraphic = PetArrows.SAP_WARRIOR, awayGraphic = PetArrows.SAP_WARRIOR,
     ),
 
     // SPELER-20261228-23 (owner 2026-12-28): the three birds of the gods, with the combat movements of every 667 bird (8310-8312). Their specials are their
@@ -275,45 +290,49 @@ enum class UniquePet(
     ),
 
     // GEKKEPETS-2912 (owner 2026-12-29, his approved plate ONTWERP-ronde-2 and table): six funny ones, "iets zwakker dan de rest", 4 on a monster and 3 on a
-    // player; only movements, lights and sounds that exist.
+    // player; only movements, lights and sounds that exist. How each comes and goes is his plate TIER2-ANIMATIES (2026-12-30, "akkoord").
     SLIPPERY_STEVE(
         "Slippery Steve", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 96, 4, 3, 1, FunnyGear.seq(6278), FunnyGear.seq(6279), 836, Sfx.MONKEY_ATTACK,
         Sfx.FOOT_TRAMP_1, Sfx.MONKEYCALLS, Effect.NONE, Special.BANANA_SPLIT, scale = 80, props = listOf(Items.BANANA, Items.MONKEY_NUTS),
+        rise = 2109, leaves = 4029,
     ),
     NANA(
         "Drive-By Nana", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.STRENGTH, 88, 4, 3, 1, 1464, -1, 836, Sfx.CLANG1,
         -1, Sfx.HUMAN_LAUGH_2, Effect.NONE, Special.PAN_SLAM, scale = 80, props = listOf(Items.FRYING_PAN, Items.CHOCOLATE_CAKE),
-        defendSound = Sfx.FEMALE_HIT, deathSound = Sfx.FEMALE_DEATH, movesAs = "nana",
+        defendSound = Sfx.FEMALE_HIT, deathSound = Sfx.FEMALE_DEATH, movesAs = "nana", rise = 1465, leaves = 1464,
     ),
     BANK_ROBBER(
         "Bank Robber", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.ATTACK, 98, 4, 3, 1, 1665, 424, 836, Sfx.BLACKJACK_CRUSH,
         Sfx.FOOT_TRAMP_1, Sfx.BANK_BELL, Effect.NONE, Special.WITHDRAWAL, scale = 80, props = listOf(Items.LOCKPICK, Items.COINS_995),
+        rise = 803, leaves = 804, outGraphic = PetArrows.SMOKE, awayGraphic = PetArrows.SMOKE,
     ),
 
     // The penguin of the Iceberg jumps (5669); between two Fire Surges he throws Fire Blast.
     YOURE_FIRED(
-        "You're Fired", 7585, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 4, 3, 9, 5669, 5670, 5672, 155,
+        "You're Fired", 7585, StyleType.MAGIC, FamiliarSkillFocus.MAGIC, 95, 4, 3, 7, 5669, 5670, 5672, 155,
         -1, Sfx.PENG_PENGUINCALL_1, Effect.NONE, Special.FIRE_SURGE, scale = 80, props = listOf(Items.NEWSPAPER, Items.RAW_HERRING),
         graphic = 3113, graphicHeight = 96, projectile = 3114, projectileType = ProjectileType.MAGIC, impactGraphic = 3115, impactSound = 156,
-        defendSound = Sfx.PENGUIN_HIT, deathSound = Sfx.PENGUIN_DEATH,
+        defendSound = Sfx.PENGUIN_HIT, deathSound = Sfx.PENGUIN_DEATH, rise = 5694, leaves = 5695,
     ),
     BROKE_BILLY(
-        "Broke Billy", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 83, 4, 3, 1, 422, 424, 836, Sfx.WOOD_SWORD_CRUSH,
+        "Broke Billy", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.DEFENCE, 91, 4, 3, 1, 422, 424, 836, Sfx.WOOD_SWORD_CRUSH,
         Sfx.FOOT_TRAMP_1, Sfx.COINS_JINGLE_1, Effect.NONE, Special.TEARS, scale = 80, props = listOf(Items.BOWL, Items.COINS_995),
+        rise = 3640, leaves = 2340,
     ),
     HEADLESS_BILLY(
-        "Headless Billy", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 87, 4, 3, 1, 422, 424, 836, Sfx.GORILLA_BIGPUNCH,
+        "Headless Billy", HUMAN, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 89, 4, 3, 1, 422, 424, 836, Sfx.GORILLA_BIGPUNCH,
         Sfx.FOOT_TRAMP_1, Sfx.HUMAN_CRY_1, Effect.NONE, Special.TEARS, scale = 80, props = listOf(Items.SKULL, Items.THREAD),
+        rise = 4275, leaves = 2105,
     ),
 
     // His own (PET7-zijn-foto), as quick as her crossbows on a monster. Owner 2026-12-29: "Death even sterk maken als de sterkste battlepets die we hebben
-    // hij moet op 3 ticks blijven attacken": every 3 cycles, on a player too, and as much in the same time as 1 HP Dharok (10 and 9 every 6): 5 on a monster,
-    // 4 on a player. The Witch's skeletons, Ice Barrage and Ice Blitz.
+    // hij moet op 3 ticks blijven attacken": every 3 cycles, on a player too. Owner 2026-12-30: 4 on a monster and 3 on a player, "Iets sterker" than the two
+    // others of tier 5. The Witch's skeletons, Ice Barrage and Ice Blitz; she comes out with a shot and then prays Berserker (only the look).
     DEATH(
-        "Death", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 148, 5, 4, 6, 17899, 424, 836, 11093,
+        "Death", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 178, 4, 3, 6, 17899, 424, 836, 11093,
         Sfx.FOOT_TRAMP_1, Sfx.AMBIENT_BELL_1, Effect.NONE, Special.RAISE, scale = 80, props = listOf(Items.INFINITY_HAT, Items.CROSSBOW),
         projectile = 3518, projectileType = ProjectileType.BOLT, defendSound = Sfx.FEMALE_HIT1, deathSound = Sfx.FEMALE_DEATH,
-        ice = listOf(CombatSpell.ICE_BARRAGE, CombatSpell.ICE_BLITZ),
+        ice = listOf(CombatSpell.ICE_BARRAGE, CombatSpell.ICE_BLITZ), afterRise = AncientCurse.BERSERKER,
     ),
     ;
 
@@ -340,5 +359,7 @@ enum class UniquePet(
 
     private fun own(move: String): Int? = movesAs?.let { PetShapes.motion("${it}_$move") }
     override val outSound: Int get() = arrival ?: super.outSound
-    override val fallAnimation: Int get() = deathAnimation
+
+    /** Drive-By Nana's 1464 stops at its end in her own copy, as when she attacks ([movesAs]); the cache's one lasts 400 seconds. */
+    override val fallAnimation: Int get() = if (leaves == swing) attackAnimation else leaves ?: deathAnimation
 }

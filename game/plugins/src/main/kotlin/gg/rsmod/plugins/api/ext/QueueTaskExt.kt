@@ -446,7 +446,8 @@ suspend fun QueueTask.chatNpc(
             .name
 
     // Live log 27-12 (6x): the npc clicked last can be gone while another one (a pet) still talks; then there is nothing to take over.
-    player.attr[INTERACTING_NPC_ATTR]?.get()?.getTransmogId()?.takeIf { it != -1 }?.let { npcId = it }
+    // A battle pet with a prayer over his head or another shape talks with the head it was measured for, its own.
+    player.attr[INTERACTING_NPC_ATTR]?.get()?.takeIf { !gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(it.id) }?.getTransmogId()?.takeIf { it != -1 }?.let { npcId = it }
 
     val wrappedMessages =
         if (wrap) {

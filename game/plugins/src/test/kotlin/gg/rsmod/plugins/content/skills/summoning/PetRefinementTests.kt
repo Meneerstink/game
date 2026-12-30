@@ -75,9 +75,9 @@ class PetRefinementTests {
     }
 
     @Test
-    fun `the Ghost Queen has an Ice Blitz every two minutes, the others have none`() {
+    fun `the Ghost Queen has an Ice Blitz every three minutes, the others have none`() {
         assertEquals(listOf<FightingPet>(UniquePet.GHOST_QUEEN), FightingPet.ALL.filter { it.iceCycles > 0 })
-        assertEquals(200, UniquePet.GHOST_QUEEN.iceCycles)
+        assertEquals(300, UniquePet.GHOST_QUEEN.iceCycles)
         assertEquals(3000, BarrowsPets.ICE_FREEZE_TICKS * 600, "every pet freezes for three seconds")
         var cycle = 1000
         val world = mockk<World>(relaxed = true)
@@ -92,7 +92,7 @@ class PetRefinementTests {
         every { npc.attr } returns AttributeMap()
         BarrowsPets.onSpawn(owner, npc)
         assertFalse(BarrowsPets.iceDue(owner, UniquePet.GHOST_QUEEN))
-        cycle += 100
+        cycle += 150
         assertTrue(BarrowsPets.iceDue(owner, UniquePet.GHOST_QUEEN), "halfway between two specials")
         assertFalse(BarrowsPets.iceDue(owner, UniquePet.FEAR_REAPER))
     }
@@ -119,7 +119,7 @@ class PetRefinementTests {
         assertEquals(mapOf("Tank Torag" to 100), atOnce.wounds)
         val later = BarrowsPets.decode(text, 1_030_000, 600)
         assertEquals(20 to "Haunted Queen", later.rest)
-        assertEquals(mapOf("Tank Torag" to 250), later.wounds)
+        assertEquals(mapOf("Tank Torag" to 100 + BarrowsPets.Brother.TORAG.hitpoints / 2), later.wounds)
         val rested = BarrowsPets.decode(text, 1_000_000 + 86_400_000L * 365, 600)
         assertEquals(null, rested.rest)
         assertEquals(emptyMap(), rested.wounds)

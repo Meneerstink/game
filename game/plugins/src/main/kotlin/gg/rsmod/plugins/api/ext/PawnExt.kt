@@ -192,8 +192,8 @@ val PET_FROZEN_TIMER = gg.rsmod.game.model.timer.TimerKey(resetOnDeath = true)
 /** While it runs no pet can freeze the pawn again. */
 val PET_FREEZE_REST_TIMER = gg.rsmod.game.model.timer.TimerKey(resetOnDeath = true)
 
-/** 150 ticks = 90 seconds (owner 2026-12-28), counted from the start of the pet's freeze: several pets cannot hold somebody in turns. */
-const val PET_FREEZE_REST_TICKS = 150
+/** 300 ticks = 3 minutes (owner 2026-12-30; was 90 seconds), counted from the start of the pet's freeze: several pets cannot hold somebody in turns. */
+const val PET_FREEZE_REST_TICKS = 300
 
 /** Frozen, and by nothing more than a pet. */
 fun Pawn.petFrozen(): Boolean = timers.has(FROZEN_TIMER) && timers.has(PET_FROZEN_TIMER)

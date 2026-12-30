@@ -33,22 +33,22 @@ class PetNerfTests {
     }
 
     @Test
-    fun `a boost loses two levels, never all of it, once in ninety seconds`() {
+    fun `a boost loses one level, never all of it, once in ninety seconds`() {
         assertEquals(150, BarrowsPets.DRAIN_REST)
         val boosted = player(118)
-        assertEquals(2, BarrowsPets.weaken(boosted, Skills.STRENGTH, BarrowsPets.EFFECT_DRAIN))
-        assertEquals(116, boosted.skills.getCurrentLevel(Skills.STRENGTH))
+        assertEquals(1, BarrowsPets.weaken(boosted, Skills.STRENGTH, BarrowsPets.EFFECT_DRAIN))
+        assertEquals(117, boosted.skills.getCurrentLevel(Skills.STRENGTH))
         assertEquals(0, BarrowsPets.weaken(boosted, Skills.STRENGTH, BarrowsPets.SPECIAL_DRAIN), "another pet, or a special, within the ninety seconds")
         boosted.timers.remove(BarrowsPets.DRAIN_REST_TIMER)
-        assertEquals(3, BarrowsPets.weaken(boosted, Skills.STRENGTH, BarrowsPets.SPECIAL_DRAIN))
-        assertEquals(113, boosted.skills.getCurrentLevel(Skills.STRENGTH))
+        assertEquals(2, BarrowsPets.weaken(boosted, Skills.STRENGTH, BarrowsPets.SPECIAL_DRAIN))
+        assertEquals(115, boosted.skills.getCurrentLevel(Skills.STRENGTH))
     }
 
     @Test
     fun `a brewed player is drained too`() {
         val brewed = player(80)
-        assertEquals(2, BarrowsPets.weaken(brewed, Skills.STRENGTH, BarrowsPets.EFFECT_DRAIN))
-        assertEquals(78, brewed.skills.getCurrentLevel(Skills.STRENGTH))
+        assertEquals(1, BarrowsPets.weaken(brewed, Skills.STRENGTH, BarrowsPets.EFFECT_DRAIN))
+        assertEquals(79, brewed.skills.getCurrentLevel(Skills.STRENGTH))
     }
 
     @Test
@@ -59,7 +59,7 @@ class PetNerfTests {
         every { monster.timers } returns TimerMap()
         stats.setMaxLevel(NpcSkills.STRENGTH, 50)
         stats.setCurrentLevel(NpcSkills.STRENGTH, 50)
-        repeat(9) {
+        repeat(12) {
             BarrowsPets.weaken(monster, Skills.STRENGTH, BarrowsPets.EFFECT_DRAIN)
             monster.timers.remove(BarrowsPets.DRAIN_REST_TIMER)
         }
@@ -68,11 +68,11 @@ class PetNerfTests {
 
     @Test
     fun `the numbers he chose`() {
-        assertEquals(listOf(2, 3), listOf(BarrowsPets.EFFECT_DRAIN, BarrowsPets.SPECIAL_DRAIN))
-        assertEquals(listOf(5, 150), listOf(BarrowsPets.ICE_FREEZE_TICKS, PET_FREEZE_REST_TICKS))
+        assertEquals(listOf(1, 2), listOf(BarrowsPets.EFFECT_DRAIN, BarrowsPets.SPECIAL_DRAIN))
+        assertEquals(listOf(5, 3, 300), listOf(BarrowsPets.ICE_FREEZE_TICKS, BarrowsPets.ICE_CLEAVE_TICKS, PET_FREEZE_REST_TICKS))
         assertEquals(listOf(5, 150), listOf(BarrowsPets.MIASMA_TICKS, BarrowsPets.MIASMA_PET_REST))
-        assertEquals(listOf(3, 50), listOf(BarrowsPets.FEEDS, BarrowsPets.FEED_REST))
-        assertEquals(listOf(10, 3, 3), listOf(BarrowsPets.SPECIAL_SELF_HEAL, BarrowsPets.SPECIAL_OWNER_HEAL, BarrowsPets.SPECIAL_DHAROK_EXTRA))
+        assertEquals(listOf(1, 50), listOf(BarrowsPets.FEEDS, BarrowsPets.FEED_REST))
+        assertEquals(listOf(6, 5, 5, 2), listOf(BarrowsPets.GUTHAN_HEAL, BarrowsPets.PECKER_HEAL, BarrowsPets.AID_HEAL, BarrowsPets.RAGE_EXTRA))
     }
 
     @Test

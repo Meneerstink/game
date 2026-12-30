@@ -39,10 +39,14 @@ object PetShapes {
     fun motion(key: String): Int? = motions[key]
 
     /** [pet] looks like [key] (his Upgraded one if he is); null = himself again. */
-    private fun show(
+    internal fun show(
         pet: Npc,
         key: String?,
-    ) = pet.setTransmogId(key?.let { form(if (Pets.isUpgradedNpc(pet.id)) "${it}_upgraded" else it) } ?: pet.id)
+    ) {
+        pet.setTransmogId(key?.let { form(if (Pets.isUpgradedNpc(pet.id)) "${it}_upgraded" else it) } ?: pet.id)
+        // The client takes the level of the new shape, and a pet has none in the cache.
+        BarrowsPets.combatLevel(pet.id)?.let { pet.setCombatLevel(it) }
+    }
 
     // ---- the Hopeless creature ----
 
@@ -88,8 +92,8 @@ object PetShapes {
 
     private val FADED = AttributeKey<Int>()
 
-    /** 6 ticks = 3.6 seconds in which nothing hurts her. */
-    const val FADE_TICKS = 6
+    /** 3 ticks = 1.8 seconds in which nothing hurts her (owner 2026-12-30; was 6). */
+    const val FADE_TICKS = 3
 
     fun isFaded(pet: Npc): Boolean = pet.attr[FADED]?.let { it > pet.world.currentCycle } == true
 

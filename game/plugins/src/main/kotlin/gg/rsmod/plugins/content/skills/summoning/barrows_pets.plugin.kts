@@ -24,19 +24,24 @@ fighterNpcs.forEach { (brother, npcId) ->
             hitpoints = brother.hitpoints * 10 // the DSL takes real hitpoints x10
             attack = brother.attack
             strength = brother.strength
-            defence = BarrowsPets.LEVEL
+            defence = brother.defence
             ranged = brother.ranged
             magic = brother.magic
         }
-        // Like the familiars: the level is the bonus too.
+        // Like the familiars: the level is the bonus too, since PETS-TIERS-3012 his Defence as well. Magic of a pet that does not cast only defends.
         bonuses {
             attackStab = brother.attack
             attackSlash = brother.attack
             attackCrush = brother.attack
-            attackMagic = brother.magic
+            attackMagic = if (brother.combatClass == gg.rsmod.game.model.combat.CombatClass.MAGIC) brother.magic else 1
             attackRanged = brother.ranged
             attackBonus = brother.attack
             strengthBonus = brother.strength
+            defenceStab = brother.defence
+            defenceSlash = brother.defence
+            defenceCrush = brother.defence
+            defenceMagic = brother.defence
+            defenceRanged = brother.defence
         }
         anims {
             attack = brother.attackAnimation
@@ -71,7 +76,7 @@ fighterNpcs.forEach { (brother, npcId) ->
                         item in brother.props -> player.queue { with(BarrowsPetTalk) { shown(pet, brother, item) } }
                         else -> player.message("${brother.petName} isn't hungry.")
                     }
-                PetFood.Result.WAIT, PetFood.Result.FED -> {}
+                PetFood.Result.NOT_HERE, PetFood.Result.WAIT, PetFood.Result.FED -> {}
             }
         }
     }
@@ -81,6 +86,12 @@ on_world_init {
     // BARROWS-PETS-2 (owner 2026-12-26: "ook missen ze examine teksten"): the npcs had none.
     fighterNpcs.forEach { (brother, npcId) ->
         world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npcId)?.examine = BarrowsPetTalk.examineOf(brother)
+    }
+    // The copies with a prayer over the head are examined as the pet itself.
+    UniquePet.values().flatMap { pet -> PetPrayers.forms(pet).map { pet to it } }.forEach { (pet, form) ->
+        for (npcId in listOfNotNull(PetShapes.form(form), PetShapes.form("${form}_upgraded"))) {
+            world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npcId)?.examine = BarrowsPetTalk.examineOf(pet)
+        }
     }
     // Hit and killed they sound like the brother himself; the attack cue is BarrowsPets' own.
     fighterNpcs.forEach { (brother, npcId) ->

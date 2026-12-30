@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import gg.rsmod.game.fs.def.AnimDef
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
@@ -402,6 +403,10 @@ object Pets {
                 npc.animate(it)
                 PetShapes.settle(player.world, npc, it)
             }
+            FightingPet.of(npc.id)?.let {
+                if (it.outGraphic >= 0) npc.graphic(it.outGraphic)
+                PetPrayers.afterRise(npc, it)
+            }
         }
         BarrowsPets.onOut(player, npc)
         npc.facePawn(player)
@@ -413,6 +418,9 @@ object Pets {
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.SUMMON) { "pet ${variant.name} npc ${npc.id}#${npc.index} out for ${player.username}" }
         return npc
     }
+
+    /** Ticks; a movement that holds its last frame for minutes ends here. */
+    private const val LONGEST_FAREWELL = 8
 
     /** [visibly]: a Barrows brother says something and falls apart before he is gone, as a dismissed familiar does. */
     private fun clear(
@@ -428,7 +436,10 @@ object Pets {
             if (visibly && brother != null) {
                 it.stopMovement()
                 BarrowsPetTalk.shout(it, brother, farewell)
-                Familiar.despawnWithAnimation(it, brother.fallAnimation)
+                // Until the movement is over: Slippery Steve only slips at the end of his.
+                val length = player.world.definitions.getNullable(AnimDef::class.java, brother.fallAnimation)?.cycleLength ?: 0
+                Familiar.despawnWithAnimation(it, brother.fallAnimation, length.coerceIn(3, LONGEST_FAREWELL))
+                if (brother.awayGraphic >= 0) it.graphic(brother.awayGraphic)
             } else {
                 player.world.remove(it)
             }
