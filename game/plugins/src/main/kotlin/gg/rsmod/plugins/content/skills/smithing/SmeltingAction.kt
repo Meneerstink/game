@@ -65,10 +65,6 @@ class SmeltingAction(
         if (!canSmelt(task, bar, level)) return
 
         val inventory = player.inventory
-        val wearingRing = hasForgingRing(player)
-        val maxRingCharges = 140
-        var ringCharges = player.attr[RING_OF_FORGING_CHARGES] ?: maxRingCharges
-
         val primaryCount = inventory.getItemCount(bar.primaryOre)
         val secondaryCount = secondaries(player, bar)
 
@@ -103,24 +99,9 @@ class SmeltingAction(
 
             val removedFromInventory = removePrimary.hasSucceeded() && removeSecondary
 
-            var ironBarSuccess =
-                if (wearingRing && bar.product == Items.IRON_BAR) {
-                    true
-                } else {
-                    bar.product != Items.IRON_BAR || rollIronBar(player.skills.getCurrentLevel(Skills.SMITHING), player)
-                }
-
-            if (wearingRing && bar.product == Items.IRON_BAR) {
-                ringCharges--
-
-                if (ringCharges <= 0) {
-                    player.equipment.remove(Items.RING_OF_FORGING)
-                    player.filterableMessage("Your Ring of Forging has crumbled to dust.")
-                    ringCharges = maxRingCharges
-                }
-
-                player.attr[RING_OF_FORGING_CHARGES] = ringCharges
-            }
+            // The ring is asked for each bar: once it crumbles (or is taken off) the rest of the ore can be too impure again.
+            val ironBarSuccess =
+                bar.product != Items.IRON_BAR || spendForgingCharge(player) || rollIronBar(player.skills.getCurrentLevel(Skills.SMITHING), player)
 
             if (removedFromInventory && ironBarSuccess) {
                 inventory.add(bar.product)
@@ -139,8 +120,16 @@ class SmeltingAction(
         }
     }
 
-    private fun hasForgingRing(player: Player): Boolean {
-        return player.hasEquipped(EquipmentType.RING, Items.RING_OF_FORGING)
+    /** One charge of the worn ring of forging for one iron bar; the last one crumbles the ring. False without a ring. */
+    internal fun spendForgingCharge(player: Player): Boolean {
+        if (!player.hasEquipped(EquipmentType.RING, Items.RING_OF_FORGING)) return false
+        val left = (player.attr[RING_OF_FORGING_CHARGES] ?: RING_CHARGES) - 1
+        if (left <= 0) {
+            player.equipment.remove(Items.RING_OF_FORGING)
+            player.filterableMessage("Your Ring of Forging has crumbled to dust.")
+        }
+        player.attr[RING_OF_FORGING_CHARGES] = if (left <= 0) RING_CHARGES else left
+        return true
     }
 
     /**
@@ -194,6 +183,9 @@ class SmeltingAction(
     }
 
     companion object {
+        /** Iron bars one ring of forging smelts without fail (OSRS Wiki "Ring of forging"). */
+        const val RING_CHARGES = 140
+
         /**
          * The sound played when smelting a bar
          */

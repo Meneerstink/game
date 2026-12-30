@@ -40,7 +40,7 @@ object DeadmanTrinkets {
         val item = player.inventory[slot] ?: return Result.ITEM_CHANGED
         if (expectedId != from || item.id != from || item.amount != 1 || item.hasAnyAttr() || item.getDef(player.world.definitions).noted) return Result.ITEM_CHANGED
         val inventory = ItemContainer(player.inventory)
-        if (charge && !inventory.remove(Items.COINS_995, FORTUITY_DEPOSIT).hasSucceeded()) return Result.NO_COINS
+        if (charge && !inventory.remove(Items.COINS_995, FORTUITY_DEPOSIT, assureFullRemoval = true).hasSucceeded()) return Result.NO_COINS
         inventory[slot] = Item(to)
         if (!charge && !DeadmanInventory.add(inventory, Item(Items.COINS_995, FORTUITY_DEPOSIT))) return Result.NO_SPACE
         DeadmanInventory.publish(inventory, player.inventory)

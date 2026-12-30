@@ -123,7 +123,6 @@ suspend fun drHarlowDialogueAfterAcceptingQuest(it: QueueTask) {
 
 suspend fun drHarlowDialogueQuestStage2(it: QueueTask) {
     it.chatNpc("Did you buy ush a drrink?", facialExpression = FacialExpression.DRUNK_HAPPY_TIRED)
-    it.chatPlayer("Okay, here you go.", facialExpression = FacialExpression.HAPPY)
     if (it.player.inventory.contains(item = Items.BEER)) {
         it.chatPlayer("Okay, here you go.")
         it.itemMessageBox("You give a beer to Dr Harlow.", item = Items.BEER)

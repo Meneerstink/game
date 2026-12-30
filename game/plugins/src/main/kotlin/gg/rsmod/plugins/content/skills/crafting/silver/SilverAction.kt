@@ -33,6 +33,8 @@ object SilverAction {
             player.animate(Anims.SMELT_FURNACE)
             player.playSound(Sfx.FURNACE)
             task.wait(3)
+            // Like the gold jewellery: something put away during the animation must not cost the silver bar.
+            if (!canCraft(task, data)) return
             if (!inventory.remove(Items.SILVER_BAR, assureFullRemoval = true).hasSucceeded()) {
                 return
             }

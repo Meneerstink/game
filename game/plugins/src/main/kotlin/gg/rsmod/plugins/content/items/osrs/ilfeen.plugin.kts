@@ -30,7 +30,7 @@ on_npc_option(Npcs.ILFEEN, option = "talk-to") {
             return@queue
         }
         if (!player.inventory.remove(Items.CRYSTAL_SEED, 1).hasSucceeded()) return@queue
-        if (!player.inventory.remove(Items.COINS_995, price).hasSucceeded()) {
+        if (!player.inventory.remove(Items.COINS_995, price, assureFullRemoval = true).hasSucceeded()) {
             player.inventory.add(Items.CRYSTAL_SEED, 1)
             return@queue
         }

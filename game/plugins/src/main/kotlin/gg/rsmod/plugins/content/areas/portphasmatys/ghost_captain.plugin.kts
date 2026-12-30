@@ -46,7 +46,7 @@ fun row(p: Player, destination: Tile, arrival: String?) {
 
 /** Takes the fare and rows out; false (nothing taken) when the ectotokens are no longer there. */
 fun payAndRow(p: Player, cost: Int): Boolean {
-    if (p.inventory.getItemCount(Items.ECTOTOKEN) < cost || !p.inventory.remove(Items.ECTOTOKEN, cost).hasSucceeded()) return false
+    if (p.inventory.getItemCount(Items.ECTOTOKEN) < cost || !p.inventory.remove(Items.ECTOTOKEN, cost, assureFullRemoval = true).hasSucceeded()) return false
     if (cost == UNLIMITED_COST) p.attr[GHOST_CAPTAIN_UNLIMITED] = true
     row(p, TO_ISLAND, "After a long boat trip you arrive at Dragontooth Island.")
     return true

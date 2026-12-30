@@ -46,7 +46,7 @@ object DeadmanCosmetics {
             }
             else -> return Result.UNSUPPORTED
         }
-        if (added <= 0 || !inventory.remove(resource, added).hasSucceeded()) return Result.NO_RESOURCE
+        if (added <= 0 || !inventory.remove(resource, added, assureFullRemoval = true).hasSucceeded()) return Result.NO_RESOURCE
         inventory[slot] = charged
         DeadmanInventory.publish(inventory, player.inventory); player.persistNow()
         return Result.OK

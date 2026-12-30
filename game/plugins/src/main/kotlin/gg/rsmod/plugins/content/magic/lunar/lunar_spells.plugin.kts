@@ -344,7 +344,7 @@ on_magic_spell_button("Humidify") { metadata ->
     if (player.castLunar(metadata, xp = 65.0, animation = 6294, graphic = 1061, height = 20, sound = 3614)) {
         HUMIDIFY.forEach { (empty, full) ->
             val count = player.inventory.getItemCount(empty)
-            if (count > 0 && player.inventory.remove(empty, count).hasSucceeded()) {
+            if (count > 0 && player.inventory.remove(empty, count, assureFullRemoval = true).hasSucceeded()) {
                 player.inventory.add(full, count)
             }
         }
@@ -488,7 +488,7 @@ on_magic_spell_button("Make Leather") { metadata ->
     }
     if (player.castLunar(metadata, xp = 83.0, animation = 4413, graphic = 733, height = 130, sound = Sfx.LUNAR_CAST)) {
         val count = minOf(5, player.inventory.getItemCount(hide.id))
-        if (player.inventory.remove(hide.id, count).hasSucceeded()) {
+        if (player.inventory.remove(hide.id, count, assureFullRemoval = true).hasSucceeded()) {
             player.inventory.add(MAKE_LEATHER.getValue(hide.id), count)
         }
     }

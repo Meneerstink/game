@@ -135,7 +135,7 @@ object BigChompyBirdHunting : ShortQuest(
             howToMake()
             return false
         }
-        if (p.inventory.remove(Items.OGRE_ARROW, ARROWS_NEEDED).completed != ARROWS_NEEDED) return false
+        if (p.inventory.remove(Items.OGRE_ARROW, ARROWS_NEEDED, assureFullRemoval = true).completed != ARROWS_NEEDED) return false
         itemMessageBox("Rantz takes six ogre arrows off you.", Items.OGRE_ARROW, 15)
         rantz("Ahh, der creature has dem... goodly, goodly. Now us can stick der chompy bird...")
         rantz("But da chompy not coming without da fatsy toadies... Godda get der fatsy toadies to get da chompys. Den we put it over de're and sneaky, sneaky stick da chompy.")
@@ -238,7 +238,7 @@ object BigChompyBirdHunting : ShortQuest(
             if (p.inventory.getItemCount(Items.COINS_995) < cost) { rantz("Hey you don't got da coins...come back when you have."); return }
             // The coins may be the whole stack: their slot is free then.
             if (!p.inventory.hasSpace && p.inventory.getItemCount(Items.COINS_995) > cost) { p.message("You don't have enough inventory space."); return }
-            if (p.inventory.remove(Items.COINS_995, cost).completed != cost) return
+            if (p.inventory.remove(Items.COINS_995, cost, assureFullRemoval = true).completed != cost) return
             p.inventory.add(Items.OGRE_BOW, 1)
             itemMessageBox("You hand over the coins... and Rantz hands over the bow.", Items.OGRE_BOW)
             chatPlayer("Thanks.")
@@ -422,7 +422,7 @@ object BigChompyBirdHunting : ShortQuest(
     fun buy(p: Player, coins: Int, items: List<Item>, flag: Int): Sale {
         if (p.inventory.getItemCount(Items.COINS_995) < coins) return Sale.NO_COINS
         if (flag(p, flag) || p.inventory.freeSlotCount < items.size) return Sale.NO_SPACE
-        if (p.inventory.remove(Items.COINS_995, coins).completed != coins) return Sale.NO_COINS
+        if (p.inventory.remove(Items.COINS_995, coins, assureFullRemoval = true).completed != coins) return Sale.NO_COINS
         items.forEach { p.inventory.add(it) }
         setFlag(p, flag)
         return Sale.DONE

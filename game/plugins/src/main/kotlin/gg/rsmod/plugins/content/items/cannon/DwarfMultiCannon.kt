@@ -220,7 +220,7 @@ object DwarfMultiCannon {
         if (space <= 0) return 0
         val amount = minOf(space, player.inventory.getItemCount(CANNONBALL))
         if (amount <= 0) return 0
-        if (!player.inventory.remove(CANNONBALL, amount).hasSucceeded()) return 0
+        if (!player.inventory.remove(CANNONBALL, amount, assureFullRemoval = true).hasSucceeded()) return 0
         cannon.balls += amount
         player.message("You load the cannon with $amount cannonball${if (amount == 1) "." else "s."}")
         return amount

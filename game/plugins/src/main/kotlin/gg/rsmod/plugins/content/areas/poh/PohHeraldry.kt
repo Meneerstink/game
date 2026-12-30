@@ -244,7 +244,7 @@ object PohHeraldry {
         }
         task.chatPlayer("I would like the ${chosen.label} crest.", facialExpression = FacialExpression.NORMAL)
         // Read again after the dialogue: the coins may have gone meanwhile.
-        if (player.inventory.remove(Items.COINS_995, chosen.cost).completed < chosen.cost) return
+        if (player.inventory.remove(Items.COINS_995, chosen.cost, assureFullRemoval = true).completed < chosen.cost) return
         setCrest(player, chosen)
         if (chosen == Crest.SARADOMIN) gg.rsmod.plugins.content.diaries.Diaries.event(player, "crest:saradomin") // DIARIES-OSRS Falador hard 2
         task.chatNpc("The ${chosen.description}? Excellent choice!", npc = Npcs.SIR_RENITEE, facialExpression = FacialExpression.HAPPY)
@@ -303,7 +303,7 @@ object PohHeraldry {
             task.messageBox("You don't have enough inventory space.")
             return
         }
-        if (player.inventory.remove(Items.COINS_995, painting.price).completed < painting.price) return
+        if (player.inventory.remove(Items.COINS_995, painting.price, assureFullRemoval = true).completed < painting.price) return
         player.inventory.add(painting.item, 1)
         task.chatNpc("Here you go, enjoy your ${painting.name.lowercase()}!", npc = Npcs.SIR_RENITEE, facialExpression = FacialExpression.HAPPY)
     }

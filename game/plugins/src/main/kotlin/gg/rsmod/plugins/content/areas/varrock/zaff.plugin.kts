@@ -52,7 +52,7 @@ suspend fun gg.rsmod.game.model.queue.QueueTask.zaffBattlestaves() {
         chatNpc("You don't have room for them.")
         return
     }
-    if (!player.inventory.remove(Items.COINS_995, cost).hasSucceeded()) return
+    if (!player.inventory.remove(Items.COINS_995, cost, assureFullRemoval = true).hasSucceeded()) return
     player.attr[ZAFF_STAVES_DAY] = today
     player.inventory.add(noted, amount)
     gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.ITEM) { "zaff-battlestaves ${player.username} $amount cost=$cost" }

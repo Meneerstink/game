@@ -241,7 +241,7 @@ class FarmerDialogue(
         val cost: Int,
     ) {
         fun handle(player: Player): Boolean {
-            return if (player.inventory.remove(Items.COINS_995, amount = cost).hasSucceeded()) {
+            return if (player.inventory.remove(Items.COINS_995, amount = cost, assureFullRemoval = true).hasSucceeded()) {
                 giveOrDrop(player, Item(item))
                 true
             } else {

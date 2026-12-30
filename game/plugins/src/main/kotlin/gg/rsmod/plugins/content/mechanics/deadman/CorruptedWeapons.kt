@@ -153,7 +153,7 @@ object CorruptedWeapons {
         val current = scytheCharges(held)
         if (batches <= 0 || batches.toLong() * 100 + current > SCYTHE_CAPACITY) return Result.INVALID_AMOUNT
         val inventory = ItemContainer(player.inventory)
-        if (!inventory.remove(Items.BLOOD_RUNE, batches * 300).hasSucceeded()) return Result.NO_RUNES
+        if (!inventory.remove(Items.BLOOD_RUNE, batches * 300, assureFullRemoval = true).hasSucceeded()) return Result.NO_RUNES
         inventory[slot] = Item(charged).copyAttr(held).putAttr(ItemAttribute.CHARGES, current + batches * 100)
         DeadmanInventory.publish(inventory, player.inventory); player.persistNow()
         return Result.OK

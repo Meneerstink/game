@@ -76,7 +76,7 @@ on_npc_option(npc = Npcs.SHANTAY, option = "buy-pass") {
             chatNpc("Sorry friend, you'll need more inventory space to buy a pass.", facialExpression = FacialExpression.CALM_TALK)
             return@queue
         }
-        if (player.inventory.remove(Items.COINS_995, PASS_PRICE).hasSucceeded()) {
+        if (player.inventory.remove(Items.COINS_995, PASS_PRICE, assureFullRemoval = true).hasSucceeded()) {
             player.inventory.add(Items.SHANTAY_PASS)
             itemMessageBox("You purchase a Shantay Pass.", item = Items.SHANTAY_PASS)
         }

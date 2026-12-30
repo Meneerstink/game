@@ -390,7 +390,7 @@ object DragonSlayer : ShortQuest(
 
     fun buyShip(player: Player): Boolean {
         if (!gathering(player) || ownsShip(player)) return false
-        if (!player.inventory.remove(Items.COINS_995, SHIP_PRICE).hasSucceeded()) return false
+        if (!player.inventory.remove(Items.COINS_995, SHIP_PRICE, assureFullRemoval = true).hasSucceeded()) return false
         mark(player, BOUGHT)
         advance(player)
         return true
@@ -398,7 +398,7 @@ object DragonSlayer : ShortQuest(
 
     fun buyFromWormbrain(player: Player): Boolean {
         if (!misses(player, LOZAR_PIECE)) return false
-        if (!player.inventory.remove(Items.COINS_995, WORMBRAIN_PRICE).hasSucceeded()) return false
+        if (!player.inventory.remove(Items.COINS_995, WORMBRAIN_PRICE, assureFullRemoval = true).hasSucceeded()) return false
         FoundationRewards.grant(player, LOZAR_PIECE, 1)
         advance(player)
         return true
@@ -545,7 +545,7 @@ object DragonSlayer : ShortQuest(
         player.animate(3676)
         task.wait(2)
         if (shipMended(player) || !player.inventory.contains(Items.PLANK)) return
-        if (!player.inventory.remove(Items.STEEL_NAILS, NAILS_PER_BOARD).hasSucceeded()) return
+        if (!player.inventory.remove(Items.STEEL_NAILS, NAILS_PER_BOARD, assureFullRemoval = true).hasSucceeded()) return
         player.inventory.remove(Items.PLANK, 1)
         player.attr[boardsKey] = boards(player) + 1
         if (!shipMended(player)) {

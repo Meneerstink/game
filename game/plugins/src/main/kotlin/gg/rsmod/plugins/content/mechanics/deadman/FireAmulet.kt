@@ -32,7 +32,7 @@ object FireAmulet {
         if (player.skills.getCurrentLevel(Skills.RUNECRAFTING) < 21) return Result.LEVEL to null
         val inventory = ItemContainer(player.inventory)
         for (item in listOf(Item(ruby), Item(Items.AMULET_OF_MAGIC), Item(Items.FIRE_RUNE, 100))) {
-            if (!inventory.remove(item.id, item.amount).hasSucceeded()) return Result.INGREDIENTS to null
+            if (!inventory.remove(item.id, item.amount, assureFullRemoval = true).hasSucceeded()) return Result.INGREDIENTS to null
         }
         if (!DeadmanInventory.add(inventory, Item(amulet))) return Result.INGREDIENTS to null
         return Result.OK to inventory

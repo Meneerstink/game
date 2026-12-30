@@ -41,7 +41,7 @@ suspend fun QueueTask.identify(rusty: Int) {
     val p = player
     // Both taken in one step: no free sword if the coins or the sword left the inventory during the dialogue.
     if (p.inventory.getItemCount(Items.COINS_995) < FEE || !p.inventory.contains(rusty)) return
-    if (!p.inventory.remove(Items.COINS_995, FEE).hasSucceeded()) return
+    if (!p.inventory.remove(Items.COINS_995, FEE, assureFullRemoval = true).hasSucceeded()) return
     if (!p.inventory.remove(rusty, 1).hasSucceeded()) { p.inventory.add(Items.COINS_995, FEE); return }
     val noun = if (rusty == Items.RUSTY_SCIMITAR) "scimitar" else "sword"
     // Audit 25-12: rolled and handed over at once; walking away from the talk lost the coins, the sword and the result.

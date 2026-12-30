@@ -26,7 +26,7 @@ listOf(Npcs.PET_SHOP_OWNER, Npcs.PET_SHOP_OWNER_6893).forEach { owner ->
                 player.message("You don't have enough inventory space.")
                 return@queue
             }
-            if (player.inventory.remove(Items.SPIRIT_SHARDS, toSell).hasSucceeded()) {
+            if (player.inventory.remove(Items.SPIRIT_SHARDS, toSell, assureFullRemoval = true).hasSucceeded()) {
                 player.inventory.add(Items.COINS_995, payout.toInt())
                 messageBox("You sell $toSell spirit shard${if (toSell == 1) "" else "s"} for $payout coins.")
             }

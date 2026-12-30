@@ -67,6 +67,8 @@ object FiremakingAction {
             }
 
             task.wait(2)
+            // Someone else may have taken the logs, or lit them, in the meantime.
+            if (!player.world.isSpawned(logItem)) break
 
             if (success) {
                 val world = player.world
@@ -120,7 +122,7 @@ object FiremakingAction {
             Pair(3088, 3097) to Pair(3240, 3246),
             // falador  east bank
             Pair(3009, 3018) to Pair(3355, 3358),
-            Pair(3009, 3921) to Pair(3353, 3356),
+            Pair(3009, 3021) to Pair(3353, 3356),
             // falador west bank
             Pair(2943, 2949) to Pair(3368, 3369),
             Pair(2943, 2947) to Pair(3370, 3373),

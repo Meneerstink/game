@@ -41,7 +41,7 @@ object SigilSkilling {
         // "Requires 100 gp per regular plank ...": the price is paid for EVERY plank of this chop (a harvest sigil can give 2).
         val price = plank.second * amount.coerceAtLeast(1)
         if (player.inventory.getItemCount(gg.rsmod.plugins.api.cfg.Items.COINS_995) < price ||
-            !player.inventory.remove(gg.rsmod.plugins.api.cfg.Items.COINS_995, price).hasSucceeded()
+            !player.inventory.remove(gg.rsmod.plugins.api.cfg.Items.COINS_995, price, assureFullRemoval = true).hasSucceeded()
         ) {
             player.filterableMessage("You need $price coins in your inventory for your sigil to turn the log into a plank.")
             return log

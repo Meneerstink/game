@@ -45,7 +45,7 @@ suspend fun chat(it: QueueTask) {
             when (it.options("Sure, here you go...", "No, thanks.")) {
                 1 -> {
                     if (it.player.inventory.hasFreeSpace()) {
-                        if (it.player.inventory.remove(Items.COINS_995, 50).hasSucceeded()) {
+                        if (it.player.inventory.remove(Items.COINS_995, 50, assureFullRemoval = true).hasSucceeded()) {
                             it.player.inventory.add(Items.NEWSPAPER)
                             it.chatPlayer("Sure, here you go...")
                         } else {
@@ -66,7 +66,7 @@ suspend fun chat(it: QueueTask) {
                 1 -> {
                     it.chatPlayer("Yes, please.", facialExpression = FacialExpression.HAPPY_TALKING)
                     if (it.player.inventory.hasFreeSpace()) {
-                        if (it.player.inventory.remove(Items.COINS_995, 50).hasSucceeded()) {
+                        if (it.player.inventory.remove(Items.COINS_995, 50, assureFullRemoval = true).hasSucceeded()) {
                             it.player.inventory.add(Items.NEWSPAPER)
                         } else {
                             it.chatNpc("Well, no cash, no paper. Live in ignorance.", facialExpression = FacialExpression.ANGRY)
@@ -101,7 +101,7 @@ suspend fun chat(it: QueueTask) {
                 1 -> {
                     it.chatPlayer("Yes, please.", facialExpression = FacialExpression.HAPPY_TALKING)
                     if (it.player.inventory.hasFreeSpace()) {
-                        if (it.player.inventory.remove(Items.COINS_995, 50).hasSucceeded()) {
+                        if (it.player.inventory.remove(Items.COINS_995, 50, assureFullRemoval = true).hasSucceeded()) {
                             it.player.inventory.add(Items.NEWSPAPER)
                         } else {
                             it.chatNpc("Well, no cash, no paper. Live in ignorance.", facialExpression = FacialExpression.ANGRY)
@@ -122,7 +122,7 @@ suspend fun chat(it: QueueTask) {
                 1 -> {
                     it.chatPlayer("Yes, please.", facialExpression = FacialExpression.HAPPY_TALKING)
                     if (it.player.inventory.hasFreeSpace()) {
-                        if (it.player.inventory.remove(Items.COINS_995, 50).hasSucceeded()) {
+                        if (it.player.inventory.remove(Items.COINS_995, 50, assureFullRemoval = true).hasSucceeded()) {
                             it.player.inventory.add(Items.NEWSPAPER)
                         } else {
                             it.chatNpc("Well, no cash, no paper. Live in ignorance.", facialExpression = FacialExpression.ANGRY)

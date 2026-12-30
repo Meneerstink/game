@@ -317,8 +317,7 @@ suspend fun makeRedDye(it: QueueTask) {
     }
     else {
         it.chatPlayer("Could you make me some red dye, please?")
-        it.player.inventory.remove(Items.REDBERRIES, 3)
-        it.player.inventory.remove(Items.COINS_995, 5)
+        if (!AggieDyes.trade(it.player, Items.REDBERRIES, 3, Items.RED_DYE)) return
         it.itemMessageBox("You hand the berries and payment to Aggie. Aggie produces a red bottle and hands it to you" +
             ".", Items.RED_DYE)
     }
@@ -332,9 +331,8 @@ suspend fun makeYellowDye(it: QueueTask) {
         it.messageBox("You don't have enough coins to pay for the dye.")
     }
     else {
-        it.chatPlayer("Could you make me some blue dye, please?")
-        it.player.inventory.remove(Items.ONION, 2)
-        it.player.inventory.remove(Items.COINS_995, 5)
+        it.chatPlayer("Could you make me some yellow dye, please?")
+        if (!AggieDyes.trade(it.player, Items.ONION, 2, Items.YELLOW_DYE)) return
         it.itemMessageBox("You hand the onions and payment to Aggie. Aggie produces a yellow bottle and hands" +
             " it to you.", Items.YELLOW_DYE)
     }
@@ -349,8 +347,7 @@ suspend fun makeBlueDye(it: QueueTask) {
     }
     else {
         it.chatPlayer("Could you make me some blue dye, please?")
-        it.player.inventory.remove(Items.WOAD_LEAF, 2)
-        it.player.inventory.remove(Items.COINS_995, 5)
+        if (!AggieDyes.trade(it.player, Items.WOAD_LEAF, 2, Items.BLUE_DYE)) return
         it.itemMessageBox("You hand the woad leaves and payment to Aggie. Aggie produces a blue bottle and hands" +
             " it to you.", Items.BLUE_DYE)
     }

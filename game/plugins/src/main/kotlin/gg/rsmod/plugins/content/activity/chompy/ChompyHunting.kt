@@ -459,8 +459,8 @@ object ChompyHunting {
                 p.message("You don't have enough inventory space.")
                 return
             }
-            if (!p.inventory.remove(Items.WOLFBONE_ARROWTIPS, count).hasSucceeded()) return
-            if (!p.inventory.remove(Items.FLIGHTED_OGRE_ARROW, count).hasSucceeded()) {
+            if (!p.inventory.remove(Items.WOLFBONE_ARROWTIPS, count, assureFullRemoval = true).hasSucceeded()) return
+            if (!p.inventory.remove(Items.FLIGHTED_OGRE_ARROW, count, assureFullRemoval = true).hasSucceeded()) {
                 p.inventory.add(Items.WOLFBONE_ARROWTIPS, count)
                 return
             }

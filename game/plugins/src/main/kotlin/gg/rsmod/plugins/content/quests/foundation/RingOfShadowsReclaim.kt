@@ -68,7 +68,7 @@ object RingOfShadowsReclaim {
             task.chatNpc("You will need some space to hold it first.", npc = npc)
             return
         }
-        if (!player.inventory.remove(Items.COINS_995, PRICE).hasSucceeded()) return
+        if (!player.inventory.remove(Items.COINS_995, PRICE, assureFullRemoval = true).hasSucceeded()) return
         player.inventory.add(Items.RING_OF_SHADOWS_UNCHARGED)
         task.itemMessageBox("The archaeologist hands you a Ring of Shadows.", Items.RING_OF_SHADOWS_UNCHARGED)
         task.chatNpc("Take good care of that. It's very poweful.", npc = npc)

@@ -78,7 +78,7 @@ object QuestItemReclaim {
             val price = "%,d".format(offer.price)
             task.chatNpc("I can get you another one for $price coins.")
             if (task.options("Pay $price coins.", "No, thanks.") != 1) return true
-            if (player.inventory.getItemCount(Items.COINS_995) < offer.price || !player.inventory.remove(Items.COINS_995, offer.price).hasSucceeded()) {
+            if (player.inventory.getItemCount(Items.COINS_995) < offer.price || !player.inventory.remove(Items.COINS_995, offer.price, assureFullRemoval = true).hasSucceeded()) {
                 task.chatNpc("You don't have enough coins with you.")
                 return true
             }

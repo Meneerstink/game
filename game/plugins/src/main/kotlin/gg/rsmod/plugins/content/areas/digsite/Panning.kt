@@ -65,7 +65,7 @@ object Panning {
         if (player.inventory.getItemCount(Items.NUGGETS) < 3) return false
         val check = ItemContainer(player.inventory)
         if (!check.remove(Items.NUGGETS, 3).hasSucceeded() || !check.add(Items.GOLD_ORE).hasSucceeded()) return false
-        if (!player.inventory.remove(Items.NUGGETS, 3).hasSucceeded()) return false
+        if (!player.inventory.remove(Items.NUGGETS, 3, assureFullRemoval = true).hasSucceeded()) return false
         player.inventory.add(Items.GOLD_ORE)
         return true
     }

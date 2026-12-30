@@ -1100,7 +1100,7 @@ on_world_init {
             player.message("You need 2 iron bars to repair the ladder.")
             return@shortcut
         }
-        if (player.inventory.remove(Items.IRON_BAR, 2).hasSucceeded()) {
+        if (player.inventory.remove(Items.IRON_BAR, 2, assureFullRemoval = true).hasSucceeded()) {
             player.message("You repair the ladder using 2 iron bars.")
             player.setVarbit(5160, 1)
         }
@@ -1118,7 +1118,7 @@ on_world_init {
                 player.message("You need 2 planks and 4 bronze nails to repair the ladder.")
                 return@shortcut
             }
-            if (player.inventory.remove(Items.PLANK, 2).hasSucceeded() && player.inventory.remove(Items.BRONZE_NAILS, 4).hasSucceeded()) {
+            if (player.inventory.remove(Items.PLANK, 2, assureFullRemoval = true).hasSucceeded() && player.inventory.remove(Items.BRONZE_NAILS, 4, assureFullRemoval = true).hasSucceeded()) {
                 player.message("You repair the ladder using 2 planks and 4 bronze nails.")
                 player.setVarbit(varbit, 1)
             }
