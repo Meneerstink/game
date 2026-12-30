@@ -242,8 +242,7 @@ object CastleWarsHandler {
         player.attr.remove(CW_PLAYING)
         player.attr.remove(CW_BRACE)
         player.write(gg.rsmod.game.message.impl.HintArrowMessage(slot = CARRIER_ARROW_SLOT, type = gg.rsmod.game.message.impl.HintArrowMessage.TYPE_CLEAR))
-        player.inventory.remove(Items.BANDAGES, amount = Int.MAX_VALUE)
-        player.inventory.remove(Items.BARRICADE, amount = Int.MAX_VALUE)
+        ARENA_ITEMS.forEach { player.inventory.remove(it, amount = Int.MAX_VALUE) }
         player.closeInterface(InterfaceDestination.PVP_OVERLAY)
         player.setVarp(VARP_TIME_LEFT, 0)
         if (move) player.moveTo(CastleWarsRound.LOBBY)
@@ -509,12 +508,12 @@ object CastleWarsHandler {
         obj: GameObject,
         flagTeam: CastleWarsTeam,
     ) {
-        if (CastleWarsRound.flagStatus[flagTeam] != FlagStatus.SAFE) return
+        if (CastleWarsRound.flagStatus[flagTeam] != FlagStatus.SAFE || !handsFree(player)) return
         // The real flag object is replaced in-place by the empty-stand marker the instant it's
         // taken (same tile), matching Novite's WorldObject swap.
         val emptyStand = DynamicObject(flagTeam.emptyStandObj, obj.type, obj.rot, obj.tile)
         world.spawn(emptyStand)
-        CastleWarsRound.spawnedFlagObjects[flagTeam] = emptyStand
+        CastleWarsRound.flagStands[flagTeam] = FlagStand(world, emptyStand)
         CastleWarsRound.flagStatus[flagTeam] = FlagStatus.TAKEN
         player.equipment[EquipmentType.WEAPON.id] = Item(flagTeam.flagWeaponId)
         player.filterableMessage("You take the ${flagTeam.name.lowercase().replaceFirstChar { it.uppercase() }} flag!")
@@ -548,19 +547,50 @@ object CastleWarsHandler {
         flagTeam: CastleWarsTeam,
     ) {
         if (CastleWarsRound.flagStatus[flagTeam] != FlagStatus.DROPPED) return
-        CastleWarsRound.spawnedFlagObjects[flagTeam]?.let { world.remove(it) }
-        CastleWarsRound.spawnedFlagObjects.remove(flagTeam)
-        val playerTeam = player.attr[CW_TEAM]
-        if (playerTeam == flagTeam) {
-            CastleWarsRound.flagStatus[flagTeam] = FlagStatus.SAFE
+        if (player.attr[CW_TEAM] == flagTeam) {
+            makeSafe(flagTeam)
             refreshAllPlaying()
             return
         }
+        if (!handsFree(player)) return
+        CastleWarsRound.droppedFlags.remove(flagTeam)?.let { world.remove(it) }
         CastleWarsRound.flagStatus[flagTeam] = FlagStatus.TAKEN
         player.equipment[EquipmentType.WEAPON.id] = Item(flagTeam.flagWeaponId)
         markFlagCarrier(flagTeam, player)
         refreshAllPlaying()
     }
+
+    const val HANDS_FULL = "You can't take flag while wearing something in your hands."
+    const val KEEP_FLAG = "You can't remove enemy's flag."
+
+    /**
+     * Novite CastleWars.takeFlag: the flag goes in empty hands only. Until the audit of 30-12 it simply took the place of the worn weapon,
+     * which was gone for good.
+     */
+    fun handsFree(player: Player): Boolean {
+        val free = player.equipment[EquipmentType.WEAPON.id] == null && player.equipment[EquipmentType.SHIELD.id] == null
+        if (!free) player.message(HANDS_FULL)
+        return free
+    }
+
+    /**
+     * Novite makeSafe: the flag stands on its own stand again, wherever it was. The world does not bring a replaced loc back by itself, so the
+     * flag is put back here; without that a stand stayed empty after the first capture and nobody could take that flag any more.
+     */
+    fun makeSafe(flagTeam: CastleWarsTeam) {
+        val stand = CastleWarsRound.flagStands.remove(flagTeam)
+        CastleWarsRound.droppedFlags.remove(flagTeam)?.let { stand?.world?.remove(it) }
+        if (stand != null) stand.world.spawn(DynamicObject(flagTeam.homeFlagObj, stand.obj.type, stand.obj.rot, stand.obj.tile))
+        CastleWarsRound.flagStatus[flagTeam] = FlagStatus.SAFE
+        clearFlagCarrier(flagTeam)
+    }
+
+    /** What the tables of the arena hand out stays in the arena. */
+    val ARENA_ITEMS =
+        listOf(
+            Items.BANDAGES, Items.BARRICADE, Items.ROCK_4043, Items.TOOLKIT_4051, Items.CLIMBING_ROPE, Items.EXPLOSIVE_POTION,
+            Items.SARADOMIN_FLAG, Items.ZAMORAK_FLAG,
+        )
 
     fun dropFlag(
         player: Player,
@@ -569,7 +599,7 @@ object CastleWarsHandler {
         val world = player.world
         val obj = DynamicObject(flagTeam.droppedFlagObj, 10, 0, player.tile)
         world.spawn(obj)
-        CastleWarsRound.spawnedFlagObjects[flagTeam] = obj
+        CastleWarsRound.droppedFlags[flagTeam] = obj
         CastleWarsRound.flagStatus[flagTeam] = FlagStatus.DROPPED
         clearFlagCarrier(flagTeam)
         refreshAllPlaying()
@@ -584,10 +614,7 @@ object CastleWarsHandler {
         player.equipment[EquipmentType.WEAPON.id] = null
         CastleWarsRound.score[team] = CastleWarsRound.score[team]!! + 1
         player.filterableMessage("You capture the flag! Your team scores a point.")
-        CastleWarsRound.spawnedFlagObjects[flagTeam]?.let { player.world.remove(it) }
-        CastleWarsRound.spawnedFlagObjects.remove(flagTeam)
-        CastleWarsRound.flagStatus[flagTeam] = FlagStatus.SAFE
-        clearFlagCarrier(flagTeam)
+        makeSafe(flagTeam)
         refreshAllPlaying()
     }
 

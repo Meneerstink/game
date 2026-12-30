@@ -30,11 +30,21 @@ object CanoeUtils {
     fun getCanoeFromVarbit(
         player: Player,
         varbit: Int,
-    ): Canoe {
+    ): Canoe? {
         var bit = player.getVarbit(varbit)
         if (bit > 10) bit -= 10
-        return Canoe.values()[bit - 1]
+        return Canoe.values().getOrNull(bit - 1)
     }
+
+    /** The Wilderness pond, which has no trees of its own. */
+    const val WILDERNESS_INDEX = 4
+
+    /** Whether [canoe] gets from station [from] to station [to]: every kind goes one stop further, and only a waka reaches the Wilderness. */
+    fun reaches(
+        canoe: Canoe,
+        from: Int,
+        to: Int,
+    ): Boolean = from != to && (canoe == Canoe.WAKA || to != WILDERNESS_INDEX && kotlin.math.abs(to - from) <= canoe.maxDistance)
 
     fun getCraftValue(
         canoe: Canoe,
@@ -100,7 +110,7 @@ object CanoeUtils {
     fun getNameByIndex(index: Int): String {
         return when (index) {
             0 -> "Lumbridge"
-            1 -> "the Champion's Guild."
+            1 -> "the Champions' Guild"
             2 -> "Barbarian Village"
             3 -> "Edgeville"
             4 -> "the Wilderness Pond"

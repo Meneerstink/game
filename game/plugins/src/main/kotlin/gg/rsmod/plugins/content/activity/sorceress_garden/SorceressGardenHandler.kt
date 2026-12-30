@@ -1,40 +1,71 @@
 package gg.rsmod.plugins.content.activity.sorceress_garden
 
+import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.queue.TaskPriority
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.addXp
 import gg.rsmod.plugins.api.ext.filterableMessage
+import gg.rsmod.plugins.api.ext.playSound
+import gg.rsmod.plugins.content.magic.TeleportType
+import gg.rsmod.plugins.content.magic.teleport
 import gg.rsmod.plugins.content.mechanics.run.RunEnergy
 
 /**
  * Core Sorceress's Garden logic, ported from Void's `SorceressGarden.kt`/`Elementals.kt`. See
  * [GardenSeason]/[GardenElementals] for the sourced data this operates on.
  *
- * Disclosed simplifications (not guesses - the underlying mechanic is real and sourced, only the
- * presentation is simplified): teleports use a plain, silent [Npc]/[Player] position change
- * instead of Void's screen fade-out/fade-in + sound sequence (no fitting sound/interface id was
- * verified for those, so none was invented); the elemental "catch" check is a simple per-tick
- * proximity test (any player within 2 tiles of the elemental after it moves) rather than Void's
- * directional "2 tiles directly in front" cone, since this engine has no equivalent hunt-direction
- * API - the real effect (getting too close to a patrolling elemental ejects you) is preserved.
+ * Presentation: no screen fade. An elemental sees you when you stand one or two tiles in front of it with nothing in between (Void's
+ * hunt mode; OSRS Wiki: "The elementals can only 'see' and teleport the player when there are two or fewer squares between them").
  */
 object SorceressGardenHandler {
+    private const val SIGHT = 2
+    private const val POINT_ANIMATION = 5803 // Void sorceress_garden.anims.toml
+    private const val FOUNTAIN_ANIMATION = 5796
+    private const val PICK_ANIMATION = 2280 // Void farming.anims.toml [picking_high]
+    private const val GATE_SOUND = 67
+    private val PATROL_POINT = AttributeKey<Int>()
+
     fun enter(
         player: Player,
         season: GardenSeason,
     ) {
-        if (player.skills.getMaxLevel(Skills.THIEVING) < season.thievingLevelReq) {
+        if (player.skills.getCurrentLevel(Skills.THIEVING) < season.thievingLevelReq) {
             player.filterableMessage("You need a Thieving level of ${season.thievingLevelReq} to pick the lock of this gate.")
             return
         }
-        player.moveTo(season.entryTile)
-        player.filterableMessage("You pass through the gate.")
+        player.moveTo(otherSide(player.tile, season))
+        player.playSound(GATE_SOUND)
     }
 
-    fun leave(player: Player) {
-        player.moveTo(GardenSeason.EXIT_TILE)
+    /** A gate works both ways: whoever stands on the garden's side walks out of it. */
+    internal fun otherSide(tile: Tile, season: GardenSeason): Tile =
+        if (tile.getDistance(season.inside) < tile.getDistance(season.outside)) season.outside else season.inside
+
+    /** Void SorceressGarden.kt "Drink-from": the drink, and then back to the Sorceress's house. */
+    fun drinkFromFountain(player: Player) {
+        player.queue(TaskPriority.STRONG) {
+            player.lock = LockState.FULL
+            player.animate(FOUNTAIN_ANIMATION)
+            wait(3)
+            player.lock = LockState.NONE
+            player.teleport(GardenSeason.HOUSE_TILE, TeleportType.MODERN)
+        }
+    }
+
+    /** The garden sends you away with what you picked; until then you stand still and cannot pick again. */
+    private fun pickAndLeave(player: Player, animation: Int) {
+        player.queue(TaskPriority.STRONG) {
+            player.lock = LockState.FULL
+            player.animate(animation)
+            wait(2)
+            player.filterableMessage("An elemental force emanating from the garden teleports you away.")
+            player.moveTo(GardenSeason.EXIT_TILE)
+            player.lock = LockState.NONE
+        }
     }
 
     fun pickFruit(
@@ -45,8 +76,8 @@ object SorceressGardenHandler {
             player.filterableMessage("I cannot carry any more.")
             return
         }
-        player.addXp(Skills.THIEVING, season.thievingXp)
-        leave(player)
+        player.addXp(Skills.FARMING, season.fruitXp) // OSRS Wiki: picking a sq'irk gives Farming experience, Osman gives the Thieving
+        pickAndLeave(player, PICK_ANIMATION)
     }
 
     fun pickHerb(
@@ -63,7 +94,7 @@ object SorceressGardenHandler {
             player.inventory.add(herb)
         }
         player.addXp(Skills.FARMING, season.farmingXp)
-        leave(player)
+        pickAndLeave(player, 827)
     }
 
     /** Weighted pick over [GardenSeason.herbTable] - sums to [GardenSeason.herbTableTotal] exactly, so every roll yields an item (no "nothing" slot, matching Void's own table). */
@@ -78,37 +109,39 @@ object SorceressGardenHandler {
         return season.herbTable.last().first
     }
 
-    /** Elemental patrol tick: advance one waypoint step, then eject any player within 2 tiles. */
+    /** One tick of an elemental: it walks its whole round, point by point, and sends away whoever walks into its sight. */
     fun patrolTick(npc: Npc) {
-        val data = GardenElementals.ALL[npc.id] ?: return
-        if (data.patrol.isEmpty()) return
-        val index = (npcPatrolIndex.getOrDefault(npc.index, 0) + 1) % data.patrol.size
-        npcPatrolIndex[npc.index] = index
-        val next = data.patrol[index]
-        npc.walkTo(next)
-
+        val patrol = GardenElementals.ALL[npc.id]?.patrol ?: return
+        val point = npc.attr[PATROL_POINT] ?: 0
+        if (npc.tile.sameAs(patrol[point]) || !npc.hasMoveDestination()) {
+            val next = if (npc.tile.sameAs(patrol[point])) (point + 1) % patrol.size else point
+            npc.attr[PATROL_POINT] = next
+            npc.walkTo(patrol[next])
+        }
+        val sight = (1..SIGHT).map { npc.tile.step(npc.faceDirection, it) }
         npc.world.players.forEach { player ->
-            if (player.tile.isWithinRadius(npc.tile, 2) && !recentlyCaught(player)) {
+            if (player.lock.canMove() && sight.any { it.sameAs(player.tile) } &&
+                npc.world.collision.raycast(npc.tile, player.tile, projectile = true)
+            ) {
                 catchPlayer(npc, player)
             }
         }
-    }
-
-    private val npcPatrolIndex = HashMap<Int, Int>()
-    private val caughtUntil = HashMap<Int, Long>()
-
-    private fun recentlyCaught(player: Player): Boolean {
-        val until = caughtUntil[player.index] ?: return false
-        return System.currentTimeMillis() < until
     }
 
     private fun catchPlayer(
         npc: Npc,
         player: Player,
     ) {
-        caughtUntil[player.index] = System.currentTimeMillis() + 3000L
-        player.filterableMessage("You have been spotted by an elemental!")
-        player.moveTo(GardenSeason.EXIT_TILE)
+        player.interruptQueues()
+        player.stopMovement()
+        npc.animate(POINT_ANIMATION)
+        player.queue(TaskPriority.STRONG) {
+            player.lock = LockState.FULL
+            player.filterableMessage("You've been spotted by an elemental and teleported out of its garden.")
+            wait(2)
+            player.moveTo(GardenSeason.EXIT_TILE)
+            player.lock = LockState.NONE
+        }
     }
 
     fun drinkSqirkJuice(
@@ -127,10 +160,10 @@ object SorceressGardenHandler {
         }
         val energyGain =
             when (season) {
-                GardenSeason.WINTER -> player.runEnergy / 20.0
-                GardenSeason.SPRING -> player.runEnergy / 10.0
-                GardenSeason.AUTUMN -> player.runEnergy * 0.15
-                GardenSeason.SUMMER -> player.runEnergy / 5.0
+                GardenSeason.WINTER -> 5.0
+                GardenSeason.SPRING -> 10.0
+                GardenSeason.AUTUMN -> 15.0
+                GardenSeason.SUMMER -> 20.0
             }
         RunEnergy.renew(player, energyGain)
         player.filterableMessage("You drink some sq'irk juice.")

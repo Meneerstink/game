@@ -106,7 +106,7 @@ object MageArenaII {
         if (!started(player)) return 0
         val remains = assets.remains(god) ?: return 0
         val count = player.inventory.getItemCount(remains)
-        if (count == 0 || !player.inventory.remove(remains, count).hasSucceeded()) return 0
+        if (count == 0 || !player.inventory.remove(remains, count, assureFullRemoval = true).hasSucceeded()) return 0
         val alreadyCompleted = completed(player)
         player.attr[DELIVERED] = (player.attr[DELIVERED] ?: 0) or god.bit
         player.attr[CREDITS] = (player.attr[CREDITS] ?: 0) or god.bit

@@ -10,7 +10,7 @@ BasketItemCreation.values().forEach { basketCreation ->
             player.queue {
                 wait(1)
                 if (player.inventory.remove(basketCreation.basket).hasSucceeded() &&
-                    player.inventory.remove(basketCreation.produce, amount = basketCreation.amount).hasSucceeded()
+                    player.inventory.remove(basketCreation.produce, amount = basketCreation.amount, assureFullRemoval = true).hasSucceeded()
                 ) {
                     player.inventory.add(basketCreation.product)
                 }
@@ -27,7 +27,7 @@ on_item_option(Items.BASKET, "fill") {
         player.queue {
             wait(1)
             if (player.inventory.remove(item.basket).hasSucceeded() &&
-                player.inventory.remove(item.produce, amount = item.amount).hasSucceeded()
+                player.inventory.remove(item.produce, amount = item.amount, assureFullRemoval = true).hasSucceeded()
             ) {
                 player.inventory.add(item.product)
             }

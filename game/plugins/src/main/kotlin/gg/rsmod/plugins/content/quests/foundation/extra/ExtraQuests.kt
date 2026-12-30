@@ -35,7 +35,7 @@ object ExtraQuests {
             else player.message("You need to bring $amount $name.")
             return false
         }
-        return player.inventory.remove(item, amount).completed == amount
+        return player.inventory.remove(item, amount, assureFullRemoval = true).completed == amount
     }
 
     suspend fun advance(task: QueueTask, quest: ShortQuest, stage: Int) {

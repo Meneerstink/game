@@ -76,7 +76,7 @@ on_npc_death(*ids) {
 ids.forEach {
     set_combat_def(it) {
         configs {
-            attackSpeed = 6
+            attackSpeed = 4
             respawnDelay = 15
             spell = 995
         }

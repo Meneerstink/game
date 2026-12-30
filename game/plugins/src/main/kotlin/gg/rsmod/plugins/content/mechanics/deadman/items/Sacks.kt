@@ -76,7 +76,7 @@ object Sacks {
             val room = HERB_LIMIT - (map[id] ?: 0)
             val carried = player.inventory.getItemCount(id)
             val n = minOf(room, carried)
-            if (n <= 0 || !player.inventory.remove(id, n).hasSucceeded()) continue
+            if (n <= 0 || !player.inventory.remove(id, n, assureFullRemoval = true).hasSucceeded()) continue
             map[id] = (map[id] ?: 0) + n
             moved += n
         }
@@ -119,7 +119,7 @@ object Sacks {
             if (item.id !in SEEDS) continue
             if (!map.containsKey(item.id) && map.size >= SEED_TYPES) continue
             val n = player.inventory.getItemCount(item.id)
-            if (n <= 0 || !player.inventory.remove(item.id, n).hasSucceeded()) continue
+            if (n <= 0 || !player.inventory.remove(item.id, n, assureFullRemoval = true).hasSucceeded()) continue
             map[item.id] = (map[item.id] ?: 0) + n
             moved += n
         }
@@ -244,7 +244,7 @@ object Sacks {
         val n = minOf(amount, room, player.inventory.getItemCount(id))
         if (n <= 0) return
         if (!(id in HERBS && hasOpenHerbSack(player)) && !(id in SEEDS && hasOpenSeedBox(player) && seedAccepted(player, id))) return
-        if (player.inventory.remove(id, n).hasSucceeded()) autoStore(player, id, n)
+        if (player.inventory.remove(id, n, assureFullRemoval = true).hasSucceeded()) autoStore(player, id, n)
     }
 
     /** Harvested / gathered items: through the sack first, the rest to the inventory. */

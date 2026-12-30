@@ -2,7 +2,9 @@ package gg.rsmod.plugins.content.mechanics.clan
 
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
+import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -104,4 +106,48 @@ class ClanWarsMatch(
         @Volatile var lastEndedCycle: Int = 0
         const val ENDED_SAFE_CYCLES = 20
     }
+}
+
+/** What a running war allows: its rules, and who may fight whom. */
+object ClanWarRules {
+    const val ARENA_SIZE = 80
+
+    fun inArena(tile: Tile, arena: ClanWarArena): Boolean =
+        tile.height == 0 && tile.x in arena.southWest.x..arena.southWest.x + ARENA_SIZE && tile.z in arena.southWest.z..arena.southWest.z + ARENA_SIZE
+
+    /** The war [player] is in the arena for; also before it has begun. */
+    fun warOf(player: Player): ClanWarsMatch? = ClanWarsMatch.active?.takeIf { it.teamOf(player) != 0 && inArena(player.tile, it.arena) }
+
+    fun areOpponents(a: Player, b: Player): Boolean {
+        val war = warOf(a)?.takeIf { it.started && warOf(b) === it } ?: return false
+        return war.teamOf(a) != war.teamOf(b)
+    }
+
+    fun activityRefusal(player: Player, action: RestrictedAction): String? {
+        val rules = warOf(player)?.rules ?: return null
+        return when (action) {
+            RestrictedAction.EAT -> "You cannot eat during this war.".takeIf { ClanWarRule.NO_FOOD in rules }
+            RestrictedAction.DRINK -> "You cannot drink during this war.".takeIf { ClanWarRule.NO_POTIONS in rules }
+            RestrictedAction.PRAYER -> "You can't use prayers in this war.".takeIf { ClanWarRule.NO_PRAYER in rules }
+            RestrictedAction.SUMMON -> "Summoning has been disabled during this war.".takeIf { ClanWarRule.NO_FAMILIARS in rules }
+            RestrictedAction.SPELL -> NO_MAGIC.takeIf { ClanWarRule.NO_MAGIC in rules }
+            else -> null
+        }
+    }
+
+    fun attackRefusal(attacker: Player, target: Player, style: CombatClass): String? {
+        val war = warOf(attacker)
+        if (war == null && warOf(target) == null) return null
+        if (war == null || warOf(target) !== war) return "That player is fighting a clan war."
+        if (!war.started) return "The clan war hasn't started yet."
+        if (war.teamOf(attacker) == war.teamOf(target)) return "You can't attack a player of your own clan."
+        return when {
+            style == CombatClass.MAGIC && ClanWarRule.NO_MAGIC in war.rules -> NO_MAGIC
+            style == CombatClass.RANGED && ClanWarRule.NO_RANGE in war.rules -> "You cannot use Ranged in this war."
+            style == CombatClass.MELEE && ClanWarRule.NO_MELEE in war.rules -> "You cannot use Melee in this war."
+            else -> null
+        }
+    }
+
+    private const val NO_MAGIC = "You cannot use Magic in this war."
 }

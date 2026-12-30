@@ -28,8 +28,13 @@ on_interface_open(interfaceId = CanoeUtils.SHAPE_INTERFACE) {
 boatChildIds.forEach { button ->
     on_button(interfaceId = CanoeUtils.SHAPE_INTERFACE, component = button) {
         player.closeInterface(CanoeUtils.SHAPE_INTERFACE)
-        val canoe = Canoe.definitions[player.getInteractingButton()]!!
-        val varbit = player.attr[CANOE_VARBIT]!!
+        val canoe = Canoe.definitions[player.getInteractingButton()] ?: return@on_button
+        val varbit = player.attr[CANOE_VARBIT] ?: return@on_button
+        // Audit 30-12: the silhouettes only hid the canoes you can't shape; the click itself was never checked.
+        if (player.skills.getCurrentLevel(Skills.WOODCUTTING) < canoe.levelRequired) {
+            player.message("You need a Woodcutting level of at least ${canoe.levelRequired} to shape this canoe.")
+            return@on_button
+        }
 
         val axe =
             AxeType.values.reversed().firstOrNull {
@@ -48,7 +53,9 @@ boatChildIds.forEach { button ->
             return@on_button
         }
 
-        player.lockingQueue {
+        // Audit 30-12: this locked the player for as long as the shaping took, also when somebody attacked him. Walking away stops it.
+        player.queue {
+            terminateAction = { player.animate(Anims.RESET) }
             repeat(100) {
                 player.animate(CanoeUtils.getShapeAnimation(axe))
                 val rand = world.random(if (canoe == Canoe.WAKA) 8 else 6)
@@ -57,7 +64,7 @@ boatChildIds.forEach { button ->
                     gg.rsmod.plugins.content.diaries.Diaries.event(player, "canoe:${canoe.name.lowercase()}") // DIARIES-OSRS Varrock hard 3 (waka at Edgeville)
                     player.setVarbit(varbit, CanoeUtils.getCraftValue(canoe, false))
                     player.animate(Anims.RESET)
-                    return@lockingQueue
+                    return@queue
                 }
                 wait(2)
             }
@@ -70,8 +77,8 @@ boatChildIds.forEach { button ->
  * @author Kevin Senez <ksenez94@gmail.com>
  */
 on_interface_open(interfaceId = CanoeUtils.DESTINATION_INTERFACE) {
-    val varbit = player.attr[CANOE_VARBIT]!!
-    val canoe = CanoeUtils.getCanoeFromVarbit(player, varbit)
+    val varbit = player.attr[CANOE_VARBIT] ?: return@on_interface_open
+    val canoe = CanoeUtils.getCanoeFromVarbit(player, varbit) ?: return@on_interface_open
     val stationIndex = CanoeUtils.getStationIndex(player.tile)
     val maxDistance = canoe.maxDistance
 
@@ -133,9 +140,9 @@ locationChildIds.forEach { button ->
         val stationIndex = CanoeUtils.getStationIndex(player.tile)
         val interfaceAnimationId = CanoeUtils.getTravelAnimation(stationId = stationIndex, destId = destIndex)
 
-        /**
-         * TODO HERE; Add check for familiar, and stop user if they have one following them.
-         */
+        // Audit 30-12: the map only hid the places this canoe can't reach; the click itself was never checked.
+        val canoe = player.attr[CANOE_VARBIT]?.let { CanoeUtils.getCanoeFromVarbit(player, it) } ?: return@on_button
+        if (!CanoeUtils.reaches(canoe, stationIndex, destIndex)) return@on_button
 
         // Close the destination map before opening the shared Deadman countdown in the chatbox.
         player.closeInterface(interfaceId = CanoeUtils.DESTINATION_INTERFACE)

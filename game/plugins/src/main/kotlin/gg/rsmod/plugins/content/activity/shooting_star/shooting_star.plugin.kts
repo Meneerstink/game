@@ -1,9 +1,11 @@
 package gg.rsmod.plugins.content.activity.shooting_star
 
+import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.ext.getInteractingGameObj
+import gg.rsmod.plugins.api.ext.messageBox
 
 /**
  * Q-056 (part 2/3): Shooting Star. See `ShootingStarHandler.kt`/`ShootingStarMining.kt`/
@@ -19,12 +21,17 @@ on_timer(ShootingStarEventTimer) {
     ShootingStarHandler.scheduleNext(world)
 }
 
+on_command("star", Privilege.ADMIN_POWER) {
+    ShootingStarHandler.startEvent(world)
+    player.message("The star falls at ${ShootingStarState.tile}, size ${ShootingStarState.layer?.size}.")
+}
+
 on_timer(ShootingStarSpriteDespawnTimer) {
     ShootingStarHandler.despawnSprite(world)
 }
 
 on_timer(ShootingStarBonusOreTimer) {
-    player.message("<dark_red>The ability to mine an extra ore has worn off.")
+    player.message("<col=990000>The ability to mine an extra ore has worn off.</col>")
 }
 
 ShootingStarTierObjects.forEach { tierObj ->
@@ -35,13 +42,23 @@ ShootingStarTierObjects.forEach { tierObj ->
         }
     }
     on_obj_option(obj = tierObj, option = "Prospect") {
-        player.filterableMessage("There is ${ShootingStarState.percentageRemaining()}% left of this layer.")
+        val layer = ShootingStarState.layer
+        if (layer == null) {
+            player.filterableMessage("Star has been mined...")
+        } else {
+            player.queue {
+                messageBox(
+                    "This is a size ${layer.size} star. A Mining level of at least ${layer.miningLevel} is required",
+                    "to mine this layer. There is ${ShootingStarState.percentageRemaining()}% left of this layer.",
+                )
+            }
+        }
     }
 }
 
 on_obj_option(obj = Objs.SHOOTING_STAR_NOTICEBOARD, option = "Read") {
     player.message(
-        "A shooting star has crashed nearby! Mine it for stardust, then exchange the stardust " +
+        "A shooting star crashes somewhere in the world every hour. Mine it for stardust, then exchange the stardust " +
             "with the star sprite that appears once it's exhausted.",
     )
 }

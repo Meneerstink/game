@@ -67,7 +67,7 @@ object FishBarrel {
     fun absorb(player: Player, fish: Int, amount: Int) {
         if (!hasOpen(player) || fish !in FISH) return
         val n = minOf(amount, room(player), player.inventory.getItemCount(fish))
-        if (n <= 0 || !player.inventory.remove(fish, n).hasSucceeded()) return
+        if (n <= 0 || !player.inventory.remove(fish, n, assureFullRemoval = true).hasSucceeded()) return
         store(player, fish, n)
         if (room(player) == 0) player.message(FULL)
     }
@@ -76,7 +76,7 @@ object FishBarrel {
         var moved = 0
         for (id in FISH) {
             val n = minOf(player.inventory.getItemCount(id), room(player))
-            if (n <= 0 || !player.inventory.remove(id, n).hasSucceeded()) continue
+            if (n <= 0 || !player.inventory.remove(id, n, assureFullRemoval = true).hasSucceeded()) continue
             moved += store(player, id, n)
         }
         player.message(

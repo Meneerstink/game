@@ -25,6 +25,7 @@ import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.areas.wilderness.bosses.WildernessBossLife
 import gg.rsmod.plugins.content.combat.*
+import gg.rsmod.plugins.content.combat.creditedPlayer
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
 import gg.rsmod.plugins.content.skills.slayer.data.SlayerTaskTable
@@ -351,7 +352,7 @@ object AlchemicalHydra : CombatScript() {
 
     /** Every hit on it: a quarter while it is shielded, and the phase it leaves it in. */
     fun onHit(session: Session, hit: gg.rsmod.game.model.Hit) {
-        if (session.shielded && session.phase != Phase.ENRAGED && hit.source is Player) {
+        if (session.shielded && session.phase != Phase.ENRAGED && hit.creditedPlayer() != null) {
             hit.hitmarks.forEach { it.damage = (it.damage * SHIELD_TAKES).toInt() }
             session.player.filterableMessage("The Alchemical Hydra's defences partially absorb your attack!")
         }

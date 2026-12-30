@@ -223,7 +223,7 @@ BOLT_ENCHANTS.forEach { enchant ->
                 MagicSpells.removeRunes(player, enchant.runes, SpellbookData.ENCHANT_CROSSBOW_BOLT.uniqueId)
                 player.animate(4462)
                 player.graphic(759, 96)
-                if (player.inventory.remove(bolt, 10).hasSucceeded()) {
+                if (player.inventory.remove(bolt, 10, assureFullRemoval = true).hasSucceeded()) {
                     player.inventory.add(enchanted, 10)
                     player.addXp(Skills.MAGIC, enchant.xp, checkBrawlingGloves = true)
                 }

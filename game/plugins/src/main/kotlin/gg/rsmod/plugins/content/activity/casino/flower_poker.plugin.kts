@@ -179,6 +179,8 @@ on_command("fpaccept") {
         player.message("${challenger.username} can't play right now.")
         return@on_command
     }
+    // The screen of the previous match goes first: opening the new one over it would count as closing the new match.
+    listOf(challenger, player).forEach { if (it.isInterfaceVisible(Layout.FLOWER_ID)) it.closeInterface(Layout.FLOWER_ID) }
     val match = FlowerPokerMatch(challenger, player)
     challenger.attr[FLOWER_MATCH_ATTR] = match
     player.attr[FLOWER_MATCH_ATTR] = match
@@ -239,14 +241,24 @@ on_button(interfaceId = Layout.FLOWER_ID, component = Layout.Flower.FAIR_BUTTON)
 }
 
 /*
- * A player who logs out while the stake screen is open simply cancels it - nothing is escrowed yet. A player who
- * logs out mid-plant does not stop the match: the result is already fixed, the pot is already escrowed, and
- * fpPlay pays the winner whether or not both clients are watching.
+ * Walking away or opening another screen closes the stake screen like its own button does (audit 30-12: the match stayed open unseen, and
+ * both players heard "Finish your current game first." until one of them logged out).
+ */
+on_interface_close(Layout.FLOWER_ID) {
+    val match = player.getFlowerMatch() ?: return@on_interface_close
+    if (match.stage != FlowerPokerMatch.Stage.CONFIGURING || player.isInterfaceVisible(Layout.FLOWER_ID)) return@on_interface_close
+    fpMessage(match, "${player.username} closed the Flower Poker screen.")
+    match.cancel()
+}
+
+/*
+ * A player who logs out while the stake screen is open simply cancels it - nothing is escrowed yet. A player who logs out mid-plant does not
+ * stop the match: the result is already fixed, so the pot is paid right then ([FlowerPokerMatch.loggedOut]) and fpPlay only shows the rest.
  */
 on_logout {
-    val match = player.getFlowerMatch()
-    if (match != null && match.stage == FlowerPokerMatch.Stage.CONFIGURING) {
+    val match = player.getFlowerMatch() ?: return@on_logout
+    if (match.stage == FlowerPokerMatch.Stage.CONFIGURING) {
         match.other(player).message("${player.username} left. The Flower Poker match is off.")
-        match.cancel()
     }
+    match.loggedOut()
 }

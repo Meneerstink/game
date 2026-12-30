@@ -80,6 +80,19 @@ class FunnyPetsTests {
         }
     }
 
+    /** Audit 30-12: the cow teleport of Cow1337 (18577) ends in the ground and stayed there: nobody saw him until he walked. */
+    @Test
+    fun `no pet stays in the last frame of his arrival`() {
+        for (pet in UniquePet.values()) {
+            val rise = pet.riseAnimation.takeIf { it >= 0 } ?: continue
+            val anim = assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, rise), "${pet.petName} $rise")
+            val longest = PetShapes.settleTicks(SummoningTestCache.definitions, rise) ?: anim.clientCycleLength
+            assertTrue(longest <= 8, "${pet.petName}: $rise keeps him for $longest ticks")
+        }
+        val cow = assertNotNull(PetShapes.settleTicks(SummoningTestCache.definitions, UniquePet.COW1337.riseAnimation), "the cow teleport is ended")
+        assertTrue(cow in 1..6, "$cow ticks")
+    }
+
     @Test
     fun `their specials are his table`() {
         assertEquals(

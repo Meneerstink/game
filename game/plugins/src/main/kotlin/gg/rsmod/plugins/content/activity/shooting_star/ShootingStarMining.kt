@@ -23,8 +23,9 @@ import kotlin.math.min
  */
 object ShootingStarMining {
     private const val MINING_ANIMATION_TIME = 16
-    private const val LEVEL = 1
-    private const val EXPERIENCE = 800.0
+
+    /** OSRS and 2009scape: nobody holds more than this, bank included. A full bag still mines for the experience. */
+    const val MAX_STARDUST = 200
     private const val LOW_CHANCE = 10
     private const val HIGH_CHANCE = 75
 
@@ -33,6 +34,7 @@ object ShootingStarMining {
         obj: GameObject,
     ) {
         val player = it.player
+        if (ShootingStarState.tile?.sameAs(obj.tile) == true) ShootingStarHandler.discover(player)
         if (!canMine(it, player, obj)) {
             return
         }
@@ -53,7 +55,7 @@ object ShootingStarMining {
             if (ticks % pick.ticksBetweenRolls == 0) {
                 val chance = interpolate(LOW_CHANCE, HIGH_CHANCE, player.skills.getMaxLevel(Skills.MINING))
                 if (chance > RANDOM.nextInt(255)) {
-                    onSuccess(player, obj)
+                    onSuccess(player)
                 }
             }
             val time =
@@ -72,7 +74,9 @@ object ShootingStarMining {
         player: Player,
         obj: GameObject,
     ): Boolean {
-        if (!player.world.isSpawned(obj) || ShootingStarState.obj !== obj) {
+        // A layer that is used up makes way for a smaller star on the same spot: the miner goes on with that one.
+        val layer = ShootingStarState.layer
+        if (layer == null || ShootingStarState.tile?.sameAs(obj.tile) != true || ShootingStarState.obj == null) {
             return false
         }
         val pick =
@@ -86,27 +90,31 @@ object ShootingStarMining {
             )
             return false
         }
-        if (player.skills.getMaxLevel(Skills.MINING) < LEVEL) {
-            it.messageBox("You need a Mining level of $LEVEL to mine this rock.")
+        if (player.skills.getCurrentLevel(Skills.MINING) < layer.miningLevel) {
+            it.messageBox("You need a Mining level of at least ${layer.miningLevel} in order to mine this layer.")
             return false
         }
-        if (player.inventory.isFull) {
+        if (player.inventory.isFull && !player.inventory.contains(Items.STARDUST)) {
             it.messageBox("Your inventory is too full to hold any more ores.")
             return false
         }
         return true
     }
 
-    private fun onSuccess(
-        player: Player,
-        obj: GameObject,
-    ) {
-        player.inventory.add(Items.STARDUST)
-        if (player.timers.has(ShootingStarBonusOreTimer)) {
-            player.inventory.add(Items.STARDUST)
+    private fun onSuccess(player: Player) {
+        val layer = ShootingStarState.layer ?: return
+        val held = player.inventory.getItemCount(Items.STARDUST) + player.bank.getItemCount(Items.STARDUST)
+        val room = MAX_STARDUST - held
+        if (room > 0) {
+            player.inventory.add(Items.STARDUST, if (ShootingStarBonusOre.lucky(player)) minOf(2, room) else 1)
+            player.filterableMessage("You manage to collect some stardust.")
         }
-        player.addXp(Skills.MINING, EXPERIENCE, checkBrawlingGloves = true)
-        player.filterableMessage("You manage to collect some stardust.")
-        ShootingStarHandler.onOreCollected(player.world, obj)
+        player.addXp(Skills.MINING, layer.experience, checkBrawlingGloves = true)
+        ShootingStarHandler.onOreCollected(player.world)
     }
+}
+
+/** The star sprite's thanks: for 15 minutes one ore in four comes with a second one (darkan Mining.java, SHOOTING_STAR_MINING_BUFF). */
+object ShootingStarBonusOre {
+    fun lucky(player: Player): Boolean = player.timers.has(ShootingStarBonusOreTimer) && player.world.random(3) == 0
 }

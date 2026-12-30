@@ -212,6 +212,11 @@ object Mining {
         ) {
             gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, rock.reward, 1)
         }
+        if (mined.hasSucceeded() && gg.rsmod.plugins.content.activity.shooting_star.ShootingStarBonusOre.lucky(player) &&
+            gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, reward, 1).hasSucceeded()
+        ) {
+            player.filterableMessage("<col=006000>You managed to mine an extra ore from the rock.")
+        }
         if (mined.hasSucceeded() && rock == RockType.MITHRIL) ClueTasks.succeeded(player, ClueTasks.Action.MITHRIL_ORE)
         // OSRS Wiki Mining cape: 5% extra ore up to adamantite, with XP for both ores. Deliver the primary ore first.
         var capeBonusXp = 0.0

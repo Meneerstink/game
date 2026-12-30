@@ -91,11 +91,11 @@ ids.forEach {
             ranged = 1
         }
         bonuses {
-            defenceStab = 20
+            defenceStab = 0
             defenceSlash = 40
             defenceCrush = 40
             defenceMagic = 30
-            defenceRanged = 20
+            defenceRanged = 50
         }
         anims {
             attack = Anims.DRAGON_ATTACK

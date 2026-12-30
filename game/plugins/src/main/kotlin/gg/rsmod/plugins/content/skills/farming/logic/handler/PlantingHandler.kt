@@ -26,7 +26,7 @@ class PlantingHandler(
 
             // Amulet of bounty: 25% chance that an allotment takes one seed (canPlant still asked for all of them).
             val seeds = if (seed.seedType == SeedType.Allotment && gg.rsmod.plugins.content.items.jewellery.SilverJewellery.savesSeeds(player)) 1 else seed.amountToPlant()
-            if (player.inventory.remove(seed.seedId, amount = seeds).hasSucceeded()) {
+            if (player.inventory.remove(seed.seedId, amount = seeds, assureFullRemoval = true).hasSucceeded()) {
                 seed.seedType.plant.plantingTool.replacementId
                     ?.let(player.inventory::add)
                 player.animate(seed.seedType.plant.plantingTool.animation)

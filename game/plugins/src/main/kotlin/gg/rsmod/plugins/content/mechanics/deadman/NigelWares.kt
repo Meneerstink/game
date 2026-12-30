@@ -193,7 +193,7 @@ object NigelWares {
         clan: CrystalColours.Clan,
     ): Result {
         val inventory = ItemContainer(player.inventory)
-        if (!inventory.remove(Items.COINS_995, CRYSTAL_PRICE).hasSucceeded()) return Result.NOT_ENOUGH
+        if (!inventory.remove(Items.COINS_995, CRYSTAL_PRICE, assureFullRemoval = true).hasSucceeded()) return Result.NOT_ENOUGH
         if (!DeadmanInventory.add(inventory, Item(clan.crystal))) return Result.NO_SPACE
         DeadmanInventory.publish(inventory, player.inventory)
         player.persistNow()

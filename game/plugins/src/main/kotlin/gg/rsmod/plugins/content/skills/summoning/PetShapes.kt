@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.skills.summoning
 
+import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.AnimDef
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
@@ -123,16 +125,28 @@ object PetShapes {
         settle(pet.world, pet, SCARE)
     }
 
-    /** Ends [animation] after [SCARE_TICKS], unless he does something else by then. */
+    /**
+     * Ends an [animation] that holds its last frame, unless he does something else by then. The Fear reaper stays a face, and Cow1337's cow
+     * teleport leaves him in the ground (audit 30-12: he was invisible until his owner walked).
+     */
     fun settle(
         world: World,
         pet: Npc,
         animation: Int,
     ) {
-        if (animation != SCARE) return
+        val ticks = settleTicks(world.definitions, animation) ?: return
         world.queue {
-            wait(SCARE_TICKS)
+            wait(ticks)
             if (!pet.isDead()) pet.animate(-1)
         }
+    }
+
+    /** Ticks after which [animation] has to be ended; null when it ends by itself. */
+    fun settleTicks(definitions: DefinitionSet, animation: Int): Int? {
+        if (animation == SCARE) return SCARE_TICKS
+        val anim = definitions.getNullable(AnimDef::class.java, animation) ?: return null
+        // A last frame of 200+ client ticks, or one that is repeated up to maxLoops times (the cow teleport: loop offset 1).
+        val holds = anim.frameLength > anim.playedFrameLength || anim.clientCycleLength > anim.cycleLength
+        return if (holds) anim.cycleLength.coerceAtLeast(1) else null
     }
 }

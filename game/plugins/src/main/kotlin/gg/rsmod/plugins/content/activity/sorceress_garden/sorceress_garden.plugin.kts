@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.activity.sorceress_garden
 
 import gg.rsmod.plugins.api.ext.chatNpc
 import gg.rsmod.plugins.api.ext.chatPlayer
+import gg.rsmod.plugins.api.ext.filterableMessage
 
 // Real 2011-era minigame, ported from Void's `content/minigame/sorceress_garden`. See
 // SorceressGardenData.kt / SorceressGardenHandler.kt for the sourced ids, tables and mechanics.
@@ -31,7 +32,7 @@ GardenSeason.values().forEach { season ->
 }
 
 on_obj_option(obj = GardenSeason.FOUNTAIN_OBJ, option = "Drink-from") {
-    SorceressGardenHandler.leave(player)
+    SorceressGardenHandler.drinkFromFountain(player)
 }
 
 val GARDEN_PATROL_TIMER =
@@ -43,10 +44,17 @@ val GARDEN_PATROL_TIMER =
         removeOnZero = true,
     )
 
-// Patrol pacing (3 ticks/step) is a reasonable provisional interval, not sourced from either
-// donor (Void's own client-driven walk speed doesn't map 1:1 to this engine's timer ticks) - the
-// real, sourced content is the waypoint coordinates themselves (GardenElementals.ALL).
-val PATROL_STEP_TICKS = 3
+// Every tick: an elemental looks where it goes with every step, and walks on once it is at its point.
+val PATROL_STEP_TICKS = 1
+
+// The shelves in the Sorceress's house (2009scape GardenObjectsPlugin.kt; OSRS Wiki "Beer glass").
+on_obj_option(obj = Objs.SHELVES_21794, option = "Search") {
+    if (player.inventory.add(Items.BEER_GLASS).hasSucceeded()) {
+        player.filterableMessage("You take an empty beer glass off the shelves.")
+    } else {
+        player.filterableMessage("You don't have enough space in your inventory to take a beer glass.")
+    }
+}
 
 GardenElementals.ALL.keys.forEach { id ->
     on_npc_spawn(id) {

@@ -24,7 +24,7 @@ ids.forEach {
     set_combat_def(it) {
         configs {
             attackSpeed = 4
-            respawnDelay = 50
+            respawnDelay = 14
         }
         stats {
             hitpoints = 610

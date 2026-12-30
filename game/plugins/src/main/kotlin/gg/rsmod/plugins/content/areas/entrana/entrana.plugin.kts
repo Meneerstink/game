@@ -65,9 +65,11 @@ on_item_on_item(Items.KNIFE, Items.DRAMEN_BRANCH) {
         player.lock()
         player.animate(Anims.CUT_LOGS)
         wait(8)
-        player.inventory.remove(Items.DRAMEN_BRANCH, amount = 1)
-        player.inventory.add(Items.DRAMEN_STAFF)
-        messageBox("You carve the branch into a staff.")
+        // Audit 30-12: two clicks in one tick carved one branch into two staves.
+        if (player.inventory.remove(Items.DRAMEN_BRANCH, amount = 1).hasSucceeded()) {
+            player.inventory.add(Items.DRAMEN_STAFF)
+            messageBox("You carve the branch into a staff.")
+        }
         player.unlock()
     }
 }

@@ -127,7 +127,7 @@ object AbyssalNexus {
         val unsired = BossIds.item(ITEM_UNSIRED) ?: return
         if (!player.inventory.contains(unsired)) return
         player.lockingQueue(lockState = LockState.FULL) {
-            if (!player.inventory.remove(item = unsired, amount = 1).hasSucceeded()) return@lockingQueue
+            if (!player.inventory.contains(unsired)) return@lockingQueue
             player.animate(827)
             player.message("You place the Unsired into the Font of Consumption...")
             wait(2)
@@ -135,6 +135,8 @@ object AbyssalNexus {
             player.playSound(2496)
             wait(2)
             val reward = fontReward(player, player.world.random(127)) ?: return@lockingQueue
+            // Audit 30-12: the Unsired goes in the tick the reward comes; taken four ticks earlier, a logout in between cost it.
+            if (!player.inventory.remove(item = unsired, amount = 1).hasSucceeded()) return@lockingQueue
             player.inventory.add(item = reward, amount = 1)
             player.message("The Font consumes the Unsired and returns you a reward.")
         }

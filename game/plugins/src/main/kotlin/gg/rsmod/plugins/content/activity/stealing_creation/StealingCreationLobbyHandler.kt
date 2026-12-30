@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.activity.stealing_creation
 
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.setComponentHidden
@@ -61,7 +62,9 @@ object StealingCreationLobbyHandler {
         player: Player,
         joinRed: Boolean,
     ) {
+        dropAbsent()
         if (isQueued(player)) return
+        player.message("Stealing Creation's arena isn't available on this server yet.")
         if (joinRed) redTeam.add(player) else blueTeam.add(player)
         if (redTeam.size >= StealingCreationLobbyData.MIN_TEAM_SIZE && blueTeam.size >= StealingCreationLobbyData.MIN_TEAM_SIZE) {
             if (countdownTicks == null) countdownTicks = StealingCreationLobbyData.LOBBY_COUNTDOWN_STEPS
@@ -84,8 +87,19 @@ object StealingCreationLobbyHandler {
         updateInterfaces()
     }
 
-    /** Called every tick by the world timer. */
+    /** Whether [tile] is in one of the two pens (west of the stiles). */
+    fun inPens(tile: Tile): Boolean =
+        tile.height == 0 && tile.x in StealingCreationLobbyData.BLUE_STILE_TILE.x - 12..StealingCreationLobbyData.BLUE_STILE_TILE.x &&
+            tile.z in StealingCreationLobbyData.RED_STILE_TILE.z - 12..StealingCreationLobbyData.BLUE_STILE_TILE.z + 12
+
+    /** Audit 30-12: whoever left the pens by a teleport or a death kept his place in the queue. */
+    fun dropAbsent() {
+        (redTeam + blueTeam).filter { !it.isOnline || !inPens(it.tile) }.forEach { leave(it, move = false) }
+    }
+
+    /** Called by the world timer. */
     fun tick() {
+        dropAbsent()
         val ticks = countdownTicks ?: return
         if (ticks <= 0) {
             // Real architecture limit, not a stub: the actual match requires a per-game

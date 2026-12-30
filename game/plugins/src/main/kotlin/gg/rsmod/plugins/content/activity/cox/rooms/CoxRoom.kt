@@ -15,6 +15,7 @@ import gg.rsmod.game.message.impl.LocAnimMessage
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.activity.cox.CoxIds
+import gg.rsmod.plugins.content.combat.creditedPlayer
 import gg.rsmod.plugins.content.mechanics.hud.BossHpHud
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxMap
@@ -130,8 +131,8 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
         if (scaled == null) {
             // Npcs without Wiki combat stats (crabs, grubs, the meat tree, blockers, bats ...) still pass every hit through the room.
             npc.hitModifier = { hit ->
-                val source = hit.source
-                if (source is Player && !raid.map.area.contains(source.tile)) hit.hitmarks.forEach { it.damage = 0 }
+                val source = hit.creditedPlayer()
+                if (source != null && !raid.map.area.contains(source.tile)) hit.hitmarks.forEach { it.damage = 0 }
                 else if (!testClear) incoming(npc, hit)
             }
             return
@@ -145,13 +146,13 @@ abstract class CoxRoom(val raid: CoxRaid, val floor: Int, val laid: CoxLaidRoom)
         if (!keepHp) pointsCap += CoxDuration.pointsFor(npc.getMaximumLifepoints(), bossOf[npc] == true) * 105 / 100
         if (osrsNpc == 7533 && !keepHp) lowestPortalHp = npc.getCurrentLifepoints()
         npc.hitModifier = { hit ->
-            val source = hit.source
-            if (source is Player && !raid.map.area.contains(source.tile)) hit.hitmarks.forEach { it.damage = 0 }
+            val source = hit.creditedPlayer()
+            if (source != null && !raid.map.area.contains(source.tile)) hit.hitmarks.forEach { it.damage = 0 }
             else {
-                if (source is Player) attacked(source, npc)
+                (hit.source as? Player)?.let { attacked(it, npc) } // the bar follows his own attacks, not his pet's
                 val pays = paysPoints(npc)
                 if (!testClear) incoming(npc, hit)
-                if (source is Player && pays) {
+                if (source != null && pays) {
                     val hpBefore = npc.getCurrentLifepoints()
                     val dealt = minOf(hit.hitmarks.sumOf { it.damage }, hpBefore)
                     // CoX Strategies: damage to an already recovered portion of the portal pays no points.

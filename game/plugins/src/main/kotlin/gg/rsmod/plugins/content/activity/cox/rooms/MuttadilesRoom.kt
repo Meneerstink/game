@@ -11,6 +11,7 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.activity.cox.CoxIds
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxRaid
+import gg.rsmod.plugins.content.combat.creditedPlayer
 
 /**
  * The Muttadiles. Wiki (Muttadile; Meat tree): the submerged large one is unattackable and fires erratic Magic (each player it sees 1 in 3);
@@ -184,8 +185,8 @@ class MuttadilesRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(rai
     override fun incoming(npc: Npc, hit: Hit) {
         if (npc === large && largeState != 2) hit.hitmarks.forEach { it.damage = 0 }
         // HERCONTROLE-COX/23: a hit from outside the 6 tiles wakes them too - else the small one lets itself be killed without fighting back.
-        if (npc === small && hit.source is Player) woken = true
-        if (npc === tree && hit.source is Player) hit.hitmarks.forEach { it.damage = 0 }
+        if (npc === small && hit.creditedPlayer() != null) woken = true
+        if (npc === tree && hit.creditedPlayer() != null) hit.hitmarks.forEach { it.damage = 0 }
     }
 
     override fun onNpcDeath(npc: Npc) {

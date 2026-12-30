@@ -89,7 +89,7 @@ object Harpoons {
         val now = charges(item)
         val shards = minOf(player.inventory.getItemCount(Items.CRYSTAL_SHARD), (CRYSTAL_MAX - now) / CRYSTAL_PER_SHARD)
         if (shards <= 0) return player.message("Your crystal harpoon cannot hold any more charges.")
-        if (!player.inventory.remove(Items.CRYSTAL_SHARD, shards).hasSucceeded()) return
+        if (!player.inventory.remove(Items.CRYSTAL_SHARD, shards, assureFullRemoval = true).hasSucceeded()) return
         val charged = Item(FishingItems.CRYSTAL_HARPOON)
         charged.putAttr(ItemAttribute.CHARGES, now + shards * CRYSTAL_PER_SHARD)
         player.inventory[harpoonSlot] = charged

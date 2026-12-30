@@ -23,7 +23,7 @@ object BonesToFruit {
         player.graphic(141, 96)
         BONES.forEach { bone ->
             val count = player.inventory.getItemCount(bone)
-            if (count > 0 && player.inventory.remove(bone, count).hasSucceeded()) {
+            if (count > 0 && player.inventory.remove(bone, count, assureFullRemoval = true).hasSucceeded()) {
                 player.inventory.add(produce, count)
             }
         }

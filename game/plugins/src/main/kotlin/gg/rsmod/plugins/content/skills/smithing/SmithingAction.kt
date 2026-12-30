@@ -37,7 +37,8 @@ class SmithingAction(
         repeat(maxCount) {
             player.animate(Anims.SMITH_ANVIL)
             task.wait(2)
-            if (player.inventory.remove(product.barType.item, product.smithingType.barRequirement).hasFailed()) {
+            // All bars or none: with too few left (dropped or alched meanwhile) the remaining bars stay with the player.
+            if (player.inventory.remove(product.barType.item, product.smithingType.barRequirement, assureFullRemoval = true).hasFailed()) {
                 return
             }
             val made = player.inventory.add(product.result, product.smithingType.producedAmount)

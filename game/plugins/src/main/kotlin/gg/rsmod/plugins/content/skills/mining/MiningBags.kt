@@ -64,7 +64,7 @@ object MiningBags {
     fun fillCoal(player: Player) {
         val n = minOf(coalRoom(player), player.inventory.getItemCount(Items.COAL))
         if (coalRoom(player) == 0) return player.message("The coal bag is full.")
-        if (n <= 0 || !player.inventory.remove(Items.COAL, n).hasSucceeded()) return player.message("You have no coal to add to the bag.")
+        if (n <= 0 || !player.inventory.remove(Items.COAL, n, assureFullRemoval = true).hasSucceeded()) return player.message("You have no coal to add to the bag.")
         setCoal(player, coal(player) + n)
         checkCoal(player)
     }
@@ -113,7 +113,7 @@ object MiningBags {
         var moved = 0
         for (gem in GEMS) {
             val n = minOf(player.inventory.getItemCount(gem), GEM_LIMIT - (gems(player)[gem] ?: 0))
-            if (n > 0 && player.inventory.remove(gem, n).hasSucceeded()) moved += putGems(player, gem, n)
+            if (n > 0 && player.inventory.remove(gem, n, assureFullRemoval = true).hasSucceeded()) moved += putGems(player, gem, n)
         }
         player.message(if (moved == 1) "You add the gem to your bag." else if (moved > 1) "You add the gems to your bag." else "You have no gems the bag can take.")
     }

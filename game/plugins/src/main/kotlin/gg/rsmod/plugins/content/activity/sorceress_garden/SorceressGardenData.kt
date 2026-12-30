@@ -29,10 +29,11 @@ enum class GardenSeason(
     val sqirkItem: Int,
     val sqirkJuiceItem: Int,
     val thievingLevelReq: Int,
-    val thievingXp: Double,
-    /** Landing tile after opening the gate - the season's first elemental's first patrol point (a verified walkable tile inside the garden), not an invented coordinate. */
-    val entryTile: Tile,
-    /** clean herb item id to relative chance-weight, out of [herbTableTotal] - verbatim from Void's *_herbs_drop_table. */
+    val fruitXp: Double,
+    /** The tiles on both sides of the gate (darkan SorceressGardenController.Gate). The old landing tile was an elemental's own patrol point. */
+    val inside: Tile,
+    val outside: Tile,
+    /** clean herb item id to relative chance-weight, out of [herbTableTotal] - the OSRS Wiki table (Mod Ash 7 December 2016); Void had guam twice where irit belongs. */
     val herbTable: List<Pair<Int, Int>>,
     val herbTableTotal: Int,
     val farmingXp: Double,
@@ -44,8 +45,9 @@ enum class GardenSeason(
         sqirkItem = Items.WINTER_SQIRK,
         sqirkJuiceItem = Items.WINTER_SQIRKJUICE,
         thievingLevelReq = 0,
-        thievingXp = 30.0,
-        entryTile = Tile(2899, 5468),
+        fruitXp = 30.0,
+        inside = Tile(2902, 5470),
+        outside = Tile(2903, 5470),
         herbTable =
             listOf(
                 Items.CLEAN_GUAM to 16,
@@ -54,7 +56,7 @@ enum class GardenSeason(
                 Items.CLEAN_HARRALANDER to 11,
             ),
         herbTableTotal = 54,
-        farmingXp = 25.0,
+        farmingXp = 50.0,
     ),
     SPRING(
         gateObj = Objs.GATE_21753,
@@ -63,19 +65,20 @@ enum class GardenSeason(
         sqirkItem = Items.SPRING_SQIRK,
         sqirkJuiceItem = Items.SPRING_SQIRKJUICE,
         thievingLevelReq = 25,
-        thievingXp = 40.0,
-        entryTile = Tile(2922, 5459),
+        fruitXp = 40.0,
+        inside = Tile(2921, 5473),
+        outside = Tile(2920, 5473),
         herbTable =
             listOf(
                 Items.CLEAN_GUAM to 16,
                 Items.CLEAN_MARRENTILL to 14,
                 Items.CLEAN_TARROMIN to 13,
                 Items.CLEAN_HARRALANDER to 12,
-                Items.CLEAN_GUAM to 11,
+                Items.CLEAN_IRIT to 11,
                 Items.CLEAN_AVANTOE to 9,
             ),
         herbTableTotal = 75,
-        farmingXp = 25.0,
+        farmingXp = 50.0,
     ),
     AUTUMN(
         gateObj = Objs.GATE_21731,
@@ -84,22 +87,23 @@ enum class GardenSeason(
         sqirkItem = Items.AUTUMN_SQIRK,
         sqirkJuiceItem = Items.AUTUMN_SQIRKJUICE,
         thievingLevelReq = 45,
-        thievingXp = 50.0,
-        entryTile = Tile(2908, 5460),
+        fruitXp = 50.0,
+        inside = Tile(2913, 5462),
+        outside = Tile(2913, 5463),
         herbTable =
             listOf(
                 Items.CLEAN_GUAM to 16,
                 Items.CLEAN_MARRENTILL to 14,
                 Items.CLEAN_TARROMIN to 13,
                 Items.CLEAN_HARRALANDER to 12,
-                Items.CLEAN_GUAM to 11,
+                Items.CLEAN_IRIT to 11,
                 Items.CLEAN_AVANTOE to 10,
                 Items.CLEAN_RANARR to 9,
                 Items.CLEAN_KWUARM to 8,
                 Items.CLEAN_CADANTINE to 6,
             ),
         herbTableTotal = 99,
-        farmingXp = 25.0,
+        farmingXp = 50.0,
     ),
     SUMMER(
         gateObj = Objs.GATE_21687,
@@ -108,15 +112,16 @@ enum class GardenSeason(
         sqirkItem = Items.SUMMER_SQIRK,
         sqirkJuiceItem = Items.SUMMER_SQIRKJUICE,
         thievingLevelReq = 65,
-        thievingXp = 60.0,
-        entryTile = Tile(2907, 5483),
+        fruitXp = 60.0,
+        inside = Tile(2910, 5481),
+        outside = Tile(2910, 5480),
         herbTable =
             listOf(
                 Items.CLEAN_GUAM to 16,
                 Items.CLEAN_MARRENTILL to 14,
                 Items.CLEAN_TARROMIN to 13,
                 Items.CLEAN_HARRALANDER to 12,
-                Items.CLEAN_GUAM to 11,
+                Items.CLEAN_IRIT to 11,
                 Items.CLEAN_AVANTOE to 10,
                 Items.CLEAN_RANARR to 9,
                 Items.CLEAN_KWUARM to 8,
@@ -125,14 +130,16 @@ enum class GardenSeason(
                 Items.CLEAN_DWARF_WEED to 5,
             ),
         herbTableTotal = 111,
-        farmingXp = 25.0,
+        farmingXp = 50.0,
     ),
     ;
 
     companion object {
-        /** Fountain: teleport-out point for every season, and the hub outside all four gates. */
         val FOUNTAIN_OBJ = Objs.FOUNTAIN_21764
+        /** The hub outside all four gates: where a picked fruit or an elemental sends you. */
         val EXIT_TILE = Tile(2911, 5470)
+        /** The Sorceress's house: where a drink from the fountain brings you (Void SorceressGarden.kt). */
+        val HOUSE_TILE = Tile(3321, 3141)
 
         fun bySqirk(item: Int) = values().first { it.sqirkItem == item }
     }

@@ -62,19 +62,13 @@ object ShootingStarState {
     var obj: GameObject? = null
     var spriteRef: Npc? = null
 
-    /**
-     * PROVISIONAL, not sourced: the real per-tier "layer" depletion capacity is read by Void at
-     * runtime from a cache-side `collect_for_next_layer` object parameter. Void's own Kotlin
-     * source and its data tomls never hardcode that number (only `ores = ["stardust"]`, no capacity),
-     * and this project's `ObjectDefProbeTool` does not parse arbitrary int params, so the true
-     * figure could not be verified from any available source this batch. This flat capacity
-     * (independent of tier, since no donor source ties a specific number to a specific tier
-     * either) is a deliberate placeholder balance value, not a fact claim, pending a decoded
-     * cache-param dump or owner sign-off.
-     */
-    const val PROVISIONAL_LAYER_CAPACITY = 120
-
     var collected: Int = 0
+
+    /** Whether somebody has touched this star yet: the first one gets the experience for finding it. */
+    var discovered: Boolean = false
+
+    val layer: StarLayer?
+        get() = StarLayer.values().getOrNull(tierIndex)
 
     val active: Boolean
         get() = tile != null
@@ -84,12 +78,13 @@ object ShootingStarState {
         tierIndex = -1
         obj = null
         collected = 0
+        discovered = false
     }
 
     fun percentageRemaining(): String {
-        val remaining = (PROVISIONAL_LAYER_CAPACITY - collected).coerceAtLeast(0)
-        val pct = (remaining.toDouble() / PROVISIONAL_LAYER_CAPACITY.toDouble()) * 100
-        return String.format("%.2f", pct)
+        val total = layer?.stardust ?: return "0"
+        val remaining = (total - collected).coerceAtLeast(0)
+        return String.format(java.util.Locale.US, "%.0f", kotlin.math.ceil(remaining * 100.0 / total))
     }
 }
 
@@ -112,4 +107,23 @@ object ShootingStarRewards {
             gg.rsmod.plugins.api.cfg.Items.GOLD_ORE_NOTED to Math.round(goldOresPerStardust * stardust).toInt(),
         )
     }
+}
+
+/**
+ * The layers of a star, biggest first, in the order of [ShootingStarTierObjects]: the Mining level is ten times the size, and every layer
+ * holds its own stardust and pays its own experience (2009scape ShootingStarType; the same layers as Void's shooting_star.objs.toml).
+ */
+enum class StarLayer(val size: Int, val stardust: Int, val experience: Double) {
+    SIZE_9(9, 15, 210.0),
+    SIZE_8(8, 25, 145.0),
+    SIZE_7(7, 40, 114.0),
+    SIZE_6(6, 80, 71.0),
+    SIZE_5(5, 175, 47.0),
+    SIZE_4(4, 250, 32.0),
+    SIZE_3(3, 439, 29.0),
+    SIZE_2(2, 700, 25.0),
+    SIZE_1(1, 1200, 14.0),
+    ;
+
+    val miningLevel: Int get() = size * 10
 }

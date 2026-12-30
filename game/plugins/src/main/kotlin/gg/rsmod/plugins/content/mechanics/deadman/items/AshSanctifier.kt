@@ -49,7 +49,7 @@ object AshSanctifier {
         val runes = player.inventory.getItemIndex(Items.DEATH_RUNE, skipAttrItems = false)
         if (slot < 0 || runes < 0) return
         val amount = player.inventory[runes]?.amount ?: return
-        if (!player.inventory.remove(Items.DEATH_RUNE, amount).hasSucceeded()) return
+        if (!player.inventory.remove(Items.DEATH_RUNE, amount, assureFullRemoval = true).hasSucceeded()) return
         val sanctifier = player.inventory[slot] ?: return
         val total = charges(sanctifier).toLong() + amount.toLong() * CHARGES_PER_RUNE
         sanctifier.attr[ItemAttribute.CHARGES] = total.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()

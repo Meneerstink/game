@@ -20,7 +20,7 @@ on_obj_option(obj = Objs.PRIZED_DAIRY_COW, option = "Milk") {
             }
             player.animate(Anims.MILK_DAIRY_COW)
             wait(world.getAnimationDelay(Anims.MILK_DAIRY_COW))
-            player.inventory.remove(Items.BUCKET)
+            if (!player.inventory.remove(Items.BUCKET).hasSucceeded()) return@queue
             player.inventory.add(Items.TOPQUALITY_MILK)
             player.message("You milk the cow for top-quality milk.")
         }

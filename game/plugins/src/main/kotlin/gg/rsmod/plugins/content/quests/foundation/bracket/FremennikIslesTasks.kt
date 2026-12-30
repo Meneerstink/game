@@ -167,7 +167,7 @@ object FremennikIslesTasks {
     /** Takes [amount] of [item] for [coins] (0: nothing) and moves on to [next]; false, and nothing taken, without all of it. */
     private fun deliver(player: Player, at: Progress, item: Int, amount: Int, coins: Int, next: Progress, take: Boolean = true): Boolean {
         if (FremennikIsles.progress(player) != at || player.inventory.getItemCount(item) < amount) return false
-        if (take && !player.inventory.remove(item, amount).hasSucceeded()) return false
+        if (take && !player.inventory.remove(item, amount, assureFullRemoval = true).hasSucceeded()) return false
         if (coins > 0) FoundationRewards.grant(player, Items.COINS_995, coins)
         FremennikIsles.moveOn(player, next)
         return true
@@ -516,7 +516,7 @@ object FremennikIslesTasks {
                     chatPlayer("I'll be back with the coins and the tax bag.")
                     return
                 }
-                if (player.inventory.remove(Items.COINS_995, amount).hasSucceeded() && collect(player, flag)) {
+                if (player.inventory.remove(Items.COINS_995, amount, assureFullRemoval = true).hasSucceeded() && collect(player, flag)) {
                     chatNpc("You would do that for me? Thank you!", facialExpression = FacialExpression.HAPPY)
                 }
                 return

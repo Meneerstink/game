@@ -1,5 +1,8 @@
 package gg.rsmod.plugins.content.activity.shooting_star
 
+import gg.rsmod.plugins.api.ext.addXp
+import gg.rsmod.plugins.api.Skills
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.DynamicObject
 import gg.rsmod.game.model.entity.GameObject
@@ -26,7 +29,7 @@ import gg.rsmod.plugins.api.ext.message
  * unused this batch, recorded here rather than wired in without walking verified.
  */
 object ShootingStarHandler {
-    private const val EVENT_INTERVAL_TICKS = 100 * 30 // ~30 minutes; Void's default is a
+    private const val EVENT_INTERVAL_TICKS = 100 * 60 // Void events.shootingStars: 60 minutes; a whole star is 2,924 stardust // ~30 minutes; Void's default is a
     // 60-minute Settings-configurable window (`events.shootingStars.minRespawnTimeMinutes`/
     // `maxRespawnTimeMinutes`, both default 60) - this project has no equivalent settings store
     // wired up, so a flat provisional interval is used instead of a guessed settings key.
@@ -56,7 +59,7 @@ object ShootingStarHandler {
             val tile = ShootingStarState.tile ?: return@queue
             val nearby = world.players.entries.filterNotNull().filter { it.tile.getDistance(tile) <= 1 }
             nearby.forEach { p ->
-                p.hit(damage = RANDOM.nextInt(1, 5)) // Void ShootingStar.kt: 10 to 49 of 990 life points
+                p.hit(damage = RANDOM.nextInt(10, 51).coerceAtMost(p.getCurrentLifepoints() / 2)) // Void ShootingStar.kt: 10 to 50 of 990 life points; never the end of anybody
             }
             val obj = DynamicObject(ShootingStarTierObjects[tierIndex], 10, 0, tile)
             world.spawn(obj)
@@ -64,18 +67,28 @@ object ShootingStarHandler {
         }
     }
 
-    /** Called by [ShootingStarMining] every time a player successfully collects stardust. */
-    fun onOreCollected(
-        world: World,
-        obj: GameObject,
-    ) {
-        if (ShootingStarState.obj !== obj) {
+    /** One stardust gone: an empty layer makes the star a size smaller, and the last one frees the sprite (2009scape ShootingStar.decDust/degrade). */
+    fun onOreCollected(world: World) {
+        val layer = ShootingStarState.layer ?: return
+        if (++ShootingStarState.collected < layer.stardust) return
+        if (layer == StarLayer.SIZE_1) {
+            cleanse(world, spawnSprite = true)
             return
         }
-        ShootingStarState.collected++
-        if (ShootingStarState.collected >= ShootingStarState.PROVISIONAL_LAYER_CAPACITY) {
-            cleanse(world, spawnSprite = true)
-        }
+        val tile = ShootingStarState.tile ?: return
+        ShootingStarState.obj?.let { world.remove(it) }
+        ShootingStarState.tierIndex++
+        ShootingStarState.collected = 0
+        ShootingStarState.obj = DynamicObject(ShootingStarTierObjects[ShootingStarState.tierIndex], 10, 0, tile).also { world.spawn(it) }
+    }
+
+    /** 2009scape: whoever touches a new star first gets 75 experience per Mining level, whether he can mine it or not. */
+    fun discover(player: Player) {
+        if (ShootingStarState.discovered) return
+        ShootingStarState.discovered = true
+        val experience = 75.0 * player.skills.getMaxLevel(Skills.MINING)
+        player.addXp(Skills.MINING, experience)
+        player.message("Congratulations! You were the first person to find this star!")
     }
 
     private fun cleanse(

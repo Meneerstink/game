@@ -113,7 +113,7 @@ object RevenantGear {
             return
         }
         val add = minOf(room, have)
-        if (add <= 0 || !player.inventory.remove(Items.REVENANT_ETHER, add).hasSucceeded()) return
+        if (add <= 0 || !player.inventory.remove(Items.REVENANT_ETHER, add, assureFullRemoval = true).hasSucceeded()) return
         val charged = Item(Items.BRACELET_OF_ETHEREUM).apply { attr[ItemAttribute.CHARGES] = ether(bracelet) + add }
         player.inventory[slot] = charged
         check(player, charged)
