@@ -148,6 +148,13 @@ object Combat {
     }
 
     /**
+     * The definition [target] is judged by when [attacker] wants to fight it. PET-AUDIT-3012: a familiar or pet fights what its owner sees.
+     * On the base form it never attacked an awake strykewyrm, Tekton, Vasa or the Vanguards (their resting form has no "Attack") while its
+     * owner fought them. Other npc attackers keep the base definition.
+     */
+    fun attackDefFor(attacker: Pawn, target: Npc): gg.rsmod.game.fs.def.NpcDef = if (actingFor(attacker) != null) attackOptionDef(target) else target.def
+
+    /**
      * Ends [pawn]'s fight. The pawn also stops facing that target (owner 2026-09-25: after combat ended - a weapon switch left
      * without ammo, "already under attack", a lock - the player kept turning towards the npc). [keepFacing] is only for a
      * manual single cast, which ends the fight but still looks at the target it just cast on.
@@ -691,7 +698,7 @@ object Combat {
             // exception above, while npc attackers may still fight an owned familiar.
             val npcOnlyTarget = pawn !is Player && target.attr[NPC_ONLY_TARGET_ATTR] == true
             // N24: a player is gated on the definition his client shows (the transmog's), an npc attacker on the base one.
-            val gateDef = if (pawn is Player) attackOptionDef(target) else target.def
+            val gateDef = attackDefFor(pawn, target)
             val verbAttackable = gateDef.isAttackable() || (pawn is Player && target.attr[PLAYER_ATTACKABLE_ATTR] == true)
             if ((!verbAttackable && !publicFamiliar && !npcOnlyTarget && (pawn is Player || target.owner == null)) ||
             target.combatDef.lifepoints == -1) {
