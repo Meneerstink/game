@@ -265,12 +265,33 @@ object MerlinsCrystal : ShortQuest(
         if (!player.inventory.contains(Items.BUCKET)) {
             player.message("You need an empty bucket for the wax.")
         } else if (player.attr[repelledHive]?.sameAs(tile) != true) {
-            player.message("You pull your hand away from the angry bees.")
+            sting(player)
         } else if (player.inventory.remove(Items.BUCKET).hasSucceeded()) {
             player.inventory.add(Items.BUCKET_OF_WAX)
             player.attr.remove(repelledHive)
             player.message("You scoop wax into the bucket.")
         }
+    }
+
+    /**
+     * "Take-honey" is the 2008 Summoning option (honey badger pouch): with insect repellent in the backpack, one honeycomb a time
+     * (RuneScape Wiki, Honeycomb and Beehive; text of 2009scape's BeehivePlugin).
+     */
+    fun takeHoney(player: Player) {
+        if (!player.inventory.contains(Items.INSECT_REPELLENT)) {
+            sting(player)
+        } else if (!player.inventory.add(Items.HONEYCOMB).hasSucceeded()) {
+            player.message("You don't have enough space in your inventory.")
+        } else {
+            player.filterableMessage("You take a chunk of honeycomb from the hive.")
+        }
+    }
+
+    /** OSRS Wiki, Transcript:Beehive (Take-from without protection): 2 damage. */
+    private fun sting(player: Player) {
+        player.message("Bees fly out of the hive and sting you!")
+        player.hit(2)
+        player.message("Maybe you can find something to drive them away briefly.")
     }
 
     private suspend fun QueueTask.speakToLady() {

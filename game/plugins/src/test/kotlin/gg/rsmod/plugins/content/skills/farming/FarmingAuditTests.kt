@@ -4,6 +4,7 @@ import gg.rsmod.game.fs.def.ObjectDef
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.farmingManager
+import gg.rsmod.plugins.api.ext.getVarbit
 import gg.rsmod.plugins.api.ext.setVarbit
 import gg.rsmod.plugins.content.skills.farming.constants.CompostState
 import gg.rsmod.plugins.content.skills.farming.data.CompostBin
@@ -109,6 +110,29 @@ class FarmingAuditTests {
         assertFalse(manager.everythingAtRest(), "two apples still to grow")
         player.setVarbit(patch.varbit, Seed.Apple.harvest.fullLivesHarvestableVarbit)
         assertTrue(manager.everythingAtRest())
+    }
+
+    /** Run 30-12: "Take-tomato" did nothing, tomatoes became plain compost (OSRS Wiki Rotten tomato, values read from the cache). */
+    @Test
+    fun `a bin with only tomatoes gives rotten tomatoes`() {
+        val player = player()
+        val defs = player.world.definitions
+        for (bin in CompostBin.values().filter { it.usable }) {
+            val stages = defs.get(ObjectDef::class.java, bin.id).transforms!!
+            fun options(value: Int) = defs.get(ObjectDef::class.java, stages[value]).options.filterNotNull()
+            assertTrue(CompostBinState.FillingTomatoes.varbits.toList().dropLast(1).none { "Close" in options(it) }, "$bin")
+            assertTrue("Close" in options(CompostBinState.FillingTomatoes.varbits.last), "$bin")
+            assertTrue(CompostBinState.EmptyingTomatoes.varbits.all { "Take-tomato" in options(it) }, "$bin")
+            assertTrue("Open" in options(CompostBinState.ClosedReadyTomatoes.varbits.first), "$bin")
+            assertTrue(CompostBinState.ClosedFermentingTomatoes.varbits.all { "Open" in options(it) }, "$bin")
+        }
+        val bin = CompostBin.values().first { it.usable }
+        val handler = gg.rsmod.plugins.content.skills.farming.logic.handler.CompostBinHandler(bin, player)
+        player.setVarbit(bin.varbit, CompostBinState.ClosedFermentingTomatoes.varbits.first)
+        assertTrue(handler.isFermenting)
+        repeat(CompostBinState.ClosedFermentingTomatoes.varbits.count()) { handler.tick() }
+        assertEquals(CompostBinState.ClosedReadyTomatoes.varbits.first, player.getVarbit(bin.varbit))
+        assertFalse(handler.isFermenting)
     }
 
     /** SPIRIT-TREE-PATCH-3012: every value of the crop shows the loc RuneLite's PatchImplementation.SPIRIT_TREE names for it. */

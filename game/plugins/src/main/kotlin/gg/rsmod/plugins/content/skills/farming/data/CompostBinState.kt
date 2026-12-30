@@ -12,6 +12,12 @@ enum class CompostBinState(
     EmptyingSuperCompost(48..62),
     ClosedFermentingCompost(64..68),
     ClosedFermentingSupercompost(74..78),
+
+    // Tomatoes only (cache transforms of the bins: 129..143 filling, 144..158 "Take-tomato", 159 closed, 193.. closed and rotting).
+    FillingTomatoes(129..143),
+    EmptyingTomatoes(144..158),
+    ClosedReadyTomatoes(159..159),
+    ClosedFermentingTomatoes(193..197),
     ;
 
     companion object {

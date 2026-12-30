@@ -22,7 +22,7 @@ class CompostBinHandler(
     private val varbit = VarbitUpdater(bin.varbit, player)
 
     private val state get() = CompostBinState.forVarbit(varbit.value)
-    val isFermenting get() = state == ClosedFermentingCompost || state == ClosedFermentingSupercompost
+    val isFermenting get() = state == ClosedFermentingCompost || state == ClosedFermentingSupercompost || state == ClosedFermentingTomatoes
 
     fun addCompostable(itemId: Int) {
         // Check whether the item can be composted
@@ -38,17 +38,21 @@ class CompostBinHandler(
                     Empty -> 0
                     FillingCompost,
                     FillingSuperCompost,
+                    FillingTomatoes,
                     -> 15 - (state.varbits.last - varbit.value)
                     EmptyingCompost,
                     EmptyingSuperCompost,
+                    EmptyingTomatoes,
                     -> {
                         player.message("The compost bin must be emptied before you can put new items in it.")
                         return@queue
                     }
                     ClosedReadyCompost,
                     ClosedReadySupercompost,
+                    ClosedReadyTomatoes,
                     ClosedFermentingCompost,
                     ClosedFermentingSupercompost,
+                    ClosedFermentingTomatoes,
                     -> {
                         player.message("The compost bin is closed.")
                         return@queue
@@ -76,6 +80,31 @@ class CompostBinHandler(
                         }
                         FillingCompost
                     }
+                    // Tomatoes on their own rot into rotten tomatoes (OSRS Wiki, Rotten tomato and Transcript:Compost Bin).
+                    state == FillingTomatoes && itemId != Items.TOMATO -> {
+                        if (options(
+                                "I just want to make normal compost now.",
+                                "I want to stick to making rotten tomatoes.",
+                                title = "The compost bin contains tomatoes",
+                            ) ==
+                            2
+                        ) {
+                            return@queue
+                        }
+                        FillingCompost
+                    }
+                    state == FillingCompost && itemId == Items.TOMATO -> {
+                        if (options(
+                                "I want to use my tomato to make compost.",
+                                "I'll keep hold of my tomato for now.",
+                                title = "The compost bin contains compostable items",
+                            ) ==
+                            2
+                        ) {
+                            return@queue
+                        }
+                        FillingCompost
+                    }
                     state == FillingSuperCompost && itemId in compostable -> {
                         if (options(
                                 "I just want to make normal compost now.",
@@ -88,6 +117,7 @@ class CompostBinHandler(
                         }
                         FillingCompost
                     }
+                    state == Empty && itemId == Items.TOMATO -> FillingTomatoes
                     state == Empty && itemId in compostable -> FillingCompost
                     state == Empty && itemId in superCompostable -> FillingSuperCompost
                     else -> state
@@ -113,8 +143,11 @@ class CompostBinHandler(
             when (state) {
                 ClosedReadyCompost -> EmptyingCompost
                 ClosedReadySupercompost -> EmptyingSuperCompost
+                ClosedReadyTomatoes -> EmptyingTomatoes
                 else -> {
-                    player.message("The vegetation hasn't finished rotting yet.")
+                    player.message(
+                        if (state == ClosedFermentingTomatoes) "The tomatoes haven't finished rotting yet." else "The vegetation hasn't finished rotting yet.",
+                    )
                     return
                 }
             }
@@ -135,6 +168,7 @@ class CompostBinHandler(
             when {
                 state == FillingCompost && varbit.value == state.varbits.last -> ClosedFermentingCompost
                 state == FillingSuperCompost && varbit.value == state.varbits.last -> ClosedFermentingSupercompost
+                state == FillingTomatoes && varbit.value == state.varbits.last -> ClosedFermentingTomatoes
                 else -> return
             }
 
@@ -144,7 +178,9 @@ class CompostBinHandler(
             player.playSound(Sfx.COMPOST_CLOSE)
             varbit.set(newState.varbits.first)
             player.filterableMessage("You close the compost bin.")
-            player.filterableMessage("The contents have begun to rot.")
+            player.filterableMessage(
+                if (newState == ClosedFermentingTomatoes) "The tomatoes have begun to rot." else "The contents have begun to rot.",
+            )
         }
     }
 
@@ -197,10 +233,32 @@ class CompostBinHandler(
         }
     }
 
+    /** "Take-tomato": one rotten tomato by hand, 4.5 Farming xp each (OSRS Wiki, Rotten tomato). */
+    fun takeTomato() {
+        player.queue {
+            if (state != EmptyingTomatoes) return@queue
+            if (player.inventory.freeSlotCount == 0) {
+                player.message("You don't have space to hold a rotten tomato, squishy though it may be.")
+                return@queue
+            }
+            player.animate(Anims.REACH_OUT_GRAB)
+            player.playSound(Sfx.FARMING_SCOOP)
+            wait(3)
+            if (state != EmptyingTomatoes || !player.inventory.add(Items.ROTTEN_TOMATO).hasSucceeded()) return@queue
+            player.addXp(Skills.FARMING, 4.5)
+            if (varbit.value == state.varbits.first) {
+                varbit.set(0)
+                player.filterableMessage("The compost bin is now empty.")
+            } else {
+                varbit.decreaseByOne()
+            }
+        }
+    }
+
     // Move to the next step in the fermentation process
     fun tick() {
         // If we're not fermenting, return
-        if (state != ClosedFermentingCompost && state != ClosedFermentingSupercompost) {
+        if (!isFermenting) {
             return
         }
 
@@ -209,10 +267,10 @@ class CompostBinHandler(
             varbit.increaseByOne()
         } else { // If we're done fermenting, update the state to an openable bin
             val newState =
-                if (state == ClosedFermentingCompost) {
-                    ClosedReadyCompost
-                } else {
-                    ClosedReadySupercompost
+                when (state) {
+                    ClosedFermentingCompost -> ClosedReadyCompost
+                    ClosedFermentingTomatoes -> ClosedReadyTomatoes
+                    else -> ClosedReadySupercompost
                 }
             varbit.set(newState.varbits.first)
         }
