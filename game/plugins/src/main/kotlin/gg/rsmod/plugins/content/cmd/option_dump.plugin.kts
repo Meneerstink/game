@@ -100,6 +100,17 @@ gg.rsmod.game.CommandServerCommands.handlers["optall"] = { w, a ->
             val around = listOf(obj.tile, obj.tile.transform(1, 0), obj.tile.transform(-1, 0), obj.tile.transform(0, 1), obj.tile.transform(0, -1))
             if (directions.any { d -> around.any { ladders.destination(w, obj, it, d) != null } }) return "ladder"
         }
+        // The object fallbacks (bank_booths, container_locs, objects_void, prayer_altar, prospect): the same rules, asked without a player.
+        val name = def.name.lowercase()
+        val low = option.lowercase()
+        val containers = gg.rsmod.plugins.content.objs.ContainerLocs
+        if ((name in setOf("bank booth", "bank chest", "bank counter") || (name == "counter" && def.options.any { it.equals("use-quickly", true) })) &&
+            low in setOf("use", "use-quickly", "bank", "collect")) return "bank"
+        if (low == "search" && (containers.searchNoun(def.name) != null || name == "hay bale" || name == "hay bales")) return "search"
+        if (low == "open" && obj.id == form && containers.openForm(w.definitions, form) != null) return "search"
+        if ((low == "shut" || low == "close") && obj.id == form && containers.closedForm(w.definitions, form) != null) return "search"
+        if ((low == "pray" || low == "pray-at") && ("altar" in name || name == "shrine")) return "pray"
+        if (low == "pick" && name == "nettles" || low == "prospect") return "code"
         return "none"
     }
     if ("items" in a) {
