@@ -6,7 +6,7 @@ import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.drops.DropTableBuilder
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.TableBuilder
-import gg.rsmod.plugins.content.drops.global.Rare
+import gg.rsmod.plugins.content.drops.global.GodWarsRare
 
 /**
  * AUDIT-NIEUWE-CONTENT-2612: the four God Wars generals drop the OSRS table (OSRS Wiki "General Graardor", "Kree'arra", "Commander
@@ -33,10 +33,14 @@ object GodWarsGeneralDrops {
         obj(Items.GODSWORD_SHARD_3, slots = TOTAL / 762)
     }
 
-    /** The rare drop table (8/127) and the coins on every slot nothing else uses. */
-    private fun TableBuilder.rareTableAndCoins(used: Int) {
-        table(Rare.rareTable, slots = EIGHT)
-        obj(Items.COINS_995, quantityRange = 19_500..20_000, slots = TOTAL - EIGHT - used)
+    /** The rare drop table (8/127), the gem drop table (2/127, missing until 30-12) and the coins on every slot nothing else uses. */
+    private fun TableBuilder.rareTablesAndCoins(
+        used: Int,
+        rareCoins: IntRange = GodWarsRare.COINS,
+    ) {
+        table(GodWarsRare.table(rareCoins), slots = EIGHT, label = GodWarsRare.RARE_NAME)
+        table(GodWarsRare.gems, slots = 2 * ONE, label = GodWarsRare.GEM_NAME)
+        obj(Items.COINS_995, quantityRange = GodWarsRare.COINS, slots = TOTAL - EIGHT - 2 * ONE - used)
     }
 
     private fun DropTableBuilder.bones() {
@@ -64,8 +68,7 @@ object GodWarsGeneralDrops {
                 obj(Items.COAL_NOTED, quantityRange = 115..120, slots = EIGHT)
                 obj(Items.MAGIC_LOGS_NOTED, quantityRange = 15..20, slots = EIGHT)
                 obj(Items.NATURE_RUNE, quantityRange = 65..70, slots = EIGHT)
-                obj(Items.COINS_995, quantityRange = 20_100..20_600, slots = ONE)
-                rareTableAndCoins(used = 3 * (TOTAL / 381) + 9 + 10 * EIGHT + 7 * ONE)
+                rareTablesAndCoins(used = 3 * (TOTAL / 381) + 9 + 10 * EIGHT + 6 * ONE, rareCoins = 20_100..20_600)
             }
             bones()
         }
@@ -91,10 +94,9 @@ object GodWarsGeneralDrops {
                 objs(Item(Items.RANGING_POTION_3, 3), Item(Items.SUPER_DEFENCE_3, 3), slots = EIGHT)
                 obj(Items.GRIMY_DWARF_WEED_NOTED, quantityRange = 8..13, slots = EIGHT)
                 obj(Items.DWARF_WEED_SEED, quantity = 2, slots = EIGHT)
-                obj(Items.COINS_995, quantityRange = 20_500..21_000, slots = ONE)
                 obj(Items.CRYSTAL_KEY, slots = ONE)
                 obj(Items.YEW_SEED, slots = ONE)
-                rareTableAndCoins(used = 3 * (TOTAL / 381) + 9 + 9 * EIGHT + 3 * ONE)
+                rareTablesAndCoins(used = 3 * (TOTAL / 381) + 9 + 9 * EIGHT + 2 * ONE, rareCoins = 20_500..21_000)
             }
             bones()
         }
@@ -119,7 +121,7 @@ object GodWarsGeneralDrops {
                 obj(Items.GRIMY_RANARR_NOTED, quantity = 5, slots = EIGHT)
                 obj(Items.RANARR_SEED, quantity = 2, slots = EIGHT)
                 obj(Items.MAGIC_SEED, slots = ONE)
-                rareTableAndCoins(used = ONE + 3 + 9 + 10 * EIGHT + 7 * ONE)
+                rareTablesAndCoins(used = ONE + 3 + 9 + 10 * EIGHT + 7 * ONE)
             }
         }
 
@@ -143,7 +145,7 @@ object GodWarsGeneralDrops {
                 obj(Items.LANTADYME_SEED, quantity = 3, slots = EIGHT)
                 obj(Items.DEATH_RUNE, quantityRange = 120..125, slots = EIGHT)
                 obj(Items.BLOOD_RUNE, quantityRange = 80..85, slots = EIGHT)
-                rareTableAndCoins(used = 2 * ONE + 3 + 9 + 9 * EIGHT + 9 * ONE)
+                rareTablesAndCoins(used = 2 * ONE + 3 + 9 + 9 * EIGHT + 9 * ONE)
             }
         }
 

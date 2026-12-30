@@ -8,6 +8,10 @@ import gg.rsmod.plugins.content.drops.DropTableBuilder
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.DropTableType
 
+/** Who watches the market of East Ardougne. */
+private val ARDOUGNE_GUARDS = listOf(Npcs.GUARD_32, Npcs.KNIGHT_OF_ARDOUGNE)
+
+/** Experience, loot and restock times: OSRS Wiki "Stall" and the page of each stall (rebalanced 8 May 2024; audit 30-12). */
 enum class StallTarget(
     val fullAndEmptyObjectIds: Map<Int, Int>,
     val level: Int,
@@ -34,7 +38,7 @@ enum class StallTarget(
                     obj(Items.GARLIC, slots = 2)
                 }
             },
-        respawnTicks = 3,
+        respawnTicks = 2,
         message = "You steal vegetables from the vegetable stall.",
     ),
     BakerStall(
@@ -56,8 +60,9 @@ enum class StallTarget(
                     obj(Items.CHOCOLATE_SLICE, slots = 2)
                 }
             },
-        respawnTicks = 3,
+        respawnTicks = 4,
         message = "You steal pastries from the baker stall.",
+        guards = ARDOUGNE_GUARDS,
     ),
     CraftingStall(
         fullAndEmptyObjectIds =
@@ -67,17 +72,20 @@ enum class StallTarget(
                 Objs.CRAFTING_STALL_51654 to Objs.CRAFTING_STALL_51655,
             ),
         level = 5,
-        xp = 16.0,
+        xp = 20.0,
         drops =
             DropTableFactory.build {
                 main {
-                    total(3)
-                    obj(Items.CHISEL)
-                    obj(Items.NECKLACE_MOULD)
-                    obj(Items.RING_MOULD)
+                    total(54)
+                    obj(Items.AMULET_MOULD, slots = 12)
+                    obj(Items.BRACELET_MOULD, slots = 12)
+                    obj(Items.NECKLACE_MOULD, slots = 11)
+                    obj(Items.RING_MOULD, slots = 11)
+                    obj(Items.CHISEL, slots = 6)
+                    obj(Items.GOLD_BAR, slots = 2)
                 }
             },
-        respawnTicks = 12,
+        respawnTicks = 8,
         message = "You steal crafting supplies from the crafting stall.",
     ),
     MonkeyFoodStall(
@@ -94,13 +102,13 @@ enum class StallTarget(
                     obj(Items.MONKEY_BAR)
                 }
             },
-        respawnTicks = 12,
+        respawnTicks = 6,
         message = "You steal food from the food stall.",
     ),
     MonkeyGeneralStall(
         fullAndEmptyObjectIds = mapOf(Objs.GENERAL_STALL to Objs.BAMBOO_DESK),
         level = 5,
-        xp = 16.0,
+        xp = 25.0,
         drops =
             DropTableFactory.build {
                 main {
@@ -110,7 +118,7 @@ enum class StallTarget(
                     obj(Items.TINDERBOX_590)
                 }
             },
-        respawnTicks = 12,
+        respawnTicks = 8,
         message = "You steal goods from the general stall.",
     ),
     FruitStall(
@@ -133,7 +141,7 @@ enum class StallTarget(
                     obj(Items.PAPAYA_FRUIT)
                 }
             },
-        respawnTicks = 4,
+        respawnTicks = 2,
         message = "You steal fruit from the fruit stall.",
     ),
     TeaStall(
@@ -146,7 +154,7 @@ enum class StallTarget(
                     obj(Items.CUP_OF_TEA)
                 }
             },
-        respawnTicks = 12,
+        respawnTicks = 4,
         message = "You steal tea from the tea stall.",
     ),
     SilkStall(
@@ -161,6 +169,7 @@ enum class StallTarget(
             },
         respawnTicks = 8,
         message = "You steal silk from the silk stall.",
+        guards = ARDOUGNE_GUARDS,
     ),
     WineStall(
         fullAndEmptyObjectIds = mapOf(Objs.MARKET_STALL_14011 to Objs.WINE_STALL),
@@ -177,7 +186,7 @@ enum class StallTarget(
                     obj(Items.BOTTLE_OF_WINE, slots = 11)
                 }
             },
-        respawnTicks = 16,
+        respawnTicks = 8,
         message = "You steal wine from the wine stall.",
         guards = listOf(Npcs.MARKET_GUARD_2236),
     ),
@@ -208,7 +217,7 @@ enum class StallTarget(
                     obj(Items.WATERMELON_SEED, slots = 2)
                 }
             },
-        respawnTicks = 15,
+        respawnTicks = 4,
         message = "You steal seeds from the seed stall.",
         guards = listOf(Npcs.MARKET_GUARD_2236),
     ),
@@ -219,15 +228,16 @@ enum class StallTarget(
                 Objs.FUR_STALL_34387 to Objs.MARKET_STALL_34381,
             ),
         level = 35,
-        xp = 36.0,
+        xp = 45.0,
         drops =
             DropTableFactory.build {
                 guaranteed {
                     obj(Items.GREY_WOLF_FUR)
                 }
             },
-        respawnTicks = 16,
+        respawnTicks = 12,
         message = "You steal fur from the fur stall.",
+        guards = ARDOUGNE_GUARDS,
     ),
     FishStall(
         fullAndEmptyObjectIds =
@@ -247,7 +257,7 @@ enum class StallTarget(
                     obj(Items.RAW_LOBSTER, slots = 1)
                 }
             },
-        respawnTicks = 16,
+        respawnTicks = 12,
         message = "You steal fish from the fish stall.",
     ),
     CrossbowStall(
@@ -257,13 +267,15 @@ enum class StallTarget(
         drops =
             DropTableFactory.build {
                 main {
-                    total(10)
-                    obj(Items.BRONZE_BOLTS, slots = 7)
-                    obj(Items.BRONZE_LIMBS, slots = 2)
-                    obj(Items.WOODEN_STOCK, slots = 1)
+                    total(80)
+                    obj(Items.BRONZE_BOLTS, quantity = 3, slots = 46)
+                    obj(Items.BRONZE_LIMBS, slots = 18)
+                    obj(Items.WOODEN_STOCK, slots = 12)
+                    obj(Items.MITHRIL_BOLTS, quantity = 3, slots = 3)
+                    obj(Items.MITHRIL_LIMBS, slots = 1)
                 }
             },
-        respawnTicks = 15,
+        respawnTicks = 8,
         message = "You steal equipment from the crossbow stall.",
     ),
     WallSafe(
@@ -296,58 +308,67 @@ enum class StallTarget(
                 68212 to Objs.MARKET_STALL_34381, // Great Kourend (OSRS map import)
             ),
         level = 50,
-        xp = 54.0,
+        xp = 205.0,
         drops =
             DropTableFactory.build {
-                guaranteed {
-                    obj(Items.SILVER_ORE)
+                main {
+                    total(20)
+                    obj(Items.SILVER_ORE, slots = 16)
+                    obj(Items.SILVER_BAR, slots = 3)
+                    obj(Items.TIARA, slots = 1)
                 }
             },
-        respawnTicks = 50,
+        respawnTicks = 32,
         message = "You steal jewellery from the silver stall.",
+        guards = ARDOUGNE_GUARDS,
     ),
     SpiceStall(
         fullAndEmptyObjectIds = mapOf(Objs.SPICE_STALL_34386 to Objs.MARKET_STALL_34381),
         level = 65,
-        xp = 81.0,
+        xp = 92.0,
         drops =
             DropTableFactory.build {
                 guaranteed {
                     obj(Items.SPICE)
                 }
             },
-        respawnTicks = 133,
+        respawnTicks = 10,
         message = "You steal spices from the spice stall.",
+        guards = ARDOUGNE_GUARDS,
     ),
     MagicStall(
         fullAndEmptyObjectIds = mapOf(Objs.MAGIC_STALL to Objs.BAMBOO_DESK),
         level = 65,
-        xp = 100.0,
+        xp = 90.0,
         drops =
             DropTableFactory.build {
                 main {
-                    total(3)
-                    obj(Items.AIR_RUNE)
-                    obj(Items.EARTH_RUNE)
-                    obj(Items.FIRE_RUNE)
+                    total(20)
+                    obj(Items.AIR_RUNE, slots = 6)
+                    obj(Items.EARTH_RUNE, slots = 6)
+                    obj(Items.FIRE_RUNE, slots = 6)
+                    obj(Items.NATURE_RUNE, slots = 1)
+                    obj(Items.LAW_RUNE, slots = 1)
                 }
             },
-        respawnTicks = 133,
+        respawnTicks = 12,
         message = "You steal equipment from the magic stall.",
     ),
     ScimitarStall(
         fullAndEmptyObjectIds = mapOf(Objs.SCIMITAR_STALL to Objs.BAMBOO_DESK),
         level = 65,
-        xp = 160.0,
+        xp = 210.0,
         drops =
             DropTableFactory.build {
                 main {
-                    total(3)
-                    obj(Items.IRON_SCIMITAR, slots = 2)
-                    obj(Items.STEEL_SCIMITAR)
+                    total(40)
+                    obj(Items.IRON_SCIMITAR, slots = 23)
+                    obj(Items.STEEL_SCIMITAR, slots = 13)
+                    obj(Items.MITHRIL_SCIMITAR, slots = 3)
+                    obj(Items.ADAMANT_SCIMITAR, slots = 1)
                 }
             },
-        respawnTicks = 133,
+        respawnTicks = 32,
         message = "You steal equipment from the scimitar stall.",
     ),
     GemStall(
@@ -358,7 +379,7 @@ enum class StallTarget(
                 68211 to Objs.MARKET_STALL_34381, // Great Kourend (OSRS map import)
             ),
         level = 75,
-        xp = 160.0,
+        xp = 408.0,
         drops =
             DropTableFactory.build {
                 main {
@@ -369,8 +390,9 @@ enum class StallTarget(
                     obj(Items.UNCUT_DIAMOND)
                 }
             },
-        respawnTicks = 300,
+        respawnTicks = 100,
         message = "You steal gems from the gem stall.",
+        guards = ARDOUGNE_GUARDS,
     ),
     ;
 

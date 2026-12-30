@@ -219,6 +219,8 @@ object PartyRoom {
         val offered = offered(player) ?: return
         if (offered.isEmpty) return
         if (!chest(player.world).accept(offered)) player.message("There was not enough room in the chest for all those items.")
+        // The chest is on disk now; the player too, or a crash before the autosave leaves the items with both.
+        player.persistNow()
         refreshAll(player.world)
     }
 
