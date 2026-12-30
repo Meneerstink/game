@@ -38,13 +38,13 @@ object AbyssalDemonCombatScript : CombatScript() {
                 // A demon put down for a photo scene stays there, and so does whoever fights it (its tiles are in the Slayer Tower).
                 if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.isPhotoMonster(npc)) {
                     // no teleport
-                } else if (world.random(6) == 0) { // 1/6 chance to teleport away
+                } else if (world.random(5) == 0) { // 1/6 chance to teleport away (OSRS Wiki; random counts its bound too)
                     val randomNPCTile = randomTile(world, npc)
                     if (randomNPCTile != null && npc.lock.canMove() && !world.collision.isClipped(randomNPCTile)) {
                         world.spawn(TileGraphic(tile = randomNPCTile, id = Gfx.ABYSSAL_DEMON_TELEPORT, height = 0))
                         npc.teleportNpc(randomNPCTile)
                     }
-                } else if (world.random(3) == 0) { // 1/3 chance to teleport the player if the demon didn't teleport
+                } else if (world.random(2) == 0) { // 1/3 chance to teleport the player if the demon didn't teleport
                     val randomPlayerTile = randomTile(world, npc)
                     if (randomPlayerTile != null && !world.collision.isClipped(randomPlayerTile)) {
                         world.spawn(TileGraphic(tile = randomPlayerTile, id = Gfx.ABYSSAL_DEMON_TELEPORT, height = 0))

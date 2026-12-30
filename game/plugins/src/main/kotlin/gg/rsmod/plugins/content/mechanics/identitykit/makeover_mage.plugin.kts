@@ -45,7 +45,7 @@ on_button(interfaceId = 900, component = 33) {
         swapSex(player, player.getVarbit(GENDER_VARBIT) == 0)
     }
     player.queue {
-        if (world.random(2) == 1) {
+        if (world.random(1) == 0) {
             chatNpc("Woah!")
             chatPlayer("What?")
             chatNpc("You still look human!")
