@@ -4,6 +4,8 @@ import gg.rsmod.game.GameContext
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.attr.KILLER_ATTR
+import gg.rsmod.game.model.combat.DamageMap
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.container.key.EQUIPMENT_KEY
 import gg.rsmod.game.model.container.key.INVENTORY_KEY
@@ -16,6 +18,8 @@ import io.mockk.mockk
 import java.lang.ref.WeakReference
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /**
@@ -110,6 +114,44 @@ class DeathResolverTests {
 
         assertEquals(DeathContext.PVM_SAFE, result.context)
     }
+
+    @Test
+    fun `a top damager who logged out leaves the kill to the online player with the most damage after him`() {
+        val victim = newPlayer(tile = Tile(3040, 3528), home = Tile(3140, 3640, 0))
+        val gone = attacker(online = false)
+        val second = attacker(online = true)
+        val third = attacker(online = true)
+        val damage = DamageMap().apply { add(gone, 70); add(second, 20); add(third, 9); add(victim, 99) }
+        every { victim.damageMap } returns damage
+        victim.attr[KILLER_ATTR] = WeakReference(gone)
+
+        assertSame(second, DeathResolver.resolveKiller(victim))
+    }
+
+    @Test
+    fun `the top damager keeps the kill while he is online and an offline one alone gives it to nobody`() {
+        val victim = newPlayer(tile = Tile(3040, 3528), home = Tile(3140, 3640, 0))
+        val top = attacker(online = true)
+        val second = attacker(online = true)
+        every { victim.damageMap } returns DamageMap().apply { add(top, 70); add(second, 29) }
+        victim.attr[KILLER_ATTR] = WeakReference(top)
+        assertSame(top, DeathResolver.resolveKiller(victim))
+
+        val gone = attacker(online = false)
+        every { victim.damageMap } returns DamageMap().apply { add(gone, 99) }
+        victim.attr[KILLER_ATTR] = WeakReference(gone)
+        assertNull(DeathResolver.resolveKiller(victim))
+    }
+
+    @Test
+    fun `an aggressor who is gone still leaves a PvP death, not a monster death`() {
+        val victim = newPlayer(tile = Tile(3040, 3528), home = Tile(3140, 3640, 0))
+        every { victim.timers.has(PVP_AGGRESSOR_WINDOW_TIMER) } returns true
+
+        assertEquals(DeathContext.WILDERNESS_PVP, DeathResolver.resolveContext(victim, killer = null))
+    }
+
+    private fun attacker(online: Boolean): Player = mockk<Player>(relaxed = true).also { every { it.isOnline } returns online }
 
     private fun newPlayer(
         tile: Tile,
