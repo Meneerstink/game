@@ -169,10 +169,6 @@ suspend fun carryingDraconicVisageDialogue(it: QueueTask) {
 
 suspend fun purchaseDragonfireShield(it: QueueTask) {
     val visage = visages.keys.firstOrNull { id -> it.player.inventory.contains(id) } ?: return
-    if (it.player.inventory.capacity < 1) {
-        it.chatPlayer("I don't seem to have enough inventory space.")
-        return
-    }
     if (it.player.inventory.getItemCount(Items.COINS_995) < 1250000) {
         it.chatPlayer("I don't seem to have enough coins with", "me at this time")
         return

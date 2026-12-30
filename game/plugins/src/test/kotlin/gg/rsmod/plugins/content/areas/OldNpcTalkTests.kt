@@ -25,6 +25,13 @@ class OldNpcTalkTests {
     }
 
     @Test
+    fun `room in the inventory is counted, not the size of the inventory`() {
+        val wrong = Regex("inventory\\.capacity < \\d")
+        val files = File("src/main/kotlin/gg/rsmod/plugins/content/areas").walkTopDown().filter { it.isFile && wrong.containsMatchIn(it.readText()) }.map { it.name }.toList()
+        assertEquals(emptyList(), files) // the Wise Old Man took 99,000 coins and gave no Quest Point cape
+    }
+
+    @Test
     fun `refusing King Roald does not start the quest`() {
         val talk = source("areas/varrock/king_roald.plugin.kts").substringAfter("suspend fun kingRoaldDialogue(").substringBefore("\n}\n")
         assertTrue(talk.indexOf("return") in 0 until talk.indexOf("startQuest"))
@@ -33,7 +40,7 @@ class OldNpcTalkTests {
     @Test
     fun `every question to Thurgo has an answer`() {
         val thurgo = source("areas/asgarnia/thurgo.plugin.kts")
-        val asked = Regex("option = \"([^\"]+)\"\\)").findAll(thurgo).map { it.groupValues[1] }.toSet()
+        val asked = Regex("getDialogue\\(this, player, option = \"([^\"]+)\"\\)").findAll(thurgo).map { it.groupValues[1] }.toSet()
         val answers = thurgo.substringAfter("suspend fun getDialogue(").lines().filter { it.trimEnd().endsWith("-> {") }.joinToString()
         assertTrue(asked.size >= 4)
         asked.forEach { assertTrue("\"$it\"" in answers, "Thurgo says nothing to: $it") }

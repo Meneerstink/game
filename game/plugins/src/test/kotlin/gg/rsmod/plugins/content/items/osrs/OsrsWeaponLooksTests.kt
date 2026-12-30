@@ -43,7 +43,7 @@ class OsrsWeaponLooksTests {
     private fun ownMoves(item: Int) = CombatAnimation.values().any { item in it.itemIds }
 
     private fun weaponType(item: Int): Int? =
-        Regex("""(?m)^- id: $item\r?\n(?:(?!- id: ).*\n)*?\s+weapon_type: (-?\d+)""").find(File("../../data/cfg/items.yml").readText())?.groupValues?.get(1)?.toInt()
+        Regex("""(?m)^- id: $item\r?\n(?:(?!- id: ).*\n)*?\s+weapon_type: (-?\d+)""").find(File("../../data/cfg/items.yml").readText().replace("\r\n", "\n"))?.groupValues?.get(1)?.toInt()
 
     @Test
     fun `boxing gloves punch and claws still claw`() {

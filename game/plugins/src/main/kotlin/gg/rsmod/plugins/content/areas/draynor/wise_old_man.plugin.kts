@@ -44,7 +44,7 @@ suspend fun questCapeDialogue(it: QueueTask) {
 }
 
 suspend fun purchaseCape(it: QueueTask) {
-    if (it.player.inventory.capacity < 2) {
+    if (it.player.inventory.freeSlotCount < 2) {
         it.chatPlayer("I don't seem to have enough inventory space.")
         return
     }

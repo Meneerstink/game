@@ -32,7 +32,7 @@ on_obj_option(Objs.ROCKS_47714, "search") {
             if (player.inventory.contains(muddySkull)) {
                 player.message("You already have a skull!")
             } else {
-                if (player.inventory.capacity < 1) {
+                if (player.inventory.freeSlotCount < 1) {
                     player.filterableMessage("You don't have enough inventory space.")
                 } else if (player.inventory.add(Items.MUDDY_SKULL).hasSucceeded()) {
                     if (player.getCurrentStage(theRestlessGhost) == 3) {

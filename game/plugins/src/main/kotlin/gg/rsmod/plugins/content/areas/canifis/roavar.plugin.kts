@@ -159,9 +159,8 @@ suspend fun buyBeer(
                 player.inventory.remove(Items.COINS_995, 5)
                 player.inventory.add(Items.MOONLIGHT_MEAD, 1)
                 chat.chatNpc("Here ya go pal. Enjoy!")
-                if (!player.inventory.hasSpace) {
-                    it.messageBox("You don't have enough inventory space to buy a beer.")
-                }
+            } else if (player.hasItem(Items.COINS_995, 5)) {
+                chat.messageBox("You don't have enough inventory space to buy a beer.")
             } else {
                 chat.chatPlayer(
                     "I don't have the money on me right now though...",
