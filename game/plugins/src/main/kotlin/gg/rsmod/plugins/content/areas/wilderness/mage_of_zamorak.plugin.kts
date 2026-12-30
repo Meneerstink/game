@@ -4,6 +4,7 @@ import gg.rsmod.game.model.attr.INTERACTING_PLAYER_ATTR
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
 import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
+import gg.rsmod.plugins.content.mechanics.pvp.PvpSkull
 import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
 import java.lang.ref.WeakReference
 
@@ -93,6 +94,7 @@ fun sendToAbyss(
         p.playSound(Sfx.CURSE_HIT)
         p.moveTo(targetTile)
         p.setCurrentPrayerPoints(0)
+        PvpSkull.onAbyssEntered(p)
     }
 }
 
