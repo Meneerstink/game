@@ -172,7 +172,7 @@ on_obj_options(objects = CANOE_STATIONS_FLOAT, options = arrayOf("float canoe", 
     val varbit = obj.getDef(world.definitions).varbit
 
     // The canoe selected.
-    val canoe = CanoeUtils.getCanoeFromVarbit(player, varbit)
+    val canoe = CanoeUtils.getCanoeFromVarbit(player, varbit) ?: return@on_obj_options
 
     // Lock the player and handle the canoe pushing/floating
     player.lockingQueue {
