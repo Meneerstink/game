@@ -2,7 +2,19 @@ package gg.rsmod.plugins.content.areas.burthorpe
 
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.combat.XpMode
+import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.World
+import gg.rsmod.game.model.attr.AttributeMap
+import gg.rsmod.game.model.container.ContainerStackType
+import gg.rsmod.game.model.container.ItemContainer
+import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import java.lang.ref.WeakReference
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -16,6 +28,33 @@ class WarriorsGuildAnimatorTests {
         assertEquals(WarriorsGuildAnimator.Set.BRONZE, WarriorsGuildAnimator.setOf(Items.BRONZE_FULL_HELM))
         assertEquals(null, WarriorsGuildAnimator.setOf(Items.DRAGON_PLATELEGS))
         assertEquals(WarriorsGuildAnimator.Set.MITHRIL, WarriorsGuildAnimator.setOfNpc(4282))
+    }
+
+    @Test
+    fun `a fight that ends without a kill gives the set back once, also at a logout`() {
+        val definitions = mockk<DefinitionSet>(relaxed = true)
+        every { definitions.get(ItemDef::class.java, any()) } returns ItemDef(0)
+        val world = mockk<World>(relaxed = true)
+        every { world.definitions } returns definitions
+        val armour = mockk<Npc>(relaxed = true)
+        every { armour.id } returns WarriorsGuildAnimator.Set.RUNE.npc
+        every { armour.isDead() } returns false
+        every { world.npcs.contains(armour) } returns true
+        val player = mockk<Player>(relaxed = true)
+        every { player.world } returns world
+        every { player.attr } returns AttributeMap()
+        every { player.inventory } returns ItemContainer(definitions, 28, ContainerStackType.NORMAL)
+        every { player.bank } returns ItemContainer(definitions, 800, ContainerStackType.STACK)
+        assertEquals(false, WarriorsGuildAnimator.giveBack(player), "no armour out: nothing to give")
+        player.attr[WarriorsGuildAnimator.ANIMATION] = WeakReference(armour)
+        repeat(26) { player.inventory.add(Items.LOBSTER, 1) }
+        assertEquals(true, WarriorsGuildAnimator.giveBack(player))
+        verify(exactly = 1) { world.remove(armour) }
+        WarriorsGuildAnimator.Set.RUNE.pieces.forEach {
+            assertEquals(1, player.inventory.getItemCount(it) + player.bank.getItemCount(it), "piece $it comes back")
+        }
+        assertEquals(false, WarriorsGuildAnimator.giveBack(player), "and only once")
+        assertEquals(3, WarriorsGuildAnimator.Set.RUNE.pieces.sumOf { player.inventory.getItemCount(it) + player.bank.getItemCount(it) })
     }
 
     @Test

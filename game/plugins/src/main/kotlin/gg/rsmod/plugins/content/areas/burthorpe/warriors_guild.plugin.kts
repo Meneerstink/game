@@ -122,22 +122,18 @@ fun animate(player: Player) {
         armour.animate(WarriorsGuildAnimator.RISE_ANIM)
         armour.forceChat("I'm ALIVE!")
         armour.attack(player)
-        watch(player, armour, set)
+        watch(player, armour)
     }
 }
 
 /** Novite `AnimatedArmor.finish`: the fight ends without a kill (the owner left, logged out or died) - the armour comes back. */
-fun watch(player: Player, armour: Npc, set: WarriorsGuildAnimator.Set) {
+fun watch(player: Player, armour: Npc) {
     world.queue {
         while (world.npcs.contains(armour) && !armour.isDead()) {
             wait(5)
             val gone = !player.isOnline || player.isDead() || player.tile.height != armour.tile.height || !player.tile.isWithinRadius(armour.tile, 16)
             if (gone && world.npcs.contains(armour) && !armour.isDead()) {
-                world.remove(armour)
-                player.attr.remove(WarriorsGuildAnimator.ANIMATION)
-                set.pieces.forEach { piece ->
-                    if (!player.inventory.add(piece, 1).hasSucceeded()) player.bank.add(piece, 1)
-                }
+                WarriorsGuildAnimator.giveBack(player)
                 return@queue
             }
         }
@@ -395,7 +391,11 @@ WarriorsGuildAnimator.BARRELS.forEach { barrel ->
     on_item_unequip(item = barrel) { resetKegs(player) }
 }
 
-on_logout { resetKegs(player) }
+on_logout {
+    resetKegs(player)
+    // Audit 30-12: [watch] looks every 5 ticks, by then the player was saved without his armour - logging out during the fight cost the set.
+    WarriorsGuildAnimator.giveBack(player)
+}
 
 on_login {
     val head = player.equipment[EquipmentType.HEAD.id]

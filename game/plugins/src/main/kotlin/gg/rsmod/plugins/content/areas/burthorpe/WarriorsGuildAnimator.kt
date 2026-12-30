@@ -3,7 +3,9 @@ package gg.rsmod.plugins.content.areas.burthorpe
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.api.ext.giveOrDrop
 import java.lang.ref.WeakReference
 
 /**
@@ -51,6 +53,18 @@ object WarriorsGuildAnimator {
 
     /** The player's living animation (one at a time). */
     val ANIMATION = AttributeKey<WeakReference<Npc>>()
+
+    /** The fight ends without a kill: the armour goes and its three pieces come back, once (backpack, else bank, else on the ground). */
+    fun giveBack(player: Player): Boolean {
+        val armour = active(player) ?: return false
+        val set = setOfNpc(armour.id) ?: return false
+        player.attr.remove(ANIMATION)
+        player.world.remove(armour)
+        set.pieces.forEach { piece ->
+            if (!player.inventory.add(piece, 1).hasSucceeded() && !player.bank.add(piece, 1).hasSucceeded()) giveOrDrop(player, Item(piece))
+        }
+        return true
+    }
 
     fun active(player: Player): Npc? = player.attr[ANIMATION]?.get()?.takeIf { player.world.npcs.contains(it) && !it.isDead() }
 
