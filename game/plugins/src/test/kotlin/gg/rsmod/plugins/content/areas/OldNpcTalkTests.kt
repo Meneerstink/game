@@ -109,4 +109,10 @@ class OldNpcTalkTests {
             gg.rsmod.plugins.content.skills.crafting.pottery.PotteryData.ovenPieces(carried),
         )
     }
+
+    @Test
+    fun `the last charge of a combat bracelet leaves the empty bracelet`() {
+        assertEquals(Items.COMBAT_BRACELET, Items.COMBAT_BRACELET_1 + 2)
+        assertTrue("in Items.COMBAT_BRACELET_4..Items.COMBAT_BRACELET_1 -> original + 2" in source("items/jewellery/combat_bracelet.plugin.kts"))
+    }
 }

@@ -20,7 +20,7 @@ on_item_on_player(item = Items.CHRISTMAS_CRACKER) {
     if (player.inventory.remove(Items.CHRISTMAS_CRACKER).hasSucceeded()) {
         player.animate(Anims.PULL_CHRISTMAS_CRACKER)
         player.graphic(Gfx.VIAL_GO_UP_EXPLODE)
-        val winner = world.random(2) == 1
+        val winner = world.random(1) == 0 // either player as often as the other; it was one in three for who pulled
         if (winner) {
             player.forceChat("Hey! I got the cracker!")
         } else {

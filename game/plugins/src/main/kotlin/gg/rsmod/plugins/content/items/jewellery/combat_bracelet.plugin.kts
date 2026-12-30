@@ -102,7 +102,7 @@ fun replacement(original: Int): Int {
     return when (original) {
         gg.rsmod.plugins.content.areas.wilderness.FountainOfRune.COMBAT_6 -> gg.rsmod.plugins.content.areas.wilderness.FountainOfRune.COMBAT_5
         gg.rsmod.plugins.content.areas.wilderness.FountainOfRune.COMBAT_5 -> Items.COMBAT_BRACELET_4
-        in Items.COMBAT_BRACELET_4..Items.COMBAT_BRACELET_2 -> original + 2
+        in Items.COMBAT_BRACELET_4..Items.COMBAT_BRACELET_1 -> original + 2 // (1) leaves the empty bracelet (OSRS Wiki), it used to vanish
         else -> -1
     }
 }

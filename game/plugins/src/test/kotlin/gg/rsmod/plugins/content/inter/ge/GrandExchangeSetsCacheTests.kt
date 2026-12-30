@@ -43,6 +43,21 @@ class GrandExchangeSetsCacheTests {
         assertTrue(bad.isEmpty(), bad.joinToString("\n"))
     }
 
+    /** Audit 30-12: the Armadyl sets asked for (and gave) an ancient kiteshield, the third-age mage set a ranger's coif, the dragon sets a square shield. */
+    @Test
+    fun `a set of one god or age holds only its own pieces, as many as the window names`() {
+        val descriptions = DEFINITIONS.get(EnumDef::class.java, 1088).values
+        fun names(set: GeItemSet) = set.items.map { DEFINITIONS.get(ItemDef::class.java, it).name.lowercase() }
+        listOf(GeItemSet.ARMA_LG to "armadyl", GeItemSet.ARMA_SK to "armadyl", GeItemSet.BAND_LG to "bandos", GeItemSet.BAND_SK to "bandos",
+            GeItemSet.ANCI_LG to "ancient", GeItemSet.ANCI_SK to "ancient", GeItemSet.GUTHIX_LG to "guthix", GeItemSet.SARADOMIN_LG to "saradomin",
+            GeItemSet.ZAMORAK_LG to "zamorak").forEach { (set, god) -> assertTrue(names(set).all { god in it }, "$set ${names(set)}") }
+        assertTrue(names(GeItemSet.THIRDAGEMAGE).any { "amulet" in it } && names(GeItemSet.THIRDAGEMAGE).none { "coif" in it })
+        // "a helm, body, legs and shield" = four; the third-age druidic text leaves out the staff (RuneScape Wiki has five).
+        val wrong = GeItemSet.values().filter { it != GeItemSet.THIRDAGEDRUIDIC }
+            .filter { (descriptions[it.id] as String).substringAfter("made up of").split(",", " and ").count { part -> part.isNotBlank() } != it.items.size }
+        assertTrue(wrong.isEmpty(), wrong.joinToString { "$it: ${descriptions[it.id]}" })
+    }
+
     companion object {
         private val DEFINITIONS = DefinitionSet()
 
