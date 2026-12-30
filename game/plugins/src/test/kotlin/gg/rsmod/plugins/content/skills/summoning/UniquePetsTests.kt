@@ -222,10 +222,10 @@ class UniquePetsTests {
             assertEquals(listOf("Talk-to", "Attack", "Pick-up"), npc.options.filterNotNull().filter { it.isNotBlank() && it != "Examine" }, name)
             assertTrue(npc.chatheadModels?.isNotEmpty() == true, "$name has no head to talk with")
             val upNpc = defs.get(NpcDef::class.java, assertNotNull(Pets.upgradedNpc(v.npc), name))
-            assertEquals("$name Prime", upNpc.name)
+            assertEquals("Upgr. $name", upNpc.name)
             assertTrue("Store" in upNpc.options && "Attack" in upNpc.options && "Pick-up" in upNpc.options, "Upgraded $name ops ${upNpc.options.toList()}")
             val upItem = assertNotNull(Pets.upgradedItems.firstOrNull { Pets.baseItemOf(it) == v.item }, "$name has no Upgraded item")
-            assertEquals("$name Prime", defs.get(ItemDef::class.java, upItem).name)
+            assertEquals("Upgr. $name", defs.get(ItemDef::class.java, upItem).name)
             assertNotNull(PetVoices.idleVoiceOf(v.npc), "$name has no voice")
             for (id in listOf(v.npc, upNpc.id)) assertEquals(pet, FightingPet.of(id))
         }

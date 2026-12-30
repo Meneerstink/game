@@ -7,7 +7,7 @@ import java.io.File
 
 /** Existing Bloodhound definitions only. Wiki rev15375113 adds Dig; no pet/model identity is allocated. */
 object CluePetDigCacheTool {
-    val PETS=mapOf(14631 to "Bloodhound",14844 to "Upgraded Bloodhound")
+    val PETS=mapOf(14631 to "Bloodhound",14844 to "Upgr. Bloodhound")
     fun patch(id: Int,raw: ByteArray): ByteArray {
         require(raw.isNotEmpty() && raw.last().toInt()==0)
         fun decode(bytes: ByteArray)=NpcDef(id).also { it.decode(Unpooled.wrappedBuffer(bytes)) }

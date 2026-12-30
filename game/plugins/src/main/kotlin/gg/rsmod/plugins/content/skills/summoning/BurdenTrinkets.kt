@@ -9,7 +9,7 @@ import gg.rsmod.plugins.content.combat.isBeingAttacked
 
 /**
  * N423 Beast of burden trinkets (owner 2026-10-29, design v6 - team\dossiers\GOEDGEKEURDE-ONTWERPEN.txt punt 8): bound to a pet,
- * the pet carries items like the familiar the trinket is named after and is called "Upgraded <name>".
+ * the pet carries items like the familiar the trinket is named after and is called "Upgr. <name>".
  *
  * - The trinket is never used up: it stays an item (bank, inventory), untradeable, kept on every death, free back from Perdu.
  * - A binding belongs to the PET on the account (its [Pets.Variant.pet], so every Metamorphosis form keeps it), not to one item:
@@ -133,7 +133,10 @@ object BurdenTrinkets {
     }
 
     /** The name a pet goes by while upgraded (design v6: for everyone - above the pet, the menu, Follower Details). */
-    fun upgradedName(name: String): String = if (FightingPet.ALL.any { it.petName == name }) "$name Prime" else "Upgraded $name"
+    fun upgradedName(name: String): String = UPGRADED + name
+
+    /** Owner 2026-12-30: "upgr. dan petnaam", "ik wil dat voor elke pet" - it was "Upgraded <name>", and "<name> Prime" for a fighting pet. */
+    const val UPGRADED = "Upgr. "
 
     /** The name the player knows [pet] by: the follower's own name (N427: "Zilyana Jr.", not the item's "Pet Zilyana") of the form that is out, else of its first form. */
     fun petName(

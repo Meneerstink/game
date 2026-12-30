@@ -27,7 +27,7 @@ object SpecialEnergyRegen {
     private val SIGIL_PHASE = AttributeKey<Int>()
     private val SIGIL_INTERVAL = AttributeKey<Int>()
 
-    /** The ring takes precedence. Without it, distribute 100 ticks across three 20-second sigil cycles. */
+    /** The ring takes precedence. Without it, three sigil cycles together are exact to the tick. */
     fun nextInterval(player: Player, wearingLightbearer: Boolean): Int {
         if (wearingLightbearer || !Sigils.effective(player, Sigil.THE_LIGHTBEARER)) {
             player.attr.remove(SIGIL_PHASE)

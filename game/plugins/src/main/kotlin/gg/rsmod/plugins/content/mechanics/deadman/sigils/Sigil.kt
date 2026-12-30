@@ -70,7 +70,7 @@ enum class Sigil(
     THE_BLOODHOUND(50, "Sigil of the Bloodhound", 2, Kind.UTILITY, 25599, 25600, -1, 0),
     THE_FORMIDABLE_FIGHTER(51, "Sigil of the Formidable Fighter", 2, Kind.COMBAT, 25601, 25602, -1, 0),
     THE_MENACING_MAGE(52, "Sigil of the Menacing Mage", 2, Kind.COMBAT, 25603, 25604, -1, 0),
-    THE_PORCUPINE(53, "Sigil of the Porcupine", 2, Kind.COMBAT, 25605, 25606, 60, 15),
+    THE_PORCUPINE(53, "Sigil of the Porcupine", 2, Kind.COMBAT, 25605, 25606, SigilBalance.PORCUPINE_COOLDOWN_SECONDS, SigilBalance.PORCUPINE_SECONDS),
     THE_RUTHLESS_RANGER(54, "Sigil of the Ruthless Ranger", 2, Kind.COMBAT, 25607, 25608, -1, 0),
     THE_SERPENT(55, "Sigil of the Serpent", 2, Kind.UTILITY, 25609, 25610, SigilBalance.SERPENT_COOLDOWN_SECONDS, SigilBalance.SERPENT_IMMUNITY_SECONDS),
     FINALITY(56, "Sigil of Finality", 3, Kind.COMBAT, 25611, 25612, 60, 12),
@@ -95,6 +95,8 @@ enum class Sigil(
             THE_ALCHEMANIAC, AGGRESSION, THE_BLOODHOUND, AGILE_FORTUNE, THE_FERAL_FIGHTER -> false
             // owner 2026-12-26: retire these OSRS Armageddon sigils.
             RESTORATION, FINALITY, SPECIALISED_STRIKES, LAST_RECALL, REMOTE_STORAGE, STORAGE, PROSPERITY, VERSATILITY -> false
+            // owner 2026-12-30: this one too; nobody gets anything back for it.
+            THE_AUGMENTED_THRALL -> false
             else -> true
         }
 

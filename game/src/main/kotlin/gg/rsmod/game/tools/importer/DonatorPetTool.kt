@@ -79,8 +79,8 @@ object DonatorPetTool {
          */
         val fights: Boolean get() = unique || sourceNpc in 2025..2030
 
-        /** With a burden trinket. PETSPEC-2912 (owner 2026-12-29, names): a fighting pet is "<name> Prime", any other pet stays "Upgraded <name>". */
-        val upgradedName: String get() = if (fights) "$name Prime" else "Upgraded $name"
+        /** With a burden trinket: "Upgr. <name>", as every other pet (owner 2026-12-30). */
+        val upgradedName: String get() = BurdenTrinketTool.UPGRADED + name
 
         /** PETSPEC-2912: the opcode 102 headicon of the pets that pray, in [QueenPetTool.FORMS] since they only pray in a fight; -1 = none. */
         val headIcon: Int get() = HEAD_ICONS[key] ?: -1

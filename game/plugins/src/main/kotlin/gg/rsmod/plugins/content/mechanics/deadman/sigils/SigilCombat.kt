@@ -182,7 +182,7 @@ object SigilCombat {
     ): Double {
         if (!landed) return damage
         var result = damage
-        if (target is Npc && Sigils.effective(attacker, Sigil.CONSISTENCY)) result += SigilBalance.CONSISTENCY_DAMAGE
+        if (target is Npc && Sigils.effective(attacker, Sigil.CONSISTENCY) && attacker.world.random(SigilBalance.CONSISTENCY_ONE_IN - 1) == 0) result += SigilBalance.CONSISTENCY_DAMAGE
         result += formidable(attacker, target, type, result)
         if (Sigils.effective(attacker, Sigil.RAMPAGE)) {
             val stacks = (attacker.attr[RAMPAGE_COUNT] ?: 0).coerceIn(0, SigilBalance.RAMPAGE_MAX)
@@ -244,11 +244,25 @@ object SigilCombat {
             if (cls != null) {
                 val right = target.isProtectedFrom(cls)
                 val wrong = !right && gg.rsmod.game.model.combat.CombatClass.values().any { it != cls && target.isProtectedFrom(it) }
-                if (right) result = Math.floor(result * SigilBalance.reduction(SigilBalance.PIOUS_REDUCTION.against(attacker)))
+                if (right) result = reduced(target, result, SigilBalance.PIOUS_REDUCTION.against(attacker))
                 else if (wrong) result = Math.floor(result * SigilBalance.increase(SigilBalance.PIOUS_WRONG_PRAYER))
             }
         }
         return result
+    }
+
+    /**
+     * [damage] with [percent] less, exact on average: what is behind the comma is the chance of one more. Rounded down every hit lost at least 1, so
+     * the 2% of Resistance was 10% of a hit of 10 (owner 2026-12-30 chose these percentages).
+     */
+    private fun reduced(
+        target: Player,
+        damage: Double,
+        percent: Int,
+    ): Double {
+        val exact = damage * (100 - percent) / 100.0
+        val whole = Math.floor(exact + 1e-9)
+        return if (exact - whole > 1e-9 && target.world.randomDouble() < exact - whole) whole + 1 else whole
     }
 
     /** Monster damage reduction uses the stronger sigil. */
@@ -257,8 +271,8 @@ object SigilCombat {
         damage: Double,
     ): Double =
         when {
-            Sigils.effective(target, Sigil.TITANIUM) -> Math.floor(damage * SigilBalance.reduction(SigilBalance.TITANIUM_REDUCTION))
-            Sigils.effective(target, Sigil.RESISTANCE) -> Math.floor(damage * SigilBalance.reduction(SigilBalance.RESISTANCE_REDUCTION))
+            Sigils.effective(target, Sigil.TITANIUM) -> reduced(target, damage, SigilBalance.TITANIUM_REDUCTION)
+            Sigils.effective(target, Sigil.RESISTANCE) -> reduced(target, damage, SigilBalance.RESISTANCE_REDUCTION)
             else -> damage
         }
 

@@ -10,7 +10,7 @@ object SigilTexts {
         mapOf(
             // Sigil of Consistency
             1 to
-                "Your attacks deal +${B.CONSISTENCY_DAMAGE} damage against monsters only.",
+                "One in ${B.CONSISTENCY_ONE_IN} of your hits deals +${B.CONSISTENCY_DAMAGE} damage, against monsters only.",
             // Sigil of Deft Strikes
             2 to
                 "Gain +${B.DEFT_STRIKES_ACCURACY}% accuracy in all combat styles against monsters.",
@@ -22,7 +22,7 @@ object SigilTexts {
                 "Your non-combat skills are boosted by +${B.EXAGGERATION_BOOST} while attuned.",
             // Sigil of Mobility
             5 to
-                "Teleports do not consume runes and do not grant any XP.",
+                "Teleport spells have a ${B.percent(B.MOBILITY_CHANCE)}% chance not to consume their runes. You still need the runes. Teleports do not grant any XP.",
             // Sigil of Resilience
             6 to
                 "Hitpoints regenerate ${B.RESILIENCE_RATE}x faster.",
@@ -37,13 +37,13 @@ object SigilTexts {
                 "Outside player combat, have a ${B.percent(B.WELL_FED_CHANCE)}% chance to double healing from food or potions.",
             // Sigil of the Abyss
             10 to
-                "Receive ${B.ABYSS_YIELD}x as many runes when Runecrafting. Odd yields are rounded up or down with equal chance.",
+                "Receive ${B.ABYSS_YIELD}x as many runes on average when Runecrafting.",
             // Sigil of the Alchemaniac
             11 to
                 Sigils.REMOVED_MESSAGE,
             // Sigil of the Eternal Jeweller
             12 to
-                "Teleporting via the following methods has a 50% chance not to use a charge: master scroll book, ring of dueling, " +
+                "Teleporting via the following methods has a ${B.percent(B.JEWELLER_CHANCE)}% chance not to use a charge: master scroll book, ring of dueling, " +
                 "ring of returning, Slayer ring, ring of wealth, amulet of glory, games necklace, skills necklace, Digsite " +
                 "pendant, combat bracelet, burning amulet, and necklace of passage.",
             // Sigil of the Food Master
@@ -85,7 +85,7 @@ object SigilTexts {
                 "Gain +${B.PRECISION_ACCURACY}% accuracy in all combat styles against monsters.",
             // Sigil of Preservation
             25 to
-                "Skill boosts above your base level decay at half their usual rate.",
+                "Skill boosts above your base level drop one level every 90 seconds instead of every 60.",
             // Sigil of Prosperity
             26 to
                 Sigils.REMOVED_MESSAGE,
@@ -108,8 +108,7 @@ object SigilTexts {
                 "Have a ${B.percent(B.HUNTER_EXTRA_CHANCE)}% chance to receive one extra Chinchompa per successful catch.",
             // Sigil of the Infernal Chef
             32 to
-                "Provides a 20% chance to instantly cook fish that are caught while Fishing, granting Cooking experience " +
-                "regardless of level requirements.",
+                "Have a ${B.percent(B.INFERNAL_CHEF_CHANCE)}% chance to cook a fish as you catch it if you have the Cooking level. Grants Cooking XP.",
             // Sigil of the Infernal Smith
             33 to
                 "Have a ${B.percent(B.INFERNAL_SMITH_CHANCE)}% chance to smelt mined ore into a single-ore bar if you have the Smithing level. Grants Smithing XP.",
@@ -141,8 +140,7 @@ object SigilTexts {
                 "fail pickpockets.",
             // Sigil of Litheness
             42 to
-                "Grants 2x your Agility level as Agility XP while running, approximately every 10 ticks. Does not grant " +
-                "XP while in a safe zone.",
+                "While running you get ${B.LITHENESS_XP}x your Agility level as Agility XP every 6 seconds. Does not grant XP in a safe zone.",
             // Sigil of Storage
             43 to
                 Sigils.REMOVED_MESSAGE,
@@ -163,7 +161,7 @@ object SigilTexts {
                 Sigils.REMOVED_MESSAGE,
             // Sigil of the Augmented Thrall
             49 to
-                "The max hits of your thralls are multiplied by 1.5 (rounded down).",
+                Sigils.REMOVED_MESSAGE,
             // Sigil of the Bloodhound
             50 to
                 Sigils.REMOVED_MESSAGE,
@@ -175,7 +173,7 @@ object SigilTexts {
                 "A damaging Magic hit has a ${B.percent(B.DOT_CHANCE)}% chance to curse the target for ${B.MENACING_DAMAGE.player} damage against players or ${B.MENACING_DAMAGE.monster} against monsters over 6 seconds. Heals you for the damage dealt. Only one curse can affect a target at a time.",
             // Sigil of the Porcupine
             53 to
-                "Activate to reflect ${B.PORCUPINE_DAMAGE.player} damage to a player or ${B.PORCUPINE_DAMAGE.monster} to a monster per damaging attack received. Lasts 15 seconds with a 60-second cooldown.",
+                "Activate to reflect ${B.PORCUPINE_DAMAGE.player} damage to a player or ${B.PORCUPINE_DAMAGE.monster} to a monster per damaging attack received. Lasts ${B.PORCUPINE_SECONDS} seconds with a ${B.PORCUPINE_COOLDOWN_SECONDS}-second cooldown.",
             // Sigil of the Ruthless Ranger
             54 to
                 "A damaging Ranged hit has a ${B.percent(B.DOT_CHANCE)}% chance to cripple the target for ${B.RUTHLESS_DAMAGE.player} damage against players or ${B.RUTHLESS_DAMAGE.monster} against monsters over 6 seconds. It drains ${B.RUTHLESS_ENERGY_DRAIN} run energy from players and deals the same damage at zero energy. Only one cripple can affect a target at a time.",
@@ -187,21 +185,21 @@ object SigilTexts {
                 Sigils.REMOVED_MESSAGE,
             // Sigil of Rampage
             57 to
-                "Alternating combat styles builds up to ${B.RAMPAGE_MAX} stacks. Each stack adds +${B.RAMPAGE_PER_STACK.player}% damage and accuracy against players or +${B.RAMPAGE_PER_STACK.monster}% against monsters. Repeating a style or going 6 seconds without attacking resets the stacks.",
+                "Alternating combat styles builds up to ${B.RAMPAGE_MAX} stacks. Each stack adds +${B.RAMPAGE_PER_STACK.player}% damage and accuracy. Repeating a style or going 6 seconds without attacking resets the stacks.",
             // Sigil of Remote Storage
             58 to
                 Sigils.REMOVED_MESSAGE,
             // Sigil of Woodcraft
             59 to
                 "Instead of receiving logs when chopping specific trees, you will receive the appropriate planks. Does " +
-                "not work in guarded areas or with the infernal axe. Requires 50 gp per regular plank, 125 gp per oak " +
-                "plank, 250 gp per teak plank, and 700 gp per mahogany plank.",
+                "not work in guarded areas or with the infernal axe. Requires 100 gp per regular plank, 250 gp per oak " +
+                "plank, 500 gp per teak plank, and 1,500 gp per mahogany plank.",
             // Sigil of Agile Fortune
             60 to
                 Sigils.REMOVED_MESSAGE,
             // Sigil of Hoarding
             61 to
-                "Receive ${B.HOARDING_FACTOR}x the reward crates or points from Wintertodt, Tempoross, Guardians of the Rift and Pest Control, rounded down per reward.",
+                "Receive ${B.HOARDING_FACTOR}x the reward permits or points from Tempoross and Pest Control on average.",
             // Sigil of Nature
             62 to
                 "Choose your own Farming Contracts. Crops grow ${B.NATURE_SPEED}x as fast while you are logged in.",

@@ -230,8 +230,8 @@ class SigilTests {
         val npc = mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true)
         val titan = newPlayer()
         attune(titan, Sigil.TITANIUM)
-        assertEquals(85, SigilCombat.directHit(titan, npc, 100, hit))
-        assertEquals(85, SigilCombat.directHit(titan, npc, 100, gg.rsmod.plugins.api.HitType.MAGIC))
+        assertEquals(95, SigilCombat.directHit(titan, npc, 100, hit))
+        assertEquals(95, SigilCombat.directHit(titan, npc, 100, gg.rsmod.plugins.api.HitType.MAGIC))
         assertEquals(100, SigilCombat.directHit(titan, npc, 100, gg.rsmod.plugins.api.HitType.POISON), "poison is not an attack")
         assertEquals(100, SigilCombat.directHit(titan, npc, 100, gg.rsmod.plugins.api.HitType.REFLECTED), "nor is reflected damage")
         assertEquals(100, SigilCombat.directHit(titan, null, 100, hit), "a hit without a source (a trap, a fall) is not a monster")
@@ -239,7 +239,7 @@ class SigilTests {
         assertEquals(0, SigilCombat.directHit(titan, npc, 0, hit))
         val resist = newPlayer()
         attune(resist, Sigil.RESISTANCE)
-        assertEquals(92, SigilCombat.directHit(resist, npc, 100, hit))
+        assertEquals(98, SigilCombat.directHit(resist, npc, 100, hit))
         val angry = newPlayer()
         angry.attr[Sigils.ATTUNED] = "36"
         assertEquals(20, SigilCombat.directHit(angry, npc, 20, hit), "retired aggression does not amplify incoming hits")
@@ -255,12 +255,13 @@ class SigilTests {
         attune(angry, Sigil.RESISTANCE)
         val hit = gg.rsmod.plugins.api.HitType.RANGE
         assertEquals(20, SigilCombat.shareOfDealtHit { SigilCombat.directHit(angry, npc, 20, hit) })
-        assertEquals(18, SigilCombat.directHit(angry, npc, 20, hit), "and the switch is off again afterwards")
+        every { angry.world.randomDouble() } returns 0.7
+        assertEquals(19, SigilCombat.directHit(angry, npc, 20, hit), "and the switch is off again afterwards")
     }
 
     @Test
     fun `rigorous ranger saves ammunition but not chinchompas and meticulous mage saves runes - only when attuned`() {
-        // The mocked world rolls 0.0: a 25% chance always succeeds, so only the conditions are tested here.
+        // The mocked world rolls 0.0: a 15% chance always succeeds, so only the conditions are tested here.
         val plain = newPlayer()
         every { plain.equipment } returns container(14)
         assertFalse(SigilCombat.savesAmmo(plain))
@@ -275,14 +276,14 @@ class SigilTests {
         attune(mage, Sigil.THE_METICULOUS_MAGE)
         assertTrue(SigilCombat.savesRunes(mage))
         assertFalse(SigilCombat.savesAmmo(mage), "the mage sigil saves no ammunition")
-        every { ranger.world.randomDouble() } returnsMany listOf(0.24999, 0.25)
-        every { mage.world.randomDouble() } returnsMany listOf(0.24999, 0.25)
+        every { ranger.world.randomDouble() } returnsMany listOf(0.14999, 0.15)
+        every { mage.world.randomDouble() } returnsMany listOf(0.14999, 0.15)
         assertTrue(SigilCombat.savesAmmo(ranger))
         assertFalse(SigilCombat.savesAmmo(ranger))
         assertTrue(SigilCombat.savesRunes(mage))
         assertFalse(SigilCombat.savesRunes(mage))
-        assertEquals(10, SigilCombat.attackBonus(ranger, gg.rsmod.plugins.api.BonusSlot.ATTACK_RANGED))
-        assertEquals(15, SigilCombat.attackBonus(mage, gg.rsmod.plugins.api.BonusSlot.ATTACK_MAGIC))
+        assertEquals(5, SigilCombat.attackBonus(ranger, gg.rsmod.plugins.api.BonusSlot.ATTACK_RANGED))
+        assertEquals(5, SigilCombat.attackBonus(mage, gg.rsmod.plugins.api.BonusSlot.ATTACK_MAGIC))
     }
 
     @Test
@@ -415,7 +416,7 @@ class SigilTests {
             val playerAttacker = newPlayer()
             attune(defender, Sigil.THE_PORCUPINE)
             assertTrue(Sigils.activate(defender, Sigil.THE_PORCUPINE))
-            assertEquals(15, Sigil.THE_PORCUPINE.windowSeconds)
+            assertEquals(10, Sigil.THE_PORCUPINE.windowSeconds)
             assertEquals(60, Sigil.THE_PORCUPINE.cooldownSeconds)
             assertEquals(1, SigilBalance.PORCUPINE_DAMAGE.against(playerAttacker))
             assertEquals(2, SigilBalance.PORCUPINE_DAMAGE.against(npc))
@@ -423,14 +424,14 @@ class SigilTests {
     }
 
     @Test
-    fun `the abyss increases rune output by half without always rounding odd totals up`() {
+    fun `the abyss gives a tenth more runes, exactly on average`() {
         val player = newPlayer()
         assertEquals(3, SigilSkilling.runecraftYield(player, 3))
         attune(player, Sigil.THE_ABYSS)
-        assertEquals(6, SigilSkilling.runecraftYield(player, 4))
-        every { player.world.randomDouble() } returnsMany listOf(0.49999, 0.50)
-        assertEquals(5, SigilSkilling.runecraftYield(player, 3))
+        assertEquals(22, SigilSkilling.runecraftYield(player, 20))
+        every { player.world.randomDouble() } returnsMany listOf(0.29999, 0.30001)
         assertEquals(4, SigilSkilling.runecraftYield(player, 3))
+        assertEquals(3, SigilSkilling.runecraftYield(player, 3))
     }
 
     @Test
@@ -451,7 +452,7 @@ class SigilTests {
             assertTrue(lines.all { it.length <= 76 }, "${sigil.label}: every chat line fits")
             assertEquals(SigilTexts.of(sigil), lines.joinToString(" "), "${sigil.label}: no word is lost")
         }
-        assertEquals("Your attacks deal +1 damage against monsters only.", SigilTexts.of(Sigil.CONSISTENCY))
+        assertEquals("One in 3 of your hits deals +1 damage, against monsters only.", SigilTexts.of(Sigil.CONSISTENCY))
     }
 
     @Test
@@ -510,8 +511,8 @@ class SigilTests {
 
     @Test
     fun `retired sigils cannot attune and legacy saves free the slot without deleting items`() {
-        assertEquals(setOf(11, 26, 27, 36, 43, 45, 47, 48, 50, 56, 58, 60, 66), Sigil.values().filterNot { it.enabled }.map { it.number }.toSet())
-        assertEquals(53, Sigil.available.size)
+        assertEquals(setOf(11, 26, 27, 36, 43, 45, 47, 48, 49, 50, 56, 58, 60, 66), Sigil.values().filterNot { it.enabled }.map { it.number }.toSet())
+        assertEquals(52, Sigil.available.size)
         for (retired in Sigil.values().filterNot { it.enabled }) {
             val player = newPlayer()
             every { player.bank } returns container(100)
@@ -549,27 +550,29 @@ class SigilTests {
     }
 
     @Test
-    fun `forager rolls at 25 percent and harvest at 50 percent and never stacks with enhanced harvest`() {
+    fun `forager rolls at 10 percent and harvest at 15 percent and never stacks with enhanced harvest`() {
         val player = newPlayer()
         attune(player, Sigil.THE_FORAGER)
-        every { player.world.randomDouble() } returnsMany listOf(0.249999, 0.25, 0.999999)
+        every { player.world.randomDouble() } returnsMany listOf(0.099999, 0.10, 0.999999)
         assertEquals(2, SigilSkilling.multiplier(player))
         assertEquals(1, SigilSkilling.multiplier(player))
         assertEquals(1, SigilSkilling.multiplier(player))
         attune(player, Sigil.ENHANCED_HARVEST)
         assertFalse(Sigils.effective(player, Sigil.THE_FORAGER))
-        every { player.world.randomDouble() } returnsMany listOf(0.49999, 0.50)
+        every { player.world.randomDouble() } returnsMany listOf(0.14999, 0.15)
         assertEquals(2, SigilSkilling.multiplier(player))
         assertEquals(1, SigilSkilling.multiplier(player))
     }
 
     @Test
-    fun `hoarding scales an award once and floors odd totals without a random second award`() {
+    fun `hoarding gives a tenth more, a small award now and then one more`() {
         val player = newPlayer()
         attune(player, Sigil.HOARDING)
-        for ((base, expected) in listOf(0 to 0, 1 to 1, 3 to 3, 5 to 6, 18 to 22)) {
-            assertEquals(expected, SigilSkilling.hoardingReward(player, base))
-        }
+        every { player.world.randomDouble() } returns 0.0999
+        for ((base, expected) in listOf(0 to 0, 1 to 2, 3 to 4, 10 to 11, 18 to 20)) assertEquals(expected, SigilSkilling.hoardingReward(player, base))
+        every { player.world.randomDouble() } returns 0.9
+        for ((base, expected) in listOf(0 to 0, 1 to 1, 3 to 3, 10 to 11, 18 to 19)) assertEquals(expected, SigilSkilling.hoardingReward(player, base))
+        assertEquals(3, SigilSkilling.hoardingReward(newPlayer(), 3))
     }
 
     @Test
@@ -578,16 +581,31 @@ class SigilTests {
         val npc = mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true)
         attune(player, Sigil.RESISTANCE)
         attune(player, Sigil.TITANIUM)
-        assertEquals(85.0, SigilCombat.modifyDamage(npc, player, 100.0, gg.rsmod.plugins.api.HitType.MELEE, true))
-        assertEquals(85, SigilCombat.directHit(player, npc, 100, gg.rsmod.plugins.api.HitType.MAGIC))
+        assertEquals(95.0, SigilCombat.modifyDamage(npc, player, 100.0, gg.rsmod.plugins.api.HitType.MELEE, true))
+        assertEquals(95, SigilCombat.directHit(player, npc, 100, gg.rsmod.plugins.api.HitType.MAGIC))
+        // Exact on average, also for a small hit: 9.5 of a hit of 10 is 10 half of the time.
+        every { player.world.randomDouble() } returnsMany listOf(0.49, 0.51)
+        assertEquals(10, SigilCombat.directHit(player, npc, 10, gg.rsmod.plugins.api.HitType.MAGIC))
+        assertEquals(9, SigilCombat.directHit(player, npc, 10, gg.rsmod.plugins.api.HitType.MAGIC))
     }
 
     @Test
-    fun `augmented thrall max hit is one and a half times three rounded down`() {
+    fun `the augmented thrall is retired and thralls hit three for everybody`() {
+        assertEquals(3, gg.rsmod.plugins.content.mechanics.deadman.UndeadThralls.MAX_HIT)
+        assertFalse(Sigil.THE_AUGMENTED_THRALL.enabled)
+        assertFalse(Sigil.THE_AUGMENTED_THRALL in gg.rsmod.plugins.content.mechanics.deadman.SigilStore.products)
+    }
+
+    /** Owner 2026-12-30: one in three, not every hit. */
+    @Test
+    fun `consistency adds one to a third of the hits on monsters`() {
         val player = newPlayer()
-        assertEquals(3, gg.rsmod.plugins.content.mechanics.deadman.UndeadThralls.maxHit(player))
-        attune(player, Sigil.THE_AUGMENTED_THRALL)
-        assertEquals(4, gg.rsmod.plugins.content.mechanics.deadman.UndeadThralls.maxHit(player))
+        attune(player, Sigil.CONSISTENCY)
+        val npc = mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true)
+        every { player.world.random(2) } returnsMany listOf(0, 1, 2)
+        assertEquals(listOf(11.0, 10.0, 10.0), List(3) { SigilCombat.modifyDamage(player, npc, 10.0, gg.rsmod.plugins.api.HitType.MELEE, true) })
+        every { player.world.random(2) } returns 0
+        assertEquals(10.0, SigilCombat.modifyDamage(player, newPlayer(), 10.0, gg.rsmod.plugins.api.HitType.MELEE, true), "never on a player")
     }
 
     @Test
@@ -609,11 +627,11 @@ class SigilTests {
     }
 
     @Test
-    fun `jeweller saves a charge only on the lower half of rolls and never without attunement`() {
+    fun `jeweller saves a charge only on the lower quarter of rolls and never without attunement`() {
         val player = newPlayer()
         assertEquals(-1, SigilJeweller.keep(player, 2552, -1))
         attune(player, Sigil.THE_ETERNAL_JEWELLER)
-        every { player.world.randomDouble() } returnsMany listOf(0.499999, 0.5, 0.999999)
+        every { player.world.randomDouble() } returnsMany listOf(0.249999, 0.25, 0.999999)
         assertEquals(2552, SigilJeweller.keep(player, 2552, -1))
         assertEquals(-1, SigilJeweller.keep(player, 2552, -1))
         assertEquals(-1, SigilJeweller.keep(player, 2552, -1))
@@ -654,7 +672,7 @@ class SigilTests {
     }
 
     @Test
-    fun `nature adds one separated growth stage per two normal stages for each crop type`() {
+    fun `nature adds one separated growth stage per four normal stages for each crop type`() {
         val player = newPlayer()
         val constants = gg.rsmod.plugins.content.skills.farming.constants.Constants
         val manager = mockk<gg.rsmod.plugins.content.skills.farming.logic.FarmingManager>(relaxed = true)
@@ -667,8 +685,8 @@ class SigilTests {
         val ticker = gg.rsmod.plugins.content.skills.farming.core.FarmTicker
         for (type in gg.rsmod.plugins.content.skills.farming.data.SeedType.values()) {
             val frequency = type.growth.growthFrequency
-            val crop = (1..frequency * 4).count { type in ticker.acceleratedSeedTypes(it, 2).grow }
-            assertEquals(2, crop, type.name)
+            val crop = (1..frequency * 4).count { type in ticker.acceleratedSeedTypes(it, (1.0 / (SigilBalance.NATURE_SPEED - 1.0)).toInt()).grow }
+            assertEquals(1, crop, type.name)
         }
         nature.onFarmingTick(player)
         io.mockk.verify(exactly = 1) { manager.onFarmingTick(any()) }

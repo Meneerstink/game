@@ -17,15 +17,15 @@ object SigilSkilling {
         }
 
     /**
-     * S59 Woodcraft: the planks of a chopped log (price per plank in coins), or the log itself without the sigil / the coins / with an
+     * S59 Woodcraft: the planks of a chopped log (price per plank in coins: the whole price of the sawmill since 2026-12-30), or the log itself without the sigil / the coins / with an
      * infernal axe / in a guarded area ("Does not work in guarded areas or with the infernal axe").
      */
     private val PLANKS: Map<Int, Pair<Int, Int>> =
         mapOf(
-            gg.rsmod.plugins.api.cfg.Items.LOGS to (gg.rsmod.plugins.api.cfg.Items.PLANK to 50),
-            gg.rsmod.plugins.api.cfg.Items.OAK_LOGS to (gg.rsmod.plugins.api.cfg.Items.OAK_PLANK to 125),
-            gg.rsmod.plugins.api.cfg.Items.TEAK_LOGS to (gg.rsmod.plugins.api.cfg.Items.TEAK_PLANK to 250),
-            gg.rsmod.plugins.api.cfg.Items.MAHOGANY_LOGS to (gg.rsmod.plugins.api.cfg.Items.MAHOGANY_PLANK to 700),
+            gg.rsmod.plugins.api.cfg.Items.LOGS to (gg.rsmod.plugins.api.cfg.Items.PLANK to 100),
+            gg.rsmod.plugins.api.cfg.Items.OAK_LOGS to (gg.rsmod.plugins.api.cfg.Items.OAK_PLANK to 250),
+            gg.rsmod.plugins.api.cfg.Items.TEAK_LOGS to (gg.rsmod.plugins.api.cfg.Items.TEAK_PLANK to 500),
+            gg.rsmod.plugins.api.cfg.Items.MAHOGANY_LOGS to (gg.rsmod.plugins.api.cfg.Items.MAHOGANY_PLANK to 1500),
         )
 
     private fun woodcraft(
@@ -38,7 +38,7 @@ object SigilSkilling {
         if (!gg.rsmod.plugins.content.mechanics.pvp.AreaState.isDangerous(player.zoneTile())) return log
         val weapon = player.getEquipment(gg.rsmod.plugins.api.EquipmentType.WEAPON)?.id
         if (weapon != null && player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, weapon).name.lowercase().contains("infernal axe")) return log
-        // "Requires 50 gp per regular plank ...": the price is paid for EVERY plank of this chop (a harvest sigil can give 2).
+        // "Requires 100 gp per regular plank ...": the price is paid for EVERY plank of this chop (a harvest sigil can give 2).
         val price = plank.second * amount.coerceAtLeast(1)
         if (player.inventory.getItemCount(gg.rsmod.plugins.api.cfg.Items.COINS_995) < price ||
             !player.inventory.remove(gg.rsmod.plugins.api.cfg.Items.COINS_995, price).hasSucceeded()
@@ -50,8 +50,8 @@ object SigilSkilling {
     }
 
     /**
-     * S32 Infernal Chef (a caught fish is cooked at once: Cooking XP, no level needed, never burnt) and S33 Infernal Smith (a mined ore that
-     * needs no second ore becomes its bar at once: Smithing XP) - each a 20% chance.
+     * S32 Infernal Chef (a caught fish is cooked at once: Cooking XP, with the level for it, never burnt) and S33 Infernal Smith (a mined ore that
+     * needs no second ore becomes its bar at once: Smithing XP) - each a 10% chance.
      */
     private fun infernal(
         player: Player,
@@ -59,7 +59,9 @@ object SigilSkilling {
     ): Int {
         if (Sigils.effective(player, Sigil.THE_INFERNAL_CHEF)) {
             val fish = gg.rsmod.plugins.content.skills.cooking.CookingData.values.firstOrNull { it.raw == item }
-            if (fish != null && player.world.randomDouble() < 0.20) {
+            if (fish != null && player.skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.COOKING) >= fish.levelRequirement &&
+                player.world.randomDouble() < SigilBalance.INFERNAL_CHEF_CHANCE
+            ) {
                 player.addXp(gg.rsmod.plugins.api.Skills.COOKING, fish.experience)
                 return fish.cooked
             }
@@ -79,14 +81,18 @@ object SigilSkilling {
     }
 
     fun hoardingReward(player: Player, amount: Int): Int =
-        if (Sigils.effective(player, Sigil.HOARDING)) (amount * SigilBalance.HOARDING_FACTOR).toInt() else amount
+        if (amount > 0 && Sigils.effective(player, Sigil.HOARDING)) rolled(player, amount * SigilBalance.HOARDING_FACTOR) else amount
 
-    /** Round odd 1.5x yields up or down with equal probability. */
+    /** [expected] as a whole number that is exactly it on average: what is behind the comma is the chance of one more. */
+    private fun rolled(player: Player, expected: Double): Int {
+        val whole = Math.floor(expected + 1e-9).toInt()
+        return whole + if (expected - whole > 1e-9 && player.world.randomDouble() < expected - whole) 1 else 0
+    }
+
+    /** On average exactly [SigilBalance.ABYSS_YIELD] times as many. */
     fun runecraftYield(player: Player, amount: Int): Int {
         if (amount <= 0 || !Sigils.effective(player, Sigil.THE_ABYSS)) return amount
-        val expected = amount * SigilBalance.ABYSS_YIELD
-        val whole = expected.toInt()
-        return whole + if (expected > whole && player.world.randomDouble() < expected - whole) 1 else 0
+        return rolled(player, amount * SigilBalance.ABYSS_YIELD)
     }
 
     /** Give the gathered resource with any harvest bonus or conversion. */
@@ -101,7 +107,7 @@ object SigilSkilling {
         return gg.rsmod.plugins.content.mechanics.deadman.items.Sacks.add(player, itemId, total)
     }
 
-    /** S42 Litheness: every 10 ticks of running, 2x the Agility level as Agility XP; none inside a safe zone. */
+    /** S42 Litheness: every 10 ticks of running, half the Agility level as Agility XP; none inside a safe zone. */
     val LITHENESS_TIMER = gg.rsmod.game.model.timer.TimerKey()
     const val LITHENESS_TICKS = 10
 
@@ -110,20 +116,20 @@ object SigilSkilling {
         if (!Sigils.effective(player, Sigil.LITHENESS)) return
         val moving = player.world.currentCycle - player.lastStepCycle <= 2
         if (!moving || !player.isRunning() || gg.rsmod.plugins.content.mechanics.death.SafeDeath.isSafe(player)) return
-        player.addXp(gg.rsmod.plugins.api.Skills.AGILITY, 2.0 * player.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.AGILITY))
+        player.addXp(gg.rsmod.plugins.api.Skills.AGILITY, SigilBalance.LITHENESS_XP * player.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.AGILITY))
     }
 
     private fun Player.attuned() = Sigils.attuned(this)
 }
 
-/** S12 Sigil of the Eternal Jeweller: teleporting with charged jewellery has a 50% chance to preserve a charge (the used item is kept as it is). */
+/** S12 Sigil of the Eternal Jeweller: teleporting with charged jewellery has a 25% chance to preserve a charge (the used item is kept as it is). */
 object SigilJeweller {
     fun keep(
         player: Player,
         usedId: Int,
         replacement: Int,
     ): Int {
-        if (usedId == replacement || !Sigils.effective(player, Sigil.THE_ETERNAL_JEWELLER) || player.world.randomDouble() >= 0.5) return replacement
+        if (usedId == replacement || !Sigils.effective(player, Sigil.THE_ETERNAL_JEWELLER) || player.world.randomDouble() >= SigilBalance.JEWELLER_CHANCE) return replacement
         // The charge is kept: the sigil's own icon (SigilFx).
         if (usedId != replacement) SigilFx.proc(player, Sigil.THE_ETERNAL_JEWELLER)
         return usedId
