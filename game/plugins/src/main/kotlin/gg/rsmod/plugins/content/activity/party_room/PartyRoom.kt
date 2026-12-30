@@ -22,6 +22,7 @@ import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.mechanics.exchange.GePrice
+import gg.rsmod.plugins.content.mechanics.ownership.HeldItems
 import gg.rsmod.util.io.AtomicFiles
 import gg.rsmod.util.io.SharedDataFiles
 import java.io.File
@@ -154,7 +155,7 @@ object PartyRoom {
 
     fun open(player: Player) {
         if (player.attr.has(DEPOSIT_ATTR)) return
-        player.attr[DEPOSIT_ATTR] = ItemContainer(player.world.definitions, DEPOSIT_SIZE, ContainerStackType.NORMAL)
+        player.attr[DEPOSIT_ATTR] = HeldItems.open(player, HeldItems.PARTY_ROOM)
         player.openInterface(CHEST_INTERFACE, InterfaceDestination.MAIN_SCREEN)
         player.openInterface(SIDE_INTERFACE, InterfaceDestination.TAB_AREA)
         // Ops 1-5 and 10 (Examine) on the backpack; op 1 and 10 on the chest.

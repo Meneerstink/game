@@ -33,7 +33,12 @@ import java.lang.ref.WeakReference
 object PracticePvp {
     private val IN_MATCH_ATTR = AttributeKey<Boolean>()
     private val PARTNER_ATTR = AttributeKey<WeakReference<Player>>()
-    private val GRANTED_SLOTS_ATTR = AttributeKey<MutableList<Int>>()
+
+    /**
+     * The worn slots that hold free preset gear, "3,5,4". Saved (test plan 30-12): the gear itself is in the save as well, and after a
+     * server that stopped during a match nothing remembered it was free - the player kept it.
+     */
+    private val GRANTED_SLOTS_ATTR = AttributeKey<String>(persistenceKey = "practice_pvp_slots")
 
     private val queue = ArrayList<Player>()
 
@@ -106,7 +111,7 @@ object PracticePvp {
         give(preset.body, EquipmentType.CHEST)
         give(preset.legs, EquipmentType.LEGS)
         give(preset.helm, EquipmentType.HEAD)
-        player.attr[GRANTED_SLOTS_ATTR] = slots
+        player.attr[GRANTED_SLOTS_ATTR] = slots.joinToString(",")
         player.refreshBonuses()
         player.message("You are equipped with the ${preset.label} preset.")
     }
@@ -149,11 +154,11 @@ object PracticePvp {
      */
     fun safeDeath(player: Player): Boolean = player.attr[IN_MATCH_ATTR] == true || isHoldingTempGear(player)
 
-    /** Call on death, manual leave, and logout - always safe/idempotent. */
+    /** Call on death, manual leave, logout and login (a server that stopped mid-match) - always safe/idempotent. */
     fun cleanup(player: Player) {
         val slots = player.attr[GRANTED_SLOTS_ATTR]
         if (slots != null) {
-            slots.forEach { slot -> player.equipment[slot] = null }
+            slots.split(',').mapNotNull(String::toIntOrNull).forEach { slot -> player.equipment[slot] = null }
             player.attr.remove(GRANTED_SLOTS_ATTR)
             player.refreshBonuses()
         }

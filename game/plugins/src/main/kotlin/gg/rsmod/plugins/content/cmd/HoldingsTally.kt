@@ -10,10 +10,7 @@ import gg.rsmod.game.model.item.ItemAttribute
 import gg.rsmod.game.service.Service
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.activity.cox.CoxRewards
-import gg.rsmod.plugins.content.activity.duel_arena.DUEL_MATCH_ATTR
-import gg.rsmod.plugins.content.activity.party_room.PartyRoom
 import gg.rsmod.plugins.content.activity.toa.ToaPersonalReward
-import gg.rsmod.plugins.content.inter.pricecheck.PriceChecker
 import gg.rsmod.plugins.content.items.cannon.DwarfMultiCannon
 import gg.rsmod.plugins.content.mechanics.exchange.GeEscrow
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeOffer
@@ -147,7 +144,7 @@ object HoldingsTally {
             "loot_tracker_raid lunar_flags lunar_given lunar_symbols mage_arena_ii_locations mahogany_contract max_cape_looks_unlocked " +
             "merlins_crystal_progress nature_spirit_progress notes npc_kill_counts osrs_pet_morphs p48_sigils_attuned patch_lives_left " +
             "perdu_lost_property pets_owned plague_city_progress poh_fixed_rooms poh_furniture poh_garden_theme_kind poh_jewellery_last_destination " +
-            "poh_nexus_left_click poh_rooms prayer_book protected_patches pvp_performance pvp_performance_favourites pvp_performance_logs " +
+            "poh_nexus_left_click poh_rooms practice_pvp_slots prayer_book protected_patches pvp_performance pvp_performance_favourites pvp_performance_logs " +
             "quest_foundation_cohort quest_list_settings quest_tab_selected recent_commands regicide_progress roving_elves_progress slayer_assignment " +
             "slayer_extended_tasks slayer_konar_area slayer_monster_log slayer_partner slayer_partner_task slayer_previous_task slayer_stored_assignment " +
             "store_once78 underground_pass_progress"
@@ -200,9 +197,6 @@ object HoldingsTally {
         player.attr[GeEscrow.PENDING]?.let(GeEscrow::decode)?.let { (token, items) ->
             if (ge?.hasEscrow(player.username.lowercase(), token) != true) items.forEach { (id, n) -> tally.add("ge_pending", id, n.toLong()) }
         }
-        tally.add("price_checker", PriceChecker.container(player))
-        tally.add("party_room", PartyRoom.offered(player))
-        player.attr[DUEL_MATCH_ATTR]?.let { tally.add("duel_stake", it.stakeOf(player)) }
         DwarfMultiCannon.of(player)?.let {
             tally.number("cannon_placed", 1)
             tally.number("cannon_balls", it.balls.toLong())

@@ -17,6 +17,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.inter.bank.Bank
 import gg.rsmod.plugins.content.inter.pricecheck.PriceChecker
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeService
+import gg.rsmod.plugins.content.mechanics.ownership.HeldItems
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.BeforeClass
@@ -82,6 +83,27 @@ class HoldingRouteAttributeTests {
         PriceChecker.check(p, p.inventory.rawItems.indexOfFirst { it != null }, 2)
         PriceChecker.close(p)
         assertEquals(listOf<Int?>(5, 1234), chargesOf(p.inventory), "closing the screen keeps the charges")
+    }
+
+    /** OPEN-VENSTER-KWIJT-3012: what is on the screen is in the player's saved containers, and a server that stops there gives it back. */
+    @Test
+    fun `items on an open screen are saved and come back at the next login`() {
+        val p = player(Tile(3212, 3428, 0))
+        PriceChecker.open(p)
+        p.inventory[0] = charged(77)
+        PriceChecker.check(p, 0, 1)
+        assertEquals(0, p.inventory.getItemCount(Items.ABYSSAL_WHIP))
+        val saved = p.containers[HeldItems.PRICE_CHECKER]!!
+        assertEquals(listOf<Int?>(77), chargesOf(saved), "the autosave writes every container of the player")
+
+        // The next login after a stop: a new session (no attribute of the screen) with the same containers.
+        val back = player(Tile(3212, 3428, 0))
+        back.containers[HeldItems.PRICE_CHECKER] = saved
+        HeldItems.recover(back)
+        assertEquals(listOf<Int?>(77), chargesOf(back.inventory))
+        assertTrue(saved.isEmpty, "not in two places")
+        HeldItems.recover(back)
+        assertEquals(1, back.inventory.getItemCount(Items.ABYSSAL_WHIP))
     }
 
     /**

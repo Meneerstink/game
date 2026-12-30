@@ -28,6 +28,7 @@ class DuelArenaInterfacesTests {
         val world = mockk<World>(relaxed = true)
         every { world.definitions } returns DEFINITIONS
         val player = mockk<Player>(relaxed = true)
+        every { player.containers } returns HashMap()
         every { player.world } returns world
         every { player.username } returns name
         every { player.attr } returns AttributeMap()

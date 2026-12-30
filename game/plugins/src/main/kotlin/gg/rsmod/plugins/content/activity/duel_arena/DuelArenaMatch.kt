@@ -1,10 +1,10 @@
 package gg.rsmod.plugins.content.activity.duel_arena
 
 import gg.rsmod.game.model.attr.AttributeKey
-import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.content.mechanics.ownership.HeldItems
 
 val DUEL_MATCH_ATTR = AttributeKey<DuelArenaMatch>()
 
@@ -26,8 +26,8 @@ class DuelArenaMatch(
             DuelRule.values().filter { it.defaultActive }.forEach { add(it) }
         }
     val lockedSlots = mutableSetOf<DuelEquipLock>()
-    val challengerStake = ItemContainer(challenger.world.definitions, challenger.inventory.capacity, ContainerStackType.NORMAL)
-    val opponentStake = ItemContainer(opponent.world.definitions, opponent.inventory.capacity, ContainerStackType.NORMAL)
+    val challengerStake = HeldItems.open(challenger, HeldItems.DUEL_STAKE)
+    val opponentStake = HeldItems.open(opponent, HeldItems.DUEL_STAKE)
     var challengerAccepted = false
     var opponentAccepted = false
     var stage = DuelStage.CONFIGURING

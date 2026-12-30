@@ -58,6 +58,7 @@ class DuelLekkenTests {
     private fun refusedPlayer(): Player {
         val world = mockk<World>(relaxed = true)
         val player = mockk<Player>(relaxed = true)
+        every { player.containers } returns HashMap()
         every { player.world } returns world
         every { player.attr } returns AttributeMap()
         refused += player
@@ -131,6 +132,7 @@ class DuelLekkenTests {
     @Test
     fun `effects from the lobby are gone when the duel starts`() {
         val player = mockk<Player>(relaxed = true)
+        every { player.containers } returns HashMap()
         val timers = TimerMap()
         every { player.attr } returns AttributeMap()
         every { player.timers } returns timers
@@ -148,6 +150,7 @@ class DuelLekkenTests {
     @Test
     fun `the fight does not go on in the lobby`() {
         val player = mockk<Player>(relaxed = true)
+        every { player.containers } returns HashMap()
         val timers = TimerMap()
         every { player.attr } returns AttributeMap()
         every { player.timers } returns timers
@@ -163,6 +166,7 @@ class DuelLekkenTests {
     fun `ammunition fired in a duel is kept for its owner instead of landing on the floor`() {
         val world = mockk<World>(relaxed = true)
         val player = mockk<Player>(relaxed = true)
+        every { player.containers } returns HashMap()
         val attr = AttributeMap()
         every { player.world } returns world
         every { player.attr } returns attr
@@ -182,7 +186,9 @@ class DuelLekkenTests {
     @Test
     fun `a match hands back each duelist's own ammunition exactly once`() {
         val challenger = mockk<Player>(relaxed = true)
+        every { challenger.containers } returns HashMap()
         val opponent = mockk<Player>(relaxed = true)
+        every { opponent.containers } returns HashMap()
         val match = DuelArenaMatch(challenger, opponent)
         repeat(3) { match.keepAmmo(challenger, 892, 1) }
         match.keepAmmo(opponent, 868, 1)
