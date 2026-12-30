@@ -358,7 +358,7 @@ class SigilEffectTests {
     }
 
     @Test
-    fun `S04 exaggeration - non-combat skills from Cooking to Construction get plus 3`() {
+    fun `S04 exaggeration - non-combat skills from Cooking to Construction get plus 2`() {
         // 667 skill ids: 7 cooking .. 22 construction = the OSRS non-combat skills; prayer (5) and summoning (23) stay out.
         assertEquals(7..22, Sigils.EXAGGERATED_SKILLS)
         assertEquals(2, SigilBalance.EXAGGERATION_BOOST)
@@ -367,7 +367,7 @@ class SigilEffectTests {
         every { p.skills } returns skills
         p.inventory[0] = Item(Sigil.EXAGGERATION.unattunedId)
         assertEquals(Sigils.Result.OK, Sigils.attune(p, 0, true))
-        for (skill in 7..22) verify { skills.alterCurrentLevel(skill, 3, 3) }
+        for (skill in 7..22) verify { skills.alterCurrentLevel(skill, 2, 2) }
         verify(exactly = 0) { skills.alterCurrentLevel(5, any(), any()) }
     }
 

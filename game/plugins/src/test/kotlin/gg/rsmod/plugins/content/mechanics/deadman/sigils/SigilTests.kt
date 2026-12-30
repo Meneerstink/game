@@ -180,15 +180,15 @@ class SigilTests {
     }
 
     @Test
-    fun `the slaughter sigil keeps the task count one quarter of the time`() {
+    fun `the slaughter sigil keeps the task count one time in ten`() {
         val player = newPlayer()
         val world = mockk<gg.rsmod.game.model.World>(relaxed = true)
         every { player.world } returns world
-        every { world.randomDouble() } returnsMany listOf(0.24999, 0.25)
+        every { world.randomDouble() } returnsMany listOf(0.09999, 0.10)
         assertFalse(SigilEffects.slaughterKeepsCount(player), "without the sigil every kill counts")
         attune(player, Sigil.SLAUGHTER)
-        assertTrue(SigilEffects.slaughterKeepsCount(player), "a roll under 0.25 does not count")
-        assertFalse(SigilEffects.slaughterKeepsCount(player), "a roll of 0.25 or more counts")
+        assertTrue(SigilEffects.slaughterKeepsCount(player), "a roll under 0.10 does not count")
+        assertFalse(SigilEffects.slaughterKeepsCount(player), "a roll of 0.10 or more counts")
     }
 
     @Test
@@ -208,14 +208,14 @@ class SigilTests {
     }
 
     @Test
-    fun `titanium takes 15 percent and resistance 8 percent off monster hits only`() {
+    fun `titanium takes 5 percent and resistance 2 percent off monster hits only`() {
         val npc = mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true)
         val titan = newPlayer()
         attune(titan, Sigil.TITANIUM)
-        assertEquals(85.0, SigilCombat.modifyDamage(npc, titan, 100.0, gg.rsmod.plugins.api.HitType.REGULAR_HIT, true))
+        assertEquals(95.0, SigilCombat.modifyDamage(npc, titan, 100.0, gg.rsmod.plugins.api.HitType.REGULAR_HIT, true))
         val resist = newPlayer()
         attune(resist, Sigil.RESISTANCE)
-        assertEquals(92.0, SigilCombat.modifyDamage(npc, resist, 100.0, gg.rsmod.plugins.api.HitType.REGULAR_HIT, true))
+        assertEquals(98.0, SigilCombat.modifyDamage(npc, resist, 100.0, gg.rsmod.plugins.api.HitType.REGULAR_HIT, true))
         val other = newPlayer()
         assertEquals(100.0, SigilCombat.modifyDamage(other, resist, 100.0, gg.rsmod.plugins.api.HitType.REGULAR_HIT, true), "a player's hit is not reduced")
     }
@@ -305,7 +305,7 @@ class SigilTests {
 
     @Test
     fun `formidable fighter - a successful melee hit arms a bonus for the next melee hit, other styles are untouched`() {
-        // The mocked world rolls 0.0, so the 15% chance always arms the next hit.
+        // The mocked world rolls 0.0, so the 10% chance always arms the next hit.
         val npc = mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true)
         val melee = gg.rsmod.plugins.api.HitType.MELEE
         val fighter = newPlayer()
@@ -315,10 +315,10 @@ class SigilTests {
         assertEquals(0.0, SigilCombat.modifyDamage(fighter, npc, 0.0, melee, false), "a miss does not spend it")
         assertEquals(24.0, SigilCombat.modifyDamage(fighter, npc, 20.0, melee, true), "the next successful melee hit deals +4")
         assertEquals(22.0, SigilCombat.modifyDamage(fighter, newPlayer(), 20.0, melee, true), "next PvP hit gains +2")
-        assertEquals(10, SigilCombat.attackBonus(fighter, gg.rsmod.plugins.api.BonusSlot.ATTACK_SLASH))
-        every { fighter.world.randomDouble() } returns 0.15
+        assertEquals(5, SigilCombat.attackBonus(fighter, gg.rsmod.plugins.api.BonusSlot.ATTACK_SLASH))
+        every { fighter.world.randomDouble() } returns 0.10
         SigilCombat.modifyDamage(fighter, npc, 20.0, melee, true)
-        assertEquals(20.0, SigilCombat.modifyDamage(fighter, npc, 20.0, melee, true), "a roll at 15% does not arm")
+        assertEquals(20.0, SigilCombat.modifyDamage(fighter, npc, 20.0, melee, true), "a roll at 10% does not arm")
         val plain = newPlayer()
         attune(plain, Sigil.CONSISTENCY)
         assertEquals(21.0, SigilCombat.modifyDamage(plain, npc, 20.0, melee, true), "without the sigil there is no bonus")
@@ -326,7 +326,7 @@ class SigilTests {
     }
 
     @Test
-    fun `accuracy sigils scale the hit chance against monsters - deft 5, precision 12, meticulousness 15 percent, the strongest counts`() {
+    fun `accuracy sigils scale the hit chance against monsters - deft 3, precision 4, meticulousness 5 percent, the strongest counts`() {
         val melee = gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
         val npc = mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true)
         val other = mockk<Player>(relaxed = true)
@@ -334,16 +334,16 @@ class SigilTests {
         assertEquals(0.20, SigilCombat.accuracy(plain, npc, 0.20, melee), 1e-9, "no sigil, no change")
         val deft = newPlayer()
         attune(deft, Sigil.DEFT_STRIKES)
-        assertEquals(0.21, SigilCombat.accuracy(deft, npc, 0.20, melee), 1e-9)
+        assertEquals(0.206, SigilCombat.accuracy(deft, npc, 0.20, melee), 1e-9)
         assertEquals(0.20, SigilCombat.accuracy(deft, other, 0.20, melee), 1e-9, "not against players")
         val precise = newPlayer()
         attune(precise, Sigil.PRECISION)
-        assertEquals(0.224, SigilCombat.accuracy(precise, npc, 0.20, melee), 1e-9)
+        assertEquals(0.208, SigilCombat.accuracy(precise, npc, 0.20, melee), 1e-9)
         val all = newPlayer()
         attune(all, Sigil.DEFT_STRIKES)
         attune(all, Sigil.PRECISION)
         attune(all, Sigil.METICULOUSNESS)
-        assertEquals(0.23, SigilCombat.accuracy(all, npc, 0.20, melee), 1e-9, "they do not stack: +15% only")
+        assertEquals(0.21, SigilCombat.accuracy(all, npc, 0.20, melee), 1e-9, "they do not stack: +5% only")
     }
 
     @Test
@@ -372,14 +372,14 @@ class SigilTests {
     }
 
     @Test
-    fun `rampage scales accuracy and damage by matchup, caps at three and resets on the same style`() {
+    fun `rampage adds one percent accuracy and damage a step, caps at three and resets on the same style`() {
         val world = mockk<gg.rsmod.game.model.World>(relaxed = true)
         var tick = 100
         every { world.currentCycle } answers { tick }
         val melee = gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
         val magic = gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
         val hit = gg.rsmod.plugins.api.HitType.MELEE
-        for ((target, step) in listOf(newPlayer() to 1, mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true) to 2)) {
+        for ((target, step) in listOf(newPlayer() to 1, mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true) to 1)) {
             val player = newPlayer()
             every { player.world } returns world
             attune(player, Sigil.RAMPAGE)
