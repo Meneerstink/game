@@ -1,9 +1,7 @@
 package gg.rsmod.plugins.content.areas.poh
 
 import gg.rsmod.game.model.Tile
-import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.entity.Player
-import gg.rsmod.game.model.entity.StaticObject
 
 /**
  * CONSTRUCTION-99 nachtrun 27-11 (C11 'elke optie build/rotate/remove'): an admin self-check (`condev sweep [style|all]`) that builds
@@ -64,7 +62,7 @@ object PohSweep {
                         if (spots.isEmpty() && type != PohRooms.RoomType.DUNGEON_CORRIDOR) fails += "$style $type r$rot: no hotspots"
                         spots.forEach { s ->
                             checks++
-                            if (staticAt(player, s.tile).none { it.id == s.loc }) fails += "$style $type r$rot: hotspot ${s.loc} (${s.hotspot.key}) missing at ${s.tile} in build mode"
+                            if (PohRooms.objectsAt(world, s.tile).none { it.id == s.loc }) fails += "$style $type r$rot: hotspot ${s.loc} (${s.hotspot.key}) missing at ${s.tile} in build mode"
                         }
                         val tiers = spots.maxOfOrNull { it.hotspot.decos.count { d -> d != null } } ?: 0
                         for (t in 0 until tiers) {
@@ -99,7 +97,7 @@ object PohSweep {
                                         obj != null && obj.rot != s.houseRot -> fails += "$style $type r$rot: $key ($id) rot ${obj.rot} != ${s.houseRot}"
                                     }
                                     if (tile.x < c2.x || tile.z < c2.z || tile.x > c2.x + 7 || tile.z > c2.z + 7) fails += "$style $type r$rot: $key ($id) outside its room at $tile"
-                                    if (!buildMode && staticAt(player, s.tile).any { it.id == s.loc }) fails += "$style $type r$rot: hotspot ${s.loc} still shows under $key"
+                                    if (!buildMode && id != s.loc && PohRooms.objectsAt(world, s.tile).any { it.id == s.loc }) fails += "$style $type r$rot: hotspot ${s.loc} still shows under $key"
                                 }
                             }
                         }
@@ -141,10 +139,4 @@ object PohSweep {
         PlayerHouse.rebuild(player)
         return n
     }
-
-    private fun staticAt(
-        player: Player,
-        tile: Tile,
-    ): List<StaticObject> =
-        player.world.chunks.get(tile, createIfNeeded = true)!!.getEntities<StaticObject>(tile, EntityType.STATIC_OBJECT)
 }

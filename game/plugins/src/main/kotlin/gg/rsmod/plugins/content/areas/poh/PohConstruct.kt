@@ -20,8 +20,8 @@ import gg.rsmod.plugins.api.ext.*
  *
  * Mechanism after 2009scape `BuildRoomDialogue` / `ConstructionInterface` / `BuildingUtils` and Darkan `House` (rev 727): rooms
  * cost coins only and give no experience; a piece takes its materials, plays the hotspot's build animation and gives its
- * experience once (a rug or a combat ring fills every spot of its group at once). The fixed house (garden, PvP/PvM room, portal
- * chamber, chapel, dining room) stays as the owner made it: its rooms rotate as before and cannot be removed.
+ * experience once (a rug or a combat ring fills every spot of its group at once). The rooms every house comes with (garden, PvP/PvM
+ * room, portal chamber, chapel, dining room) turn, move and go like the others (30-12); all but the garden, which has the exit portal.
  *
  * Every click comes through [override] (an object override): only a hotspot or piece inside a room the player built himself is
  * taken, so the fixed house's own bindings keep working.
@@ -66,6 +66,7 @@ object PohConstruct {
             return false
         }
         if (option != BUILD && option != REMOVE) {
+            if (PohNexusRoom.handles(obj.id)) return PohNexusRoom.handle(player, obj, option)
             if (PohLevels.handles(obj.id)) return PohLevels.handle(player, obj, option)
             if (PohMenagerie.handles(obj.id)) return PohMenagerie.handle(player, obj, option)
             if (PohCostume.handles(obj.id)) return PohCostume.handle(player, obj, option)
@@ -86,7 +87,7 @@ object PohConstruct {
             }
             val (cell, side) = target
             val (cellX, cellZ, plane) = cell
-            val fixed = plane == PohRooms.GROUND_FLOOR && PohRooms.FIXED_CELLS.contains(cellX to cellZ)
+            val fixed = plane == PohRooms.GROUND_FLOOR && PohRooms.fixedCells(player).contains(cellX to cellZ)
             if (fixed) {
                 gg.rsmod.plugins.content.cmd.TestLib.deny(player, "poh: door leads to fixed cell $cellX,$cellZ")
                 return false
@@ -176,10 +177,6 @@ object PohConstruct {
             return
         }
         val level = player.skills.getCurrentLevel(Skills.CONSTRUCTION)
-        if (PohRooms.roomCount(player) >= PohRooms.maxRooms(level)) {
-            task.messageBox("You can't build any more rooms: your Construction level allows ${PohRooms.maxRooms(level)}.")
-            return
-        }
         if (!PohRooms.fitsDimension(player, cellX, cellZ)) {
             val dim = PohRooms.maxDimension(level)
             task.messageBox("Your house can't be any bigger: with your Construction level it may only be $dim rooms across.")
@@ -187,6 +184,20 @@ object PohConstruct {
         }
         if (plane == PohRooms.UPSTAIRS && !PohRooms.supportsAbove(player, cellX, cellZ)) {
             task.messageBox("There is no room below to hold up a room here.")
+            return
+        }
+        when (val answer = askOwnRoom(task, plane)) {
+            is OwnRoom.Put -> {
+                if (!PohRooms.restorable(player).contains(answer.room) || PohRooms.roomAt(player, cellX, cellZ, plane) != null) return
+                putBack(player, answer.room, cellX, cellZ, setOf(side))
+                PlayerHouse.rebuild(player)
+                return
+            }
+            OwnRoom.Cancel -> return
+            OwnRoom.New -> Unit
+        }
+        if (PohRooms.roomCount(player) >= PohRooms.maxRooms(level)) {
+            task.messageBox("You can't build any more rooms: your Construction level allows ${PohRooms.maxRooms(level)}.")
             return
         }
         // BOUWKAMER-GUI (owner 28-11): the OSRS Room Creation Menu lists every room; one that can't go on this floor is refused here.
@@ -219,6 +230,42 @@ object PohConstruct {
         PohRooms.addRoom(player, PohRooms.Built(type, cellX, cellZ, plane, rot))
         player.playSound(Sfx.POH_BUILD_WOOD)
         PlayerHouse.rebuild(player)
+    }
+
+    /** What goes on an empty cell: a new room, one of the house's own rooms back, or nothing. */
+    internal sealed class OwnRoom {
+        object New : OwnRoom()
+
+        object Cancel : OwnRoom()
+
+        class Put(val room: PlayerHouse.Room) : OwnRoom()
+    }
+
+    /** Asked before the Room Creation Menu when the player took away a room the house came with (none: straight to the menu). */
+    internal suspend fun askOwnRoom(
+        task: QueueTask,
+        plane: Int,
+    ): OwnRoom {
+        val gone = if (plane == PohRooms.GROUND_FLOOR) PohRooms.restorable(task.player) else emptyList()
+        if (gone.isEmpty()) return OwnRoom.New
+        // At most four of the five can be gone (the garden stays), so this is one page of five lines.
+        val lines = listOf("Build a new room") + gone.map { "Put the ${it.displayName} back (free)" }
+        val pick = task.options(*lines.toTypedArray(), title = ROOM_MENU_TITLE)
+        return if (pick == 1) OwnRoom.New else gone.getOrNull(pick - 2)?.let { OwnRoom.Put(it) } ?: OwnRoom.Cancel
+    }
+
+    /** [room] back on cell [x],[z], turned so one of its doorways is on one of [facing] when one can. */
+    internal fun putBack(
+        player: Player,
+        room: PlayerHouse.Room,
+        x: Int,
+        z: Int,
+        facing: Set<Int>,
+    ) {
+        val doors = PlayerHouse.doorSides(player.world, PlayerHouse.styleOf(player), room)
+        PlayerHouse.setRoomRotation(player, room, (0..3).firstOrNull { r -> doors.any { ((it + r) and 3) in facing } } ?: 0)
+        PlayerHouse.placeFixed(player, room, x, z)
+        player.playSound(Sfx.POH_BUILD_WOOD)
     }
 
     /**
@@ -519,6 +566,7 @@ object PohConstruct {
             gg.rsmod.plugins.content.diaries.Diaries.event(player, "poh_build:yanille_portal")
         if (!flatpack) PohSuperiorGarden.plantXp(player, deco)
         PohMenagerie.refreshPets(player)
+        PohDummies.refresh(player)
         player.unlock()
     }
 
@@ -554,7 +602,7 @@ object PohConstruct {
         val world = player.world
         val style = PlayerHouse.styleOf(player)
         val old = PohRooms.placedObj(PohRooms.furniture(player).getValue(spot.key(room)), style, PohHeraldry.crestIndex(player))
-        val cost = PohMenagerie.UPGRADES[next.key] ?: PohSuperiorGarden.UPGRADES[next.key] ?: PohGallery.upgradeCost(spot.hotspot.decos[index]!!, next) ?: spot.hotspot.decos[index]?.let { PohCostume.upgradeCost(it, next) }
+        val cost = PohMenagerie.UPGRADES[next.key] ?: PohDummies.UPGRADES[next.key] ?: PohNexusRoom.UPGRADES[next.key] ?: PohSuperiorGarden.UPGRADES[next.key] ?: PohGallery.upgradeCost(spot.hotspot.decos[index]!!, next) ?: spot.hotspot.decos[index]?.let { PohCostume.upgradeCost(it, next) }
         val needed = cost ?: pieceOf(next)
         val ok = player.skills.getCurrentLevel(Skills.CONSTRUCTION) >= needed.level && needed.materials.all { (item, qty) -> PohBuild.countOf(player, item) >= qty }
         if (!ok) {
@@ -565,7 +613,7 @@ object PohConstruct {
         placePiece(task, room, spot, next, cost)
     }
 
-    private suspend fun removeFurniture(
+    internal suspend fun removeFurniture(
         task: QueueTask,
         room: PohRooms.Built,
         spot: PohRooms.Spot,
@@ -609,7 +657,34 @@ object PohConstruct {
             world.spawn(DynamicObject(s.loc, s.type, s.houseRot, s.tile))
             PohRooms.setFurniture(player, s.key(room), null)
         }
+        returnedItems(spot.hotspot.key, deco).forEach { (item, amount) -> giveBack(player, item, amount) }
         player.unlock()
         PohMenagerie.refreshPets(player)
+        PohDummies.refresh(player)
+    }
+
+    /**
+     * Hotspots whose pieces show something the player put in: OSRS Wiki gives it back when the piece is removed ("the armour pieces
+     * used to build it are returned to the player", "when the mounted amulet object is destroyed, the amulet of glory is returned";
+     * mounted trophies "are not lost when the display is removed"; the talisman, not its fangs). Deleting the whole room gives nothing back, as in OSRS.
+     */
+    private val RETURNING = setOf("ARMOUR_SPACE", "ARMOUR_SPACE1", "ARMOUR_SPACE2", "HEAD_TROPHY", "FISHING_TROPHY", "GUILD_TROPHY", "SWORD", "NEXUS_AMULET")
+
+    /** What such a piece is made of besides that (planks, gold leaf, the talisman's lizardman fangs): used up. */
+    private val FRAME = setOf(24919, Items.PLANK, Items.OAK_PLANK, Items.TEAK_PLANK, Items.MAHOGANY_PLANK, Items.GOLD_LEAF_8784, PohBuild.ANY_NAILS)
+
+    internal fun returnedItems(
+        hotspot: String,
+        deco: PohFurniture.Deco,
+    ): List<Pair<Int, Int>> = if (hotspot in RETURNING) deco.materials.filter { it.first !in FRAME } else emptyList()
+
+    /** Into the inventory, or on the floor under the player when it is full. */
+    private fun giveBack(
+        player: Player,
+        item: Int,
+        amount: Int,
+    ) {
+        val left = amount - player.inventory.add(item, amount).completed
+        if (left > 0) player.world.spawn(gg.rsmod.game.model.entity.GroundItem(item, left, player.tile, player))
     }
 }

@@ -174,6 +174,60 @@ object PlayerHouse {
             }
     }
 
+    /**
+     * SPELER-20261229-20 (owner 29-12: 'vanuit de house viewer kun je nu nog geen kamer verwijderen check de donors en hoe osrs t
+     * doet'): the rooms every house comes with can be moved and removed like a room the player built. Saved as "ROOM=x,z" (moved to
+     * that cell) or "ROOM=-" (taken away); a room without an entry stands where the plan has it. The garden holds the exit portal and
+     * always stays. A removed room can be put back for free ([PohRooms.restorable]) with everything it had.
+     */
+    val FIXED_ROOMS_ATTR = AttributeKey<MutableList<String>>(persistenceKey = "poh_fixed_rooms")
+
+    /** The house cell of every room of the plan that stands in [player]'s house. */
+    fun fixedCells(player: Player): Map<Room, Pair<Int, Int>> = fixedCells(player.attr[FIXED_ROOMS_ATTR])
+
+    internal fun fixedCells(saved: List<String>?): Map<Room, Pair<Int, Int>> {
+        val own = (saved ?: emptyList()).associate { it.substringBefore('=') to it.substringAfter('=') }
+        return Room.values().mapNotNull { room ->
+            val value = own[room.name]
+            if (value == "-" && room != Room.GARDEN) return@mapNotNull null
+            val cell = value?.split(',')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 && it.all { c -> c in 0 until HOUSE_CHUNKS } }
+            room to (if (cell != null) cell[0] to cell[1] else (room.dx + GARDEN_CHUNK_X) to (room.dz + GARDEN_CHUNK_Z))
+        }.toMap()
+    }
+
+    /** The room of the plan on ground-floor cell [x],[z] of [player]'s house. */
+    fun fixedAt(
+        player: Player,
+        x: Int,
+        z: Int,
+    ): Room? = fixedCells(player).entries.firstOrNull { it.value == x to z }?.key
+
+    private fun saveFixed(
+        player: Player,
+        room: Room,
+        value: String?,
+    ) {
+        val list = player.attr[FIXED_ROOMS_ATTR] ?: mutableListOf<String>().also { player.attr[FIXED_ROOMS_ATTR] = it }
+        list.removeIf { it.substringBefore('=') == room.name }
+        if (value != null) list.add("${room.name}=$value")
+        PohRooms.sendRoomCount(player)
+    }
+
+    /** Puts [room] on cell [x],[z] (moved there, or back after it was removed). */
+    fun placeFixed(
+        player: Player,
+        room: Room,
+        x: Int,
+        z: Int,
+    ) = saveFixed(player, room, "$x,$z")
+
+    fun removeFixed(
+        player: Player,
+        room: Room,
+    ) {
+        if (room != Room.GARDEN) saveFixed(player, room, "-")
+    }
+
     /** Each room's own rotation (0-3 clockwise quarter turns), two bits per [Room] ordinal. */
     val ROOM_ROTATIONS_ATTR = AttributeKey<Int>(persistenceKey = "poh_room_rotations")
 
@@ -191,24 +245,34 @@ object PlayerHouse {
         player.attr[ROOM_ROTATIONS_ATTR] = bits or ((rotation and 3) shl (room.ordinal * 2))
     }
 
+    /** The sides [room] has a doorway on as the plan lays it out (its own rotation not added). */
+    fun doorSides(
+        world: World,
+        style: Style,
+        room: Room,
+    ): Set<Int> {
+        val template = room.template(style)
+        return world.chunks.get(template.chunkCoords, createIfNeeded = true)!!
+            .getEntities<StaticObject>(EntityType.STATIC_OBJECT)
+            .filter { it.tile.height == template.height && world.definitions.get(ObjectDef::class.java, it.id).name.equals("door hotspot", true) }
+            .map { (it.rot + room.baseRot) and 3 }
+            .toSet()
+    }
+
     /**
-     * The rotations of [room] that keep a doorway facing the garden: the template's door hotspots (read from the map, plane of
-     * the player's style) turned by the plan rotation and then by each candidate. The garden has a doorway on every side.
+     * The rotations of [room] that keep a doorway on [side] (the doorway it is turned from; on the plan the one to the garden): the
+     * template's door hotspots (read from the map, plane of the player's style) turned by the plan rotation and then by each
+     * candidate. The garden has a doorway on every side.
      */
     fun allowedRotations(
         world: World,
         style: Style,
         room: Room,
+        side: Int = room.gardenSide,
     ): List<Int> {
-        if (room.gardenSide < 0) return listOf(0, 1, 2, 3)
-        val template = room.template(style)
-        val sides =
-            world.chunks.get(template.chunkCoords, createIfNeeded = true)!!
-                .getEntities<StaticObject>(EntityType.STATIC_OBJECT)
-                .filter { it.tile.height == template.height && world.definitions.get(ObjectDef::class.java, it.id).name.equals("door hotspot", true) }
-                .map { (it.rot + room.baseRot) and 3 }
-                .toSet()
-        return (0..3).filter { r -> sides.any { ((it + r) and 3) == room.gardenSide } }
+        if (side < 0) return listOf(0, 1, 2, 3)
+        val sides = doorSides(world, style, room)
+        return (0..3).filter { r -> sides.any { ((it + r) and 3) == side } }
     }
 
     /**
@@ -440,8 +504,8 @@ object PlayerHouse {
     /** The house instance is [HOUSE_CHUNKS] x [HOUSE_CHUNKS] chunks (cells 0..7). */
     const val HOUSE_CHUNKS = 8
 
-    private const val GARDEN_CHUNK_X = 1
-    private const val GARDEN_CHUNK_Z = 1
+    internal const val GARDEN_CHUNK_X = 1
+    internal const val GARDEN_CHUNK_Z = 1
 
     /**
      * OSRS loc 29241 "Ornate pool of Rejuvenation" with its own model and water animation (owner 2026-10-10: "de
@@ -622,7 +686,7 @@ object PlayerHouse {
     const val DUMMY_SPAWN_DELAY = 3
     val PENDING_DUMMY_ATTR = AttributeKey<Pair<InstancedMap, Tile>>()
 
-    /** The rooms of every house here: garden, PvP/PvM room, portal chamber, chapel and dining room (House Options "Number Of Rooms"). */
+    /** The rooms a new house comes with: garden, PvP/PvM room, portal chamber, chapel and dining room (see [fixedCells] for a player's own). */
     val ROOM_COUNT = Room.values().size
 
     /** House Options teleport arrival (settings varbit 6450: 1 = at the portal, 0 = in the house; the client's own CS2 2685 values). */
@@ -651,6 +715,7 @@ object PlayerHouse {
         val style = styleOf(player)
         val buildMode = isBuildMode(player)
         val chunks = InstancedChunkSet.Builder()
+        val cells = fixedCells(player)
         // POH-HOEK: the house grid in the middle (PohRooms.MARGIN chunks in), lawn in every chunk around it.
         for (ix in 0 until PohRooms.LAWN_CHUNKS) {
             for (iz in 0 until PohRooms.LAWN_CHUNKS) {
@@ -660,7 +725,7 @@ object PlayerHouse {
                     chunks.set(ix, iz, 0, 0, style.lawn)
                     continue
                 }
-                val room = Room.values().firstOrNull { it.dx == x - GARDEN_CHUNK_X && it.dz == z - GARDEN_CHUNK_Z }
+                val room = cells.entries.firstOrNull { it.value == x to z }?.key
                 val built = if (room == null) PohRooms.roomAt(player, x, z) else null
                 if (built != null) {
                     // CONSTRUCTION-99: a room the player built in this cell.
@@ -697,18 +762,18 @@ object PlayerHouse {
 
         // Each room's corner; local coordinates inside a room are measured from it as the plan lays the room out (the garden
         // x/z 0..7, the chapel east of it, the PvP/PvM room north, the portal chamber south, the dining room west).
-        val baseX = map.area.bottomLeftX + (GARDEN_CHUNK_X + PohRooms.MARGIN) * 8
-        val baseZ = map.area.bottomLeftZ + (GARDEN_CHUNK_Z + PohRooms.MARGIN) * 8
-
-        fun corner(room: Room) = Tile(baseX + room.dx * 8, baseZ + room.dz * 8, 0)
+        fun corner(room: Room): Tile {
+            val (x, z) = cells.getValue(room)
+            return PohRooms.cornerOf(map.area.bottomLeftX, map.area.bottomLeftZ, x, z, PohRooms.GROUND_FLOOR)
+        }
 
         fun frame(room: Room) = RoomFrame(world, corner(room), roomRotation(player, room))
 
-        houses.add(HouseRecord(world, map, player.uid, Room.values().associateWith { frame(it) }))
+        houses.add(HouseRecord(world, map, player.uid, cells.keys.associateWith { frame(it) }))
 
         val builtRooms =
             PohRooms.rooms(player).filter {
-                it.plane != PohRooms.GROUND_FLOOR || Room.values().none { r -> r.dx + GARDEN_CHUNK_X == it.x && r.dz + GARDEN_CHUNK_Z == it.z }
+                it.plane != PohRooms.GROUND_FLOOR || cells.values.none { c -> c == it.x to it.z }
             }
 
         fun builtCorner(room: PohRooms.Built) = PohRooms.cornerOf(map.area.bottomLeftX, map.area.bottomLeftZ, room.x, room.z, room.plane)
@@ -718,7 +783,7 @@ object PlayerHouse {
             style,
             player,
             buildMode,
-            Room.values().map { corner(it) },
+            cells.keys.associateBy { corner(it) },
             garden = corner(Room.GARDEN),
             builtCorners = builtRooms.map { builtCorner(it) },
             gardens = builtRooms.filter { it.type.kind == PohRooms.Kind.LAND }.map { builtCorner(it).chunkCoords }.toSet(),
@@ -726,13 +791,15 @@ object PlayerHouse {
             area = map.area,
         )
         builtRooms.forEach { PohRooms.furnish(world, player, style, it, builtCorner(it), buildMode) }
-        furnishChapel(frame(Room.CHAPEL))
+        if (Room.CHAPEL in cells) furnishChapel(frame(Room.CHAPEL))
         furnishGarden(player, buildMode, frame(Room.GARDEN))
-        furnishPvmRoom(frame(Room.PVM_ROOM))
-        furnishPortalChamber(frame(Room.PORTAL_CHAMBER))
+        if (Room.PVM_ROOM in cells) furnishPvmRoom(frame(Room.PVM_ROOM))
+        if (Room.PORTAL_CHAMBER in cells) furnishPortalChamber(frame(Room.PORTAL_CHAMBER))
 
-        if (!withoutObeliskAndDummy(player.username)) player.attr[PENDING_DUMMY_ATTR] = map to frame(Room.PVM_ROOM).tile(2, 3)
-        player.attr[PENDING_SERVANT_ATTR] = map to frame(Room.DINING_ROOM).tile(1, 2)
+        player.attr.remove(PENDING_DUMMY_ATTR)
+        if (Room.PVM_ROOM in cells && !withoutObeliskAndDummy(player.username)) player.attr[PENDING_DUMMY_ATTR] = map to frame(Room.PVM_ROOM).tile(2, 3)
+        // Without its dining room the servant waits in the garden, by the exit portal.
+        player.attr[PENDING_SERVANT_ATTR] = map to (if (Room.DINING_ROOM in cells) frame(Room.DINING_ROOM).tile(1, 2) else frame(Room.GARDEN).tile(5, 3))
         player.timers[DUMMY_SPAWN_TIMER] = DUMMY_SPAWN_DELAY
         keepOffset?.let { (dx, dz) ->
             val spot = Tile(map.area.bottomLeftX + dx, map.area.bottomLeftZ + dz, keepHeight)
@@ -740,7 +807,7 @@ object PlayerHouse {
         }
         // House Options "When teleporting, arrive at portal" (the default): the garden, in front of the pool and the exit portal,
         // with every room one doorway away; "arrive in house": inside the chapel.
-        if (arrivesInHouse(player)) {
+        if (arrivesInHouse(player) && Room.CHAPEL in cells) {
             val chapel = frame(Room.CHAPEL)
             return gg.rsmod.plugins.content.mechanics.pvp.CityGuards.nearestWalkable(world, chapel.tile(3, 3), radius = 3) ?: frame(Room.GARDEN).tile(2, 2)
         }
@@ -769,6 +836,8 @@ object PlayerHouse {
 
     /** The room [tile] is in, inside a live house. */
     fun roomAt(tile: Tile): Room? {
+        // The plan's rooms are all on the ground floor; a room built on top of one is not it.
+        if (tile.height != 0) return null
         val record = recordAt(tile) ?: return null
         return record.frames.entries.firstOrNull { it.value.corner.chunkCoords == tile.chunkCoords }?.key
     }
@@ -862,7 +931,7 @@ object PlayerHouse {
         style: Style,
         player: Player,
         buildMode: Boolean,
-        roomCorners: List<Tile>,
+        rooms: Map<Tile, Room>,
         garden: Tile,
         builtCorners: List<Tile> = emptyList(),
         gardens: Set<gg.rsmod.game.model.region.ChunkCoords> = emptySet(),
@@ -870,7 +939,8 @@ object PlayerHouse {
         dungeon: Set<gg.rsmod.game.model.region.ChunkCoords> = emptySet(),
     ) {
         fun nameOf(id: Int) = world.definitions.get(ObjectDef::class.java, id).name.lowercase()
-        val roomOfChunk = Room.values().zip(roomCorners).associate { (room, corner) -> corner.chunkCoords to room }
+        val roomCorners = rooms.keys.toList()
+        val roomOfChunk = rooms.entries.associate { (corner, room) -> corner.chunkCoords to room }
         // A cell is its chunk AND its height: upstairs rooms share their chunk with the room below (CONSTRUCTION-99).
         val builtCells = builtCorners.map { it.chunkCoords to it.height }.toSet()
 
@@ -1067,8 +1137,15 @@ object PlayerHouse {
         world: World,
         variant: Dummy,
         tile: Tile,
+    ): Npc = spawnDummy(world, variant.npc, tile)
+
+    /** Also the dummies a player builds in a combat room ([PohDummies]). */
+    fun spawnDummy(
+        world: World,
+        npc: Int,
+        tile: Tile,
     ): Npc {
-        val dummy = Npc(variant.npc, tile, world)
+        val dummy = Npc(npc, tile, world)
         dummy.walkRadius = 0
         // Swap is an NPC interaction, but the dummy is furniture and must not turn toward the player.
         dummy.static = true

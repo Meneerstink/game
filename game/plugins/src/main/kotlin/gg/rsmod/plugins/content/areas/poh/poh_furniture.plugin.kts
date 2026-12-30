@@ -162,6 +162,17 @@ PlayerHouse.Dummy.values().forEach { variant ->
     on_npc_option(npc = variant.npc, option = "swap") {
         val npc = player.getInteractingNpc()
         player.queue {
+            // A dummy built in a combat room goes back to its space from here (its npc has no Remove of its own).
+            if (PlayerHouse.isBuildMode(player) && PohDummies.spotOf(player, npc) != null) {
+                when (options("Swap", "Remove", "Cancel", title = "Ornate combat dummy")) {
+                    1 -> Unit
+                    2 -> {
+                        PohDummies.remove(this, npc)
+                        return@queue
+                    }
+                    else -> return@queue
+                }
+            }
             val all = PlayerHouse.Dummy.values().filter { it != variant }
             val first = all.take(4)
             val pick =
@@ -174,11 +185,27 @@ PlayerHouse.Dummy.values().forEach { variant ->
                 } ?: return@queue
             if (!npc.isSpawned() || !PlayerHouse.isCombatDummy(npc)) return@queue
             val tile = npc.tile
-            world.remove(npc)
-            PlayerHouse.spawnDummy(world, pick, tile)
             player.attr[PlayerHouse.DUMMY_VARIANT_ATTR] = pick.ordinal
+            if (PohDummies.spotOf(player, npc) != null) {
+                PohDummies.refresh(player)
+            } else {
+                world.remove(npc)
+                PlayerHouse.spawnDummy(world, pick, tile)
+            }
             player.message("You swap the combat dummy to the ${pick.label.lowercase()} variant.")
         }
+    }
+}
+
+// The combat dummy and the undead combat dummy a player built in a combat room (OSRS Wiki: Attack, Upgrade, Remove).
+listOf(PohDummies.COMBAT_NPC, PohDummies.UNDEAD_NPC).forEach { dummy ->
+    on_npc_option(npc = dummy, option = "upgrade") {
+        val npc = player.getInteractingNpc()
+        player.queue { PohDummies.upgrade(this, npc) }
+    }
+    on_npc_option(npc = dummy, option = "remove") {
+        val npc = player.getInteractingNpc()
+        player.queue { PohDummies.remove(this, npc) }
     }
 }
 

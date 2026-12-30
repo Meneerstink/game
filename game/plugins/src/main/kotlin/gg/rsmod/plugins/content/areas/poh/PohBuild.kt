@@ -54,7 +54,7 @@ object PohBuild {
             Piece(13296, "Teak table", 38, 360.0, listOf(Items.TEAK_PLANK to 4)),
             Piece(13297, "Carved teak table", 45, 600.0, listOf(Items.TEAK_PLANK to 6, Items.BOLT_OF_CLOTH to 4)),
             Piece(13298, "Mahogany table", 52, 840.0, listOf(Items.MAHOGANY_PLANK to 6)),
-            Piece(13299, "Opulent table", 72, 3100.0, listOf(Items.MAHOGANY_PLANK to 6, Items.BOLT_OF_CLOTH to 4, Items.GOLD_LEAF to 4, Items.MARBLE_BLOCK to 2)),
+            Piece(13299, "Opulent table", 72, 3100.0, listOf(Items.MAHOGANY_PLANK to 6, Items.BOLT_OF_CLOTH to 4, Items.GOLD_LEAF_8784 to 4, Items.MARBLE_BLOCK to 2)),
         )
 
     /**
@@ -235,6 +235,7 @@ object PohBuild {
             "RUNE_ARMOUR" to (Skills.SMITHING to 99),
             "RUNE_CASE1" to (Skills.RUNECRAFTING to 14),
             "RUNE_CASE2" to (Skills.RUNECRAFTING to 44),
+            "RUNE_CASE3" to (Skills.RUNECRAFTING to 90),
         )
 
     /** [SECOND_SKILL] by the piece's loc ([Piece.obj] = the deco's first loc). */
@@ -347,9 +348,10 @@ object PohBuild {
     }
 
     /**
-     * Door hotspot Build in building mode: rotate the room on the other side of the doorway (from where the player stands) -
-     * 2009scape `BuildRoomDialogue` "Rotate clockwise / Rotate anticlockwise", over the rotations that keep a doorway facing the
-     * garden ([PlayerHouse.allowedRotations]); every turn reloads the house around the player, as building mode does.
+     * Door hotspot Build in building mode: rotate or remove the room on the other side of the doorway (from where the player stands) -
+     * 2009scape `BuildRoomDialogue` "Rotate clockwise / Rotate anticlockwise", over the rotations that keep a doorway on this side
+     * ([PlayerHouse.allowedRotations]); every turn reloads the house around the player, as building mode does. The garden has the exit
+     * portal and can't be removed.
      */
     suspend fun rotateRoom(
         task: QueueTask,
@@ -367,17 +369,24 @@ object PohBuild {
         val mine = PlayerHouse.roomAt(player.tile)
         val sides = listOfNotNull(PlayerHouse.roomAt(hotspot.tile), PlayerHouse.roomAt(across)).distinct()
         val room = sides.firstOrNull { it != mine } ?: sides.firstOrNull() ?: return
+        val side = if (PlayerHouse.roomAt(hotspot.tile) == room) hotspot.rot else (hotspot.rot + 2) and 3
         while (true) {
-            val choice = task.options("Rotate clockwise", "Rotate anticlockwise", "Done", title = "Rotate the ${room.displayName}")
+            val garden = room == PlayerHouse.Room.GARDEN
+            val lines = listOfNotNull("Rotate clockwise", "Rotate anticlockwise", if (garden) null else "Remove the room", "Done")
+            val choice = task.options(*lines.toTypedArray(), title = room.displayName.replaceFirstChar { it.uppercase() })
+            if (choice == 3 && !garden) {
+                removeRoom(task, room)
+                return
+            }
             if (choice != 1 && choice != 2) return
             val style = PlayerHouse.styleOf(player)
-            val allowed = PlayerHouse.allowedRotations(player.world, style, room)
+            val allowed = PlayerHouse.allowedRotations(player.world, style, room, side)
             val current = PlayerHouse.roomRotation(player, room)
             val step = if (choice == 1) 1 else 3
             var next = (current + step) and 3
             while (next != current && next !in allowed) next = (next + step) and 3
             if (next == current) {
-                task.messageBox("The ${room.displayName} can only face this way: its doorway must open onto the garden.")
+                task.messageBox("The ${room.displayName} can only face this way: its doorway must line up.")
                 return
             }
             PlayerHouse.setRoomRotation(player, room, next)
@@ -385,6 +394,39 @@ object PohBuild {
             if (!PlayerHouse.rebuild(player)) return
         }
     }
+
+    /** Why a room the house came with can't go now, or null when it can. */
+    fun removeRefusal(
+        player: Player,
+        room: PlayerHouse.Room,
+    ): String? {
+        val (x, z) = PlayerHouse.fixedCells(player)[room] ?: return "That room isn't there any more."
+        return when {
+            room == PlayerHouse.Room.GARDEN -> "Your house must have at least one exit portal."
+            PohRooms.holdsUp(player, x, z) -> "You can't remove the ${room.displayName}: it holds up the room above it."
+            else -> null
+        }
+    }
+
+    /** "Remove the chapel?" for a room the house came with; it can be put back for free ([PohConstruct.askOwnRoom]). */
+    suspend fun removeRoom(
+        task: QueueTask,
+        room: PlayerHouse.Room,
+    ) {
+        val player = task.player
+        removeRefusal(player, room)?.let {
+            task.messageBox(it)
+            return
+        }
+        if (task.options("Yes", "No", title = "Remove the ${room.displayName}?") != 1) return
+        if (!requireBuildMode(player) || removeRefusal(player, room) != null) return
+        PlayerHouse.removeFixed(player, room)
+        player.message(PohConstruct.ROOM_DELETED)
+        player.message(PUT_BACK)
+        PlayerHouse.rebuild(player)
+    }
+
+    const val PUT_BACK = "You can put it back for free: build on a doorway, or use Add room in the House Viewer."
 
     /** CON-WERKING-OSRS-1812 punt 10: TSPS House.Construction.js:313, 1109, 1142 (rsprox captures). */
     const val BUILD_MODE_ON = "Building mode is now on."

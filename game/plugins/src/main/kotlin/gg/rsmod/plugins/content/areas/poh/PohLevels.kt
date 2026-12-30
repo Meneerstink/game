@@ -187,7 +187,7 @@ object PohLevels {
                 else -> "These stairs do"
             }
         if (task.options("Yes.", "No.", title = "$what not lead anywhere. Build a room at the $where?") != 1) return false
-        if (to == PohRooms.GROUND_FLOOR && PohRooms.FIXED_CELLS.contains(x to z)) {
+        if (to == PohRooms.GROUND_FLOOR && PohRooms.fixedCells(player).contains(x to z)) {
             task.messageBox("There is already a room of your house below.")
             return false
         }

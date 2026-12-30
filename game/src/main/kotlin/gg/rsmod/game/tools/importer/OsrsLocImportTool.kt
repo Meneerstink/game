@@ -95,6 +95,10 @@ object OsrsLocImportTool {
             // Owner 2026-10-10 night run (build mode): the Superior Garden's theme space - the 2x2 "Theme space" 29130 (Build) and
             // the seven ground-edging "Theme space" spaces 29123-29129 (OSRS 2499 region 7534 chunk 5,0) - and the Otherworldly
             // theme built on them: the five "Otherworldly garden" edgings 29248-29252 and the "Otherworldly theme" 29253 (Remove).
+            // The house pieces that were still missing (owner 30-12 "spelers moeten alles kunnen bouwen"): the marble and gilded portal nexus,
+            // the mounted Xeric's talisman, rune case 3, the mounted mythical cape, the menagerie's scratching posts and its pet list.
+            "poh-build-3012" to listOf(33408, 33409, 13509, 26858, 26859, 26860, 26868),
+            "poh-build-3012-mounted" to listOf(33419, 31986),
             "poh-theme" to listOf(29130, 29123, 29124, 29125, 29126, 29127, 29128, 29129, 29248, 29249, 29250, 29251, 29252, 29253),
             // N522 nachtrun deel 2: Artio's / Callisto's bear trap - RuneLite gameval ObjectID CALLISTO_TRAP_LOC 47146 (Near Reality
             // Callisto.addTrapsAtCoords spawns it; its idle 10000 / snap 9999 animations are skeletal and dropped).
@@ -198,7 +202,10 @@ object OsrsLocImportTool {
      * dead menu entries (the same clean-up [PohObjectOptionTool] does for the rev-667 POH locs).
      */
     private val STRIPPED_OPTIONS: Map<String, Set<String>> =
-        mapOf("poh-pool" to setOf("Remove", "Upgrade"), "poh-house" to setOf("Remove", "Upgrade", "Arceuus", "Configuration"))
+        mapOf("poh-pool" to setOf("Remove", "Upgrade"), "poh-house" to setOf("Remove", "Upgrade", "Arceuus", "Configuration"),
+            // The mounted cape's Teleport goes to the Myths' Guild, which this world does not have; the mounted talisman always opens
+            // its menu, so it has no left-click destination to configure.
+            "poh-build-3012-mounted" to setOf("Teleport", "Configuration"))
 
     /** The raid's id table (data/cfg/cox/ids.tsv, 'loc<TAB>osrs<TAB>local<TAB>...') for a 'cox-' batch; empty otherwise. */
     internal fun raidIds(batch: String): Map<String, Int> {
@@ -258,7 +265,7 @@ object OsrsLocImportTool {
                         importedSeqs["osrs_loc_model:$modernId"]?.let { modelIdMap[modernId] = it; return@forEach }
                         check(free.hasNext()) { "Out of proven-free model ids." }
                         val localId = free.next()
-                        val raw = ModernModelDecoder.decode(modern.file(FeroxImportTool.MODEL_INDEX, modernId, 0) ?: error("model $modernId missing"))
+                        val raw = ModernModelDecoder.decode(modern.file(FeroxImportTool.MODEL_INDEX, modernId, 0) ?: error("model $modernId missing"), flattenTextures = args[0] == "poh-build-3012")
                         val decoded =
                             if ((raw.faceTexture?.count { it.toInt() != -1 } ?: 0) == 0 && raw.texSpaceCount == 0) {
                                 raw
