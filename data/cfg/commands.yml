@@ -1807,6 +1807,11 @@
   usage: "::eviltree [type] [place] | grow | fell"
   description: "Start the Evil Tree event now; grow turns the sapling evil, fell brings the grown tree down."
   example: "::eviltree yew varrock"
+- name: star
+  rank: admin
+  usage: "::star"
+  description: "Let a shooting star fall now."
+  example: "::star"
 - name: fogmin
   rank: admin
   usage: "::fogmin <2-16>"

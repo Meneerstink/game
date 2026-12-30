@@ -54,6 +54,28 @@ class OldNpcTalkTests {
     }
 
     @Test
+    fun `reaching the canoe early does not cancel the work`() {
+        assertTrue("return@lockingQueue" !in source("mechanics/canoes/canoes.plugin.kts"))
+    }
+
+    @Test
+    fun `the restless ghost pays once`() {
+        val skull = source("areas/lumbridge/ghost_coffin.plugin.kts").substringAfter("item = Items.MUDDY_SKULL) {").substringBefore("theRestLessGhost.finishQuest(player)")
+        assertTrue("finishedQuest(theRestLessGhost)" in skull && "!in 3..4" in skull && "remove(Items.MUDDY_SKULL).hasSucceeded()" in skull)
+    }
+
+    @Test
+    fun `a full inventory does not lose the coins in the castle`() {
+        assertTrue(Regex("add\\(Item\\(Items\\.COINS_995, 25\\)\\)\\.hasSucceeded\\(\\)\\) \\{\\s*player\\.setVarbit").containsMatchIn(source("areas/lumbridge/pile_of_coins.plugin.kts")))
+    }
+
+    @Test
+    fun `a name on the group board carries no client tags`() {
+        assertEquals("img=1Bandos", gg.rsmod.plugins.content.mechanics.lfg.Lfg.label(" <img=1>Bandos|"))
+        assertEquals(40, gg.rsmod.plugins.content.mechanics.lfg.Lfg.label("x".repeat(200)).length)
+    }
+
+    @Test
     fun `Shamus only moves Lost City on once`() {
         assertTrue("== LostCity.FOUND_SHAMUS) it.player.advanceToNextStage(LostCity)" in source("areas/lumbridge/shamus.plugin.kts"))
     }

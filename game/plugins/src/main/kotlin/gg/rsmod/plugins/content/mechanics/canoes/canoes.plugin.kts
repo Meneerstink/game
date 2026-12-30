@@ -77,7 +77,8 @@ on_obj_option(obj = Objs.CANOE_STATION, option = "chop-down") {
         )
         repeat(player.tile.getDistance(CanoeUtils.getChopLocation(player.tile))) {
             if (player.tile == CanoeUtils.getChopLocation(player.tile)) {
-                return@lockingQueue
+                // Already there (a running player is there sooner): go on with the canoe - this used to end the whole action.
+                return@repeat
             }
             wait(1)
         }
@@ -138,7 +139,7 @@ on_obj_option(obj = CANOE_STATIONS_SHAPE_CANOE, option = "shape-canoe") {
         player.walkTo(it = this, tile = endTile, stepType = MovementQueue.StepType.FORCED_WALK)
         repeat(player.tile.getDistance(endTile)) {
             if (player.tile == endTile) {
-                return@lockingQueue
+                return@repeat
             }
             wait(1)
         }
@@ -182,7 +183,7 @@ on_obj_options(objects = CANOE_STATIONS_FLOAT, options = arrayOf("float canoe", 
         player.walkTo(it = this, tile = endTile)
         repeat(player.tile.getDistance(endTile)) {
             if (player.tile == endTile) {
-                return@lockingQueue
+                return@repeat
             }
             wait(1)
         }

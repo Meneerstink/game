@@ -9,8 +9,9 @@ import gg.rsmod.plugins.content.skills.agility.doorStep
 // Fishing Guild Gate - Entrance
 listOf(Objs.GATE_49014, Objs.GATE_49016).forEach {
     on_obj_option(obj = it, option = "open") {
-        if (player.skills.getCurrentLevel(Skills.FISHING) < 68) {
-            player.message("You need a Fishing level 68 to enter.")
+        // Only the way in asks for the level: a drained level locked a player inside the guild.
+        if (player.tile.z <= 3386 && player.skills.getCurrentLevel(Skills.FISHING) < 68) {
+            player.message("You need a Fishing level of 68 to enter the guild.")
             return@on_obj_option
         }
         handleGate(player)

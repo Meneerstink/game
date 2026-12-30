@@ -143,11 +143,8 @@ class HarvestingHandler(
             return true
         }
 
-        val farmingLevelDifference = player.skills.getCurrentLevel(Skills.FARMING) - state.seed!!.plant.level
-        val baseSlots =
-            (state.seed!!.harvest.minLiveSaveBaseSlots + farmingLevelDifference).coerceAtMost(
-                state.seed!!.harvest.maxLiveSaveBaseSlots,
-            )
+        val harvest = state.seed!!.harvest
+        val baseSlots = saveSlots(harvest.minLiveSaveBaseSlots, harvest.maxLiveSaveBaseSlots, player.skills.getCurrentLevel(Skills.FARMING))
         // OSRS Wiki "Farming" (harvest lives): the item bonuses add up - magic secateurs +10% ("equipped or in the inventory"), and (K03 N410) the Farming cape +5% on
         // herb patches ("Herb patches get a 5% higher base chance to save harvest lives").
         val secateurs = if (player.hasEquipped(EquipmentType.WEAPON, Items.MAGIC_SECATEURS) || player.inventory.contains(Items.MAGIC_SECATEURS)) 0.1 else 0.0
@@ -165,5 +162,19 @@ class HarvestingHandler(
 
     companion object : KLogging() {
         private const val harvestWaitTime = 2
+
+        /**
+         * Out of 256: the chance that a pick costs no harvest life. OSRS Wiki "Farming" (Variable crop yield, Mod Kieren) and the
+         * calculators on the seed pages: a straight line from [low] at level 1 to [high] at level 99 - guam 53 and irit 63 at level 50,
+         * Asgarnian hops 44.1% at level 8. Before, a level counted one slot from the seed's own level and every vegetable was the same.
+         */
+        fun saveSlots(
+            low: Int,
+            high: Int,
+            level: Int,
+        ): Int {
+            val l = level.coerceIn(1, 99)
+            return low * (99 - l) / 98 + high * (l - 1) / 98 + 1
+        }
     }
 }
