@@ -435,8 +435,9 @@ object PohRooms {
     val EXTRA_SPOTS: Map<RoomType, List<ExtraSpot>> =
         mapOf(
             RoomType.COMBAT_ROOM to listOf(ExtraSpot(67052, 10, 2, 1, 0)),
-            // The 2011 menagerie has no scratching post and no pet list; their places in the OSRS outdoor menagerie.
-            RoomType.MENAGERIE to listOf(ExtraSpot(67027, 10, 0, 6, 7), ExtraSpot(67030, 10, 2, 7, 1)),
+            // The 2011 menagerie has no scratching post and no pet list. The pet list hangs where OSRS has it; the OSRS place of the post
+            // (6,7) is under the 2x2 habitat space here, so it stands in the free corner next to the other habitat.
+            RoomType.MENAGERIE to listOf(ExtraSpot(67027, 10, 0, 0, 7), ExtraSpot(67030, 10, 2, 7, 1)),
         )
 
     /**
@@ -527,11 +528,12 @@ object PohRooms {
                 copy?.let { world.remove(it) }
                 // Nachtrun 27-11: an empty chapel window space is a hole in the wall outside building mode - the style's plain window.
                 if (spot.hotspot.key == "CHAPEL_WINDOW") pieces += DynamicObject(windowOf(style), spot.type, spot.houseRot, spot.tile)
-            } else if (spot.extra) {
+            } else if (copy == null) {
+                // An added space ([EXTRA_SPOTS]), or one the turned room lost: the whitewashed throne room has a stray 'Pit trap' whose
+                // corner lands on a throne space in two of the four rotations, and one tile holds one object.
                 pieces += DynamicObject(spot.loc, spot.type, spot.houseRot, spot.tile)
             }
         }
-        pieces.sortedBy { world.definitions.get(ObjectDef::class.java, it.id).let { d -> d.width * d.length } }.forEach { world.spawn(it) }
         copies.filter { it !in handled }.forEach { obj ->
             val def = world.definitions.get(ObjectDef::class.java, obj.id)
             val name = def.name.lowercase()
@@ -548,6 +550,8 @@ object PohRooms {
                 def.options.any { it == "Build" } -> world.remove(obj)
             }
         }
+        // Last: taking away a loc clears its tile slot on the client, so a piece that shares the tile has to come after it.
+        pieces.sortedBy { world.definitions.get(ObjectDef::class.java, it.id).let { d -> d.width * d.length } }.forEach { world.spawn(it) }
     }
 
     /** The built room the house tile [tile] is in (instance chunk from the house corner). */

@@ -47,4 +47,25 @@ class PohCraftUiTests {
         listOf("WORKBENCH, base, -1..-1, OP1", "LECTERN, base, -1..-1, OP1", "LECTERN, Lectern.amount(j), -1..-1, OP1", "LECTERN, Lectern.CREATE, -1..-1, OP1")
             .forEach { assertTrue(it in ui, it) }
     }
+
+    /** 30-12: the menu showed four materials at most, so an undead dummy (5) or an ornate pool (11) never said what was missing. */
+    @Test
+    fun `every hotspot's menu has room for all the materials of all its pieces`() {
+        val menus = PohFurniture.HOTSPOTS.map { h -> h.key to h.decos.filterNotNull() }.filter { it.second.isNotEmpty() }
+        assertTrue(menus.any { (_, pieces) -> pieces.any { it.materials.size > 4 } }, "the pools and dummies are in the check")
+        menus.forEach { (key, pieces) ->
+            val places = PohBuildUi.places(pieces.map { it.materials.size })
+            pieces.zip(places).forEach { (piece, place) ->
+                assertTrue(12 + piece.materials.size * 12 <= place.height || piece.materials.size <= 4, "$key ${piece.name}")
+            }
+            places.groupBy { it.column }.values.forEach { column ->
+                column.zipWithNext().forEach { (a, b) -> assertTrue(a.y + a.height <= b.y, "$key: entries overlap") }
+            }
+            val entries = pieces.sumOf { maxOf(1, (it.materials.size + 3) / 4) }
+            assertTrue(entries <= gg.rsmod.game.tools.importer.PohBuildInterfaceImportTool.Furniture.ENTRIES, "$key needs $entries entries")
+        }
+        // Up to four materials the OSRS layout stays as it was.
+        assertEquals(listOf(36, 114, 192), PohBuildUi.places(listOf(4, 3, 1)).map { it.y })
+        assertEquals(listOf(0, 64, 128, 192, 0), PohBuildUi.places(listOf(1, 2, 3, 4, 4)).map { it.y })
+    }
 }

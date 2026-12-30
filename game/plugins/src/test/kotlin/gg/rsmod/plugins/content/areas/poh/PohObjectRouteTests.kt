@@ -100,6 +100,35 @@ class PohObjectRouteTests {
         }
     }
 
+    /**
+     * 30-12: the scratching post space lay under the 2x2 habitat space, so a turned menagerie lost that habitat in building mode.
+     * The menagerie template (667 map 29,79 chunk 7,2, the same in every style) has these spaces: loc to its corner tile and rotation.
+     */
+    @Test
+    fun `the spaces added to the menagerie stand free of the spaces it has`() {
+        fun tiles(
+            loc: Int,
+            x: Int,
+            z: Int,
+            rot: Int,
+        ): Set<Pair<Int, Int>> {
+            val def = DEFINITIONS.get(ObjectDef::class.java, loc)
+            val (w, l) = if (rot and 1 == 1) def.length to def.width else def.width to def.length
+            return (x until x + w).flatMap { a -> (z until z + l).map { a to it } }.toSet()
+        }
+        val own = listOf(listOf(44907, 6, 6, 0), listOf(44908, 1, 5, 0), listOf(44909, 1, 1, 2), listOf(44910, 5, 1, 3), listOf(44911, 5, 5, 1))
+        val taken = own.flatMap { (loc, x, z, rot) -> tiles(loc, x, z, rot) }.toMutableList()
+        assertEquals(17, taken.toSet().size, "four spaces of 2x2 and the obelisk")
+        PohRooms.EXTRA_SPOTS.getValue(PohRooms.RoomType.MENAGERIE).forEach { spot ->
+            val pieces = PohFurniture.hotspotOf(spot.loc)!!.decos.filterNotNull().flatMap { it.objs.toList() }
+            (pieces + spot.loc).flatMap { tiles(it, spot.x, spot.z, spot.rot) }.toSet().forEach { tile ->
+                assertTrue(tile !in taken, "${spot.loc} on $tile")
+                assertTrue(tile.first in 0..7 && tile.second in 0..7, "${spot.loc} stays in the room")
+                taken += tile
+            }
+        }
+    }
+
     companion object {
         private val DEFINITIONS = DefinitionSet()
 

@@ -215,6 +215,31 @@ object PohBuildUi {
         piece: PohBuild.Piece,
     ): Int = piece.icon.takeIf { it >= 0 } ?: PohFurniture.PIECE_IDS[piece.obj]?.flatpack?.takeIf { it >= 0 } ?: itemNamed(player, piece.name)
 
+    /** The material lines one entry has room for, and what each following block of them adds to its height. */
+    private const val MATERIAL_LINES = 4
+    private const val BLOCK_H = MATERIAL_LINES * 12
+
+    /** A place in the list: [column] 0 or 1, [y] from the top of the list, and how high the entry is with all its material lines. */
+    internal data class Place(val column: Int, val y: Int, val height: Int)
+
+    /**
+     * Where the entries go, given how many materials each asks. [clientscript,poh_furniture_creation_finalise]: <= 3 pieces = header +
+     * one column (gap 18); <= 8 = four on the left; else half. 30-12: an entry of more than four materials (the rejuvenation pools,
+     * the undead dummies, the rune cases ...) is higher, or the player never sees what he is short of.
+     */
+    internal fun places(materials: List<Int>): List<Place> {
+        val n = materials.size
+        val top = if (n <= 3) 36 else 0
+        val gap = if (n <= 3) 18 else 4
+        val perColumn = if (n <= 3) n else if (n <= 8) 4 else n / 2 + n % 2
+        val next = intArrayOf(top, top)
+        return materials.mapIndexed { i, count ->
+            val column = if (i < perColumn) 0 else 1
+            val height = Furniture.ENTRY_H + (maxOf(count, 1) - 1) / MATERIAL_LINES * BLOCK_H
+            Place(column, next[column], height).also { next[column] += height + gap }
+        }
+    }
+
     /** The Furniture Creation Menu with [pieces] (at most [Furniture.ENTRIES]): the picked piece, or null when closed. */
     suspend fun choosePiece(
         task: QueueTask,
@@ -225,23 +250,17 @@ object PohBuildUi {
         player.openInterface(FURNITURE, InterfaceDestination.MAIN_SCREEN)
         player.setInterfaceEvents(FURNITURE, CLOSE, -1..-1, OP1)
         val level = player.skills.getCurrentLevel(Skills.CONSTRUCTION)
-        // [clientscript,poh_furniture_creation_finalise]: <= 3 pieces = header + one column (gap 18); <= 8 = four on the left; else half.
-        val n = shown.size
-        val top = if (n <= 3) 36 else 0
-        val gap = if (n <= 3) 18 else 4
-        val perColumn = if (n <= 3) n else if (n <= 8) 4 else n / 2 + n % 2
-        player.setComponentHidden(FURNITURE, Furniture.HEADER, n > 3)
-        var bottom = 0
-        for (i in 0 until Furniture.ENTRIES) {
+        val places = places(shown.map { it.materials.size })
+        player.setComponentHidden(FURNITURE, Furniture.HEADER, shown.size > 3)
+        // Entries without a piece carry on the material lines of a piece that has more than fit in its own entry.
+        var spare = shown.size
+        for (i in shown.size until Furniture.ENTRIES) player.setComponentHidden(FURNITURE, Furniture.entry(i), true)
+        for (i in shown.indices) {
             val base = Furniture.entry(i)
-            val piece = shown.getOrNull(i)
-            player.setComponentHidden(FURNITURE, base, piece == null)
-            if (piece == null) continue
-            val column = if (i < perColumn) 0 else 1
-            val k = if (column == 0) i else i - perColumn
-            val y = top + k * (Furniture.ENTRY_H + gap)
-            bottom = maxOf(bottom, y + Furniture.ENTRY_H)
-            player.setComponentPosition(FURNITURE, base, if (column == 0) 0 else Furniture.LIST_W - Furniture.ENTRY_W, y)
+            val piece = shown[i]
+            val x = if (places[i].column == 0) 0 else Furniture.LIST_W - Furniture.ENTRY_W
+            player.setComponentHidden(FURNITURE, base, false)
+            player.setComponentPosition(FURNITURE, base, x, places[i].y)
             val icon = iconOf(player, piece)
             if (icon >= 0) player.setComponentItem(FURNITURE, base + Furniture.ENTRY_ICON, icon, NO_COUNT)
             player.setComponentHidden(FURNITURE, base + Furniture.ENTRY_ICON, icon < 0)
@@ -249,11 +268,20 @@ object PohBuildUi {
             player.setComponentText(FURNITURE, base + Furniture.ENTRY_LEVEL, if (level < piece.level) "<col=$RED>$levelText</col>" else levelText)
             player.setComponentText(FURNITURE, base + Furniture.ENTRY_NAME, piece.name)
             val materials =
-                piece.materials.joinToString("<br>") { (item, qty) ->
+                piece.materials.map { (item, qty) ->
                     val line = "${plural(materialName(player, item), qty)}: $qty"
                     if (PohBuild.countOf(player, item) < qty) "<col=$RED>$line</col>" else line
-                }
-            player.setComponentText(FURNITURE, base + Furniture.ENTRY_MATERIALS, materials)
+                }.chunked(MATERIAL_LINES)
+            player.setComponentText(FURNITURE, base + Furniture.ENTRY_MATERIALS, materials.firstOrNull().orEmpty().joinToString("<br>"))
+            materials.drop(1).forEachIndexed { block, lines ->
+                if (spare >= Furniture.ENTRIES) return@forEachIndexed
+                val more = Furniture.entry(spare++)
+                player.setComponentPosition(FURNITURE, more, x, places[i].y + (block + 1) * BLOCK_H)
+                listOf(Furniture.ENTRY_ICON, Furniture.ENTRY_CROSS).forEach { player.setComponentHidden(FURNITURE, more + it, true) }
+                listOf(Furniture.ENTRY_LEVEL, Furniture.ENTRY_NAME, Furniture.ENTRY_KEY).forEach { player.setComponentText(FURNITURE, more + it, "") }
+                player.setComponentText(FURNITURE, more + Furniture.ENTRY_MATERIALS, lines.joinToString("<br>"))
+                player.setComponentHidden(FURNITURE, more, false)
+            }
             val can = canBuild(player, piece)
             player.setComponentHidden(FURNITURE, base + Furniture.ENTRY_CROSS, can)
             player.setComponentText(FURNITURE, base + Furniture.ENTRY_KEY, if (can && i < 9) "${i + 1}:" else "")
@@ -263,7 +291,7 @@ object PohBuildUi {
             DeathsOfficeInterfaceImportTool.SCROLL_SCRIPT,
             (FURNITURE shl 16) or Furniture.LIST,
             (FURNITURE shl 16) or Furniture.SCROLLBAR,
-            maxOf(bottom, Furniture.CONTENTS_H),
+            maxOf(places.maxOfOrNull { it.y + it.height } ?: 0, Furniture.CONTENTS_H),
         )
         val index = waitPick(task, FURNITURE) ?: return null
         return shown.getOrNull(index)
