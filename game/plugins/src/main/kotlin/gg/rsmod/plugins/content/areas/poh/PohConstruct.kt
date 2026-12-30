@@ -250,7 +250,7 @@ object PohConstruct {
         if (gone.isEmpty()) return OwnRoom.New
         // At most four of the five can be gone (the garden stays), so this is one page of five lines.
         val lines = listOf("Build a new room") + gone.map { "Put the ${it.displayName} back (free)" }
-        val pick = task.options(*lines.toTypedArray(), title = "What do you want here?")
+        val pick = task.options(*lines.toTypedArray(), title = ROOM_MENU_TITLE)
         return if (pick == 1) OwnRoom.New else gone.getOrNull(pick - 2)?.let { OwnRoom.Put(it) } ?: OwnRoom.Cancel
     }
 
