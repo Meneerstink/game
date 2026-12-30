@@ -177,6 +177,7 @@ suspend fun purchaseDragonfireShield(it: QueueTask) {
         it.chatPlayer("I don't seem to have enough coins with", "me at this time")
         return
     }
+    if (!it.player.inventory.contains(Items.ANTIDRAGON_SHIELD)) return // before the coins are taken
     if (it.player.inventory
             .remove(Item(Items.COINS_995, 1250000))
             .hasSucceeded() &&

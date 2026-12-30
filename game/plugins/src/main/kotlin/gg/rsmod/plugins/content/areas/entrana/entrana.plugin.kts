@@ -52,8 +52,7 @@ on_obj_option(ladder, "climb-down") {
             monkDialogue(this)
             dungeonEntrance(player)
         }
-    }
-    if (currentStage > LostCity.ENTRANA_DUNGEON) {
+    } else if (currentStage > LostCity.ENTRANA_DUNGEON) {
         dungeonEntrance(player)
     } else {
         player.message("Nothing interesting happens.")
@@ -77,7 +76,8 @@ on_item_on_item(Items.KNIFE, Items.DRAMEN_BRANCH) {
 on_obj_option(Objs.DRAMEN_TREE, "chop down") {
     when (player.getCurrentStage(LostCity)) {
         LostCity.ENTRANA_DUNGEON -> {
-            if (player.attr.has(HAS_SPAWNED_TREE_SPIRIT))
+            // Audit 30-12: a spirit that is gone (left behind, killed by someone else) must not keep the tree closed until the next login.
+            if (player.attr.has(HAS_SPAWNED_TREE_SPIRIT) && world.npcs.any { it.id == Npcs.TREE_SPIRIT && it.owner == player && !it.isDead() })
                 {
                     player.message("I should finish what I'm doing first.")
                 } else {

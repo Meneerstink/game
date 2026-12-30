@@ -61,7 +61,7 @@ on_npc_option(npc = Npcs.SQUIRE, option = "talk-to") {
                 }
             }
 
-            1 -> { // When player has been sent to find Thurgo but hasn't gone yet.
+            1, 2, 3 -> { // Sent to find Thurgo; until the dwarf asks for a picture the squire says the same (OSRS Wiki, Transcript:The Knight's Sword).
                 chatNpc("So how are you doing getting a sword?")
                 chatPlayer("I'm looking for Imcando dwarves to help me.")
                 chatNpc(*"Please try and find them quickly... I am scared Sir Vyvin will find out!".splitForDialogue())

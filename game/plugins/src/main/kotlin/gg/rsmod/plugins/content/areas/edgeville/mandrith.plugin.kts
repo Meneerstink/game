@@ -50,23 +50,17 @@ suspend fun exchangeArtefacts(it: QueueTask) {
     )) {
         FIRST_OPTION -> {
             val artefactPlural = if (count == 1) "artefact" else "artefacts"
-            var total = 0
-            for (item in it.player.inventory) {
-                if (item != null) {
-                    val artefact = AncientArtifacts.forUnnoted(item.id)
-                    if (artefact != null) {
-                        it.player.inventory.remove(item)
-                        it.player.inventory.add(Items.COINS_995, artefact.value)
-                        total += artefact.value
-                    }
-                }
+            val total = AncientArtifacts.sellAll(it.player.inventory)
+            if (total == 0) {
+                it.messageBox("You can't carry the coins for ${if (count == 1) "that artefact" else "those artefacts"}.")
+                return
             }
             val totalFormatted = "%,d".format(total)
             it.messageBox("You sold the $artefactPlural for $totalFormatted coins.")
         }
         SECOND_OPTION -> {
-            it.chatNpc("I am Nastroth. Like my brother, Mandrith, I'm a collector of ancient artefacts. I'm just not as " +
-                "excited about it as he is.", wrap = true)
+            it.chatNpc("Why, I'm Mandrith! Inspiration to combatants both mighty and puny!",
+                wrap = true)
             whoAreYouOptions(it)
         }
         THIRD_OPTION -> it.chatPlayer("No, sorry.")

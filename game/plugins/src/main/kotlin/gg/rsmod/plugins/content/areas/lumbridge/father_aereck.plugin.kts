@@ -158,7 +158,7 @@ suspend fun blessMyRingDialogue(it: QueueTask) {
 }
 
 suspend fun blessOneRing(it: QueueTask) {
-    it.player.inventory.remove(Items.CLAY_RING)
+    if (!it.player.inventory.remove(Items.CLAY_RING).hasSucceeded()) return
     it.player.inventory.add(Items.RING_OF_DEVOTION)
     it.messageBox("Father Aereck inscribes the symbol of Saradomin on your ring's signet",
         "face, and offers a brief benediction over it.")

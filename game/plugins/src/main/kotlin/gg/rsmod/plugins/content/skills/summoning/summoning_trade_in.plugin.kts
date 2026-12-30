@@ -98,7 +98,7 @@ on_button(78, 15) {
     when (option) {
         // Value
         3 -> {
-            player.message("You will receive ${pouchData.numSwapShards} shards per scroll.")
+            player.message("You will receive ${pouchData.numSwapShards} shards per pouch.")
         }
         // Trade 1
         2 -> {

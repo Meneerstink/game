@@ -1,0 +1,74 @@
+package gg.rsmod.plugins.content.areas
+
+import gg.rsmod.game.fs.DefinitionSet
+import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.container.ContainerStackType
+import gg.rsmod.game.model.container.ItemContainer
+import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.items.AncientArtifacts
+import io.mockk.every
+import io.mockk.mockk
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Audit 30-12: old conversations and shops that did not do what they say (OSRS Wiki and its transcripts). */
+class OldNpcTalkTests {
+    private fun source(path: String) = File("src/main/kotlin/gg/rsmod/plugins/content/$path").readText().replace("\r\n", "\n")
+
+    @Test
+    fun `every team cape is for sale at exactly one merchant`() {
+        val sold = Regex("Items\\.TEAM(\\d+)_CAPE to").findAll(source("areas/wilderness/wilderness_cape_merchants.plugin.kts")).map { it.groupValues[1].toInt() }.toList()
+        assertEquals((1..50).toList(), sold.sorted())
+    }
+
+    @Test
+    fun `refusing King Roald does not start the quest`() {
+        val talk = source("areas/varrock/king_roald.plugin.kts").substringAfter("suspend fun kingRoaldDialogue(").substringBefore("\n}\n")
+        assertTrue(talk.indexOf("return") in 0 until talk.indexOf("startQuest"))
+    }
+
+    @Test
+    fun `every question to Thurgo has an answer`() {
+        val thurgo = source("areas/asgarnia/thurgo.plugin.kts")
+        val asked = Regex("option = \"([^\"]+)\"\\)").findAll(thurgo).map { it.groupValues[1] }.toSet()
+        val answers = thurgo.substringAfter("suspend fun getDialogue(").lines().filter { it.trimEnd().endsWith("-> {") }.joinToString()
+        assertTrue(asked.size >= 4)
+        asked.forEach { assertTrue("\"$it\"" in answers, "Thurgo says nothing to: $it") }
+    }
+
+    @Test
+    fun `a teleport by an npc is no way out of a fight`() {
+        assertTrue("requestNpcTeleport(player)" in source("areas/wilderness/mage_of_zamorak.plugin.kts"))
+        assertTrue("requestNpcTeleport(player)" in source("areas/lumbridge/shamus.plugin.kts"))
+        assertTrue("requestNpcTeleport(player)" in File("src/main/kotlin/gg/rsmod/plugins/api/ext/PlayerExt.kt").readText().substringAfter("fun essenceTeleport("))
+    }
+
+    @Test
+    fun `Shamus only moves Lost City on once`() {
+        assertTrue("== LostCity.FOUND_SHAMUS) it.player.advanceToNextStage(LostCity)" in source("areas/lumbridge/shamus.plugin.kts"))
+    }
+
+    @Test
+    fun `an artefact whose coins do not fit is kept`() {
+        val definitions: DefinitionSet =
+            mockk<DefinitionSet>(relaxed = true).also { defs ->
+                every { defs.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()).apply { stacks = secondArg<Int>() == Items.COINS_995 } }
+            }
+        val bag = ItemContainer(definitions, 28, ContainerStackType.NORMAL)
+        bag[0] = Item(Items.ANCIENT_STATUETTE)
+        bag[1] = Item(Items.RUBY_CHALICE)
+        assertEquals(5_250_000, AncientArtifacts.sellAll(bag))
+        assertEquals(5_250_000, bag.getItemCount(Items.COINS_995))
+        assertEquals(1, bag.occupiedSlotCount)
+
+        bag.removeAll()
+        bag[0] = Item(Items.COINS_995, Int.MAX_VALUE - 1_000_000)
+        bag[1] = Item(Items.ANCIENT_STATUETTE)
+        bag[2] = Item(Items.RUBY_CHALICE)
+        assertEquals(250_000, AncientArtifacts.sellAll(bag))
+        assertEquals(Items.ANCIENT_STATUETTE, bag[1]!!.id)
+    }
+}

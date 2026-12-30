@@ -1,7 +1,9 @@
 package gg.rsmod.plugins.content.areas.wilderness
 
 import gg.rsmod.game.model.attr.INTERACTING_PLAYER_ATTR
+import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
 import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
 import java.lang.ref.WeakReference
 
@@ -67,9 +69,17 @@ fun teleportToAbyss(
     player: Player,
     dialogue: String = "Veniens! Sallakar! Rinnesset!!",
 ) {
+    val npc = player.getInteractingNpc()
+    DeadmanTimerGate.requestNpcTeleport(player) { sendToAbyss(player, npc, dialogue) }
+}
+
+fun sendToAbyss(
+    player: Player,
+    npc: Npc,
+    dialogue: String,
+) {
     val targetTileIndex = abyssCoordinatesOuterRing.random()
     val targetTile = Tile(targetTileIndex.x, targetTileIndex.z)
-    val npc = player.getInteractingNpc()
     npc.attr[INTERACTING_PLAYER_ATTR] = WeakReference(player)
     val p = npc.getInteractingPlayer()
     npc.queue {
@@ -79,6 +89,7 @@ fun teleportToAbyss(
         p.graphic(Gfx.ZAMMY_MAGE_TELEPORT)
         p.playSound(Sfx.CURSE_CAST_AND_FIRE)
         wait(MagicCombatStrategy.getHitDelay(npc.tile, p.tile) + 1)
+        if (p.isDead()) return@queue
         p.playSound(Sfx.CURSE_HIT)
         p.moveTo(targetTile)
         p.setCurrentPrayerPoints(0)

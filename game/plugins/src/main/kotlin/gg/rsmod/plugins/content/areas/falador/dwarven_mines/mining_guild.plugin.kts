@@ -4,7 +4,7 @@ val MINING_LEVEL_REQ = 60
 
 on_obj_option(obj = Objs.DOOR_2112, option = "open") {
     val obj = player.getInteractingGameObj()
-    if (player.tile.z > obj.tile.z && player.skills.getMaxLevel(Skills.MINING) < MINING_LEVEL_REQ) {
+    if (player.tile.z > obj.tile.z && player.skills.getCurrentLevel(Skills.MINING) < MINING_LEVEL_REQ) {
         player.queue {
             chatNpc("Sorry, but you're not experienced enough to go in there.", npc = Npcs.DWARF_382)
             messageBox("You need a Mining level of $MINING_LEVEL_REQ to access the Mining Guild.")
@@ -47,7 +47,8 @@ fun handleMiningGuild(
     player: Player,
     climbUp: Boolean,
 ) {
-    if (player.skills.getMaxLevel(Skills.MINING) < MINING_LEVEL_REQ && !climbUp) {
+    // OSRS Wiki "Mining Guild": "at least 60 Mining (can be boosted)".
+    if (player.skills.getCurrentLevel(Skills.MINING) < MINING_LEVEL_REQ && !climbUp) {
         player.queue {
             chatNpc("Sorry, but you're not experienced enough to go in there.", npc = Npcs.DWARF_3295)
             messageBox("You need a Mining level of $MINING_LEVEL_REQ to access the Mining Guild.")
