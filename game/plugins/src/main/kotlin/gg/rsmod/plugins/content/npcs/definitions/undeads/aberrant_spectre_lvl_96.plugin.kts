@@ -60,7 +60,7 @@ ids.forEach {
             defenceSlash = 20
             defenceCrush = 20
             defenceMagic = 0
-            defenceRanged = 15
+            defenceRanged = -15
         }
         anims {
             attack = Anims.ABERRANT_SPECTRE_ATTACK

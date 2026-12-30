@@ -67,7 +67,7 @@ ids.forEach {
     set_combat_def(it) {
         configs {
             attackSpeed = 5
-            respawnDelay = 25
+            respawnDelay = 5
         }
         stats {
             hitpoints = 950
@@ -80,7 +80,7 @@ ids.forEach {
             attackCrush = 0
             defenceStab = 75
             defenceSlash = 75
-            defenceCrush = 10
+            defenceCrush = 0
             defenceMagic = 75
             defenceRanged = 75
             attackBonus = 5

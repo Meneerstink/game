@@ -74,7 +74,7 @@ ids.forEach {
     set_combat_def(it) {
         configs {
             attackSpeed = 4
-            respawnDelay = 21
+            respawnDelay = 25
             attackStyle = StyleType.MAGIC_MELEE
         }
         stats {

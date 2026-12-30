@@ -107,8 +107,8 @@ ids.forEach {
             ranged = 1
         }
         bonuses {
-            defenceStab = 20
-            defenceSlash = 20
+            defenceStab = 50
+            defenceSlash = 60
             defenceMagic = 20
             defenceRanged = 20
         }

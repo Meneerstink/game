@@ -87,7 +87,7 @@ ids.forEach {
     set_combat_def(it) {
         configs {
             attackSpeed = 4
-            respawnDelay = 3
+            respawnDelay = 12
             attackStyle = StyleType.SLASH
         }
         stats {
