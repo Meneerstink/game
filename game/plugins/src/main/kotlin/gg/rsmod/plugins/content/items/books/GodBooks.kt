@@ -55,7 +55,7 @@ enum class GodBooks(
     /** Jossik's sale: the coins go and the damaged book comes, together or not at all. */
     fun buy(player: Player): Boolean {
         if (bought(player) || player.inventory.getItemCount(Items.COINS_995) < PRICE || player.inventory.freeSlotCount < 1) return false
-        if (!player.inventory.remove(Items.COINS_995, PRICE).hasSucceeded()) return false
+        if (!player.inventory.remove(Items.COINS_995, PRICE, assureFullRemoval = true).hasSucceeded()) return false
         player.inventory.add(damaged, 1)
         set(player, state(player) or BOUGHT)
         return true

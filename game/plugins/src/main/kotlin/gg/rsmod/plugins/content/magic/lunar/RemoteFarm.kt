@@ -17,7 +17,8 @@ import gg.rsmod.plugins.content.skills.farming.logic.PatchState
  * Remote Farm (Lunar, 78 Magic, 667): the native window 1082 "Farming Patch Status" with every patch, its status and "Cure patch"
  * (night run 26-12; the button answered "This spell is not available yet."). Donor: Darkan world-server RemoteFarm.kt (window, cast
  * animation 529 / spotanim 748, 79 XP, status texts, curing costs nothing extra). The rows are filled with the patches that exist here:
- * the Herblore Habitat, evil turnip and spirit tree patches of the donor do not, the Hosidius patches do.
+ * the Herblore Habitat and evil turnip patches of the donor do not, the Hosidius patches do. The three spirit tree patches have the
+ * rows of the last block that no compost bin uses.
  */
 object RemoteFarm {
     const val INTERFACE = 1082
@@ -43,12 +44,13 @@ object RemoteFarm {
             listOf(104, 106, 108, 110) to of(SeedType.Bush),
             listOf(115, 117, 119, 121) to HOSIDIUS,
             listOf(123, 125, 131, 127, 129) to of(SeedType.Herb),
+            listOf(184, 186, 188) to of(SeedType.SpiritTree),
         )
 
     /** Status component -> patch. */
     val ROWS: Map<Int, Patch> = SECTIONS.flatMap { (components, patches) -> components.zip(patches).map { (c, p) -> c + 1 to p } }.toMap()
 
-    private val BIN_COMPONENTS = listOf(2, 173, 175, 177, 182, 184, 186, 188)
+    private val BIN_COMPONENTS = listOf(2, 173, 175, 177, 182)
 
     /** Status component -> compost bin. */
     val BINS: Map<Int, CompostBin> get() = BIN_COMPONENTS.zip(CompostBin.values().filter { it.usable }).associate { (c, b) -> c + 1 to b }

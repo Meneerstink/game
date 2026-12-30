@@ -49,7 +49,7 @@ object SpiritTrees {
     /** OSRS Wiki "Spirit sapling": a grown tree "which has not had its health checked by the player cannot be teleported to". */
     fun grown(player: Player, station: Station): Boolean {
         val patch = GROWN[station.label] ?: return true
-        return patch.usable && player.getVarbit(patch.varbit) == Seed.SpiritTree.harvest.fullLivesHarvestableVarbit
+        return patch.varbit != -1 && player.getVarbit(patch.varbit) == Seed.SpiritTree.harvest.fullLivesHarvestableVarbit
     }
 
     /**
