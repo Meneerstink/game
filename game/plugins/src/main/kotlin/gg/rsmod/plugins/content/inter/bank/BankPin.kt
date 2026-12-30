@@ -114,7 +114,9 @@ object BankPin {
 
     private const val PROMPT_COMPONENT = 26
     private const val TITLE_COMPONENT = 27
-    private const val EVENTS_COMPONENT = 24
+
+    /** 13:24, "I don't know it.": client script 4145 shows it (as a pause button) when varc 98 is 1 or more. */
+    const val FORGOT_COMPONENT = 24
 
     /** varc 98 is the PIN state clientscript 4146 switches on: 0 = no PIN, 3 = a PIN is set. */
     private const val STATE_VARC = 98
@@ -137,6 +139,8 @@ object BankPin {
         private val digits = ArrayDeque<Int>()
         var exited = false
             private set
+        var forgotten = false
+            private set
 
         val hasDigit: Boolean get() = digits.isNotEmpty()
 
@@ -146,6 +150,10 @@ object BankPin {
 
         fun exit() {
             exited = true
+        }
+
+        fun forgot() {
+            forgotten = true
         }
 
         fun takeDigit(): Int? = digits.removeFirstOrNull()
@@ -164,8 +172,12 @@ object BankPin {
         interfaceId: Int,
         component: Int,
     ): Boolean {
-        if (interfaceId != PIN_INTERFACE_ID || component !in 6..15) return false
+        if (interfaceId != PIN_INTERFACE_ID || (component !in 6..15 && component != FORGOT_COMPONENT)) return false
         val input = player.attr[INPUT] ?: return false
+        if (component == FORGOT_COMPONENT) {
+            input.forgot()
+            return true
+        }
         input.press(component - 6)
         return true
     }
@@ -207,7 +219,7 @@ object BankPin {
                 lockoutStatement(player)
                 return@queue
             }
-            val entered = enterPin(player, "Bank PIN", "Please enter your PIN using the buttons below.") ?: return@queue
+            val entered = enterPin(player, "Bank PIN", "Please enter your PIN using the buttons below.", known = true) ?: return@queue
             if (!matches(player, entered)) {
                 wrongPin(player)
                 return@queue
@@ -293,6 +305,23 @@ object BankPin {
         player.attr[PENDING_SALT] = salt
         player.attr[PENDING_HASH] = hash(digits, salt)
         player.attr[CHANGE_AT] = now() + recoveryDays(player) * 86400
+    }
+
+    /** Void `requestForgottenDelete`: a forgotten PIN goes without knowing it, but only after the recovery delay. */
+    fun requestForgottenDelete(player: Player) {
+        if (isDeletePending(player)) return
+        clearPending(player)
+        player.attr[DELETE_PENDING] = true
+        player.attr[CHANGE_AT] = now() + recoveryDays(player) * 86400
+    }
+
+    /** Void `forgottenPin`. */
+    private suspend fun QueueTask.forgottenPin(player: Player) {
+        requestForgottenDelete(player)
+        messageBox(
+            "Your PIN will be deleted in ${daysText(pendingDays(player))}. If you remember it, you can cancel the deletion from your " +
+                "Bank PIN settings.",
+        )
     }
 
     /** Void `isEasyGuess`: all the same digit, or a run of adjacent digits. */
@@ -540,7 +569,7 @@ object BankPin {
             lockoutStatement(player)
             return false
         }
-        val entered = enterPin(player, "Bank PIN", "Please enter your PIN using the buttons below.") ?: run {
+        val entered = enterPin(player, "Bank PIN", "Please enter your PIN using the buttons below.", known = true) ?: run {
             openSettings(player)
             return false
         }
@@ -561,15 +590,16 @@ object BankPin {
         player: Player,
         title: String,
         prompt: String,
+        known: Boolean = false,
     ): List<Int>? {
         val input = KeypadInput()
         player.attr[INPUT] = input
         player.openInterface(interfaceId = PIN_INTERFACE_ID, dest = InterfaceDestination.MAIN_SCREEN)
         player.openInterface(parent = PIN_INTERFACE_ID, child = KEYPAD_SLOT, interfaceId = DIGITS_INTERFACE_ID, type = 1)
         player.setVarp(KEYPAD_VARP, 0)
-        player.setVarc(STATE_VARC, 0)
+        player.setVarc(STATE_VARC, if (known) 1 else 0)
         player.setVarc(KEYPAD_VARC, -1)
-        player.setInterfaceEvents(interfaceId = PIN_INTERFACE_ID, component = EVENTS_COMPONENT, range = -1..-1, setting = 0)
+        player.setInterfaceEvents(interfaceId = PIN_INTERFACE_ID, component = FORGOT_COMPONENT, range = -1..-1, setting = if (known) 1 else 0)
         player.setComponentText(PIN_INTERFACE_ID, TITLE_COMPONENT, title)
         player.setComponentText(PIN_INTERFACE_ID, PROMPT_COMPONENT, prompt)
         player.setVarbit(STAGE_VARBIT, 0)
@@ -585,9 +615,14 @@ object BankPin {
         terminateAction = closeKeypad
         val digits = mutableListOf<Int>()
         while (digits.size < PIN_LENGTH) {
-            wait { input.hasDigit || input.exited }
+            wait { input.hasDigit || input.exited || input.forgotten }
             if (input.exited) {
                 terminateAction!!(this)
+                return null
+            }
+            if (input.forgotten && known) {
+                terminateAction!!(this)
+                forgottenPin(player)
                 return null
             }
             while (digits.size < PIN_LENGTH) {
