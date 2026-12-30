@@ -324,9 +324,10 @@ object PohCostumeOsrs {
                 refusal = why
                 continue
             }
-            if (player.inventory.remove(id).hasSucceeded()) {
-                PohStorage.put(player, box.family, id)
+            if (PohStorage.storeFrom(player, box.family, id)) {
                 stored++
+            } else {
+                refusal = "You can't store that item here."
             }
         }
         if (stored == 0) player.message(refusal ?: "You already have that item stored here.")

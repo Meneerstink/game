@@ -37,7 +37,7 @@ class CoxUnclaimedRewardTests {
         val p = player("coxrecover")
         p.attr[CoxRewards.UNCLAIMED] = "24125:1;565:1"
         CoxRewards.recover(p, rejoins = false)
-        assertEquals(listOf(24125 to 1, 565 to 1), CoxStorage.privateItems(p).map { it[0] to it[1] })
+        assertEquals(listOf(24125 to 1, 565 to 1), CoxStorage.privateItems(p).map { it.id to it.amount })
         assertNull(p.attr[CoxRewards.UNCLAIMED])
         CoxRewards.recover(p, rejoins = false)
         assertEquals(2, CoxStorage.privateItems(p).size)
