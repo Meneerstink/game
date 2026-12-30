@@ -29,6 +29,16 @@ class IceDemonRoomTests {
         assertEquals(16, hit.hitmarks.single().damage)
     }
 
+    /** Audit 30-12: a battle pet hit the Ice demon for three times its share, whatever spell or weapon its owner used. */
+    @Test fun `a pet's blow is a third as well, also while its owner casts fire`() {
+        val owner = spellHit(CombatSpell.FIRE_WAVE, 1).source!!
+        val pet = mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true)
+        every { pet.attr } returns AttributeMap().also { it[gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR] = java.lang.ref.WeakReference(owner) }
+        val hit = Hit.Builder().addHit(30, 0).build().also { it.source = pet; it.sourceCombatClass = CombatClass.MAGIC }
+        room.resist(hit)
+        assertEquals(10, hit.hitmarks.single().damage)
+    }
+
     @Test fun `the frozen bar follows the storm and never reaches zero`() {
         kotlin.test.assertEquals(listOf(140, 70, 1, 1, 140), listOf(10000, 5000, 1, -30, 12000).map { IceDemonRoom.stormLifepoints(it, 140) })
     }

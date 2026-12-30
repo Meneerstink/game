@@ -13,6 +13,7 @@ import gg.rsmod.plugins.content.activity.cox.CoxIds
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxRaid
 import gg.rsmod.plugins.content.combat.Combat
+import gg.rsmod.plugins.content.combat.creditedPlayer
 import gg.rsmod.plugins.content.combat.formula.ElementalWeakness
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 
@@ -229,10 +230,11 @@ class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
     }
 
     internal fun resist(hit: Hit) {
-        val p = hit.source as? Player ?: return
+        if (hit.creditedPlayer() == null) return
+        val p = hit.source as? Player // a familiar's or pet's blow is an ordinary one: a third, whatever its owner holds
         val magic = hit.sourceCombatClass == CombatClass.MAGIC
-        val fire = magic && ElementalWeakness.elementOf(p.attr[Combat.CASTING_SPELL]) == ElementalWeakness.Element.FIRE
-        val weapon = p.getEquipment(EquipmentType.WEAPON)?.id
+        val fire = magic && ElementalWeakness.elementOf(p?.attr?.get(Combat.CASTING_SPELL)) == ElementalWeakness.Element.FIRE
+        val weapon = p?.getEquipment(EquipmentType.WEAPON)?.id
         val demonbane = !magic && weapon != null && weapon in DEMONBANE
         // The standard spell formula already adds the 150% elemental weakness before rolling damage.
         // Multiplying a fire hit by 5/2 again made an unboosted base-20 spell hit up to 125 instead of 50.

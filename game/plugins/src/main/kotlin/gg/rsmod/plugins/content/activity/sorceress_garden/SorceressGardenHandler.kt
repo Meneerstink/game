@@ -25,7 +25,7 @@ object SorceressGardenHandler {
         player: Player,
         season: GardenSeason,
     ) {
-        if (player.skills.getMaxLevel(Skills.THIEVING) < season.thievingLevelReq) {
+        if (player.skills.getCurrentLevel(Skills.THIEVING) < season.thievingLevelReq) {
             player.filterableMessage("You need a Thieving level of ${season.thievingLevelReq} to pick the lock of this gate.")
             return
         }
@@ -45,7 +45,7 @@ object SorceressGardenHandler {
             player.filterableMessage("I cannot carry any more.")
             return
         }
-        player.addXp(Skills.THIEVING, season.thievingXp)
+        player.addXp(Skills.FARMING, season.fruitXp) // OSRS Wiki: picking a sq'irk gives Farming experience, Osman gives the Thieving
         leave(player)
     }
 
@@ -127,10 +127,10 @@ object SorceressGardenHandler {
         }
         val energyGain =
             when (season) {
-                GardenSeason.WINTER -> player.runEnergy / 20.0
-                GardenSeason.SPRING -> player.runEnergy / 10.0
-                GardenSeason.AUTUMN -> player.runEnergy * 0.15
-                GardenSeason.SUMMER -> player.runEnergy / 5.0
+                GardenSeason.WINTER -> 5.0
+                GardenSeason.SPRING -> 10.0
+                GardenSeason.AUTUMN -> 15.0
+                GardenSeason.SUMMER -> 20.0
             }
         RunEnergy.renew(player, energyGain)
         player.filterableMessage("You drink some sq'irk juice.")

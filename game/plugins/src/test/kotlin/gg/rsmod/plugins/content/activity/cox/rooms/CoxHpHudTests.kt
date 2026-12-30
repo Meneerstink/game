@@ -56,6 +56,20 @@ class CoxHpHudTests {
         f.set(room, f.type.enumConstants.first { (it as Enum<*>).name == name })
     }
 
+    /** Audit 30-12, OSRS Wiki "Thrall": its damage counts as its summoner's. A battle pet used to cost its owner raid points. */
+    @Test fun `the damage of a pet gives its owner the raid points, and the bar stays on his own target`() {
+        val room = OlmRoom(raid, laid(gg.rsmod.plugins.content.activity.cox.CoxRoom.VASA_NISTIRIO))
+        val left = boss(room, 7555); val right = boss(room, 7553); val a = player("a")
+        val pet = mockk<Npc>(relaxed = true)
+        every { pet.attr } returns gg.rsmod.game.model.attr.AttributeMap().also { it[gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR] = java.lang.ref.WeakReference(a) }
+        fun points() = raid.totalPoints()
+        hit(a, left)
+        val before = points()
+        right.hitModifier!!(Hit.Builder().addHit(20, 0).build().also { it.source = pet; it.sourceCombatClass = gg.rsmod.game.model.combat.CombatClass.MELEE })
+        kotlin.test.assertTrue(points() > before, "no points for the pet's 20 damage")
+        assertEquals("Great Olm - Left Hand", room.hpHud(a)!!.name)
+    }
+
     @Test fun `every raider sees the boss he attacked last, also after a miss, and nobody else does`() {
         val room = OlmRoom(raid, laid(gg.rsmod.plugins.content.activity.cox.CoxRoom.VASA_NISTIRIO))
         val left = boss(room, 7555); val right = boss(room, 7553); val head = boss(room, 7554)

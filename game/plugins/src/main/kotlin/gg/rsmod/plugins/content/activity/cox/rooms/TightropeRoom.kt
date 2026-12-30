@@ -10,6 +10,7 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.activity.cox.CoxIds
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxRaid
+import gg.rsmod.plugins.content.combat.creditedPlayer
 import gg.rsmod.plugins.content.combat.dealHit
 import gg.rsmod.plugins.content.skills.agility.ObstacleApproachFailed
 import gg.rsmod.plugins.content.skills.agility.Render
@@ -98,7 +99,7 @@ class TightropeRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid
 
     /** Guards answer whoever attacks them. */
     override fun incoming(npc: Npc, hit: gg.rsmod.game.model.Hit) {
-        val p = hit.source as? Player ?: return
+        val p = hit.creditedPlayer() ?: return
         if (npc in guards && targetOf[npc] == null) targetOf[npc] = p
     }
 
