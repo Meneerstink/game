@@ -223,7 +223,7 @@ A trinket makes a pet carry as much as the familiar it is named after.
 
 ## Barrows pets
 
-All six are tier 4 battle pets. They attack once every **6 ticks** (3.6 seconds) and fight monsters and, in multi-way combat, players. With a burden trinket they carry and still fight. A pet that is defeated rests for 60 seconds. Every 3 minutes his special move is ready: click the special move bar in your Summoning tab. The same enemy loses levels to a pet at most once in 90 seconds, and is frozen by a pet at most once in 3 minutes.
+They attack once every **6 ticks** (3.6 seconds) and fight monsters and, in multi-way combat, players. With a burden trinket they carry and still fight. A pet that is defeated rests for 60 seconds. Every 3 minutes his special move is ready: click the special move bar in your Summoning tab. The same enemy loses levels to a pet at most once in 90 seconds, and is frozen by a pet at most once in 3 minutes.
 
 You can feed a wounded battle pet in a safe zone or while you or your pet fight a monster, never during a fight with a player, a familiar or another battle pet.
 

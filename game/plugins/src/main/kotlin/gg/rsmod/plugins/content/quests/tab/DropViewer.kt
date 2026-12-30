@@ -165,11 +165,13 @@ object DropViewer {
         if (q.length < 2) return members(player, category).map { card(player, it) }
         val out = ArrayList<Card>()
         for (c in listOf(category) + (Category.values().toList() - category)) {
-            members(player, c).filter { it.title.lowercase().contains(q) }.forEach { out += card(player, it) }
+            members(player, c).filter { DropViewerNames.matches(it.title, it.name, q) }.forEach { out += card(player, it) }
         }
+        // What is meant first ("toa" is the raid, not a tortoise with toad crunchies); the order of the lists stays inside that.
+        out.sortBy { if (DropViewerNames.meant(it.source.title, it.source.name, q)) 0 else 1 }
         if (q.length >= 3) {
             val index = DropSources.itemIndex(player)
-            val items = index.names.filter { it.value.lowercase().contains(q) }.entries.sortedWith(compareBy({ !it.value.lowercase().startsWith(q) }, { it.value.lowercase() }))
+            val items = index.names.filter { DropViewerNames.plain(it.value).contains(DropViewerNames.plain(q)) }.entries.sortedWith(compareBy({ !DropViewerNames.plain(it.value).startsWith(DropViewerNames.plain(q)) }, { it.value.lowercase() }))
             for ((item, name) in items) {
                 for ((s, your, _) in index.sources[item].orEmpty().sortedByDescending { it.second }) {
                     if (out.size >= MAX_FOUND) return out
@@ -422,6 +424,7 @@ object DropViewer {
             DropSources.Kind.TOA -> out += line("Chances", "solo Normal, ${N108Ui.number(DropSources.TOA_REFERENCE_POINTS)} points")
             DropSources.Kind.COX -> out += line("Chances", "solo, ${N108Ui.number(DropSources.COX_REFERENCE_POINTS)} points")
             DropSources.Kind.BARROWS -> out += line("Chances", "with all six brothers killed")
+            DropSources.Kind.CLUE -> out += line("Chances", "for one casket, the amount is per roll")
             else -> {}
         }
         if (place != null && place.entrance) out += line("Map", "shows the entrance")

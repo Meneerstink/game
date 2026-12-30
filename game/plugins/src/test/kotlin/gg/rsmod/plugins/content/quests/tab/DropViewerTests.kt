@@ -341,6 +341,11 @@ class DropViewerTests {
             assertTrue(found.isNotEmpty() && found.all { "graardor" in it.source.name.lowercase() })
             val item = DropSources.itemChances(DropSources.view(player, graardor.source, 1.0)).keys.first { DropSources.itemName(account.world, it).length >= 6 }
             val word = DropSources.itemName(account.world, item)
+            // SPELER-20261229-6: what players call it, with or without the apostrophe, whatever list is open.
+            for ((said, name) in listOf("toa" to "Tombs of Amascut", "cox" to "Chambers of Xeric", "kbd" to "King Black Dragon", "zily" to "Commander Zilyana",
+                "kril" to "K'ril Tsutsaroth", "jad" to "TzTok-Jad", "barrows" to "Barrows chest")) {
+                assertEquals(name.lowercase(), DropViewer.buildCards(player, DropViewer.Category.CLUES, said).first().source.name.lowercase(), said)
+            }
             val droppers = DropViewer.buildCards(player, DropViewer.Category.BOSSES, word)
             assertTrue(droppers.any { it.item == item && it.count.isNotBlank() }, "$word: ${droppers.map { it.source.name }}")
             assertEquals(3 * 93, DropViewer.contentHeight(7))

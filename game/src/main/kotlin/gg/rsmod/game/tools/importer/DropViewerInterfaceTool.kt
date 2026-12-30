@@ -219,9 +219,10 @@ object DropViewerInterfaceTool {
         val search = layer("SEARCH", 0, 35, 10, 30, list, wm = 1, xm = 1)
         text(null, 0, 0, 85, 0, search, fonts.p12, "Search:", ORANGE, hm = 1)
         val box = layer("SEARCH_HIT", 80, 1, 88, 28, search, wm = 1, op = "Search")
-        graphic(0, 0, 8, 0, box, sprite(1124), 1, 1, 1, 1, tiling = true)
-        graphic(0, 0, 4, 0, box, sprite(1123), hm = 1, tiling = true)
-        graphic(0, 0, 4, 0, box, sprite(1125), hm = 1, xm = 2, tiling = true)
+        // Stretched, not tiled: the pieces are 20 high, this field is 28, and tiled a second field began under the first (SPELER-20261229-5).
+        graphic(0, 0, 8, 0, box, sprite(1124), 1, 1, 1, 1)
+        graphic(0, 0, 4, 0, box, sprite(1123), hm = 1)
+        graphic(0, 0, 4, 0, box, sprite(1125), hm = 1, xm = 2)
         rect(0, 0, 0, 0, box, 0x000000, 1, 1, opacity = 255, name = "SEARCH_ON", hidden = true)
         text("SEARCH_TEXT", 6, 0, 30, 0, box, fonts.p12, "*", ORANGE, 1, 1, alignX = 0)
         val clear = layer("SEARCH_CLEAR", 12, 1, 20, 28, search, xm = 2, op = "Clear")

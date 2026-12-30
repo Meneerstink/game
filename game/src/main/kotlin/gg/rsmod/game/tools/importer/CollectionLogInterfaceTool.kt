@@ -212,9 +212,10 @@ object CollectionLogInterfaceTool {
         val row = layer(null, 0, 0, 0, 35, search, wm = 1)
         text(null, 0, 0, 85, 0, row, fonts.p12, "Search:", ORANGE, hm = 1)
         val box = layer("FIELD", 85, 0, 101, 10, row, 1, 1, ym = 1, op = "Search")
-        graphic(0, 0, 8, 0, box, sprite(1124), 1, 1, 1, 1, tiling = true)
-        graphic(0, 0, 4, 0, box, sprite(1123), hm = 1, tiling = true)
-        graphic(0, 0, 4, 0, box, sprite(1125), hm = 1, xm = 2, tiling = true)
+        // Stretched, not tiled: the pieces are 20 high, this field is 28, and tiled a second field began under the first (SPELER-20261229-5).
+        graphic(0, 0, 8, 0, box, sprite(1124), 1, 1, 1, 1)
+        graphic(0, 0, 4, 0, box, sprite(1123), hm = 1)
+        graphic(0, 0, 4, 0, box, sprite(1125), hm = 1, xm = 2)
         rect(0, 0, 0, 0, box, 0x000000, 1, 1, opacity = 255, name = "FIELD_ON", hidden = true)
         text("FIELD_TEXT", 8, 0, 16, 0, box, fonts.p12, "*", ORANGE, 1, 1, alignX = 0)
         layer("FIELD_CLEAR", 0, 0, 0, 0, box, hidden = true)
