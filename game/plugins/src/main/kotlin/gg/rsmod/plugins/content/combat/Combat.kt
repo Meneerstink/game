@@ -209,6 +209,7 @@ object Combat {
         target: Pawn,
     ) {
         SinglesPlus.recordAttack(pawn, target)
+        gg.rsmod.plugins.content.skills.summoning.PetFood.fought(pawn, target)
         // Interruptible actions observe the actual swing, even when a re-armed combat timer stays at the same value.
         pawn.recordAction()
         target.recordAction()

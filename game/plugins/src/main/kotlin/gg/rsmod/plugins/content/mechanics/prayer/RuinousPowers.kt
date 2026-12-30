@@ -543,7 +543,7 @@ object RuinousPowers {
 
     val WRATH_VISUALS =
         object : AncientCurses.WrathVisuals {
-            override fun launch(player: Player, origin: gg.rsmod.game.model.Tile) {
+            override fun launch(player: gg.rsmod.game.model.entity.Pawn, origin: gg.rsmod.game.model.Tile) {
                 player.graphic(WRATH_CLOUD_GFX)
                 WRATH_STREAK_TARGETS.forEach { (dx, dz) ->
                     player.world.spawn(
@@ -555,7 +555,7 @@ object RuinousPowers {
                 }
             }
 
-            override fun blast(player: Player, origin: gg.rsmod.game.model.Tile) {
+            override fun blast(player: gg.rsmod.game.model.entity.Pawn, origin: gg.rsmod.game.model.Tile) {
                 WRATH_SMALL_CLOUD_TILES.forEach { (dx, dz) ->
                     player.world.spawn(gg.rsmod.game.model.TileGraphic(origin.transform(dx, dz), id = WRATH_SMALL_CLOUD_GFX, height = 0))
                 }

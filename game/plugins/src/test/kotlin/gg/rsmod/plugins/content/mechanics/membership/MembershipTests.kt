@@ -158,9 +158,9 @@ class MembershipTests {
     fun `both tiers get the goblin, the sheep and all five trinkets, only Legendary the Barrows pets`() {
         val nobody = player()
         assertFalse(Membership.hasClaims(nobody))
-        // PETSPEC-2912: Scrap, the starter pet, is free for everybody; Sushi Chef and Knockout Bob too (owner 2026-12-29 "2 pets ook open").
+        // PETSPEC-2912: Scrap, the starter pet, is free for everybody; Knockout Bob too (owner 2026-12-29). Sushi Chef is for the Store since 2026-12-30.
         val free = BarrowsPets.claimable(nobody)
-        assertEquals(listOf<Any>(UniquePet.SCRAP, UniquePet.SUSHI_CHEF, UniquePet.KNOCKOUT_BOB), free.toList<Any>())
+        assertEquals(listOf<Any>(UniquePet.SCRAP, UniquePet.KNOCKOUT_BOB), free.toList<Any>())
         val member = player().also { Membership.giveMember(it) }
         val legendary = player().also { Membership.giveLegendary(it, 1) }
         for (p in listOf(member, legendary)) {
@@ -168,18 +168,24 @@ class MembershipTests {
             assertEquals(BurdenTrinkets.Tier.values().toList(), Membership.trinketsToClaim(p))
         }
         assertEquals(free, BarrowsPets.claimable(member), "the Barrows pets are Legendary")
-        assertEquals(9, BarrowsPets.claimable(legendary).size)
+        assertEquals(8, BarrowsPets.claimable(legendary).size)
     }
 
-    /** PETSPEC-2912: Death gives a new player Scrap, once. */
+    /** PETSPEC-2912: Death gives a new player a pet, once. */
     @Test
     fun `the starter pet is given once`() {
         val p = player()
-        val scrap = assertNotNull(UniquePet.SCRAP.variant)
-        assertTrue(DeathsDelegate.giveStarterPet(p))
-        assertTrue(Pets.owns(p, scrap.pet))
-        assertFalse(DeathsDelegate.giveStarterPet(p))
-        assertFalse(BarrowsPets.claimable(p).any { it == UniquePet.SCRAP }, "Perdu has no second one")
+        // PETS-TIERS-3012: one of three, Lil' Chicken too although Perdu does not have him.
+        val three = listOf(UniquePet.SCRAP, UniquePet.KNOCKOUT_BOB, UniquePet.LIL_CHICKEN)
+        assertEquals(three, DeathsDelegate.startersFor(p))
+        assertEquals(three.toSet(), DeathsDelegate.STARTERS.keys)
+        assertFalse(DeathsDelegate.giveStarterPet(p, UniquePet.SUSHI_CHEF))
+        assertTrue(DeathsDelegate.giveStarterPet(p, UniquePet.LIL_CHICKEN))
+        assertTrue(Pets.owns(p, assertNotNull(UniquePet.LIL_CHICKEN.variant).pet))
+        assertTrue(DeathsDelegate.startersFor(p).isEmpty())
+        three.forEach { assertFalse(DeathsDelegate.giveStarterPet(p, it), it.petName) }
+        val scrap = player().also { DeathsDelegate.giveStarterPet(it, UniquePet.SCRAP) }
+        assertFalse(BarrowsPets.claimable(scrap).any { it == UniquePet.SCRAP }, "Perdu has no second one")
     }
 
     @Test

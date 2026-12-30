@@ -1619,14 +1619,14 @@ object AncientCurses {
      * the 667 purple blast ([CURSE_WRATH_VISUALS]).
      */
     interface WrathVisuals {
-        fun launch(player: Player, origin: Tile)
+        fun launch(player: Pawn, origin: Tile)
 
-        fun blast(player: Player, origin: Tile)
+        fun blast(player: Pawn, origin: Tile)
     }
 
     val CURSE_WRATH_VISUALS =
         object : WrathVisuals {
-            override fun launch(player: Player, origin: Tile) {
+            override fun launch(player: Pawn, origin: Tile) {
                 // Novite sends the outer ring as eight map projectiles immediately on death. The first
                 // diagonal uses start height 24; the remaining seven use 41.
                 WRATH_OUTER_OFFSETS.forEachIndexed { index, (dx, dz) ->
@@ -1647,7 +1647,7 @@ object AncientCurses {
                 }
             }
 
-            override fun blast(player: Player, origin: Tile) {
+            override fun blast(player: Pawn, origin: Tile) {
                 player.graphic(WRATH_CENTRE_GFX)
                 (WRATH_OUTER_OFFSETS + WRATH_INNER_OFFSETS).forEach { (dx, dz) ->
                     player.world.spawn(TileGraphic(origin.transform(dx, dz), id = WRATH_RING_GFX, height = 0))

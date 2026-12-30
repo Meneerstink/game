@@ -79,10 +79,10 @@ object DonatorPetTool {
          */
         val fights: Boolean get() = unique || sourceNpc in 2025..2030
 
-        /** With a burden trinket. PETSPEC-2912 (owner 2026-12-29, names): a fighting pet is "<name> Prime", any other pet stays "Upgraded <name>". */
-        val upgradedName: String get() = if (fights) "$name Prime" else "Upgraded $name"
+        /** With a burden trinket: "Upgr. <name>", as every other pet (owner 2026-12-30). */
+        val upgradedName: String get() = BurdenTrinketTool.UPGRADED + name
 
-        /** PETSPEC-2912: the opcode 102 headicon of the pets that pray ([gg.rsmod.plugins.content.skills.summoning.PetPrayers]); -1 = none. */
+        /** PETSPEC-2912: the opcode 102 headicon of the pets that pray, in [QueenPetTool.FORMS] since they only pray in a fight; -1 = none. */
         val headIcon: Int get() = HEAD_ICONS[key] ?: -1
 
         /** PETGLOED-2912: the graphic of the light on the floor under him ([PetGlowTool]); -1 = none. */
@@ -396,7 +396,7 @@ object DonatorPetTool {
     /** Soul Split over the Witch, Ruinous Purge over Cold Blooded (gg.rsmod.plugins.api.PrayerIcon). */
     val HEAD_ICONS = mapOf("spooky_queen" to 32, "cold_blooded" to 20)
     /** The other bodies of a pet in [QueenPetTool.FORMS_TABLE], by the start of their name there. */
-    private val FORMS = mapOf("Haunted Queen" to "ghost_faded", "Hopeless creature" to "hopeless_")
+    private val FORMS = mapOf("Haunted Queen" to "ghost_faded", "Hopeless creature" to "hopeless_", "Witch" to "spooky_queen_prays", "Cold Blooded" to "cold_blooded_prays", "Death" to "death_prays")
     const val REMOTES_TABLE = "data/cfg/pets/pet_remotes.tsv"
     val REMOTE_OPTIONS = listOf("Use effect", "Use special")
 
@@ -539,7 +539,6 @@ object DonatorPetTool {
         }
         if (heads.isNotEmpty()) out.write(modelList(heads, 60, ModelArchive.NPC_WIDE_HEADS))
         if (pet.bas >= 0) out.write(byteArrayOf(127, (pet.bas ushr 8).toByte(), pet.bas.toByte()))
-        if (pet.headIcon >= 0) out.write(byteArrayOf(102, (pet.headIcon ushr 8).toByte(), pet.headIcon.toByte()))
         if (pet.glow >= 0) out.write(PetGlowTool.param(pet.glow))
         out.write(141)
         out.write(0)
@@ -1169,7 +1168,7 @@ object DonatorPetTool {
         commit(mutations, apply, "ICON")
     }
 
-    /** PETSPEC-2912: the praying pets get their headicon, the follower and its copy with a trinket, in place. */
+    /** PETS-TIERS-3012: the praying pets lose the headicon they always had, the follower and its copy with a trinket: only the shape of [QueenPetTool.FORMS] has it. */
     private fun headIcons(apply: Boolean) {
         val mutations = ArrayList<CacheMutation>()
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
@@ -1181,13 +1180,13 @@ object DonatorPetTool {
                     val current = requireNotNull(library.data(INDEX_NPC, id ushr 7, id and 0x7F)) { "npc $id missing" }
                     val out = ByteArrayOutputStream(current.size + 4)
                     segments(current).filter { it.opcode != 102 }.forEach { out.write(current, it.start, it.end - it.start) }
-                    out.write(byteArrayOf(102, (pet.headIcon ushr 8).toByte(), pet.headIcon.toByte(), 0))
+                    out.write(0)
                     val next = out.toByteArray()
                     if (next.contentEquals(current)) continue
                     val before = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(current)) }
                     val after = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(next)) }
                     check(after.name == before.name && after.size == before.size && after.options.toList() == before.options.toList()) { "npc $id does not decode back" }
-                    println("PLAN npc $id '${after.name}' headicon ${pet.headIcon}")
+                    println("PLAN npc $id '${after.name}' headicon off")
                     mutations += CacheMutation(INDEX_NPC, id ushr 7, id and 0x7F, next, "PETSPEC headicon npc $id", CacheItemProbeTool.sha1(current))
                 }
             }

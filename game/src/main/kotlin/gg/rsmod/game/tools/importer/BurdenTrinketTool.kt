@@ -53,9 +53,92 @@ object BurdenTrinketTool {
             "build" -> build(File(requireNotNull(args.getOrNull(1)) { "build <meshFile> [--apply]" }), "--apply" in args)
             "npcs" -> upgradedNpcs("--apply" in args)
             "items" -> upgradedItems("--apply" in args)
+            "names" -> names("--apply" in args)
             "remodel" -> remodel(File(requireNotNull(args.getOrNull(1)) { "remodel <meshFile> [--apply]" }), "--apply" in args)
             else -> error("Usage: dump <outFile> | build <meshFile> [--apply] | npcs [--apply]")
         }
+    }
+
+    /** What an upgraded pet's name starts with (owner 2026-12-30: "upgr. dan petnaam", for every pet), as BurdenTrinkets.UPGRADED on the server. */
+    const val UPGRADED = "Upgr. "
+
+    /** Every upgraded follower and item in the two tables gets the name of its pet with [UPGRADED] in front, in place; the tables too. */
+    private fun names(apply: Boolean) {
+        val mutations = ArrayList<CacheMutation>()
+        val tables = LinkedHashMap<String, String>()
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        try {
+            fun npc(id: Int) = requireNotNull(library.data(NpcOptionsTool.INDEX_NPC, id ushr 7, id and 0x7F)) { "npc $id missing" }
+
+            fun item(id: Int) = requireNotNull(library.data(INDEX_ITEM, id ushr 8, id and 0xFF)) { "item $id missing" }
+
+            fun decode(
+                id: Int,
+                bytes: ByteArray,
+            ) = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(bytes)) }
+
+            fun table(
+                path: String,
+                rename: (Int, Int) -> String,
+            ) {
+                tables[path] =
+                    File(path).readText().split("\n").joinToString("\n") { line ->
+                        if (line.isBlank() || line.startsWith("#")) return@joinToString line
+                        val cells = line.trimEnd('\r').split('\t')
+                        (cells.take(2) + rename(cells[0].trim().toInt(), cells[1].trim().toInt())).joinToString("\t") + if (line.endsWith('\r')) "\r" else ""
+                    }
+            }
+            table(UPGRADES_TABLE) { base, id ->
+                val current = npc(id)
+                val before = decode(id, current)
+                val name = UPGRADED + decode(base, npc(base)).name
+                if (before.name != name) {
+                    val next = NpcRenameTool.rename(current, name).renamed
+                    val after = decode(id, next)
+                    check(after.name == name && after.size == before.size && after.options.toList() == before.options.toList()) { "npc $id does not decode back" }
+                    println("PLAN npc $id '${before.name}' -> '$name'")
+                    mutations += CacheMutation(NpcOptionsTool.INDEX_NPC, id ushr 7, id and 0x7F, next, "UPGR npc $id", CacheItemProbeTool.sha1(current))
+                }
+                name
+            }
+            table(ITEM_UPGRADES_TABLE) { base, id ->
+                val current = item(id)
+                val was = ItemDefCodec.readName(current)
+                val name = UPGRADED + requireNotNull(ItemDefCodec.readName(item(base))) { "item $base has no name" }
+                if (was != name) {
+                    val next = ItemDefCodec.cloneWithOverrides(current, mapOf(2 to name))
+                    check(ItemDefCodec.readName(next) == name) { "item $id does not decode back" }
+                    println("PLAN item $id '$was' -> '$name'")
+                    mutations += CacheMutation(INDEX_ITEM, id ushr 8, id and 0xFF, next, "UPGR item $id", CacheItemProbeTool.sha1(current))
+                }
+                name
+            }
+        } finally {
+            library.close()
+        }
+        println("NAMES ${mutations.size} to write")
+        if (mutations.isNotEmpty()) {
+            val transaction = CacheTransaction(targets = OsrsItemImportTool.TARGETS, mutations = mutations)
+            val plan = transaction.preflight()
+            val errors = transaction.blockingErrors(plan)
+            errors.forEach { println("  BLOCKING: $it") }
+            check(errors.isEmpty()) { "preflight blocked; nothing written" }
+            if (!apply) {
+                println("DRY_RUN transaction=${transaction.id}")
+                return
+            }
+            val applied = transaction.apply(plan)
+            val problems = transaction.verify()
+            if (problems.isNotEmpty()) {
+                problems.forEach { println("  VERIFY_FAILURE: $it") }
+                println("ROLLED_BACK ${transaction.rollback()}")
+                error("transaction ${transaction.id} failed verification and was rolled back")
+            }
+            println("APPLIED transaction=${applied.transactionId} writes=${applied.applied} VERIFY_OK")
+        }
+        if (!apply) return
+        tables.forEach { (path, text) -> if (File(path).readText() != text) File(path).writeText(text) }
+        println("TABLES up to date")
     }
 
     const val PETS_TABLE = "data/cfg/pets/pets.tsv"
@@ -110,7 +193,7 @@ object BurdenTrinketTool {
                 val id = FIRST_UPGRADED_NPC + i
                 val bytes = requireNotNull(library.data(NpcOptionsTool.INDEX_NPC, base ushr 7, base and 0x7F)) { "pet npc $base missing" }
                 val before = gg.rsmod.game.fs.def.NpcDef(base).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(bytes)) }
-                val name = "Upgraded ${before.name}"
+                val name = UPGRADED + before.name
                 val options = upgradedOptions(before.options.toList().take(5))
                 val renamed = NpcRenameTool.rename(NpcOptionsTool.withOptions(bytes, options), name).renamed
                 val after = gg.rsmod.game.fs.def.NpcDef(id).also { it.decode(io.netty.buffer.Unpooled.wrappedBuffer(renamed)) }
@@ -293,7 +376,7 @@ object BurdenTrinketTool {
                 val id = FIRST_UPGRADED_ITEM + i
                 val bytes = requireNotNull(library.data(INDEX_ITEM, base ushr 8, base and 0xFF)) { "pet item $base missing" }
                 val baseName = requireNotNull(ItemDefCodec.readName(bytes)) { "pet item $base has no name" }
-                val name = "Upgraded $baseName"
+                val name = UPGRADED + baseName
                 val copy = ItemDefCodec.cloneWithOverrides(bytes, mapOf(2 to name), removedOpcodes = setOf(97, 98, 121, 122))
                 check(ItemDefCodec.readName(copy) == name) { "item $base -> $id: name did not take" }
                 val current = library.data(INDEX_ITEM, id ushr 8, id and 0xFF)

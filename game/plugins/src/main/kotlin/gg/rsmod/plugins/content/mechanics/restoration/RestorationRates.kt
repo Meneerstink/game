@@ -63,9 +63,9 @@ object RestorationRates {
 
     fun loweredDue(player: Player): Int = advance(player, LOWERED_PROGRESS, loweredStatRate(player))
 
-    // Fixed-point progress preserves a half tick when attuning or unattuning Preservation.
+    // Fixed-point progress preserves a part of a tick when attuning or unattuning Preservation.
     fun boostDecayUnits(player: Player): Int =
-        if (Sigils.effective(player, Sigil.PRESERVATION)) 1 else SigilBalance.PRESERVATION_DECAY_DIVISOR
+        if (Sigils.effective(player, Sigil.PRESERVATION)) SigilBalance.PRESERVATION_DECAY_UNITS else SigilBalance.PRESERVATION_DECAY_DIVISOR
 
     fun boostedDue(player: Player): Int =
         advance(player, BOOSTED_PROGRESS, boostDecayUnits(player), CYCLE * SigilBalance.PRESERVATION_DECAY_DIVISOR)

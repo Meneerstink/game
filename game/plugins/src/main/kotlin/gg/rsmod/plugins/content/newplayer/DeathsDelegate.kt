@@ -15,6 +15,7 @@ import gg.rsmod.plugins.content.areas.deathsoffice.DeathsOfficeArea
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.mechanics.identitykit.CharacterCreatorRules
 import gg.rsmod.plugins.content.skills.summoning.PetAccess
+import gg.rsmod.plugins.content.skills.summoning.PetTiers
 import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.skills.summoning.UniquePet
 
@@ -64,17 +65,49 @@ object DeathsDelegate {
             "And if you have a skull over your head, teleporting or logging out takes six seconds. Don't wait until the last moment.",
         )
 
-    /** PETSPEC-2912 (owner 2026-12-29, the free starter pet): Scrap comes along from here; Perdu has him for whoever started before. */
-    const val STARTER_PET = "One more thing: take this dog. He has eaten my scythe twice, and I want him gone. His name is Scrap."
+    /** PETS-TIERS-3012 (owner 2026-12-30): a new player takes one of three ([PetTiers.STARTERS]); a pet that is closed is not offered. */
+    const val STARTER_PET = "One more thing: these three are always under my feet, and I want one of them gone. Which one are you taking?"
+    const val CHOOSE_STARTER = "Choose your battle pet"
 
-    /** Scrap, once; nothing when he has him already (a relog in the middle of the welcome). */
-    fun giveStarterPet(player: Player): Boolean {
-        val scrap = UniquePet.SCRAP
-        if (PetAccess.of(scrap) != PetAccess.GRATIS) return false
-        val variant = scrap.variant ?: return false
-        if (Pets.owns(player, variant.pet)) return false
+    /** What the player reads to choose by, and what the Delegate says about the one he takes. */
+    val STARTERS: Map<UniquePet, Pair<String, String>> =
+        mapOf(
+            UniquePet.SCRAP to ("Scrap, a bulldog that bites" to "Scrap. He has eaten my scythe twice. Don't let him near yours."),
+            UniquePet.KNOCKOUT_BOB to ("Knockout Bob, a clown that boxes" to "Knockout Bob. Stand in front of him, never behind him. You'll find out why."),
+            UniquePet.LIL_CHICKEN to ("Lil' Chicken, a bird that casts spells" to "Lil' Chicken. He thinks he's an evil god. Just nod."),
+        )
+
+    /** The pets [player] may choose from; none when he has one already (a relog in the middle of the welcome). */
+    fun startersFor(player: Player): List<UniquePet> {
+        val open = PetTiers.STARTERS.filter { it.variant != null && PetAccess.of(it).mayBringOut(player) }
+        return if (open.any { Pets.owns(player, it.variant!!.pet) }) emptyList() else open
+    }
+
+    /** [pet], once. */
+    fun giveStarterPet(
+        player: Player,
+        pet: UniquePet,
+    ): Boolean {
+        if (pet !in startersFor(player)) return false
+        val variant = pet.variant ?: return false
         Pets.award(player, variant.pet, variant.item, purchased = true)
         return true
+    }
+
+    /** The welcome holds him, so he can't walk away from the choice; should the window close without one, it comes back. */
+    private suspend fun chooseStarterPet(task: QueueTask) = with(task) {
+        val pets = startersFor(player)
+        if (pets.isEmpty()) return@with
+        chatNpc(STARTER_PET, npc = NPC)
+        var pick = 0
+        while (pick !in 1..pets.size) {
+            if (terminated || !player.isOnline) return@with
+            pick = options(*pets.map { STARTERS.getValue(it).first }.toTypedArray(), title = CHOOSE_STARTER)
+            if (pick !in 1..pets.size) wait(1)
+        }
+        val pet = pets[pick - 1]
+        chatNpc(STARTERS.getValue(pet).second, npc = NPC)
+        giveStarterPet(player, pet)
     }
 
     const val FAREWELL = "Now off you go. Nigel is waiting in Lumbridge, and he'll tell you the rest. Death will be seeing you."
@@ -119,8 +152,7 @@ object DeathsDelegate {
         chatNpc(INTRO, npc = NPC)
         chatPlayer(PLAYER_REPLY)
         RULES.forEach { chatNpc(it, npc = NPC) }
-        chatNpc(STARTER_PET, npc = NPC)
-        giveStarterPet(player)
+        chooseStarterPet(this)
         chatNpc(FAREWELL, npc = NPC)
         player.resetFacePawn()
         teleportOn(this)

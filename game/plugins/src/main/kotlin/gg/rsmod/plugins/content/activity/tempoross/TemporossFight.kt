@@ -225,7 +225,8 @@ class TemporossFight(val cove: TemporossCove) {
 
     private fun reward(sailor: Sailor, time: Int) {
         val player = sailor.player
-        val earned = Tempoross.permitsFor(sailor.points)
+        // The Hoarding sigil promised this too, and only did Pest Control (found 2026-12-30).
+        val earned = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilSkilling.hoardingReward(player, Tempoross.permitsFor(sailor.points))
         player.attr[Tempoross.PERMITS] = (Tempoross.permits(player) + earned).coerceAtMost(Tempoross.MAX_PERMITS)
         player.attr[Tempoross.KILLS] = Tempoross.kills(player) + 1
         player.message("<col=$PINK>The skies clear as Tempoross retreats to the depths.</col>")

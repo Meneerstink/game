@@ -874,15 +874,16 @@ object Familiar {
         despawnWithAnimation(npc, despawnAnim)
     }
 
-    /** [animation], and the npc is gone three ticks later. */
+    /** [animation], and the npc is gone [ticks] later. */
     internal fun despawnWithAnimation(
         npc: Npc,
         animation: Int,
+        ticks: Int = 3,
     ) {
         npc.animate(animation)
         val world = npc.world
         world.queue {
-            wait(3)
+            wait(ticks)
             world.remove(npc)
         }
     }

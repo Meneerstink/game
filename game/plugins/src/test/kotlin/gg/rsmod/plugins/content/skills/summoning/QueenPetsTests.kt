@@ -126,7 +126,7 @@ class QueenPetsTests {
         for (four in FOUR) for (target in listOf(mockk<Npc>(relaxed = true), mockk<Player>(relaxed = true))) {
             val skeletons = if (four.special == FightingPet.Special.RAISE) PetCompanions.SKELETONS else 0
             val extra = BarrowsPets.maxHit(pet, four, target, special = true) + skeletons - BarrowsPets.maxHit(pet, four, target, special = false)
-            assertTrue(extra in 0..BarrowsPets.SPECIAL_EXTRA, "${four.petName}: +$extra")
+            assertTrue(extra in 0..3, "${four.petName}: +$extra")
         }
     }
 
@@ -139,6 +139,21 @@ class QueenPetsTests {
         assertEquals(gg.rsmod.game.model.MovementQueue.StepType.FORCED_RUN, PetCompanions.pace(place.transform(-3, 0), place), "he runs: so do they")
         assertTrue(PetCompanions.SKELETON_SWINGS * PetCompanions.SKELETON_SPEED >= 15, "nine seconds at least")
         assertTrue(PetCompanions.SKELETON_SWINGS >= PetCompanions.SKELETONS, "each has a round in which it can hurt")
+    }
+
+    /** SPELER-20261230-7 ("zo chases ze hun enemy niet zo goed"): each had a side of its own and ran round him, or stood still beside him. */
+    @Test
+    fun `each skeleton goes to the side of its enemy it is nearest to`() {
+        val enemy = gg.rsmod.game.model.Tile(3200, 3200)
+        val free = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1, -1 to -1, 1 to 1, -1 to 1, 1 to -1).map { (x, z) -> enemy.transform(x, z) }
+        // He walked east: all three are behind him, none has to go to the far side.
+        val behind = listOf(enemy.transform(-2, 0), enemy.transform(-2, 1), enemy.transform(-2, -1))
+        val sides = PetCompanions.sides(behind, free)
+        assertEquals(listOf(enemy.transform(-1, 0), enemy.transform(-1, 1), enemy.transform(-1, -1)), sides)
+        assertEquals(free.take(3), PetCompanions.sides(free.take(3), free), "who is beside him stays there")
+        assertEquals(listOf(free[0], free[0], free[0]), PetCompanions.sides(behind, free.take(1)), "one way to reach him")
+        assertEquals(behind, PetCompanions.sides(behind, emptyList()), "no way to reach him")
+        assertTrue(PetCompanions.SKELETON_STAYS >= PetCompanions.SKELETON_SWINGS * PetCompanions.SKELETON_SPEED + PetCompanions.SKELETONS)
     }
 
     @Test

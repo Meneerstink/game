@@ -15,8 +15,7 @@ object ClueRewardView {
             val high = rows.maxOf { it.maximum }
             val chance = catalogue.casketChance(tier, osrs, rolls)
             val normal = catalogue.casketChance(tier, osrs, rolls, catalogue.normalOutcomes)
-            DropSources.Line("clue:$osrs", item, name(item), if (low == high) "$low" else "$low-$high", chance, normal,
-                note = "${rolls.first}-${rolls.last} rolls; quantity per roll")
+            DropSources.Line("clue:$osrs", item, name(item), if (low == high) "$low" else "$low-$high", chance, normal)
         }
 
     fun view(player: Player, tier: ClueScrollTier, rolls: IntRange = tier.rewardRolls, includeMimic: Boolean = true): DropSources.View {
@@ -44,12 +43,14 @@ object ClueRewardView {
             gg.rsmod.plugins.content.areas.watson.MimicEncounter.ready(world)) {
             val chance = gg.rsmod.plugins.content.areas.watson.MimicCaskets.chance(player, tier)
             val normal = 1.0 / if (tier == ClueScrollTier.ELITE) 35 else 15
-            // Conversion replaces the whole opening, including once-per-casket extras.
+            // Conversion replaces the whole opening, including once-per-casket extras. With the guaranteed Mimic next every chance here was nothing
+            // ("-", SPELER-20261229-7): then the caskets after it count.
+            val converted = if (chance >= 1.0) normal else chance
             // Its rewards are shown on the separate post-fight Mimic source.
             for (index in entries.indices) {
                 val line = entries[index]
                 entries[index] = DropSources.Line(line.key, line.item, line.name, line.quantity,
-                    line.your * (1.0 - chance), line.normal * (1.0 - normal), line.tag, line.kids, line.note, line.sub)
+                    line.your * (1.0 - converted), line.normal * (1.0 - normal), line.tag, line.kids, line.note, line.sub)
             }
             val mimic = checkNotNull(ClueItems.local(23184))
             entries += DropSources.Line("clue:mimic", mimic, DropSources.itemName(world, mimic), "1", chance, normal,

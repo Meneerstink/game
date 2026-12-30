@@ -31,24 +31,21 @@ class FunnyPetsTests {
 
     @Test
     fun `the six are a little weaker than the others, only the penguin casts`() {
-        for (pet in funny) assertEquals(listOf(4, 3, 6, 300), listOf(pet.maxHit, pet.maxHitPlayers, pet.speed, pet.hitpoints), pet.petName)
+        for (pet in funny) assertEquals(listOf(2, 4, 3, 6), listOf(pet.tier, pet.maxHit, pet.maxHitPlayers, pet.speed), pet.petName)
         assertEquals(listOf(UniquePet.YOURE_FIRED), funny.filter { it.combatClass != CombatClass.MELEE })
         assertEquals(CombatClass.MAGIC, UniquePet.YOURE_FIRED.combatClass)
     }
 
     @Test
-    fun `the crossbows stay at 3 cycles and do as much in the same time as the strongest pet`() {
+    fun `the crossbows stay at 3 cycles and do a little more in the same time than any other pet`() {
         val pet = UniquePet.DEATH
         assertEquals(3, pet.speed)
         assertEquals(ArchiveWeapons.baseSpeed(false), pet.speed)
-        val dharok = BarrowsPets.Brother.DHAROK
-        assertEquals(damage(dharok.maxHit, dharok.speed), damage(pet.maxHit, pet.speed))
-        assertEquals(4.0, damage(pet.maxHitPlayers, pet.speed))
-        for (other in FightingPet.ALL.filter { it != pet && it != dharok }) {
+        assertEquals(4 to 3, pet.maxHit to pet.maxHitPlayers)
+        for (other in FightingPet.ALL.filter { it != pet }) {
             assertTrue(damage(pet.maxHit, pet.speed) > damage(other.maxHit, other.speed), other.petName)
             assertTrue(damage(pet.maxHitPlayers, pet.speed) > damage(other.maxHitPlayers, other.speed), other.petName)
         }
-        assertTrue(damage(pet.maxHitPlayers, pet.speed) <= damage(dharok.maxHitPlayers, dharok.speed))
     }
 
     @Test
@@ -60,10 +57,10 @@ class FunnyPetsTests {
     }
 
     @Test
-    fun `she casts both ices, per minute no more often than Durial321`() {
+    fun `she casts both ices, one in twenty-four`() {
         val pet = UniquePet.DEATH
         val chance = BarrowsPets.iceChance(pet)
-        assertEquals(BarrowsPets.DURIAL_ICE_CHANCE * 6, chance * pet.speed)
+        assertEquals(24, chance)
         val world = mockk<World>(relaxed = true)
         every { world.random(chance - 1) } returns 0
         every { world.random(1) } returnsMany listOf(0, 1)

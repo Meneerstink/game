@@ -48,8 +48,8 @@ class RingOfDuelingTests {
         assertTrue("Ferox Enclave" in RingOfDueling.DESTINATIONS)
     }
 
-    @Test fun `eternal jeweller preserves final charge on half of rolls and spends it once otherwise`() {
-        for (equipped in listOf(false, true)) for (roll in listOf(0.499999, 0.5)) {
+    @Test fun `eternal jeweller preserves final charge on a quarter of rolls and spends it once otherwise`() {
+        for (equipped in listOf(false, true)) for (roll in listOf(0.249999, 0.25)) {
             val p = player()
             p.attr[gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.ATTUNED] = "12"
             every { p.world.randomDouble() } returns roll
@@ -58,7 +58,7 @@ class RingOfDuelingTests {
             val ring = Item(Items.RING_OF_DUELLING_1)
             container[slot] = ring
             assertTrue(RingOfDueling.spend(p, ring, slot, equipped))
-            if (roll < 0.5) {
+            if (roll < 0.25) {
                 assertSame(ring, container[slot], "saved final charge keeps exactly the same ring")
             } else {
                 assertNull(container[slot], "spent final charge disappears")

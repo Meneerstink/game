@@ -139,9 +139,11 @@ object DropViewer {
         return items.count { CollectionLog.has(player, it) } to items.size
     }
 
-    private fun card(player: Player, s: DropSources.Source): Card {
+    /** [found] = by a search over all the lists: there a boss and the same boss in a breach stand side by side, so the second one says so. */
+    private fun card(player: Player, s: DropSources.Source, found: Boolean = false): Card {
         val (have, total) = progress(player, s)
         val level = when {
+            found && s.kind == DropSources.Kind.BREACH -> "In a breach"
             s.level > 0 -> "Level: <col=ffffff>${s.level}</col>"
             s.kind == DropSources.Kind.TOA || s.kind == DropSources.Kind.COX -> "Raid"
             else -> ""
@@ -165,11 +167,13 @@ object DropViewer {
         if (q.length < 2) return members(player, category).map { card(player, it) }
         val out = ArrayList<Card>()
         for (c in listOf(category) + (Category.values().toList() - category)) {
-            members(player, c).filter { it.title.lowercase().contains(q) }.forEach { out += card(player, it) }
+            members(player, c).filter { DropViewerNames.matches(it.title, it.name, q) }.forEach { out += card(player, it, found = true) }
         }
+        // What is meant first ("toa" is the raid, not a tortoise with toad crunchies); the order of the lists stays inside that.
+        out.sortBy { if (DropViewerNames.meant(it.source.title, it.source.name, q)) 0 else 1 }
         if (q.length >= 3) {
             val index = DropSources.itemIndex(player)
-            val items = index.names.filter { it.value.lowercase().contains(q) }.entries.sortedWith(compareBy({ !it.value.lowercase().startsWith(q) }, { it.value.lowercase() }))
+            val items = index.names.filter { DropViewerNames.plain(it.value).contains(DropViewerNames.plain(q)) }.entries.sortedWith(compareBy({ !DropViewerNames.plain(it.value).startsWith(DropViewerNames.plain(q)) }, { it.value.lowercase() }))
             for ((item, name) in items) {
                 for ((s, your, _) in index.sources[item].orEmpty().sortedByDescending { it.second }) {
                     if (out.size >= MAX_FOUND) return out
@@ -422,6 +426,7 @@ object DropViewer {
             DropSources.Kind.TOA -> out += line("Chances", "solo Normal, ${N108Ui.number(DropSources.TOA_REFERENCE_POINTS)} points")
             DropSources.Kind.COX -> out += line("Chances", "solo, ${N108Ui.number(DropSources.COX_REFERENCE_POINTS)} points")
             DropSources.Kind.BARROWS -> out += line("Chances", "with all six brothers killed")
+            DropSources.Kind.CLUE -> out += line("Chances", "for one casket, the amount is per roll")
             else -> {}
         }
         if (place != null && place.entrance) out += line("Map", "shows the entrance")
@@ -547,19 +552,20 @@ object DropViewer {
     }
 
     /** A row's name as drawn: its text (lines joined with <br>), font and amount. */
-    class RowText(val text: String, val font: String, val cut: Boolean, val amount: String)
+    class RowText(val text: String, val font: String, val cut: Boolean, val amount: String, val note: String? = null)
 
     /** The name in p12 on one line with the amount written out; else the amount in thousands; else the name smaller, then on two lines. */
     fun rowText(world: World, l: DropSources.Line, level: Int): RowText {
-        val name = l.name + (l.note?.let { " ($it)" } ?: "")
+        // SPELER-20261230-9: an explanation that does not fit behind the name stood there cut off, twice as high; it goes to the mouse-over text.
+        val full = l.name + (l.note?.let { " ($it)" } ?: "")
         val amounts = if (l.tag == DropSources.Tag.TABLE) listOf("") else listOf(qtyLabel(l.quantity), qtyText(world, l.quantity)).distinct()
         fun room(amount: String) = nameRoom(level, if (amount.isEmpty()) 0 else N108Ui.textWidth(world, "p12_full", amount))
-        for (font in listOf("p12_full", "p11_full")) {
-            for (amount in amounts) if (N108Ui.textWidth(world, font, name) <= room(amount)) return RowText(name, font, false, amount)
+        for ((name, note) in listOf(full to null, l.name to l.note).distinct()) for (font in listOf("p12_full", "p11_full")) {
+            for (amount in amounts) if (N108Ui.textWidth(world, font, name) <= room(amount)) return RowText(name, font, false, amount, note)
         }
         for (amount in amounts) {
-            val (text, cut) = wrapTwo(world, "p11_full", name, room(amount))
-            if (!cut || amount == amounts.last()) return RowText(text, "p11_full", cut, amount)
+            val (text, cut) = wrapTwo(world, "p11_full", l.name, room(amount))
+            if (!cut || amount == amounts.last()) return RowText(text, "p11_full", cut, amount, l.note)
         }
         error("a row has an amount")
     }
@@ -589,7 +595,8 @@ object DropViewer {
     /** The mouse-over text of a row: a cut name in full, a drop table's explanation, the normal chance. */
     fun tipOf(l: DropSources.Line, text: RowText): List<String> =
         listOfNotNull(
-            if (text.cut) l.name + (l.note?.let { " ($it)" } ?: "") else null,
+            if (text.cut) l.name else null,
+            text.note,
             l.sub,
             "Normal chance: ${N108Ui.chance(l.normal)}",
         )

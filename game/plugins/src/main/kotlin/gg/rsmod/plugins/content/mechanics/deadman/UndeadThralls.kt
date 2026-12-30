@@ -16,10 +16,8 @@ object UndeadThralls {
     const val COOLDOWN_TICKS = 17 // 10 seconds rounded up to the next server tick
     const val ATTACK_TICKS = 4
 
-    /** Owner 23-11 S49: floor(3 x 1.5) = max hit 4, otherwise 3. */
-    fun maxHit(player: Player): Int =
-        if (gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(player,
-                gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.THE_AUGMENTED_THRALL)) 4 else 3
+    /** It was 4 with the Augmented Thrall, a sigil the owner retired on 2026-12-30. */
+    const val MAX_HIT = 3
     enum class Choice(val sourceNpc: Int, val hit: HitType) { ZUK(15569, HitType.MELEE), KAL(15570, HitType.RANGE), WISP(15571, HitType.MAGIC) }
     /** Asset/path adapter is installed only after range, sequences and projectile timing are evidenced by Claude. */
     interface Appearance {
@@ -64,7 +62,7 @@ object UndeadThralls {
                     if (age % ATTACK_TICKS == ATTACK_TICKS - 1 && target != null && look.reach(actor, target, choice)) {
                         val delay = look.attack(actor, target, choice)
                         require(delay >= 0)
-                        val damage = player.world.random.nextInt(maxHit(player) + 1)
+                        val damage = player.world.random.nextInt(MAX_HIT + 1)
                         actor.dealHit(target = target, minHit = damage - 0.1, maxHit = damage.toDouble(), landHit = true, delay = delay, hitType = choice.hit)
                     }
                 }

@@ -54,23 +54,33 @@ object Retribution {
 
         val killer = player.attr[KILLER_ATTR]?.get()
         val multi = player.tile.isMulti(world)
-        player.graphic(GRAPHIC)
+        show(player)
 
         for (dx in -1..1) {
             for (dz in -1..1) {
                 if (dx == 0 && dz == 0) continue
                 val tile = player.tile.transform(dx, dz)
-                world.spawn(
-                    player.createProjectile(
-                        tile, SPLASH, startHeight = SPLASH_HEIGHT, endHeight = SPLASH_HEIGHT, angle = 0, steepness = 0,
-                        delay = SPLASH_DELAY, lifespan = SPLASH_DELAY + SPLASH_FLIGHT,
-                    ),
-                )
                 if (multi) {
                     hitAllAt(world, tile, player, damage)
                 } else if (killer != null && killer.tile == tile) {
                     killer.hit(damage = damage, delay = 1, source = player)
                 }
+            }
+        }
+    }
+
+    /** The blast around [caster], without its hits. */
+    fun show(caster: Pawn) {
+        caster.graphic(GRAPHIC)
+        for (dx in -1..1) {
+            for (dz in -1..1) {
+                if (dx == 0 && dz == 0) continue
+                caster.world.spawn(
+                    caster.createProjectile(
+                        caster.tile.transform(dx, dz), SPLASH, startHeight = SPLASH_HEIGHT, endHeight = SPLASH_HEIGHT, angle = 0, steepness = 0,
+                        delay = SPLASH_DELAY, lifespan = SPLASH_DELAY + SPLASH_FLIGHT,
+                    ),
+                )
             }
         }
     }

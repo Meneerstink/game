@@ -282,6 +282,13 @@ class DropViewerTests {
                 t.text.split("<br>").forEach { assertTrue(N108Ui.textWidth(world, t.font, it) <= room, "$name $q level $level: '$it' in $room px") }
             }
         }
+        // SPELER-20261230-9: an explanation that does not fit is in the mouse-over text, never cut off behind the name.
+        val clue = DropSources.Line("t", Items.BONES, "Scroll box (hard)", "1", 1.0 / 76, 1.0 / 381, note = "OSRS clue rate; subject to scroll box capacity")
+        val clueText = DropViewer.rowText(world, clue, 0)
+        assertEquals(listOf("Scroll box (hard)", false), listOf(clueText.text, clueText.cut))
+        assertEquals(listOf("OSRS clue rate; subject to scroll box capacity", "Normal chance: 1/381"), DropViewer.tipOf(clue, clueText))
+        val short = DropSources.Line("t", Items.BONES, "Fire cape", "1", 1.0, 1.0, note = "Fight Caves")
+        assertEquals("Fire cape (Fight Caves)", DropViewer.rowText(world, short, 0).text)
         assertEquals(listOf("Normal chance: 1/381"), DropViewer.tipOf(row("Bones", "1"), DropViewer.rowText(world, row("Bones", "1"), 0)))
         assertEquals(listOf(0x0dc10d, 0xffff00, 0xffff00, 0xffffff), listOf(1.0, 1.0 / 381, 1.0 / 100, 1.0 / 16).map { DropViewer.chanceColour(it) })
         assertEquals(listOf("b12_full", "p11_full"), listOf("Bork", "Thermonuclear smoke devil").map { DropViewer.cardName(world, it).second })
@@ -341,6 +348,11 @@ class DropViewerTests {
             assertTrue(found.isNotEmpty() && found.all { "graardor" in it.source.name.lowercase() })
             val item = DropSources.itemChances(DropSources.view(player, graardor.source, 1.0)).keys.first { DropSources.itemName(account.world, it).length >= 6 }
             val word = DropSources.itemName(account.world, item)
+            // SPELER-20261229-6: what players call it, with or without the apostrophe, whatever list is open.
+            for ((said, name) in listOf("toa" to "Tombs of Amascut", "cox" to "Chambers of Xeric", "kbd" to "King Black Dragon", "zily" to "Commander Zilyana",
+                "kril" to "K'ril Tsutsaroth", "jad" to "TzTok-Jad", "barrows" to "Barrows chest")) {
+                assertEquals(name.lowercase(), DropViewer.buildCards(player, DropViewer.Category.CLUES, said).first().source.name.lowercase(), said)
+            }
             val droppers = DropViewer.buildCards(player, DropViewer.Category.BOSSES, word)
             assertTrue(droppers.any { it.item == item && it.count.isNotBlank() }, "$word: ${droppers.map { it.source.name }}")
             assertEquals(3 * 93, DropViewer.contentHeight(7))

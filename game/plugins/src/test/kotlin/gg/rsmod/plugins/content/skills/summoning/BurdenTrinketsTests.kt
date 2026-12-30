@@ -112,7 +112,7 @@ class BurdenTrinketsTests {
         p.inventory.add(24236, 1)
         assertEquals("Your Pack yak burden trinket is not bound to a pet.", BurdenTrinkets.checkText(p, BurdenTrinkets.Tier.PACK_YAK))
         p.attr[BurdenTrinkets.BOUND_ATTR] = "Beef=24236"
-        assertEquals("Your Pack yak burden trinket is bound to your Upgraded Beef (20 storage).", BurdenTrinkets.checkText(p, BurdenTrinkets.Tier.PACK_YAK))
+        assertEquals("Your Pack yak burden trinket is bound to your Upgr. Beef (20 storage).", BurdenTrinkets.checkText(p, BurdenTrinkets.Tier.PACK_YAK))
         // The trinket in the bank counts the same.
         p.inventory.remove(24236, 1)
         p.bank.add(24236, 1)

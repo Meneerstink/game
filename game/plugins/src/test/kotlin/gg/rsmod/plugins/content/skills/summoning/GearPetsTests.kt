@@ -27,15 +27,15 @@ class GearPetsTests {
     private val stronger = setOf(UniquePet.MORRIGAN, UniquePet.DEADMAN)
 
     @Test
-    fun `five and four, Morrigan and Deadman six and four`() {
+    fun `six and four, Deadman five and four`() {
         assertEquals(10, ten.size)
-        ten.forEach { assertEquals((if (it in stronger) 6 else 5) to 4, it.maxHit to it.maxHitPlayers, it.petName) }
+        ten.forEach { assertEquals((if (it == UniquePet.DEADMAN) 5 else 6) to 4, it.maxHit to it.maxHitPlayers, it.petName) }
     }
 
     @Test
     fun `an effect only where the gear has one, a special for each`() {
         assertEquals(
-            mapOf(UniquePet.IORWERTH to Effect.LEECH_BLOOD, UniquePet.ZURIEL to Effect.MIASMA, UniquePet.DEADMAN to Effect.LEECH_BLOOD),
+            mapOf(UniquePet.ZURIEL to Effect.MIASMA, UniquePet.DEADMAN to Effect.LEECH_BLOOD),
             ten.filter { it.effect != Effect.NONE }.associateWith { it.effect },
         )
         assertEquals(
@@ -48,8 +48,8 @@ class GearPetsTests {
         val world = mockk<World>(relaxed = true)
         val pet = mockk<Npc>(relaxed = true).also { every { it.world } returns world }
         for (each in stronger) {
-            assertEquals(9, BarrowsPets.maxHit(pet, each, mockk<Npc>(relaxed = true), special = true), each.petName)
-            assertEquals(7, BarrowsPets.maxHit(pet, each, mockk<Player>(relaxed = true), special = true), each.petName)
+            assertEquals(each.maxHit + 1, BarrowsPets.maxHit(pet, each, mockk<Npc>(relaxed = true), special = true), each.petName)
+            assertEquals(each.maxHitPlayers + 1, BarrowsPets.maxHit(pet, each, mockk<Player>(relaxed = true), special = true), each.petName)
         }
     }
 

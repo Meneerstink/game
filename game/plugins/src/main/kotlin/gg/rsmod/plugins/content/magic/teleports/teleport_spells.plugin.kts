@@ -83,9 +83,10 @@ fun Player.teleport(
     diaryEvent: String? = null,
 ) {
     // N72 (owner 2026-10-31 18:4x "alle teleports moeten nu gewoon runes kosten"): the spell's own runes and ingredients.
-    // PROJECT48 S05 Sigil of Mobility: teleports do not consume runes and do not grant any XP.
+    // PROJECT48 S05 Sigil of Mobility: half of the teleports do not consume their runes, none grants any XP (owner 2026-12-30: it was all of
+    // them, without having the runes at all).
     val mobility = gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.effective(this, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.MOBILITY)
-    val itemRequirements = if (mobility) emptyList() else data.runes
+    val itemRequirements = data.runes
  if (!MagicSpells.canCast(this, data.lvl, itemRequirements)) {
         return
     }
@@ -113,7 +114,9 @@ fun Player.teleport(
         if (!MagicSpells.canCast(this, data.lvl, itemRequirements, data.sprite)) {
             return@canTeleport
         }
-        MagicSpells.removeRunes(this, itemRequirements, data.sprite)
+        if (!mobility || world.randomDouble() >= gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilBalance.MOBILITY_CHANCE) {
+            MagicSpells.removeRunes(this, itemRequirements, data.sprite)
+        }
         teleport(endTile, type, startSound = false)
         if (!mobility) addXp(Skills.MAGIC, xp, checkBrawlingGloves = true)
         world.spawn(AreaSound(tile, SOUNDAREA_ID, SOUNDAREA_RADIUS, SOUNDAREA_VOLUME))

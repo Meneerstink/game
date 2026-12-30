@@ -367,6 +367,8 @@ fun Pawn.dealHit(
     if (applyDeflectProtection) {
         damage = AncientCurses.deflectDamageTaken(this, target, curseHitStyle, deflectDamage).toDouble()
     }
+    // PETS-TIERS-3012: the icon over Death and Cold Blooded takes a fifth off, and follows the attacks on them.
+    if (target is Npc) damage = gg.rsmod.plugins.content.skills.summoning.PetPrayers.struck(target, curseHitStyle, damage.toInt()).toDouble()
     var executeHit = landHit
     if (this is Player && target is Npc && !gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.canDamage(this, target, curseHitStyle, sourceSpellId)) {
         damage = 0.0
@@ -618,6 +620,7 @@ fun Pawn.dealHit(
             val pawn = this@dealHit
             val totalDamage = hit.hitmarks.sumOf { it.damage }
             AncientCurses.onDamageDealt(pawn, target, totalDamage, curseHitStyle)
+            if (target is Npc && totalDamage > 0) gg.rsmod.plugins.content.skills.summoning.PetPrayers.deflect(pawn, target, curseHitStyle)
             // P6 (2026-09-02): reflect/recoil/vengeance now routed through one deterministic
             // dispatcher instead of calling AncientCurses.onIncomingHit directly - Deflect
             // curse is still evaluated first inside it, unchanged, just moved up a level so

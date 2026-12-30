@@ -40,7 +40,7 @@ object BarrowsPetMoments {
     /** Standing still for five minutes. */
     const val AFK_CYCLES = 500
 
-    /** By himself: every two to four minutes. */
+    /** Scrap looks for something ([FETCH_CHANCE]) every two to four minutes; how often a pet talks by himself is [BarrowsPetTalk.mayTalk]. */
     val RANDOM_CYCLES = 200..400
 
     /** A combat that ended this long ago still counts as "we were fighting" when his owner teleports away. */
@@ -195,10 +195,10 @@ object BarrowsPetMoments {
         if (trains && now - seen.foughtAt > FIGHT_MEMORY) say(Moment.SKILL) { fitsSkill(it, chops, cooks) }
         if (now - seen.movedAt >= AFK_CYCLES) say(Moment.AFK)
         if (seen.randomAt < 0) seen.randomAt = now + player.world.random(RANDOM_CYCLES)
+        val carries = BeastOfBurden.isUpgradedPetOut(player) && BeastOfBurden.storedCount(player) > 0
+        say(if (carries && player.world.random(2) == 0) Moment.CARRY else Moment.RANDOM)
         if (now >= seen.randomAt) {
             seen.randomAt = now + player.world.random(RANDOM_CYCLES)
-            val carries = BeastOfBurden.isUpgradedPetOut(player) && BeastOfBurden.storedCount(player) > 0
-            say(if (carries && player.world.random(2) == 0) Moment.CARRY else Moment.RANDOM)
             if (BarrowsPets.fighter(pet.id) == UniquePet.SCRAP && player.world.random(FETCH_CHANCE - 1) == 0) fetch(player)
         }
     }

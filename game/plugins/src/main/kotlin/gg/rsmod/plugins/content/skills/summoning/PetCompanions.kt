@@ -214,13 +214,48 @@ object PetCompanions {
         target: Tile,
         size: Int,
     ): List<Tile> {
-        val free = AROUND.map { (x, z) -> target.transform(if (x > 0) size else x, if (z > 0) size else z) }.filter { !collision.isClipped(it) }
-        return free.filter { MeleeReach.bordersWithoutWall(collision, it, 1, 1, target, size, size) }.ifEmpty { free }.take(SKELETONS).ifEmpty { listOf(target) }
+        return beside(collision, target, size).take(SKELETONS).ifEmpty { listOf(target) }
+    }
+
+    /** The free tiles round [target], the corners too. */
+    private fun around(
+        collision: CollisionManager,
+        target: Tile,
+        size: Int,
+    ): List<Tile> = AROUND.map { (x, z) -> target.transform(if (x > 0) size else x, if (z > 0) size else z) }.filter { !collision.isClipped(it) }
+
+    /** Every tile beside [target] to hit him from, or where there is none every free one near him. */
+    private fun beside(
+        collision: CollisionManager,
+        target: Tile,
+        size: Int,
+    ): List<Tile> {
+        val free = around(collision, target, size)
+        return free.filter { MeleeReach.bordersWithoutWall(collision, it, 1, 1, target, size, size) }.ifEmpty { free }
+    }
+
+    /**
+     * Who goes where: each of the [skeletons] to the nearest of the [free] tiles that no other has yet. A fixed side for each made them run round an
+     * enemy who walked away (SPELER-20261230-7: "zo chases ze hun enemy niet zo goed"). More of them than tiles: the rest share the last one.
+     */
+    internal fun sides(
+        skeletons: List<Tile>,
+        free: List<Tile>,
+    ): List<Tile> {
+        val left = free.toMutableList()
+        return skeletons.map { from ->
+            val nearest = left.minByOrNull { (it.x - from.x) * (it.x - from.x) + (it.z - from.z) * (it.z - from.z) } ?: free.lastOrNull() ?: from
+            left.remove(nearest)
+            nearest
+        }
     }
 
     /** PETWENS-2912: every so many ticks they all swing, and this many times; then they fall apart. */
     internal const val SKELETON_SPEED = 4
     internal const val SKELETON_SWINGS = 4
+
+    /** An enemy who keeps running is never beside them: after this many ticks they give up. */
+    internal const val SKELETON_STAYS = 30
 
     /** Further away than this from their enemy they have lost him. */
     internal const val SKELETON_LOST = 10
@@ -277,16 +312,22 @@ object PetCompanions {
         world.queue {
             try {
                 wait(RISE_TICKS)
+                val swings = IntArray(risen.size)
+                // One after the other, not all three in the same tick.
+                val next = IntArray(risen.size) { it }
                 var tick = 0
-                while (tick < SKELETON_SPEED * SKELETON_SWINGS && fighting() && risen.any(::near)) {
-                    val round = tick / SKELETON_SPEED
-                    val places = graves(world.collision, target.tile, size)
+                while (tick < SKELETON_STAYS && swings.any { it < SKELETON_SWINGS } && fighting() && risen.any(::near)) {
+                    // Behind one who walks on the corners will do: with the four straight sides only, two of the three ran from side to side.
+                    val walks = target.hasMoveDestination()
+                    val places = sides(risen.map { it.tile }, if (walks) around(world.collision, target.tile, size) else beside(world.collision, target.tile, size))
                     risen.forEachIndexed { index, skeleton ->
-                        follow(skeleton, target, places[index % places.size])
-                        // One after the other, not all three in the same tick.
-                        if (tick % SKELETON_SPEED == index && skeleton.tile.isWithinRadius(target.getCentreTile(), size + 1) && pet.canEngageCombat(target)) {
+                        follow(skeleton, target, places[index], walks)
+                        if (tick >= next[index] && swings[index] < SKELETON_SWINGS && reaches(skeleton, target) && pet.canEngageCombat(target)) {
                             skeleton.animate(SKELETON_ATTACK, priority = true)
-                            strike(round == index)
+                            // One of the swings of each can hurt him: the first one's first, the second one's second ...
+                            strike(swings[index] == index)
+                            swings[index]++
+                            next[index] = tick + SKELETON_SPEED
                         }
                     }
                     wait(1)
@@ -308,17 +349,30 @@ object PetCompanions {
 
     private fun present(target: Pawn) = if (target is Player) target.isOnline else target.index >= 0
 
+    /** Beside him, or a step behind him while he walks on. */
+    private fun reaches(
+        skeleton: Npc,
+        target: Pawn,
+    ): Boolean {
+        val size = target.getSize().coerceAtLeast(1)
+        val dx = maxOf(target.tile.x - skeleton.tile.x, skeleton.tile.x - (target.tile.x + size - 1), 0)
+        val dz = maxOf(target.tile.z - skeleton.tile.z, skeleton.tile.z - (target.tile.z + size - 1), 0)
+        return skeleton.tile.height == target.tile.height && maxOf(dx, dz) in 1..2 &&
+            (maxOf(dx, dz) <= 1 && MeleeReach.bordersWithoutWall(skeleton.world.collision, skeleton.tile, 1, 1, target.tile, size, size) || target.hasMoveDestination() && skeleton.world.collision.raycast(skeleton.tile, 1, 1, target.tile, size, size, projectile = false))
+    }
+
     private fun follow(
         skeleton: Npc,
         target: Pawn,
         place: Tile,
+        walks: Boolean,
     ) {
         if (skeleton.tile.height != target.tile.height) return
         skeleton.facePawn(target)
         val pace = pace(skeleton.tile, place)
         // Beside him already is good enough while he stands still: they do not change places all the time.
         val size = target.getSize().coerceAtLeast(1)
-        if (pace == null || MeleeReach.bordersWithoutWall(skeleton.world.collision, skeleton.tile, 1, 1, target.tile, size, size)) {
+        if (pace == null || !walks && MeleeReach.bordersWithoutWall(skeleton.world.collision, skeleton.tile, 1, 1, target.tile, size, size)) {
             skeleton.movementQueue.clear()
             return
         }

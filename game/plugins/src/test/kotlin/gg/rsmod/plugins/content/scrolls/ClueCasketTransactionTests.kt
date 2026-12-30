@@ -212,7 +212,7 @@ class ClueCasketTransactionTests {
         } finally { unmockkObject(ClueItems) }
     }
 
-    @Test fun `guaranteed Mimic conversion suppresses ordinary and tertiary loot in the viewer`() {
+    @Test fun `a guaranteed Mimic is Always in the viewer and the other loot shows the chance of the caskets after it`() {
         val master = ClueScrollTier.MASTER
         mockkObject(ClueItems, ClueCasketLocation, gg.rsmod.plugins.content.skills.summoning.Pets)
         try {
@@ -231,7 +231,10 @@ class ClueCasketTransactionTests {
             every { gg.rsmod.plugins.content.areas.watson.MimicEncounter.ready(world) } returns true
             val lines = ClueRewardView.view(player, master).lines
             assertEquals(1.0, lines.single { it.key == "clue:mimic" }.your)
-            assertTrue(lines.filter { it.key != "clue:mimic" }.all { it.your == 0.0 })
+            // SPELER-20261229-7: with the Mimic next every other chance of the 78 casket was "-".
+            for (before in ordinary.filter { it.key.startsWith("clue:") }) {
+                assertEquals(before.your * 14 / 15, lines.single { it.key == before.key }.your, 1e-12, before.key)
+            }
             // The separate post-fight source includes the once-per-casket Bloodhound roll.
             val postFight = gg.rsmod.plugins.content.areas.watson.MimicRewardView.view(player, master)
             assertEquals(1.0 / 1000, postFight.lines.single { it.item == 19730 }.your)

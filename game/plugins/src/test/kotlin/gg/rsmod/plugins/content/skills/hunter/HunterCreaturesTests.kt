@@ -37,7 +37,7 @@ class HunterCreaturesTests {
     }
 
     @Test
-    fun `sigil of the hunter adds one chinchompa for a roll below 50 percent and leaves other loot alone`() {
+    fun `sigil of the hunter adds one chinchompa for a roll below 15 percent and leaves other loot alone`() {
         val player = mockk<Player>(relaxed = true)
         every { player.attr } returns AttributeMap()
         every { player.world.random(1..1) } returns 1
@@ -46,7 +46,7 @@ class HunterCreaturesTests {
 
         player.attr[Sigils.ATTUNED] = Sigil.THE_HUNTER.number.toString()
         for (chin in chinchompas) {
-            every { player.world.randomDouble() } returnsMany listOf(0.49999, 0.50)
+            every { player.world.randomDouble() } returnsMany listOf(0.14999, 0.15)
             assertEquals(2, Hunter.catchAmount(player, chin, 1..1))
             assertEquals(1, Hunter.catchAmount(player, chin, 1..1))
         }

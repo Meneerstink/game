@@ -757,8 +757,8 @@ object SummoningUi {
     private fun isPetFollower(npcId: Int): Boolean = FamiliarCapabilityTable.forNpc(npcId) == null && Pets.isPetNpc(npcId)
 
     /**
-     * The follower's name as the Follower Details bar shows it: whole when it fits the small font, else "Upgraded " shortens to
-     * "Upgr. " (owner 2026-10-30, V3 - only the names too wide for the bar), else it ends in "...".
+     * The follower's name as the Follower Details bar shows it: whole when it fits the small font, else "Damaged"
+     * is shortened, else it ends in "..." (every upgraded pet is called "Upgr. <name>" since 2026-12-30).
      */
     internal fun barName(
         world: gg.rsmod.game.model.World,
@@ -766,15 +766,11 @@ object SummoningUi {
     ): String {
         val ui = gg.rsmod.plugins.content.quests.tab.N108Ui
         if (ui.p11(world, name) <= NAME_TEXT_WIDTH) return name
-        val short = if (name.startsWith(UPGRADED_PREFIX)) UPGRADED_SHORT + name.removePrefix(UPGRADED_PREFIX) else name
-        if (ui.p11(world, short) <= NAME_TEXT_WIDTH) return short
         // Owner 2026-10-30 (V5): "Upgr. Tumeken's Damaged Guardian" (176 px) reads "Upgr. Tumeken's Dmg. Guardian" - whole, not "...".
-        val abbreviated = short.replace(DAMAGED, DAMAGED_SHORT, ignoreCase = true)
+        val abbreviated = name.replace(DAMAGED, DAMAGED_SHORT, ignoreCase = true)
         return if (ui.p11(world, abbreviated) > NAME_TEXT_WIDTH) ui.fitP11(world, abbreviated, NAME_TEXT_WIDTH) else abbreviated
     }
 
-    private const val UPGRADED_PREFIX = "Upgraded "
-    private const val UPGRADED_SHORT = "Upgr. "
     private const val DAMAGED = "Damaged "
     private const val DAMAGED_SHORT = "Dmg. "
 

@@ -5,6 +5,7 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.game.model.timer.ACTIVE_COMBAT_TIMER
 import gg.rsmod.plugins.api.cfg.FacialExpression
 import gg.rsmod.plugins.api.ext.chatNpc
 import gg.rsmod.plugins.api.ext.chatPlayer
@@ -606,7 +607,7 @@ object BarrowsPetTalk {
         val auto = player.attr[BarrowsPets.AUTO_SPECIAL] == true
         val menu =
             arrayOf(
-                "Talk.", if (quiet) "You may shout again." else "Stop shouting for a while.", if (locked) "Unlock combat experience." else "Lock combat experience.",
+                "Talk.", if (quiet) "You may shout again." else "Stop shouting.", if (locked) "Unlock combat experience." else "Lock combat experience.",
                 if (auto) "Auto special: on" else "Auto special: off",
             )
         when (options(*menu, title = brother.petName)) {
@@ -642,8 +643,8 @@ object BarrowsPetTalk {
     // ---- overhead lines ---------------------------------------------------------------------------------------------
 
     /**
-     * What a brother comments on. [urgent]: said at once, even when he spoke a moment ago (his master is dying); the others wait until he
-     * has been quiet for [SHOUT_COOLDOWN]. [again]: at least this many cycles before the same moment comes back. [chance]: in percent.
+     * What a brother comments on. [urgent]: said at once, even when he spoke a moment ago (his master is dying); the others wait
+     * for [mayTalk]. [again]: at least this many cycles before the same moment comes back. [chance]: in percent.
      * [inOrder]: the lines are one story, told from the start in every fight.
      */
     enum class Moment(
@@ -658,15 +659,15 @@ object BarrowsPetTalk {
         OWNER_DIES(urgent = true),
         OWNER_DIES_PLAYER(urgent = true),
         OWNER_DIES_WEAK(urgent = true),
-        BOTH_LOW(urgent = true, again = 20),
-        NO_FOOD(urgent = true, again = 60),
-        OWNER_LOW(urgent = true, again = 12, inOrder = true),
-        PLAYER_ATTACKS(urgent = true, again = 50),
-        KILL_PLAYER(urgent = true),
-        SPECIAL(urgent = true),
-        SKULL(urgent = true, again = 100),
-        GOOD_DROP(urgent = true, again = 10),
-        LEVEL(urgent = true, again = 50),
+        BOTH_LOW(urgent = true, again = 50),
+        NO_FOOD(again = 60),
+        OWNER_LOW(urgent = true, again = 50, inOrder = true),
+        PLAYER_ATTACKS(again = 50),
+        KILL_PLAYER,
+        SPECIAL,
+        SKULL(again = 100),
+        GOOD_DROP(again = 10),
+        LEVEL(again = 50),
         BOSS(again = 500),
         FIGHTS_PLAYER,
         FIGHTS(chance = 60),
@@ -699,8 +700,34 @@ object BarrowsPetTalk {
         FIGHT_JOKE(again = 40, chance = 50),
     }
 
-    /** A pet that fights all day must not shout all day: this many cycles between two ordinary lines (15 seconds). */
+    /** An ordinary line never comes this soon after another one of any kind (15 seconds). */
     const val SHOUT_COOLDOWN = 25
+
+    /**
+     * PETS-TIERS-3012 (owner 2026-12-30: "Als ze in gevecht zijn of de owner is in gevecht mogen ze om de 2.5 minuut iets zeggen. als ze niet in gevecht zijn
+     * gemiddeld om de 11 minuten"): the cycles between two ordinary lines, jokes and talk with another pet included. The urgent ones do not count.
+     */
+    const val FIGHT_TALK = 250
+    val IDLE_TALK = 900..1300
+
+    /** Of the owner, so that another pet or the same one again is no reason to talk: when the last ordinary line was, and when the next one comes out of a fight. */
+    private val TALKED = AttributeKey<Int>()
+    private val TALKS_AT = AttributeKey<Int>()
+
+    /** Whether an ordinary line may be said now. */
+    fun mayTalk(pet: Npc): Boolean {
+        val owner = pet.owner ?: return true
+        val now = pet.world.currentCycle
+        if (BarrowsPets.fighting(pet) || owner.timers.has(ACTIVE_COMBAT_TIMER)) return owner.attr[TALKED]?.let { now - it >= FIGHT_TALK } != false
+        return now >= (owner.attr[TALKS_AT] ?: (now + pet.world.random(IDLE_TALK)).also { owner.attr[TALKS_AT] = it })
+    }
+
+    private fun talked(pet: Npc) {
+        val owner = pet.owner ?: return
+        val now = pet.world.currentCycle
+        owner.attr[TALKED] = now
+        owner.attr[TALKS_AT] = now + pet.world.random(IDLE_TALK)
+    }
 
     /** Two lines, even urgent ones, never closer than this: the client shows one for 5 cycles. */
     const val SHOUT_READ = 5
@@ -745,8 +772,11 @@ object BarrowsPetTalk {
         val last = pet.attr[LAST_SHOUT]
         val farewell = moment == Moment.APPEARS || moment == Moment.PUT_AWAY || moment == Moment.DEFEATED || moment.name.startsWith("OWNER_DIES")
         if (last != null && !farewell && now - last < (if (moment.urgent) SHOUT_READ else SHOUT_COOLDOWN)) return false
+        if (!moment.urgent && !mayTalk(pet)) return false
         val lastOf = pet.attr[LAST_OF].orEmpty()
-        if (moment.again > 0) lastOf[moment]?.let { if (now - it < moment.again) return false }
+        // His master almost dead is one thing, however it is said.
+        val same = if (moment == Moment.OWNER_LOW || moment == Moment.BOTH_LOW) listOf(Moment.OWNER_LOW, Moment.BOTH_LOW) else listOf(moment)
+        if (moment.again > 0 && same.any { last -> lastOf[last]?.let { now - it < moment.again } == true }) return false
         if (moment.chance < 100 && world.random(99) >= moment.chance) return false
         val said = if (moment in REMARKS && linesOf(brother, Moment.FIGHT_JOKE).isNotEmpty() && world.random(1) == 0) Moment.FIGHT_JOKE else moment
         val lines = linesOf(brother, said).filter(fits)
@@ -756,6 +786,7 @@ object BarrowsPetTalk {
         pet.forceChat(lines[index % lines.size].replace("{food}", food.toString()))
         pet.attr[NEXT_LINE] = next + (said to index + 1)
         pet.attr[LAST_SHOUT] = now
+        if (!moment.urgent) talked(pet)
         pet.attr[LAST_OF] = lastOf + (moment to now)
         return true
     }
@@ -776,7 +807,7 @@ object BarrowsPetTalk {
     ) {
         val world = player.world
         val now = world.currentCycle
-        if ((now + pet.index) % MEET_EVERY != 0 || now < (pet.attr[MET_UNTIL] ?: 0) || !BarrowsPets.idle(pet)) return
+        if ((now + pet.index) % MEET_EVERY != 0 || now < (pet.attr[MET_UNTIL] ?: 0) || !BarrowsPets.idle(pet) || !mayTalk(pet)) return
         for (other in world.players.entries) {
             if (other == null || other === player || other.tile.height != pet.tile.height || !other.tile.isWithinRadius(pet.tile, MEET_RANGE * 2)) continue
             val his = Pets.current(other) ?: continue
@@ -785,6 +816,7 @@ object BarrowsPetTalk {
             for ((one, two) in listOf(pet to his, his to pet)) {
                 one.facePawn(two)
                 one.attr[MET_UNTIL] = now + MEET_COOLDOWN
+                talked(one)
             }
             val together = if (brother is Brother) gathering(player, pet) else emptyMap()
             if (together.size >= BarrowsPetLines.FAMILY) {
