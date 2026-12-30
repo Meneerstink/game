@@ -154,7 +154,9 @@ fun initializeInspecting(transforms: List<ObjectDef>) {
         if (if_obj_has_option(it.id, "inspect")) {
             on_obj_option(it.id, "inspect") {
                 if (checkAvailability(player)) {
-                    findPatch(player)?.let(player.farmingManager()::inspect)
+                    val patch = findPatch(player)
+                    // The spirit tree of a house (loc 8355 itself) is no patch.
+                    if (patch != null) player.farmingManager().inspect(patch) else player.message("The spirit tree can carry you to the other spirit trees of Gielinor.")
                 }
             }
         }

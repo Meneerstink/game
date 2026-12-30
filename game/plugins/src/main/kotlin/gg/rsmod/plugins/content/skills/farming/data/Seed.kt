@@ -1515,6 +1515,39 @@ enum class Seed(
         ),
     ),
 
+    /**
+     * SPIRIT-TREE-PATCH-3012: OSRS Wiki "Spirit seed" (level 83, payment), "Spirit tree patch" (199.5 + 19,301.8 xp); varbit values of
+     * loc 8338 = RuneLite PatchImplementation.SPIRIT_TREE: 8-19 growing, 20 the working tree, 21-31 diseased, 32-43 dead, 44 check-health.
+     */
+    SpiritTree(
+        seedId = Items.SPIRIT_SAPLING,
+        produce = Item(Items.SPIRIT_ROOTS),
+        seedType = SeedType.SpiritTree,
+        SeedPlant(level = 83, plantXp = 199.5, plantedVarbit = 8, baseLives = 1),
+        SeedGrowth(
+            growthStages = 12,
+            canDisease = true,
+            diseaseSlots = 9,
+            protectionPayment = Item(Items.MONKEY_NUTS, amount = 5),
+            waterVarbit = null,
+            diseaseVarbit = 20,
+            diedVarbit = 31,
+            extraPayment = listOf(Item(Items.MONKEY_BAR), Item(Items.GROUND_TOOTH)),
+        ),
+        SeedHarvest(
+            harvestXp = 0.0,
+            minLiveSaveBaseSlots = -1,
+            maxLiveSaveBaseSlots = -1,
+            healthCheckXp = 19301.8,
+            healthCheckVarbit = 44,
+            choppedDownVarbit = null,
+            harvestOption = null,
+            fullLivesHarvestableVarbit = 20,
+            choppableVarbit = null,
+            clearableVarbit = null,
+        ),
+    ),
+
     // Night run 26-12: these three patches stood in the world but answered nothing. Levels, xp and stages: OSRS Wiki; varbit values: loc 7572 / 7771 / 8337.
     Belladonna(
         seedId = Items.BELLADONNA_SEED,

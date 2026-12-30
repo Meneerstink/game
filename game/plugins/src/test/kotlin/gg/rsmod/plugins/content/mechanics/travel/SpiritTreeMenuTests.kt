@@ -15,7 +15,7 @@ class SpiritTreeMenuTests {
     @Test
     fun `the menu lists the trees as OSRS numbers them, ending with Cancel`() {
         assertEquals(
-            listOf("1: Tree Gnome Village", "2: Gnome Stronghold", "3: Battlefield of Khazard", "4: Grand Exchange", "5: Mobilising Armies", "6: Cancel"),
+            listOf("1: Tree Gnome Village", "2: Gnome Stronghold", "3: Battlefield of Khazard", "4: Grand Exchange", "5: Mobilising Armies", "6: Port Sarim", "7: Etceteria", "8: Brimhaven", "9: Cancel"),
             SpiritTrees.lines(null),
         )
     }
@@ -25,6 +25,14 @@ class SpiritTreeMenuTests {
         val lines = SpiritTrees.lines(SpiritTrees.STATIONS[1])
         assertEquals("<col=5f5f5f>2: Gnome Stronghold", lines[1])
         assertTrue(lines.filterIndexed { i, _ -> i != 1 }.none { it.startsWith("<col=") })
+    }
+
+    /** SPIRIT-TREE-PATCH-3012: a tree of a patch is only a stop once it is grown and its health is checked. */
+    @Test
+    fun `a station that is not grown is greyed`() {
+        val lines = SpiritTrees.lines(null) { it.label != "Etceteria" }
+        assertEquals("<col=5f5f5f>7: Etceteria", lines[6])
+        assertEquals(1, lines.count { it.startsWith("<col=") })
     }
 
     @Test

@@ -10,6 +10,14 @@ import gg.rsmod.plugins.content.skills.farming.data.Patch
 import gg.rsmod.plugins.content.skills.farming.data.npcs.Farmer
 import gg.rsmod.plugins.content.skills.farming.logic.PatchManager
 
+/** "10 papaya fruits"; for a spirit tree "5 monkey nuts, 1 monkey bar and 1 ground tooth". */
+fun paymentText(player: Player, patchManager: PatchManager): String {
+    val parts = patchManager.state.seed!!.growth.payments.map { pay ->
+        "${pay.amount} ${player.world.definitions.get(ItemDef::class.java, pay.id).name.lowercase().pluralSuffix(pay.amount)}"
+    }
+    return if (parts.size < 2) parts.joinToString() else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
+}
+
 fun quickProtect(player: Player, patch: Patch) {
     player.queue {
         val patchManager = player.farmingManager().getPatchManager(patch)
@@ -17,17 +25,16 @@ fun quickProtect(player: Player, patch: Patch) {
             chatNpc("Please plant a healthy seed first.")
             return@queue
         }
-        val cost = patchManager.state.seed!!.growth.protectionPayment!!
-        val name = player.world.definitions.get(ItemDef::class.java, cost.id).name.lowercase()
+        val cost = paymentText(player, patchManager)
         val option = options(
             "Ok.",
             "No thank you.",
-            title = "Pay the farmer ${cost.amount} ${name.pluralSuffix(cost.amount)}?",
+            title = "Pay the farmer $cost?",
         )
         if (option != 1) return@queue
 
         when {
-            !patchManager.hasEnoughItemsToProtect() -> chatNpc("You don't have enough $name!")
+            !patchManager.hasEnoughItemsToProtect() -> chatNpc(*"You don't have enough! I need $cost.".splitForDialogue())
             patchManager.protect() -> chatNpc(
                 *"Thank you, that will do. I will look after your crops for you.".splitForDialogue(),
             )
@@ -106,19 +113,12 @@ class FarmerDialogue(
             !patchManager.state.seed!!
                 .growth.canDisease -> it.chatNpc("That patch does not need protecting.")
             else -> {
-                val cost =
-                    patchManager.state.seed!!
-                        .growth.protectionPayment ?: return
-                val name =
-                    it.player.world.definitions
-                        .get(ItemDef::class.java, cost.id)
-                        .name
-                        .lowercase()
-                it.chatNpc("Certainly, that will cost you ${cost.amount} ${name.pluralSuffix(cost.amount)}.")
+                val cost = paymentText(it.player, patchManager)
+                it.chatNpc(*"Certainly, that will cost you $cost.".splitForDialogue())
                 when (it.options("Ok.", "No thank you.")) {
                     1 -> {
                         if (!patchManager.hasEnoughItemsToProtect()) {
-                            it.chatNpc("You don't have enough $name!")
+                            it.chatNpc(*"You don't have enough! I need $cost.".splitForDialogue())
                         } else {
                             if (patchManager.protect()) {
                                 it.chatNpc(

@@ -5,6 +5,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.closeInterface
+import gg.rsmod.plugins.api.ext.getVarbit
 import gg.rsmod.plugins.api.ext.getVarp
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.openInterface
@@ -14,12 +15,14 @@ import gg.rsmod.plugins.api.ext.setVarp
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.canTeleport
 import gg.rsmod.plugins.content.magic.teleport
+import gg.rsmod.plugins.content.skills.farming.data.Patch
+import gg.rsmod.plugins.content.skills.farming.data.Seed
 
 /**
  * The spirit tree network (Q-017), one list for every route to it: the trees themselves (spirit_tree.plugin.kts) and the Trinket of
  * fairies (trinket_of_fairies.plugin.kts). Names and tiles decoded from this 667 cache: `ConfigDefProbeTool enum 2535` (menu text) and
- * `enum 2536` (packed tile), cross-checked against the static "Spirit tree" placements. Only the five permanent stations (enum indices
- * 0-4) exist: 5-7 need a player-grown tree and 8 an unlock counter, neither of which this server's Farming has.
+ * `enum 2536` (packed tile), cross-checked against the static "Spirit tree" placements. Enum indices 0-4 are the permanent stations, 5-7
+ * the player-grown trees ([GROWN], SPIRIT-TREE-PATCH-3012); 8 needs an unlock counter this server does not have.
  */
 object SpiritTrees {
     data class Station(
@@ -35,14 +38,28 @@ object SpiritTrees {
             Station("Battlefield of Khazard", Tile(2557, 3259, 0)),
             Station("Grand Exchange", Tile(3185, 3511, 0)),
             Station("Mobilising Armies", Tile(2416, 2851, 0)),
+            Station("Port Sarim", Tile(3060, 3256, 0)),
+            Station("Etceteria", Tile(2613, 3856, 0)),
+            Station("Brimhaven", Tile(2802, 3201, 0)),
         )
+
+    /** Stations with a tree the player grows himself (the tile is just south of the 3x3 patch). */
+    private val GROWN = mapOf("Port Sarim" to Patch.PortSarimSpiritTree, "Etceteria" to Patch.EtceteriaSpiritTree, "Brimhaven" to Patch.BrimhavenSpiritTree)
+
+    /** OSRS Wiki "Spirit sapling": a grown tree "which has not had its health checked by the player cannot be teleported to". */
+    fun grown(player: Player, station: Station): Boolean {
+        val patch = GROWN[station.label] ?: return true
+        return patch.usable && player.getVarbit(patch.varbit) == Seed.SpiritTree.harvest.fullLivesHarvestableVarbit
+    }
 
     /**
      * A28: the menu lines ([ScrollMenu], OSRS "Spirit Tree Locations"): the stations, then Cancel; a station the player stands at is
      * greyed (OSRS greys what cannot be picked).
      */
-    fun lines(origin: Station?): List<String> =
-        ScrollMenu.keyed(STATIONS.map { it.label } + "Cancel").mapIndexed { i, line -> if (i < STATIONS.size && STATIONS[i] == origin) ScrollMenu.GREY + line else line }
+    fun lines(origin: Station?, reachable: (Station) -> Boolean = { true }): List<String> =
+        ScrollMenu.keyed(STATIONS.map { it.label } + "Cancel").mapIndexed { i, line ->
+            if (i < STATIONS.size && (STATIONS[i] == origin || !reachable(STATIONS[i]))) ScrollMenu.GREY + line else line
+        }
 
     private const val NEAREST_STATION_RADIUS = 30
 
@@ -83,7 +100,7 @@ object SpiritTrees {
         val origin = if (atTree) STATIONS.minByOrNull { it.tile.getDistance(player.tile) }?.takeIf { it.tile.getDistance(player.tile) <= NEAREST_STATION_RADIUS } else null
         player.attr[TYPE] = type
         player.attr[ORIGIN] = origin?.let { STATIONS.indexOf(it) } ?: -1
-        ScrollMenu.open(player, "Spirit Tree Locations", lines(origin)) { p, row -> selectRow(p, row) }
+        ScrollMenu.open(player, "Spirit Tree Locations", lines(origin) { grown(player, it) }) { p, row -> selectRow(p, row) }
     }
 
     /** Line [row] of the OSRS menu was clicked: a station, or Cancel. */
@@ -96,7 +113,7 @@ object SpiritTrees {
             return
         }
         if (row == player.attr[ORIGIN]) return
-        val dest = STATIONS.getOrNull(row) ?: return
+        val dest = STATIONS.getOrNull(row)?.takeIf { grown(player, it) } ?: return
         val type = player.attr[TYPE] ?: TeleportType.SPIRIT_TREE
         ScrollMenu.close(player)
         player.canTeleport(type) {
@@ -110,7 +127,7 @@ object SpiritTrees {
         player: Player,
         slot: Int,
     ) {
-        val dest = STATIONS.getOrNull(slot) ?: return
+        val dest = STATIONS.getOrNull(slot)?.takeIf { grown(player, it) } ?: return
         if (player.getVarp(CURRENT_TREE_VARP) == packed(dest.tile)) return
         val type = player.attr[TYPE] ?: TeleportType.SPIRIT_TREE
         player.closeInterface(INTERFACE)

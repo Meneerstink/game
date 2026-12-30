@@ -142,6 +142,23 @@ enum class SeedType(
             liveReplenishFrequency = 8,
         ),
     ),
+    /** OSRS Wiki "Spirit sapling": twelve stages of 320 minutes (2 days and 16 hours); it is not cut or picked, only dug up. */
+    SpiritTree(
+        Plant(amountToPlant = 1, plantingTool = PlantingTool.Spade),
+        Growth(
+            growthFrequency = 64,
+            canDiseaseOnFirstStage = false,
+            cureType = CureType.Secateurs,
+            canBeWatered = false,
+        ),
+        Harvest(
+            harvestingTool = null,
+            fixedLives = true,
+            harvestAnimation = -1,
+            livesReplenish = false,
+            liveReplenishFrequency = null,
+        ),
+    ),
     /** OSRS Wiki "Belladonna": four stages of 80 minutes, does not regrow, cured with plant cure. */
     Belladonna(
         Plant(amountToPlant = 1, plantingTool = PlantingTool.SeedDibber),
