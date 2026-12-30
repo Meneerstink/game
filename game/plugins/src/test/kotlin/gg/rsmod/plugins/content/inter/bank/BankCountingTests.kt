@@ -59,6 +59,7 @@ class BankCountingTests {
     private fun Player.owned() = tally().let { it.totals().toMap() to it.numbers.toMap() }
 
     private fun Player.checkTabs(step: String) {
+        val bank = bank // one mocked call instead of one per slot
         val sizes = (1..BankTabs.MAX_BANK_TABS).map { BankTabs.getTabSize(this, it) }
         assertTrue(sizes.all { it >= 0 } && sizes.sum() <= bank.occupiedSlotCount, "$step: tabs $sizes with ${bank.occupiedSlotCount} items")
         assertTrue(sizes.dropWhile { it > 0 }.all { it == 0 }, "$step: an empty tab in between $sizes")
