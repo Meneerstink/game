@@ -62,7 +62,7 @@ on_npc_spawn(ArtioCombat.NPC) {
 }
 
 // ------------------------------------------------------------------ drops (OSRS Wiki drop table, 2026-11-05)
-// Not ported: Dark fishing bait (1/128 - not in this game, left as nothing), Brimstone key (Konar only), Wilderness Slayer tertiaries
+// Not ported: Brimstone key (Konar only), Wilderness Slayer tertiaries
 // (Krystilia, nachtrun deel 3), looting bag (out of the game, N424 / N561).
 
 val artioDrops =
@@ -108,7 +108,7 @@ val artioDrops =
             obj(Items.RED_DRAGONHIDE_NOTED, quantity = 55, slots = 3)
             // other
             obj(Items.COINS_995, quantity = 12_000, slots = 21)
-            nothing(1) // Dark fishing bait (not in this game)
+            obj(Items.DARK_FISHING_BAIT, quantity = 300, slots = 1)
             obj(Items.SUPERCOMPOST_NOTED, quantity = 60, slots = 4)
             obj(Items.YEW_SEED, slots = 1)
             obj(Items.MAGIC_SEED, slots = 1)

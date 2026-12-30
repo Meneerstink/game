@@ -53,8 +53,8 @@ import java.security.SecureRandom
  * onVarcstrTransmit 344): varc 98 & 3 = 0 "No PIN set" (14:18 Set a PIN, 14:19 Change recovery delay), 1 "You have a PIN"
  * (18 Change your PIN, 19 Delete your PIN, 20 Change recovery delay), 3 "PIN coming soon" (18 Cancel the PIN); bit 10 = 7 days
  * instead of 3; bit 31 = the confirm view (14:31, question 14:32, 33 yes / 34 its text, 35 no / 36 its text); varcstr 344 = the
- * message. 14:18-20 / 33 / 35 are pause buttons, 14:11 is Close (IF_BUTTON1). The 667 keypad (interface 13) has no "I don't know
- * it" button, so Void's forgotten-PIN deletion has no entry point here.
+ * message. 14:18-20 / 33 / 35 are pause buttons, 14:11 is Close (IF_BUTTON1). "I don't know it." on the keypad (13:24)
+ * starts Void's forgotten-PIN deletion: the PIN is gone after the recovery delay.
  */
 object BankPin {
     const val PIN_INTERFACE_ID = 13

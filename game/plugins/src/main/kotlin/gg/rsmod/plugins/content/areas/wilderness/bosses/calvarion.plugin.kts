@@ -138,7 +138,7 @@ on_npc_death(CalvarionCombat.HOUND, CalvarionCombat.GREATER_HOUND) {
 }
 
 // ------------------------------------------------------------------ drops (OSRS Wiki "Calvar'ion", 2026-11-05)
-// Not ported: Dark fishing bait (1/128, left as nothing), Brimstone key (Konar), Skeleton champion scroll (not in this game),
+// Not ported: Brimstone key (Konar), Skeleton champion scroll (not in this game),
 // Wilderness Slayer tertiaries (Krystilia, deel 3), looting bag (out of the game, N424 / N561).
 
 val calvarionDrops =
@@ -189,7 +189,7 @@ val calvarionDrops =
             obj(Items.PALM_TREE_SEED, slots = 1)
             obj(Items.SUPERCOMPOST_NOTED, quantity = 60, slots = 4)
             obj(Items.SANFEW_SERUM_4_NOTED, quantity = 6, slots = 5)
-            nothing(1) // Dark fishing bait (not in this game)
+            obj(Items.DARK_FISHING_BAIT, quantity = 280, slots = 1)
         }
         // 1/3 a supply drop next to the regular drop, each of the six 1/18.
         table("supplies") {

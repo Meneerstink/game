@@ -126,6 +126,9 @@ object LarransChests {
     const val DAGONHAI_CHANCE = 256
     const val DAGONHAI_RATE = 2
 
+    /** OSRS Wiki "Larran's big chest": 240-750 shark lures (brimstone 160-500 x1.5); the small chest page does not list them. */
+    val LURES = 240..750
+
     /** The fish in the order they are rolled, with their chance at Fishing [level]; none of them = a lobster. */
     fun fishOrder(level: Int): List<Pair<Fish, Double>> =
         listOf(
@@ -139,7 +142,7 @@ object LarransChests {
         for ((fish, chance) in order) {
             if (rnd() < chance) {
                 if (fish == Fish.MANTA || fish == Fish.TURTLE || fish == Fish.SHARK) {
-                    // fish 2/8, raw shark 3/8, shark lure 3/8 (not in this game: nothing)
+                    // fish 2/8, raw shark 3/8, shark lure 3/8 (null; the big chest gives [LURES], the small one nothing)
                     val r = sub()
                     return when {
                         r < 2 -> fish
@@ -165,9 +168,10 @@ object LarransChests {
         val row = table.first { pick -= it.weight; pick < 0 }
         when (row.item) {
             -1 -> {}
-            FISH -> fish(player.skills.getMaxLevel(Skills.FISHING), { world.randomDouble() }, { world.random(7) })?.let {
-                val range = if (big) it.big else it.small
-                if (range != null) out += Item(it.item, world.random(range))
+            FISH -> {
+                val fish = fish(player.skills.getMaxLevel(Skills.FISHING), { world.randomDouble() }, { world.random(7) })
+                val range = if (fish == null) LURES.takeIf { big } else if (big) fish.big else fish.small
+                if (range != null) out += Item(fish?.item ?: BrimstoneChest.SHARK_LURE, world.random(range))
             }
             else -> out += Item(row.item, world.random(row.min..row.max))
         }

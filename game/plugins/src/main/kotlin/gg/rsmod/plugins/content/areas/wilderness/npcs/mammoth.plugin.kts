@@ -88,7 +88,7 @@ val mammothDrops = DropTableFactory.build {
         obj(Items.PRAYER_POTION_1, quantity = 1, slots = 25)
         obj(Items.STEEL_ARROW, quantity = 15, slots = 25)
         obj(Items.LOBSTER, quantity = 2, slots = 15)
-        nothing(10) // Missing item: Dark fishing bait; source quantity 12, chance 2/128.
+        obj(Items.DARK_FISHING_BAIT, quantity = 12, slots = 10)
         table(WildernessNpcDrops.herbs, slots = 40)
         table(WildernessNpcDrops.rare, slots = 10, label = "Rare drop table")
         table(WildernessNpcDrops.gems, slots = 15, label = "Gem drop table")

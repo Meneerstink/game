@@ -72,7 +72,7 @@ val darkwarriorDrops = DropTableFactory.build {
         obj(Items.COINS_995, quantity = 200, slots = 6)
         obj(Items.COINS_995, quantity = 90, slots = 2)
         nothing(16)
-        nothing(2) // Missing item: Dark fishing bait; source quantity 10-24, chance 2/128.
+        obj(Items.DARK_FISHING_BAIT, 10..24, slots = 2)
         obj(Items.IRON_ORE, quantity = 3, slots = 1)
         obj(Items.SARDINE, quantity = 3, slots = 1)
         table(WildernessNpcDrops.herbs, slots = 3)
