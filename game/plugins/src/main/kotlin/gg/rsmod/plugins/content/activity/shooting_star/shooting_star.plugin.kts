@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.activity.shooting_star
 
+import gg.rsmod.game.model.priv.Privilege
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Objs
