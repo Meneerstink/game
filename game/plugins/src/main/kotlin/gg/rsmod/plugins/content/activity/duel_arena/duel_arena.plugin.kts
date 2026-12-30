@@ -501,10 +501,11 @@ on_button(DuelArenaInterfaces.STAKE_RULES, DuelArenaInterfaces.STAKE_REMOVE_COMP
 on_logout {
     val match = player.getDuelMatch() ?: return@on_logout
     if (match.stage == DuelStage.FIGHTING) {
-        endDuel(match, winner = match.other(player), loser = player)
+        // Audit 30-12: a system update logs everybody out one after the other; the first one on the list lost his stake for it.
+        if (world.rebootTimer == 0) drawDuel(match) else endDuel(match, winner = match.other(player), loser = player)
     } else {
-        returnStakes(match)
+        // Audit 30-12: the window of the player who stays closes too; he could go on staking into a match that was over.
+        cancelDuel(match)
         match.other(player).message("<col=ff0000>Other player declined the duel!")
-        match.clear()
     }
 }

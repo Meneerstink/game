@@ -91,6 +91,7 @@ class DuelArenaInterfacesTests {
         val a = player("a")
         val b = player("b")
         val match = DuelArenaMatch(a, b)
+        a.attr[DUEL_MATCH_ATTR] = match
         a.inventory.add(Items.COINS_995, 1000)
         assertTrue(DuelArenaInterfaces.addStake(match, a, 0, 400))
         assertEquals(600, a.inventory.getItemCount(Items.COINS_995))
@@ -121,12 +122,30 @@ class DuelArenaInterfacesTests {
         // Bug search 2026-10-02: stakes moved as add(item.id, n) - a degraded or charged item came back reset.
         val a = player("a")
         val match = DuelArenaMatch(a, player("b"))
+        a.attr[DUEL_MATCH_ATTR] = match
         a.inventory[0] = Item(Items.ABYSSAL_WHIP).apply { attr[ItemAttribute.CHARGES] = 321 }
         a.inventory[4] = Item(Items.ABYSSAL_WHIP).apply { attr[ItemAttribute.CHARGES] = 9 }
         assertTrue(DuelArenaInterfaces.addStake(match, a, 0, 2))
         assertEquals(setOf(321, 9), match.stakeOf(a).rawItems.filterNotNull().map { it.attr[ItemAttribute.CHARGES] }.toSet())
         assertTrue(DuelArenaInterfaces.removeStake(match, a, 0, 2))
         assertEquals(setOf(321, 9), a.inventory.rawItems.filterNotNull().map { it.attr[ItemAttribute.CHARGES] }.toSet())
+    }
+
+    @Test
+    fun `an amount typed after the duel was called off stakes nothing into the dead match`() {
+        val a = player("a")
+        val b = player("b")
+        val match = DuelArenaMatch(a, b)
+        a.attr[DUEL_MATCH_ATTR] = match
+        b.attr[DUEL_MATCH_ATTR] = match
+        a.inventory.add(Items.COINS_995, 1000)
+        match.clear()
+        assertFalse(DuelArenaInterfaces.addStake(match, a, 0, 1000), "the other player left while the amount was typed")
+        assertEquals(1000, a.inventory.getItemCount(Items.COINS_995))
+        val next = DuelArenaMatch(a, b)
+        a.attr[DUEL_MATCH_ATTR] = next
+        assertFalse(DuelArenaInterfaces.addStake(match, a, 0, 1000), "nor when he is already in his next duel")
+        assertTrue(DuelArenaInterfaces.addStake(next, a, 0, 1000))
     }
 
     @Test

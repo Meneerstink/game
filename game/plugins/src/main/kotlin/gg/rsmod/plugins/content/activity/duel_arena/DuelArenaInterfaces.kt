@@ -244,6 +244,8 @@ object DuelArenaInterfaces {
 
     /** Staking from the 628 inventory screen, only while configuring the first screen of a staked duel. */
     fun addStake(match: DuelArenaMatch, player: Player, slot: Int, requested: Int): Boolean {
+        // Audit 30-12: "Stake X" waits for a number. When the other side left meanwhile, the items went into the dead match and were gone.
+        if (player.getDuelMatch() !== match) return false
         if (match.stage != DuelStage.CONFIGURING || match.confirming || match.friendly || requested <= 0) return false
         val item = player.inventory[slot] ?: return false
         if (gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigils.isSigilItem(item.id) || !player.world.definitions.get(ItemDef::class.java, item.id).tradeable) {
@@ -259,7 +261,7 @@ object DuelArenaInterfaces {
     }
 
     fun removeStake(match: DuelArenaMatch, player: Player, slot: Int, requested: Int): Boolean {
-        if (match.stage != DuelStage.CONFIGURING || match.confirming || requested <= 0) return false
+        if (player.getDuelMatch() !== match || match.stage != DuelStage.CONFIGURING || match.confirming || requested <= 0) return false
         val stake = match.stakeOf(player)
         val item = stake[slot] ?: return false
         val count = minOf(requested, stake.getItemCount(item.id))

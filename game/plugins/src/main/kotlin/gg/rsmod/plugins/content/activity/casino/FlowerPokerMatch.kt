@@ -220,6 +220,14 @@ class FlowerPokerMatch(
         clear()
     }
 
+    /**
+     * Audit 30-12: the pot used to be paid when the last flower was planted, also to a winner who had logged out by then - after his save,
+     * so the coins were gone. The result is fixed at the start, so a logout during the planting pays out at once.
+     */
+    fun loggedOut() {
+        if (stage == Stage.PLANTING) finish() else cancel()
+    }
+
     fun clear() {
         challenger.attr.remove(FLOWER_MATCH_ATTR)
         opponent.attr.remove(FLOWER_MATCH_ATTR)

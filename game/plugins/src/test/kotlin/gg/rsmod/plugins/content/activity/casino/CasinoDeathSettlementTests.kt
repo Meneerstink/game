@@ -137,6 +137,42 @@ class CasinoDeathSettlementTests {
     }
 
     @Test
+    fun `a logout while the flowers are planted pays the pot at once and only once`() {
+        val a = player("a")
+        val b = player("b")
+        val match = FlowerPokerMatch(a, b)
+        a.attr[FLOWER_MATCH_ATTR] = match
+        b.attr[FLOWER_MATCH_ATTR] = match
+        match.setStake(50_000)
+        match.setAccepted(a, true)
+        match.setAccepted(b, true)
+        match.start()
+        val winner = if (match.decisive()!!.outcome > 0) a else b
+        val before = held(winner)
+        match.loggedOut()
+        assertEquals(before + 100_000, held(winner), "paid before the logout save, not after the last flower")
+        match.loggedOut()
+        assertNull(match.finish())
+        assertEquals(before + 100_000, held(winner))
+        assertNotNull(match.settlement, "the animation still has a result to show")
+    }
+
+    @Test
+    fun `a logout on the stake screen takes nobody's coins`() {
+        val a = player("a")
+        val b = player("b")
+        val match = FlowerPokerMatch(a, b)
+        a.attr[FLOWER_MATCH_ATTR] = match
+        b.attr[FLOWER_MATCH_ATTR] = match
+        match.setStake(50_000)
+        val before = held(a) to held(b)
+        match.loggedOut()
+        assertEquals(before, held(a) to held(b))
+        assertNull(a.getFlowerMatch())
+        assertNull(b.getFlowerMatch())
+    }
+
+    @Test
     fun `coins for the death resolution never exceed a stack`() {
         val stacks = CasinoWallet.coinStacks(Int.MAX_VALUE.toLong() + 5)
         assertEquals(listOf(Int.MAX_VALUE, 5), stacks.map { it.amount })
