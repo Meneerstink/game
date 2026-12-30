@@ -41,6 +41,9 @@ object OsrsFxImportTool {
             "heart-fx" to listOf(1316, 2288),
             // PETS-TIERS-3012: VFX_HUMAN_COWBOSS_TELEPORT01, the cow around whoever teleports (Cow1337 comes out).
             "pets-tier2-fx" to listOf(3603),
+            // SPELER-20261229-30: Sol Slam of the Sunlight spear, SpotanimID LEAGUE_5_SHIELDSLAM_SPECIAL 3079 (player) and
+            // LEAGUE_5_SHIELDSLAM_DUST_TRAVEL_SOUTH / WEST / NORTH / EAST / SOUTHEAST / SOUTHWEST / NORTHWEST / NORTHEAST 3080-3087.
+            "sol-slam" to (3079..3087).toList(),
             "n72c-geomancy" to listOf(1285), // Wiki Geomancy; gameval human7118/spot1285/synth2891.
             // DONATOR-WAPENS-CHECK/10: SpotanimID LEAGUE_5_THE_GODSWORD_TRAIL_1..5 (3048-3052; their seqs THE_GODSWORD_*TRAIL* 11888-11892).
             "dogsword-fx" to (3048..3052).toList(),
@@ -336,6 +339,8 @@ object OsrsFxImportTool {
     val SEQ_BATCHES: Map<String, List<Int>> =
         mapOf(
             "heart-fx" to listOf(8970), // see the spotanims of the same batch
+            "sol-slam" to listOf(11933), // LEAGUE_5_SPEAR_SHIELD_SPECIAL
+            "chainmace-hold" to listOf(244, 247, 248), // WILD_CAVE_CHAINMACE_READY / _WALK / _RUN (SPELER-20261230-5: more weapons held wrong)
             // PETS-TIERS-3012 (owner 2026-12-30, plate TIER2-ANIMATIES): Sushi Chef draws his katana and puts it away
             // (HUMAN_WEAPONS_ARANEI_MAGIC_MADE_SWORD_UNSHEATH / _SHEATH), Cow1337 HUMAN_COWBOSS_TELEPORT. Its end, 13814, moves the graphic: a man falls apart.
             "pets-tier2-fx" to listOf(14092, 14095, 13811),
@@ -592,6 +597,7 @@ object OsrsFxImportTool {
     /** OSRS synth sounds by Jagex config name (OSRS Wiki "List of sound IDs", read 2026-09-17). */
     val SYNTH_BATCHES: Map<String, List<Int>> =
         mapOf(
+            "sol-slam" to listOf(10043), // the slam (TSPS PR 7043, rsprox 3299: one tick after the swing)
             // Tempoross (rsprox captures via donor TSPS-241): wave 4038, lightning strike 4433, spirit pool 4944, cannon 4945 / 4949,
             // pump 4950, mast breaking 4954, loading a cannon 4959.
             "tempoross-synth" to listOf(4038, 4433, 4944, 4945, 4949, 4950, 4954, 4959),

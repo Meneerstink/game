@@ -182,6 +182,22 @@ class BulkNpcCombatDefsTests {
         listOf(15621, 15894, 15946, 15947, 15948, 15949).forEach { assertTrue(imported.defs.getValue(it).deathAnimation.any { a -> a > 0 }, "npc $it") }
     }
 
+    /**
+     * SPELER-20261229-4 (owner: "ice fiends heeft rare attack animatie"): rows of the 2012 list named sequences above the 667 range (15000+). They
+     * were dropped until our OSRS imports filled those numbers with animations of other monsters: 65 monsters (all of the God Wars Dungeon, the
+     * TzHaar) were torn apart when they were hit or died. tools/cache667/animfit.py lists every monster and animation that do not belong together.
+     */
+    @Test
+    fun `no monster plays an imported animation of another skeleton`() {
+        val wrong =
+            BulkNpcCombatDefs.load(definitions, TABLE).defs.flatMap { (id, def) ->
+                (def.deathAnimation + def.attackAnimation + def.blockAnimation).filter { it >= 15000 }
+                    .map { gg.rsmod.game.model.LookAnims.of(id, it) }
+                    .filter { !AnimSkeletons.fits(definitions, store, id, it) }.map { "$id $it" }
+            }
+        assertEquals(emptyList(), wrong)
+    }
+
     companion object {
         private val TABLE = Paths.get("..", "..", "data", "cfg", "npcs", "combat-defs.json").toFile()
 

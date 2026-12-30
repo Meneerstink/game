@@ -22,7 +22,7 @@ import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
  * OSRS Wiki special-attack table (reference/weapons/osrs_weapons.json); looks: the imported OSRS sequences/spotanims (punt01-fx);
  * handlers ported from the Near-Reality donor SpecialAttack.java (PENANCE, WILD_STAB, UNLEASH, HAMMER_BLOW, SARADOMINS_LIGHTNING).
  * Zamorakian hasta (Shove) and Crystal halberd (Sweep) share the 667 handlers in melee_specials; Vesta's blighted longsword shares
- * Feint in vestas_longsword. Soulreaper axe Behead: soulreaper_axe.plugin.kts. Not ported: Sunlight spear Sol Slam.
+ * Feint in vestas_longsword. Soulreaper axe Behead: soulreaper_axe.plugin.kts. Sunlight spear Sol Slam: sunlight_spear.plugin.kts.
  */
 
 /* Saradomin's blessed sword - Saradomin's Blessed Lightning: 65 %, slash attack bonus against magic defence, +25 % damage, magic hit. */

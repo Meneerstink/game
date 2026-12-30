@@ -184,6 +184,7 @@ object OsrsSeq {
     const val HUMAN_INFERNAL_TECPATL_ATTACK = 18009 // OSRS 13763
     const val SULPHUR_BLADE_SLASH = 18010 // OSRS 10990
     const val HUMAN_WEAPONS_SUNSPEAR_SPEC = 18011 // OSRS 14259
+    const val LEAGUE_5_SPEAR_SHIELD_SPECIAL = 18579 // OSRS 11933, Sol Slam (batch sol-slam, 30-12-2026)
 
     /** Batch heart-fx (SPELER-20261226-17): HUMAN_CAST_SELFIMBUE, invigorating a heart. */
     const val HUMAN_CAST_SELFIMBUE = 18494 // OSRS 8970
@@ -194,6 +195,7 @@ object OsrsSfx {
     const val ZARYTE_CROSSBOW_SPECIAL = 10270 // OSRS 5306 zaryte_crossbow_special (tx-20260918-221303)
     const val GODWARS_GODSWORD_SPECIAL_ATTACK = 10271 // OSRS 3869 godwars_godsword_special_attack (tx-20260918-221303)
     const val NEX2021_SACRIFICE_ATTACK_IMPACT = 10345 // OSRS 5239 nex2021_sacrifice_attack_impact (agssfx, tx-20260929-000022)
+    const val SOL_SLAM = 11307 // OSRS 10043 (batch sol-slam, 30-12-2026)
     const val SOUL_REAPER_SPECIAL_ATTACK = 11299 // OSRS 7019 weapon_soul_reaper_special_attack (batch soulreaper-synth, 27-12-2026)
     // VENATOR-RICOCHET-AV: scimgg coreAudioRules.ts:69-74 (batch venator-ricochet, tx-20261218-012612 in work/claude-n2-cache).
     const val VENATOR_RICOCHET_1 = 11124 // OSRS 6672, first ricochet
@@ -240,5 +242,7 @@ object OsrsBas {
     const val COLOSSAL_BLADE = 2370 // HUMAN_WEAPON_GIANT01_READY / WALK / RUN / WALKL / WALKR (tx-20261005-141220, seqs tx-20261005-141150)
     const val TUMEKEN_SHADOW = 2575 // TOA_SOT_READY 9494 (local seq 17959) on the 667 staff set (TUMEKEN-HOUDING/02, tx-20261207-165218)
     const val ABYSSAL_BLUDGEON = 2577 // ABYSSAL_BLUDGEON_READY / _WALK / _RUN (OSRS-ONTBREKEND-2012/01, tx-20261220-072203)
+    const val SCYTHE_OF_VITUR = 2773 // SCYTHE_OF_VITUR_READY 8057, normal walk and run (SPELER-20261230-5)
+    const val CHAINMACE = 2774 // WILD_CAVE_CHAINMACE_READY / _WALK / _RUN (SPELER-20261230-5)
     const val SOULREAPER_AXE = 2578 // HUMAN_2H_AXE_READY / _WALK / _RUN (OSRS-ONTBREKEND-2012/01, tx-20261220-072203)
 }

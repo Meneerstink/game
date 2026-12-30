@@ -122,6 +122,7 @@ fun Player.teleportRefusal(type: TeleportType): List<String>? {
 fun Pawn.prepareForTeleport() {
     // N511 (owner 2026-11-01 D6, OSRS Deadman): teleporting ends the post-kill grace.
     (this as? Player)?.let { gg.rsmod.plugins.content.mechanics.pvp.KillGrace.endEarly(it) }
+    (this as? Player)?.let { gg.rsmod.plugins.content.items.osrs.SunlightSpear.onTeleport(it) }
     stopMovement()
     resetInteractions()
     clearHits()

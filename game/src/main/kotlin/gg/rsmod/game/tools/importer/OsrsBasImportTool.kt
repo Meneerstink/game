@@ -69,6 +69,10 @@ object OsrsBasImportTool {
             Stance("skis", ready = 9341, walk = 9342, run = 9346, walkBack = 9345, walkLeft = 9343, walkRight = 9344),
             Stance("carrot_sword", ready = 8642),
             // HUMAN_APE_IDLE / WALK_F / RUN / WALK_B / _L / _R: the Cursed banana "forces the individual to take on monkey-like mannerisms".
+            // SPELER-20261230-5 (owner: the holy scythe "wordt niet goed vastgehouden ... vermoedelijk zijn er meer wapens"): SCYTHE_OF_VITUR_READY with the
+            // normal walk and run, WILD_CAVE_CHAINMACE_READY / _WALK / _RUN (Viggora's, Ursine). Checked by tools/cache667/holdcheck.py.
+            Stance("scythe_of_vitur", ready = 8057),
+            Stance("chainmace", ready = 244, walk = 247, run = 248),
             Stance("cursed_banana", ready = 4646, walk = 4682, run = 6277, walkBack = 6276, walkLeft = 6268, walkRight = 6275),
         )
 

@@ -30,6 +30,12 @@ class SpecialAttackTooltipsTests {
         val native667 = setOf(14684, 15241, 19780, 19784, 21371)
         val missing = specials.filter { SpecialAttackTooltips.description(it.id).isNullOrBlank() }
         assertEquals(native667, missing.map { it.id }.toSet(), missing.joinToString { "${it.id} ${it.name}" })
+        // Owner bug 2026-12-29 (Sunlight spear): a weapon that shows the special bar (item param 687) but has no special does nothing on a click.
+        val worn = BacklogBundleWorld.world.definitions.getAll(ItemDef::class.java).values.filterIsInstance<ItemDef>()
+            .filter { it.equipSlot == 3 && !it.noted && it.placeholderTemplate <= 0 }
+        val dead = worn.filter { it.params.get(687) == 1 && !SpecialAttacks.hasSpecialAttack(it.id) }
+        val hidden = specials.filter { it.params.get(687) != 1 }
+        assertEquals("" to "", dead.joinToString { "${it.id} ${it.name}" } to hidden.joinToString { "${it.id} ${it.name}" }, "bar without a special / special without a bar")
         assertTrue(SpecialAttackTooltips.description(23137)?.startsWith("Break Shackles:") == true)
         native667.forEach { assertEquals("Select to perform a special attack.", SpecialAttackTooltips.hoverText(it)) }
     }

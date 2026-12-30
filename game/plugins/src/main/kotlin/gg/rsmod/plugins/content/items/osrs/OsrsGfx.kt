@@ -6,6 +6,14 @@ package gg.rsmod.plugins.content.items.osrs
  * Launch heights, delays and curves are not part of the cache: the callers keep their existing 667 values (ADAPTED).
  */
 object OsrsGfx {
+    // Batch sol-slam (30-12-2026), Sunlight spear: LEAGUE_5_SHIELDSLAM_SPECIAL 3079 and its dust rays 3080-3087 with their direction.
+    const val LEAGUE_5_SHIELDSLAM_SPECIAL = 3726
+    val SHIELDSLAM_DUST: Map<Int, Pair<Int, Int>> =
+        mapOf(
+            3727 to (0 to -1), 3728 to (-1 to 0), 3729 to (0 to 1), 3730 to (1 to 0),
+            3731 to (1 to -1), 3732 to (-1 to -1), 3733 to (-1 to 1), 3734 to (1 to 1),
+        )
+
     const val SOTD_SPECIAL_START = 2982 // OSRS 1228
     const val SOTD_SPECIAL_EXTRA = 2983 // OSRS 1229
     const val SANGUINESTI_STAFF_TRAVEL = 2984 // OSRS 1539
