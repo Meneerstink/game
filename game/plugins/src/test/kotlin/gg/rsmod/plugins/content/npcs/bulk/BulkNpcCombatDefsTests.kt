@@ -50,8 +50,11 @@ class BulkNpcCombatDefsTests {
     fun `monsters come back after the OSRS respawn time, not after one default`() {
         // Audit 30-12: 1,400 rows still had the generator's default of 60 ticks. OSRS Wiki infobox "respawn" per monster id.
         val defs = BulkNpcCombatDefs.load(definitions, TABLE).defs
-        val osrs = mapOf(5363 to 30, 1591 to 30, 2783 to 50, 1624 to 15, 1608 to 15, 3068 to 15, 6238 to 25, 6255 to 25, 95 to 90, 1460 to 50)
+        val osrs = mapOf(5363 to 30, 1591 to 30, 2783 to 50, 1624 to 15, 1608 to 15, 3068 to 15, 6238 to 25, 6255 to 25, 95 to 90, 1460 to 50,
+            2881 to 150, 2882 to 150, 2883 to 150)
         for ((id, ticks) in osrs) assertEquals(ticks, defs.getValue(id).respawnDelay, "respawn of npc $id")
+        // Slayer xp and the ranged max hit of the wiki rows that were empty or old.
+        assertEquals(150.5, defs.getValue(1117).slayerXp); assertEquals(102.0, defs.getValue(5409).slayerXp)
         // OSRS's Frost dragon is another monster (Sailing); the 667 one keeps its own time.
         assertEquals(60, defs.getValue(51).respawnDelay)
     }

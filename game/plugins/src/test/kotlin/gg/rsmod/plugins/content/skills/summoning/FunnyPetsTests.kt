@@ -86,7 +86,7 @@ class FunnyPetsTests {
         for (pet in UniquePet.values()) {
             val rise = pet.riseAnimation.takeIf { it >= 0 } ?: continue
             val anim = assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, rise), "${pet.petName} $rise")
-            val longest = PetShapes.settleTicks(SummoningTestCache.definitions, rise) ?: (anim.frameLength * 20 / 600)
+            val longest = PetShapes.settleTicks(SummoningTestCache.definitions, rise) ?: anim.clientCycleLength
             assertTrue(longest <= 8, "${pet.petName}: $rise keeps him for $longest ticks")
         }
         val cow = assertNotNull(PetShapes.settleTicks(SummoningTestCache.definitions, UniquePet.COW1337.riseAnimation), "the cow teleport is ended")

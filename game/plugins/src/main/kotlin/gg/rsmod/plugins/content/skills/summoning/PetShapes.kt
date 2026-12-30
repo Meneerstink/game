@@ -145,6 +145,8 @@ object PetShapes {
     fun settleTicks(definitions: DefinitionSet, animation: Int): Int? {
         if (animation == SCARE) return SCARE_TICKS
         val anim = definitions.getNullable(AnimDef::class.java, animation) ?: return null
-        return if (anim.frameLength > anim.playedFrameLength) anim.cycleLength.coerceAtLeast(1) else null
+        // A last frame of 200+ client ticks, or one that is repeated up to maxLoops times (the cow teleport: loop offset 1).
+        val holds = anim.frameLength > anim.playedFrameLength || anim.clientCycleLength > anim.cycleLength
+        return if (holds) anim.cycleLength.coerceAtLeast(1) else null
     }
 }
