@@ -20,12 +20,17 @@ on_timer(ShootingStarEventTimer) {
     ShootingStarHandler.scheduleNext(world)
 }
 
+on_command("star", Privilege.ADMIN_POWER) {
+    ShootingStarHandler.startEvent(world)
+    player.message("The star falls at ${ShootingStarState.tile}, size ${ShootingStarState.layer?.size}.")
+}
+
 on_timer(ShootingStarSpriteDespawnTimer) {
     ShootingStarHandler.despawnSprite(world)
 }
 
 on_timer(ShootingStarBonusOreTimer) {
-    player.message("<dark_red>The ability to mine an extra ore has worn off.")
+    player.message("<col=990000>The ability to mine an extra ore has worn off.</col>")
 }
 
 ShootingStarTierObjects.forEach { tierObj ->
