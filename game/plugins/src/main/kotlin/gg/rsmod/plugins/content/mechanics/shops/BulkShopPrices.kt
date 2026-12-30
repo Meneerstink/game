@@ -88,7 +88,7 @@ object BulkShopPrices {
         "Weapons galore" to mapOf(1299 to 1430, 1343 to 1826, 1369 to 1859, 3099 to 522, 1315 to 2860),
         "West Ardougne General Store" to mapOf(954 to 21, 2347 to 1, 1061 to 7, 882 to 1, 329 to 36, 2327 to 18, 2309 to 14, 2142 to 4, 839 to 96),
         "Aurel's Supplies" to mapOf(3363 to 6, 353 to 19, 1351 to 20),
-        "Pollnivneach General Store" to mapOf(1825 to 27, 1833 to 40, 1837 to 20, 4593 to 1, 1985 to 4, 2120 to 2, 2108 to 2, 1982 to 4, 1937 to 1, 1921 to 4, 1929 to 6),
+        "Pollnivneach General Store" to mapOf(1825 to 27, 1833 to 40, 1837 to 20, 4591 to 1, 4593 to 1, 1985 to 4, 2120 to 2, 2108 to 2, 1982 to 4, 1937 to 1, 1921 to 4, 1929 to 6),
         "Vigr's Warhammers" to mapOf(1345 to 5356),
         "Battle Runes" to mapOf(554 to 4, 555 to 4, 556 to 4, 557 to 4, 562 to 90, 560 to 180),
         "Davon's Amulet Store" to mapOf(1718 to 330, 1727 to 990, 1729 to 1402, 1725 to 2227, 1731 to 3877),

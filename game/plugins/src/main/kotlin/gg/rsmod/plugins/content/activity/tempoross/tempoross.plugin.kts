@@ -179,5 +179,7 @@ create_shop(UnkahTalk.FISH_SHOP, purchasePolicy = PurchasePolicy.BUY_STOCK, curr
         Items.RAW_ANCHOVIES to 0, Items.RAW_TROUT to 0, Items.RAW_PIKE to 0, Items.RAW_SALMON to 0, Items.RAW_TUNA to 0,
         Items.RAW_LOBSTER to 0, Items.RAW_SWORDFISH to 0,
     )
-    stock.forEachIndexed { i, (item, amount) -> items[i] = ShopItem(item, amount = amount) }
+    // OSRS Wiki "Ishmael's Fish He Sells" (storeline): the price of each row above.
+    val prices = listOf(5, 5, 5, 5, 20, 3, 2, 5, 10, 10, 15, 10, 20, 30, 40, 70, 80)
+    stock.forEachIndexed { i, (item, amount) -> items[i] = ShopItem(item, amount = amount, sellPrice = prices[i]) }
 }

@@ -19,12 +19,12 @@ create_shop(RAZMIRE_GENERAL, CoinCurrency(), containsSamples = false) {
     items[2] = ShopItem(Items.SHEARS, 2)
     items[3] = ShopItem(Items.BUCKET, 2)
     items[4] = ShopItem(Items.TINDERBOX_590, 2)
-    items[5] = ShopItem(Items.CHISEL, 2)
-    items[6] = ShopItem(Items.HAMMER, 5)
-    items[7] = ShopItem(Items.OLIVE_OIL_4, 150)
-    items[8] = ShopItem(Items.VIAL_OF_WATER, 100)
+    items[5] = ShopItem(Items.CHISEL, 2, sellPrice = 1)
+    items[6] = ShopItem(Items.HAMMER, 5, sellPrice = 1)
+    items[7] = ShopItem(Items.OLIVE_OIL_4, 150, sellPrice = 28)
+    items[8] = ShopItem(Items.VIAL_OF_WATER, 100, sellPrice = 2)
     items[9] = ShopItem(Items.VIAL_OF_WATER_PACK, 50)
-    items[10] = ShopItem(Items.POT_OF_FLOUR, 100)
+    items[10] = ShopItem(Items.POT_OF_FLOUR, 100, sellPrice = 13)
     items[11] = ShopItem(Items.FLAMTAER_HAMMER, 3)
 }
 
@@ -33,7 +33,7 @@ create_shop(RAZMIRE_BUILDERS, CoinCurrency(), purchasePolicy = PurchasePolicy.BU
     items[1] = ShopItem(Items.LIMESTONE_BRICK, 1000)
     items[2] = ShopItem(Items.TIMBER_BEAM, 1000)
     items[3] = ShopItem(Items.SWAMP_PASTE, 1000)
-    items[4] = ShopItem(Items.PLANK, 10)
+    items[4] = ShopItem(Items.PLANK, 10, sellPrice = 1)
 }
 
 /**

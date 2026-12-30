@@ -20,7 +20,7 @@ create_shop(
     items[3] = ShopItem(Graceful.GLOVES, 100, sellPrice = 30)
     items[4] = ShopItem(Graceful.BOOTS, 100, sellPrice = 40)
     items[5] = ShopItem(Graceful.CAPE, 100, sellPrice = 40)
-    items[6] = ShopItem(Graceful.AMYLASE_PACK, 50, sellPrice = 10)
+    items[6] = ShopItem(Graceful.AMYLASE_PACK, 1000, sellPrice = 10)
 }
 
 spawn_npc(npc = Graceful.GRACE, x = 3050, z = 4961, height = 1, walkRadius = 2, direction = Direction.SOUTH)
