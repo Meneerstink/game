@@ -9,6 +9,7 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.ext.giveOrDrop
+import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.mechanics.pvp.RemoteAccess
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
