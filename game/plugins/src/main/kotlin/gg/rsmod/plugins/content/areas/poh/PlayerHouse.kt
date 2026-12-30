@@ -504,8 +504,8 @@ object PlayerHouse {
     /** The house instance is [HOUSE_CHUNKS] x [HOUSE_CHUNKS] chunks (cells 0..7). */
     const val HOUSE_CHUNKS = 8
 
-    private const val GARDEN_CHUNK_X = 1
-    private const val GARDEN_CHUNK_Z = 1
+    internal const val GARDEN_CHUNK_X = 1
+    internal const val GARDEN_CHUNK_Z = 1
 
     /**
      * OSRS loc 29241 "Ornate pool of Rejuvenation" with its own model and water animation (owner 2026-10-10: "de

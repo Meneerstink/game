@@ -32,7 +32,7 @@ class PohViewerZoomTests {
     fun `House Options counts the built rooms too, also after adding or removing one`() {
         val poh = File("src/main/kotlin/gg/rsmod/plugins/content/areas/poh")
         val rooms = File(poh, "PohRooms.kt").readText()
-        assertTrue("setVarc(944, PlayerHouse.ROOM_COUNT + roomCount(player))" in rooms)
+        assertTrue("setVarc(944, PlayerHouse.fixedCells(player).size + roomCount(player))" in rooms)
         listOf("fun addRoom(", "fun removeRoom(").forEach { f ->
             assertTrue("sendRoomCount(player)" in rooms.substringAfter(f).substringBefore("\n    }\n"), "$f sends the room count")
         }

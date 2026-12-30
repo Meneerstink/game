@@ -35,7 +35,7 @@ listOf(KourendNpcs.VEOS_PORT_SARIM to "Port Piscarilius", KourendNpcs.VEOS_PISCA
 
 // ------------------------------------------------------------------------------------------------------ Xeric's talisman
 
-val HONOUR = AttributeKey<Boolean>(persistenceKey = "xerics_talisman_honour")
+val HONOUR = gg.rsmod.plugins.content.areas.poh.PohNexusRoom.HONOUR
 val ANCIENT_TABLET = 24915
 val FANG = LizardmenDrops.LIZARDMAN_FANG
 val INERT = LizardmenDrops.XERICS_TALISMAN_INERT

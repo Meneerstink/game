@@ -95,6 +95,8 @@ object PohBuildInterfaceImportTool {
             RoomRow("Dungeon - Stairs", listOf("DUNGEON_STAIRS"), listOf(m(12217, -75, 120, 0, 512, 0, 2150), m(12551, 0, 130, 48, 1855, 0, 3000))),
             // Not in the OSRS list but buildable here: the 667 interface 402 row (its pit model 57920 behind the corridor).
             RoomRow("Dungeon - Pit", listOf("DUNGEON_PIT"), CORRIDOR + m(57920, -1, 24, 0, 1991, 0, 2500)),
+            // OSRS 36052 -> local 4905 (the crystalline nexus of batch "poh-house"); OSRS camera of interface 212:68.
+            RoomRow("Portal Nexus", listOf("PORTAL_NEXUS"), listOf(m(4905, 0, 320, 141, 1948, 0, 4504))),
             RoomRow("Treasure room", listOf("TREASURE_ROOM"), listOf(m(11123, 0, 70, 111, 1836, 0, 1168))),
             // OSRS 32158 -> local 4906; the other two gallery models (32194/32164 -> 70803/70804) need a wide model id.
             RoomRow("Achievement gallery", listOf("ACHIEVEMENT_GALLERY"), listOf(m(4906, 25, 470, 214, 0, 0, 1200))),
@@ -269,9 +271,43 @@ object PohBuildInterfaceImportTool {
         return out.toByteArray()
     }
 
+    /**
+     * `--rows`: only the list of the Room Creation Menu again (a room added to [ROOM_ROWS]): every component of [Rooms.LIST] and the rows
+     * whose bytes differ from the cache, pinned to what is there now; the frame, [FURNITURE] and the camera script stay as they are.
+     */
+    private fun rewriteRows(apply: Boolean) {
+        val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])
+        val mutations =
+            try {
+                val scripts = library.index(DeathsOfficeInterfaceImportTool.INDEX_CLIENTSCRIPTS)
+                val camera = angleScript()
+                ANGLE_SCRIPT = scripts.archiveIds().last { library.data(DeathsOfficeInterfaceImportTool.INDEX_CLIENTSCRIPTS, it, 0)?.contentEquals(camera) == true }
+                rooms(LootKeyInterfaceImportTool.fonts(library)).filter { it.id == Rooms.LIST || it.id >= Rooms.ROW_FIRST }.mapNotNull { c ->
+                    val now = library.data(INDEX_INTERFACES, ROOMS, c.id)
+                    val bytes = DeathsOfficeInterfaceImportTool.encode(c)
+                    if (now != null && now.contentEquals(bytes)) null
+                    else CacheMutation(INDEX_INTERFACES, ROOMS, c.id, bytes, "interface $ROOMS:${c.id} type=${c.type}", expectedCurrentSha1 = now?.let { CacheItemProbeTool.sha1(it) })
+                }
+            } finally {
+                library.close()
+            }
+        val transaction = CacheTransaction(targets = OsrsItemImportTool.TARGETS, mutations = mutations)
+        val plan = transaction.preflight()
+        val errors = transaction.blockingErrors(plan)
+        println("ROWS script=$ANGLE_SCRIPT transaction=${transaction.id} mutations=${mutations.size} outcomes=${plan.groupingBy { it.outcome }.eachCount()}")
+        errors.forEach { println("  BLOCKED: $it") }
+        check(errors.isEmpty()) { "preflight blocked; nothing written" }
+        if (!apply) return println("DRY RUN: pass --apply")
+        transaction.apply(plan)
+        val problems = transaction.verify()
+        check(problems.isEmpty()) { "verify failed: $problems" }
+        println("VERIFY_OK transaction=${transaction.id}")
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val apply = "--apply" in args
+        if ("--rows" in args) return rewriteRows(apply)
         val previous = args.firstOrNull { it.startsWith("--replace-from-journal=") }?.substringAfter('=')?.let(LootKeyInterfaceImportTool::journalIntendedSha1s) ?: emptyMap()
         val fonts: LootKeyInterfaceImportTool.Fonts
         val library = CacheLibrary(OsrsItemImportTool.TARGETS[0])

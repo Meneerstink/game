@@ -30,7 +30,7 @@ class PohGardenLayoutTests {
         assertTrue(listOf("anudd3", "teamtest1", "").none { PlayerHouse.withoutObeliskAndDummy(it) })
         val garden = source.substringAfter("private fun furnishGarden(").substringBefore("fun spawnTheme(")
         assertTrue("if (obelisk) room.spawn(OBELISK, 10, 0, 1, 1)" in garden && "if (obelisk) room.spawn(TRANSPORT_MARKER, 22, 0, 1, 1)" in garden)
-        assertTrue("if (!withoutObeliskAndDummy(player.username)) player.attr[PENDING_DUMMY_ATTR]" in source)
+        assertTrue("if (Room.PVM_ROOM in cells && !withoutObeliskAndDummy(player.username)) player.attr[PENDING_DUMMY_ATTR]" in source)
     }
 
     /** A23: each edging space gets the piece with its own shape (OSRS cache geometry, see [PlayerHouse.OTHERWORLDLY_EDGES]). */

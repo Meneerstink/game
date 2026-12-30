@@ -99,6 +99,7 @@ object PohViewer {
             PohRooms.RoomType.MENAGERIE -> 25
             PohRooms.RoomType.SUPERIOR_GARDEN -> 26
             PohRooms.RoomType.ACHIEVEMENT_GALLERY -> 27
+            PohRooms.RoomType.PORTAL_NEXUS -> 28
         }
 
     private fun osrsType(r: PlayerHouse.Room): Int =

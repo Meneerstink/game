@@ -147,6 +147,12 @@ object PohRooms {
          * house). Its template is OSRS house square 7535 chunk 1,0 (batch "poh-osrs-7535") for every style - see [template].
          */
         ACHIEVEMENT_GALLERY("Achievement gallery", 80, 200_000, 1, 0, Kind.CHAMBER),
+
+        /**
+         * 30-12 (owner 'spelers moeten alles kunnen bouwen'): the OSRS Portal Nexus room (OSRS Wiki: level 72, 200,000 coins, doors nesw,
+         * one per house), chunk 3,0 of the same OSRS house squares.
+         */
+        PORTAL_NEXUS("Portal Nexus", 72, 200_000, 3, 0, Kind.CHAMBER),
         THRONE_ROOM("Throne room", 60, 150_000, 6, 5, Kind.CHAMBER, Where.GROUND),
 
         // Darkan HouseRooms (chunks from 232,632): HALL_SKILL_DOWN 235,638 / HALL_QUEST_DOWN 239,638 are the halls at the top of a
@@ -180,7 +186,7 @@ object PohRooms {
         fun template(style: PlayerHouse.Style): Tile =
             if (this == SUPERIOR_GARDEN) {
                 PlayerHouse.Style.WILDERNESS.chunk(chunkX, chunkZ)
-            } else if (this == ACHIEVEMENT_GALLERY) {
+            } else if (this == ACHIEVEMENT_GALLERY || this == PORTAL_NEXUS) {
                 style.osrsChunk(chunkX, chunkZ)
             } else if ((this == MENAGERIE || this == DUNGEON_PIT) && style == PlayerHouse.Style.WILDERNESS) PlayerHouse.Style.WHITEWASHED_STONE.chunk(chunkX, chunkZ) else style.chunk(chunkX, chunkZ)
     }
@@ -270,11 +276,13 @@ object PohRooms {
         room: Built,
     ): Boolean = room.plane == GROUND_FLOOR && roomAt(player, room.x, room.z, UPSTAIRS) != null
 
-    /** Darkan `House.createRoom`: one games room (and one menagerie) per house. */
+    /** Darkan `House.createRoom`: one games room (and one menagerie) per house; OSRS Wiki: one achievement gallery and one Portal Nexus. */
+    private val ONE_PER_HOUSE = setOf(RoomType.GAMES_ROOM, RoomType.MENAGERIE, RoomType.ACHIEVEMENT_GALLERY, RoomType.PORTAL_NEXUS)
+
     fun onlyOne(
         player: Player,
         type: RoomType,
-    ): Boolean = (type != RoomType.GAMES_ROOM && type != RoomType.MENAGERIE && type != RoomType.ACHIEVEMENT_GALLERY) || rooms(player).none { it.type == type }
+    ): Boolean = type !in ONE_PER_HOUSE || rooms(player).none { it.type == type }
 
     /**
      * Rooms that count towards [maxRooms]. CON99-VASTHUIS (owner 2026-11-26): the free fixed house (garden, PvP/PvM room, portal
@@ -427,6 +435,8 @@ object PohRooms {
     val EXTRA_SPOTS: Map<RoomType, List<ExtraSpot>> =
         mapOf(
             RoomType.COMBAT_ROOM to listOf(ExtraSpot(67052, 10, 2, 1, 0)),
+            // The 2011 menagerie has no scratching post and no pet list; their places in the OSRS outdoor menagerie.
+            RoomType.MENAGERIE to listOf(ExtraSpot(67027, 10, 0, 6, 7), ExtraSpot(67030, 10, 2, 7, 1)),
         )
 
     /**

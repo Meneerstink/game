@@ -235,6 +235,7 @@ object PohBuild {
             "RUNE_ARMOUR" to (Skills.SMITHING to 99),
             "RUNE_CASE1" to (Skills.RUNECRAFTING to 14),
             "RUNE_CASE2" to (Skills.RUNECRAFTING to 44),
+            "RUNE_CASE3" to (Skills.RUNECRAFTING to 90),
         )
 
     /** [SECOND_SKILL] by the piece's loc ([Piece.obj] = the deco's first loc). */

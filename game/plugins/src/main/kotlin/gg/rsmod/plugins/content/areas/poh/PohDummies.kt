@@ -4,6 +4,7 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
+import gg.rsmod.plugins.api.ext.player
 
 /**
  * SPELER-20261229-21 (owner 29-12: 'je kunt geen combat dummy aanmaken in de combat dummy space'): the dummies a player builds in the

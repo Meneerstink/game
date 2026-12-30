@@ -66,6 +66,7 @@ object PohConstruct {
             return false
         }
         if (option != BUILD && option != REMOVE) {
+            if (PohNexusRoom.handles(obj.id)) return PohNexusRoom.handle(player, obj, option)
             if (PohLevels.handles(obj.id)) return PohLevels.handle(player, obj, option)
             if (PohMenagerie.handles(obj.id)) return PohMenagerie.handle(player, obj, option)
             if (PohCostume.handles(obj.id)) return PohCostume.handle(player, obj, option)
@@ -601,7 +602,7 @@ object PohConstruct {
         val world = player.world
         val style = PlayerHouse.styleOf(player)
         val old = PohRooms.placedObj(PohRooms.furniture(player).getValue(spot.key(room)), style, PohHeraldry.crestIndex(player))
-        val cost = PohMenagerie.UPGRADES[next.key] ?: PohDummies.UPGRADES[next.key] ?: PohSuperiorGarden.UPGRADES[next.key] ?: PohGallery.upgradeCost(spot.hotspot.decos[index]!!, next) ?: spot.hotspot.decos[index]?.let { PohCostume.upgradeCost(it, next) }
+        val cost = PohMenagerie.UPGRADES[next.key] ?: PohDummies.UPGRADES[next.key] ?: PohNexusRoom.UPGRADES[next.key] ?: PohSuperiorGarden.UPGRADES[next.key] ?: PohGallery.upgradeCost(spot.hotspot.decos[index]!!, next) ?: spot.hotspot.decos[index]?.let { PohCostume.upgradeCost(it, next) }
         val needed = cost ?: pieceOf(next)
         val ok = player.skills.getCurrentLevel(Skills.CONSTRUCTION) >= needed.level && needed.materials.all { (item, qty) -> PohBuild.countOf(player, item) >= qty }
         if (!ok) {
@@ -665,12 +666,12 @@ object PohConstruct {
     /**
      * Hotspots whose pieces show something the player put in: OSRS Wiki gives it back when the piece is removed ("the armour pieces
      * used to build it are returned to the player", "when the mounted amulet object is destroyed, the amulet of glory is returned";
-     * mounted trophies "are not lost when the display is removed"). Deleting the whole room gives nothing back, as in OSRS.
+     * mounted trophies "are not lost when the display is removed"; the talisman, not its fangs). Deleting the whole room gives nothing back, as in OSRS.
      */
-    private val RETURNING = setOf("ARMOUR_SPACE", "ARMOUR_SPACE1", "ARMOUR_SPACE2", "HEAD_TROPHY", "FISHING_TROPHY", "GUILD_TROPHY", "SWORD")
+    private val RETURNING = setOf("ARMOUR_SPACE", "ARMOUR_SPACE1", "ARMOUR_SPACE2", "HEAD_TROPHY", "FISHING_TROPHY", "GUILD_TROPHY", "SWORD", "NEXUS_AMULET")
 
-    /** What the frame of such a piece is made of (planks and gold leaf): used up. */
-    private val FRAME = setOf(Items.PLANK, Items.OAK_PLANK, Items.TEAK_PLANK, Items.MAHOGANY_PLANK, Items.GOLD_LEAF, PohBuild.ANY_NAILS)
+    /** What such a piece is made of besides that (planks, gold leaf, the talisman's lizardman fangs): used up. */
+    private val FRAME = setOf(24919, Items.PLANK, Items.OAK_PLANK, Items.TEAK_PLANK, Items.MAHOGANY_PLANK, Items.GOLD_LEAF, PohBuild.ANY_NAILS)
 
     internal fun returnedItems(
         hotspot: String,
