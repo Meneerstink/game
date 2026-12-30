@@ -161,6 +161,19 @@ object PohFurnitureData {
             "SCRYING_POOL|13639|80|2000|8786:4|HS|Scrying pool|8333",
             "MITHRIL_ARMOUR|13491|28|135|8778:2,1159:1,1121:1,1085:1|HS|Mithril armour|8270",
             "ADAMANT_ARMOUR|13492|28|150|8778:2,1161:1,1123:1,1091:1|HS|Adamantite armour|8271",
+            // The 2008 "Small obelisk" of the garden and the menagerie (RuneScape Wiki "Small obelisk (Construction)": level 41, 676
+            // experience, a marble block, 1,000 spirit shards and 10 of each charm); no OSRS counterpart (no Summoning there).
+            "SMALL_OBELISK|5787|41|676|8786:1,12183:1000,12158:10,12159:10,12160:10,12163:10|HS|Small obelisk|-1",
+            // The Castle Wars armour space (OSRS Wiki "Cw armour 1/2/3": level 28, returned on removal); the profound set is this
+            // revision's own fourth (loc 34281), on the same steps of 15 experience.
+            "CW_ARMOUR1|34256|28|135|8778:2,4071:1,4069:1,4072:1|HS|Basic decorative armour|8273",
+            "CW_ARMOUR2|34263|28|150|8778:2,4506:1,4504:1,4507:1|HS|Detailed decorative armour|8274",
+            "CW_ARMOUR3|34280|28|165|8778:2,4511:1,4509:1,4512:1|HS|Intricate decorative armour|8275",
+            "CW_ARMOUR4|34281|28|180|8778:2,18708:1,18706:1,18709:1|HS|Profound decorative armour|18755",
+            // The combat room's dummies are npcs ([PohDummies]); loc 0 = nothing to place. OSRS Wiki totals: 660, +220, +300 experience.
+            "COMBAT_DUMMY|0|48|660|8780:5,8790:4,1783:5|HS|Combat dummy|-1",
+            "UNDEAD_DUMMY|0|53|880|8780:5,8790:4,1783:5,8921:1,4286:4|HS|Undead combat dummy|-1",
+            "ORNATE_DUMMY|0|58|1180|8780:5,8790:4,1783:5,8921:1,4286:4,8784:1|HS|Ornate undead combat dummy|-1",
             "RUNE_ARMOUR|13493|28|165|8778:2,1163:1,1127:1,1093:1|HS|Runite armour|8272",
             "CRAWLING_HAND|13481|38|211|8780:2,7982:1|HS|Crawling hand (mounted)|8260",
             "COCKATRICE_HEAD|13482|38|224|8780:2,7983:1|HS|Cockatrice head (mounted)|8261",
@@ -613,6 +626,9 @@ object PohFurnitureData {
             "BEDROOM_RUG2|15265|LINKED|BUILD_LOW_ANIM|BROWN_RUG_END,RED_RUG_END,OPULENT_RUG_END",
             "BEDROOM_RUG3|15266|LINKED|BUILD_LOW_ANIM|BROWN_RUG_CORNER,RED_RUG_CORNER,OPULENT_RUG_CORNER",
             "ARMOUR_SPACE|15385|INDIVIDUAL|BUILD_MID_ANIM|MITHRIL_ARMOUR,ADAMANT_ARMOUR,RUNE_ARMOUR",
+            "ARMOUR_SPACE1|34255|INDIVIDUAL|BUILD_MID_ANIM|CW_ARMOUR1,CW_ARMOUR2,CW_ARMOUR3,CW_ARMOUR4",
+            "COMBAT_DUMMY_SPACE|67052|INDIVIDUAL|BUILD_MID_ANIM|COMBAT_DUMMY,UNDEAD_DUMMY,ORNATE_DUMMY",
+            "MENAGERIE_OBELISK|44911|INDIVIDUAL|BUILD_MID_ANIM|SMALL_OBELISK",
             "ARMOUR_SPACE2|15384|INDIVIDUAL|BUILD_MID_ANIM|MITHRIL_ARMOUR,ADAMANT_ARMOUR,RUNE_ARMOUR",
             "HEAD_TROPHY|15382|INDIVIDUAL|BUILD_HIGH_ANIM|CRAWLING_HAND,COCKATRICE_HEAD,BASILISK_HEAD,KURASK_HEAD,ABYSSAL_DEMON_HEAD,KBD_HEAD,KQ_HEAD",
             "RUNE_CASE|15386|INDIVIDUAL|BUILD_MID_ANIM|RUNE_CASE1,RUNE_CASE2",

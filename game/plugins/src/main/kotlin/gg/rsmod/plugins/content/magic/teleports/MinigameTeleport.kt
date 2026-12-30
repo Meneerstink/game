@@ -32,7 +32,7 @@ object MinigameTeleport {
         if (player.timers.has(TIMER)) return "You need to wait another ${(player.timers[TIMER] + 99) / 100} minutes to cast this spell."
         // Wiki forbids ANY Wilderness, including levels1..20; shared gate still handles Tele Block/activities/Deadman.
         if (player.tile.getWildernessLevel() > 0) return "You can't use a minigame teleport in the Wilderness."
-        if (gg.rsmod.plugins.content.areas.poh.PlayerHouse.roomAt(player.tile) != null) return "You can't use a minigame teleport from a player-owned house."
+        if (gg.rsmod.plugins.content.areas.poh.PlayerHouse.isInHouse(player)) return "You can't use a minigame teleport from a player-owned house."
         return player.teleportRefusal(TeleportType.MODERN)?.firstOrNull()
     }
 

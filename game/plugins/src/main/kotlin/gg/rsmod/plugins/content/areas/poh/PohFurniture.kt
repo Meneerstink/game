@@ -94,6 +94,8 @@ object PohFurniture {
             67005 to 15410, 67006 to 15411, 67007 to 15412, 67008 to 15413, 67009 to 15414, 67010 to 15415, 67011 to 15416,
             67012 to 15418, 67013 to 15419,
             67016 to 18810, 67017 to 18811, 67018 to 18812, 67019 to 18813, 67020 to 18814, 67021 to 18815,
+            // the skill halls' Castle Wars armour space and the bedroom's clock space (OSRS calls it the corner space)
+            67015 to 34255, 67014 to 15268,
             // the chapel's window space (whitewashed id: the Wilderness theme builds whitewashed pieces)
             67074 to 13732,
         )

@@ -17,8 +17,8 @@ package gg.rsmod.plugins.content.areas.poh
  * - kurask (10510) and vampyre (10511): this server has no leaf-bladed-only or vampyre rules, so they behave as the
  *   standard dummy (8598).
  */
-PlayerHouse.Dummy.values().forEach { variant ->
-    set_combat_def(variant.npc) {
+(PlayerHouse.Dummy.values().map { it.npc to it } + listOf(PohDummies.COMBAT_NPC to PlayerHouse.Dummy.STANDARD, PohDummies.UNDEAD_NPC to PlayerHouse.Dummy.UNDEAD)).forEach { (npc, variant) ->
+    set_combat_def(npc) {
         configs {
             attackSpeed = 4
             respawnDelay = 0

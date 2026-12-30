@@ -214,8 +214,18 @@ object PohRooms {
         plane: Int = 0,
     ): Built? = rooms(player).firstOrNull { it.x == x && it.z == z && it.plane == plane }
 
-    /** The fixed house's cells (garden at 1,1; see [PlayerHouse.Room]). */
-    val FIXED_CELLS: Set<Pair<Int, Int>> = PlayerHouse.Room.values().map { (it.dx + 1) to (it.dz + 1) }.toSet()
+    /** The cells of the rooms [player]'s house came with, as he has them now (moved or removed: [PlayerHouse.fixedCells]). */
+    fun fixedCells(player: Player): Set<Pair<Int, Int>> = PlayerHouse.fixedCells(player).values.toSet()
+
+    /** The rooms of the plan the player took away: each can be put back for free on any free ground-floor cell. */
+    fun restorable(player: Player): List<PlayerHouse.Room> = PlayerHouse.Room.values().toList() - PlayerHouse.fixedCells(player).keys
+
+    /** True when a room upstairs stands on ground-floor cell [x],[z]. */
+    fun holdsUp(
+        player: Player,
+        x: Int,
+        z: Int,
+    ): Boolean = roomAt(player, x, z, UPSTAIRS) != null
 
     /** OSRS Wiki maximum rooms (gardens included); the fixed house's five are free on top, see [roomCount]. */
     fun maxRooms(level: Int): Int {
@@ -250,7 +260,7 @@ object PohRooms {
     ): Boolean {
         val below = roomAt(player, x, z, GROUND_FLOOR)
         if (below != null) return below.type.kind != Kind.LAND
-        val fixed = PlayerHouse.Room.values().firstOrNull { (it.dx + 1) to (it.dz + 1) == x to z } ?: return false
+        val fixed = PlayerHouse.fixedAt(player, x, z) ?: return false
         return fixed != PlayerHouse.Room.GARDEN
     }
 
@@ -278,7 +288,7 @@ object PohRooms {
         x: Int,
         z: Int,
     ): Boolean {
-        val cells = FIXED_CELLS + rooms(player).map { it.x to it.z } + (x to z)
+        val cells = fixedCells(player) + rooms(player).map { it.x to it.z } + (x to z)
         val dim = maxDimension(player.skills.getMaxLevel(Skills.CONSTRUCTION))
         return cells.maxOf { it.first } - cells.minOf { it.first } < dim && cells.maxOf { it.second } - cells.minOf { it.second } < dim
     }
@@ -329,7 +339,7 @@ object PohRooms {
      * House Options "Number of rooms" (varc 944, CS2 2681): the fixed house's rooms plus every built room. It showed only the fixed
      * five (PlayerHouse.ROOM_COUNT) whatever was built (found 28-11 testing the House Viewer). Sent on open and on every add/remove.
      */
-    fun sendRoomCount(player: Player) = player.setVarc(944, PlayerHouse.ROOM_COUNT + roomCount(player))
+    fun sendRoomCount(player: Player) = player.setVarc(944, PlayerHouse.fixedCells(player).size + roomCount(player))
 
     /**
      * HOUSE-VIEWER Move: [room] goes to cell [x],[z] of its own floor with rotation [rot], its furniture with it (furniture is saved
@@ -388,6 +398,8 @@ object PohRooms {
         val templateZ: Int,
         val tile: Tile,
         private val frame: PlayerHouse.RoomFrame,
+        /** The room template has no hotspot here ([EXTRA_SPOTS]): [furnish] puts it there in building mode. */
+        val extra: Boolean = false,
     ) {
         fun key(room: Built) = "${room.x},${room.z},${room.plane}:${PohFurniture.canonical(loc)}@$templateX,$templateZ"
 
@@ -405,6 +417,18 @@ object PohRooms {
         }
     }
 
+    /** A hotspot OSRS has in a room whose 667 template lacks it: the space's loc and where the OSRS template (region 8302) has it. */
+    class ExtraSpot(val loc: Int, val type: Int, val rot: Int, val x: Int, val z: Int)
+
+    /**
+     * SPELER-20261229-21 (owner: 'je kunt geen combat dummy aanmaken in de combat dummy space'; 30-12 'spelers moeten alles kunnen
+     * bouwen'): the combat room's dummy space exists only in the OSRS template (Wilderness theme), so the other styles get it added.
+     */
+    val EXTRA_SPOTS: Map<RoomType, List<ExtraSpot>> =
+        mapOf(
+            RoomType.COMBAT_ROOM to listOf(ExtraSpot(67052, 10, 2, 1, 0)),
+        )
+
     /**
      * Every buildable hotspot of [room] in this house: read from the room template of [style] and turned the way the allocator turns
      * the room's map objects ([PlayerHouse.RoomFrame]: tile + the object's rotated size), at the room's corner [corner].
@@ -417,16 +441,26 @@ object PohRooms {
     ): List<Spot> {
         val template = room.type.template(style)
         val frame = PlayerHouse.RoomFrame(world, corner, room.rot)
-        return world.chunks.get(template.chunkCoords, createIfNeeded = true)!!
-            .getEntities<StaticObject>(EntityType.STATIC_OBJECT)
-            .filter { it.tile.height == template.height }
-            .mapNotNull { obj ->
-                val h = PohFurniture.hotspotOf(obj.id) ?: return@mapNotNull null
-                val lx = obj.tile.x - template.x
-                val lz = obj.tile.z - template.z
-                val spot = Spot(h, obj.id, obj.type, obj.rot, lx, lz, Tile(0, 0), frame)
-                Spot(h, obj.id, obj.type, obj.rot, lx, lz, spot.pieceTile(world, obj.id), frame)
-            }
+
+        fun spot(
+            loc: Int,
+            type: Int,
+            rot: Int,
+            x: Int,
+            z: Int,
+            extra: Boolean,
+        ): Spot? {
+            val h = PohFurniture.hotspotOf(loc) ?: return null
+            val at = Spot(h, loc, type, rot, x, z, Tile(0, 0), frame).pieceTile(world, loc)
+            return Spot(h, loc, type, rot, x, z, at, frame, extra)
+        }
+        val own =
+            world.chunks.get(template.chunkCoords, createIfNeeded = true)!!
+                .getEntities<StaticObject>(EntityType.STATIC_OBJECT)
+                .filter { it.tile.height == template.height }
+                .mapNotNull { obj -> spot(obj.id, obj.type, obj.rot, obj.tile.x - template.x, obj.tile.z - template.z, extra = false) }
+        val added = (EXTRA_SPOTS[room.type] ?: emptyList()).filter { e -> own.none { it.loc == e.loc } }.mapNotNull { spot(it.loc, it.type, it.rot, it.x, it.z, extra = true) }
+        return own + added
     }
 
     /** The objects (map and spawned) on [tile]. */
@@ -483,6 +517,8 @@ object PohRooms {
                 copy?.let { world.remove(it) }
                 // Nachtrun 27-11: an empty chapel window space is a hole in the wall outside building mode - the style's plain window.
                 if (spot.hotspot.key == "CHAPEL_WINDOW") pieces += DynamicObject(windowOf(style), spot.type, spot.houseRot, spot.tile)
+            } else if (spot.extra) {
+                pieces += DynamicObject(spot.loc, spot.type, spot.houseRot, spot.tile)
             }
         }
         pieces.sortedBy { world.definitions.get(ObjectDef::class.java, it.id).let { d -> d.width * d.length } }.forEach { world.spawn(it) }
@@ -496,9 +532,10 @@ object PohRooms {
                 }
                 name == "door hotspot" -> Unit
                 name.endsWith(" space") && !buildMode -> world.remove(obj)
-                // C11 27-11: a hotspot without a buildable piece and without 'space' in its name (the dungeon pit's 'Pit guardian'
-                // 36676, a 2009 piece OSRS has not) showed its ghost model outside building mode - every 'Build' loc goes.
-                !buildMode && def.options.any { it == "Build" } -> world.remove(obj)
+                // C11 27-11: a hotspot without a buildable piece (the dungeon pit's 'Pit guardian' 36676, a 2009 piece OSRS has not)
+                // showed its ghost model outside building mode - every 'Build' loc goes. 30-12: in building mode too, or its Build
+                // answers "Nothing interesting happens".
+                def.options.any { it == "Build" } -> world.remove(obj)
             }
         }
     }

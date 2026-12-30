@@ -135,6 +135,8 @@ object OsrsNpcImportTool {
             // Swap option changes to - Ornate combat dummy 8598, wilderness 10508, kalphite 10509, kurask 10510, vampyre 10511,
             // dragon 10512 (npc ids from the wiki's variant table).
             "poh-dummy" to listOf(10507, 8598, 10508, 10509, 10510, 10511, 10512),
+            // SPELER-20261229-21 (30-12): the two dummies below the ornate one, built in a combat room (OSRS Wiki infobox ids).
+            "poh-dummy-2" to listOf(2668, 7413),
             // Nachtrun 27-11 (CONSTRUCTION-99 C7): Mahogany Homes - Amy (Falador), Marlo (Varrock), Ellie (East Ardougne) and the 9
             // homeowners Larry, Norman, Tau, Jess, Noella, Ross, Bob, Jeff, Sarah (OSRS Wiki infobox ids). Hosidius (Angelo, Barbara,
             // Leela, Mariah) is Kourend = parked.
@@ -565,6 +567,9 @@ object OsrsNpcImportTool {
             // OSRS names a scripted, never-shown op "hidden" (Death 9855 op5); the 667 client would print it in the menu.
             if (op != null && op.equals("hidden", ignoreCase = true)) {
                 dropped += "npc ${n.id}: op${i + 1} \"$op\" (OSRS hidden op)"
+            } else if (op != null && op == "Detach" && n.id in BATCHES.getValue("poh-dummy-2")) {
+                // The house dummies always have their sandbag on.
+                dropped += "npc ${n.id}: op${i + 1} \"$op\""
             } else if (op != null) {
                 out.u8(30 + i)
                 out.str(op)
