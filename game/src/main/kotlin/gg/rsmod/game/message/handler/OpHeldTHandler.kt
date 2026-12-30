@@ -53,6 +53,7 @@ class OpHeldTHandler : MessageHandler<OpHeldTMessage> {
             itemSlot,
         )
 
+        client.closeDialogue()
         client.attr[INTERACTING_ITEM] = WeakReference(item)
         client.attr[INTERACTING_ITEM_ID] = itemId
         client.attr[INTERACTING_ITEM_SLOT] = itemSlot

@@ -109,9 +109,7 @@ fun beefExchange(beefexchange: QueueTask) {
             )
         ) {
             FIRST_OPTION -> { // Handles the removal and addition of items from inventory to bank
-                player.inventory.remove(item = Item(Items.RAW_BEEF, amount = playerbeefcount), assureFullRemoval = true)
-                player.bank.add(item = Items.RAW_BEEF, amount = bankbeefcount, assureFullInsertion = true)
-                chatNpc("Pleasure doing business with ya, mate!")
+                sendToBank(player, Items.RAW_BEEF, playerbeefcount, bankbeefcount)
             }
             SECOND_OPTION -> {
                 // terminate
@@ -134,9 +132,7 @@ fun hideExchange(hideexchange: QueueTask) {
             )
         ) {
             FIRST_OPTION -> { // Handles the removal and addition of items from inventory to bank
-                player.inventory.remove(item = Item(Items.COWHIDE, amount = playerhidecount), assureFullRemoval = true)
-                player.bank.add(item = Items.COWHIDE, amount = bankhidecount, assureFullInsertion = true)
-                chatNpc("Pleasure doing business with ya, mate!")
+                sendToBank(player, Items.COWHIDE, playerhidecount, bankhidecount)
             }
             SECOND_OPTION -> {
                 // terminate
@@ -194,4 +190,15 @@ on_item_on_npc(Items.POT_OF_FLOUR, Npcs.BEEFY_BILL) {
     player.queue {
         flourExchange(this)
     }
+}
+
+/** Nothing moves unless all of it can: a full bank used to swallow the whole load, a smaller pack than counted used to double it. */
+suspend fun QueueTask.sendToBank(player: Player, item: Int, carried: Int, banked: Int) {
+    if (player.inventory.getItemCount(item) < carried) return
+    if (player.bank.add(item = item, amount = banked, assureFullInsertion = true).hasFailed()) {
+        player.message("There is not enough space left in your bank.")
+        return
+    }
+    player.inventory.remove(item = item, amount = carried, assureFullRemoval = true)
+    chatNpc("Pleasure doing business with ya, mate!")
 }

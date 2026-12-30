@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.hunter
 
+import gg.rsmod.plugins.content.combat.isAttacking
 import gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilBalance
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
@@ -41,6 +42,7 @@ object Hunter {
         /** Net traps: the young tree the trap replaced (put back when the trap goes) and its objects. */
         val tree: GameObject? = null,
         val net: NetTree? = null,
+        var bait: Int = 0,
     )
 
     private val traps = HashMap<GameObject, ActiveTrap>()
@@ -55,6 +57,15 @@ object Hunter {
         val world = player.world
         val tile = Tile(player.tile)
         val level = player.skills.getCurrentLevel(Skills.HUNTER)
+        val needed = when (trapItem) {
+            Items.MAGIC_BOX -> HunterCreatures.byNpc(gg.rsmod.plugins.api.cfg.Npcs.IMP)!!.level
+            Items.RABBIT_SNARE -> RabbitSnaring.LEVEL
+            else -> 1
+        }
+        if (level < needed) {
+            player.filterableMessage("You need a Hunter level of at least $needed to set up this trap.")
+            return
+        }
         val max = HunterCreatures.maxTraps(level, tile.getWildernessLevel() > 0)
         if (trapsOf(player).size >= max) {
             player.filterableMessage("You don't have a high enough Hunter level to set up more than $max traps.")
@@ -69,11 +80,18 @@ object Hunter {
         val held = player.inventory[slot]?.takeIf { it.id == trapItem } ?: return
         if (!player.inventory.remove(held.id, 1, beginSlot = slot, assureFullRemoval = true).hasSucceeded()) return
         player.animate(LAY_ANIM)
-        val obj = DynamicObject(if (trapItem == Items.BIRD_SNARE) HunterCreatures.SNARE_SET else HunterCreatures.BOX_SET, 10, 0, tile)
+        val obj = DynamicObject(HunterCreatures.SET_OBJECTS.getValue(trapItem), 10, 0, tile)
         world.spawn(obj)
         val trap = ActiveTrap(player, trapItem, tile, obj)
         traps[obj] = trap
-        player.filterableMessage(if (trapItem == Items.BIRD_SNARE) "You set up the bird snare." else "You set up the box trap.")
+        player.filterableMessage(
+            when (trapItem) {
+                Items.BIRD_SNARE -> "You set up the bird snare."
+                Items.MAGIC_BOX -> "You activate the magic box."
+                Items.RABBIT_SNARE -> "You set up the rabbit snare."
+                else -> "You set up the box trap."
+            },
+        )
         watch(world, trap)
     }
 
@@ -218,7 +236,9 @@ object Hunter {
         world.npcs.forEach { npc ->
             if (npc.invisible || npc.tile.height != trap.tile.height) return@forEach
             val creature = HunterCreatures.byNpc(npc.id) ?: return@forEach
-            if (creature.trapItem != trap.trapItem || creature.level > level) return@forEach
+            if (creature.trapItem != trap.trapItem || creature.level > level || creature.bait != trap.bait) return@forEach
+            // An imp in a fight stays in the fight.
+            if (npc.isDead() || (creature.trapItem == Items.MAGIC_BOX && npc.isAttacking())) return@forEach
             val d = npc.tile.getDistance(trap.tile)
             if (d <= HunterCreatures.LURE_RANGE && d < bestDistance) {
                 best = npc
@@ -258,11 +278,45 @@ object Hunter {
         trap: ActiveTrap,
     ) {
         clear(world, trap)
-        trap.returns.forEach { world.spawn(GroundItem(it, 1, trap.tile, trap.owner)) }
+        returnsOf(trap).forEach { world.spawn(GroundItem(it, 1, trap.tile, trap.owner)) }
         // Trap timed out without a catch: only an online, living owner nearby is told (a dying owner gets no message mid-death).
         if (trap.owner.isOnline && !trap.owner.isDead() && trap.owner.tile.getDistance(trap.tile) < 16) {
             trap.owner.filterableMessage("Your trap has collapsed.")
         }
+    }
+
+    /** The trap itself plus bait nobody ate; a magic box with an imp in it is gone (the imp comes along in it). */
+    internal fun returnsOf(trap: ActiveTrap): List<Int> =
+        (if (trap.caught?.keepsTrap == true) emptyList() else trap.returns) + (if (trap.bait != 0 && trap.caught == null) listOf(trap.bait) else emptyList())
+
+    /** A papaya or raw pawya meat used on your own empty box trap (donor darkan BoxStyleTrap.tryBait). */
+    fun bait(player: Player, obj: GameObject, item: Int) {
+        val trap = traps[obj] ?: return
+        if (trap.owner != player) {
+            player.filterableMessage("This isn't your trap.")
+            return
+        }
+        if (trap.caught != null) return
+        if (trap.bait != 0) {
+            player.filterableMessage("This trap has already been baited.")
+            return
+        }
+        if (!player.inventory.remove(item, 1, assureFullRemoval = true).hasSucceeded()) return
+        trap.bait = item
+        player.filterableMessage("You bait the trap with the ${player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).name.lowercase()}.")
+    }
+
+    /** A rabbit that ran into a set snare: the snare tightens around it. */
+    internal fun snareRabbit(world: World, tile: Tile): Boolean {
+        val trap = traps.values.firstOrNull { it.trapItem == Items.RABBIT_SNARE && it.caught == null && it.tile == tile } ?: return false
+        traps.remove(trap.obj)
+        if (world.isSpawned(trap.obj)) world.remove(trap.obj)
+        val full = DynamicObject(RabbitSnaring.SNARE_FULL, 10, 0, trap.tile)
+        world.spawn(full)
+        trap.obj = full
+        trap.caught = RabbitSnaring.RABBIT
+        traps[full] = trap
+        return true
     }
 
     /** Logout: every trap of the player collapses (OSRS - nothing is lost, the traps lie on the ground). */
@@ -298,17 +352,17 @@ object Hunter {
         val world = player.world
         val creature = trap.caught
         if (creature == null) {
-            if (player.inventory.freeSlotCount < trap.returns.size) {
+            if (player.inventory.freeSlotCount < returnsOf(trap).size) {
                 player.filterableMessage("You don't have enough inventory space.")
                 return
             }
             clear(world, trap)
-            trap.returns.forEach { player.inventory.add(it, 1) }
+            returnsOf(trap).forEach { player.inventory.add(it, 1) }
             player.filterableMessage("You dismantle the trap.")
             return
         }
         // The rolls first, then one space check for everything (trap + loot), so a full pack never half-pays.
-        val rewards = creature.loot.map { (item, amounts) -> item to catchAmount(player, item, amounts) } + trap.returns.map { it to 1 }
+        val rewards = creature.loot.map { (item, amounts) -> item to catchAmount(player, item, amounts) } + returnsOf(trap).map { it to 1 }
         val needed = rewards.count { (item, _) -> !(player.inventory.contains(item) && world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).stackable) }
         if (player.inventory.freeSlotCount < needed) {
             player.filterableMessage("You don't have enough inventory space.")

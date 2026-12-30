@@ -125,7 +125,8 @@ object DropSources {
         built ?: synchronized(this) {
             built ?: run {
                 val start = System.nanoTime()
-                build(player).also {
+                ArrayList<Source>().also {
+                    build(player, it).forEach { }
                     built = it
                     gg.rsmod.game.Server.logger.info("Drop Viewer: {} entries built in {} ms.", it.size, (System.nanoTime() - start) / 1_000_000)
                 }
@@ -149,9 +150,9 @@ object DropSources {
     const val FIRST_IMPORTED_NPC = 14362
     private const val IMPORTED = "|osrs"
 
-    private fun build(player: Player): List<Source> {
+    /** Fills [out] in small steps, so [warmUp] can spread the ~400 ms over ticks; draining it at once gives the same list. */
+    private fun build(player: Player, out: MutableList<Source>): Sequence<Unit> = sequence {
         val world = player.world
-        val out = ArrayList<Source>()
         val breachIds = BreachMonsters.ROSTER.map { it.id }.toSet()
         val guardian = DeadmanChestIds.guardianNpc
         // One entry per name + level; the id with the most table lines is the one shown (Kalphite Queen's second form drops).
@@ -162,11 +163,13 @@ object DropSources {
             if (name.isBlank()) continue
             byName.getOrPut("${name.lowercase()}|${npcLevel(world, id)}") { ArrayList() } += id
         }
+        yield(Unit)
         // UITERLIJK-667 (owner 28-12-2026: the place behind the name when there are two kinds): a monster of the 667 world and its OSRS counterpart with
         // drops of its own ("Abyssal demon" in the Slayer Tower and in the Catacombs of Kourend) are two entries, also at the same level.
         val placeOf = HashMap<String, String>()
         val names = byName.keys.groupBy { it.substringBeforeLast('|') }
         for ((name, keys) in names) {
+            yield(Unit)
             if (name in BOSS_NAMES) continue
             val native = keys.flatMap { byName.getValue(it) }.filter { it < FIRST_IMPORTED_NPC }
             if (native.none { DropViewerPlaces.spawnOf(world, it) != null }) continue
@@ -185,6 +188,7 @@ object DropSources {
         val sameName = HashMap<String, MutableList<Int>>()
         val count = runCatching { world.definitions.getCount(NpcDef::class.java) }.getOrDefault(0)
         for (id in 0 until count) {
+            if (id % 256 == 0) yield(Unit)
             if (id in breachIds || id == guardian) continue
             val name = npcName(world, id)
             if (name.isBlank()) continue
@@ -193,6 +197,7 @@ object DropSources {
             if (own in byName) sameName.getOrPut(own) { ArrayList() } += id
         }
         for ((key, ids) in byName) {
+            yield(Unit)
             // A hand-written table is the one a kill rolls: the Kalphite Queen's first form has a (longer) row in drop-tables.json, but only turns into
             // the second one, so her entry had neither the jar nor the pet (GIDSEN-DROPS-LOG-2812).
             val real = if (npcName(world, ids.first()).lowercase() in BOSS_NAMES) ids.filterNot { it in BulkNpcDropTables.registered }.ifEmpty { ids } else ids
@@ -252,7 +257,6 @@ object DropSources {
             out += Source("impling_jar:${tier.jarItem}", itemName(world, tier.jarItem), -1, intArrayOf(), 0,
                 Group.CLUES, Kind.IMPLING_JAR, tableNpc = tier.npcId, modelItem = tier.jarItem)
         }
-        return out
     }
 
     /** The source a kill of [npcId] counts for (kill count, collection log). */
@@ -879,8 +883,9 @@ object DropSources {
     @Volatile private var warming = false
 
     /**
-     * Builds the item index of the drop rate on the game thread, a few dozen entries per tick (first login after a start), so
-     * no player's first search waits ~1 s in one tick. A search before it is done builds what it needs itself.
+     * Builds the entries and the item index of the drop rate on the game thread, at most [WARM_UP_MS] per tick (first login after a
+     * start), so no player's first search waits ~1 s in one tick. The entries themselves are part of it: made in one go they held the
+     * whole world up for 0.4 s at the first login (live log 30-12-2026). A search before it is done builds what it needs itself.
      */
     fun warmUp(player: Player) {
         val bonus = gg.rsmod.plugins.content.mechanics.deadman.DeadmanTrinkets.bonus(player)
@@ -888,6 +893,15 @@ object DropSources {
         warming = true
         player.world.queue {
             try {
+                var until = System.nanoTime() + WARM_UP_MS * 1_000_000L
+                if (built == null) {
+                    val list = ArrayList<Source>()
+                    for (step in build(player, list)) if (System.nanoTime() >= until) {
+                        wait(1)
+                        until = System.nanoTime() + WARM_UP_MS * 1_000_000L
+                    }
+                    synchronized(DropSources) { if (built == null) built = list }
+                }
                 val sources = all(player)
                 // The logged-in player's own rate first: most likely the first search.
                 val own = bracketRate(player)
@@ -895,12 +909,15 @@ object DropSources {
                     if (indexes.containsKey(indexKey(rate, bonus))) continue
                     val names = HashMap<Int, String>()
                     val bySource = HashMap<Int, MutableList<Triple<Source, Double, Double>>>()
-                    sources.forEachIndexed { i, s ->
+                    for (s in sources) {
                         for ((item, c) in itemChances(view(player, s, indexRate(player, s, rate, bonus)))) {
                             names.getOrPut(item) { itemName(player.world, item) }
                             bySource.getOrPut(item) { ArrayList() } += Triple(s, c.first, c.second)
                         }
-                        if (i % WARM_UP_PER_TICK == WARM_UP_PER_TICK - 1) wait(1)
+                        if (System.nanoTime() >= until) {
+                            wait(1)
+                            until = System.nanoTime() + WARM_UP_MS * 1_000_000L
+                        }
                     }
                     indexes.putIfAbsent(indexKey(rate, bonus), ItemIndex(names, bySource))
                 }
@@ -908,7 +925,8 @@ object DropSources {
         }
     }
 
-    private const val WARM_UP_PER_TICK = 40
+    /** Share of a 600 ms tick the warm-up may use. */
+    private const val WARM_UP_MS = 20L
 
     private val RATES: List<Double> = listOf(gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.DROP_RATE)
 

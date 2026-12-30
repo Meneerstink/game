@@ -24,6 +24,10 @@ data class HunterCreature(
     val high: Int,
     /** Item to amount range; every entry is always given. */
     val loot: List<Pair<Int, IntRange>>,
+    /** Only a trap with this item in it draws the creature (0 = any trap). */
+    val bait: Int = 0,
+    /** The trap itself is used up by the catch (the imp keeps the magic box). */
+    val keepsTrap: Boolean = false,
 )
 
 object HunterCreatures {
@@ -40,6 +44,15 @@ object HunterCreatures {
     const val SNARE_SET = Objs.BIRD_SNARE_19175
     const val SNARE_COLLAPSED = Objs.BIRD_SNARE_19174
     const val BOX_SET = Objs.BOX_TRAP_19187
+    const val MAGIC_BOX_SET = Objs.MAGIC_BOX_19223
+
+    /** The object a laid trap item becomes. */
+    val SET_OBJECTS = mapOf(
+        Items.BIRD_SNARE to SNARE_SET, Items.BOX_TRAP to BOX_SET, Items.MAGIC_BOX to MAGIC_BOX_SET, Items.RABBIT_SNARE to RabbitSnaring.SNARE_SET,
+    )
+
+    /** What a box trap can be baited with (donor darkan BoxStyleTrap.VALID_BAITS; monkey nuts bait nothing that lives here). */
+    val BAITS = setOf(Items.PAPAYA_FRUIT, Items.RAW_PAWYA_MEAT)
 
     /** OSRS npc 2912 'Black chinchompa', imported by OsrsNpcImportTool batch hunter-black-chin (29-11) as 667 npc 15379. */
     const val BLACK_CHINCHOMPA_NPC = 15379
@@ -97,6 +110,24 @@ object HunterCreatures {
             deadfall("Wild kebbit", Npcs.WILD_KEBBIT, Objs.BOULDER_19218, 23, 128.0, 72, 360, Items.KEBBIT_CLAWS),
             deadfall("Barb-tailed kebbit", Npcs.BARBTAILED_KEBBIT, Objs.BOULDER_19217, 33, 168.0, 60, 330, Items.BARBTAIL_HARPOON),
             deadfall("Prickly kebbit", Npcs.PRICKLY_KEBBIT, Objs.BOULDER_19215, 37, 204.0, 56, 320, Items.KEBBIT_SPIKE),
+            // Audit 30-12: three creatures of the 667 world stood there without a way to catch them, and Aleck sold a magic box that did
+            // nothing. Levels, experience, objects, loot and chances: donor darkan BoxHunterType.java + data/npcs/drops/hunter.
+            HunterCreature(
+                "Wimpy bird", setOf(Npcs.WIMPY_BIRD), Items.BIRD_SNARE, Objs.BIRD_SNARE_29165, 39, 167.0, 60, 321,
+                listOf(Items.BONES to 1..1, Items.RAW_BIRD_MEAT to 1..1, Items.WIMPY_FEATHER to 5..10),
+            ),
+            HunterCreature(
+                "Pawya", setOf(Npcs.PAWYA), Items.BOX_TRAP, Objs.SHAKING_BOX_28558, 66, 400.0, 100, 215,
+                listOf(Items.RAW_PAWYA_MEAT to 1..1, Items.BONES to 1..1), bait = Items.PAPAYA_FRUIT,
+            ),
+            HunterCreature(
+                "Grenwall", setOf(Npcs.GRENWALL), Items.BOX_TRAP, Objs.SHAKING_BOX_28567, 77, 1100.0, 15, 130,
+                listOf(Items.GRENWALL_SPIKES to 18..21, Items.BONES to 1..1), bait = Items.RAW_PAWYA_MEAT,
+            ),
+            HunterCreature(
+                "Imp", setOf(Npcs.IMP), Items.MAGIC_BOX, Objs.MAGIC_BOX_19226, 71, 450.0, 15, 130,
+                listOf(Items.IMPINABOX_2 to 1..1), keepsTrap = true,
+            ),
             deadfall("Sabre-toothed kebbit", Npcs.SABRETOOTHED_KEBBIT, Objs.BOULDER_19216, 51, 200.0, 40, 290, Items.KEBBIT_TEETH),
         )
 
