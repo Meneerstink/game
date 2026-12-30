@@ -25,6 +25,7 @@ import gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers
  *   testevents <name> [since]    the numbered events after <since> (messages, interfaces, sounds, own anim/gfx/hits, denies);
  *                                the first call starts watching the player
  *   testunwatch <name>           stop watching
+ *   tally <name>                 everything the player owns, in one line of JSON (HoldingsTally; compare with tools/testlijst/tel.py)
  *   tp <name> <x> <z> [h] [force] safe teleport (testserver only): refuses tiles outside the world (15-11 'tele 4 1' crashed the
  *                                client) and tiles you cannot stand on (14-11 teamtest1 in a rock at 3108,3958) - it names the
  *                                nearest standable tile instead; 'force' skips the stand check
@@ -72,6 +73,10 @@ fun stateLine(p: Player): String {
 
 CommandServerCommands.handlers["teststate"] = { _, a ->
     findPlayer(a)?.let { stateLine(it) } ?: "usage: teststate <name> (player not online)"
+}
+
+CommandServerCommands.handlers["tally"] = { _, a ->
+    findPlayer(a)?.let { HoldingsTally.live(it).json() } ?: "usage: tally <name> (player not online)"
 }
 
 fun routeWatch(p: Player, a: List<String>): String {
