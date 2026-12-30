@@ -93,18 +93,38 @@ can_attack { attacker, target ->
 // magic to keep you safe"). Owner 2026-09-26: register it on the match attribute itself - no map bounding box is needed.
 gg.rsmod.plugins.content.mechanics.death.SafeDeath.register { it.attr[CW_PLAYING] == true }
 
-// A carrier who dies drops the flag and respawns at their own base, staying in the match - matches
-// Novite's controller-driven respawn.
-on_player_death {
-    if (player.attr[CW_PLAYING] != true) return@on_player_death
-    val team = player.attr[CW_TEAM] ?: return@on_player_death
+// A carrier who dies drops the flag where he falls (on_player_death only runs after the respawn, and dropped it there) and
+// respawns at his own base, staying in the match - Novite CastleWarsPlaying.sendDeath.
+on_player_death_start {
+    if (player.attr[CW_PLAYING] != true) return@on_player_death_start
     val weaponId = player.equipment[EquipmentType.WEAPON.id]?.id
     val carriedFlag = CastleWarsTeam.forFlagWeapon(weaponId ?: -1)
     if (carriedFlag != null) {
         player.equipment[EquipmentType.WEAPON.id] = null
         CastleWarsHandler.dropFlag(player, carriedFlag)
     }
-    player.moveTo(team.baseTile)
+}
+
+on_player_death {
+    if (player.attr[CW_PLAYING] != true) return@on_player_death
+    player.moveTo((player.attr[CW_TEAM] ?: return@on_player_death).baseTile)
+}
+
+// Novite CastleWarsPlaying.canEquip / processButtonClick: the flag stays in the carrier's hands until he scores, dies or leaves.
+can_equip_any_item { player, item ->
+    if (!CastleWarsHandler.carriesFlag(player)) return@can_equip_any_item true
+    val slot = world.definitions.getNullable(gg.rsmod.game.fs.def.ItemDef::class.java, item)?.equipSlot
+    if (slot != EquipmentType.WEAPON.id && slot != EquipmentType.SHIELD.id) return@can_equip_any_item true
+    player.message(CastleWarsHandler.KEEP_FLAG)
+    false
+}
+
+can_unequip_from_slot(EquipmentType.WEAPON.id) {
+    if (CastleWarsHandler.carriesFlag(player)) {
+        player.message(CastleWarsHandler.KEEP_FLAG)
+        return@can_unequip_from_slot false
+    }
+    true
 }
 
 on_logout {

@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.areas.kandarin.castlewars
 
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.Npc
@@ -75,6 +76,8 @@ enum class CastleWarsTeam(
 
 enum class FlagStatus { SAFE, TAKEN, DROPPED }
 
+class FlagStand(val world: World, val obj: GameObject)
+
 /**
  * Single shared arena, matching Novite's one-game-at-a-time design (no instance/zone manager
  * exists in this engine - see the project's Dungeoneering entry - but Castle Wars in 2011 only
@@ -112,7 +115,10 @@ object CastleWarsRound {
     val score = mutableMapOf(CastleWarsTeam.SARADOMIN to 0, CastleWarsTeam.ZAMORAK to 0)
     val flagStatus = mutableMapOf(CastleWarsTeam.SARADOMIN to FlagStatus.SAFE, CastleWarsTeam.ZAMORAK to FlagStatus.SAFE)
     val barricadeCount = mutableMapOf(CastleWarsTeam.SARADOMIN to 0, CastleWarsTeam.ZAMORAK to 0)
-    val spawnedFlagObjects = mutableMapOf<CastleWarsTeam, GameObject>()
+
+    /** The empty stand of each flag that is not at home, and where a dropped flag lies. */
+    val flagStands = mutableMapOf<CastleWarsTeam, FlagStand>()
+    val droppedFlags = mutableMapOf<CastleWarsTeam, GameObject>()
     val barricades = mutableListOf<Npc>()
 
     /** The team that set up each barricade (K07: the 10-per-team cap counts each team's own). */
@@ -125,8 +131,7 @@ object CastleWarsRound {
         minutesLeft = LOBBY_MINUTES
         score[CastleWarsTeam.SARADOMIN] = 0
         score[CastleWarsTeam.ZAMORAK] = 0
-        flagStatus[CastleWarsTeam.SARADOMIN] = FlagStatus.SAFE
-        flagStatus[CastleWarsTeam.ZAMORAK] = FlagStatus.SAFE
+        CastleWarsTeam.values().forEach { CastleWarsHandler.makeSafe(it) }
         barricadeCount[CastleWarsTeam.SARADOMIN] = 0
         barricadeCount[CastleWarsTeam.ZAMORAK] = 0
         // The round's barricades go with it (npc and its solid tile), whichever route ends the round.
