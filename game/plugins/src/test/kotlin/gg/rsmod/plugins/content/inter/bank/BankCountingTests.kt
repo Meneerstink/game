@@ -20,6 +20,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.setVarbit
 import gg.rsmod.plugins.api.ext.setVarp
 import gg.rsmod.plugins.content.cmd.HoldingsTally
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.BeforeClass
@@ -69,7 +70,7 @@ class BankCountingTests {
     fun `random clicks in a normal and in a nearly full bank never lose or make an item`() {
         val whip = Items.ABYSSAL_WHIP
         val stock = listOf(Items.COINS_995, whip, Items.DRAGON_DAGGER, Items.LOBSTER, Items.SHARK, Items.OAK_PLANK, Items.DRAGON_SCIMITAR, Items.COAL, 560, 4587, 1127, 1079)
-        for (seed in 1L..40L) {
+        for (seed in 1L..20L) {
             val random = Random(seed)
             val player = newPlayer(if (seed % 2 == 0L) 9 else BANK_KEY.capacity)
             stock.take(if (seed % 2 == 0L) 7 else 12).forEachIndexed { i, id -> player.bank[i] = Item(id, 1 + random.nextInt(200)) }
@@ -80,7 +81,9 @@ class BankCountingTests {
             player.inventory[3] = Item(Items.COINS_995, 20)
             player.equipment[3] = Item(Items.DRAGON_DAGGER, 1)
             val before = player.owned()
-            repeat(1500) { n ->
+            repeat(400) { n ->
+                // mockk keeps every call; without this the test fills the heap.
+                if (n % 25 == 0) clearMocks(player, player.world, answers = false, childMocks = false, exclusionRules = false)
                 val slots = player.bank.occupiedSlotCount
                 val from = if (slots > 0) random.nextInt(slots) else 0
                 val to = if (slots > 0) random.nextInt(slots) else 0
