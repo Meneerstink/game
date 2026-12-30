@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.items.osrs
 
+import gg.rsmod.plugins.content.combat.CombatAnimation
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,6 +40,21 @@ class OsrsWeaponLooksTests {
         return imported.filterKeys { it in weapons }
     }
 
+    private fun ownMoves(item: Int) = CombatAnimation.values().any { item in it.itemIds }
+
+    private fun weaponType(item: Int): Int? =
+        Regex("""(?m)^- id: $item\r?\n(?:(?!- id: ).*\n)*?\s+weapon_type: (-?\d+)""").find(File("../../data/cfg/items.yml").readText().replace("\r\n", "\n"))?.groupValues?.get(1)?.toInt()
+
+    @Test
+    fun `boxing gloves punch and claws still claw`() {
+        for (gloves in listOf(7671, 7673) + FunnyGear.ids(11705, 11706)) {
+            val look = CombatAnimation.getItemAnimation(gloves, weaponType = 9)!!
+            assertEquals(listOf(3678), look.combatstyle.map { it.attackAnimation.id }.distinct(), "gloves $gloves")
+            assertEquals(3679, look.blockAnimation.id)
+        }
+        assertEquals(CombatAnimation.CLAWS, CombatAnimation.getItemAnimation(gg.rsmod.plugins.api.cfg.Items.DRAGON_CLAWS, weaponType = 9))
+    }
+
     @Test
     fun `every imported OSRS weapon plays its OSRS attack sequences`() {
         val weapons = importedWeapons()
@@ -51,7 +67,9 @@ class OsrsWeaponLooksTests {
             .mapNotNull { Regex("""^item\t\d+\t(\d+)""").find(it)?.groupValues?.get(1)?.toInt() }.toSet()
         // OSRS-ONTBREKEND-2012/11: an (or)/(o) weapon looks its base up at runtime (CorruptedWeapons.presentationBase -> DeadmanCosmetics).
         val ornamented = OsrsOrnaments2012.BASE_OF.keys
-        val missing = weapons.filterKeys { it !in OsrsWeaponLooks.COVERED && it !in noRowNeeded && it !in dmm2 && it !in ornamented }
+        // GRAPPIG-2912: the funny props move as CombatAnimation says (FunnyGear), or are carried by a player who fights with bare hands.
+        val funny = FunnyGear.ALL.map { it.item }.filter { ownMoves(it) || weaponType(it) == -1 }.toSet()
+        val missing = weapons.filterKeys { it !in OsrsWeaponLooks.COVERED && it !in noRowNeeded && it !in dmm2 && it !in ornamented && it !in funny }
         assertEquals(emptyMap(), missing, "imported OSRS weapons without an OSRS look")
     }
 

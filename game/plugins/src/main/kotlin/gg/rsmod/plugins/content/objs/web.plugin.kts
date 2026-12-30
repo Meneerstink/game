@@ -1,44 +1,38 @@
 package gg.rsmod.plugins.content.objs
 
-import gg.rsmod.game.model.attr.WEB_FATIGUE
+import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.plugins.api.BonusSlot
 
-fun Player.hasAnyWeaponType(vararg weaponTypes: WeaponType): Boolean {
-    return weaponTypes.any { hasWeaponType(it) }
+/** The best chance of what [player] holds and carries (OSRS Wiki "Web": a blade works from the inventory too); 0 = nothing that cuts. */
+fun webChance(player: Player): Int {
+    val knife = if (player.inventory.contains(Items.KNIFE)) WebSlash.KNIFE else 0
+    val carried = player.inventory.rawItems.mapNotNull { it?.id } + listOfNotNull(player.getEquipment(EquipmentType.WEAPON)?.id)
+    val blades = carried.distinct().maxOfOrNull { id ->
+        val def = world.definitions.get(ItemDef::class.java, id)
+        when {
+            id in 25480..25483 -> 100 // the Wilderness swords (OSRS Wiki)
+            def.weaponType <= 0 -> 0
+            else -> WeaponType.values().firstOrNull { it.id == def.weaponType }?.let { WebSlash.weaponChance(it, def.bonuses[BonusSlot.ATTACK_SLASH.id]) } ?: 0
+        }
+    } ?: 0
+    return maxOf(knife, blades)
 }
 
 fun slashWeb(
     player: Player,
     obj: GameObject,
 ) {
-    if (!player.attr.has(WEB_FATIGUE)) {
-        player.attr[WEB_FATIGUE] = 0
+    val chance = webChance(player)
+    if (chance == 0) {
+        player.message("Only a sharp blade can cut through this sticky web.")
+        return
     }
-    val successThreshold = 1.0 - (0.3333 * player.attr[WEB_FATIGUE]!!)
-    // PROJECT48 DMM-ITEMS: the Wilderness swords always slash a web successfully (OSRS Wiki).
-    val wildernessSword = player.getEquipment(EquipmentType.WEAPON)?.id in 25480..25483
-    if (wildernessSword ||
-        player.inventory.contains(Items.KNIFE) ||
-        // OSRS Wiki "Web": any weapon with a slash attack style (WebSlash), whichever style is selected.
-        player.hasAnyWeaponType(*WebSlash.SLASHING.toTypedArray())
-    ) {
-        if (wildernessSword || (0..3).random() < successThreshold * 4) {
-            val newObj = DynamicObject(Objs.SLASHED_WEB, obj.type, obj.rot, obj.tile)
-            world.spawnTemporaryObject(newObj, 100, obj)
-            player.animate(Anims.ATTACK_SLASH)
-            player.message("You slash the web apart!")
-            player.attr[WEB_FATIGUE] = (player.attr[WEB_FATIGUE] ?: 0) + 1
-        } else {
-            // Increase fatigue with each failed attempt
-            if (player.attr[WEB_FATIGUE]!! > 5) {
-                player.attr[WEB_FATIGUE] = 0
-            } else {
-                player.attr[WEB_FATIGUE] = (player.attr[WEB_FATIGUE] ?: 0) + 1
-            }
-            player.animate(Anims.ATTACK_SLASH)
-            player.message("You fail to cut through the web.")
-        }
+    player.animate(Anims.ATTACK_SLASH)
+    if (world.random(99) < chance) {
+        world.spawnTemporaryObject(DynamicObject(Objs.SLASHED_WEB, obj.type, obj.rot, obj.tile), 100, obj)
+        player.message("You slash the web apart.")
     } else {
-        player.message("You must have a knife to slash the web.")
+        player.message("You fail to cut through it.")
     }
 }
 

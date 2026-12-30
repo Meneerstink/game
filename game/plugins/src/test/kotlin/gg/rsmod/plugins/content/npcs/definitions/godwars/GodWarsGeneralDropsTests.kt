@@ -5,6 +5,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.drops.DropEntry
 import gg.rsmod.plugins.content.drops.DropTable
 import gg.rsmod.plugins.content.drops.DropTableBuilder
+import gg.rsmod.plugins.content.drops.global.GodWarsRare
 import io.mockk.mockk
 import java.security.SecureRandom
 import kotlin.math.abs
@@ -55,6 +56,33 @@ class GodWarsGeneralDropsTests {
         check(GodWarsGeneralDrops.zilyana, Items.SARADOMIN_SWORD to 127, Items.ARMADYL_CROSSBOW to 508, Items.SARADOMIN_HILT to 508, Items.GODSWORD_SHARD_2 to 762)
         check(GodWarsGeneralDrops.graardor, Items.BANDOS_CHESTPLATE to 381, Items.BANDOS_TASSETS to 381, Items.BANDOS_BOOTS to 381, Items.BANDOS_HILT to 508)
         check(GodWarsGeneralDrops.kreearra, Items.ARMADYL_HELMET to 381, Items.ARMADYL_CHESTPLATE to 381, Items.ARMADYL_CHAINSKIRT to 381, Items.ARMADYL_HILT to 508)
+    }
+
+    /** Audit 30-12: the generals roll the gem table on its own too (sapphire 1/156.3 per kill), and the dungeon's variants are full. */
+    @Test
+    fun `the rare and the gem table are those of the God Wars Dungeon`() {
+        fun perKill(table: DropTable, item: Int): Double {
+            var previous = 0
+            return table.entries.sumOf { e ->
+                val p = (e.index - previous) / table.totalSlots.toDouble()
+                previous = e.index
+                when (val drop = e.drop) {
+                    is DropEntry.ItemDrop -> if (drop.item.id == item) p else 0.0
+                    is DropEntry.ItemRangeDrop -> if (drop.item.id == item) p else 0.0
+                    is DropEntry.TableDrop -> p * perKill(drop.table, item)
+                    else -> 0.0
+                }
+            }
+        }
+        GodWarsGeneralDrops.TABLES.values.map(::main).forEach { table ->
+            fun near(oneIn: Double, item: Int) = assertEquals(oneIn, 1 / perKill(table, item), oneIn * 0.001)
+            near(156.3, Items.UNCUT_SAPPHIRE)
+            near(2500.9, Items.UNCUT_DIAMOND)
+            near(406.4, Items.RUNE_SWORD)
+            near(1667.3, Items.CHAOS_TALISMAN)
+            assertEquals(0.0, perKill(table, Items.RUNE_BAR))
+        }
+        listOf(GodWarsRare.gems, GodWarsRare.table()).map(::main).forEach { assertEquals(it.totalSlots, it.entries.last().index) }
     }
 
     /** AUDIT-2612: the bodyguards' OSRS rows (owner 26-12: every drop follows OSRS). */

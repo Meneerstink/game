@@ -9,6 +9,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Anims
+import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.*
@@ -20,7 +21,9 @@ import gg.rsmod.plugins.content.drops.DropTableType
 object Stalls {
     private const val waitTime = 2
 
-    val stallGuards = mutableListOf<Npc>()
+    /** The market guard of Draynor never misses it; a guard in the crowd of Ardougne does most of the time (2009scape: 4 in 15). */
+    private const val CROWD_CHANCE = 4
+    private const val CROWD_ROLL = 15
 
     suspend fun stealFromStall(
         task: QueueTask,
@@ -64,10 +67,12 @@ object Stalls {
         player: Player,
         targetInfo: StallTarget,
     ): Boolean {
-        val guard =
-            stallGuards
-                .filter { it.id in targetInfo.guards && !it.isAttacking() && !it.invisible && it.sees(player, 8) }
-                .minByOrNull { it.tile.getDistance(player.tile) }
+        if (Npcs.MARKET_GUARD_2236 !in targetInfo.guards && player.world.random(CROWD_ROLL - 1) >= CROWD_CHANCE) return false
+        val near = mutableListOf<Npc>()
+        player.world.npcs.forEach { npc ->
+            if (npc.id in targetInfo.guards && npc.tile.isWithinRadius(player.tile, 8) && !npc.isAttacking() && !npc.invisible && npc.sees(player, 8)) near.add(npc)
+        }
+        val guard = near.minByOrNull { it.tile.getDistance(player.tile) }
         return if (guard == null) {
             false
         } else {

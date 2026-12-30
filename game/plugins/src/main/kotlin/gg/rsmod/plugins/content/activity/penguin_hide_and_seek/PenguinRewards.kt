@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.activity.penguin_hide_and_seek
 
+import gg.rsmod.game.model.attr.PointBalance
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.items.lamps.ExperienceLamps
@@ -18,14 +19,14 @@ object PenguinRewards {
         if (player.attr[PenguinPoints] != points) return 0
         val coins = points * COINS_PER_POINT
         if (!player.inventory.add(Items.COINS_995, coins, assureFullInsertion = true).hasSucceeded()) return 0
-        player.attr[PenguinPoints] = 0
+        PointBalance.set(player.attr, PenguinPoints, 0L)
         return coins
     }
 
     fun experience(player: Player, points: Int, skill: Int): Int {
         if (player.attr[PenguinPoints] != points) return 0
         val experience = points * EXPERIENCE_PER_LEVEL * player.skills.getMaxLevel(skill)
-        player.attr[PenguinPoints] = 0
+        PointBalance.set(player.attr, PenguinPoints, 0L)
         return ExperienceLamps.grant(player, skill, experience.toDouble()).toInt()
     }
 }

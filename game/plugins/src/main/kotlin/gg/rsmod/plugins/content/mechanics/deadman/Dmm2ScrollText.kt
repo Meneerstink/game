@@ -47,6 +47,11 @@ object Dmm2ScrollText {
         else -> null
     }
 
+    /** A weapon scroll used straight on a weapon: it is Nigel who applies it. */
+    const val ROUTE = "Take the scroll to Nigel in Lumbridge, then use this item on him to give it the new look."
+
+    fun wrongWeapon(names: List<String>): String = "This scroll has no look for that. Nigel can use it for: ${names.joinToString(", ")}."
+
     /**
      * Use on Nigel: the option under 'This will consume the scroll.'. Fabric + Annihilation scroll are transcribed; the Armageddon weapon
      * scroll follows the same transcribed pattern ('Unlock Deadman: <theme> weapon ornaments.'). Teleport scrolls are read, not used on Nigel.

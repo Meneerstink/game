@@ -223,7 +223,10 @@ on_item_on_obj(item = Items.BUCKET, obj = Objs.WELL_3485) {
 }
 
 on_item_on_obj(item = Items.BUCKET_OF_WATER_2954, obj = Objs.MORYTANIA_COFFIN) {
-    if (player.inventory.contains(item = Items.BUCKET_OF_WATER_2954)) {
+    // Audit 30-12: a second bucket skipped Drezel's next talk, and with it the essence he asks for: the quest could not be finished any more.
+    if (player.getCurrentStage(PriestInPeril) != 6) {
+        player.message("Nothing interesting happens.")
+    } else if (player.inventory.contains(item = Items.BUCKET_OF_WATER_2954)) {
         player.queue {
             if (player.inventory.remove(Items.BUCKET_OF_WATER_2954).hasSucceeded()) {
                 player.animate(Anims.BUCKET_POUR_OUT)
@@ -458,9 +461,14 @@ fun open(
 // Unlock Drezel's cell door with Iron key.
 on_item_on_obj(item = Items.IRON_KEY, obj = Objs.CELL_DOOR_3463) {
     player.queue {
+        // Audit 30-12: a second key moved the quest on again.
+        if (player.getCurrentStage(PriestInPeril) != 5) {
+            player.message("Nothing interesting happens.")
+            return@queue
+        }
+        if (!player.inventory.remove(item = Items.IRON_KEY).hasSucceeded()) return@queue
         player.message("You unlock the cell door.")
         player.advanceToNextStage(PriestInPeril)
-        player.inventory.remove(item = Items.IRON_KEY)
         chatNpc("Oh, Thank you! You have found the key!", npc = 1049)
     }
 }

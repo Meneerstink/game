@@ -37,13 +37,18 @@ object Lfg {
             player.filterableMessage("You're already in a group. Leave it first.")
             return null
         }
+        val name = label(activity)
+        if (name.isEmpty()) return null
         val id = nextId.getAndIncrement()
-        val group = LfgGroup(id, activity, player.username, mutableListOf(player.username))
+        val group = LfgGroup(id, name, player.username, mutableListOf(player.username))
         groups[id] = group
         player.attr[GROUP_ATTR] = id
-        player.filterableMessage("You started a group looking for '$activity'.")
+        player.filterableMessage("You started a group looking for '$name'.")
         return group
     }
+
+    /** Everybody reads this on the board: no client tags (a fake crown or colour) and never longer than a menu line. */
+    fun label(typed: String): String = typed.filter { it != '<' && it != '>' && it != '|' && !it.isISOControl() }.trim().take(40)
 
     fun join(
         player: Player,

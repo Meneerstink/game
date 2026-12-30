@@ -9,7 +9,7 @@ import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Varps
 import gg.rsmod.plugins.api.ext.*
 import kotlin.math.min
-import kotlin.math.pow
+import kotlin.math.floor
 
 /**
  * @author Tom <rspsmods@gmail.com>
@@ -17,8 +17,15 @@ import kotlin.math.pow
 object RunEnergy {
     val RUN_DRAIN = TimerKey()
 
-    private const val BASE_DRAIN = 0.7
-    private const val DRAIN_DELTA_PER_AGILITY_LVL = 0.002
+    /**
+     * OSRS Wiki "Energy" (audit 30-12; ours was an unsourced curve: 0.50% a tick at 99 Agility without weight where OSRS takes 0.40%, and 0.36%
+     * back where OSRS gives 0.24%). In units of 1/100 percent: floor(60 + 67 x weight / 64) x (1 - agility / 300), weight between 0 and 64 kg.
+     */
+    fun drainPerTick(agility: Int, weight: Double): Double =
+        floor(floor(60 + 67 * weight.coerceIn(0.0, 64.0) / 64) * (1 - agility / 300.0)) / 100
+
+    /** Standing or walking: floor(agility / 10) + 15, in 1/100 percent. Resting and musicians are of this revision and keep their own rate. */
+    fun recoverPerTick(agility: Int): Double = (agility / 10 + 15) / 100.0
 
     /** OSRS Wiki "Morrigan's throwing axe" (all versions, Deadman Mode included): Hamstring makes the target's run energy
      * "drain 6x faster" for the next minute (was 4, unsourced). */
@@ -63,9 +70,7 @@ object RunEnergy {
             if (!p.hasStorageBit(INFINITE_VARS_STORAGE, InfiniteVarsType.RUN) &&
                 !gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.graceKeepsRunEnergy(p)
             ) {
-                val agilityDrainDelta = p.skills.getCurrentLevel(Skills.AGILITY) * DRAIN_DELTA_PER_AGILITY_LVL
-                val weightDrainFactor = 0.92.pow(p.weight.coerceAtLeast(0.0) / 10)
-                var decrement = (BASE_DRAIN - agilityDrainDelta) / weightDrainFactor
+                var decrement = drainPerTick(p.skills.getCurrentLevel(Skills.AGILITY), p.weight)
 
                 if (p.attr.has(HAMSTRING)) {
                     decrement *= HAMSTRING_DRAIN_MULTIPLIER
@@ -88,7 +93,7 @@ object RunEnergy {
                     4 -> recoverRateMusician(agilityLevel)
                     // OSRS Wiki Agility cape: +3% natural restoration while worn, shared by the plain max cape.
                     // The graceful outfit: up to 30% (Graceful).
-                    else -> recoverRateWalking(agilityLevel) * gg.rsmod.plugins.content.skills.agility.Graceful.restoreFactor(p) *
+                    else -> recoverPerTick(agilityLevel) * gg.rsmod.plugins.content.skills.agility.Graceful.restoreFactor(p) *
                         if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(p, gg.rsmod.plugins.content.skills.Skillcapes.AGILITY)) 1.03 else 1.0
                 }
             p.runEnergy = 100.0.coerceAtMost((p.runEnergy + recovery))
@@ -108,8 +113,6 @@ object RunEnergy {
         p.runEnergy = min(100.0, p.runEnergy + amount)
         sendEnergy(p)
     }
-
-    private fun recoverRateWalking(agilityLevel: Int) = agilityLevel.interpolate(0.27, 0.36, 1, 99)
 
     private fun recoverRateResting(agilityLevel: Int) = agilityLevel.interpolate(1.68, 2.4, 1, 99)
 

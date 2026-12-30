@@ -1807,6 +1807,11 @@
   usage: "::eviltree [type] [place] | grow | fell"
   description: "Start the Evil Tree event now; grow turns the sapling evil, fell brings the grown tree down."
   example: "::eviltree yew varrock"
+- name: star
+  rank: admin
+  usage: "::star"
+  description: "Let a shooting star fall now."
+  example: "::star"
 - name: fogmin
   rank: admin
   usage: "::fogmin <2-16>"
@@ -1827,3 +1832,13 @@
   usage: "::fightpet [name | all | bank]"
   description: "Get a fighting pet, closed ones too; 'bank' puts every one you miss straight into your bank; without a name it lists them all with who may have them."
   example: "::fightpet durial321"
+- name: petremote
+  rank: admin
+  usage: "::petremote"
+  description: "Get the remote of the combat pet you have out: it makes its next attack the effect or the special."
+  example: "::petremote"
+- name: petfx
+  rank: admin
+  usage: "::petfx <effect | special>"
+  description: "Make the next attack of your combat pet its effect or its special."
+  example: "::petfx special"

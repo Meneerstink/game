@@ -12,6 +12,7 @@ import gg.rsmod.game.model.attr.OTHER_ITEM_SLOT_ATTR
 import gg.rsmod.plugins.content.inter.bank.openBank
 import gg.rsmod.plugins.content.inter.bank.BankPin
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeInterface
+import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.content.skills.runecrafting.Altar
 
 // No spawns here: Claude alone changes world_edits. Native bank Collect is already bound by banker_collect.plugin.kts.
@@ -256,6 +257,27 @@ NigelRewardStore.active?.let { store ->
             } else {
                 player.message("Take the fabric to Nigel in Lumbridge, then use this cape on him to give it the Deadman: Armageddon theme.")
             }
+        }
+    }
+}
+
+// Audit 30-12 (live log: the weapon scrolls used on a weapon, "Nothing interesting happens." four times): the scroll works on Nigel.
+NigelRewardStore.active?.let { store ->
+    store.contract.rewards.filterKeys { Dmm2ScrollText.weaponRead(it) != null }.forEach { (reward, scroll) ->
+        val skins = store.contract.skins.filter { it.unlock == reward }
+        val names = skins.map { Item(it.base).getName(world.definitions) }.distinct()
+        val accepted = skins.flatMap { it.acceptedBases + it.cosmetic }.toSet()
+        val weapons = (0 until world.definitions.getCount(ItemDef::class.java)).filter { world.definitions.getNullable(ItemDef::class.java, it)?.equipSlot == EquipmentType.WEAPON.id }
+        (weapons + accepted).distinct().filter { it != scroll }.forEach { item ->
+            on_item_on_item(item1 = scroll, item2 = item) {
+                player.message(if (item in accepted) Dmm2ScrollText.ROUTE else Dmm2ScrollText.wrongWeapon(names))
+            }
+        }
+    }
+    // The exit portal blueprints used on the portal of the house itself.
+    store.contract.exitBlueprint?.let { blueprints ->
+        on_item_on_obj(obj = gg.rsmod.plugins.content.areas.poh.PlayerHouse.PORTAL, item = blueprints) {
+            player.message("Enter your house in building mode with these blueprints to build the new exit portal in its place.")
         }
     }
 }

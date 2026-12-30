@@ -49,7 +49,16 @@ suspend fun kingRoaldDialogue(it: QueueTask) {
         "Be a sport and go make sure that nothing untoward",
         "has happened to the silly old codger for me, would you?",
     )
-    it.options("Sure.", "No, that sounds boring.")
+    // OSRS Wiki "Transcript:Priest in Peril": who refuses does not get the quest.
+    if (it.options("Sure.", "No, that sounds boring.") != 1) {
+        it.chatPlayer("No. That sounds boring.")
+        it.chatNpc(
+            "Yes, I dare say it does. I wouldn't even have mentioned",
+            "it had you not seemed to be looking for something to do",
+            "anyway.",
+        )
+        return
+    }
     it.chatPlayer("Sure. I don't have anything better to do right now.")
     it.chatNpc(
         "Many thanks adventurer! I would have sent one of my",

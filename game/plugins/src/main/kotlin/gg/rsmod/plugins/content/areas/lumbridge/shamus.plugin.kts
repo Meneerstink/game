@@ -141,7 +141,8 @@ suspend fun postEntrana(it: QueueTask) {
 
 suspend fun shamusTeleport(it: QueueTask) {
     val portSarimTile = Tile(3041, 3247, 0)
-    it.player.advanceToNextStage(LostCity)
+    // Audit 30-12: only the first talk is a step of the quest; every later one pushed a finished Lost City past its last step.
+    if (it.player.getCurrentStage(LostCity) == LostCity.FOUND_SHAMUS) it.player.advanceToNextStage(LostCity)
     it.chatNpc("Did yer need a teleport over to Port Sarim?")
     when (
         it.options(
@@ -164,6 +165,15 @@ fun portSarimTeleport(
     targetTile: Tile,
 ) {
     val npc = player.getInteractingNpc()
+    gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate.requestNpcTeleport(player) { shamusCasts(player, npc, dialogue, targetTile) }
+}
+
+fun shamusCasts(
+    player: Player,
+    npc: gg.rsmod.game.model.entity.Npc,
+    dialogue: String,
+    targetTile: Tile,
+) {
     npc.attr[INTERACTING_PLAYER_ATTR] = WeakReference(player)
     val p = npc.getInteractingPlayer()
     npc.queue {
@@ -174,6 +184,7 @@ fun portSarimTeleport(
         p.world.spawn(projectile)
         p.playSound(Sfx.CURSE_CAST_AND_FIRE)
         wait(MagicCombatStrategy.getHitDelay(npc.tile, p.tile) + 1)
+        if (p.isDead()) return@queue
         p.moveTo(targetTile)
         wait(1)
         p.graphic(Gfx.CURSE_SPELL_TARGET_EFFECT)

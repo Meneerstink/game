@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.items
 
+import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.plugins.api.cfg.Items
 
 enum class AncientArtifacts(val itemId: Int, val notedId: Int, val value: Int) {
@@ -24,6 +25,19 @@ enum class AncientArtifacts(val itemId: Int, val notedId: Int, val value: Int) {
     companion object {
         fun unnotedItems(): List<Int> = AncientArtifacts.values().map { artefact -> artefact.itemId }
         fun notedItems(): List<Int> = AncientArtifacts.values().map { artefact -> artefact.notedId }
+        /** Sells every artefact in [container] for its price in coins and returns what was paid; an artefact whose coins do not fit is kept. */
+        fun sellAll(container: ItemContainer): Int {
+            var paid = 0
+            for (slot in 0 until container.capacity) {
+                val artefact = container[slot]?.let { forUnnoted(it.id) } ?: continue
+                if (container.getItemCount(Items.COINS_995).toLong() + artefact.value > Int.MAX_VALUE) continue
+                container[slot] = null
+                container.add(Items.COINS_995, artefact.value)
+                paid += artefact.value
+            }
+            return paid
+        }
+
         fun forUnnoted(id: Int): AncientArtifacts? = AncientArtifacts.values().firstOrNull { artefact -> artefact
             .itemId == id }
     }

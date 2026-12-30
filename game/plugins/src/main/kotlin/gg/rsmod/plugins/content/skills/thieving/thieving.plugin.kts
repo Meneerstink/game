@@ -71,12 +71,6 @@ StallTarget.values().filter { it != StallTarget.WallSafe }.forEach { target ->
     }
 }
 
-StallTarget.values().flatMap { it.guards }.toSet().forEach { npc ->
-    on_npc_spawn(npc) {
-        Stalls.stallGuards.add(this.npc)
-    }
-}
-
 on_obj_option(obj = Objs.WALL_SAFE, option = "crack") {
     // Find the target wall safe in the list of stall targets
     val target = StallTarget.values().first { it == StallTarget.WallSafe }

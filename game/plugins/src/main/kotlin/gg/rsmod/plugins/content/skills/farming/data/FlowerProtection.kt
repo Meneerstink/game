@@ -8,16 +8,8 @@ object FlowerProtection {
             Seed.Nasturtium to listOf(Seed.Watermelon),
             Seed.WoadSeed to listOf(),
             Seed.Limpwurt to listOf(),
-            Seed.Scarecrow to
-                listOf(
-                    Seed.Potato,
-                    Seed.Onion,
-                    Seed.Tomato,
-                    Seed.Cabbage,
-                    Seed.Sweetcorn,
-                    Seed.Strawberry,
-                    Seed.Watermelon,
-                ),
+            // OSRS Wiki "Scarecrow": it keeps the crows off sweetcorn, nothing else.
+            Seed.Scarecrow to listOf(Seed.Sweetcorn),
         )
 
     val allotmentLinks =

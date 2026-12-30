@@ -45399,7 +45399,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 70
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 16, 'level': 50}]
@@ -45439,7 +45439,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 70
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 16, 'level': 50}, {'skill': 4, 'level': 70}]
@@ -45470,7 +45470,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 68
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 16, 'level': 50}, {'skill': 4, 'level': 70}]
@@ -45501,7 +45501,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 66
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 16, 'level': 50}, {'skill': 4, 'level': 70}]
@@ -45532,7 +45532,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 64
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 16, 'level': 50}]
@@ -45563,7 +45563,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 62
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 16, 'level': 50}]
@@ -45594,7 +45594,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 60
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 16, 'level': 50}]
@@ -45625,7 +45625,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 58
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 16, 'level': 50}]
@@ -45656,7 +45656,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 56
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 4, 'level': 70}, {'skill': 16, 'level': 50}]
@@ -45687,7 +45687,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 54
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 16, 'level': 50}, {'skill': 4, 'level': 70}]
@@ -45718,7 +45718,7 @@
     summoning: 0
     melee_strength: 0
     prayer: 0
-    ranged_strength: 0
+    ranged_strength: 52
     magic_damage: 0
     attack_audio: 2700
     skill_reqs: [{'skill': 16, 'level': 50}, {'skill': 4, 'level': 70}]
@@ -85632,6 +85632,9 @@
   tradeable: true
   weight: 1.8
   equipment:
+    skill_reqs:
+    - skill: 0
+      level: 30
     equip_slot: 3
     equip_type: 5
     appearance_id: 1572
@@ -116178,6 +116181,9 @@
   tradeable: false
   weight: 4.5
   equipment:
+    skill_reqs:
+    - skill: 4
+      level: 50
     equip_slot: 1
     equip_type: -1
     appearance_id: 2170
@@ -118816,6 +118822,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 0
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2242
@@ -118849,6 +118858,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 2
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2243
@@ -118882,6 +118894,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2244
@@ -118915,6 +118930,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 4
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2245
@@ -118948,6 +118966,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 5
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2246
@@ -118981,6 +119002,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 6
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2247
@@ -119014,6 +119038,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 20
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2248
@@ -119047,6 +119074,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 21
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2249
@@ -119114,6 +119144,9 @@
   weight: 0.453
   equipped_weight: -4.0
   equipment:
+    skill_reqs:
+    - skill: 16
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2251
@@ -119147,6 +119180,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 15
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2252
@@ -119180,6 +119216,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 17
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2253
@@ -119213,6 +119252,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 12
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2254
@@ -119246,6 +119288,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 9
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2255
@@ -119279,6 +119324,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 18
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2256
@@ -119312,6 +119360,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 22
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2257
@@ -119345,6 +119396,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 14
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2258
@@ -119378,6 +119432,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 13
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2259
@@ -119411,6 +119468,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 10
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2260
@@ -119444,6 +119504,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 7
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2261
@@ -119477,6 +119540,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 11
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2262
@@ -119510,6 +119576,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 8
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2263
@@ -119543,6 +119612,9 @@
   tradeable: false
   weight: 0.4
   equipment:
+    skill_reqs:
+    - skill: 19
+      level: 99
     equip_slot: 1
     equip_type: -1
     appearance_id: 2264
@@ -120477,6 +120549,9 @@
   tradeable: true
   weight: 0.283
   equipment:
+    skill_reqs:
+    - skill: 6
+      level: 20
     equip_slot: 10
     equip_type: -1
     appearance_id: 2292
@@ -152388,6 +152463,9 @@
   tradeable: false
   weight: 2.7
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 45
     equip_slot: 0
     equip_type: -1
     appearance_id: 2946
@@ -154278,6 +154356,9 @@
   tradeable: false
   weight: 1.8
   equipment:
+    skill_reqs:
+    - skill: 0
+      level: 60
     equip_slot: 0
     equip_type: -1
     appearance_id: 2997
@@ -156899,6 +156980,9 @@
   tradeable: false
   weight: 0.283
   equipment:
+    skill_reqs:
+    - skill: 6
+      level: 20
     equip_slot: 0
     equip_type: -1
     appearance_id: 3077
@@ -175948,7 +176032,7 @@
 - id: 14711
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 14712
@@ -176336,7 +176420,7 @@
 - id: 14740
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 14741
@@ -181295,7 +181379,7 @@
 - id: 15346
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 15347
@@ -181333,7 +181417,7 @@
 - id: 15348
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 15349
@@ -181371,13 +181455,13 @@
 - id: 15350
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 15351
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 15352
@@ -181655,13 +181739,13 @@
 - id: 15389
   name: "Experience lamp"
   examine: "A mystical lamp engraved with scenes of city life."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 15390
   name: "Combat lamp"
   examine: "A mystical lamp, engraved with scenes of carnage."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 15391
@@ -227130,19 +227214,19 @@
 - id: 18337
   name: "Bonecrusher"
   examine: "Crushes bones."
-  tradeable: true
+  tradeable: false
   weight: 0.025
   equipment: null
 - id: 18338
   name: "Gem bag"
   examine: "You can carry uncut gems in here."
-  tradeable: true
+  tradeable: false
   weight: 1.0
   equipment: null
 - id: 18339
   name: "Coal bag"
   examine: "You can carry coal in here."
-  tradeable: true
+  tradeable: false
   weight: 10.0
   equipment: null
 - id: 18340
@@ -231197,13 +231281,13 @@
 - id: 18782
   name: "Dragonkin lamp"
   examine: "Glowing from the raging flame contained within."
-  tradeable: true
+  tradeable: false
   weight: 0.3
   equipment: null
 - id: 18783
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 18784
@@ -231379,7 +231463,7 @@
 - id: 18808
   name: "Mabel's lamp"
   examine: "A battered lamp that belonged to Mabel."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 18809
@@ -241721,19 +241805,19 @@
 - id: 19750
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19751
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19752
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19753
@@ -241777,13 +241861,13 @@
 - id: 19755
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19756
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19757
@@ -241821,13 +241905,13 @@
 - id: 19758
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19759
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19760
@@ -241865,7 +241949,7 @@
 - id: 19761
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19762
@@ -241909,13 +241993,13 @@
 - id: 19764
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19765
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19766
@@ -241953,13 +242037,13 @@
 - id: 19767
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19768
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19769
@@ -242001,7 +242085,7 @@
 - id: 19775
   name: "Antique lamp"
   examine: "I wonder what happens if I rub it..."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 19776
@@ -258270,7 +258354,7 @@
 - id: 21512
   name: "Tzrek-jad"
   examine: "This is not going to hurt... but it might tickle."
-  tradeable: true
+  tradeable: false
   weight: 0.0
   equipment: null
 - id: 21513
@@ -262370,19 +262454,19 @@
 - id: 21770
   name: "Odd lamp"
   examine: "It's an Odd lamp"
-  tradeable: true
+  tradeable: false
   weight: 0.1
   equipment: null
 - id: 21771
   name: "Odd lamp"
   examine: "It's an Odd lamp"
-  tradeable: true
+  tradeable: false
   weight: 0.1
   equipment: null
 - id: 21772
   name: "Odd lamp"
   examine: "It's an Odd lamp"
-  tradeable: true
+  tradeable: false
   weight: 0.1
   equipment: null
 - id: 21773
@@ -273042,6 +273126,11 @@
   tradeable: false
   weight: 0.5
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 0
     equip_type: -1
     appearance_id: 6372
@@ -273109,6 +273198,11 @@
   tradeable: false
   weight: 2.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 4
     equip_type: -1
     appearance_id: 6374
@@ -273176,6 +273270,11 @@
   tradeable: false
   weight: 1.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 7
     equip_type: -1
     appearance_id: 6376
@@ -288451,6 +288550,9 @@
   tradeable: false
   weight: 0.0
   equipment:
+    skill_reqs:
+    - skill: 4
+      level: 60
     equip_slot: 5
     equip_type: -1
     appearance_id: 6686
@@ -288484,6 +288586,9 @@
   tradeable: false
   weight: 0.0
   equipment:
+    skill_reqs:
+    - skill: 4
+      level: 60
     equip_slot: 5
     equip_type: -1
     appearance_id: 6687
@@ -304430,6 +304535,11 @@
   tradeable: false
   weight: 2.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 4
     equip_type: -1
     appearance_id: 6817
@@ -304501,6 +304611,11 @@
   tradeable: false
   weight: 1.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 7
     equip_type: -1
     appearance_id: 6819
@@ -304572,6 +304687,11 @@
   tradeable: false
   weight: 0.5
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 0
     equip_type: -1
     appearance_id: 6821
@@ -309439,6 +309559,11 @@
   tradeable: false
   weight: 2.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 4
     equip_type: -1
     appearance_id: 7108
@@ -309506,6 +309631,11 @@
   tradeable: false
   weight: 1.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 7
     equip_type: -1
     appearance_id: 7110
@@ -309573,6 +309703,11 @@
   tradeable: false
   weight: 0.5
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 0
     equip_type: -1
     appearance_id: 7112
@@ -309640,6 +309775,11 @@
   tradeable: false
   weight: 2.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 4
     equip_type: -1
     appearance_id: 7114
@@ -309707,6 +309847,11 @@
   tradeable: false
   weight: 1.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 7
     equip_type: -1
     appearance_id: 7116
@@ -309774,6 +309919,11 @@
   tradeable: false
   weight: 0.5
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 0
     equip_type: -1
     appearance_id: 7118
@@ -309841,6 +309991,11 @@
   tradeable: false
   weight: 2.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 4
     equip_type: -1
     appearance_id: 7120
@@ -309908,6 +310063,11 @@
   tradeable: false
   weight: 1.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 7
     equip_type: -1
     appearance_id: 7122
@@ -309975,6 +310135,11 @@
   tradeable: false
   weight: 0.5
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 0
     equip_type: -1
     appearance_id: 7124
@@ -310042,6 +310207,11 @@
   tradeable: false
   weight: 2.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 4
     equip_type: -1
     appearance_id: 7126
@@ -310109,6 +310279,11 @@
   tradeable: false
   weight: 1.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 7
     equip_type: -1
     appearance_id: 7128
@@ -310176,6 +310351,11 @@
   tradeable: false
   weight: 0.5
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 0
     equip_type: -1
     appearance_id: 7130
@@ -310243,6 +310423,11 @@
   tradeable: false
   weight: 2.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 4
     equip_type: -1
     appearance_id: 7132
@@ -310310,6 +310495,11 @@
   tradeable: false
   weight: 1.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 7
     equip_type: -1
     appearance_id: 7134
@@ -310377,6 +310567,11 @@
   tradeable: false
   weight: 0.5
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 0
     equip_type: -1
     appearance_id: 7136
@@ -310444,6 +310639,11 @@
   tradeable: false
   weight: 2.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 4
     equip_type: -1
     appearance_id: 7138
@@ -310511,6 +310711,11 @@
   tradeable: false
   weight: 1.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 7
     equip_type: -1
     appearance_id: 7140
@@ -310578,6 +310783,11 @@
   tradeable: false
   weight: 0.5
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 0
     equip_type: -1
     appearance_id: 7142
@@ -310645,6 +310855,11 @@
   tradeable: false
   weight: 2.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 4
     equip_type: -1
     appearance_id: 7144
@@ -310712,6 +310927,11 @@
   tradeable: false
   weight: 1.0
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 7
     equip_type: -1
     appearance_id: 7146
@@ -310779,6 +310999,11 @@
   tradeable: false
   weight: 0.5
   equipment:
+    skill_reqs:
+    - skill: 1
+      level: 70
+    - skill: 16
+      level: 50
     equip_slot: 0
     equip_type: -1
     appearance_id: 7148

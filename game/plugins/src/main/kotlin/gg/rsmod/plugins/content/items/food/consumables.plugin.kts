@@ -7,7 +7,6 @@ import gg.rsmod.game.model.timer.FOOD_DELAY
 import gg.rsmod.game.model.timer.POTION_DELAY
 import gg.rsmod.plugins.content.mechanics.run.RunEnergy
 import java.io.File
-import kotlin.math.ceil
 
 /*
  * Every food and drink the 667 cache offers "Eat" / "Drink" on that had no handler (item_option_census.csv 2026-09-24: ales, spirits,
@@ -16,8 +15,8 @@ import kotlin.math.ceil
  * only where no plugin already handles the option, so the hand-made foods ([Food], potions, kebabs) always win.
  *
  * Flow as Void's Eating.kt: food 3 ticks (pies 1, combo food its own clock), drinks 2 ticks on the drink clock; eating mid-fight adds its
- * ticks to the attack delay, drinking does not; default message "You eat/drink the <name>.". Drink effects from Void's Ale.kt,
- * MatureAle.kt, Cocktails.kt, Bottled.kt and Tea.kt ([effect]).
+ * ticks to the attack delay, drinking does not; default message "You eat/drink the <name>.". Drink effects: OSRS
+ * ([DrinkEffects]).
  */
 val CONSUMABLES: List<Consumable> = ConsumableTable.read(File("./data/cfg/consumables.tsv"))
 
@@ -94,59 +93,17 @@ fun drain(player: Player, skill: Int, amount: Int, multiplier: Double = 0.0) {
 }
 
 fun effect(player: Player, itemName: String) {
-    val name = itemName.lowercase()
-    val mature = name.endsWith("(m)") || name.startsWith("mature ")
-    val base = name.replace(Regex(""" \((m|\d)\)$"""), "").removePrefix("mature ")
-    when (base) {
-        "jug of bad wine" -> drain(player, Skills.ATTACK, 3) // OSRS Wiki: Attack -3, no healing, it stacks
-        "beer" -> { boost(player, Skills.STRENGTH, 1, 0.02); drain(player, Skills.ATTACK, 1, 0.06) }
-        "keg of beer" -> { boost(player, Skills.STRENGTH, 2, 0.10); drain(player, Skills.ATTACK, 5, 0.50) }
-        "grog" -> { boost(player, Skills.STRENGTH, 3); drain(player, Skills.ATTACK, 6) }
-        "bandit's brew" -> {
-            boost(player, Skills.THIEVING, 1); boost(player, Skills.ATTACK, 1)
-            drain(player, Skills.STRENGTH, 3, 0.06); drain(player, Skills.DEFENCE, 3, 0.06)
-        }
-        "asgarnian ale", "dragon bitter" -> { boost(player, Skills.STRENGTH, if (mature) 3 else 2); drain(player, Skills.ATTACK, if (mature) 6 else 4) }
-        "axeman's folly" -> {
-            boost(player, Skills.WOODCUTTING, if (mature) 2 else 1)
-            drain(player, Skills.ATTACK, if (mature) 4 else 3); drain(player, Skills.STRENGTH, if (mature) 4 else 3)
-        }
-        "chef's delight" -> {
-            boost(player, Skills.COOKING, ceil((player.skills.getMaxLevel(Skills.COOKING) + if (mature) 1 else 0) * 0.05).toInt())
-            drain(player, Skills.ATTACK, if (mature) 3 else 2); drain(player, Skills.STRENGTH, if (mature) 3 else 2)
-        }
-        "cider" -> {
-            boost(player, Skills.FARMING, if (mature) 2 else 1)
-            drain(player, Skills.ATTACK, if (mature) 5 else 2); drain(player, Skills.STRENGTH, if (mature) 5 else 2)
-        }
-        "dwarven stout" -> {
-            boost(player, Skills.SMITHING, if (mature) 2 else 1); boost(player, Skills.MINING, if (mature) 2 else 1)
-            listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).forEach { drain(player, it, if (mature) 7 else 2) }
-        }
-        "greenman's ale" -> {
-            boost(player, Skills.HERBLORE, if (mature) 2 else 1)
-            drain(player, Skills.ATTACK, if (mature) 2 else 3); drain(player, Skills.STRENGTH, if (mature) 2 else 3)
-        }
-        "slayer's respite" -> { boost(player, Skills.SLAYER, if (mature) 4 else 2); drain(player, Skills.ATTACK, 2); drain(player, Skills.STRENGTH, 2) }
-        "wmb" -> { // "Mature wmb"
-            boost(player, Skills.MAGIC, (if (player.skills.getMaxLevel(Skills.MAGIC) < 50) 2 else 3) + 1)
-            drain(player, Skills.ATTACK, 5); drain(player, Skills.STRENGTH, 5)
-        }
-        "wizard blizzard" -> { boost(player, Skills.STRENGTH, 6); drain(player, Skills.ATTACK, 4) }
-        "short green guy" -> { boost(player, Skills.STRENGTH, 4); drain(player, Skills.ATTACK, 3) }
-        "drunk dragon" -> { boost(player, Skills.STRENGTH, 5); drain(player, Skills.ATTACK, 4) }
-        "choc saturday" -> { boost(player, Skills.STRENGTH, 7); drain(player, Skills.ATTACK, 4) }
-        "blurberry special" -> { boost(player, Skills.STRENGTH, 6); drain(player, Skills.ATTACK, 4) }
-        "karamjan rum" -> { boost(player, Skills.STRENGTH, 5); drain(player, Skills.ATTACK, 4) }
-        "vodka", "gin", "brandy", "whisky" -> { boost(player, Skills.STRENGTH, 1, 0.05); drain(player, Skills.ATTACK, 3, 0.02) }
-        "bottle of wine" -> drain(player, Skills.ATTACK, 3)
+    DrinkEffects.apply(player, itemName)
+    when (itemName.lowercase().replace(Regex(""" \((m|\d)\)$"""), "")) {
         "braindeath 'rum'" -> {
             boost(player, Skills.STRENGTH, 3); boost(player, Skills.MINING, 1)
             drain(player, Skills.DEFENCE, 0, 0.10)
             listOf(Skills.ATTACK, Skills.PRAYER, Skills.RANGED, Skills.MAGIC, Skills.AGILITY, Skills.HERBLORE).forEach { drain(player, it, 0, 0.05) }
         }
-        "cup of tea" -> boost(player, Skills.ATTACK, 3)
         "nettle tea" -> RunEnergy.renew(player, 5.0)
+        "summer pie", "half a summer pie" -> RunEnergy.renew(player, 10.0)
+        "white tree fruit" -> RunEnergy.renew(player, world.random(5..10).toDouble())
+        "jangerberries" -> player.restorePrayer(1)
         "guthix rest" -> {
             RunEnergy.renew(player, 5.0)
             player.heal(5, 5) // Void: +50 lifepoints, up to 50 above the maximum

@@ -9,6 +9,7 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.timer.TELEPORT_COMBAT_TIMER
 import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.areas.godwars.GodWars
 import gg.rsmod.plugins.content.npcs.Constants
 
@@ -134,6 +135,24 @@ object DeadmanTimerGate {
     ): Boolean {
         SevenSecondAction.start(player, kind, action)
         return false
+    }
+
+    /**
+     * A teleport an npc casts on the player (Mage of Zamorak, the essence wizards, Shamus): the same Deadman rule as a spell, but Tele Block does not
+     * stop it (OSRS Wiki "Mage of Zamorak": "He can teleport players even if they are affected by Tele Block").
+     */
+    fun requestNpcTeleport(
+        player: Player,
+        action: () -> Unit,
+    ) {
+        when (teleportDecision(player)) {
+            Teleport.COUNTDOWN -> if (!SevenSecondAction.isActive(player)) SevenSecondAction.start(player, SevenSecondAction.Kind.TELEPORT, action)
+            Teleport.BLOCKED_IN_COMBAT -> player.message(blockedMessage(player))
+            Teleport.INSTANT -> {
+                KillGrace.endEarly(player)
+                action()
+            }
+        }
     }
 
     /** Whole seconds the player must still stay out of combat, for the refusal message. */

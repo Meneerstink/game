@@ -464,6 +464,17 @@ enum class CombatAnimation(
         weaponType = WeaponType.HAMMER_EXTRA,
         itemIds = FunnyGear.ids(20590),
     ),
+    // Boxing gloves are claws to the combat tab (OSRS Wiki, category Claw), but they punch: HUMAN_BOXING_JAB / _BLOCK (RuneLite gameval AnimationID, from the
+    // 2006 boxing ring and so in this cache as well).
+    BOXING_GLOVES_OWN(
+        style(CombatStyle.FIRST, Animation(3678)),
+        style(CombatStyle.SECOND, Animation(3678)),
+        style(CombatStyle.THIRD, Animation(3678)),
+        style(CombatStyle.FOURTH, Animation(3678)),
+        blockAnimation = Animation(3679),
+        weaponType = WeaponType.CLAWS,
+        itemIds = listOf(7671, 7673) + FunnyGear.ids(11705, 11706),
+    ),
     // (Declared last on purpose: getItemAnimation's weapon-type fallback takes the FIRST entry of a type, which must stay LONGSWORD.)
     ;
 

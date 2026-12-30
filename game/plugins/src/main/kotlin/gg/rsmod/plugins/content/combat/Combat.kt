@@ -346,6 +346,7 @@ object Combat {
                 }
                 if (retaliates) {
                     target.attack(pawn, notifyRefusal = false) // npc retaliation
+                    if (target is Npc && pawn is Player) gg.rsmod.plugins.content.npcs.definitions.humanoids.AlKharidWarriors.help(target, pawn)
                 }
             } else if (target is Player) {
                 if (target.getVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP) == 0 &&

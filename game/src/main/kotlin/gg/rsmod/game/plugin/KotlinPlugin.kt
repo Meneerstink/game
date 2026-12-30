@@ -131,6 +131,12 @@ abstract class KotlinPlugin(
         def: NpcCombatDef,
     ) = r.bindNpcCombatDefFallback(npc, def)
 
+    /** Correct the finished definition of [npc], whoever wrote it. */
+    fun edit_combat_def(
+        npc: Int,
+        edit: (NpcCombatDef) -> NpcCombatDef,
+    ) = r.bindNpcCombatDefEdit(npc, edit)
+
     /**
      * Set the [NpcCombatDef] for npcs with [Npc.id] of [npc] and [others].
      */

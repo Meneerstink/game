@@ -66,7 +66,6 @@ object PotionEffects {
 
     fun applyExtreme(p: Player, skill: Int) = setFromBase(p, skill, extremeBoost(skill))
 
-    /** Void `PotionEffects` zamorak brew: (health / 100) * 10 + 20 on x10 = health / 10 + 2 real. */
-    fun zamorakBrewDamage(p: Player): Int = p.getCurrentLifepoints() / 10 + 2
-
+    /** OSRS Wiki "Zamorak brew": 12% of the current Hitpoints, rounded down. */
+    fun zamorakBrewDamage(p: Player): Int = p.getCurrentLifepoints() * 12 / 100
 }

@@ -5,7 +5,7 @@ package gg.rsmod.plugins.content.npcs.definitions.humanoids
  * Drops: data/cfg/npcs/drop-tables.json row 18 (OSRS Wiki Al Kharid warrior, members rows); the easy clue rolls via
  * data/cfg/clue/npc-sources.json. DROPS-OSRS-DIFF-REST2/22: the old hand-written table here (coins 5, no energy potion,
  * minor herb table 84/1024) won over the bulk row, so it is gone.
- * TODO Add a way for all surrounding warriors to attack player if one becomes under attack
+ * One of them under attack calls the others: [AlKharidWarriors].
  * @author Kevin Senez <ksenez94@gmail.com>
  */
 

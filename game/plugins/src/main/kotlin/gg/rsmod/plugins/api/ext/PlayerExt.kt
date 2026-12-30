@@ -10,6 +10,7 @@ import gg.rsmod.game.model.bits.BitStorage
 import gg.rsmod.game.model.bits.StorageBits
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.DynamicObject
+import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.game.model.interf.InterfaceSet
@@ -1525,6 +1526,15 @@ fun essenceTeleport(
     targetTile: Tile,
 ) {
     val npc = player.getInteractingNpc()
+    gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate.requestNpcTeleport(player) { castEssenceTeleport(player, npc, dialogue, targetTile) }
+}
+
+private fun castEssenceTeleport(
+    player: Player,
+    npc: Npc,
+    dialogue: String,
+    targetTile: Tile,
+) {
     npc.attr[INTERACTING_PLAYER_ATTR] = WeakReference(player)
     val p = npc.getInteractingPlayer()
     npc.queue {
@@ -1536,6 +1546,7 @@ fun essenceTeleport(
         p.world.spawn(projectile)
         p.playSound(Sfx.CURSE_CAST_AND_FIRE)
         wait(MagicCombatStrategy.getHitDelay(npc.tile, p.tile) + 1)
+        if (p.isDead()) return@queue
         p.attr[ESSENCE_MINE_INTERACTED_WITH] = npc.id
         p.moveTo(targetTile)
         wait(1)

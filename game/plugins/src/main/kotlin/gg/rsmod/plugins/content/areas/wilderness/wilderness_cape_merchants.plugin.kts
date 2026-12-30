@@ -113,13 +113,14 @@ val neilItems =
         Items.TEAM47_CAPE to 100,
     )
 
+// OSRS Wiki "Team cape": Simon has the nines; he sold Richard's sixes, so five capes were for sale nowhere.
 val simonItems =
     listOf(
-        Items.TEAM6_CAPE to 100,
-        Items.TEAM16_CAPE to 100,
-        Items.TEAM26_CAPE to 100,
-        Items.TEAM36_CAPE to 100,
-        Items.TEAM46_CAPE to 100,
+        Items.TEAM9_CAPE to 100,
+        Items.TEAM19_CAPE to 100,
+        Items.TEAM29_CAPE to 100,
+        Items.TEAM39_CAPE to 100,
+        Items.TEAM49_CAPE to 100,
     )
 
 val richardItems =

@@ -35,18 +35,9 @@ fun handlePotteryOven(
     itemUsed: Int? = null,
 ) {
     val inventory = player.inventory
-    val unfiredList = mutableListOf<Int>()
     if (itemUsed == null) {
-        val def = player.world.definitions
-        inventory.rawItems
-            .filter {
-                it?.getName(def)?.lowercase()?.contains("(unf)") == true ||
-                    it?.getName(def)?.contains("unfired", ignoreCase = true) == true
-            }.forEach {
-                if (!unfiredList.contains(it?.id)) {
-                    unfiredList.add(it!!.id)
-                }
-            }
+        // Audit 30-12: by the pottery list, not by "(unf)" in the name - unfinished potions carry that too, and picking one stopped with an error.
+        val unfiredList = PotteryData.ovenPieces(inventory.rawItems.mapNotNull { it?.id })
         if (unfiredList.isEmpty()) {
             player.message("You don't have any unfired items in your inventory.")
             return

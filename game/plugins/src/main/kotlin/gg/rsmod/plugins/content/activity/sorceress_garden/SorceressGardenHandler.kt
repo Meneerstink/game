@@ -11,6 +11,7 @@ import gg.rsmod.plugins.api.ext.addXp
 import gg.rsmod.plugins.api.ext.filterableMessage
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.content.magic.TeleportType
+import gg.rsmod.plugins.content.magic.canTeleport
 import gg.rsmod.plugins.content.magic.teleport
 import gg.rsmod.plugins.content.mechanics.run.RunEnergy
 
@@ -45,8 +46,12 @@ object SorceressGardenHandler {
     internal fun otherSide(tile: Tile, season: GardenSeason): Tile =
         if (tile.getDistance(season.inside) < tile.getDistance(season.outside)) season.outside else season.inside
 
-    /** Void SorceressGarden.kt "Drink-from": the drink, and then back to the Sorceress's house. */
+    /** Void SorceressGarden.kt "Drink-from": the drink, and then back to the Sorceress's house. A teleport like any other, so it asks the Deadman gate. */
     fun drinkFromFountain(player: Player) {
+        player.canTeleport(TeleportType.MODERN) { drinkAndLeave(player) }
+    }
+
+    private fun drinkAndLeave(player: Player) {
         player.queue(TaskPriority.STRONG) {
             player.lock = LockState.FULL
             player.animate(FOUNTAIN_ANIMATION)

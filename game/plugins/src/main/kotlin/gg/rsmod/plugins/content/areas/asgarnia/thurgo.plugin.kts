@@ -164,8 +164,8 @@ suspend fun getDialogue(
     option: String,
 ) {
     when (option) {
-        "Are you an Imcando dwarf? I need a special sword." -> {
-            task.chatPlayer("Are you an Imcando dwarf? I need a special sword.")
+        "Are you an Imcando dwarf? I need a special sword.", "Are you an Imcando dwarf?" -> {
+            task.chatPlayer(option)
             task.chatNpc(*"I don't talk about that sort of thing anymore. I'm getting old.".splitForDialogue())
             task.chatPlayer("I'll come back another time.")
         }

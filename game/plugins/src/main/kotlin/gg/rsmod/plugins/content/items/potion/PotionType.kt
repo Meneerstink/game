@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.items.potion
 
+import gg.rsmod.plugins.content.items.food.DrinkEffects
 import gg.rsmod.game.model.attr.POISON_TICKS_LEFT_ATTR
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.timer.ANTIFIRE_TIMER
@@ -244,12 +245,13 @@ enum class PotionType(
         }
     },
     BEER(
-        alteredSkills = intArrayOf(Skills.CONSTITUTION, Skills.STRENGTH, Skills.ATTACK),
-        alterStrategy = arrayOf("beerHealth", "beerStrength", "beerDrain"),
+        alteredSkills = intArrayOf(Skills.CONSTITUTION),
+        alterStrategy = arrayOf("beerHealth"),
         message = "You drink the beer. You feel slightly reinvigorated... and slightly dizzy.",
     ) {
         override fun apply(p: Player) {
             applyBoost(p, alteredSkills, alterStrategy)
+            DrinkEffects.apply(p, "beer")
         }
     },
     JUG_OF_WINE(
@@ -263,7 +265,7 @@ enum class PotionType(
     },
     HALF_FULL_WINE_JUG(
         alteredSkills = intArrayOf(Skills.CONSTITUTION, Skills.ATTACK),
-        alterStrategy = arrayOf("wineHealth", "halfWineDrain"),
+        alterStrategy = arrayOf("halfWineHealth", "wineDrain"),
         message = "You drink the wine. You feel slightly tipsy.",
     ) {
         override fun apply(p: Player) {
@@ -271,11 +273,12 @@ enum class PotionType(
         }
     },
     ASGARNIAN_ALE(
-        alteredSkills = intArrayOf(Skills.CONSTITUTION, Skills.ATTACK, Skills.STRENGTH),
-        alterStrategy = arrayOf("r", "mindBombDrain", "r"),
+        alteredSkills = intArrayOf(Skills.CONSTITUTION),
+        alterStrategy = arrayOf("beerHealth"),
     ) {
         override fun apply(p: Player) {
             applyBoost(p, alteredSkills, alterStrategy)
+            DrinkEffects.apply(p, "asgarnian ale")
         }
     },
     /** OSRS Wiki "Lizardkicker": Ranged +4, Strength and Magic down by 2 + 4%. */
@@ -289,67 +292,48 @@ enum class PotionType(
         }
     },
     WIZARDS_MIND_BOMB(
-        alteredSkills = intArrayOf(Skills.CONSTITUTION, Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.MAGIC),
-        alterStrategy = arrayOf("r", "mindBombDrain", "mindBombDrain", "mindBombDrain", "r"),
+        alteredSkills = intArrayOf(Skills.CONSTITUTION),
+        alterStrategy = arrayOf("beerHealth"),
     ) {
         override fun apply(p: Player) {
             applyBoost(p, alteredSkills, alterStrategy)
+            DrinkEffects.apply(p, "wizard's mind bomb")
         }
     },
     DWARVEN_STOUT(
-        alteredSkills =
-            intArrayOf(
-                Skills.CONSTITUTION,
-                Skills.MINING,
-                Skills.SMITHING,
-                Skills.ATTACK,
-                Skills.STRENGTH,
-                Skills.DEFENCE,
-            ),
-        alterStrategy =
-            arrayOf(
-                "beerHealth",
-                "dwarvenBoost",
-                "dwarvenBoost",
-                "dwarvenDrain",
-                "dwarvenDrain",
-                "dwarvenDrain",
-            ),
+        alteredSkills = intArrayOf(Skills.CONSTITUTION),
+        alterStrategy = arrayOf("beerHealth"),
     ) {
         override fun apply(p: Player) {
             applyBoost(p, alteredSkills, alterStrategy)
+            DrinkEffects.apply(p, "dwarven stout")
         }
     },
+
+    /** OSRS Wiki "Energy potion": 15% of the run energy a dose (was 20%). */
     ENERGY {
         override fun apply(p: Player) {
-            RunEnergy.renew(p, 20.0)
+            RunEnergy.renew(p, 15.0)
         }
     },
 
     // ---- RCV-010 A3: drinkable 667 potions that had no handler ("Unhandled item action") ----
 
-    /** Novite 667 `Pots.SUPER_ENERGY`: +40 run energy. */
+    /** OSRS Wiki "Super energy": 20% a dose, as much as a stamina potion (was the 667 40%). */
     SUPER_ENERGY {
         override fun apply(p: Player) {
-            RunEnergy.renew(p, 40.0)
+            RunEnergy.renew(p, 20.0)
         }
     },
 
-    /** Void 2011 `ZamorakBrew`/`PotionEffects` on its x10 unit, converted to 1:1 lifepoints. */
+    /** OSRS Wiki "Zamorak brew": 12% of the current Hitpoints (so it never kills), and 10% of the Prayer level comes back as points. */
     ZAMORAK_BREW {
-        override fun canDrink(p: Player): Boolean {
-            if (p.getCurrentLifepoints() - PotionEffects.zamorakBrewDamage(p) < 0) {
-                p.message("You need more hitpoints in order to survive the effects of the zamorak brew.")
-                return false
-            }
-            return true
-        }
-
         override fun apply(p: Player) {
             val damage = PotionEffects.zamorakBrewDamage(p)
             PotionEffects.boostCapped(p, Skills.ATTACK, 2 + floor(p.skills.getMaxLevel(Skills.ATTACK) * 0.20).toInt())
             PotionEffects.boostCapped(p, Skills.STRENGTH, 2 + floor(p.skills.getMaxLevel(Skills.STRENGTH) * 0.12).toInt())
-            p.skills.alterCurrentLevel(Skills.DEFENCE, -(2 + floor(p.skills.getMaxLevel(Skills.DEFENCE) * 0.10).toInt()), -124)
+            p.skills.alterCurrentLevel(Skills.DEFENCE, -(2 + floor(p.skills.getCurrentLevel(Skills.DEFENCE) * 0.10).toInt()), -124)
+            p.restorePrayer(p.skills.getMaxLevel(Skills.PRAYER) / 10)
             p.hit(damage)
         }
     },
@@ -359,11 +343,11 @@ enum class PotionType(
         override fun apply(p: Player) = PotionEffects.applyExtreme(p, Skills.MAGIC)
     },
 
-    /** Void 2011 `sanfew_serum`: super-antipoison cure/immunity plus a super restore. */
+    /** OSRS Wiki "Sanfew serum": a superantipoison, and 4 + 30% of every level but Hitpoints (a super restore gives 8 + 25%). */
     SANFEW_SERUM {
         override fun apply(p: Player) {
             SUPER_ANTIPOISON.apply(p)
-            SUPER_RESTORE.apply(p)
+            applyBoost(p, SUPER_RESTORE.alteredSkills, Array(SUPER_RESTORE.alteredSkills.size) { "sanfew" })
         }
     },
 
@@ -598,26 +582,21 @@ enum class PotionType(
             "s" -> boost = floor(currentLevel * 15 / 100).toInt() + 5
             "restore" -> boost = floor((currentLevel * 3) / 10).toInt() + 10
             "s_restore" -> boost = floor(currentLevel / 4).toInt() + 8
+            "sanfew" -> boost = floor(currentLevel * 30 / 100).toInt() + 4
             "prayer" -> boost = floor(currentLevel / 4).toInt() + 7
             "s_prayer" -> boost = floor(currentLevel * 35 / 100).toInt() + 7
             "r_skill" -> boost = 3
-            "mindBombDrain" -> boost = -(floor(currentLevel * 0.03) + 1).toInt()
-            // "mindBombBoost" -> boost = floor(currentLevel * 0.02).toInt() + if (currentLevel >= 50) 3 else 1
             "brewHealth" -> boost = floor(currentLevel * 15 / 100).toInt() + 2
             "brewDef" -> boost = floor(currentLevel / 5).toInt() + 2
             // Audit C-01: OSRS drains 10% + 2 of the CURRENT level and never raises it; the old
             // -(lvl/10 - 2) was 0 at 20-29 and positive below 20, which made alterCurrentLevel throw.
             "brewDrain" -> boost = -(floor(currentLevel * 10 / 100).toInt() + 2)
-            "dwarvenBoost" -> boost = 1
-            "dwarvenDrain" -> boost = -2
             "lizardkickerBoost" -> boost = 4
             "lizardkickerDrain" -> boost = -(floor(currentLevel * 4 / 100).toInt() + 2)
             "beerHealth" -> boost = 1
-            "beerStrength" -> boost = (floor(currentLevel * 0.04)).toInt()
-            "beerDrain" -> boost = -(floor(currentLevel * 0.07)).toInt()
             "wineHealth" -> boost = 11
+            "halfWineHealth" -> boost = 7
             "wineDrain" -> boost = -2
-            "halfWineDrain" -> boost = -1
         }
         return boost
     }
@@ -638,15 +617,6 @@ enum class PotionType(
             // RCV-010 A3: skill potions boost ABOVE the base level (Void `levels.boost(skill, 3)`); cap 0
             // meant "restore to base only", so fishing/agility/hunter/crafting/fletching did nothing at full level.
             "r_skill" -> cap = 3
-            "beerStrength" -> cap = (currentLevel * 0.04).toInt()
-            "dwarvenBoost" -> cap = 1
-            "dwarvenDrain" ->
-                cap =
-                    if (currentLevel == 1) {
-                        0
-                    } else {
-                        -124
-                    }
         }
         return cap
     }

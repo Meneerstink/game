@@ -34,6 +34,16 @@ class BugMeldingen2412Tests {
     }
 
     @Test
+    fun `a web is cut with the chances of OSRS and never tires`() {
+        assertEquals(20, WebSlash.weaponChance(WeaponType.DAGGER, 2))
+        assertEquals(82, WebSlash.weaponChance(WeaponType.WHIP, 82))
+        assertEquals(50, WebSlash.weaponChance(WeaponType.LONG_SWORD, 8))
+        assertEquals(100, WebSlash.weaponChance(WeaponType.TWO_HANDED, 132))
+        assertEquals(0, WebSlash.weaponChance(WeaponType.BOW, 90))
+        assertEquals(0, WebSlash.weaponChance(WeaponType.SALAMANDER, 59))
+    }
+
+    @Test
     fun `the King Black Dragon hunts from 25 tiles, so it sees the lever arrival 21 tiles from its spawn`() {
         val table = NpcHuntModes.load(File("../../data/cfg/npcs/hunt-modes.json"))
         assertEquals(25, table.range(Npcs.KING_BLACK_DRAGON))

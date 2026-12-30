@@ -15,7 +15,7 @@ on_timer(FORCE_CHAT_TIMER) {
     when (world.random(3)) {
         0 -> npc.forceChat("Varrock Herald, on sale here!")
         1 -> npc.forceChat("Get your Varrock Herald here!")
-        3 -> npc.forceChat("Extra! Extra! Read all about it!")
+        else -> npc.forceChat("Extra! Extra! Read all about it!")
     }
     npc.timers[FORCE_CHAT_TIMER] = world.random(DELAY)
 }

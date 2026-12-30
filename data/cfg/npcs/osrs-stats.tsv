@@ -1,0 +1,433 @@
+# id	name	level	OSRS Wiki values that replace ours (audit 30-12, work/run-3012/overlay.py); applied after every combat definition: npcs/bulk/OsrsNpcStats.kt
+1	Man	2	style=2
+2	Man	2	style=2
+3	Man	2	style=2
+8	Thief	16	style=2
+9	Guard	21	attackBonus=4
+16	Man	2	style=2
+19	White Knight	36	style=1
+20	Paladin	62	attackBonus=20
+23	Knight of Ardougne	46	respawn=25 attackBonus=8
+24	Man	2	style=2
+41	Chicken	1	strengthBonus=-42 attackBonus=-47
+46	Duck	1	strengthBonus=-42 attackBonus=-47
+47	Rat	1	strengthBonus=-53 attackBonus=-47 style=2
+52	Baby blue dragon	48	style=1
+53	Red dragon	152	style=1
+54	Black dragon	227	style=1
+55	Blue dragon	111	style=1
+59	Giant spider	2	attackBonus=-10
+60	Giant spider	27	attack=20 strength=24 defence=21 stab=0 slash=0 crush=0 magicDefence=0 rangedDefence=0 strengthBonus=0
+73	Zombie	13	style=2
+74	Zombie	18	attackBonus=5 style=1
+75	Zombie	24	attackBonus=5 style=1
+76	Zombie	25	defence=21 speed=4 stab=10 rangedDefence=10 attackBonus=5 style=1 aggro=0
+81	Cow	2	attackBonus=-15 style=2
+87	Giant rat	6	attack=6 strength=5 strengthBonus=0 aggro=4
+91	Skeleton	21	style=2
+92	Skeleton	25	strengthBonus=14 attackBonus=15
+93	Skeleton	45	respawn=60 strengthBonus=14 attackBonus=15 style=1
+106	Black bear	19	style=1 aggro=0
+109	Pit Scorpion	28	attack=23 strength=23 defence=23 respawn=50 stab=0 slash=5 crush=5 rangedDefence=0 strengthBonus=0
+112	Moss giant	42	strengthBonus=31 attackBonus=33
+115	Ogre	53	respawn=30
+117	Hill Giant	28	strengthBonus=16 attackBonus=18
+118	Dwarf	10	attackBonus=5
+119	Chaos dwarf	48	strengthBonus=9 attackBonus=13 style=2
+124	Earth warrior	51	style=2
+133	Black unicorn	27	strength=23 strengthBonus=0 aggro=4
+158	Shadow warrior	48	attack=36 strength=33 defence=36 respawn=30 stab=43 slash=31 crush=19 magicDefence=15 rangedDefence=38 strengthBonus=26 attackBonus=20 style=1
+159	Gnome child	1	strengthBonus=-42
+160	Gnome child	1	strengthBonus=-42
+161	Gnome child	1	strengthBonus=-42
+170	Man	2	style=2
+173	Invrigar the Necromancer	20	attack=17
+175	Mugger	6	style=2
+178	Black Knight	33	strengthBonus=16 attackBonus=18 style=1
+179	Black Knight	33	strengthBonus=16 attackBonus=18 style=1
+180	Highwayman	5	respawn=100
+181	Chaos druid	13	style=2
+182	Pirate	23	style=1
+183	Pirate	23	style=1
+184	Pirate	26	attack=23 strength=23 defence=23 hitpoints=23 strengthBonus=10 style=1 aggro=4
+186	Thug	10	strengthBonus=5 attackBonus=5
+188	Monk of Zamorak	22	attack=18 strength=18 defence=22 magic=25 hitpoints=20 strengthBonus=0 style=2
+189	Monk of Zamorak	17	attack=8 strength=8 defence=12 magic=25 hitpoints=10 strengthBonus=0 style=2
+190	Monk of Zamorak	45	style=2
+201	Jailer	47	style=2
+222	Monk	5	style=2
+255	Khazard Guard	23	stab=35 slash=29 crush=21
+256	Khazard Guard	23	stab=35 slash=29 crush=21
+296	Guard	21	attackBonus=4
+297	Guard	21	attackBonus=4
+298	Guard	21	attackBonus=4
+299	Guard	21	attackBonus=4
+397	Cow	2	attackBonus=-15 style=2
+447	Jail guard	26	attackBonus=9 style=2
+448	Jail guard	26	attackBonus=9 style=2
+449	Jail guard	26	attackBonus=9 style=2
+643	Weaponsmaster	23	attackBonus=8 style=2
+645	Jonny the beard	2	style=2
+708	Imp	2	strengthBonus=-37 attackBonus=-42 style=0
+840	Ugthanki	42	respawn=350
+877	Tower guard	28	attack=26 strength=26 defence=26 stab=23 slash=35 crush=28 magicDefence=0 rangedDefence=0 strengthBonus=8 attackBonus=8
+917	Jail guard	26	attackBonus=9 style=2
+941	Green dragon	79	style=1
+1017	Chicken	1	strengthBonus=-42 attackBonus=-47
+1044	Monk of Zamorak	22	attack=18 strength=18 defence=22 magic=25 hitpoints=20 strengthBonus=0 style=2
+1045	Monk of Zamorak	17	attack=8 strength=8 defence=12 magic=25 hitpoints=10 strengthBonus=0 style=2
+1046	Monk of Zamorak	30	attack=25 strength=25 defence=25 hitpoints=25 respawn=25 strengthBonus=0 style=2
+1217	Gardener	4	attack=1 defence=7 speed=4 respawn=50
+1218	Ghoul	42	respawn=35 style=2
+1265	Rock Crab	13	attack=1 strength=1 defence=1 hitpoints=50 speed=4 strengthBonus=0 style=2
+1267	Rock Crab	13	attack=1 strength=1 defence=1 hitpoints=50 speed=4 strengthBonus=0 style=2
+1320	Bunny	2	strengthBonus=-42
+1321	Bunny	2	strengthBonus=-42
+1401	Chicken	1	strengthBonus=-42 attackBonus=-47
+1402	Chicken	1	strengthBonus=-42 attackBonus=-47
+1403	Rooster	2	strengthBonus=-42
+1587	Moss giant	42	strengthBonus=31 attackBonus=33
+1588	Moss giant	42	strengthBonus=31 attackBonus=33
+1589	Baby red dragon	48	style=1
+1590	Bronze dragon	131	style=1
+1604	Aberrant spectre	96	respawn=14
+1610	Gargoyle	111	crush=-20 style=1
+1612	Banshee	23	speed=4
+1613	Nechryael	115	style=2
+1615	Abyssal demon	124	style=0
+1618	Bloodveld	76	respawn=21
+1619	Bloodveld	76	respawn=21
+1648	Crawling Hand	8	slayerXp=16
+1649	Crawling Hand	8	slayerXp=16
+1650	Crawling Hand	7	attack=7 strength=3 defence=3 hitpoints=15 strengthBonus=0
+1651	Crawling Hand	8	slayerXp=16
+1652	Crawling Hand	8	slayerXp=16
+1691	Undead cow	2	respawn=5
+1710	H.A.M. Guard	12	style=2
+1711	H.A.M. Guard	18	speed=6 style=2
+1712	H.A.M. Guard	22	speed=5 style=2
+1767	Cow	2	attackBonus=-15 style=2
+1822	Cave goblin	3	style=2
+1823	Cave goblin	3	style=2
+1824	Cave goblin	3	style=2
+1825	Cave goblin	3	style=2
+1832	Cave bug	6	respawn=35 slayerLevel=7
+1973	Giant skeleton	80	respawn=15
+2091	Giant rat	6	aggro=4
+2236	Market Guard	20	attackBonus=9 style=2
+2263	Abyssal leech	41	style=1
+2264	Abyssal guardian	59	hitpoints=50
+2265	Abyssal walker	81	attack=5 strength=100 defence=95 strengthBonus=10 style=2
+2310	Cow calf	2	attackBonus=-20 style=2
+2313	Chicken	1	strengthBonus=-42 attackBonus=-47
+2314	Chicken	1	strengthBonus=-42 attackBonus=-47
+2315	Chicken	1	strengthBonus=-42 attackBonus=-47
+2547	Chaos druid	13	style=2
+2591	TzHaar-Mej	103	style=2
+2592	TzHaar-Mej	103	style=2
+2594	TzHaar-Mej	103	style=2
+2595	TzHaar-Mej	103	style=2
+2596	TzHaar-Mej	103	style=2
+2597	TzHaar-Mej	103	style=2
+2611	TzHaar-Ket	149	style=2
+2614	TzHaar-Ket	149	style=2
+2615	TzHaar-Ket	149	style=2
+2616	TzHaar-Ket	149	style=2
+2674	Thief	16	style=2
+2682	Rat	1	strengthBonus=-53 attackBonus=-47 style=2
+2685	Hobgoblin	28	style=2
+2686	Hobgoblin	28	style=2
+2687	Hobgoblin	28	style=2
+2688	Hobgoblin	28	attack=22 strength=24 defence=24 stab=0 slash=0 strengthBonus=0 style=2
+2693	Duck	1	strengthBonus=-42 attackBonus=-47
+2694	Duckling	1	strengthBonus=-42
+2699	Guard	21	attackBonus=4
+2700	Guard	21	attackBonus=4
+2701	Guard	21	attackBonus=4
+2702	Guard	21	attackBonus=4
+2703	Guard	21	attackBonus=4
+3219	Dwarf	11	attackBonus=5
+3220	Dwarf	11	attackBonus=5
+3221	Dwarf	10	attackBonus=5
+3223	Man	2	style=2
+3228	Guard	21	attackBonus=4
+3230	Guard	19	speed=6 attackBonus=6 style=2
+3237	Cuffs	3	style=2
+3238	Narf	2	stab=-5 slash=-5 crush=-5 magicDefence=-5 rangedDefence=-5 style=2
+3239	Rusty	2	stab=-15 slash=-15 crush=-15 magicDefence=-15 rangedDefence=-15 style=2
+3240	Jeff	2	stab=-10 slash=-10 crush=-10 magicDefence=-10 rangedDefence=-10 style=2
+3241	Guard	19	speed=6 attackBonus=6 style=2
+3246	Barbarian	17	strengthBonus=15 attackBonus=9 style=2
+3247	Barbarian	10	attackBonus=9 style=2
+3248	Barbarian	17	strengthBonus=15 attackBonus=9 style=2
+3249	Barbarian	17	strengthBonus=15 attackBonus=9 style=2
+3250	Barbarian	10	attackBonus=9 style=2
+3251	Barbarian	10	attackBonus=9 style=2
+3252	Barbarian	10	attackBonus=9 style=2
+3253	Barbarian	17	strengthBonus=15 attackBonus=9 style=2
+3255	Barbarian	10	attackBonus=9 style=2
+3256	Barbarian	10	attackBonus=9 style=2
+3257	Barbarian	10	attackBonus=9 style=2
+3258	Barbarian	10	attackBonus=9 style=2
+3260	Barbarian	17	strengthBonus=15 attackBonus=9 style=2
+3261	Barbarian	10	attackBonus=9 style=2
+3262	Barbarian	10	attackBonus=9 style=2
+3263	Barbarian	9	defence=3 respawn=50 slash=10 crush=10 magicDefence=-3 rangedDefence=5 attackBonus=9 style=2
+3264	Goblin	5	attackBonus=12
+3265	Goblin	5	attackBonus=12
+3266	Goblin	5	attackBonus=12
+3267	Goblin	5	attackBonus=12
+3268	Dwarf	11	attackBonus=5
+3269	Dwarf	11	attackBonus=5
+3270	Dwarf	11	attackBonus=5
+3272	Dwarf	10	attackBonus=5
+3273	Dwarf	11	attackBonus=5
+3276	Black Guard	25	respawn=25
+3277	Black Guard	25	respawn=25
+3278	Black Guard	25	respawn=25
+3279	Black Guard	25	respawn=25
+3309	Cow	2	attackBonus=-15 style=2
+3348	White Knight	38	style=1
+3349	White Knight	39	style=1
+3350	White Knight	42	strength=35 rangedDefence=85 strengthBonus=31 style=1
+3376	Baby black dragon	83	style=1
+3407	Guard	21	attackBonus=4
+3408	Guard	21	attackBonus=4
+3419	Ogre	53	respawn=30
+3451	Ogre	53	respawn=30
+3673	Ram	2	attackBonus=-15 style=2
+3915	Man	2	style=2
+4261	Goblin	2	attackBonus=-21 style=2
+4262	Goblin	2	attackBonus=-21 style=2
+4263	Goblin	2	attackBonus=-21 style=2
+4264	Goblin	2	attackBonus=-21 style=2
+4265	Goblin	2	attackBonus=-21 style=2
+4266	Goblin	2	attackBonus=-21 style=2
+4267	Goblin	2	attackBonus=-21 style=2
+4268	Goblin	2	attackBonus=-21 style=2
+4269	Goblin	2	attackBonus=-21 style=2
+4270	Goblin	2	attackBonus=-21 style=2
+4271	Goblin	2	attackBonus=-21 style=2
+4272	Goblin	2	attackBonus=-21 style=2
+4273	Goblin	2	attackBonus=-21 style=2
+4274	Goblin	2	attackBonus=-21 style=2
+4275	Goblin	2	attackBonus=-21 style=2
+4276	Goblin	2	attackBonus=-21 style=2
+4381	Ankou	75	style=2
+4382	Ankou	82	style=2
+4383	Ankou	86	style=2
+4384	Skeleton	68	slayerXp=70
+4386	Skeleton	85	attackBonus=15 slayerXp=77
+4392	Zombie	30	attackBonus=5 style=1
+4393	Zombie	44	crush=22 attackBonus=5 style=1 slayerXp=40
+4394	Zombie	53	stab=19 attackBonus=5 style=1
+4396	Rat	1	strengthBonus=-53 attackBonus=-47 style=2
+4399	Catablepon	68	slayerXp=50
+4400	Giant spider	50	strengthBonus=10 attackBonus=10
+4401	Spider	24	strengthBonus=58 attackBonus=35
+4403	Scorpion	37	attack=31 strength=32 defence=31 hitpoints=37 respawn=25 stab=35 magicDefence=30 rangedDefence=35 strengthBonus=0 slayerXp=37
+4407	Goblin	5	attackBonus=12
+4408	Goblin	13	style=2
+4409	Goblin	11	attack=10 strength=3 hitpoints=7 speed=6 strengthBonus=12 attackBonus=12 slayerXp=7
+4410	Goblin	16	attack=13 strength=11 defence=14 speed=6 strengthBonus=22 attackBonus=22
+4411	Goblin	25	strength=23 defence=17 stab=14 slash=16 crush=18 magicDefence=14 rangedDefence=14 strengthBonus=0 style=2
+4412	Goblin	16	attack=13 strength=11 defence=14 speed=6 strengthBonus=22 attackBonus=22
+4413	Wolf	14	attack=10 strength=15 defence=10 hitpoints=15 strengthBonus=0 aggro=0 slayerXp=15
+4414	Wolf	11	aggro=0
+4415	Rat	1	strengthBonus=-53 attackBonus=-47 style=2
+4479	Goblin	5	attackBonus=12
+4480	Goblin	5	attackBonus=12
+4482	Goblin	5	attackBonus=12
+4483	Goblin	5	attackBonus=12
+4484	Goblin	5	attackBonus=12
+4485	Goblin	5	attackBonus=12
+4488	Goblin	5	attackBonus=12
+4489	Goblin	5	attackBonus=12
+4491	Goblin	5	attackBonus=12
+4492	Goblin	5	attackBonus=12
+4677	Green dragon	79	style=1
+4678	Green dragon	79	style=1
+4679	Green dragon	79	style=1
+4680	Green dragon	79	style=1
+4681	Blue dragon	111	style=1
+4682	Blue dragon	111	style=1
+4683	Blue dragon	111	style=1
+4684	Blue dragon	111	style=1
+4688	Moss giant	42	strengthBonus=31 attackBonus=33
+4689	Hill Giant	28	strengthBonus=16 attackBonus=18
+4690	Hill Giant	28	strengthBonus=16 attackBonus=18
+4691	Hill Giant	28	strengthBonus=16 attackBonus=18
+4692	Hill Giant	28	strengthBonus=16 attackBonus=18
+4693	Hill Giant	28	strengthBonus=16 attackBonus=18
+4898	Hobgoblin	28	attack=22 strength=24 defence=24 stab=0 slash=0 strengthBonus=0 style=2
+4926	Giant rat	6	attack=6 strength=5 strengthBonus=0 aggro=4
+4944	Giant rat	26	aggro=4
+4945	Giant rat	26	aggro=4
+5080	Carnivorous chinchompa	2	respawn=7
+5168	Ram	2	attackBonus=-15 style=2
+5169	Ram	2	attackBonus=-15 style=2
+5170	Ram	2	attackBonus=-15 style=2
+5293	Zombie	13	speed=4 style=2
+5294	Zombie	13	speed=4 style=2
+5295	Zombie	13	speed=4 style=2
+5296	Zombie	13	speed=4 style=2
+5297	Zombie	13	speed=4 style=2
+5298	Zombie	13	style=2
+5300	Zombie	13	style=2
+5303	Zombie	13	style=2
+5304	Zombie	13	style=2
+5316	Zombie	24	attackBonus=5 style=1
+5318	Zombie	24	attackBonus=5 style=1
+5337	Skeleton	25	strengthBonus=14 attackBonus=15
+5338	Skeleton	25	strengthBonus=14 attackBonus=15
+5339	Skeleton	25	strengthBonus=14 attackBonus=15
+5340	Skeleton	25	strengthBonus=14 attackBonus=15
+5341	Skeleton	45	respawn=60 strengthBonus=14 attackBonus=15 style=1
+5367	Skeleton	85	attackBonus=15 slayerXp=77
+5368	Skeleton	85	attackBonus=15 slayerXp=77
+5375	Zombie	30	attackBonus=5 style=1
+5376	Zombie	30	attackBonus=5 style=1
+5377	Zombie	44	crush=22 attackBonus=5 style=1 slayerXp=40
+5378	Zombie	44	crush=22 attackBonus=5 style=1 slayerXp=40
+5379	Zombie	53	stab=19 attackBonus=5 style=1
+5380	Zombie	53	stab=19 attackBonus=5 style=1
+5384	Giant skeleton	100	respawn=50
+5385	Skeleton	94	respawn=50
+5407	Zombie	95	respawn=17
+5842	Outlaw	32	strengthBonus=-21 style=2 aggro=0
+5843	Outlaw	32	strengthBonus=-21 style=2 aggro=0
+5844	Outlaw	32	strengthBonus=-21 style=2 aggro=0
+5845	Outlaw	32	strengthBonus=-21 style=2 aggro=0
+5846	Outlaw	32	strengthBonus=-21 style=2 aggro=0
+5847	Outlaw	32	strengthBonus=-21 style=2 aggro=0
+5848	Outlaw	32	strengthBonus=-21 style=2 aggro=0
+5849	Outlaw	32	strengthBonus=-21 style=2 aggro=0
+5850	Outlaw	32	strengthBonus=-21 style=2 aggro=0
+5851	Outlaw	32	strengthBonus=-21 style=2 aggro=0
+5909	Barbarian	8	strengthBonus=10 attackBonus=8
+5919	Guard	21	attackBonus=4
+5920	Guard	21	attackBonus=4
+5923	Man	2	style=2
+5926	Thief	16	style=2
+6026	Boris	24	style=2
+6027	Imre	24	style=2
+6028	Yuri	24	style=2
+6029	Joseph	24	style=2
+6030	Nikolai	24	style=2
+6031	Eduard	24	style=2
+6032	Lev	24	style=2
+6033	Georgy	24	style=2
+6034	Svetlana	24	style=2
+6035	Irina	24	style=2
+6036	Alexis	24	style=2
+6037	Milla	24	style=2
+6038	Galina	24	style=2
+6039	Sofiya	24	style=2
+6040	Ksenia	24	style=2
+6041	Yadviga	24	style=2
+6042	Nikita	24	style=2
+6043	Vera	24	style=2
+6044	Zoja	24	style=2
+6045	Liliya	24	style=2
+6094	Ghost	19	aggro=4
+6095	Ghost	19	aggro=4
+6096	Ghost	19	aggro=4
+6097	Ghost	19	aggro=4
+6098	Ghost	19	aggro=4
+6113	Duck	1	strengthBonus=-42 attackBonus=-47
+6115	Seagull	2	strengthBonus=-42 attackBonus=-47 style=2
+6116	Seagull	3	strengthBonus=-42 attackBonus=-47 style=2
+6189	Black Knight	33	strengthBonus=16 attackBonus=18 style=1
+6215	Bloodveld	81	attack=80 strength=46 strengthBonus=0
+6231	Spiritual mage	123	slayerLevel=83
+6283	Goblin	13	style=2
+6346	Pirate	23	style=1
+6347	Pirate	23	style=1
+6348	Pirate	23	style=1
+6349	Pirate	23	style=1
+6350	Pirate	23	style=1
+7105	Chaos druid	13	style=2
+7106	Thug	10	strengthBonus=5 attackBonus=5
+7107	Thug	10	strengthBonus=5 attackBonus=5
+7109	Thug	10	strengthBonus=5 attackBonus=5
+7110	Thug	10	strengthBonus=5 attackBonus=5
+7112	Thug	10	strengthBonus=5 attackBonus=5
+7113	Thug	10	strengthBonus=5 attackBonus=5
+7114	Thug	10	strengthBonus=5 attackBonus=5
+7528	Khazard Guard	23	stab=35 slash=29 crush=21
+7711	Temple guardian	30	magicDefence=0
+7715	Icefiend	13	slayerXp=15
+7727	Monk	5	style=2
+7801	Aberrant spectre	96	respawn=14
+7802	Aberrant spectre	96	respawn=14
+7803	Aberrant spectre	96	respawn=14
+7804	Aberrant spectre	96	respawn=14
+8133	Corporeal Beast	785	stab=25 slash=200 crush=100 magicDefence=150 rangedDefence=230
+8637	Goblin	2	attackBonus=-21 style=2
+8638	Goblin	2	attackBonus=-21 style=2
+8658	Ogre	53	respawn=30
+8778	Chaos dwarf	48	strengthBonus=9 attackBonus=13 style=2
+11233	Goblin	2	attackBonus=-21 style=2
+11235	Goblin	2	attackBonus=-21 style=2
+11237	Goblin	2	attackBonus=-21 style=2
+11239	Goblin	2	attackBonus=-21 style=2
+11241	Goblin	2	attackBonus=-21 style=2
+12346	Man	2	style=2
+12354	Goblin	2	attackBonus=-21 style=2
+12356	Goblin	2	attackBonus=-21 style=2
+12366	Cow calf	2	attackBonus=-20 style=2
+13095	Goblin	5	attackBonus=12
+13097	Goblin	13	style=2
+13100	Hobgoblin	28	style=2
+13247	Goblin	2	attackBonus=-21 style=2
+13248	Goblin	2	attackBonus=-21 style=2
+13249	Goblin	2	attackBonus=-21 style=2
+13250	Goblin	2	attackBonus=-21 style=2
+15379	Black chinchompa	2	respawn=7
+15603	Highwayman	5	respawn=100 aggro=4
+15611	Dwarf	7	slayerXp=10
+15621	Fox	19	respawn=10
+15709	Monk	5	respawn=25
+15732	Man	2	respawn=25
+15733	Man	2	respawn=25
+15734	Man	2	respawn=25
+15735	Woman	2	respawn=25
+15736	Woman	2	respawn=25
+15737	Woman	2	respawn=25
+15738	Pirate	23	respawn=25
+15739	Pirate	23	respawn=25
+15740	Pirate	23	respawn=25
+15912	Woman	2	respawn=25
+15933	Woman	2	respawn=25
+15934	Woman	2	respawn=25
+15937	Man	2	respawn=25
+15938	Man	2	respawn=25
+15943	Bandit	22	respawn=100 aggro=4
+15944	Bandit	22	respawn=100 aggro=4
+15945	Bandit	22	respawn=100 aggro=4
+15951	Lynx Tamer	21	respawn=30
+15952	Soldier	21	respawn=30
+15953	Sergeant	84	respawn=30
+15954	Soldier	21	respawn=30
+15955	Sergeant	84	respawn=30
+15956	Soldier	21	respawn=30
+15957	Sergeant	84	respawn=30
+15958	Soldier	21	respawn=30
+15959	Sergeant	84	respawn=30
+15960	Soldier	21	respawn=30
+15961	Sergeant	84	respawn=30
+15962	Soldier	21	respawn=30
+15963	Sergeant	84	respawn=30
+15964	Soldier	21	respawn=30
+15965	Sergeant	84	respawn=30
+15966	Soldier	21	respawn=30
+15967	Sergeant	84	respawn=30
+15968	Necromancer	68	attack=56
+15971	Head Guard	84	respawn=30
+15973	Head Guard	84	respawn=30
+15975	Head Guard	84	respawn=30
+15978	Head Guard	84	respawn=30
+15980	Head Guard	84	respawn=30
+15982	Head Guard	84	respawn=30
+15984	Head Guard	84	respawn=30
+16010	Thief	21	respawn=30

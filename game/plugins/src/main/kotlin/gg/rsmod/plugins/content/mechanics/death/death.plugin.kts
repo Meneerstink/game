@@ -38,6 +38,7 @@ fun resolveDeath(victim: Player) {
     // Audit X-02: items "checked" on the price checker leave the inventory; put them back first so they
     // take part in the death like every other carried item.
     gg.rsmod.plugins.content.inter.pricecheck.PriceChecker.close(victim)
+    gg.rsmod.plugins.content.activity.party_room.PartyRoom.close(victim)
     // RUNELITE-PLUGINS-12/10 PvP Performance Tracker: every death ends the fight (lost for the victim, won for the player who
     // killed it) - also a safe-minigame death and an alt/staff kill that earns nothing (the tracker measures the fight, not loot).
     gg.rsmod.plugins.content.mechanics.hud.PvpPerformance.died(victim, DeathResolver.resolveKiller(victim))

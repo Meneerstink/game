@@ -34,6 +34,8 @@ listOf(BulkNpcCombatDefs.DEFAULT_PATH, BulkNpcCombatDefs.OSRS_PATH).map { File(i
     )
 }
 
+OsrsNpcStats.load().forEach { row -> edit_combat_def(row.id) { OsrsNpcStats.apply(it, row.values) } }
+
 /**
  * Npcs whose definition says they fight at range use the ranged strategy (ranged level, ranged
  * bonuses, 7-tile range, projectile from the def when one is sourced). Only npcs a hand-written

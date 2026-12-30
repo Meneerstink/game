@@ -38,7 +38,7 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 12.5,
-            minLiveSaveBaseSlots = 24,
+            minLiveSaveBaseSlots = 25,
             maxLiveSaveBaseSlots = 80,
             harvestOption = "pick",
             fullLivesHarvestableVarbit = 8,
@@ -619,8 +619,8 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 9.0,
-            minLiveSaveBaseSlots = 130,
-            maxLiveSaveBaseSlots = 200,
+            minLiveSaveBaseSlots = 101,
+            maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 10,
             choppableVarbit = null,
@@ -646,8 +646,8 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 10.5,
-            minLiveSaveBaseSlots = 130,
-            maxLiveSaveBaseSlots = 200,
+            minLiveSaveBaseSlots = 105,
+            maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 17,
             choppableVarbit = null,
@@ -673,8 +673,8 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 11.5,
-            minLiveSaveBaseSlots = 130,
-            maxLiveSaveBaseSlots = 200,
+            minLiveSaveBaseSlots = 107,
+            maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 24,
             choppableVarbit = null,
@@ -700,8 +700,8 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 14.0,
-            minLiveSaveBaseSlots = 130,
-            maxLiveSaveBaseSlots = 200,
+            minLiveSaveBaseSlots = 112,
+            maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 31,
             choppableVarbit = null,
@@ -727,8 +727,8 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 19.0,
-            minLiveSaveBaseSlots = 130,
-            maxLiveSaveBaseSlots = 200,
+            minLiveSaveBaseSlots = 88,
+            maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 40,
             choppableVarbit = null,
@@ -754,8 +754,8 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 29.0,
-            minLiveSaveBaseSlots = 130,
-            maxLiveSaveBaseSlots = 200,
+            minLiveSaveBaseSlots = 103,
+            maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 49,
             choppableVarbit = null,
@@ -781,8 +781,8 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 54.5,
-            minLiveSaveBaseSlots = 130,
-            maxLiveSaveBaseSlots = 200,
+            minLiveSaveBaseSlots = 126,
+            maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 60,
             choppableVarbit = null,
@@ -812,7 +812,7 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 9.5,
-            minLiveSaveBaseSlots = 100,
+            minLiveSaveBaseSlots = 103,
             maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 53,
@@ -839,7 +839,7 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 10.0,
-            minLiveSaveBaseSlots = 100,
+            minLiveSaveBaseSlots = 104,
             maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 8,
@@ -866,7 +866,7 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 12.0,
-            minLiveSaveBaseSlots = 100,
+            minLiveSaveBaseSlots = 108,
             maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 16,
@@ -893,7 +893,7 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 14.5,
-            minLiveSaveBaseSlots = 100,
+            minLiveSaveBaseSlots = 113,
             maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 61,
@@ -920,7 +920,7 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 16.0,
-            minLiveSaveBaseSlots = 100,
+            minLiveSaveBaseSlots = 116,
             maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 25,
@@ -947,7 +947,7 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 19.5,
-            minLiveSaveBaseSlots = 100,
+            minLiveSaveBaseSlots = 121,
             maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 35,
@@ -974,7 +974,7 @@ enum class Seed(
         ),
         SeedHarvest(
             harvestXp = 26.0,
-            minLiveSaveBaseSlots = 100,
+            minLiveSaveBaseSlots = 128,
             maxLiveSaveBaseSlots = 180,
             harvestOption = "harvest",
             fullLivesHarvestableVarbit = 46,
