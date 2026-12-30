@@ -10,7 +10,8 @@ val PROSPECT_DEPLETED: Set<Int> =
 
 world.plugins.bindObjectFallback { player, obj, opt ->
     val id = obj.getTransform(player)
-    val def = player.world.definitions.get(ObjectDef::class.java, id)
+    // -1 = this player sees no object here at all (a varbit hides it): nothing to prospect (audit 30-12: it crashed on the click).
+    val def = player.world.definitions.getNullable(ObjectDef::class.java, id) ?: return@bindObjectFallback false
     if (!def.options.getOrNull(opt - 1).equals("prospect", ignoreCase = true)) return@bindObjectFallback false
     if (id in PROSPECT_DEPLETED) {
         player.message("There is currently no ore available in this rock.")
