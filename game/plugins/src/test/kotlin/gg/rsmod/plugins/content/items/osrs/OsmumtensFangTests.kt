@@ -54,7 +54,7 @@ class OsmumtensFangTests {
         val strategy = File("src/main/kotlin/gg/rsmod/plugins/content/combat/strategy/MeleeCombatStrategy.kt").readText()
         assertTrue("OsmumtensFang.damageRange(maxHit, special = false)" in strategy)
         val special = File("src/main/kotlin/gg/rsmod/plugins/content/combat/specialattack/weapons/osmumtens_fang.plugin.kts").readText()
-        assertTrue("SpecialAttacks.register(OsmumtensFang.SPECIAL_ENERGY, Items.OSMUMTENS_FANG)" in special)
+        assertTrue("SpecialAttacks.register(OsmumtensFang.SPECIAL_ENERGY, *OsmumtensFang.IDS)" in special)
         assertTrue("damageRange(maxHit, special = true)" in special && "specialAttackMultiplier = OsmumtensFang.SPECIAL_ACCURACY" in special)
     }
 }

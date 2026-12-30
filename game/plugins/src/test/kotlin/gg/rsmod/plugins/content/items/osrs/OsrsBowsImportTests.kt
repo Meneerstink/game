@@ -105,7 +105,7 @@ class OsrsBowsImportTests {
     fun `Venator ricochet flies the OSRS hop projectile with the donor timing and plays one ricochet sound per hop`() {
         assertEquals(15, VenatorBow.RICOCHET_FLIGHT_CYCLES)
         assertEquals(listOf(48, 63), listOf(0, 1).map { VenatorBow.ricochetStartCycles(48, it) }, "scimgg ricochet.test.ts:135")
-        assertEquals(127, VenatorBow.RICOCHET_HEIGHT)
+        assertEquals(31, VenatorBow.RICOCHET_HEIGHT)
         assertEquals(127, VenatorBow.RICOCHET_ANGLE)
         assertEquals(0, VenatorBow.RICOCHET_PROGRESS)
         assertEquals(listOf(11124, 11125), VenatorBow.RICOCHET_SOUNDS, "OSRS 6672 / 6735 -> local synths of batch venator-ricochet")

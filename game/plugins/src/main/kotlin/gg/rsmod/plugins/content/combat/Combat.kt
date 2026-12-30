@@ -70,8 +70,16 @@ object Combat {
      * "NOT applied in the Bounty Hunter or Deadman Mode worlds". Before 2026-10-01 single-way read ACTIVE_COMBAT_TIMER (17 ticks,
      * the 2023 rsmod default), which kept a PJ'd player locked to his first attacker more than twice as long.
      * N97 (owner VRAGEN 54 = B, 2026-10-21): back to his choice of 2026-09-25 - 17 ticks (10.2 s) for everyone, players and monsters.
+     * SPELER-20261229-32 (owner 2026-12-29: "klopt de timer wel van im already under attack zeker bij t vechten tegen npcs"): with a monster on
+     * either side it is the Wiki's 8 ticks ([MONSTER_PJ_TICKS]); between players it stays his 17.
      */
     const val PJ_TICKS = 17
+    const val MONSTER_PJ_TICKS = 8
+
+    fun pjTicks(
+        attacker: Pawn,
+        target: Pawn,
+    ): Int = if (attacker is Player && target is Player) PJ_TICKS else MONSTER_PJ_TICKS
     val PJ_TIMER = gg.rsmod.game.model.timer.TimerKey(tickOffline = false, resetOnDeath = true)
 
     /**
@@ -238,7 +246,7 @@ object Combat {
         // Granite maul homing: "for 5 ticks after attacking a target with any weapon" (GraniteMaul).
         pawn.attr[gg.rsmod.plugins.content.items.osrs.GraniteMaul.LAST_ATTACK_CYCLE] = pawn.world.currentCycle
         target.timers[ACTIVE_COMBAT_TIMER] = 17 // 10,2 seconds
-        target.timers[PJ_TIMER] = PJ_TICKS
+        target.timers[PJ_TIMER] = pjTicks(pawn, target)
         // Deadman PvP guards plan (2026-09-16): the out-of-combat teleport gate's own 7-second
         // window, and "being attacked" cancels an in-progress 7-second logout/teleport/portal/
         // transport countdown.

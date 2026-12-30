@@ -3,7 +3,7 @@ package gg.rsmod.plugins.content.items.osrs
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.cfg.Items
-import gg.rsmod.plugins.api.ext.hasEquipped
+import gg.rsmod.plugins.api.ext.getEquipment
 import gg.rsmod.plugins.content.combat.CombatConfigs
 import gg.rsmod.plugins.content.combat.DEFAULT_MIN_HIT
 import gg.rsmod.game.model.combat.StyleType
@@ -23,7 +23,11 @@ object OsmumtensFang {
     const val SPECIAL_ENERGY = 25
     const val SPECIAL_ACCURACY = 1.5
 
-    fun isWielding(player: Player): Boolean = player.hasEquipped(EquipmentType.WEAPON, Items.OSMUMTENS_FANG)
+    /** Osmumten's fang (or), OSRS 27246: "retains all the effects of the original variant" (OSRS Wiki). It had the special bar but neither effect until 2026-12-30. */
+    const val ORNAMENT = 24661
+    val IDS = intArrayOf(Items.OSMUMTENS_FANG, ORNAMENT)
+
+    fun isWielding(player: Player): Boolean = player.getEquipment(EquipmentType.WEAPON)?.let { it.id in IDS } == true
 
     fun usesFangAccuracy(player: Player): Boolean = isWielding(player) && CombatConfigs.getCombatStyle(player) == StyleType.STAB
 

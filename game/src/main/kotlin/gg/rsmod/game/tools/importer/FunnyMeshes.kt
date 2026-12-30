@@ -1,5 +1,6 @@
 package gg.rsmod.game.tools.importer
 
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -130,6 +131,40 @@ object FunnyMeshes {
 
     private const val BLACK_WOOL = 12
 
+    /** Other joints for some of its vertices. */
+    private fun TexturedMesh667.joints(vararg other: Pair<Int, Int>) = PetMeshes.labels(this).let { own -> other.toMap().let { to -> PetMeshes.labelled(this) { to[own[it]] ?: own[it] } } }
+
+    /**
+     * Laid against the back of [body]: every vertex below [from] this far ([gap]) behind the skin at its height, the folds a quarter as deep. A cape is made for the
+     * straight back of a man; at the edges, where the back turns away, it hangs from where the back still is.
+     */
+    private fun TexturedMesh667.draped(
+        body: TexturedMesh667,
+        from: Double,
+        gap: Double,
+    ): TexturedMesh667 {
+        fun skin(
+            x: Double,
+            y: Double,
+        ): Double? =
+            body.faces.mapNotNull { f ->
+                val (a, b, c) = f.map { body.vertices[it] }
+                val area = ((b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])).toDouble()
+                if (area == 0.0) return@mapNotNull null
+                val u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / area
+                val v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / area
+                if (u < 0 || v < 0 || u + v > 1) null else u * a[2] + v * b[2] + (1 - u - v) * c[2]
+            }.maxOrNull()
+        val rows = faces.flatMap { it.toList() }.distinct().map { vertices[it] }.filter { it[1] > from }
+        return PetMeshes.moved(this) { v ->
+            if (v[1] <= from) return@moved v
+            val spine = skin(0.0, v[1]) ?: return@moved v
+            val back = maxOf(spine - 34, (0..20).firstNotNullOf { skin(v[0] * (1 - it / 20.0), v[1]) })
+            val fold = rows.filter { abs(it[1] - v[1]) < 60 }.let { near -> v[2] - near.sumOf { it[2].toDouble() } / near.size }
+            doubleArrayOf(v[0], v[1], back + gap + (fold / 4).coerceAtLeast(-gap / 2))
+        }
+    }
+
     private fun together(vararg pieces: TexturedMesh667) = PetMeshes.rigged(pieces.map { PetMeshes.Limb(it) })
 
     /** Head, beard, shirt, arms, hands, trousers and shoes of the men in the character customizer, as their kits number them. */
@@ -197,10 +232,16 @@ object FunnyMeshes {
 
     /**
      * The Office penguin with his desk in a box (npc 7585, one model), and a Fire cape. Only his own stand and walk move the box ([BOX]); on his trunk it comes along when he
-     * jumps at somebody or falls on his back as well.
+     * jumps at somebody or falls on his back as well. SPELER-20261229-36 (owner: "draagt firecape scheef en sluit niet goed aan"): the cape round his own neck and against his own back.
      */
     private fun youreFired(m: DonatorPetTool.Meshes) =
-        together(m.read(OFFICE_PENGUIN).let { him -> PetMeshes.labels(him).let { own -> PetMeshes.labelled(him) { if (own[it] in BOX) PENGUIN_BACK else own[it] } } }, m.read(FIRE_CAPE).larger(0.85).shift(0.0, 20.0, 110.0).on(PENGUIN_BACK))
+        m.read(OFFICE_PENGUIN).let { him ->
+            val bare = PetMeshes.labels(him).let { own -> PetMeshes.cut(him) { own[it] !in BOX } }
+            together(
+                PetMeshes.labels(him).let { own -> PetMeshes.labelled(him) { if (own[it] in BOX) PENGUIN_BACK else own[it] } },
+                m.read(FIRE_CAPE).wider(0.8, 0.85, 1.0).shift(0.0, 20.0, 60.0).draped(bare, from = -537.0, gap = 26.0).on(PENGUIN_BACK),
+            )
+        }
 
     private const val OFFICE_PENGUIN = 47063
     private const val FIRE_CAPE = 9638
@@ -217,10 +258,10 @@ object FunnyMeshes {
     private val CHARLIE = listOf(18190, 42301, 244, 10304, 18135, 14175, 18126, 10218, 15005, 8919)
     private const val BARREL = 41850
 
-    /** The head and hat of the Tramp (npc 11) on those rags, and a bowl with one small pile of coins in it. */
+    /** The head and hat of the Tramp (npc 11) on those rags, and a bowl with one small pile of coins in it, level on his hand (SPELER-20261229-33: it floated beside it). */
     private fun brokeBilly(m: DonatorPetTool.Meshes) =
         together(
-            together(m.read(BOWL).longest(180.0), m.read(COINS).longest(70.0).turned(12.0, 0.0, 20.0).to(0.0, -75.0, 0.0)).turned(aboutX = 62.0).to(-130.0, -450.0, -50.0).on(RIGHT),
+            together(m.read(BOWL).longest(180.0), m.read(COINS).longest(70.0).turned(12.0, 0.0, 20.0).to(0.0, -75.0, 0.0)).turned(aboutX = 90.0).to(-130.0, -365.0, -52.0).on(RIGHT),
             tramp(m, listOf(18190, 203, 11190, 310, 18126, 10218, 15005, 18127)).only(setOf(1, 2, 3)),
             *ragsAndBarrel(m),
         )
@@ -233,10 +274,10 @@ object FunnyMeshes {
     private const val BOWL = 2807
     private const val COINS = 2484
 
-    /** The Headless head item (26597) for a neck; the head itself, a quarter larger, in his right hand. */
+    /** The Headless head item (26597) for a neck; the head itself, a quarter larger, on his right hand and before it, so it lands first (SPELER-20261229-41). */
     private fun headlessBilly(m: DonatorPetTool.Meshes) =
         together(
-            together(m.read(BALD_HEAD), m.read(FULL_BEARD)).larger(1.25).turned(aboutX = 55.0, aboutY = 10.0).to(-130.0, -490.0, -50.0).on(RIGHT),
+            together(m.read(BALD_HEAD), m.read(FULL_BEARD)).larger(1.25).turned(aboutX = 78.0, aboutY = 10.0).to(-130.0, -310.0, -75.0).on(RIGHT),
             ragsAndBarrel(m)[0], m.read(HEADLESS_NECK), ragsAndBarrel(m)[1],
         )
 
@@ -249,10 +290,23 @@ object FunnyMeshes {
     private fun death(m: DonatorPetTool.Meshes) =
         together(
             m.read(HER_HAIR).let { hair -> PetMeshes.faces(hair) { f -> hair.faces[f].any { hair.vertices[it][1] > UNDER_THE_HAT } } }, m.read(71485).dyed(39009 to 31178, 40918 to 10378), m.read(74920).dyed(39009 to 31178, 40918 to 10378),
-            m.read(10691).dyed(55977 to 127, 695 to 110, 17979 to 366, 41920 to 572), m.read(20207), m.read(20173), m.read(20191), m.read(361).dyed(SHOES to 38814),
+            m.read(10691).dyed(55977 to 127, 695 to 110, 17979 to 366, 41920 to 572), m.read(20207).unlined().let { robe -> PetMeshes.labels(robe).let { own -> PetMeshes.labelled(robe) { if (own[it] in TAILS && robe.vertices[it][2] > 0) LOWER_BACK else own[it] } } }, m.read(20173), PetMeshes.moved(m.read(20191).joints(*SEAM)) { v -> if (v[1] < -280 && v[2] > 30) doubleArrayOf(v[0] * 0.9, v[1], v[2] - 30) else v }, m.read(361).dyed(SHOES to 38814),
             m.read(9644).dyed(43074 to 926, 43086 to 1709), m.read(74986),
             m.read(70705).shift(0.0, ASCENSION_UP, ASCENSION_BACK),
         ).dyed(*HER_COLOURS)
+
+    /**
+     * SPELER-20261229-42 (owner: "komt er een gat in de kont van zijn robes"): the seam down the back hangs on joints only the 667 animations move; the OSRS crossbow shot
+     * left it behind and folded the two halves of the robe top over each other. The seam of the skirt goes with the leg beside it, the back of the top with his back, and what the top covers of the skirt lies further in; the lining of the back, which nobody sees, came through and is left out ([unlined]).
+     */
+    private fun TexturedMesh667.unlined(): TexturedMesh667 {
+        fun inner(v: IntArray) = v[2] > 30 && v[1] in -455..-275 && vertices.any { abs(it[0] - v[0]) < 6 && abs(it[1] - v[1]) < 6 && it[2] - v[2] in 4..14 }
+        return PetMeshes.faces(this) { f -> !faces[f].all { inner(vertices[it]) } }
+    }
+
+    private val TAILS = setOf(43, 44, 166, 167)
+    private const val LOWER_BACK = 79
+    private val SEAM = arrayOf(166 to 44, 167 to 43, 80 to 34, 83 to 31, 77 to 32, 81 to 35, 82 to 37, 76 to 38)
 
     /** Kit 272, a low tail; what would come through the crown of the hat stays away. */
     private const val HER_HAIR = 44950
@@ -285,7 +339,13 @@ object FunnyMeshes {
     ): TexturedMesh667 =
         when (key) {
             // The Banana hat's own is made for the OSRS head, 0.47 times this one (GearMeshes.onSkull).
-            "slippery_steve" -> together(m.read(39799), m.read(39254), m.read(75100).shift(0.0, -18.0, 14.0).larger(1 / 0.47).shift(0.0, 30.0, 90.0).on(PetMeshes.HEAD_LABEL))
+            "slippery_steve" -> together(m.read(39799), m.read(39254), m.read(75100).shift(0.0, -18.0, 14.0).larger(1 / 0.47).shift(0.0, 30.0, 90.0).on(PetMeshes.HEAD_LABEL),
+                // SPELER-20261229-40 (owner: "de aapje achter de hoofd ... is niet te zien in sum tab dialog"): Kruk jr where he sits on the body, as large as this head.
+                m.osrs(KRUK_JR, CAPE_SLOT).wider(1.15, 1.15, 1.15, doubleArrayOf(0.0, -600.0, 40.0)).let { kruk ->
+                    val body = box(m.read(BALD_HEAD)); val here = box(m.read(39799))
+                    val by = (here.high[0] - here.low[0]) / (body.high[0] - body.low[0])
+                    PetMeshes.moved(kruk) { v -> doubleArrayOf((v[0] - body.middle[0]) * by + here.middle[0], (v[1] - body.low[1]) * by + here.low[1], (v[2] - body.middle[2]) * by + here.middle[2]) }
+                }.on(PetMeshes.HEAD_LABEL))
             "nana" -> together(m.read(39169).dyed(HAIR to 74, 4550 to 6474, TROUSERS to 10638, 54397 to 7240, 4540 to 6466), m.read(38877))
             "bank_robber" -> together(m.read(39799), m.read(39587).tinted(0, 0, -20))
             "broke_billy" -> tramp(m, listOf(39635, 39212, 39452))

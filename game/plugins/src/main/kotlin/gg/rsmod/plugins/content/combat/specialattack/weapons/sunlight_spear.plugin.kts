@@ -1,6 +1,6 @@
 package gg.rsmod.plugins.content.combat.specialattack.weapons
 
-import gg.rsmod.game.model.entity.TileGraphic
+import gg.rsmod.game.model.TileGraphic
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ext.getPrayerBonus
 import gg.rsmod.plugins.content.combat.dealHit

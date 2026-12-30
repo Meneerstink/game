@@ -108,11 +108,12 @@ object VenatorBow {
     /**
      * VENATOR-RICOCHET-AV/01, donor scimgg (measured on OSRS packet captures): ricochet.ts:50-53 a hop flies
      * NEX_FINALE_ATTACK_PROJ for 15 client cycles and leaves as the previous projectile lands (ricochetStartCycles:151);
-     * playerEffectDescriptors.ts:77-112 heights 127/127, angle 127, progress 0; coreAudioRules.ts:69-74 + 813 the ricochet
+     * playerEffectDescriptors.ts:77-112 heights 127/127 in fine height units = 31 in ours, which the client multiplies by four (a second donor,
+     * m4rk4ever venator-bow.md, gives 31 as well; 127 flew almost four tiles up, owner bug 2026-12-29), angle 127 (level), progress 0; coreAudioRules.ts:69-74 + 813 the ricochet
      * sounds 6672 (1st) / 6735 (2nd) play on the shot's launch tick, one per hop that happened.
      */
     const val RICOCHET_FLIGHT_CYCLES = 15
-    const val RICOCHET_HEIGHT = 127
+    const val RICOCHET_HEIGHT = 31
     const val RICOCHET_ANGLE = 127
     const val RICOCHET_PROGRESS = 0
     val RICOCHET_SOUNDS = listOf(OsrsSfx.VENATOR_RICOCHET_1, OsrsSfx.VENATOR_RICOCHET_2)

@@ -323,11 +323,11 @@ object GearMeshes {
                     listOf(26632, 66738, 66739, 29538, 66743, 66761, 40942, BLOOD_FURY, 27738, 13307).map { Part(it) } + Part(DEADMAN_CAPE, mapOf(689 to 1860)),
                     head = listOf(Part(39894)),
                 ),
-            // DUOPETS-2912 (owner 2026-12-29, his screenshot 163823): Samurai kasa, shirt with arms, greaves and boots, yellow Runecrafter gloves, Slayer cape (t),
+            // DUOPETS-2912 (owner 2026-12-29, his screenshot 163823): Samurai kasa, shirt with arms, greaves and boots, yellow Runecrafter gloves, Cooking cape (t) (SPELER-20261229-37; a Slayer cape (t) before),
             // Amulet of avarice and the Ornate katana; the bonuses on that screenshot are exactly those of these items.
             "samurai" to
                 Look(
-                    listOf(52110, 52135, 52141, 29538, 52068, 52010, 41384, 28940, 249, 5324).map { Part(it) } + Part(18951, mapOf(57280 to 912, 54183 to 920)),
+                    listOf(52110, 52135, 52141, 29538, 52068, 52010, 41384, 28940, 249, 5324).map { Part(it) } + Part(18924, mapOf(57280 to 920, 54183 to 929), ::hungOut),
                     head = listOf(osrs(63, HEAD_MODEL), Part(SAMURAI_HEAD)),
                 ),
             // DUOPETS-2912 (owner 2026-12-29, his screenshot 171145 "boxing gloves en hij moet de osrs clown pak aan hebben"): the OSRS Clown mask, bow tie, gown,
@@ -339,6 +339,9 @@ object GearMeshes {
                     head = listOf(osrs(63, HEAD_MODEL), osrs(36039, HEAD_MODEL)),
                 ),
         )
+
+    /** A cape that hangs a little further out below the shoulders: his guard sets one leg back, which came through the cloth. */
+    private fun hungOut(cape: TexturedMesh667) = PetMeshes.moved(cape) { v -> doubleArrayOf(v[0], v[1], v[2] + (v[1] + 650).coerceAtLeast(0.0) * 0.11) }
 
     /** The hair of a 667 dialogue head on an OSRS one. */
     private fun onSkull(hair: TexturedMesh667) = PetMeshes.labelled(PetMeshes.moved(hair, 0.47, doubleArrayOf(0.0, 18.0, -14.0))) { SKULL }
