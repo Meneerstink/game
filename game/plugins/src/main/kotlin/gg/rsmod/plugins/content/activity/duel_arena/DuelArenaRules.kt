@@ -9,6 +9,7 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.ext.giveOrDrop
+import gg.rsmod.plugins.api.ext.persistNow
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.mechanics.pvp.RemoteAccess
 import gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction
@@ -204,6 +205,9 @@ object DuelArenaRules {
             stake.rawItems.filterNotNull().forEach { item -> giveOrDrop(winner, item) }
             stake.removeAll()
         }
+        // Both saves together: with one of them on disk alone, a crash gave the stake to both players or to nobody.
+        match.challenger.persistNow()
+        match.opponent.persistNow()
     }
 
     /*

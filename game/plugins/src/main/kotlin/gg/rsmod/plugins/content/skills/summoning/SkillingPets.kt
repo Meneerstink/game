@@ -161,7 +161,7 @@ object SkillingPets {
             Seed.Whiteberry to 28_104, Seed.PoisonIvy to 28_104,
             Seed.Apple to 9_000, Seed.Banana to 9_000, Seed.Orange to 9_000, Seed.Curry to 9_000, Seed.Pineapple to 9_000,
             Seed.Papaya to 9_000, Seed.Palm to 9_000,
-            Seed.Oak to 22_483, Seed.Willow to 16_059, Seed.Maple to 14_052, Seed.Yew to 11_242, Seed.Magic to 9_368, Seed.Calquat to 6_000,
+            Seed.Oak to 22_483, Seed.Willow to 16_059, Seed.Maple to 14_052, Seed.Yew to 11_242, Seed.Magic to 9_368, Seed.Calquat to 6_000, Seed.SpiritTree to 5_000,
             Seed.Mushroom to 7_500, Seed.Belladonna to 8_000, Seed.Cactus to 7_000,
             // ADAPTED: spirit weed (an RS2 herb) as the herbs.
             Seed.SpiritWeed to 98_364,

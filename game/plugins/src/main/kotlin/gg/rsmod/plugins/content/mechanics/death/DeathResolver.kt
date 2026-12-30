@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.death
 
+import gg.rsmod.game.action.PlayerDeathAction
 import gg.rsmod.game.model.attr.KILLER_ATTR
 import gg.rsmod.game.model.attr.PVP_AGGRESSOR_ATTR
 import gg.rsmod.game.model.entity.Player
@@ -51,29 +52,29 @@ object DeathResolver {
     /**
      * Audit X-04: the player a death is credited to - the direct killer from the damage map, else the
      * recent PvP aggressor. A killer that is no longer online is never credited: loot handed to an
-     * offline (already saved) player object is silently destroyed, and teammates could grief a kill
-     * by hitting hard and logging out.
+     * offline (already saved) player object is silently destroyed.
+     *
+     * TESTPLAN-3012 (part 96, "killer is uitgelogd"): when the top damager is gone, the online player with the most damage after him
+     * gets the kill. It used to go to nobody, so a friend who hit hard and logged out could take the loot away from the real killer.
      */
     fun resolveKiller(victim: Player): Player? {
-        val direct = victim.attr[KILLER_ATTR]?.get() as? Player
-        val candidate =
-            direct ?: if (victim.timers.has(PVP_AGGRESSOR_WINDOW_TIMER)) victim.attr[PVP_AGGRESSOR_ATTR]?.get() else null
-        return candidate?.takeIf { it !== victim && it.isOnline }
+        fun creditable(player: Player?): Player? = player?.takeIf { it !== victim && it.isOnline }
+        val direct = victim.attr[KILLER_ATTR]?.get()
+        if (direct is Player) {
+            creditable(direct)?.let { return it }
+            val next = victim.damageMap.getMostDamageWhere(PlayerDeathAction.KILL_CREDIT_WINDOW_CYCLES) { it is Player && creditable(it) != null }
+            (next as? Player)?.let { return it }
+        }
+        return if (victim.timers.has(PVP_AGGRESSOR_WINDOW_TIMER)) creditable(victim.attr[PVP_AGGRESSOR_ATTR]?.get()) else null
     }
 
-    fun resolveContext(victim: Player, killer: Player? = null): DeathContext {
-        val recentAggressor =
-            if (victim.timers.has(PVP_AGGRESSOR_WINDOW_TIMER)) {
-                victim.attr[PVP_AGGRESSOR_ATTR]?.get()
-            } else {
-                null
-            }
-        return if (killer != null || recentAggressor != null) {
-            DeathContext.WILDERNESS_PVP
-        } else {
-            DeathContext.PVM_SAFE
-        }
-    }
+    /**
+     * The aggressor window alone decides: only a player's attack starts it (`PvpSkull.markAggression`), and the aggressor behind it is a
+     * weak reference that is gone once he has logged out. Asking for the player as well turned such a death into a monster death:
+     * the victim kept 3 items and the rest went to his gravestone.
+     */
+    fun resolveContext(victim: Player, killer: Player? = null): DeathContext =
+        if (killer != null || victim.timers.has(PVP_AGGRESSOR_WINDOW_TIMER)) DeathContext.WILDERNESS_PVP else DeathContext.PVM_SAFE
 
     /**
      * @param skulled whether the victim is PK-skulled ([gg.rsmod.plugins.content.mechanics.pvp.PvpSkull.isSkulled]): N503 D2, an

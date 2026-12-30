@@ -69,14 +69,17 @@ ids.forEach {
         stats {
             hitpoints = 200 // AUDIT-2612: OSRS Wiki
             attack = 6
-            strength = 5
-            defence = 5
+            strength = 7 // OSRS Wiki "Barbarian" level 9
+            defence = 3
         }
         bonuses {
             attackStab = 8
             attackCrush = 10
-            defenceStab = 1
-            defenceSlash = 1
+            defenceStab = 9
+            defenceSlash = 10
+            defenceCrush = 10
+            defenceMagic = -3
+            defenceRanged = 5
         }
         anims {
             attack = Anims.ATTACK_PUNCH

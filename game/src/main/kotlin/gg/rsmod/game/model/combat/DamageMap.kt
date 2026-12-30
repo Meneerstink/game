@@ -102,6 +102,18 @@ class DamageMap(
             ?.key
     }
 
+    /** Like [getMostDamage], for the pawns that pass [accept] only (a kill whose top damager can no longer be credited). */
+    fun getMostDamageWhere(
+        timeFrameCycles: Int? = null,
+        accept: (Pawn) -> Boolean,
+    ): Pawn? {
+        val now = currentCycle()
+        return map.entries
+            .filter { withinWindow(it.value.lastHitCycle, now, timeFrameCycles) && accept(it.key) }
+            .maxByOrNull { it.value.totalDamage }
+            ?.key
+    }
+
     fun reset() {
         map.clear()
         lastDamager = null

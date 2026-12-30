@@ -35,7 +35,9 @@ class PatchState(
     val isEmpty get() = mainVarbit.value == emptyPatchVarbit
     val isPlantFullyGrown get() =
         seed?.let {
-            if (it.seedType.harvest.livesReplenish) {
+            if (healthCanBeChecked) {
+                true // a tree waiting for its health check is grown: no payment, no disease, no further step
+            } else if (it.seedType.harvest.livesReplenish) {
                 mainVarbit.value in
                     (
                         it.harvestableVarbits + it.producingVarbits + it.harvest.choppedDownVarbit +

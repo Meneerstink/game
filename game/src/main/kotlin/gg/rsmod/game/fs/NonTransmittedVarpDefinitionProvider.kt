@@ -6,8 +6,8 @@ object NonTransmittedVarpDefinitionProvider {
     /** The farming patches of Hosidius (farming/data/Patch.kt). */
     val IMPORTED_PATCHES = listOf(69089, 69091, 69092, 69093, 18816) // 18816 = the herb patch on the Troll Stronghold
 
-    /** Belladonna, cactus and mushroom patch (night run 26-12): ids under 10000, so the short id rule of farming/logic/PatchState.kt. */
-    val SPECIAL_PATCHES = listOf(7572, 7771, 8337)
+    /** Belladonna, cactus and mushroom patch (night run 26-12) and the three spirit tree patches (30-12): ids under 10000, so the short id rule of farming/logic/PatchState.kt. */
+    val SPECIAL_PATCHES = listOf(7572, 7771, 8337, 8338, 8382, 8383)
 
     val varps =
         listOf(

@@ -74,3 +74,91 @@ gg.rsmod.game.CommandServerCommands.handlers["optdump"] = { w, a ->
     f.writeText("kind\tid\tform\tname\topt\toption\tregion\tcount\ttile\n" + found.entries.joinToString("\n") { (k, v) -> "$k\t${v.first}\t${v.second.x},${v.second.z},${v.second.height}" } + "\n")
     "OPTDUMP $seen objects on ${regions.size} squares, ${found.size} rows -> $f"
 }
+
+/**
+ * TESTPLAN-3012 (30-12): `optall <region|region-region> ...` / `optall items` / `optall npcs` -> C:/RSPS/bugs/optall-<stamp>.tsv: every option, also the
+ * answered ones, with WHAT answers it. For an object that is asked per placement: its own code, the stair/ladder table, the generic ladder route, the
+ * fairy ring dial, the "not in OSRS" line, or nothing ("none"). A placement of a multi-form object is judged on its base form and on every form.
+ */
+gg.rsmod.game.CommandServerCommands.handlers["optall"] = { w, a ->
+    val out = LinkedHashMap<String, Pair<Int, Tile>>()
+    fun add(key: String, tile: Tile) { out[key] = ((out[key]?.first ?: 0) + 1) to (out[key]?.second ?: tile) }
+    val teleports = gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports
+    val ladders = gg.rsmod.plugins.content.mechanics.ladders.GenericLadders
+    val closed = gg.rsmod.plugins.content.mechanics.objteleports.UnavailableAreas
+
+    fun answer(obj: GameObject, form: Int, def: ObjectDef, opt: Int, option: String): String {
+        if (opt in w.plugins.boundObjectOptions(obj.id) || opt in w.plugins.boundObjectOptions(form)) return "code"
+        val ids = setOf(form, obj.id)
+        if (teleports.find(obj.tile, ids, option) != null) return "table"
+        val wanted = teleports.normalise(option)
+        if (wanted == "climb" && (teleports.find(obj.tile, ids, "climb-up") != null || teleports.find(obj.tile, ids, "climb-down") != null)) return "table"
+        if (closed.isUnavailable(ids, obj.tile.x, obj.tile.z, obj.tile.height)) return "closed"
+        if (def.name.equals("Fairy ring", ignoreCase = true) && wanted == "use") return "fairy"
+        if (ladders.isLadder(def)) {
+            val directions = ladders.optionDirection(option)?.let { listOf(it) } ?: if (wanted == "climb") gg.rsmod.plugins.content.mechanics.ladders.GenericLadders.Direction.values().toList() else emptyList()
+            val around = listOf(obj.tile, obj.tile.transform(1, 0), obj.tile.transform(-1, 0), obj.tile.transform(0, 1), obj.tile.transform(0, -1))
+            if (directions.any { d -> around.any { ladders.destination(w, obj, it, d) != null } }) return "ladder"
+        }
+        // The object fallbacks (bank_booths, container_locs, objects_void, prayer_altar, prospect): the same rules, asked without a player.
+        val name = def.name.lowercase()
+        val low = option.lowercase()
+        val containers = gg.rsmod.plugins.content.objs.ContainerLocs
+        if ((name in setOf("bank booth", "bank chest", "bank counter") || (name == "counter" && def.options.any { it.equals("use-quickly", true) })) &&
+            low in setOf("use", "use-quickly", "bank", "collect")) return "bank"
+        if (low == "search" && (containers.searchNoun(def.name) != null || name == "hay bale" || name == "hay bales")) return "search"
+        if (low == "open" && obj.id == form && containers.openForm(w.definitions, form) != null) return "search"
+        if ((low == "shut" || low == "close") && obj.id == form && containers.closedForm(w.definitions, form) != null) return "search"
+        if ((low == "pray" || low == "pray-at") && ("altar" in name || name == "shrine")) return "pray"
+        if (low == "pick" && name == "nettles" || low == "prospect") return "code"
+        return "none"
+    }
+    if ("items" in a) {
+        for (id in 0 until w.definitions.getCount(ItemDef::class.java)) {
+            val def = w.definitions.getNullable(ItemDef::class.java, id) ?: continue
+            if (def.noted || def.isPlaceholder) continue
+            def.inventoryMenu.forEachIndexed { i, option ->
+                if (!option.isNullOrBlank() && option != "null") add("item\t$id\t$id\t${def.name}\t${i + 1}\t$option\t${if (w.plugins.hasItemOption(id, i + 1)) "code" else "none"}", Tile(0, 0))
+            }
+            def.equipmentMenu.forEachIndexed { i, option ->
+                if (!option.isNullOrBlank() && option != "null") add("worn\t$id\t$id\t${def.name}\t${i + 1}\t$option\t${if (w.plugins.hasEquipmentOption(id, i + 1)) "code" else "none"}", Tile(0, 0))
+            }
+        }
+    }
+    if ("npcs" in a) {
+        for (npc in w.npcs.entries.filterNotNull()) {
+            val base = w.definitions.getNullable(NpcDef::class.java, npc.id) ?: continue
+            for (form in (listOf(npc.id) + base.transforms.orEmpty().filter { it > 0 }).distinct()) {
+                val def = w.definitions.getNullable(NpcDef::class.java, form) ?: continue
+                def.options.forEachIndexed { i, option ->
+                    if (option.isNullOrBlank() || option == "null" || option == "Attack") return@forEachIndexed
+                    val bound = i + 1 in w.plugins.boundNpcOptions(npc.id) || i + 1 in w.plugins.boundNpcOptions(form)
+                    add("npc\t${npc.id}\t$form\t${def.name}\t${i + 1}\t$option\t${if (bound) "code" else "none"}", npc.spawnTile)
+                }
+            }
+        }
+    }
+    var seen = 0
+    for (region in a.filter { it[0].isDigit() }.flatMap { s -> s.split('-').map { it.toInt() }.let { (it.first()..it.last()).toList() } }) {
+        val baseX = (region shr 8) shl 6
+        val baseZ = (region and 0xFF) shl 6
+        for (x in baseX until baseX + 64 step 8) for (z in baseZ until baseZ + 64 step 8) {
+            val chunk = w.chunks.get(Tile(x, z), createIfNeeded = true) ?: continue
+            for (obj in chunk.getEntities<GameObject>(EntityType.STATIC_OBJECT, EntityType.DYNAMIC_OBJECT)) {
+                seen++
+                val base = w.definitions.getNullable(ObjectDef::class.java, obj.id) ?: continue
+                for (form in (listOf(obj.id) + base.transforms.orEmpty().filter { it > 0 }).distinct()) {
+                    val def = w.definitions.getNullable(ObjectDef::class.java, form) ?: continue
+                    def.options.forEachIndexed { i, option ->
+                        if (option.isNullOrBlank() || option == "null") return@forEachIndexed
+                        add("obj\t${obj.id}\t$form\t${def.name}\t${i + 1}\t$option\t${answer(obj, form, def, i + 1, option)}", obj.tile)
+                    }
+                }
+            }
+        }
+    }
+    val f = java.io.File(gg.rsmod.game.RspsPaths.root("bugs/optall-${java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))}.tsv"))
+    f.parentFile.mkdirs()
+    f.writeText("kind\tid\tform\tname\topt\toption\tanswer\tcount\ttile\n" + out.entries.joinToString("\n") { (k, v) -> "$k\t${v.first}\t${v.second.x},${v.second.z},${v.second.height}" } + "\n")
+    "OPTALL $seen objects, ${out.size} rows -> $f"
+}

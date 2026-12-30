@@ -69,7 +69,7 @@ class DeathRulesD10D11Tests {
         val queued = client("b", "PC-B", "10.0.0.12")
         val normal = client("c", "PC-C", "10.0.0.13")
         inMatch.attr[key("IN_MATCH_ATTR")] = true
-        queued.attr[key("GRANTED_SLOTS_ATTR")] = mutableListOf<Int>()
+        queued.attr[key("GRANTED_SLOTS_ATTR")] = ""
         assertTrue(PracticePvp.safeDeath(inMatch), "a match death is safe")
         assertTrue(PracticePvp.safeDeath(queued), "still holding the free preset (queued) is safe")
         assertFalse(PracticePvp.safeDeath(normal), "an ordinary death is not")

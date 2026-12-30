@@ -6,6 +6,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.plugins.api.ext.filterableMessage
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.content.skills.farming.data.Seed
 import gg.rsmod.plugins.content.skills.farming.data.SeedType
@@ -31,8 +32,21 @@ class ClearHandler(
 
     private fun containsScarecrow() = state.seed == Seed.Scarecrow
 
+    /** OSRS Wiki "Spirit tree patch": the trees "cannot be cut down, but may be cleared with a spade" - 58 hours of growing, so ask first. */
+    private fun grownSpiritTree() = state.seed == Seed.SpiritTree && state.isPlantFullyGrown && player.inventory.contains(Items.SPADE)
+
     fun clear() {
-        if (canClear()) {
+        if (grownSpiritTree()) {
+            player.queue {
+                if (options("Yes, dig it up.", "No, leave it.", title = "Dig up your spirit tree?") == 1 && grownSpiritTree()) clearNow()
+            }
+        } else {
+            clearNow()
+        }
+    }
+
+    private fun clearNow() {
+        if (canClear() || grownSpiritTree()) {
             if (containsScarecrow() && player.inventory.isFull) {
                 player.message("You need at least one free inventory space to do that.")
                 return

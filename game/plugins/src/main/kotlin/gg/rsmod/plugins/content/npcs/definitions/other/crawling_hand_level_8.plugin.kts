@@ -85,10 +85,12 @@ ids.forEach {
             attackStyle = StyleType.CRUSH
         }
         stats {
-            hitpoints = 160
-            attack = 8
-            strength = 4
-            defence = 4
+            // OSRS Wiki "Crawling Hand": level 11 (455) and level 12 (453, 454, 456, 457) are stronger than level 8.
+            val extra = if (it == Npcs.CRAWLING_HAND_1655) 2 else if (it >= Npcs.CRAWLING_HAND_1653) 3 else 0
+            hitpoints = 160 + extra * 10
+            attack = 8 + extra
+            strength = 4 + extra
+            defence = 4 + extra
             magic = 1
             ranged = 1
         }

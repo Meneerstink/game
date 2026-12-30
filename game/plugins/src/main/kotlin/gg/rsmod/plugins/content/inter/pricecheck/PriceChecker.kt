@@ -4,7 +4,6 @@ import getInterfaceHash
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.attr.AttributeKey
-import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
@@ -12,6 +11,7 @@ import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.mechanics.exchange.GePrice
 import gg.rsmod.plugins.content.mechanics.exchange.OsrsGuidePrices
+import gg.rsmod.plugins.content.mechanics.ownership.HeldItems
 
 /**
  * The Price Checker, opened from the "Show Price-checker" button on the worn-equipment tab.
@@ -121,7 +121,7 @@ object PriceChecker {
         if (isOpen(player)) {
             return
         }
-        player.attr[CONTAINER_ATTR] = ItemContainer(player.world.definitions, CAPACITY, ContainerStackType.NORMAL)
+        player.attr[CONTAINER_ATTR] = HeldItems.open(player, HeldItems.PRICE_CHECKER)
 
         player.openInterface(INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
         player.openInterface(OVERLAY_INTERFACE_ID, InterfaceDestination.TAB_AREA)

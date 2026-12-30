@@ -13,34 +13,17 @@ class ProtectHandler(
     private val patch: Patch,
     private val player: Player,
 ) {
+    /** Every item of the payment, notes accepted (OSRS Wiki: "This payment can be noted"). */
     fun protect(): Boolean {
-        if (canProtect()) {
-            val amount =
-                state.seed!!
-                    .growth.protectionPayment!!
-                    .amount
-            val unnoted =
-                state.seed!!
-                    .growth.protectionPayment!!
-                    .id
-            val noted =
-                player.world.definitions
-                    .get(ItemDef::class.java, unnoted)
-                    .noteLinkId
-            return if (hasEnoughToPay(noted, unnoted, amount)) {
-                val unnotedToRemove = player.inventory.getItemCount(unnoted).coerceAtMost(amount)
-                val notedToRemove = amount - unnotedToRemove
-                player.inventory.remove(unnoted, amount = unnotedToRemove)
-                player.inventory.remove(noted, amount = notedToRemove)
-                state.protect()
-                gg.rsmod.plugins.content.diaries.Diaries.event(player, "farming_protect:${state.seed!!.name.lowercase()}") // DIARIES-OSRS
-                true
-            } else {
-                false
-            }
-        } else {
-            return false
+        if (!hasEnoughToPay()) return false
+        state.seed!!.growth.payments.forEach { pay ->
+            val unnotedToRemove = player.inventory.getItemCount(pay.id).coerceAtMost(pay.amount)
+            player.inventory.remove(pay.id, amount = unnotedToRemove)
+            player.inventory.remove(noted(pay.id), amount = pay.amount - unnotedToRemove)
         }
+        state.protect()
+        gg.rsmod.plugins.content.diaries.Diaries.event(player, "farming_protect:${state.seed!!.name.lowercase()}") // DIARIES-OSRS
+        return true
     }
 
     fun canProtect() =
@@ -51,30 +34,11 @@ class ProtectHandler(
             !state.isProtectedThroughPayment &&
             state.seed!!.growth.protectionPayment != null
 
-    private fun hasEnoughToPay(
-        noted: Int,
-        unnoted: Int,
-        required: Int,
-    ) = player.inventory.getItemCount(noted) + player.inventory.getItemCount(unnoted) >= required
+    fun hasEnoughToPay(): Boolean =
+        canProtect() &&
+            state.seed!!.growth.payments.all { pay ->
+                player.inventory.getItemCount(noted(pay.id)) + player.inventory.getItemCount(pay.id) >= pay.amount
+            }
 
-    fun hasEnoughToPay(): Boolean {
-        if (!canProtect()) {
-            return false
-        }
-        return hasEnoughToPay(
-            player.world.definitions
-                .get(
-                    ItemDef::class.java,
-                    state.seed!!
-                        .growth.protectionPayment!!
-                        .id,
-                ).noteLinkId,
-            state.seed!!
-                .growth.protectionPayment!!
-                .id,
-            state.seed!!
-                .growth.protectionPayment!!
-                .amount,
-        )
-    }
+    private fun noted(unnoted: Int) = player.world.definitions.get(ItemDef::class.java, unnoted).noteLinkId
 }

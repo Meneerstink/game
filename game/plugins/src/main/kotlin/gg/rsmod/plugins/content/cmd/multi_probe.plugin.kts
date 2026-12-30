@@ -27,9 +27,11 @@ gg.rsmod.game.CommandServerCommands.handlers["multiprobe"] = { w, a ->
     } else if (service == null) {
         "multiprobe: no Grand Exchange service"
     } else if (pa == null || pb == null || listOf(pa, pb).any { !it.username.lowercase().startsWith("teamtestbot") }) {
-        "usage: multiprobe <teamtestbotA> <teamtestbotB> (both online)"
+        "usage: multiprobe <teamtestbotA> <teamtestbotB> [item id] (both online)"
     } else {
-        val whip = 4151
+        // The house sells the whip under A's price, so the house wins that sale (owner 25-12: the best price wins). An item the house does
+        // not deal in, such as an ornament kit, is traded between A and B.
+        val whip = a.getOrNull(2)?.toIntOrNull() ?: 4151
         val coins = 995
         val bots = listOf(pa, pb)
         fun log(s: String) = gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.PLUGIN) { "[multiprobe] $s" }
@@ -217,14 +219,17 @@ gg.rsmod.game.CommandServerCommands.handlers["multiprobe"] = { w, a ->
                     continue
                 }
                 val houseAsk = (askBefore ?: 0).toLong()
-                val expected = HashMap(before).also { it[coins] = (it[coins] ?: 0L) - c.fee - houseAsk * c.house }
+                val houseWins = quote != null && c.fee > 0
+                val house = if (quote == null) 0 else c.house + (if (houseWins) 1 else 0)
+                val paidFee = if (houseWins) 0L else c.fee
+                val expected = HashMap(before).also { it[coins] = (it[coins] ?: 0L) - paidFee - houseAsk * house }
                 val whipsAfter = (after[whip] ?: 0L) + (after[whip + 1] ?: 0L)
                 after.remove(whip + 1); after[whip] = whipsAfter
-                expected[whip] = (expected[whip] ?: 0L) + (expected[whip + 1] ?: 0L) + c.house; expected.remove(whip + 1)
+                expected[whip] = (expected[whip] ?: 0L) + (expected[whip + 1] ?: 0L) + house; expected.remove(whip + 1)
                 expected.entries.removeIf { it.value == 0L }; after.entries.removeIf { it.value == 0L }
                 val d = diff(expected, after)
                 if (d.isNotEmpty()) bad++
-                log("${if (d.isEmpty()) "OK" else "CHANGE $d"} | ${c.name} | fee ${c.fee} | $info")
+                log("${if (d.isEmpty()) "OK" else "CHANGE $d"} | ${c.name} | fee $paidFee house $house | $info")
             }
             for (p in bots) clearGe(p)
             log("EINDE ${cases.size} gevallen, $bad fout (whip price $price, house ${quote?.bid}/${quote?.ask})")

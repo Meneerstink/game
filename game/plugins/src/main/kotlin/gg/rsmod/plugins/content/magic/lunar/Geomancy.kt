@@ -27,7 +27,7 @@ object Geomancy {
     private val SENT = AttributeKey<List<String>>()
     private val HIDDEN = AttributeKey<Int>()
     private val GROUPS = listOf(setOf(SeedType.Allotment, SeedType.Flower), setOf(SeedType.Herb), setOf(SeedType.Hops),
-        setOf(SeedType.Bush), setOf(SeedType.Tree, SeedType.FruitTree), setOf(SeedType.Calquat))
+        setOf(SeedType.Bush), setOf(SeedType.Tree, SeedType.FruitTree), setOf(SeedType.Calquat, SeedType.SpiritTree))
 
     data class View(val crop: String, val status: String, val growth: String, val protectedFromDisease: Boolean,
                     val compost: String, val watered: Boolean, val yield: Int, val replenishes: Boolean) {

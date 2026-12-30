@@ -83,6 +83,11 @@ ids.forEach {
             attackStab = 4
             attackCrush = 8
             attackSlash = 6
+            defenceStab = 4
+            defenceSlash = 6
+            defenceCrush = 8
+            defenceMagic = 4
+            defenceRanged = 4 // OSRS Wiki "Goblin" level 13
         }
         anims {
             attack = Anims.GOBLIN_ATTACK

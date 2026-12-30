@@ -393,6 +393,13 @@ enum class CombinationData(
     // (30 XP) -> +spring -> Unstrung heavy ballista (30 XP) -> +monkey tail -> Heavy ballista (600 XP), 72 Fletching
     // throughout, 660 XP total. Rebuilt as a 3-step chain in heavy_ballista.plugin.kts once the two intermediate
     // items (Incomplete/Unstrung heavy ballista) are imported - see the "ballista" batch in OsrsItemImportTool.
+    // Whip vine (jadinko males and guards): RuneScape Wiki "Whip vine" - an abyssal whip and 80 Slayer; Novite ItemOnTypeHandler VINE.
+    // The vine comes off again with "Split" (vine_whip.plugin.kts). The four painted whips keep their colour.
+    ABYSSAL_VINE_WHIP(items = intArrayOf(Items.WHIP_VINE, Items.ABYSSAL_WHIP), resultItem = Items.ABYSSAL_VINE_WHIP, skill = Skills.SLAYER, levelRequired = 80, experience = 0.0),
+    ABYSSAL_VINE_WHIP_21372(items = intArrayOf(Items.WHIP_VINE, Items.ABYSSAL_WHIP_15441), resultItem = Items.ABYSSAL_VINE_WHIP_21372, skill = Skills.SLAYER, levelRequired = 80, experience = 0.0),
+    ABYSSAL_VINE_WHIP_21373(items = intArrayOf(Items.WHIP_VINE, Items.ABYSSAL_WHIP_15442), resultItem = Items.ABYSSAL_VINE_WHIP_21373, skill = Skills.SLAYER, levelRequired = 80, experience = 0.0),
+    ABYSSAL_VINE_WHIP_21374(items = intArrayOf(Items.WHIP_VINE, Items.ABYSSAL_WHIP_15443), resultItem = Items.ABYSSAL_VINE_WHIP_21374, skill = Skills.SLAYER, levelRequired = 80, experience = 0.0),
+    ABYSSAL_VINE_WHIP_21375(items = intArrayOf(Items.WHIP_VINE, Items.ABYSSAL_WHIP_15444), resultItem = Items.ABYSSAL_VINE_WHIP_21375, skill = Skills.SLAYER, levelRequired = 80, experience = 0.0),
     PIE_SHELL(
         items = intArrayOf(Items.PASTRY_DOUGH, Items.PIE_DISH),
         resultItem = Items.PIE_SHELL,

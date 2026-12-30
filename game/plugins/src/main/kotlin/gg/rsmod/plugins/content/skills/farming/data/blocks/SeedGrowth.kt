@@ -10,4 +10,8 @@ data class SeedGrowth(
     val waterVarbit: Int?,
     val diseaseVarbit: Int,
     val diedVarbit: Int,
-)
+    /** What the gardener asks besides [protectionPayment] (the spirit tree: three different items). */
+    val extraPayment: List<Item> = emptyList(),
+) {
+    val payments: List<Item> get() = listOfNotNull(protectionPayment) + extraPayment
+}

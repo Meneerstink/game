@@ -76,6 +76,9 @@ enum class Patch(
      * Special
      */
     Calquat(Objs.CALQUAT_TREE_7807, "calquat tree patch", SeedType.Calquat),
+    PortSarimSpiritTree(8338, "spirit tree patch", SeedType.SpiritTree),
+    EtceteriaSpiritTree(8382, "spirit tree patch", SeedType.SpiritTree),
+    BrimhavenSpiritTree(8383, "spirit tree patch", SeedType.SpiritTree),
     DraynorBelladonna(7572, "belladonna patch", SeedType.Belladonna),
     AlKharidCactus(7771, "cactus patch", SeedType.Cactus),
     CanifisMushroom(8337, "mushroom patch", SeedType.Mushroom),

@@ -56,7 +56,9 @@ val patchTransforms = patchTransformIds.mapNotNull { world.definitions.getNullab
 patchTransforms.forEach {
     if (if_obj_has_option(it.id, "guide")) {
         on_obj_option(it.id, "guide") {
-            Patch.byPatchId(player.getInteractingGameObj().id)?.let { openSkillMenu(player, SkillGuide.FARMING) }
+            if (Patch.byPatchId(player.getInteractingGameObj().id) != null) openSkillMenu(player, SkillGuide.FARMING)
+            // The spirit tree of a house (loc 8355 itself) is no patch: its Guide lists the destinations.
+            else gg.rsmod.plugins.content.mechanics.travel.SpiritTrees.open(player)
         }
     }
 }

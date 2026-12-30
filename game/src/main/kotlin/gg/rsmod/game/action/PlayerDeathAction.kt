@@ -53,7 +53,7 @@ object PlayerDeathAction : KLogging() {
      * Audit T-12: counted in game cycles, like the damage map's hit stamps (it was 60 000 ms of wall
      * clock, which lag or a catch-up burst stretched or shrank).
      */
-    private const val KILL_CREDIT_WINDOW_CYCLES = 100
+    const val KILL_CREDIT_WINDOW_CYCLES = 100
 
     val deathPlugin: Plugin.() -> Unit = {
         val player = ctx as Player

@@ -60,6 +60,9 @@ enum class Farmer(
     Heskel(Npcs.HESKEL, listOf(ProtectionOption("pay", "", Patch.FaladorTree))),
     Alain(Npcs.ALAIN, listOf(ProtectionOption("pay", "", Patch.TaverleyTree))),
     PrissyScilla(Npcs.PRISSY_SCILLA, listOf(ProtectionOption("pay", "", Patch.GnomeTree))),
+    FrizzySkernip(Npcs.FRIZZY_SKERNIP, listOf(ProtectionOption("pay", "", Patch.PortSarimSpiritTree))),
+    YulfSquecks(Npcs.YULF_SQUECKS, listOf(ProtectionOption("pay", "", Patch.EtceteriaSpiritTree))),
+    PraistanEbola(Npcs.PRAISTAN_EBOLA, listOf(ProtectionOption("pay", "", Patch.BrimhavenSpiritTree))),
 }
 
 data class ProtectionOption(

@@ -10,7 +10,9 @@ import gg.rsmod.plugins.content.skills.farming.data.CompostBin
 import gg.rsmod.plugins.content.skills.farming.data.CompostBinState
 import gg.rsmod.plugins.content.skills.farming.data.Patch
 import gg.rsmod.plugins.content.skills.farming.data.Seed
+import gg.rsmod.plugins.content.skills.farming.data.SeedType
 import gg.rsmod.plugins.content.skills.farming.logic.PatchState
+import gg.rsmod.plugins.content.skills.farming.logic.handler.PlantingHandler
 import gg.rsmod.plugins.testutil.BacklogBundleWorld
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -107,5 +109,39 @@ class FarmingAuditTests {
         assertFalse(manager.everythingAtRest(), "two apples still to grow")
         player.setVarbit(patch.varbit, Seed.Apple.harvest.fullLivesHarvestableVarbit)
         assertTrue(manager.everythingAtRest())
+    }
+
+    /** SPIRIT-TREE-PATCH-3012: every value of the crop shows the loc RuneLite's PatchImplementation.SPIRIT_TREE names for it. */
+    @Test
+    fun `a spirit tree grows, falls ill, dies and works on the real forms of its patch`() {
+        val world = player().world
+        for (patch in Patch.values().filter { SeedType.SpiritTree in it.seedTypes }) {
+            val forms = world.definitions.get(ObjectDef::class.java, patch.id).transforms!!
+            fun at(value: Int) = world.definitions.get(ObjectDef::class.java, forms[value])
+            val seed = Seed.SpiritTree
+            assertEquals((8343..8354).toList(), seed.growableVarbits.map { forms[it] }, "$patch growing")
+            assertEquals((8358..8368).toList(), seed.diseasedVarbits.drop(1).map { forms[it] }, "$patch diseased")
+            assertTrue(seed.diedVarbits.drop(1).all { at(it).name.startsWith("Dead", ignoreCase = true) }, "$patch dead")
+            assertEquals(8355, forms[seed.harvest.fullLivesHarvestableVarbit], "$patch working tree")
+            assertTrue(at(seed.harvest.healthCheckVarbit!!).options.any { it.equals("Check-health", ignoreCase = true) }, "$patch check-health")
+        }
+        val state = planted(Seed.SpiritTree, Patch.PortSarimSpiritTree)
+        repeat(11) { state.growSeed() }
+        assertFalse(state.isPlantFullyGrown)
+        state.disease(); assertTrue(state.isDiseased); state.cure(); assertFalse(state.isDiseased)
+        state.growSeed()
+        assertTrue(state.healthCanBeChecked && state.isPlantFullyGrown)
+        state.checkHealth()
+        assertTrue(state.isPlantFullyGrown && !state.isDiseased && !state.isDead)
+        assertEquals(Seed.SpiritTree, state.seed)
+    }
+
+    @Test
+    fun `the gardener asks nuts, a bar and a tooth for a spirit tree, and notes are fine`() {
+        assertEquals(
+            listOf(Items.MONKEY_NUTS to 5, Items.MONKEY_BAR to 1, Items.GROUND_TOOTH to 1),
+            Seed.SpiritTree.growth.payments.map { it.id to it.amount },
+        )
+        assertEquals(listOf(83, 88, 93, 96, 99), PlantingHandler.SPIRIT_TREE_LEVELS)
     }
 }

@@ -18,13 +18,8 @@ import gg.rsmod.plugins.content.magic.teleport
  * STATIONS pattern already used by gnome_glider.plugin.kts/magic_carpet.plugin.kts in this
  * package.
  *
- * Only the 5 permanent, always-present destinations (cache enum indices 0-4) are wired here.
- * Indices 5-7 (Port Sarim/Etceteria/Brimhaven) require a player-grown spirit tree farming patch
- * and index 8 (Mountains east of the Poison Waste) requires a separate unlock counter - neither
- * exists in this target's Farming subsystem yet (`Patch.kt` has no spirit tree patch entries), so
- * wiring them now would mean inventing availability state this server doesn't actually have.
- * Real, named gap - left for the Farming skill batch (R6/R12): do not mark these as always
- * available, that would be wrong.
+ * Indices 5-7 (Port Sarim/Etceteria/Brimhaven) are the player-grown trees ([SpiritTrees.GROWN]); index 8 (Mountains east of the
+ * Poison Waste) requires a separate unlock counter this server does not have.
  */
 private val SPIRIT_TREE_OBJECTS =
     intArrayOf(
@@ -87,13 +82,8 @@ suspend fun talk(
     }
 }
 
-on_obj_option(obj = Objs.SPIRIT_TREE_8355, option = "Guide") {
-    player.queue { travel(this, player) }
-}
-
-on_obj_option(obj = Objs.SPIRIT_TREE_8355, option = "Inspect") {
-    player.message("The spirit tree can carry you to the other spirit trees of Gielinor.")
-}
+// "Inspect" and "Guide" of 8355 are bound with the farming patches (farmingInteractions, skill_guides): it is the grown tree of a spirit
+// tree patch too. For the house tree, which is no patch, those two answer as before.
 
 suspend fun travel(
     task: gg.rsmod.game.model.queue.QueueTask,

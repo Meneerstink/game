@@ -55,6 +55,15 @@ class PlantingHandler(
             return false
         }
 
+        if (seed == Seed.SpiritTree) {
+            val planted = Patch.values().count { SeedType.SpiritTree in it.seedTypes && player.farmingManager().getPatchManager(it).state.seed == seed }
+            val next = SPIRIT_TREE_LEVELS.getOrNull(planted) ?: 1
+            if (player.skills.getCurrentLevel(Skills.FARMING) < next) {
+                player.message("You need a Farming level of at least $next to grow another spirit tree at the same time.")
+                return false
+            }
+        }
+
         if (state.isWeedy) {
             player.message("This patch needs weeding first.")
             return false
@@ -82,5 +91,8 @@ class PlantingHandler(
 
     companion object {
         private const val plantingWaitTime = 3
+
+        /** OSRS Wiki "Spirit seed": "one planted at 83, two at 88, three at 93, and four at 96"; no limit from 99. */
+        val SPIRIT_TREE_LEVELS = listOf(83, 88, 93, 96, 99)
     }
 }

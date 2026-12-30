@@ -170,23 +170,23 @@ edgevilleId.forEach {
 faladorSwordId.forEach {
     set_combat_def(it) {
         configs {
-            attackSpeed = 4
+            attackSpeed = if (it == Npcs.GUARD_32) 5 else 4 // GUARD_32 = the Ardougne guard, OSRS Wiki "Guard" (Ardougne, level 20)
             respawnDelay = 50
         }
         stats {
             hitpoints = 220
-            attack = 19
+            attack = if (it == Npcs.GUARD_32) 17 else 19
             strength = 18
-            defence = 14
+            defence = if (it == Npcs.GUARD_32) 13 else 14
         }
         bonuses {
             attackStab = 4
             attackCrush = 5
-            defenceStab = 18
-            defenceSlash = 25
+            defenceStab = if (it == Npcs.GUARD_32) 24 else 18
+            defenceSlash = if (it == Npcs.GUARD_32) 14 else 25
             defenceCrush = 19
-            defenceMagic = -4
-            defenceRanged = 20
+            defenceMagic = if (it == Npcs.GUARD_32) 4 else -4
+            defenceRanged = if (it == Npcs.GUARD_32) 16 else 20
         }
         anims {
             attack = 390

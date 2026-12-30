@@ -32,6 +32,10 @@ on_logout {
     PracticePvp.cleanup(player)
 }
 
+on_login {
+    PracticePvp.cleanup(player)
+}
+
 on_command("practice") {
     val arg = player.getCommandArgs().getOrNull(0)?.lowercase()
     val preset =

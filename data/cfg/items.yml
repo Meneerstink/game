@@ -34972,7 +34972,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 14
-    attack_speed: 5
+    attack_speed: 4
     attack_stab: 5
     attack_slash: 5
     attack_crush: 5
@@ -35005,7 +35005,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 14
-    attack_speed: 5
+    attack_speed: 4
     attack_stab: 8
     attack_slash: 8
     attack_crush: 8
@@ -35038,7 +35038,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 14
-    attack_speed: 5
+    attack_speed: 4
     attack_stab: 12
     attack_slash: 12
     attack_crush: 12
@@ -35072,7 +35072,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 14
-    attack_speed: 5
+    attack_speed: 4
     attack_stab: 17
     attack_slash: 17
     attack_crush: 17
@@ -35106,7 +35106,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 14
-    attack_speed: 5
+    attack_speed: 4
     attack_stab: 24
     attack_slash: 24
     attack_crush: 24
@@ -35114,7 +35114,7 @@
     attack_ranged: 0
     defence_stab: 1
     defence_slash: 1
-    defence_crush: 1
+    defence_crush: 0
     defence_magic: 0
     defence_ranged: 0
     summoning: 0
@@ -35140,7 +35140,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 14
-    attack_speed: 5
+    attack_speed: 4
     attack_stab: 36
     attack_slash: 36
     attack_crush: 36
@@ -35174,7 +35174,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 14
-    attack_speed: 5
+    attack_speed: 4
     attack_stab: 55
     attack_slash: 55
     attack_crush: 55
@@ -45809,11 +45809,11 @@
     attack_crush: 0
     attack_magic: -10
     attack_ranged: -10
-    defence_stab: 51
-    defence_slash: 54
-    defence_crush: 53
+    defence_stab: 49
+    defence_slash: 52
+    defence_crush: 51
     defence_magic: 0
-    defence_ranged: 80
+    defence_ranged: 78
     summoning: 70
     melee_strength: 0
     prayer: 0
@@ -45843,11 +45843,11 @@
     attack_crush: 0
     attack_magic: -10
     attack_ranged: -10
-    defence_stab: 51
-    defence_slash: 54
-    defence_crush: 53
+    defence_stab: 47
+    defence_slash: 50
+    defence_crush: 49
     defence_magic: 0
-    defence_ranged: 80
+    defence_ranged: 76
     summoning: 70
     melee_strength: 0
     prayer: 0
@@ -45877,11 +45877,11 @@
     attack_crush: 0
     attack_magic: -10
     attack_ranged: -10
-    defence_stab: 51
-    defence_slash: 54
-    defence_crush: 53
+    defence_stab: 45
+    defence_slash: 48
+    defence_crush: 47
     defence_magic: 0
-    defence_ranged: 80
+    defence_ranged: 74
     summoning: 70
     melee_strength: 0
     prayer: 0
@@ -45911,11 +45911,11 @@
     attack_crush: 0
     attack_magic: -10
     attack_ranged: -10
-    defence_stab: 51
-    defence_slash: 54
-    defence_crush: 53
+    defence_stab: 43
+    defence_slash: 46
+    defence_crush: 45
     defence_magic: 0
-    defence_ranged: 80
+    defence_ranged: 72
     summoning: 70
     melee_strength: 0
     prayer: 0
@@ -45945,11 +45945,11 @@
     attack_crush: 0
     attack_magic: -10
     attack_ranged: -10
-    defence_stab: 51
-    defence_slash: 54
-    defence_crush: 53
+    defence_stab: 41
+    defence_slash: 44
+    defence_crush: 43
     defence_magic: 0
-    defence_ranged: 80
+    defence_ranged: 70
     summoning: 70
     melee_strength: 0
     prayer: 0
@@ -45979,11 +45979,11 @@
     attack_crush: 0
     attack_magic: -10
     attack_ranged: -10
-    defence_stab: 51
-    defence_slash: 54
-    defence_crush: 53
+    defence_stab: 39
+    defence_slash: 42
+    defence_crush: 41
     defence_magic: 0
-    defence_ranged: 80
+    defence_ranged: 68
     summoning: 70
     melee_strength: 0
     prayer: 0
@@ -46013,11 +46013,11 @@
     attack_crush: 0
     attack_magic: -10
     attack_ranged: -10
-    defence_stab: 51
-    defence_slash: 54
-    defence_crush: 53
+    defence_stab: 37
+    defence_slash: 40
+    defence_crush: 39
     defence_magic: 0
-    defence_ranged: 80
+    defence_ranged: 66
     summoning: 70
     melee_strength: 0
     prayer: 0
@@ -46047,11 +46047,11 @@
     attack_crush: 0
     attack_magic: -10
     attack_ranged: -10
-    defence_stab: 51
-    defence_slash: 54
-    defence_crush: 53
+    defence_stab: 35
+    defence_slash: 38
+    defence_crush: 37
     defence_magic: 0
-    defence_ranged: 80
+    defence_ranged: 64
     summoning: 70
     melee_strength: 0
     prayer: 0
@@ -46081,11 +46081,11 @@
     attack_crush: 0
     attack_magic: -10
     attack_ranged: -10
-    defence_stab: 51
-    defence_slash: 54
-    defence_crush: 53
+    defence_stab: 33
+    defence_slash: 36
+    defence_crush: 35
     defence_magic: 0
-    defence_ranged: 80
+    defence_ranged: 62
     summoning: 70
     melee_strength: 0
     prayer: 0
@@ -50421,7 +50421,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 14
-    attack_speed: 5
+    attack_speed: 4
     attack_stab: 15
     attack_slash: 15
     attack_crush: 15
@@ -130109,7 +130109,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 14
-    attack_speed: 5
+    attack_speed: 4
     attack_stab: 17
     attack_slash: 17
     attack_crush: 17
@@ -304042,7 +304042,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 16
-    attack_speed: 7
+    attack_speed: 6
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0

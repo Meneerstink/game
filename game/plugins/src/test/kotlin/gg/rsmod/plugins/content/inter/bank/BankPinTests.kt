@@ -93,6 +93,26 @@ class BankPinTests {
         assertNotEquals(first.attr[BankPin.PIN_HASH], second.attr[BankPin.PIN_HASH])
     }
 
+    @Test
+    fun `a forgotten PIN goes after the recovery delay and not before`() {
+        val player = newPlayer()
+        BankPin.store(player, pin)
+
+        BankPin.requestForgottenDelete(player)
+        assertEquals(3, BankPin.pendingDays(player))
+        BankPin.checkPending(player)
+        assertTrue(BankPin.isSet(player), "the PIN stays until the delay is over")
+
+        val at = player.attr[BankPin.CHANGE_AT]!!
+        BankPin.requestForgottenDelete(player)
+        assertEquals(at, player.attr[BankPin.CHANGE_AT], "asking again does not start the delay over")
+
+        player.attr[BankPin.CHANGE_AT] = (System.currentTimeMillis() / 1000).toInt() - 10
+        BankPin.checkPending(player)
+        assertFalse(BankPin.isSet(player))
+        assertFalse(BankPin.isDeletePending(player))
+    }
+
     private fun newPlayer(): Player {
         val player = mockk<Player>(relaxed = true)
         every { player.attr } returns AttributeMap()

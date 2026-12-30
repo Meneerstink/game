@@ -1544,7 +1544,7 @@ enum class SpellbookData(
         spellType = SpellType.MISC_SPELL_TYPE,
         spellName = "Tele Group Catherby",
         level = 88,
-        runes = listOf(Item(Items.ASTRAL_RUNE, 3), Item(Items.LAW_RUNE, 3), Item(Items.WATER_RUNE, 12)),
+        runes = listOf(Item(Items.ASTRAL_RUNE, 3), Item(Items.LAW_RUNE, 3), Item(Items.WATER_RUNE, 15)),
         sound = -1,
         hitSound = -1,
     ),
