@@ -495,6 +495,11 @@ object FamiliarCombat {
     ): Pawn? {
         repeat(ticks) {
             val target = follower.getCombatTarget() ?: return null
+            // Audit 30-12: an enemy who teleported out was still followed for the rest of the attack delay, up to twelve tiles in his direction.
+            if (!stays && !follower.canEngageCombat(target)) {
+                follower.stopMovement()
+                return target
+            }
             if (!stays && target.isAlive() && follower.tile.height == target.tile.height &&
                 !gg.rsmod.game.action.PawnPathAction.reachedMovingTarget(follower, target, range, shoots)
             ) {

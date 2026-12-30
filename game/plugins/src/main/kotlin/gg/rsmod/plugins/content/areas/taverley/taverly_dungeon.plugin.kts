@@ -50,7 +50,7 @@ on_npc_option(npc = Npcs.VELRAK_THE_EXPLORER, option = "talk-to") {
                     when (options("Yes please!", "No, it's too dangerous for me too.")) {
                         FIRST_OPTION -> {
                             chatPlayer("Yes please!")
-                            player.inventory.add(Items.DUSTY_KEY)
+                            giveOrDrop(player, Item(Items.DUSTY_KEY))
                             itemMessageBox(
                                 "Velrak reaches somewhere mysterious and passes you a<br>key.",
                                 item = Items.DUSTY_KEY,

@@ -66,7 +66,7 @@ on_npc_option(npc = Npcs.HASSAN, option = "talk-to") {
 suspend fun tooHotDialogue(it: QueueTask) {
     it.chatPlayer("It's just too hot here. How can you stand it?")
     it.chatNpc("We manage, in our humble way. We are a wealthy town and we have water. It", "cures many thirsts.")
-    it.player.inventory.add(Items.JUG_OF_WATER)
+    giveOrDrop(it.player, Item(Items.JUG_OF_WATER))
     it.itemMessageBox("The chancellor hands you some water.", Items.JUG_OF_WATER)
 }
 

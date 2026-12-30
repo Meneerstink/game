@@ -220,6 +220,28 @@ class PetRefinementTests {
         assertFalse(FamiliarCombat.leftBehind(owner, pet, enemy), "his owner stands still in reach of him")
     }
 
+    /** Audit 30-12: in the ticks between two blows he went on running towards an enemy who had teleported to the other end of the world. */
+    @Test
+    fun `a follower waiting for its next blow stops at once when the enemy is gone`() {
+        val (_, pet) = out(UniquePet.GHOST_QUEEN)
+        every { pet.tile } returns Tile(3200, 3200)
+        val enemy = mockk<Npc>(relaxed = true)
+        every { enemy.tile } returns Tile(3200, 3300)
+        pet.attr[gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR] = WeakReference(enemy)
+        val tasks = gg.rsmod.game.model.queue.impl.PawnQueueTaskSet()
+        var kept: Any? = null
+        var ended = false
+        tasks.queue(pet, kotlinx.coroutines.Dispatchers.Unconfined, gg.rsmod.game.model.queue.TaskPriority.STRONG, {
+            kept = FamiliarCombat.keepUp(this, pet, ticks = 6, range = 1, shoots = false)
+            ended = true
+        })
+        tasks.cycle()
+        assertTrue(ended, "no waiting out the attack delay")
+        assertEquals(enemy, kept, "the fight itself decides to let go of him")
+        verify(exactly = 1) { pet.stopMovement() }
+        verify(exactly = 0) { pet.walkPath(any(), any(), any()) }
+    }
+
     private fun field(vararg blocked: Tile): CollisionManager {
         val collision = CollisionManager(ChunkSet(mockk(relaxed = true)))
         collision.applyUpdate(

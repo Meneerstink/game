@@ -223,7 +223,7 @@ object Sweeps {
                 window(6) {
                     // attack() resets interactions (and the pending cast) - the spell is set after it, before the combat loop runs.
                     bot.attack(dummy)
-                    bot.attr[Combat.CASTING_SPELL] = spell
+                    gg.rsmod.plugins.content.combat.magic.Autocast.markManualCast(bot, spell, dummy)
                 }
             val verdicts = judgeSwing(lines, "cast").toMutableList()
             if (spell.projectile >= 0 && lines.none { it.contains("projectile gfx=${spell.projectile}") }) verdicts += "projectile ${spell.projectile} never sent"

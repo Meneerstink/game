@@ -18,6 +18,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.api.ext.filterableMessage
+import gg.rsmod.plugins.api.ext.giveOrDrop
 import gg.rsmod.plugins.api.ext.hit
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.game.model.LockState
@@ -312,8 +313,9 @@ object CastleWarsHandler {
                     )
                     val own = CastleWarsRound.score[team]!!
                     val other = CastleWarsRound.score[team.other()]!!
-                    player.inventory.add(Items.CASTLE_WARS_TICKET, tickets(own, other))
                     removePlayingPlayer(player)
+                    // After the bandages and barricades are gone; a full backpack gets them at his feet in the lobby. Audit 30-12: they were lost.
+                    giveOrDrop(player, Item(Items.CASTLE_WARS_TICKET, tickets(own, other)))
                 }
             }
         } finally {

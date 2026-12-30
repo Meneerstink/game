@@ -41,18 +41,18 @@ suspend fun chat(it: QueueTask) {
                         1 -> {
                             it.chatPlayer("One Asgarnian Ale, please. Thanks, Tina.")
                             it.chatNpc("Here's a Asgarnian Ale on the house!")
-                            it.player.inventory.add(Items.ASGARNIAN_ALE, 1, true, false, -1)
+                            giveOrDrop(it.player, Item(Items.ASGARNIAN_ALE))
                         }
 
                         2 -> {
                             it.chatPlayer("I'll try the Mind Bomb.")
                             it.chatNpc("Here's a Mind Bomb on the house!")
-                            it.player.inventory.add(Items.WIZARDS_MIND_BOMB, 1, true, false, -1)
+                            giveOrDrop(it.player, Item(Items.WIZARDS_MIND_BOMB))
                         }
 
                         3 -> {
                             it.chatNpc("Here's a Dwarven Stout on the house!")
-                            it.player.inventory.add(Items.DWARVEN_STOUT, 1, true, false, -1)
+                            giveOrDrop(it.player, Item(Items.DWARVEN_STOUT))
                         }
 
                         4 -> {

@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.LockState
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
@@ -249,13 +250,13 @@ object LunarWorld {
     /** The emerald lens in a filled, unlit bullseye lantern: the glass lens comes out (donor OilLights.plugin.js). */
     fun swapLens(player: Player) {
         if (!swap(player, listOf(Items.BULLSEYE_LANTERN_4548, Items.EMERALD_LENS), Items.EMERALD_LANTERN)) return
-        player.inventory.add(Items.LANTERN_LENS)
+        giveOrDrop(player, Item(Items.LANTERN_LENS))
         player.filterableMessage("You replace the lantern lens with the emerald lens.")
     }
 
     fun soak(player: Player) {
         if (!between(player, LunarTalk.KINDLING_GIVEN, LunarTalk.COMPLETE) || !swap(player, listOf(Items.WAKING_SLEEP_VIAL, Items.KINDLING), Items.SOAKED_KINDLING)) return
-        player.inventory.add(Items.EMPTY_VIAL)
+        giveOrDrop(player, Item(Items.EMPTY_VIAL))
         player.message("You soak the kindling with the potion.")
     }
 

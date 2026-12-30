@@ -132,8 +132,14 @@ object LootKeys {
      */
     val GROUND_KEY_DEADLINES = AttributeKey<String>(persistenceKey = "loot_keys_ground_deadlines")
 
-    /** Ground items are private for 100 ticks and gone at 200 (GroundItem); a small margin on top. */
-    private const val GROUND_KEY_LIFETIME_MS = 210L * 600L
+    /**
+     * How long the loot of a key on the floor is kept: as long as the key itself lies there, and a small margin. Audit 30-12: this was a fixed 126
+     * seconds, while [gg.rsmod.plugins.content.mechanics.death.PvpLootTimes] leaves the key for 5 minutes in the Wilderness and 61 elsewhere - who came back later found an empty key.
+     */
+    internal fun groundKeyLifetimeMs(key: GroundItem): Long = ((key.despawnCycles ?: DEFAULT_GROUND_CYCLES) + 10L) * 600L
+
+    /** An ordinary ground item: private for 100 ticks, gone at 200. */
+    private const val DEFAULT_GROUND_CYCLES = 200
 
     private fun releaseDespawnedKeys(
         player: Player,
@@ -158,8 +164,9 @@ object LootKeys {
     private fun markKeyOnGround(
         player: Player,
         index: Int,
+        key: GroundItem,
     ) {
-        val deadline = gg.rsmod.plugins.api.TestClock.millis() + GROUND_KEY_LIFETIME_MS
+        val deadline = gg.rsmod.plugins.api.TestClock.millis() + groundKeyLifetimeMs(key)
         val existing = player.attr[GROUND_KEY_DEADLINES]?.split(',')?.filter { it.isNotBlank() && !it.startsWith("$index:") } ?: emptyList()
         player.attr[GROUND_KEY_DEADLINES] = (existing + "$index:$deadline").joinToString(",")
     }
@@ -304,8 +311,9 @@ object LootKeys {
             setSlot(killer, index, items)
             if (!killer.inventory.add(KEY_IDS[index], 1).hasSucceeded()) {
                 // Owner 2026-09-17: a full inventory never loses the key - it lands on the victim's tile.
-                world.spawn(gg.rsmod.plugins.content.mechanics.death.PvpLootTimes.groundItem(KEY_IDS[index], 1, victim.tile, killer))
-                markKeyOnGround(killer, index)
+                val key = gg.rsmod.plugins.content.mechanics.death.PvpLootTimes.groundItem(KEY_IDS[index], 1, victim.tile, killer)
+                world.spawn(key)
+                markKeyOnGround(killer, index, key)
                 killer.message("Your inventory is full, so your loot key has dropped on the ground.")
             } else {
                 // Owner 2026-09-18: "a sound when u get a lootkey in ur inventory". ADAPTED: OSRS Deadman

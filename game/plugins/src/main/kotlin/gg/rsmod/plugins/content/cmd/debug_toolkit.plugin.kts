@@ -409,7 +409,7 @@ gg.rsmod.game.CommandServerCommands.handlers["nearnpcs"] = { w, a ->
             if (n.tile.height == p.tile.height && n.tile.isWithinRadius(p.tile, r) && !n.isDead()) {
                 // NPC-SOORT-DRAKEN (24-11): the species tags too (fiery, dragon, demon ...) - what the Pearl bolts (e) / Fire cape rules read.
                 val sp = n.combatDef.species.joinToString("+") { it.toString().lowercase() }
-                near += "${n.id}#${n.index}@${n.tile.x},${n.tile.z} hp=${n.getCurrentLifepoints()} t=${who(n.getCombatTarget())}" +
+                near += "${n.id}#${n.index}@${n.tile.x},${n.tile.z} hp=${n.getCurrentLifepoints()} t=${who(n.getCombatTarget())} s=${n.getSize()}" +
                     if (sp.isEmpty()) "" else " sp=$sp"
             }
         }

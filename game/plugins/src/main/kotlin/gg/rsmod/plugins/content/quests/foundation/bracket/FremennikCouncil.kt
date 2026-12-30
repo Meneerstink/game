@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.quests.foundation.bracket
 
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
@@ -107,7 +108,7 @@ object FremennikCouncil {
         if (!tradeOpen(player, trade)) return false
         val paid = if (trade.want == -1) player.inventory.remove(Items.COINS_995, 5_000, assureFullRemoval = true) else player.inventory.remove(trade.want, 1, assureFullRemoval = true)
         if (!paid.hasSucceeded()) return false
-        player.inventory.add(trade.give)
+        giveOrDrop(player, Item(trade.give))
         return true
     }
 

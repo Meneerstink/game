@@ -223,7 +223,7 @@ suspend fun purchaseAmulet(it: QueueTask) {
                         .remove(Items.COINS_995, 100)
                         .hasSucceeded()
                 ) {
-                    it.player.inventory.add(Items.YIN_YANG_AMULET)
+                    giveOrDrop(it.player, Item(Items.YIN_YANG_AMULET))
                     it.itemMessageBox("You receive an amulet in exchange for 100 coins.", item = Items.YIN_YANG_AMULET)
                     continueDialogue(it)
                 }

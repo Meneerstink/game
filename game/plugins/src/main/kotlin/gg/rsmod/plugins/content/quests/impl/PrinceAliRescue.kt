@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.quests.impl
 
+import gg.rsmod.plugins.api.ext.giveOrDrop
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Varps
@@ -175,7 +177,7 @@ object PrinceAliRescue : Quest(
 
     override fun finishQuest(player: Player) {
         player.advanceToQuestCompletion(this)
-        player.inventory.add(Items.COINS_995, 700)
+        giveOrDrop(player, Item(Items.COINS_995, 700))
         gg.rsmod.plugins.content.quests.QuestStatus.sync(player) // Quest Points = the completed quests of the list
         player.buildQuestFinish(
             this,

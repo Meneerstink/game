@@ -1,9 +1,12 @@
 package gg.rsmod.plugins.content.mechanics.pvp
 
+import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.mechanics.death.DeathItemRiskCalculator
 import gg.rsmod.plugins.content.mechanics.death.ItemRiskValueProvider
+import gg.rsmod.plugins.content.mechanics.death.PvpLootTimes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -167,6 +170,17 @@ class LootKeysTests {
         assertFalse(2 in LootKeys.freeSlots(killer), "still on the floor: the slot stays taken")
         killer.attr[LootKeys.GROUND_KEY_DEADLINES] = "2:1"
         assertTrue(2 in LootKeys.freeSlots(killer), "despawned: the slot is released")
+    }
+
+    /** Audit 30-12: the loot was wiped after 126 seconds while the key itself lay there for 5 minutes (Wilderness) or 61 (elsewhere). */
+    @Test
+    fun `a key on the floor keeps its loot for as long as it lies there`() {
+        for (tile in listOf(Tile(3200, 3600), Tile(3222, 3218))) {
+            val key = PvpLootTimes.groundItem(Items.LOOT_KEY, 1, tile, null).apply { despawnCycles = PvpLootTimes.KILLER_ONLY_CYCLES + PvpLootTimes.publicStretch(tile) }
+            val lies = key.despawnCycles!! * 600L
+            assertTrue(LootKeys.groundKeyLifetimeMs(key) in lies + 1..lies + 10_000, "$tile lies for $lies ms")
+        }
+        assertEquals(210L * 600L, LootKeys.groundKeyLifetimeMs(GroundItem(Items.LOOT_KEY, 1, Tile(3222, 3218), null)), "an ordinary ground item")
     }
 
     companion object {

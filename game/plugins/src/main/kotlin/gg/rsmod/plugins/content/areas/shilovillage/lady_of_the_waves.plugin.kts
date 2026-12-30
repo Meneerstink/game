@@ -47,7 +47,7 @@ on_npc_option(npc = Npcs.SERAVEL, option = "Talk-to") {
                     return@queue
                 }
                 if (player.inventory.remove(Items.COINS_995, SERAVEL_PRICE).hasSucceeded()) {
-                    player.inventory.add(Items.SHIP_TICKET, 1)
+                    giveOrDrop(player, Item(Items.SHIP_TICKET, 1))
                 }
                 chatNpc("Great, nice doing business with you.", npc = Npcs.SERAVEL)
             }
@@ -90,7 +90,7 @@ on_npc_option(npc = Npcs.CAPTAIN_SHANKS, option = "Talk-to") {
                         )
                         return@queue
                     }
-                    player.inventory.add(Items.SHIP_TICKET, 1)
+                    giveOrDrop(player, Item(Items.SHIP_TICKET, 1))
                     chatNpc("It's a good deal and no mistake. Here you go, me old shipmate, here's your ticket.", npc = n)
                     chatNpc("Okay. Now you have your ticket, do you want to sail anywhere?", npc = n)
                 }

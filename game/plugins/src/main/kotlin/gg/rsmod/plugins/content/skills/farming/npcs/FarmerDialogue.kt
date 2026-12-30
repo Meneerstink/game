@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.farming.npcs
 
+import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
@@ -241,7 +242,7 @@ class FarmerDialogue(
     ) {
         fun handle(player: Player): Boolean {
             return if (player.inventory.remove(Items.COINS_995, amount = cost).hasSucceeded()) {
-                player.inventory.add(item)
+                giveOrDrop(player, Item(item))
                 true
             } else {
                 false

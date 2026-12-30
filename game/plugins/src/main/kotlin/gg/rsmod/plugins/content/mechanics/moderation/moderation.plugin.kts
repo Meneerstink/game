@@ -104,7 +104,9 @@ GearPresets.ALL.forEach { preset ->
 // ::god toggles "take no damage" - only for the team test accounts (TeamAccountPresets), never for a real account.
 on_command("god", Privilege.OWNER_POWER) {
     // Owner 05-12 'god commando ... maak em snel werkend': also the owner's own accounts (photos/fights on live).
-    if (TeamAccountPresets.forName(player.username) == null && player.username.lowercase() !in setOf("anudd", "anudd2", "anudd22")) {
+    // Audit 30-12: every bot of the test server too ("god as teamtestq1: handled=true" did nothing and the bot died in the test).
+    val testBot = System.getProperty("rsps.testServer") == "true" && player.username.startsWith("teamtest", ignoreCase = true)
+    if (!testBot && TeamAccountPresets.forName(player.username) == null && player.username.lowercase() !in setOf("anudd", "anudd2", "anudd22")) {
         player.message("::god is only for the team test accounts and the owner.")
         return@on_command
     }

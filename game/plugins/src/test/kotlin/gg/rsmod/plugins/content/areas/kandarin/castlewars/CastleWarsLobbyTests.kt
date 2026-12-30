@@ -7,6 +7,7 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
 import gg.rsmod.game.model.container.ContainerStackType
 import gg.rsmod.game.model.container.ItemContainer
+import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.cfg.Items
@@ -126,6 +127,26 @@ class CastleWarsLobbyTests {
         assertNull(sara.equipment[EquipmentType.HEAD.id], "hood off")
         assertNull(sara.equipment[EquipmentType.CAPE.id], "cape off")
         assertTrue(CastleWarsRound.waiting[CastleWarsTeam.SARADOMIN]!!.isEmpty())
+    }
+
+    /** Audit 30-12: the tickets were given while the backpack was still full of bandages, and were gone. */
+    @Test
+    fun `a full backpack never costs the tickets of a finished game`() {
+        val sara = player("sara")
+        val zam = player("zam")
+        CastleWarsHandler.joinPortal(sara, CastleWarsTeam.SARADOMIN)
+        CastleWarsHandler.joinPortal(zam, CastleWarsTeam.ZAMORAK)
+        repeat(CastleWarsRound.LOBBY_MINUTES) { CastleWarsHandler.tickMinute(world) }
+        sara.inventory.add(Items.BANDAGES, 28)
+        zam.inventory.add(Items.IRON_PLATEBODY, 28)
+        val floor = mutableListOf<GroundItem>()
+        every { world.spawn(capture(floor)) } returns Unit
+        repeat(CastleWarsRound.MATCH_MINUTES) { CastleWarsHandler.tickMinute(world) }
+        assertFalse(CastleWarsRound.matchRunning, "the game is over")
+        assertEquals(CastleWarsHandler.tickets(0, 0), sara.inventory.getItemCount(Items.CASTLE_WARS_TICKET), "the bandages make room")
+        assertEquals(0, sara.inventory.getItemCount(Items.BANDAGES))
+        assertEquals(listOf(Items.CASTLE_WARS_TICKET to CastleWarsHandler.tickets(0, 0)), floor.map { it.item to it.amount }, "nothing free: at his feet")
+        assertEquals(CastleWarsRound.LOBBY, floor.single().tile, "in the lobby, not in the arena")
     }
 
     @Test

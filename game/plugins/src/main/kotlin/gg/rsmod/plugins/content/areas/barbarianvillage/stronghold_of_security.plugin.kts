@@ -770,12 +770,12 @@ on_obj_option(obj = Objs.CRADLE_OF_LIFE, option = "search") {
                     )
                 when (optionSelected) {
                     1 -> {
-                        player.inventory.add(Items.FANCY_BOOTS)
+                        giveOrDrop(player, Item(Items.FANCY_BOOTS))
                         messageBox("Enjoy your boots.")
                     }
 
                     2 -> {
-                        player.inventory.add(Items.FIGHTING_BOOTS)
+                        giveOrDrop(player, Item(Items.FIGHTING_BOOTS))
                         messageBox("Enjoy your boots.")
                     }
                 }
