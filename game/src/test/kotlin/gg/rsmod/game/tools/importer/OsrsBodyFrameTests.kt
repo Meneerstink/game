@@ -154,11 +154,15 @@ class OsrsBodyFrameTests {
                 // (OsrsDecalLiftTool, tx-20261011-073852: Black d'hide chaps (g), Rangers' tights) - shin fit first, lift on top.
                 // N32: the lift frees vertices a detail face shares with the cloth (OsrsItemImportTool.decalLifted = the importer's step).
                 fun lifted(fitted: ByteArray): ByteArray? = OsrsItemImportTool.decalLifted(fitted).takeIf { !it.contentEquals(fitted) }
+                // SPELER-20261228-22 (owner 2026-12-28): the hem of a woman's leg model went down into the boots (LegHemTool), on top of the rest.
+                fun hemmed(mesh: ByteArray): ByteArray? =
+                    Rev667ModelDecoder.decode(mesh).takeIf { LegHemTool.lengthen(it) }?.let { Rev667ModelEncoder.encode(it) }
                 val stale =
                     targets.filterNot { t ->
                         val current = ModelArchive.read(library, t.local)!!
                         val fitted = OsrsModelConversion.convert(reader, t.upstream, mutableListOf(), OsrsBodyFrame.LEGS_SLOT, t.female)
-                        current.contentEquals(fitted) || lifted(fitted)?.contentEquals(current) == true
+                        val ends = listOfNotNull(fitted, lifted(fitted))
+                        ends.any { current.contentEquals(it) } || t.female && ends.any { hemmed(it)?.contentEquals(current) == true }
                     }
                 assertTrue("legs meshes without the shin fit: ${stale.map { "${it.local} ${it.item}" }}", stale.isEmpty())
             }
