@@ -38,4 +38,15 @@ class NpcChatheadFitTests {
         val drawn = 20.0 * surface.zoom / fit.zoom
         assertEquals(NpcChatheadFit.FILL, drawn / roomV, 0.02)
     }
+
+    @Test
+    fun `the broad hat of a combat pet hangs in the middle of Follower Details, a tall head stays where it was`() {
+        val panel = NpcChatheadFit.PANEL
+        val sushiChef = NpcChatheadFit.Extents(55, 33, 85, 87)
+        val fit = NpcChatheadFit.fit(panel, sushiChef, fill = NpcChatheadFit.FIGHTER_FILL)
+        assertEquals(12, fit.y - panel.boxY, "his head hung this much too high (SPELER-20261229-39)")
+        assertEquals(panel.boxY, NpcChatheadFit.fit(panel, sushiChef).y, "only for a combat pet")
+        val tall = NpcChatheadFit.fit(panel, NpcChatheadFit.Extents(40, 40, 30, 30), fill = NpcChatheadFit.FIGHTER_FILL)
+        assertEquals(panel.boxY, tall.y)
+    }
 }

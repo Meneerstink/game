@@ -44,7 +44,7 @@
 22536,23034,25840	Concentrated Shot: Deal an attack with 25% increased accuracy and damage, but takes an additional 2.4 seconds to fire.
 22623,23035	Toxic Siphon: Deal an attack with 100% increased accuracy that inflicts 50% more damage and heals you for 50% of the damage dealt.
 22638	Smash: Deal an attack that inflicts 50% more damage and lowers your target's Defence level by 30%.
-22670	Eviscerate: Perform an attack with your true maximum hit and a 50% accuracy bonus.
+22670,24661	Eviscerate: Perform an attack with your true maximum hit and a 50% accuracy bonus.
 22672,24958,24981	Disrupt: Summon a powerful bolt of lightning that deals guaranteed magic damage based on your max hit.
 22680	Virulence: Instantly metabolize any poison you are suffering from to buff your next attack by that amount of damage.
 22685	Blood Sacrifice: Deal an attack that inflicts 10% more damage with double accuracy and marks your target for a blood sacrifice. Targets marked for a blood sacrifice will be hit for 25 damage after a short delay, unless they move away. If they are hit, you'll also be healed for the damage dealt. (Heal is capped at 15 in PvP)
@@ -81,3 +81,4 @@
 26079	Seeking Lunge: Always deals 70% of your maximum damage on a successful hit. If a monster has less health than this attack would deal, the attack always rolls exactly 70% of its maximum accuracy roll.
 26021	Soul Rend: Deliver a strike with doubled accuracy and 30% higher max hit, draining Magic Defence equal to the damage dealt.
 26206,26341,26342,26343,26344	Fishstabber: Increase your Fishing level by 3.
+26078	Sol Slam: Consume 7 Sunlight Stacks to hit all targets within three tiles. Damage increases by 3% per prayer bonus. Every attack with the spear gives one stack, up to 20.

@@ -134,7 +134,10 @@ object NpcChatheadFit {
         val scale = if (needed > 1.0) needed * MARGIN else if (needed < (fill ?: SMALL) && zoomIn) needed / (fill ?: FILL) else 1.0
         val zoom = ceil(surface.zoom * scale).toInt()
         val shrink = surface.zoom.toDouble() / zoom
-        val anchorY = centre(surface.anchorY, extents.up * shrink, extents.down * shrink, surface.frameY1, surface.frameY2)
+        // SPELER-20261229-39 (Sushi Chef: "zijn hoofd iets na beneden"): a combat pet's head that is wider than high (a broad hat) has room left
+        // below it, while its brim ran under the two icons in the top corners - it hangs in the middle of the frame.
+        val broad = fill != null && (extents.left + extents.right) * (roomUp + roomDown) > (extents.up + extents.down) * (roomLeft + roomRight)
+        val anchorY = centre(surface.anchorY, extents.up * shrink, extents.down * shrink, surface.frameY1, surface.frameY2, always = broad)
         val anchorX = centre(surface.anchorX, extents.left * shrink, extents.right * shrink, surface.frameX1, surface.frameX2)
         val x = anchorX - surface.boxWidth / 2
         val y = anchorY - surface.boxHeight / 2
@@ -142,8 +145,8 @@ object NpcChatheadFit {
     }
 
     /** Keeps the anchor where it is when both sides fit, otherwise centres the head's span in the frame on that axis. */
-    private fun centre(anchor: Int, before: Double, after: Double, low: Int, high: Int): Int {
-        if (before <= anchor - low && after <= high - anchor) return anchor
+    private fun centre(anchor: Int, before: Double, after: Double, low: Int, high: Int, always: Boolean = false): Int {
+        if (!always && before <= anchor - low && after <= high - anchor) return anchor
         val gap = ((high - low) - before - after) / 2.0
         return low + ceil(gap + before).toInt()
     }

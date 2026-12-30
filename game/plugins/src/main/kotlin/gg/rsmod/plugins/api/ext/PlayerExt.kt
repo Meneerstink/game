@@ -567,6 +567,7 @@ fun Player.openInterface(
     isModal: Boolean = false,
 ) {
     if (isModal) {
+        gg.rsmod.game.model.interf.OpenWindowRule.beforeOpen(this, interfaceId)
         val replacedHash = interfaces.openModal(parent, child, interfaceId)
         if (replacedHash != -1) {
             write(IfCloseSubMessage(replacedHash))

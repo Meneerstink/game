@@ -100,7 +100,7 @@ fun Pawn.liveLastHitBy(): Pawn? =
         }
     }
 
-/** Single-way rule: within the PJ window ([Combat.PJ_TIMER], 17 ticks) this pawn is being fought by someone that still exists, other than [other]. */
+/** Single-way rule: within the PJ window ([Combat.PJ_TIMER], [Combat.pjTicks]) this pawn is being fought by someone that still exists, other than [other]. */
 // Owner and his familiar are one attacker for the single-way rules (Combat.sameSide, owner A9 2026-10-11).
 fun Pawn.isAttackedByOtherThan(other: Pawn): Boolean {
     if (this is Npc && gg.rsmod.plugins.content.combat.scripts.impl.GlacorCombatScript.reservedByOther(this, other)) return true
@@ -114,12 +114,34 @@ fun Pawn.isAttackedByOtherThan(other: Pawn): Boolean {
         return !Combat.sameSide(opponent, other) && !SinglesPlus.ignoresReservation(this, other, opponent)
     }
     return timers.has(Combat.PJ_TIMER) && liveLastHitBy().let {
-        it != null && !Combat.sameSide(it, other) && !SinglesPlus.ignoresReservation(this, other, it) &&
+        it != null && !Combat.sameSide(it, other) && !safeZoneFrees(this, other, it) && !SinglesPlus.ignoresReservation(this, other, it) &&
             !gg.rsmod.plugins.content.npcs.definitions.barrows.BarrowsCombat.ignoresReservation(this, other, it) &&
             !gg.rsmod.plugins.content.scrolls.ClueGuardianPvp.ignoresNpc(this, other, it) &&
             !gg.rsmod.plugins.content.areas.wilderness.MageArenaPvp.ignoresReservation(this, other, it)
     }
 }
+
+/**
+ * SPELER-20261229-32 (owner 2026-12-30: "de timer in safezones moet niet gelden"): in a guarded city nobody waits out the window. A player
+ * there may turn to any monster at once, and that monster may hit back; a monster there is free as soon as the player who hit it last no longer
+ * fights it. A fight that is still going on stays his, and a second monster still does not join in by itself.
+ */
+internal fun safeZoneFrees(
+    pawn: Pawn,
+    other: Pawn,
+    last: Pawn,
+    safe: Boolean = AreaState.isSafe(pawn.tile, pawn.world.gameContext.home),
+): Boolean =
+    safe &&
+        when (pawn) {
+            is Player -> other is Npc && pawn.getCombatTarget()?.let { Combat.sameSide(it, other) } == true
+            is Npc -> {
+                fun fights(a: Pawn?, b: Pawn) = a != null && Combat.sameSide(a, b)
+                !fights(last.getCombatTarget(), pawn) && !fights(pawn.getCombatTarget(), last) &&
+                    !fights((last as? Npc)?.owner?.getCombatTarget(), pawn)
+            }
+            else -> false
+        }
 
 fun Pawn.removeCombatTarget() = attr.remove(COMBAT_TARGET_FOCUS_ATTR)
 

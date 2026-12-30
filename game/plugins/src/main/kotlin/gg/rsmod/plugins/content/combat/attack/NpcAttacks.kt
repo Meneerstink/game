@@ -199,6 +199,9 @@ object NpcAttacks {
      */
     const val BREACH_SOUND_RADIUS = 15
 
+    /** A God Wars boss outside its own room (spawned by staff): "the whole room" becomes this many tiles, as in a breach (BreachMonsters.ROOM_RADIUS). */
+    private const val OUTSIDE_ROOM_RADIUS = 8
+
     private val conditions = HashMap<String, (Npc, Pawn) -> Boolean>()
     private val attackHooks = HashMap<String, (Npc, Pawn) -> Unit>()
     private val impactHooks = HashMap<String, (Npc, Pawn, Boolean) -> Boolean>()
@@ -621,18 +624,19 @@ object NpcAttacks {
         val area = attack.multiTargetArea
         if (area == null) {
             return when {
-                attack.multiTargetRadius != 0 -> around(npc, target.tile, attack.multiRadius)
-                attack.multiRadius != 0 -> around(npc, npc.tile, attack.multiRadius)
+                attack.multiTargetRadius != 0 -> around(npc, target, target.tile, 1, attack.multiRadius)
+                attack.multiRadius != 0 -> around(npc, target, npc.tile, npc.getSize(), attack.multiRadius)
                 else -> setOf(target)
             }
         }
+        // The room only counts for a boss that stands in it: one spawned elsewhere must not hit the players in its real chamber.
+        if (!area.holds(npc.tile)) return around(npc, target, npc.tile, npc.getSize(), OUTSIDE_ROOM_RADIUS)
         val set = linkedSetOf(target)
-        npc.world.players.forEach {
-            val t = it.tile
-            if (!it.isDead() && t.height == area.level && t.x in area.minX..area.maxX && t.z in area.minZ..area.maxZ) set.add(it)
-        }
+        npc.world.players.forEach { if (!it.isDead() && area.holds(it.tile)) set.add(it) }
         return set
     }
+
+    private fun Area.holds(t: Tile): Boolean = t.height == level && t.x in minX..maxX && t.z in minZ..maxZ
 
     /**
      * Breach conformance 2026-09-27 (A1): who a breach monster's attack hits. A multi-target attack hits PLAYERS (never the other
@@ -679,15 +683,25 @@ object NpcAttacks {
         return set
     }
 
-    private fun around(
+    /**
+     * Owner bug 2026-12-30 (Commander Zilyana from the Item Tool killed the shopkeepers, butterflies and scenery around her): an
+     * attack on everyone nearby hits its target and the other PLAYERS there, never the npcs that happen to stand around, and only
+     * its target in single-way combat - the same rule as in a breach ([breachTargets]) and in the God Wars chambers.
+     */
+    internal fun around(
         npc: Npc,
+        target: Pawn,
         centre: Tile,
+        size: Int,
         radius: Int,
     ): Set<Pawn> {
-        val set = linkedSetOf<Pawn>()
-        val inside = { t: Tile -> t.height == centre.height && abs(t.x - centre.x) <= radius && abs(t.z - centre.z) <= radius }
-        npc.world.npcs.forEach { if (it !== npc && !it.isDead() && inside(it.tile)) set.add(it) }
-        npc.world.players.forEach { if (!it.isDead() && inside(it.tile)) set.add(it) }
+        val set = linkedSetOf(target)
+        if (!target.tile.isMulti(npc.world)) return set
+        npc.world.players.forEach {
+            val dx = maxOf(0, centre.x - it.tile.x, it.tile.x - (centre.x + size - 1))
+            val dz = maxOf(0, centre.z - it.tile.z, it.tile.z - (centre.z + size - 1))
+            if (!it.isDead() && it.tile.height == centre.height && maxOf(dx, dz) <= radius) set.add(it)
+        }
         return set
     }
 

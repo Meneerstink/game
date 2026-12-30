@@ -12,7 +12,7 @@ import gg.rsmod.plugins.content.items.osrs.OsmumtensFang
  * fang's true max hit (between 15% and 100%). Look: the imported OSRS sequence WEAPON_SWORD_OSMUMTEN03_SPECIAL, spotanim
  * SPOTANIM_WEAPON_SWORD_OSMUMTEN_SPECIAL and the fang's own sounds (OSRS Wiki sound list a_r_osmumtens_fang_sword_*).
  */
-SpecialAttacks.register(OsmumtensFang.SPECIAL_ENERGY, Items.OSMUMTENS_FANG) {
+SpecialAttacks.register(OsmumtensFang.SPECIAL_ENERGY, *OsmumtensFang.IDS) {
     val victim = target
     player.animate(gg.rsmod.plugins.content.items.osrs.OsrsSeq.WEAPON_SWORD_OSMUMTEN03_SPECIAL)
     player.graphic(gg.rsmod.plugins.content.items.osrs.OsrsGfx.OSMUMTEN_SPECIAL)

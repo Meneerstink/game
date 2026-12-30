@@ -34,7 +34,7 @@ object BarrowsCombat {
         if (oldAttacker in crypts) {
             // Reserve the handover now, so the crypt cannot reacquire the player before the brother's first hit.
             player.attr[LAST_HIT_BY_ATTR] = WeakReference(brother)
-            player.timers[Combat.PJ_TIMER] = Combat.PJ_TICKS
+            player.timers[Combat.PJ_TIMER] = Combat.MONSTER_PJ_TICKS
         }
         if (oldTarget in crypts) Combat.reset(player)
         // Retarget an existing player attack only; a player with auto-retaliate off is not forced into attacking.

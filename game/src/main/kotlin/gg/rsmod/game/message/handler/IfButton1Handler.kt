@@ -10,6 +10,7 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.*
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.entity.Entity
+import gg.rsmod.game.model.interf.OpenWindowRule
 import gg.rsmod.game.model.queue.QueueTaskSet
 import gg.rsmod.game.model.queue.impl.PawnQueueTaskSet
 import java.lang.ref.WeakReference
@@ -138,7 +139,12 @@ class IfButton1Handler : MessageHandler<IfButtonMessage> {
             }
         }
 
-        if (!world.plugins.executeButton(client, interfaceId, component)) {
+        var handled = false
+        if (OpenWindowRule.click(client, interfaceId) { handled = world.plugins.executeButton(client, interfaceId, component) }) {
+            client.writeMessage(OpenWindowRule.MESSAGE)
+            return
+        }
+        if (!handled) {
             val isInventoryItemAction =
                 interfaceId == 679 &&
                     message.opcode in setOf(FIRST_OPTION, SECOND_OPTION, THIRD_OPTION, FOURTH_OPTION, FIFTH_OPTION, EIGHT_OPTION)

@@ -13,6 +13,20 @@ RenderAnimations.register(OsrsBas.GODSWORD, *OsrsWeaponLooks.OSRS_GODSWORDS)
 RenderAnimations.register(OsrsBas.NIGHTMARE_STAFF, *OsrsWeaponLooks.NIGHTMARE_STAVES)
 RenderAnimations.register(OsrsBas.ZAMORAK_SPEAR, Items.BLUE_MOON_SPEAR)
 RenderAnimations.register(OsrsBas.COLOSSAL_BLADE, Items.COLOSSAL_BLADE)
+// SPELER-20261230-5 (owner: "holy scythe of vitur wordt niet goed vastgehouden ... vermoedelijk zijn er meer wapens met deze issue"): every
+// imported weapon compared with OSRS (tools/cache667/holdcheck.py). The scythes stood in the 667 scythe set, the others in the unarmed set.
+RenderAnimations.register(
+    OsrsBas.SCYTHE_OF_VITUR,
+    *OsrsMeleeWeapons.SCYTHE_UNCHARGED_FOR.flatMap { listOf(it.key, it.value) }.toIntArray(),
+    Items.DMM2_CORRUPTED_SCYTHE_OF_VITUR_OSRS_28543,
+    Items.DMM2_CORRUPTED_SCYTHE_OF_VITUR_UNCHARGED_OSRS_28545,
+)
+RenderAnimations.register(OsrsBas.CHAINMACE, Items.VIGGORAS_CHAINMACE, Items.VIGGORAS_CHAINMACE_U, Items.URSINE_CHAINMACE, Items.URSINE_CHAINMACE_U)
+RenderAnimations.register(131, 25345, 25347, 25349, 25351, 25353) // the five Kourend banners, as the Saradomin and Zamorak banner (1421 / 1422 / 1427)
+RenderAnimations.register(28, 23638, 24956, 25416) // Dragon cane, Starter staff, Staff of Bob the Cat: the staff set (813 / 1205 / 1210)
+RenderAnimations.register(OsrsBas.GODSWORD, 25300) // Large spade
+RenderAnimations.register(124, 23634) // Gilded spade, as the gilded 2h sword
+RenderAnimations.register(2769, 25299) // Heavy casket: carried like the Giant present
 // N630 (17-11): the Keris partisan stands with the partisan UPRIGHT beside the body, arm down (OSRS video howgood.mp4 8 s) = exactly the
 // staff stance (render 28 = Staff of air param 644; screens\N630\stance-compare2.png); the RuneLite replacer set "Spear" (item 25979)
 // confirms stand 813 / walk 1205 / run 1210 = the staff pose set. The ToA import has no param 644 -> default stance held it diagonally.
