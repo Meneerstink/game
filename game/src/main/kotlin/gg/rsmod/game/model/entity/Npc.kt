@@ -285,8 +285,8 @@ class Npc private constructor(
     public fun nearestTile(
         otherTile: Tile
     ): Tile {
-        val nearestX = otherTile.x.coerceIn(tile.x..tile.x + getSize())
-        val nearestZ = otherTile.z.coerceIn(tile.z..tile.z + getSize())
+        val nearestX = otherTile.x.coerceIn(tile.x..tile.x + getSize() - 1)
+        val nearestZ = otherTile.z.coerceIn(tile.z..tile.z + getSize() - 1)
 
         return Tile(nearestX, nearestZ, tile.height)
     }

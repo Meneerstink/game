@@ -141,7 +141,7 @@ object MoonSets {
         if (pawn !is Player || pawn.getEquipment(EquipmentType.WEAPON)?.id != Items.BLUE_MOON_SPEAR) return
         if (!freezesForFrostweaver(spell) || !wearing(pawn, MoonSet.BLUE)) return
         if (pawn.world.randomDouble() >= FROSTWEAVER_CHANCE) return
-        if (pawn.tile.getDistance(target.tile) > 1) return
+        if (!gg.rsmod.plugins.content.combat.Combat.bodyWithin(pawn.tile, target, 1)) return
         gg.rsmod.plugins.content.combat.strategy.MeleeCombatStrategy.attack(pawn, target)
     }
 }

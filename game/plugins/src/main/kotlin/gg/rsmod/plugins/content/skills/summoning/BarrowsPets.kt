@@ -481,7 +481,7 @@ object BarrowsPets {
     internal fun nearOwner(
         player: Player,
         target: Pawn,
-    ): Boolean = target.tile.isWithinRadius(player.tile, Familiar.FOLLOW_RECOVERY_DISTANCE)
+    ): Boolean = gg.rsmod.plugins.content.combat.Combat.bodyWithin(player.tile, target, Familiar.FOLLOW_RECOVERY_DISTANCE)
 
     /** As far as the pet that reaches furthest shoots. */
     const val LEAVES_BEHIND = 9

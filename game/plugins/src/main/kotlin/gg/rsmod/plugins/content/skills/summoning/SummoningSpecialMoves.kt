@@ -994,7 +994,7 @@ object SummoningSpecialMoves {
         val resolved = validateResources(player, binding) ?: return false
         val familiar = resolved.familiar
         val scroll = resolved.scroll
-        if (!target.isAlive() || target === familiar || target.tile.height != familiar.tile.height || familiar.tile.getDistance(target.tile) > 16) {
+        if (!target.isAlive() || target === familiar || target.tile.height != familiar.tile.height || !gg.rsmod.plugins.content.combat.Combat.bodyWithin(familiar.tile, target, 16)) {
             player.message("Your familiar cannot use that special move on this target.")
             return false
         }
@@ -1692,7 +1692,7 @@ object SummoningSpecialMoves {
         playSpecialAction(player, SummoningScrollData.BOIL_SCROLL)
         familiar.animate(7883)
         familiar.graphic(1373)
-        val melee = familiar.tile.getDistance(target.tile) <= 1
+        val melee = gg.rsmod.plugins.content.combat.Combat.bodyWithin(familiar.tile, target, 1) // his body: beside the north or east side of a large monster it threw its fire
         val hitType = if (melee) HitType.MELEE else if (player.world.randomDouble() < 0.50) HitType.RANGE else HitType.MAGIC
         if (!melee) {
             val projectileType = if (hitType == HitType.RANGE) ProjectileType.ARROW else ProjectileType.MAGIC

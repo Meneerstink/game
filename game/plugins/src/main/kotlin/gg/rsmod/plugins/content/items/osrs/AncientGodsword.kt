@@ -28,6 +28,17 @@ object AncientGodsword {
      */
     const val SACRIFICE_QUEUE_WAIT = MARK_TICKS + 1
     const val ESCAPE_DISTANCE = 5
+
+    /** Whether [victim] got away from the mark: [ESCAPE_DISTANCE] tiles from his body (a large monster's corner lies that far off by itself). */
+    fun escaped(attacker: gg.rsmod.game.model.entity.Pawn, victim: gg.rsmod.game.model.entity.Pawn): Boolean {
+        val body = victim.getSize().coerceAtLeast(1) - 1
+        val nearest = gg.rsmod.game.model.Tile(
+            attacker.tile.x.coerceIn(victim.tile.x, victim.tile.x + body),
+            attacker.tile.z.coerceIn(victim.tile.z, victim.tile.z + body),
+            victim.tile.height,
+        )
+        return victim.tile.height != attacker.tile.height || nearest.getDistance(attacker.tile) >= ESCAPE_DISTANCE
+    }
     const val SACRIFICE_DAMAGE = 25
     const val HEAL_CAP_NPC = 25
     const val HEAL_CAP_PLAYER = 15

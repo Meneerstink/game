@@ -93,7 +93,8 @@ class ArrowAction {
         if (inventory.hasSpace) {
             return true
         }
-        return inventory.getItemCount(arrow.tips) <= arrow.amount &&
+        // The stack that is used up leaves its slot: one of the two is enough (AUDIT-3012: it asked for both).
+        return inventory.getItemCount(arrow.tips) <= arrow.amount ||
             inventory.getItemCount(Items.HEADLESS_ARROW) <= arrow.amount
     }
 }

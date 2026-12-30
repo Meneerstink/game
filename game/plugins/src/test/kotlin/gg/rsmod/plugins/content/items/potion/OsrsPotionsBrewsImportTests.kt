@@ -62,4 +62,25 @@ class OsrsPotionsBrewsImportTests {
             .forEach { assertTrue(it in plugin, it) }
         assertTrue("DivinePotions.TIMERS.values.forEach { p.timers.remove(it) }" in File("src/main/kotlin/gg/rsmod/plugins/content/items/potion/BrewPotions.kt").readText())
     }
+
+    /** AUDIT-3012: in Varrock a citizen without "Attack" walked up to the drinker and hit him. */
+    @Test
+    fun `a goading potion only draws what the drinker could attack`() {
+        val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        fun npc(option: String, mayAttack: Boolean = true, owner: gg.rsmod.game.model.entity.Player? = null) =
+            io.mockk.mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true).also { n ->
+                io.mockk.every { n.id } returns 1
+                io.mockk.every { n.def } returns gg.rsmod.game.fs.def.NpcDef(1).also { it.options[0] = option }
+                io.mockk.every { n.getTransmogId() } returns -1
+                io.mockk.every { n.owner } returns owner
+                io.mockk.every { n.combatDef } returns gg.rsmod.game.model.combat.NpcCombatDef.DEFAULT.copy(lifepoints = 10)
+                val plugins = n.world.plugins
+                io.mockk.every { plugins.canAttack(player, n, false) } returns mayAttack
+            }
+        assertTrue(BrewPotions.goadable(player, npc("Attack")))
+        assertEquals(false, BrewPotions.goadable(player, npc("Talk-to")), "a citizen")
+        assertEquals(false, BrewPotions.goadable(player, npc("Attack", mayAttack = false)), "refused by a rule of the place")
+        assertEquals(false, BrewPotions.goadable(player, npc("Attack", owner = io.mockk.mockk(relaxed = true))), "somebody else's monster")
+        assertTrue(BrewPotions.GOADING_TIMER.resetOnDeath && BrewPotions.MENAPHITE_TIMER.resetOnDeath)
+    }
 }

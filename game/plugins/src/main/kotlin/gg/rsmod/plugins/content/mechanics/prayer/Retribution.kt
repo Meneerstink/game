@@ -1,16 +1,15 @@
 package gg.rsmod.plugins.content.mechanics.prayer
 
-import gg.rsmod.game.model.EntityType
-import gg.rsmod.game.model.Tile
-import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.KILLER_ATTR
-import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.hit
 import gg.rsmod.plugins.api.ext.isMulti
+import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.createProjectile
+import gg.rsmod.plugins.content.combat.specialattack.SpecialAttackSupport
+import gg.rsmod.plugins.content.mechanics.pvp.AreaState
 
 /**
  * Retribution's real effect (an explosion on the caster's own death) had no death-processing hook
@@ -56,17 +55,27 @@ object Retribution {
         val multi = player.tile.isMulti(world)
         show(player)
 
-        for (dx in -1..1) {
-            for (dz in -1..1) {
-                if (dx == 0 && dz == 0) continue
-                val tile = player.tile.transform(dx, dz)
-                if (multi) {
-                    hitAllAt(world, tile, player, damage)
-                } else if (killer != null && killer.tile == tile) {
-                    killer.hit(damage = damage, delay = 1, source = player)
-                }
-            }
+        victims(player, multi, killer).forEach { it.hit(damage = damage, delay = 1, source = player) }
+    }
+
+    /**
+     * Whom the blast of a fallen [player] reaches: in multi everyone he could have fought beside him, else his killer. AUDIT-3012: every npc on the
+     * eight tiles was hit, shopkeepers, somebody else's private monsters and his own follower too; and a large monster only on its corner tile.
+     */
+    internal fun victims(
+        player: Player,
+        multi: Boolean,
+        killer: Pawn?,
+    ): List<Pawn> {
+        val beside = { other: Pawn -> other !== player && other.tile != player.tile && Combat.bodyWithin(player.tile, other, 1) }
+        val mayHit = { other: Pawn ->
+            if (other is Player) !other.isDead() && other.isOnline && AreaState.canDeathEffectHit(player, other) else SpecialAttackSupport.canSplash(player, other)
         }
+        if (!multi) return listOfNotNull(killer?.takeIf { beside(it) && !it.isDead() && (it !is Player || mayHit(it)) })
+        val found = mutableListOf<Pawn>()
+        player.world.players.forEach { if (beside(it) && mayHit(it)) found += it }
+        player.world.npcs.forEach { if (beside(it) && mayHit(it)) found += it }
+        return found
     }
 
     /** The blast around [caster], without its hits. */
@@ -82,24 +91,6 @@ object Retribution {
                     ),
                 )
             }
-        }
-    }
-
-    private fun hitAllAt(
-        world: World,
-        tile: Tile,
-        source: Pawn,
-        damage: Int,
-    ) {
-        val chunk = world.chunks.get(tile, createIfNeeded = false) ?: return
-        chunk.getEntities<Player>(tile, EntityType.PLAYER, EntityType.CLIENT).forEach { other ->
-            // Same PvP area/level rules as Wrath; players outside a PvP area are never hit by a death effect.
-            if (other !== source && (source !is Player || gg.rsmod.plugins.content.mechanics.pvp.AreaState.canDeathEffectHit(source, other))) {
-                other.hit(damage = damage, delay = 1, source = source)
-            }
-        }
-        chunk.getEntities<Npc>(tile, EntityType.NPC).forEach { other ->
-            if (other !== source) other.hit(damage = damage, delay = 1, source = source)
         }
     }
 }

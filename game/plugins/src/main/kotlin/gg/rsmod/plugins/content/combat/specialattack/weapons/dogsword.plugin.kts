@@ -77,7 +77,7 @@ SpecialAttacks.register(Dogsword.SPECIAL_ENERGY, Dogsword.ITEM) {
     attacker.world.queue {
         wait(Dogsword.SACRIFICE_QUEUE_WAIT)
         if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) return@queue
-        if (victim.tile.height != attacker.tile.height || victim.tile.getDistance(attacker.tile) >= Dogsword.ESCAPE_DISTANCE) return@queue
+        if (gg.rsmod.plugins.content.items.osrs.AncientGodsword.escaped(attacker, victim)) return@queue
         val before = victim.getCurrentLifepoints()
         val sacrifice = Dogsword.sacrificeDamage(victim is Player)
         // DONATOR-WAPENS-CHECK/12: OSRS shows red blood streams on the marked target at the sacrifice (video Echo slash ~4,8 s).

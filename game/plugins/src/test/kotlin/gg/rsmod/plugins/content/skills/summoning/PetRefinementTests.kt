@@ -187,6 +187,23 @@ class PetRefinementTests {
         }
     }
 
+    /** PET-AUDIT-3012: Zebak (nine tiles) stood with his corner fifteen tiles from an owner who fought him from the edge of the water. */
+    @Test
+    fun `a pet helps against a large monster as far as his body reaches`() {
+        val (owner, _) = out(UniquePet.GHOST_QUEEN)
+        val zebak = mockk<Npc>(relaxed = true)
+        every { zebak.tile } returns Tile(3200, 3200)
+        every { zebak.getSize() } returns 9
+        val far = Familiar.FOLLOW_RECOVERY_DISTANCE
+        for ((tile, near) in listOf(
+            Tile(3208 + far, 3204) to true, Tile(3209 + far, 3204) to false, Tile(3200 - far, 3204) to true, Tile(3199 - far, 3204) to false,
+            Tile(3204, 3208 + far) to true, Tile(3204, 3209 + far) to false, Tile(3204, 3204) to true, Tile(3204, 3204, 1) to false,
+        )) {
+            every { owner.tile } returns tile
+            assertEquals(near, BarrowsPets.nearOwner(owner, zebak), "owner at $tile")
+        }
+    }
+
     // ---- the little one behind a pet ----
 
     /** SPELER-20261228-3: fetched back beside his owner, he does not run back to the enemy he was fetched away from. */

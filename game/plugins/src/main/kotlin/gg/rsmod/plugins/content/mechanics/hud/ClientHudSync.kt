@@ -270,7 +270,7 @@ object ClientHudSync {
         if (pawn === player) return null
         if (pawn is Npc && (!pawn.isSpawned() || pawn.getMaximumLifepoints() <= 0)) return null
         if (pawn is Player && !pawn.isOnline) return null
-        if (pawn.tile.height != player.tile.height || !pawn.tile.isWithinRadius(player.tile, OPPONENT_RANGE)) return null
+        if (!gg.rsmod.plugins.content.combat.Combat.bodyWithin(player.tile, pawn, OPPONENT_RANGE)) return null
         return pawn
     }
 

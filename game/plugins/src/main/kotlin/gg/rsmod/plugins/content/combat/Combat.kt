@@ -509,6 +509,26 @@ object Combat {
             }
         }
 
+    /**
+     * Whether the bodies of [a] and [b] - not their south-west corners - are within [radius] tiles. AUDIT-3012: Zebak is nine tiles wide, so a
+     * bow with ten tiles of reach was refused on him from the back of his platform and no follower joined in; and from the north or east side of
+     * any large monster the granite maul never smashed.
+     */
+    fun bodiesWithin(a: Pawn, b: Pawn, radius: Int): Boolean {
+        fun gap(from: Int, fromSize: Int, to: Int, toSize: Int) = maxOf(to - (from + fromSize - 1), from - (to + toSize - 1), 0)
+        val sizeA = a.getSize().coerceAtLeast(1)
+        val sizeB = b.getSize().coerceAtLeast(1)
+        return a.tile.height == b.tile.height && gap(a.tile.x, sizeA, b.tile.x, sizeB) <= radius && gap(a.tile.z, sizeA, b.tile.z, sizeB) <= radius
+    }
+
+    /** Whether the body of [target] is within [radius] tiles of [from]. */
+    fun bodyWithin(from: gg.rsmod.game.model.Tile, target: Pawn, radius: Int): Boolean {
+        val reach = target.getSize().coerceAtLeast(1) - 1
+        val dx = from.x - from.x.coerceIn(target.tile.x, target.tile.x + reach)
+        val dz = from.z - from.z.coerceIn(target.tile.z, target.tile.z + reach)
+        return from.height == target.tile.height && kotlin.math.abs(dx) <= radius && kotlin.math.abs(dz) <= radius
+    }
+
     /** The player [pawn] fights for: itself, or the owner credited with a familiar's damage (DAMAGE_CREDIT_ATTR). */
     private fun actingFor(pawn: Pawn): Player? = pawn as? Player ?: pawn.attr[gg.rsmod.game.model.attr.DAMAGE_CREDIT_ATTR]?.get() as? Player
 
@@ -598,7 +618,7 @@ object Combat {
                 else -> Player.NORMAL_VIEW_DISTANCE
             }
         val noDistanceCheck = pawn is Npc && pawn.attr[NO_DISTANCE_CHECK_ATTR] == true
-        if (!noDistanceCheck && !pawn.tile.isWithinRadius(target.tile, maxDistance)) {
+        if (!noDistanceCheck && !bodiesWithin(pawn, target, maxDistance)) {
             return false
         }
 

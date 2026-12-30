@@ -241,7 +241,7 @@ object FamiliarCombat {
         impactSound: Int? = null,
     ): Boolean {
         if (!mayAttack(player, familiar, target, silent = false)) return false
-        if (target.tile.height != familiar.tile.height || familiar.tile.getDistance(target.tile) > MAX_STRIKE_DISTANCE) {
+        if (target.tile.height != familiar.tile.height || !gg.rsmod.plugins.content.combat.Combat.bodyWithin(familiar.tile, target, MAX_STRIKE_DISTANCE)) {
             player.message("Your familiar is too far away from its target.")
             return false
         }
@@ -472,7 +472,7 @@ object FamiliarCombat {
                 player.hasMoveDestination() -> ON_HIM
                 else -> BarrowsPets.LEAVES_BEHIND
             }
-        if (!target.tile.isWithinRadius(player.tile, near)) return true
+        if (!gg.rsmod.plugins.content.combat.Combat.bodyWithin(player.tile, target, near)) return true
         follower.attr.remove(LEFT_BEHIND)
         return false
     }
