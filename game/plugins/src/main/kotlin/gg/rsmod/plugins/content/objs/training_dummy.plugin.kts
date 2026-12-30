@@ -26,3 +26,28 @@ on_obj_option(obj = Objs.DUMMY_23921, option = "Attack") {
         wait(3)
     }
 }
+
+/**
+ * TESTPLAN-3012: the dummies of the Combat Training Camp did nothing. OSRS Wiki "Dummy" / "Combat Training Camp": 50 Attack experience a
+ * hit, only for the first six hits on any dummy there, ever.
+ */
+val CAMP_DUMMY_HITS = gg.rsmod.game.model.attr.AttributeKey<Int>(persistenceKey = "training_camp_dummy_hits")
+val CAMP_DUMMY_XP = 50.0
+val CAMP_DUMMY_MAX_HITS = 6
+
+on_obj_option(obj = Objs.DUMMY_2038, option = "hit") {
+    val dummy = player.getInteractingGameObj()
+    player.lockingQueue {
+        player.faceTile(dummy.tile)
+        player.animate(CombatConfigs.getAttackAnimation(player))
+        val hits = (player.attr[CAMP_DUMMY_HITS] as Number?)?.toInt() ?: 0
+        if (hits < CAMP_DUMMY_MAX_HITS) {
+            player.attr[CAMP_DUMMY_HITS] = hits + 1
+            player.addXp(Skills.ATTACK, CAMP_DUMMY_XP)
+        } else {
+            player.message("You swing at the dummy...")
+            player.message("There is nothing more you can learn from hitting a dummy.")
+        }
+        wait(3)
+    }
+}
