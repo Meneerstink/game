@@ -128,7 +128,7 @@ object CorruptedWeapons {
             val touched = arc.filter { it.x in candidate.tile.x until candidate.tile.x + candidate.getSize() &&
                 it.z in candidate.tile.z until candidate.tile.z + candidate.getSize() }
             if (touched.isEmpty()) continue
-            if (!gg.rsmod.plugins.content.combat.Combat.canEngage(player, candidate) ||
+            if (!gg.rsmod.plugins.content.combat.Combat.canEngageQuietly(player, candidate) ||
                 touched.none { player.world.collision.raycast(player.tile, it, projectile = false) }) continue
             repeat(minOf(candidate.getSize(), 3 - out.size)) { out += candidate }
             if (out.size == 3) break

@@ -20,6 +20,7 @@ import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.npc
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.prepareAttack
+import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.canEngageCombat
 import gg.rsmod.plugins.content.combat.createProjectile
 import gg.rsmod.plugins.content.combat.dealHit
@@ -217,7 +218,7 @@ object FamiliarCombat {
         if (refusedBySkullPrevention(player, target, silent)) return false
         // Combat.canEngage holds the owner's rules for a familiar too (Deadman guards, the PvP gate); checked here so the familiar
         // never takes a target it may not fight.
-        if (!player.world.plugins.canAttack(player, target) || !gg.rsmod.plugins.content.combat.Combat.canEngage(familiar, target)) {
+        if (!player.world.plugins.canAttack(player, target) || !(if (silent) Combat.canEngageQuietly(familiar, target) else Combat.canEngage(familiar, target))) {
             if (!silent) player.message("You cannot order your familiar to attack that target.")
             return false
         }
