@@ -142,6 +142,7 @@ object QuestStatus {
         val max = MAX_POINTS
         if (player.getVarp(Varps.MAX_QUEST_POINTS) != max) player.setVarp(Varps.MAX_QUEST_POINTS, max)
         FoundationQuests.refreshQuestList(player)
+        gg.rsmod.plugins.content.mechanics.traversal.PassageForms.refresh(player) // the passages a quest opens on the map
     }
 
     /** Clientscript 2193's "complete" (2157/2158 return value). */

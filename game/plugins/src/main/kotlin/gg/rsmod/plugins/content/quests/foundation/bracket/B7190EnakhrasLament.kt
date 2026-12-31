@@ -72,6 +72,7 @@ object EnakhrasLament : ShortQuest(
         if (options("I'll build the statue.", "Not right now.", title = "Start Enakhra's Lament?") != 1) return false
         chatPlayer("I'll build the statue.", facialExpression = FacialExpression.CALM_TALK)
         chatNpc("Excellent! Come and see me in the", "temple below when it is done.", facialExpression = FacialExpression.HAPPY)
+        gg.rsmod.plugins.content.mechanics.traversal.PassageForms.run { open(player, ENAKHRA_QUEST_ENTRANCE) } // the way down beside him
         return true
     }
 
