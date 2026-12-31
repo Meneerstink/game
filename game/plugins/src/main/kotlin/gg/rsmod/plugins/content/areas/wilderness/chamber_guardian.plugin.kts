@@ -34,7 +34,8 @@ on_npc_option(chamberGuardian, option = "talk-to") {
 }
 
 on_npc_option(chamberGuardian, option = "trade") {
-    if (MageArena.completed(player)) player.openShop("Mage Arena Staves")
+    // RuneScape Wiki Transcript:Chamber guardian, "Attempting to trade him before claiming the free staff"; it was a dead click.
+    if (MageArena.completed(player)) player.openShop("Mage Arena Staves") else player.message("The guardian is deep in concentration.")
 }
 
 suspend fun beforePrayingAtStatueDialogue(it: QueueTask) {

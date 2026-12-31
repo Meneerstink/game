@@ -22,5 +22,8 @@ fun sticksShop(
 sticksShop(GabootyShops.COOPERATIVE, GabootyShops.COOPERATIVE_STOCK, GabootyShops.COOPERATIVE_SELLS)
 sticksShop(GabootyShops.DRINKY_STORE, GabootyShops.DRINKY_STORE_STOCK, GabootyShops.DRINKY_STORE_SELLS)
 
-on_npc_option(Npcs.GABOOTY, option = "trade-co-op") { player.openShop(GabootyShops.COOPERATIVE) }
-on_npc_option(Npcs.GABOOTY, option = "trade-drinks") { player.openShop(GabootyShops.DRINKY_STORE) }
+// He is spawned as 2520 but a player sees and clicks 2519 or 2521 (a varbit npc: with or without his stick), so every form that has the options.
+listOf(2519, Npcs.GABOOTY, Npcs.GABOOTY_2521).forEach { form ->
+    if (if_npc_has_option(form, "trade-co-op")) on_npc_option(form, option = "trade-co-op") { player.openShop(GabootyShops.COOPERATIVE) }
+    if (if_npc_has_option(form, "trade-drinks")) on_npc_option(form, option = "trade-drinks") { player.openShop(GabootyShops.DRINKY_STORE) }
+}

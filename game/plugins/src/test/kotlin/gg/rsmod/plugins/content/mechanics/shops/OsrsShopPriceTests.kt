@@ -76,4 +76,21 @@ class OsrsShopPriceTests {
         val inn = json.substringAfter("\"title\": \"The Other Inn\"").substringBefore("\"title\":")
         assertTrue(Regex("2003,\\s*5,\\s*20\\b").containsMatchIn(inn), "The Other Inn stew 20 - $inn")
     }
+
+    /** TESTPLAN-3012 253: the price scan only read coin shops; archery tickets had other prices. The TzHaar shops stay 667 (owner 30-12). */
+    @Test
+    fun `the archery tickets follow the wiki`() {
+        val json = File("../../data/cfg/shops/wiki-shops.json").readText()
+        val tickets = json.substringAfter("\"title\": \"Ranging Guild Ticket Exchange\"").substringBefore("\"title\":")
+        listOf(47 to 5, 1133 to 150, 892 to 40, 1169 to 100, 1135 to 2400, 829 to 100).forEach { (item, price) ->
+            assertTrue(Regex("\\b$item,\\s*1000,\\s*$price\\b").containsMatchIn(tickets), "$item for $price tickets")
+        }
+    }
+
+    /** The four of the Monkey Colony stood in the world as 13186-13188, only 13191 had the shop. */
+    @Test
+    fun `the banana merchants keep their shop`() {
+        val shop = File("../../data/cfg/shops/wiki-shops.json").readText().substringAfter("\"title\": \"Banana Store\"").substringBefore("\"currency\"")
+        listOf(13186, 13187, 13188, 13191).forEach { assertTrue("$it" in shop, "$it") }
+    }
 }
