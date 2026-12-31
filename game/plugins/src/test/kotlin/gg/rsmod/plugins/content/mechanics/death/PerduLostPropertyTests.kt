@@ -162,8 +162,11 @@ class PerduLostPropertyTests {
     @Test
     fun `achievement diary items cost 200 each, every tier, and can be bought while the player owns one`() {
         // Owner Q14=A (2026-10-06): Perdu StoreLine "Karamja gloves 200 | Ardougne cloak 200 | ...", exceptions "Achievement diary
-        // reward items" "can be purchased multiples of". Every tier 1-4 of the six diary items this cache has.
-        assertEquals(24, PerduLostProperty.DIARY_ITEMS.toSet().size)
+        // reward items" "can be purchased multiples of". Every tier 1-4 of the eleven diary items this cache has.
+        assertEquals(44, PerduLostProperty.DIARY_ITEMS.toSet().size)
+        val families = PerduLostProperty.DIARY_ITEMS.groupBy { DEFINITIONS.get(ItemDef::class.java, it).name.dropLast(2) }
+        assertEquals(11, families.size, families.keys.toString())
+        assertTrue(families.keys.containsAll(listOf("Wilderness sword", "Kandarin headgear", "Western banner", "Morytania legs", "Desert amulet")))
         for (id in PerduLostProperty.DIARY_ITEMS) {
             val entry = PerduLostProperty.ENTRIES.single { it.itemId == id }
             assertEquals(200L, entry.price, "$id costs 200 coins")

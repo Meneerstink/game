@@ -30,8 +30,7 @@ object PerduLostProperty {
      * 200 | Falador shield 200 | Fremennik sea boots 200 | ... | Explorer's ring 200 | ... | Varrock armour 200", and "Lost Property
      * shop" exceptions: "Achievement diary reward items" "can be purchased multiples of". The wiki does not say which tier Perdu
      * returns (UNSOURCED) and this server does not track diary completion, so every tier this cache has (1-4) is on the list; like
-     * every Lost Property item, a tier is offered once the player has been seen with it ([observe]). Kandarin headgear, Desert
-     * amulet, Morytania legs, Wilderness sword, Western banner and Rada's blessing are not in this cache.
+     * every Lost Property item, a tier is offered once the player has been seen with it ([observe]). Rada's blessing is not in this cache.
      */
     const val DIARY_PRICE = 200L
 
@@ -43,7 +42,9 @@ object PerduLostProperty {
             Items.FREMENNIK_SEA_BOOTS_1, Items.FREMENNIK_SEA_BOOTS_2, Items.FREMENNIK_SEA_BOOTS_3, Items.FREMENNIK_SEA_BOOTS_4,
             Items.EXPLORERS_RING_1, Items.EXPLORERS_RING_2, Items.EXPLORERS_RING_3, Items.EXPLORERS_RING_4,
             Items.VARROCK_ARMOUR_1, Items.VARROCK_ARMOUR_2, Items.VARROCK_ARMOUR_3, Items.VARROCK_ARMOUR_4,
-        )
+        ) +
+            (25480..25483) + // Wilderness sword 1-4
+            (25705..25720) // Kandarin headgear, Western banner, Morytania legs and Desert amulet, 1-4 each
 
     val ENTRIES: List<Entry> =
         listOf(
