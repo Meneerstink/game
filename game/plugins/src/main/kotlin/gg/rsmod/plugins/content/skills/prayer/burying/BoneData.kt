@@ -33,6 +33,8 @@ enum class BoneData(
     LONG_BONE(bone = Items.LONG_BONE, experience = 15.1),
     CURVED_BONE(bone = Items.CURVED_BONE, experience = 15.1),
     JOGRE_BONES(bone = Items.JOGRE_BONES, experience = 15.0),
+    // RuneScape Wiki 2011 Burnt jogre bones: "Burying burnt jogre bones gives 16xp in Prayer".
+    BURNT_JOGRE_BONES(bone = Items.BURNT_JOGRE_BONES, experience = 16.0),
     ZOGRE_BONES(bone = Items.ZOGRE_BONES, experience = 22.5),
     SHAIKAHAN_BONES(bone = Items.SHAIKAHAN_BONES, experience = 25.0),
     BABY_DRAGON_BONES(bone = Items.BABYDRAGON_BONES, experience = 30.0),

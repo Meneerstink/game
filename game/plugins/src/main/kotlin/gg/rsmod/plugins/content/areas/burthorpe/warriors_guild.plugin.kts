@@ -272,7 +272,8 @@ listOf(WarriorsGuildAnimator.SHOT_18LB, WarriorsGuildAnimator.SHOT_22LB).forEach
             player.lock = LockState.DELAY_ACTIONS
             player.message(WarriorsGuildAnimator.MSG_SHOT_BREATH)
             player.animate(style.anim)
-            val x = WarriorsGuildAnimator.shotX(player.skills.getCurrentLevel(Skills.STRENGTH), player.runEnergy.toInt(), style, weight)
+            val x = WarriorsGuildAnimator.shotX(player.skills.getCurrentLevel(Skills.STRENGTH), player.runEnergy.toInt(), style, weight, dustedHands = player.attr[WarriorsGuildAnimator.HAND_DUST] == true)
+            player.attr.remove(WarriorsGuildAnimator.HAND_DUST)
             player.runEnergy = (player.runEnergy - WarriorsGuildAnimator.shotEnergy(x)).coerceAtLeast(0.0)
             player.sendRunEnergy(player.runEnergy.toInt())
             wait(3)

@@ -319,9 +319,24 @@ bindTeleport(Items.DRAKANS_MEDALLION, "Teleport", EquipmentType.AMULET, null, ME
  * beside King Narnode on the Grand Tree ground floor. The landing tile is derived from this
  * cache's King Narnode spawn (2466,3497,0), not guessed.
  *
- * Launch deliberately remains separate: it requires an outdoor-only delayed Captain Lamdoo
- * pickup to the top-floor glider and the available source does not establish its exact delay.
+ * Launch (OSRS Wiki "Grand seed pod"): to the top floor of the Grand Tree by glider, only outdoors, 100 Farming experience and no drain;
+ * timing, animation and landing tile from 2009scape GrandSeedPodHandler (Gliders.TA_QUIR_PRIW).
  */
+on_item_option(item = Items.GRAND_SEED_POD, option = "Launch") {
+    if (world.chunks.get(player.tile, createIfNeeded = false)?.isRoofed(player.tile) == true) {
+        player.message("You can only launch the seed pod outdoors.")
+        return@on_item_option
+    }
+    player.canTeleport(TeleportType.GRAND_SEED_POD_LAUNCH) {
+        val slot = player.inventory.getItemIndex(Items.GRAND_SEED_POD, skipAttrItems = false)
+        if (slot == -1 || !player.inventory.remove(Items.GRAND_SEED_POD, beginSlot = slot).hasSucceeded()) {
+            return@canTeleport
+        }
+        player.addXp(Skills.FARMING, 100.0)
+        player.teleport(Tile(2465, 3501, 3), TeleportType.GRAND_SEED_POD_LAUNCH)
+    }
+}
+
 on_item_option(item = Items.GRAND_SEED_POD, option = "Squash") {
     player.canTeleport(TeleportType.GRAND_SEED_POD) {
         val slot = player.inventory.getItemIndex(Items.GRAND_SEED_POD, skipAttrItems = false)

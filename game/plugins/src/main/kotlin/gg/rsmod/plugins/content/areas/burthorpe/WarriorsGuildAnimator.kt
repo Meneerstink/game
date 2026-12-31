@@ -126,6 +126,10 @@ object WarriorsGuildAnimator {
     const val SHOT_18LB = 15664
     const val SHOT_22LB = 15665
 
+    /** Where hands can be dusted with ground ashes, and the dust itself: used up by the next throw (2009scape DustHandListener, ShotPutRoom). */
+    val SHOT_LANES = listOf(gg.rsmod.game.model.Tile(2861, 3553, 1), gg.rsmod.game.model.Tile(2861, 3547, 1))
+    val HAND_DUST = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
+
     /** The three throws, their bonus S and the player's throw animation (Novite ShotputD). */
     enum class Throw(val label: String, val bonus: Int, val anim: Int) {
         STANDING("Standing throw.", 30, 15079),

@@ -32,6 +32,8 @@ enum class PickpocketTarget(
                 Npcs.MAN_24,
                 Npcs.WOMAN_25,
                 Npcs.MAN_170,
+                // RuneScape Wiki "Drunken man": "he is no different than a normal man".
+                Npcs.DRUNKEN_MAN,
                 Npcs.MAN_3223,
                 Npcs.MAN_3225,
                 Npcs.WOMAN_BLOND_LONGSKIRT_3226,
