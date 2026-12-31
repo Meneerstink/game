@@ -17,6 +17,8 @@ import gg.rsmod.plugins.content.skills.agility.shortcut
 
 on_login { PassageForms.refresh(player) }
 
+PassageForms.FROM_THE_ROCK.forEach { (id, tiles) -> world.plugins.setObjApproachDistance(id, tiles) }
+
 // The floor under the rocks of Meiyerditch, for a player who has not started the quest: kicked in once and for good (varbit 2589).
 shortcut(18033, "kick-down") { PassageForms.open(player, 2589) }
 

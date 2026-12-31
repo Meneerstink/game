@@ -74,6 +74,12 @@ object PassageForms {
         if (state(player, ENAKHRAS_LAMENT) != QuestStatus.State.NOT_STARTED) open(player, ENAKHRA_QUEST_ENTRANCE)
     }
 
+    /**
+     * The boat to Meiyerditch lands on a rock in the water, a tile no step leads to or from (Darkan Meiyerditch.java sets the player on the
+     * same tile): the route to the rock and the boat beside it always failed there, so both act from this many tiles away.
+     */
+    val FROM_THE_ROCK = mapOf(17679 to 1, 17955 to 4)
+
     /** The pits under Sophanem are three tiles wide with a wall of their own on both edges: from the south bank to the north bank and back. */
     fun pitLanding(from: Tile, pit: Tile): Tile = Tile(pit.x, if (from.z <= 9193) 9197 else 9193, pit.height)
 
