@@ -146,17 +146,32 @@ SpecialAttacks.register(75, Items.DORGESHUUN_CBOW) {
     }
 }
 
-/* Zanik's crossbow - Defiance: 50%; the bolt deals 30-150 extra damage on top of a normal hit and is stronger against prayer users. */
+/*
+ * Zanik's crossbow - Defiance (RuneScape Wiki, 23 August 2011, in the x10 life points of 667): 50%, "30-150 extra damage against monsters",
+ * "up to 150 extra damage against players who are using prayers or are using god-related equipment" (no minimum). On top of the normal
+ * hit; it used to be a plain hit of at least 20% of the maximum, x1.5 against a praying player.
+ */
 SpecialAttacks.register(50, Items.ZANIKS_CROSSBOW) {
     val victim = target
     player.animate(CombatConfigs.getAttackAnimation(player))
     player.graphic(1714)
     // N3: the crossbow sequence 4230 and graphic 1714 are silent; the crossbow shot sound of a normal shot (RangedCombatStrategy).
     player.playSound(Sfx.CROSSBOW)
-    val praying = victim is Player && (Prayers.isActive(victim, gg.rsmod.plugins.content.mechanics.prayer.Prayer.PROTECT_FROM_MISSILES) || victim.prayerIcon != -1)
-    val bonus = if (praying) 1.5 else 1.0
-    rangedShot(player, victim, damage = bonus, minFraction = 0.2, projectileGfx = 2001)
+    val extra =
+        when {
+            victim !is Player -> world.random(3..15)
+            defianceApplies(victim) -> world.random(0..15)
+            else -> 0
+        }
+    val maxHit = RangedCombatFormula.getMaxHit(player, victim) + extra
+    rangedShot(player, victim, minFraction = extra / maxHit, projectileGfx = 2001, maxHitOverride = { maxHit })
 }
+
+fun defianceApplies(victim: Player): Boolean =
+    gg.rsmod.plugins.content.mechanics.prayer.Prayer.values.any { Prayers.isActive(victim, it) } ||
+        gg.rsmod.plugins.content.mechanics.prayer.AncientCurses.activeCurseDrainEffect(victim) > 0 ||
+        gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.anyActive(victim) ||
+        gg.rsmod.plugins.content.areas.godwars.GodWars.refreshProtection(victim).isNotEmpty()
 
 /* Rune thrownaxe - Chainhit: 10%; the axe ricochets to adjacent targets in multi-way areas. */
 SpecialAttacks.register(10, Items.RUNE_THROWNAXE) {

@@ -22,10 +22,11 @@ SpecialAttacks.register(50, Items.VESTAS_SPEAR, Items.VESTAS_SPEAR_DEG) {
     player.graphic(Gfx.VESTAS_SPEAR_SPECIAL, 0, 0)
     player.playSound(Sfx.CLEAVE)
 
-    // The x1.2 accuracy/damage and the 20 % splash damage are kept from before (not wiki-verified, see audit I-05).
+    // OSRS Wiki "Vesta's spear (Deadman Mode)": "damages up to 16 targets" around the player - no extra accuracy or damage, and no
+    // lower damage for the others. It used to hit x1.2 on the first target and 20% of that on the rest, which no source has.
     val primary = target
-    val maxHit = MeleeCombatFormula.getMaxHit(player, primary, specialAttackMultiplier = 1.2)
-    val accuracy = MeleeCombatFormula.getAccuracy(player, primary, specialAttackMultiplier = 1.2)
+    val maxHit = MeleeCombatFormula.getMaxHit(player, primary)
+    val accuracy = MeleeCombatFormula.getAccuracy(player, primary)
     val landHit = accuracy >= world.randomDouble()
     val delay = 1
     player.dealHit(target = primary, maxHit = maxHit, landHit = landHit, delay = delay, hitType = HitType.MELEE)
@@ -59,9 +60,9 @@ SpecialAttacks.register(50, Items.VESTAS_SPEAR, Items.VESTAS_SPEAR_DEG) {
 
         for (other in targets) {
             // Audit I-05: every extra target gets its own accuracy roll instead of sharing the primary target's.
-            val otherMax = MeleeCombatFormula.getMaxHit(attacker, other, specialAttackMultiplier = 1.2)
-            val otherLands = MeleeCombatFormula.getAccuracy(attacker, other, specialAttackMultiplier = 1.2) >= world.randomDouble()
-            attacker.dealHit(target = other, maxHit = (otherMax * .2), landHit = otherLands, delay = delay, hitType = HitType.MELEE)
+            val otherMax = MeleeCombatFormula.getMaxHit(attacker, other)
+            val otherLands = MeleeCombatFormula.getAccuracy(attacker, other) >= world.randomDouble()
+            attacker.dealHit(target = other, maxHit = otherMax, landHit = otherLands, delay = delay, hitType = HitType.MELEE)
         }
     }
 }
