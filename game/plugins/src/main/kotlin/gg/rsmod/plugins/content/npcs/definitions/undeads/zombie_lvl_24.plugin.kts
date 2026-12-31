@@ -59,6 +59,35 @@ val zombie =
 
 table.register(zombie, *ids)
 
+// SNELPLAN 31-12: the other zombies of this level take their loot from drop-tables.json and missed the charms of the same monster.
+table.registerExtras(
+    table.build {
+        table("Charms") {
+            total(1000)
+            obj(Items.GOLD_CHARM, quantity = 1, slots = 30)
+            obj(Items.GREEN_CHARM, quantity = 1, slots = 17)
+            obj(Items.CRIMSON_CHARM, quantity = 1, slots = 14)
+            obj(Items.BLUE_CHARM, quantity = 1, slots = 2)
+            nothing(slots = 937)
+        }
+    },
+    Npcs.ZOMBIE_5314,
+    Npcs.ZOMBIE_5315,
+    Npcs.ZOMBIE_5317,
+    Npcs.ZOMBIE_5319,
+    Npcs.ZOMBIE_5320,
+    Npcs.ZOMBIE_5321,
+    Npcs.ZOMBIE_5322,
+    Npcs.ZOMBIE_5323,
+    Npcs.ZOMBIE_5324,
+    Npcs.ZOMBIE_5325,
+    Npcs.ZOMBIE_5326,
+    Npcs.ZOMBIE_5327,
+    Npcs.ZOMBIE_6099,
+    Npcs.ZOMBIE_6100,
+    Npcs.ZOMBIE_10378,
+)
+
 
 on_npc_death(*ids) {
     table.getDrop(world, npc.killer() ?: return@on_npc_death, npc.id, npc.tile)

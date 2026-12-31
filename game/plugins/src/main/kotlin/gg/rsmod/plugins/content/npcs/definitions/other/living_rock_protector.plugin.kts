@@ -191,7 +191,7 @@ ids.forEach {
             // TODO: Immuned to Poison
         }
         stats {
-            hitpoints = 2000
+            hitpoints = if (it == Npcs.LIVING_ROCK_STRIKER) 3160 else 2000 // RuneScape Wiki 2011
             attack = 100
             strength = 100
             defence = 100
