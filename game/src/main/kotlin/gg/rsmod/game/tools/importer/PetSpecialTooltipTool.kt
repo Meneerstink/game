@@ -27,6 +27,8 @@ object PetSpecialTooltipTool {
     private const val EVENT_COM = -2147483645
     private const val HIDE_TOOLTIP = 778
     private const val DRESS = 608
+    const val BOX_HEIGHT = 119
+    const val SCROLL_TOP = 78
 
     private const val INT = 0
     private const val STR = 3
@@ -45,6 +47,7 @@ object PetSpecialTooltipTool {
     private const val CC_ONMOUSELEAVE = 1404
     private const val CC_ONMOUSEREPEAT = 1412
     private const val TOSTRING = 4106
+    private const val ADD = 4000
     private const val RETURN = 21
 
     private fun ins(op: Int, value: Int = 0) = ClientScriptEditor.Ins(op, value)
@@ -65,6 +68,17 @@ object PetSpecialTooltipTool {
         check(count.size == 1) { "clientscript $FAMILIAR_TOOLTIP: ${count.size} scroll counts - refusing to guess" }
         for (i in 0..6) script.code[count[0] + i] = text("")
         script.code[count[0] + 7] = ins(JOIN, 7)
+        // The box is always as high as the Steel titan's (his photo), so it never cuts the pet's name in half; the scroll stands in the middle of what is left.
+        val height =
+            script.find(INT to 2, 33 to 11, ADD to null, 33 to 12, ADD to null, INT to 32, ADD to null, INT to 14, ADD to null, INT to 2, ADD to null, 34 to 13)
+        check(height.size == 1) { "clientscript $FAMILIAR_TOOLTIP: ${height.size} box heights - refusing to guess" }
+        script.code[height[0]] = ins(INT, BOX_HEIGHT)
+        for (i in listOf(1, 3, 5, 7, 9)) script.code[height[0] + i] = ins(INT, 0)
+        val place = script.find(33 to 16, 33 to 14, INT to 2, ADD to null, 33 to 11, ADD to null, 33 to 12, ADD to null, INT to 0, INT to 0)
+        check(place.size == 1) { "clientscript $FAMILIAR_TOOLTIP: ${place.size} scroll places - refusing to guess" }
+        script.code[place[0] + 2] = ins(INT, SCROLL_TOP)
+        script.code[place[0] + 4] = ins(INT, 0)
+        script.code[place[0] + 6] = ins(INT, 0)
         return script.encode()
     }
 
