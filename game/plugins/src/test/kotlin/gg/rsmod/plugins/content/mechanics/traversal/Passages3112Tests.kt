@@ -95,8 +95,8 @@ class Passages3112Tests {
             val landing = Tile(row.to!!.x, row.to!!.z, row.to!!.height)
             val back =
                 table.filter { other ->
-                    val at = Tile(other.tile!!.x, other.tile!!.z, other.tile!!.height)
-                    val to = Tile(other.to!!.x, other.to!!.z, other.to!!.height)
+                    val at = other.tile?.let { Tile(it.x, it.z, it.height) } ?: return@filter false
+                    val to = other.to?.let { Tile(it.x, it.z, it.height) } ?: return@filter false
                     at.height == landing.height && at.isWithinRadius(landing, 6) && to.height == source.height && to.isWithinRadius(source, 6) &&
                         placed(other.id, at) != null
                 }
