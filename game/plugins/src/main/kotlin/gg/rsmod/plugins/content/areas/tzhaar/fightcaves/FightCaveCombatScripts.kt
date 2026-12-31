@@ -27,15 +27,24 @@ import gg.rsmod.plugins.content.combat.strategy.RangedCombatStrategy
  * - Tz-Kih: melee that drains prayer by the damage dealt.
  * - Tz-Kek: melee; recoils 10 damage on melee attackers; splits into two on death (FightCaves).
  * - Tok-Xil: melee in range, otherwise ranged (anim 9243, projectile 1616).
- * - Yt-MejKot: hard melee; heals weakened nearby TzHaar (anim 9249, gfx 444).
+ * - Yt-MejKot: hard melee; heals weakened nearby TzHaar (anim 9249, gfx 444). OSRS Wiki: "up to 10 hitpoints to itself or any adjacent
+ *   monster who's health has dropped below half", "it can only heal when it's standing on a tile adjacent the player"; it replaces an attack.
  * - Ket-Zek: melee in range, otherwise magic (anim 9266, gfx 1622 / proj 1623 / impact 1624).
  * - TzTok-Jad: melee (9277) when adjacent, otherwise ranged stomp (9276, gfx 1625, impact 451)
  *   or magic (9300, gfx 1626, proj 1627). Both deliberately telegraphed with a long delay so the
  *   matching protection prayer negates them.
- * - Yt-HurKot: heals Jad; attacks the player only when attacked.
+ * - Yt-HurKot: heals Jad, OSRS Wiki (Mod Ash): "a flat +5 (per NPC), running every 4 ticks", also in combat with the player while within
+ *   5 tiles of Jad; attacks the player only when attacked. (Both heals were the x10 figures until 31-12: 100 and 50.)
  */
 object FightCaveCombatScripts {
     const val GFX_HEAL = 444
+    const val MEJKOT_HEAL = 10
+    const val HURKOT_HEAL = 5
+    const val HURKOT_HEAL_RANGE = 5
+    const val HURKOT_HEAL_TICKS = 4
+
+    /** Jad bites every 4 ticks; his ranged and magic attacks take his normal 8 (OSRS Wiki "TzTok-Jad"). */
+    const val JAD_MELEE_TICKS = 4
 
     private fun melee(npc: Npc, target: Pawn, max: Double, style: StyleType = StyleType.CRUSH, delay: Int = 1, onHit: (Int) -> Unit = {}) {
         npc.prepareAttack(CombatClass.MELEE, style, WeaponStyle.AGGRESSIVE)
@@ -110,13 +119,15 @@ object FightCaveCombatScripts {
             val world = npc.world
             while (it.awaitAttackDelay(npc) && npc.canEngageCombat(target)) {
                 npc.facePawn(target)
-                val weakened = nearbyWeakened(npc)
-                if (weakened != null) {
-                    npc.animate(9249)
-                    weakened.graphic(GFX_HEAL)
-                    weakened.setCurrentLifepoints((weakened.getCurrentLifepoints() + 100).coerceAtMost(weakened.getMaximumLifepoints()))
-                } else if (npc.moveToAttackRange(it, target, distance = 1, projectile = false)) {
-                    melee(npc, target, 25.0)
+                if (npc.moveToAttackRange(it, target, distance = 1, projectile = false)) {
+                    val weakened = nearbyWeakened(npc)
+                    if (weakened != null) {
+                        npc.animate(9249)
+                        weakened.graphic(GFX_HEAL)
+                        weakened.setCurrentLifepoints((weakened.getCurrentLifepoints() + MEJKOT_HEAL).coerceAtMost(weakened.getMaximumLifepoints()))
+                    } else {
+                        melee(npc, target, 25.0)
+                    }
                 }
                 npc.postAttackLogic(target)
                 it.wait(npc.combatDef.attackSpeed)
@@ -147,7 +158,7 @@ object FightCaveCombatScripts {
                 npc.facePawn(target)
                 val distance = npc.getFrontFacingTile(target).getDistance(target.tile)
                 if (distance <= 1 && world.random(1) == 0) {
-                    melee(npc, target, 54.0, StyleType.STAB)
+                    melee(npc, target, 55.0, StyleType.STAB)
                 } else if (npc.moveToAttackRange(it, target, distance = 14, projectile = true)) {
                     npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
                     npc.animate(9266)
@@ -181,13 +192,18 @@ object FightCaveCombatScripts {
                 npc.facePawn(target)
                 FightCaves.sessionFor(npc)?.let { FightCaves.checkJadHealers(it) }
                 val distance = npc.getFrontFacingTile(target).getDistance(target.tile)
+                var pause = npc.combatDef.attackSpeed
                 when {
-                    distance <= 1 && world.random(2) == 0 -> melee(npc, target, MAX_HIT, StyleType.STAB, delay = 1)
+                    distance <= 1 && world.random(2) == 0 -> {
+                        melee(npc, target, MAX_HIT, StyleType.STAB, delay = 1)
+                        npc.attr[gg.rsmod.plugins.content.combat.Combat.ATTACK_DELAY_OVERRIDE] = JAD_MELEE_TICKS
+                        pause = JAD_MELEE_TICKS
+                    }
                     world.random(1) == 0 -> rangedAttack(npc, target)
                     else -> magicAttack(npc, target)
                 }
                 npc.postAttackLogic(target)
-                it.wait(npc.combatDef.attackSpeed)
+                it.wait(pause)
                 target = npc.getCombatTarget() ?: break
             }
             npc.resetFacePawn()
@@ -233,17 +249,18 @@ object FightCaveCombatScripts {
             healer.followRadius = 6
             world.queue {
                 while (healer.isSpawned() && !healer.isDead() && jad.isSpawned() && !jad.isDead()) {
-                    if (healer.getCombatTarget() == null) {
-                        if (!healer.tile.isWithinRadius(jad.getCentreTile(), 4)) {
-                            healer.walkTo(this, world.findRandomTileAround(jad.getCentreTile(), radius = 3) ?: jad.tile)
-                        } else if (jad.getCurrentLifepoints() < jad.getMaximumLifepoints()) {
+                    val free = healer.getCombatTarget() == null
+                    if (free && !healer.tile.isWithinRadius(jad.getCentreTile(), 4)) {
+                        healer.walkTo(this, world.findRandomTileAround(jad.getCentreTile(), radius = 3) ?: jad.tile)
+                    } else if (jad.getCurrentLifepoints() < jad.getMaximumLifepoints() && healer.tile.isWithinRadius(jad.getCentreTile(), HURKOT_HEAL_RANGE)) {
+                        if (free) {
                             healer.faceTile(jad.getCentreTile())
                             healer.animate(9254)
-                            jad.graphic(GFX_HEAL)
-                            jad.setCurrentLifepoints((jad.getCurrentLifepoints() + 50).coerceAtMost(jad.getMaximumLifepoints()))
                         }
+                        jad.graphic(GFX_HEAL)
+                        jad.setCurrentLifepoints((jad.getCurrentLifepoints() + HURKOT_HEAL).coerceAtMost(jad.getMaximumLifepoints()))
                     }
-                    wait(4)
+                    wait(HURKOT_HEAL_TICKS)
                 }
             }
         }

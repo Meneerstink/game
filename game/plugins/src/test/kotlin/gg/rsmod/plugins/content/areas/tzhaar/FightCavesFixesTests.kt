@@ -72,6 +72,16 @@ class FightCavesFixesTests {
     }
 
     @Test
+    fun `the healers come below 150 and heal 5, a dead one only comes back after Jad was healed to full (OSRS Wiki)`() {
+        assertEquals(0, FightCaves.healersDue(150, false, 0))
+        assertEquals(4, FightCaves.healersDue(149, false, 0))
+        assertEquals("this set is out", 0, FightCaves.healersDue(100, true, 1))
+        assertEquals("after a full heal only the dead ones", 3, FightCaves.healersDue(149, false, 1))
+        val scripts = File("$src/FightCaveCombatScripts.kt").readText()
+        assertTrue(scripts.contains("const val HURKOT_HEAL = 5") && scripts.contains("const val MEJKOT_HEAL = 10"))
+    }
+
+    @Test
     fun `FIGHTCAVES-CONTROLE - logout between waves saves the next wave, mid-wave the current one`() {
         assertEquals(6, FightCaves.resumeWave(session(5, pending = 6)))
         assertEquals(5, FightCaves.resumeWave(session(5)))

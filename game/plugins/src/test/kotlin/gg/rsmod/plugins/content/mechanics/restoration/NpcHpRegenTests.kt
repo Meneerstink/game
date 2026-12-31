@@ -21,6 +21,7 @@ class NpcHpRegenTests {
     fun `donor rates - default 100, Count Draynor 5, every ToA npc 0`() {
         assertEquals(100, NpcHpRegen.rate(1))
         assertEquals(5, NpcHpRegen.rate(Npcs.COUNT_DRAYNOR))
+        assertEquals(20, NpcHpRegen.rate(Npcs.CORPOREAL_BEAST))
         // toa_het.toml npc.akkha_spawn 11789, npc.toa_het_goal 11706; toa_wardens.toml wardens 11753..11767; toa_apmeken npc.toa_baba 11778.
         for (id in listOf(11789, 11706, 11753, 11767, 11778, 11690, 11805)) assertEquals(0, NpcHpRegen.rate(id), "ToA npc $id")
         assertEquals(104, NpcHpRegen.TOA_NO_REGEN.size)

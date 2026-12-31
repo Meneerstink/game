@@ -49,7 +49,7 @@ import java.lang.ref.WeakReference
  *   stab attack style." Magic deals full damage. Corpbane = the OSRS Wiki "Corpbane weapons" list ([CORPBANE_WEAPONS]).
  * - Regeneration + stomp share one 7-tick timer (OSRS Wiki Strategies): stomp every player underneath; empty lair heals 75, then
  *   +10 cumulatively per tick (75, 85, ...); full heal once nobody has attacked it for 300 ticks; 8+ players restore 25 + 5 per
- *   player (Void; the wiki names only the 5 per player). SOURCE_GAP: drained-stat regeneration every 20 ticks not built here.
+ *   player (Void; the wiki names only the 5 per player). Drained stats: one level every 20 ticks (NpcHpRegen).
  * - Dark energy core (OSRS Wiki "Dark energy core", 2026-09-14; visuals from Void spawnDarkCore): 1/8 chance after a hit
  *   of 32+ or when the beast attacks below 1,000 hitpoints, one core at a time. It flies to a player (proj 1828) and every
  *   2 ticks (12 while poisoned, Void value: SOURCE_GAP) deals 5-13 to every player in its 3x3 area, healing the beast 50%
