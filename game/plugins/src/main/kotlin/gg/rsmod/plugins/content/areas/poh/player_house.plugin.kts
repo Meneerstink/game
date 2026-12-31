@@ -212,6 +212,7 @@ on_timer(PlayerHouse.DUMMY_SPAWN_TIMER) {
     PohMenagerie.refreshPets(player)
     PohDummies.refresh(player)
     PohDungeon.refresh(player)
+    PohCapeHanger.refresh(player)
 }
 
 /*

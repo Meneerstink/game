@@ -75,6 +75,7 @@ object PohConstruct {
             if (PohCostume.handles(obj.id)) return PohCostume.handle(player, obj, option)
             if (PohSuperiorGarden.handles(obj.id)) return PohSuperiorGarden.handle(player, obj, option)
             if (PohGallery.handles(obj.id)) return PohGallery.handle(player, obj, option)
+            if (PohCapeHanger.handles(obj.id)) return PohCapeHanger.handle(player, obj, option)
             if (option == "scry" || (option == "upgrade" && obj.id in TOOL_RACKS)) {
                 player.queue { if (option == "scry") PohFurnitureUse.scry(this, obj) else upgradePiece(this, obj) }
                 return true

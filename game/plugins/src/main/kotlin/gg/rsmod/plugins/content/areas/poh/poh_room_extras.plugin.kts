@@ -9,3 +9,10 @@ PohRoomExtras.BALLS.keys.forEach { ball ->
         }
     }
 }
+
+// The achievement gallery's cape hanger: a cape or its hood used on it.
+PohCapeHanger.MOUNTED.flatMap { listOfNotNull(it.cape, it.hood) }.distinct().forEach { cape ->
+    on_item_on_obj(obj = PohCapeHanger.HANGER, item = cape) {
+        PohCapeHanger.mount(player, player.getInteractingGameObj(), cape)
+    }
+}

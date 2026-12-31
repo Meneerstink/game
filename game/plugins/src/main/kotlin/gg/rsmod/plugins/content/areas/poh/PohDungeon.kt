@@ -40,7 +40,7 @@ object PohDungeon {
     val ANIMS: Map<Int, Triple<Int, Int, Int>> =
         mapOf(
             3582 to Triple(6562, 6563, 6564),
-            3584 to Triple(1158, -1, -1),
+            3584 to Triple(1158, 285, 287),
             3591 to Triple(1341, 1340, 1342),
             3592 to Triple(9245, 9242, 9239),
             3593 to Triple(64, 65, 67),

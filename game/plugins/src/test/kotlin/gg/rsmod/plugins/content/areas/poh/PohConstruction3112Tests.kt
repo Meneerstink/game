@@ -179,4 +179,21 @@ class PohConstruction3112Tests {
             assertEquals(unlit, PohRoomExtras.LIT_PIECES[lit])
         }
     }
+
+    @Test
+    fun `every cape of the hanger has its own mounted object that can be admired and taken`() {
+        val world = BacklogBundleWorld.world
+        PohCapeHanger.MOUNTED.forEach { m ->
+            val loc = world.definitions.get(gg.rsmod.game.fs.def.ObjectDef::class.java, m.loc)
+            val cape = world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, m.cape)
+            assertTrue(loc.name.startsWith("Mounted "), "${m.loc} ${loc.name} for ${cape.name}")
+            assertTrue("Admire" in loc.options && "Take" in loc.options, loc.name)
+            // The first word tells the skill: "Mounted Attack Cape (t)" - "Attack cape (t)".
+            if (m.cape in 9747..9812) assertEquals("(t)" in cape.name, "(t)" in loc.name, cape.name)
+            loc.options.filterNotNull().filter { it.isNotEmpty() && it != "Admire" && it != "Take" }.forEach { option ->
+                val known = PohCapeHanger.optionOf(cape, option.lowercase()) != null || (option == "Teleport" && "Fishing Guild" in cape.inventoryMenu)
+                assertTrue(known, "${loc.name}: $option does nothing")
+            }
+        }
+    }
 }
