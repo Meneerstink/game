@@ -112,8 +112,8 @@ object RemoteFarm {
         val raw = player.getVarbit(bin.varbit)
         return when (CompostBinState.values().firstOrNull { raw in it.varbits }) {
             CompostBinState.Empty -> "Is empty"
-            CompostBinState.FillingCompost, CompostBinState.FillingSuperCompost -> "Is being filled"
-            CompostBinState.ClosedFermentingCompost, CompostBinState.ClosedFermentingSupercompost -> "Is rotting"
+            CompostBinState.FillingCompost, CompostBinState.FillingSuperCompost, CompostBinState.FillingTomatoes -> "Is being filled"
+            CompostBinState.ClosedFermentingCompost, CompostBinState.ClosedFermentingSupercompost, CompostBinState.ClosedFermentingTomatoes -> "Is rotting"
             null -> ""
             else -> "<col=00ff00>Is ready"
         }

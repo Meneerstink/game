@@ -154,6 +154,10 @@ class FarmingManager(
         compostBins[compostBin]!!.empty()
     }
 
+    fun takeTomato(compostBin: CompostBin) {
+        compostBins[compostBin]!!.takeTomato()
+    }
+
     /** Fruit still growing back and a rotting compost bin need the later farming ticks too. */
     fun everythingAtRest(): Boolean = patches.values.all { it.atRest } && compostBins.values.none { it.isFermenting }
 

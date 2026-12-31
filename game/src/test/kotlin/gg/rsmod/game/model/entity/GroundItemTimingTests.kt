@@ -62,6 +62,20 @@ class GroundItemTimingTests {
     }
 
     @Test
+    fun `an item dropped to be public at once is so in the next cycle, a private one never and it despawns on its own time`() {
+        val sword = GroundItem(WHIP, 1, Tile(3205, 3200), owner).also { it.publicCycles = 0 }
+        val food = GroundItem(WHIP, 1, Tile(3206, 3200), owner).also { it.staysPrivate = true; it.despawnCycles = 25 }
+        world.spawn(sword); world.spawn(food)
+        cycles(1)
+        assertTrue(sword.isPublic(), "a drop in the Wilderness: everyone at once")
+        cycles(23)
+        assertTrue(world.isSpawned(food) && !food.isPublic(), "food stays with the one who dropped it")
+        cycles(1)
+        assertFalse(world.isSpawned(food), "and is gone after 15 seconds")
+        assertTrue(world.isSpawned(sword))
+    }
+
+    @Test
     fun `a never-public item stays with its owner and still despawns`() {
         GroundItem.neverPublic = { it == WHIP }
         try {

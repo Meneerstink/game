@@ -235,6 +235,14 @@ fun initializeCompostBins() {
                 }
             }
         }
+
+        if (if_obj_has_option(it.id, "take-tomato")) {
+            on_obj_option(it.id, "take-tomato") {
+                if (checkAvailability(player)) {
+                    findCompostBin(player)?.let(player.farmingManager()::takeTomato)
+                }
+            }
+        }
     }
 }
 

@@ -20,6 +20,9 @@ on_item_on_obj(Objs.BEEHIVE, Items.INSECT_REPELLENT) {
 on_obj_option(Objs.BEEHIVE, "Take-from") {
     MerlinsCrystal.takeWax(player, player.getInteractingGameObj().tile)
 }
+on_obj_option(Objs.BEEHIVE, "Take-honey") {
+    MerlinsCrystal.takeHoney(player)
+}
 on_item_on_obj(Objs.BEEHIVE, Items.BUCKET) {
     MerlinsCrystal.takeWax(player, player.getInteractingGameObj().tile)
 }

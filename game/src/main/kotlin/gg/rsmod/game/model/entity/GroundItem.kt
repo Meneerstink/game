@@ -59,12 +59,16 @@ class GroundItem private constructor(
     /** N503: when this item despawns, counted from its appearance like [currentCycle]; null = the world's despawn delay. */
     var despawnCycles: Int? = null
 
+    /** This one stays with its owner until it disappears, although the item is tradeable (food and potions dropped in the Wilderness). */
+    var staysPrivate = false
+
     fun publicAt(world: World): Int = publicCycles ?: world.gameContext.gItemPublicDelay
 
     fun despawnAt(world: World): Int = despawnCycles ?: world.gameContext.gItemDespawnDelay
 
     /** N503: two stacks only merge on the ground when they would also disappear at the same moment. */
-    fun sameTiming(other: GroundItem): Boolean = publicCycles == other.publicCycles && despawnCycles == other.despawnCycles
+    fun sameTiming(other: GroundItem): Boolean =
+        publicCycles == other.publicCycles && despawnCycles == other.despawnCycles && staysPrivate == other.staysPrivate
 
     internal val attr = EnumMap<ItemAttribute, Int>(ItemAttribute::class.java)
 
