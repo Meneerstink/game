@@ -33,4 +33,14 @@ class PetSpecialTooltipTests {
         }
         assertEquals("Guthan's next attack will heal him for ${BarrowsPets.GUTHAN_HEAL} hitpoints", PetSpecialTooltip.ALL.getValue(BarrowsPets.Brother.GUTHAN).description)
     }
+
+    /** Three pets have another name in the game than their constant (Backstabber, Loose Cannon, Slow Death); the sentence uses the name the player sees. */
+    @Test
+    fun `a sentence that starts with a name starts with the pet's own`() {
+        val general = setOf("His", "He", "The")
+        PetSpecialTooltip.ALL.forEach { (pet, text) ->
+            val first = text.description.substringBefore(' ').substringBefore("'s").trimEnd('\'')
+            assertTrue(first in general || first.lowercase() in pet.petName.lowercase(), "${pet.petName}: ${text.description}")
+        }
+    }
 }
