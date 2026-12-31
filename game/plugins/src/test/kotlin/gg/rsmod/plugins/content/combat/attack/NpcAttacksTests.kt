@@ -81,7 +81,7 @@ class NpcAttacksTests {
     }
 
     @Test
-    fun `Kalphite Queen attacks equal Void kalphite combat toml`() {
+    fun `Kalphite Queen attacks equal Void kalphite combat toml with the OSRS rules`() {
         val kq = assertNotNull(NpcAttacks.rowFor(Npcs.KALPHITE_QUEEN))
         val attacks = kq.attacks.associateBy { it.id }
         assertEquals(setOf("melee", "claws", "range", "magic"), attacks.keys)
@@ -92,7 +92,16 @@ class NpcAttacksTests {
         attacks.getValue("range").let {
             assertEquals(10, it.range)
             assertEquals(288, it.projectiles.single().id) // kaplhite_queen_spines
-            assertEquals("kalphite_queen_lair", it.multiTargetArea?.name) // spines hit everyone in the lair
+            // OSRS Wiki: "If there are players close to the person being targeted with this attack they will also be hit".
+            assertEquals(Triple(null, 1, 1), Triple(it.multiTargetArea, it.multiTargetRadius, it.multiRadius))
+            assertEquals(listOf("prayer" to 1), it.drains.map { d -> d.skill to d.max })
+        }
+        // OSRS Wiki: "Her Magic and Ranged attacks will always land as successful hits", both forms; magic "bounces from player to player".
+        for (id in listOf(Npcs.KALPHITE_QUEEN, Npcs.KALPHITE_QUEEN_1160)) {
+            NpcAttacks.rowFor(id)!!.attacks.forEach {
+                assertEquals(it.id != "range" && it.id != "magic", it.hits.single().accuracyRoll, "$id ${it.id}")
+                assertEquals(if (it.id == "magic") 1 else 0, it.chainRadius, "$id ${it.id}")
+            }
         }
         attacks.getValue("magic").let {
             assertEquals(listOf(278), it.gfx.map { g -> g.id }) // lightning cast

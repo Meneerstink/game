@@ -447,6 +447,7 @@ fun Pawn.dealHit(
         hit.addAction {
             if (hit.hitmarks.any { it.damage > 0 }) gg.rsmod.plugins.content.mechanics.deadman.UndeadThralls.recordDamage(owner, target)
             gg.rsmod.plugins.content.items.jewellery.SilverJewellery.onHitLanded(owner, target) // Efaritay's aid charge
+            gg.rsmod.plugins.content.bosses.KalphiteCocoons.onQueenHit(owner, target)
         }
     }
     // RUNELITE-PLUGINS-12/10 PvP Performance Tracker: every player-on-player attack; its damage when the hitsplat lands.

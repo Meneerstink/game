@@ -146,6 +146,8 @@ object NpcAttacks {
         @SerializedName("multi_target_area") val multiTargetArea: Area? = null,
         @SerializedName("multi_target_radius") val multiTargetRadius: Int = 0,
         @SerializedName("multi_radius") val multiRadius: Int = 0,
+        /** The attack jumps on from its target to the nearest player not hit yet within this many tiles, and so on ([chain]); 0 = no jump. */
+        @SerializedName("chain_radius") val chainRadius: Int = 0,
         @SerializedName("impact_anim") val impactAnim: Int = -1,
         @SerializedName("impact_gfx") val impactGfx: List<Gfx> = emptyList(),
         @SerializedName("impact_sounds") val impactSounds: List<Sound> = emptyList(),
@@ -508,7 +510,11 @@ object NpcAttacks {
             "npcattack npc=${npc.id}#${npc.index} section=${attack.id} anim=$anim primary=${primaryTarget.entityType}#${primaryTarget.index} " +
                 "targets=${targetSet.joinToString(",") { "${it.entityType}#${it.index}" }} cycle=${npc.world.currentCycle}"
         }
+        var previous: Pawn? = null
         for (target in targetSet) {
+            // A jumping attack flies on from the player it hit before ([chain]).
+            val from = previous?.takeIf { attack.chainRadius != 0 }?.tile
+            previous = target
             val targetHeight = heightOf(target)
             if (attack.targetAnim >= 0) {
                 target.animate(attack.targetAnim)
@@ -523,7 +529,7 @@ object NpcAttacks {
 
             val delays = IntArray(attack.projectiles.size)
             attack.projectiles.forEachIndexed { i, p ->
-                delays[i] = if (p.id < 0) p.delay ?: 0 else shoot(npc, row, attack, p, target, targetHeight)
+                delays[i] = if (p.id < 0) p.delay ?: 0 else shoot(npc, row, attack, p, target, targetHeight, from)
             }
 
             var landed = false
@@ -621,6 +627,7 @@ object NpcAttacks {
         attack: Attack,
     ): Set<Pawn> {
         if (gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach.isBreachNpc(npc)) return breachTargets(npc, target, attack)
+        if (attack.chainRadius != 0) return chain(npc, target, attack.chainRadius)
         val area = attack.multiTargetArea
         if (area == null) {
             return when {
@@ -635,6 +642,26 @@ object NpcAttacks {
         npc.world.players.forEach { if (!it.isDead() && area.holds(it.tile)) set.add(it) }
         return set
     }
+
+    /**
+     * The Kalphite Queen's magic: "bounces from player to player" (OSRS Wiki). TSPS-241 Encounter.KalphiteQueen: each jump goes to a player
+     * within one tile of the last one hit and within ten tiles of the queen, nobody twice. Only in multi-way combat.
+     */
+    internal fun chain(
+        npc: Npc,
+        target: Pawn,
+        radius: Int,
+    ): Set<Pawn> {
+        val set = linkedSetOf(target)
+        if (!target.tile.isMulti(npc.world)) return set
+        var last = target
+        while (true) {
+            last = around(npc, last, last.tile, 1, radius).firstOrNull { it !in set && it.tile.getDistance(npc.tile) <= CHAIN_REACH } ?: return set
+            set += last
+        }
+    }
+
+    private const val CHAIN_REACH = 10
 
     private fun Area.holds(t: Tile): Boolean = t.height == level && t.x in minX..maxX && t.z in minZ..maxZ
 
@@ -714,11 +741,13 @@ object NpcAttacks {
         p: Proj,
         target: Pawn,
         targetHeight: Int,
+        from: Tile? = null,
     ): Int {
         val size = npc.getSize()
-        val explicitOrigin = attack.originX != 0 || attack.originY != 0
+        val explicitOrigin = from == null && (attack.originX != 0 || attack.originY != 0)
         val source =
             when {
+                from != null -> from
                 attack.projectileOrigin == "centre" -> {
                     val half = size / 2
                     val cx = npc.tile.x + half

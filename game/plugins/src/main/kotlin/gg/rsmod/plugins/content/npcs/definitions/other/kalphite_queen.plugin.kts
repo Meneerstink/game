@@ -151,6 +151,11 @@ on_npc_death(SECOND_FORM) {
 on_npc_death(FIRST_FORM) {
     val second = Npc(SECOND_FORM, Tile(npc.tile), world).also { it.respawnOverride = false }
     world.spawn(second)
+    // OSRS Wiki: "If stat-draining special attacks are used on her first form, the stat reductions will carry over to the second form."
+    for (skill in 0 until minOf(npc.stats.nStats, second.stats.nStats)) {
+        val lost = npc.stats.getMaxLevel(skill) - npc.stats.getCurrentLevel(skill)
+        if (lost > 0) second.stats.setCurrentLevel(skill, (second.stats.getMaxLevel(skill) - lost).coerceAtLeast(0))
+    }
     second.graphic(1055)
     second.animate(6270)
 }
