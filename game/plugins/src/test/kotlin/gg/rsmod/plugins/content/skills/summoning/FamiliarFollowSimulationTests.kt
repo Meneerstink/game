@@ -240,9 +240,11 @@ class FamiliarFollowSimulationTests {
      * `Familiar.processNPC`): the familiar left on the other side is not teleported while it is within 15 tiles - no "every second"
      * teleport, no sound; RS gives "Call Follower" for this - and it does not wander off along the wall while it waits (its body never
      * gets further from its standing owner). When the owner crawls back it simply follows again.
+     * PET-GEBOUW-IN (owner 2026-12-31: his pet stayed outside a building): a follower that is shut out for three ticks now comes to its
+     * owner - once per crossing, never every second.
      */
     @Test
-    fun `a familiar left behind a wall by a shortcut waits without teleporting and follows again`() {
+    fun `a familiar left behind a wall by a shortcut comes to its owner once and follows again`() {
         for (id in listOf(Npcs.WAR_TORTOISE, Npcs.STEEL_TITAN, Npcs.BEAVER)) {
             val moves = mutableListOf<Move>()
             moves += walk(Tile(3136, 3513), Tile(3138, 3516))
@@ -261,7 +263,7 @@ class FamiliarFollowSimulationTests {
             moves += Move.Jump(Tile(3138, 3516))
             moves += walk(Tile(3138, 3516), Tile(3136, 3513))
             val run = simulate(id, Tile(3136, 3513), moves, MovementQueue.StepType.FORCED_WALK, idleTicksAtEnd = 15)
-            assertEquals(0, run.teleports, "npc $id: no teleport within 15 tiles\n" + run.summary())
+            assertTrue(run.teleports in 1..2, "npc $id: comes over once per crossing\n" + run.summary())
             val waiting = run.gaps.subList(waitFrom, waitTo)
             assertTrue(waiting.zipWithNext().all { (a, b) -> b <= a }, "npc $id: never walks away from its waiting owner $waiting\n" + run.summary())
             assertTrue(run.finalGap <= 1, "npc $id: follows again once the owner is back\n" + run.summary())

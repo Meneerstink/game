@@ -72,11 +72,16 @@ object PohDungeon {
     private const val SPIKE_GFX = 615
     private const val MAN_GFX = 616
     private const val MARBLE_GFX = 620
-    private const val SPIKE_ANIM = 3628
-    private const val MAN_ANIM = 3629
-    private const val TANGLE_ANIM = 3631
-    private const val TANGLE_END_ANIM = 3632
-    private const val MARBLE_ANIM = 3637
+    // The human side of each trap: human_spike_trap_hit / _miss, human_man_trap_hit, human_plant_trap_hit_start / _loop / _end, human_marble_trap_hit.
+    private const val SPIKE_ANIM = 3626
+    private const val AVOID_ANIM = 3627
+    private const val MAN_ANIM = 3630
+    private const val TANGLE_ANIM = 3634
+    private const val TANGLE_LOOP_ANIM = 3636
+    private const val TANGLE_END_ANIM = 3635
+    private const val MARBLE_ANIM = 3639
+    private const val PICK_ANIM = 3692
+    private const val FORCE_ANIM = 3693
     private const val PULL_ANIM = 3611
 
     // Sounds by their official names (RuneLite SoundEffectID / osrs-dumps synth.sym).
@@ -249,6 +254,7 @@ object PohDungeon {
     ) {
         if (player.world.random(199) < player.skills.getCurrentLevel(Skills.AGILITY)) {
             sound(player, if (trap == Trap.MARBLE) POH_MARBLES_AVOID else POH_MAN_TRAP_AVOID)
+            player.animate(AVOID_ANIM)
             player.message("You avoid the trap.")
             return
         }
@@ -277,7 +283,10 @@ object PohDungeon {
                 player.lock = LockState.DELAY_ACTIONS
                 player.world.queue {
                     wait(2)
-                    if (player.isOnline) player.graphic(TANGLE_LOOP_GFX)
+                    if (player.isOnline) {
+                        player.animate(TANGLE_LOOP_ANIM)
+                        player.graphic(TANGLE_LOOP_GFX)
+                    }
                     wait(TANGLE_TICKS - 2)
                     if (player.isOnline) {
                         player.animate(TANGLE_END_ANIM)
@@ -363,6 +372,7 @@ object PohDungeon {
         val low = if (withPick) lock.pickLow else lock.low
         val high = if (withPick) lock.pickHigh else lock.high
         val chance = low + (high - low) * (player.skills.getCurrentLevel(skill).coerceAtMost(99) - 1) / 98
+        player.animate(if (skill == Skills.THIEVING) PICK_ANIM else FORCE_ANIM)
         player.playSound(if (skill == Skills.THIEVING) UNLOCK else POH_FORCE_DOOR)
         if (player.world.randomDouble() * 100 >= chance) {
             player.message(if (skill == Skills.THIEVING) "You fail to pick the lock." else "You fail to force the door open.")

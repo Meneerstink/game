@@ -100,7 +100,7 @@ object PohConstruct {
             player.queue { buildFurniture(this, found.first, found.second) }
             return true
         }
-        if (option == REMOVE && (PohFurniture.PIECE_IDS.containsKey(obj.id) || obj.id in PohFurnitureUse.PORTALS)) {
+        if (option == REMOVE && (PohFurniture.PIECE_IDS.containsKey(obj.id) || obj.id in PohFurnitureUse.PORTALS || obj.id in PohRoomExtras.LIT_PIECES)) {
             val found = PohRooms.spotAt(player, obj, matchLoc = false) ?: return false
             if (PohRooms.furniture(player)[found.second.key(found.first)] == null) return false
             player.queue { removeFurniture(this, found.first, found.second) }
@@ -616,7 +616,7 @@ object PohConstruct {
         targets.forEach { (s, _) ->
             val id = built[s.key(room)]?.let { PohRooms.placedObj(it, style, PohHeraldry.crestIndex(player)) }
             if (id != null) {
-                PohRooms.objectsAt(world, s.pieceTile(world, id)).filter { it.id == id }.forEach { world.remove(it) }
+                PohRooms.objectsAt(world, s.pieceTile(world, id)).filter { it.id == id || PohRoomExtras.LIT_PIECES[it.id] == id }.forEach { world.remove(it) }
             }
             world.spawn(DynamicObject(s.loc, s.type, s.houseRot, s.tile))
             PohRooms.setFurniture(player, s.key(room), null)

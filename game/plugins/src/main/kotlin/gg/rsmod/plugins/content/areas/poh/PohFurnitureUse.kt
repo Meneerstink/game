@@ -365,6 +365,42 @@ object PohFurnitureUse {
         }
     }
 
+    /**
+     * The scrying pool: where one of the room's directed portals leads, and how many players are about there (OSRS: "You see 3 adventurers
+     * in the area."). OSRS also shows the place itself; the player stays at the pool here.
+     */
+    internal suspend fun scry(
+        task: QueueTask,
+        pool: GameObject,
+    ) {
+        val player = task.player
+        if (PlayerHouse.isBuildMode(player)) {
+            player.message("You cannot use the scrying pool while in building mode.")
+            return
+        }
+        val room = PohRooms.builtAt(player, pool.tile) ?: return
+        val corner = PlayerHouse.cellCorner(pool.tile) ?: return
+        val places =
+            PohRooms.spots(player.world, PlayerHouse.styleOf(player), room, corner)
+                .mapNotNull { PohRooms.furniture(player)[it.key(room)] }
+                .filter { PohRooms.decoKey(it) in FRAME_KEYS }
+                .mapNotNull { PohRooms.variantOf(it) }.distinct().map { DESTINATIONS[it] }
+        if (places.isEmpty()) {
+            task.messageBox("None of the portals in this room lead anywhere yet.")
+            return
+        }
+        val place = places.getOrNull(task.options(*places.map { it.name }.toTypedArray(), title = "Observe which location?") - 1) ?: return
+        player.animate(SCRY_ANIM)
+        task.wait(2)
+        val middle = place.spell.endArea.centre
+        var seen = 0
+        player.world.players.forEach { if (it !== player && it.tile.height == middle.height && it.tile.isWithinRadius(middle, SCRY_RADIUS)) seen++ }
+        task.messageBox("You view ${place.name}...", if (seen == 0) "You see no adventurers in the area." else "You see $seen adventurer${if (seen == 1) "" else "s"} in the area.")
+    }
+
+    private const val SCRY_ANIM = 3645
+    private const val SCRY_RADIUS = 15
+
     /** The focus locs that direct portals: teleport focus, greater focus, scrying pool. */
     val FOCI = setOf(13639, 13640, 13641)
 

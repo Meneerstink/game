@@ -79,7 +79,8 @@ object PohWorkshop {
             option == "work-at" && id in WORKBENCHES -> player.queue { workAt(this, (WORKBENCHES.indexOf(id) + 1) * 20) }
             option == "craft" && id in CRAFTING_TABLES -> player.queue { clockwork(this) }
             option == "direct-portal" && id == 13639 -> return PohFurnitureUse.handle(player, obj, option)
-            option == "scry" -> player.message("You gaze into the pool, but there is nobody in your house to watch.")
+            option == "scry" -> player.queue { PohFurnitureUse.scry(this, obj) }
+            PohRoomExtras.handles(id) && PohRoomExtras.handle(player, obj, option) -> {}
             option == "climb-over" || option == "walk-through" -> across(player, obj)
             option == "stand-on" || option == "get-down" -> player.message("There is nobody here to duel with on the balance beam.")
             PohGames.handles(id) -> return PohGames.handle(player, obj)
@@ -88,14 +89,7 @@ object PohWorkshop {
             id in GAMES -> player.message("There is nobody here to play with.")
             id in HEADS -> if (option != "talk-to" || !PohTrophies.talkToHead(player, id)) player.message("The mounted head stares back at you silently.")
             option == "read" -> player.message("It's ${java.time.LocalTime.now(java.time.ZoneOffset.UTC).let { "%d:%02d".format(it.hour, it.minute) }} (game time).")
-            option == "light" -> player.message("The lights are already burning as bright as they can.")
-            option == "play" -> {
-                player.playSound(Sfx.POH_BUILD_WOOD)
-                player.message("You play a short tune.")
-            }
-            option == "change-clothes" || option == "preen" -> player.message("You admire your reflection; for a new look, visit a hairdresser or Thessalia.")
             option == "observe" && id in TELESCOPE_SPREAD -> telescope(player, TELESCOPE_SPREAD.getValue(id))
-            option == "study" -> player.message("You study the chart for a while.")
             option == "pull" || option == "challenge-mode" -> PohDungeon.lever(player, option)
             option == "drink" -> player.message("The fountain is only for show.")
             option == "build-in" -> player.queue { PohDungeon.buildInCage(this, obj) }
