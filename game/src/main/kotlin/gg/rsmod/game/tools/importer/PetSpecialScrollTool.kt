@@ -17,6 +17,9 @@ object PetSpecialScrollTool {
     const val DRAWING_HEIGHT = -8
     private const val ITEMS = 19
 
+    /** The source scroll's own light; without it the sheet is darker than a familiar's. */
+    private const val AMBIENT = 25
+
     private val PETS_DIR = File(DonatorPetTool.CLASSIC_PETS_TABLE).absoluteFile.parentFile
     val DRAWINGS = File(PETS_DIR, "pet_special_scrolls.tsv")
     val IDS = File(PETS_DIR, "pet_special_scroll_ids.tsv")
@@ -88,6 +91,8 @@ object PetSpecialScrollTool {
             u8(opcode)
             u16(value)
         }
+        u8(113)
+        u8(AMBIENT)
         u8(0)
         return out.toByteArray()
     }
@@ -127,8 +132,14 @@ object PetSpecialScrollTool {
                 }
                 val definition = item("${drawing.move} scroll", model)
                 val currentItem = library.data(ITEMS, item ushr 8, item and 0xFF)
-                check(currentItem == null || currentItem.contentEquals(definition)) { "item $item is something else" }
-                if (currentItem == null) mutations += CacheMutation(ITEMS, item ushr 8, item and 0xFF, definition, "PET-SPEC-ICOON item $item (${drawing.move} scroll)")
+                val scrollName = " scroll".toByteArray(Charsets.ISO_8859_1).toList()
+                check(currentItem == null || currentItem.contentEquals(definition) || drawing.pet in known && currentItem.toList().windowed(scrollName.size).any { it == scrollName }) {
+                    "item $item is something else"
+                }
+                if (currentItem == null || !currentItem.contentEquals(definition)) {
+                    mutations +=
+                        CacheMutation(ITEMS, item ushr 8, item and 0xFF, definition, "PET-SPEC-ICOON item $item (${drawing.move} scroll)", currentItem?.let { CacheItemProbeTool.sha1(it) })
+                }
                 println("PLAN ${drawing.pet} item $item model $model faces ${mesh.faces.size} bytes ${bytes.size}")
             }
         } finally {
