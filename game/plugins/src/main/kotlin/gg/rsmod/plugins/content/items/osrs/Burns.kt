@@ -35,11 +35,19 @@ object Burns {
 
     enum class Severity { WEAK, NORMAL, STRONG, INCENDIARY }
 
-    /** OSRS Wiki "Burn": "the only NPCs currently known to be immune to strong burns" (and so to every weaker one). */
-    private val STRONG_IMMUNE = setOf("tzkal-zuk", "slug prince", "gemstone crab", "mad angel", "blood moon", "blue moon", "eclipse moon")
+    /** OSRS Wiki "Burn": the category "Monsters immune to strong burns" (and so to every weaker one). */
+    private val STRONG_IMMUNE =
+        setOf(
+            "tzkal-zuk", "slug prince", "gemstone crab", "mad angel", "blood moon", "blue moon", "eclipse moon", "broodoo victim",
+            "animated bronze armour", "animated iron armour", "animated steel armour", "animated black armour",
+            "animated mithril armour", "animated adamant armour", "animated rune armour",
+        )
 
-    /** "Cerberus and the red phase of Alchemical Hydra are immune to normal burns." (the red phase is not a separate npc here) */
-    private val NORMAL_IMMUNE = setOf("cerberus")
+    /** "Cerberus and the red phase of Alchemical Hydra are immune to normal burns." (the red phase is not a separate npc here); the rest from the category "Monsters immune to normal burns". */
+    private val NORMAL_IMMUNE =
+        setOf(
+            "cerberus", "lava dragon", "pyrelord", "lava strykewyrm", "jal-nib", "jal-mejrah", "jal-ak", "jal-imkot", "jal-xil", "jal-zek", "jaltok-jad",
+        )
 
     fun isImmune(
         target: Pawn,
