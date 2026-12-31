@@ -65,7 +65,7 @@ object WornCombatEffects {
     ) {
         if (npc.isDead() || player.isDead()) return
         val mask = player.getEquipment(EquipmentType.HEAD)?.id
-        if (mask != null && mask in Items.BLACK_MASK_10 until Items.BLACK_MASK) mask(npc, player, mask)
+        if (mask != null && mask in Items.BLACK_MASK_10 until Items.BLACK_MASK) curse(npc, player, mask)
         val shield = player.getEquipment(EquipmentType.SHIELD)?.id ?: return
         val skill = shieldSkill(shield) ?: return
         if (damage > 0 && mayDrain(npc, skill) && player.world.random(9) == 0) {
@@ -74,7 +74,7 @@ object WornCombatEffects {
         }
     }
 
-    private fun mask(
+    private fun curse(
         npc: Npc,
         player: Player,
         mask: Int,

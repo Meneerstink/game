@@ -20,6 +20,7 @@ enum class StallTarget(
     val respawnTicks: Int,
     val message: String,
     val guards: List<Int> = listOf(),
+    /** The "Skilling success chart" of the page: only the stalls of Ape Atoll and the wall safe can be missed; 0 and 0 = never fails. */
     val lowChance: Int = 0,
     val highChance: Int = 0,
 ) {
@@ -87,6 +88,8 @@ enum class StallTarget(
             },
         respawnTicks = 8,
         message = "You steal crafting supplies from the crafting stall.",
+        lowChance = 128,
+        highChance = 512,
     ),
     MonkeyFoodStall(
         fullAndEmptyObjectIds = mapOf(Objs.FOOD_STALL to Objs.BAMBOO_DESK),
@@ -104,6 +107,8 @@ enum class StallTarget(
             },
         respawnTicks = 6,
         message = "You steal food from the food stall.",
+        lowChance = 200,
+        highChance = 480,
     ),
     MonkeyGeneralStall(
         fullAndEmptyObjectIds = mapOf(Objs.GENERAL_STALL to Objs.BAMBOO_DESK),
@@ -120,6 +125,8 @@ enum class StallTarget(
             },
         respawnTicks = 8,
         message = "You steal goods from the general stall.",
+        lowChance = 128,
+        highChance = 512,
     ),
     FruitStall(
         fullAndEmptyObjectIds = mapOf(69989 to Objs.MARKET_STALL), // Hosidius fruit stall (OSRS map import)
@@ -353,6 +360,8 @@ enum class StallTarget(
             },
         respawnTicks = 12,
         message = "You steal equipment from the magic stall.",
+        lowChance = 20,
+        highChance = 180,
     ),
     ScimitarStall(
         fullAndEmptyObjectIds = mapOf(Objs.SCIMITAR_STALL to Objs.BAMBOO_DESK),
@@ -370,6 +379,8 @@ enum class StallTarget(
             },
         respawnTicks = 32,
         message = "You steal equipment from the scimitar stall.",
+        lowChance = 20,
+        highChance = 180,
     ),
     GemStall(
         fullAndEmptyObjectIds =
