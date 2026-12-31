@@ -64,6 +64,12 @@ on_world_init {
                 player.filterableMessage("You cannot see anything unusual about the wall from this side.")
                 true
             }
+            option == "read" && obj.id in LookTexts.gravestones -> {
+                val name = LookTexts.graveNames[obj.tile.x to obj.tile.z] ?: return@bindObjectFallback false
+                player.filterableMessage("The grave says:")
+                player.filterableMessage(" 'Here lies $name - REST IN PEACE.'")
+                true
+            }
             option == "search" -> {
                 val noun = LookTexts.nothingNoun(def.id) ?: LookTexts.nothingNoun(obj.id) ?: return@bindObjectFallback false
                 player.queue {
