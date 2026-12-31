@@ -255,6 +255,22 @@ object ImplingData {
 object Impling {
     private const val CATCH_ANIM = 6606
 
+    /** Hunter level of the impling to the low and high end of its 'catch chance' chart with a butterfly net (OSRS Wiki, 31-12-2026). */
+    private val CHANCES =
+        sortedMapOf(
+            17 to (79 to 402), 22 to (69 to 351), 28 to (61 to 325), 36 to (51 to 302), 42 to (40 to 275), 50 to (30 to 250), 58 to (20 to 200),
+            65 to (15 to 177), 74 to (10 to 151), 80 to (8 to 141), 83 to (5 to 125), 89 to (3 to 100),
+        )
+
+    /** Barehanded or with the magic net adds 20 to both ends. An impling OSRS does not have uses the chart of the one just below its level. */
+    fun chanceRange(
+        level: Int,
+        plainNet: Boolean,
+    ): Pair<Int, Int> {
+        val (low, high) = CHANCES[CHANCES.keys.lastOrNull { it <= level } ?: CHANCES.firstKey()]!!
+        return if (plainNet) low to high else low + 20 to high + 20
+    }
+
     fun catch(
         player: Player,
         npc: Npc,
@@ -282,8 +298,9 @@ object Impling {
         player.filterableMessage("You swing your net...")
         player.queue {
             wait(2)
-            val chance = interpolate(90, 220, gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.HUNTER))
-            if (chance <= RANDOM.nextInt(255)) {
+            val (low, high) = chanceRange(tier.level, player.hasEquipped(EquipmentType.WEAPON, Items.BUTTERFLY_NET))
+            val chance = interpolate(low, high, gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.HUNTER))
+            if (chance <= RANDOM.nextInt(256)) {
                 player.filterableMessage("...you stumble and miss the ${npc.name.lowercase()}.")
                 return@queue
             }

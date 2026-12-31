@@ -4,6 +4,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Objs
 import gg.rsmod.plugins.content.areas.kourend.KourendItems
 
+/** lowChance / highChance: the "mining chance" chart of each rock on the OSRS Wiki (all compared on 31-12-2026). */
 enum class RockType(
     val level: Int,
     val experience: Double,
@@ -36,7 +37,7 @@ enum class RockType(
         respawnDelay = 2,
         varrockArmourAffected = Items.VARROCK_ARMOUR_1,
         lowChance = 128,
-        highChance = 392,
+        highChance = 400,
         objectIds =
             arrayOf(
                 Objs.ROCKS_32429, // PROJECT48 O16 Grand Tree mine (Void rocks.objs.toml clay_rocks_dirt; depleted in objs.yml)
@@ -72,8 +73,8 @@ enum class RockType(
         reward = Items.COPPER_ORE,
         respawnDelay = 4,
         varrockArmourAffected = Items.VARROCK_ARMOUR_1,
-        lowChance = 102,
-        highChance = 379,
+        lowChance = 100,
+        highChance = 350,
         objectIds =
             arrayOf(
                 Objs.ROCKS_3042, // 667 Void rocks.objs.toml clone of the copper rock (traversal census 2026-09-24)
@@ -120,8 +121,8 @@ enum class RockType(
         reward = Items.TIN_ORE,
         respawnDelay = 4,
         varrockArmourAffected = Items.VARROCK_ARMOUR_1,
-        lowChance = 102,
-        highChance = 379,
+        lowChance = 100,
+        highChance = 350,
         objectIds =
             arrayOf(
                 Objs.ROCKS_3043, // 667 Void rocks.objs.toml clone of the tin rock (traversal census 2026-09-24)
@@ -170,8 +171,8 @@ enum class RockType(
         reward = Items.BLURITE_ORE,
         respawnDelay = 25,
         varrockArmourAffected = Items.VARROCK_ARMOUR_3,
-        lowChance = 106,
-        highChance = 365,
+        lowChance = 90,
+        highChance = 350,
         objectIds = arrayOf(Objs.ROCKS_2561, Objs.ROCKS_33221),
     ),
     // Silvarea quarry (QUESTS-VOLLEDIG 10, Regicide's quicklime): level and chances of the Void donor (ores.tables.toml), 26.5 XP.
@@ -181,8 +182,8 @@ enum class RockType(
         reward = Items.LIMESTONE,
         respawnDelay = 9,
         varrockArmourAffected = -1,
-        lowChance = 25,
-        highChance = 200,
+        lowChance = 95,
+        highChance = 350,
         objectIds = arrayOf(Objs.PILE_OF_ROCK, Objs.PILE_OF_ROCK_4028, Objs.PILE_OF_ROCK_4029),
     ),
     IRON(
@@ -191,8 +192,8 @@ enum class RockType(
         reward = Items.IRON_ORE,
         respawnDelay = 9,
         varrockArmourAffected = Items.VARROCK_ARMOUR_1,
-        lowChance = 109,
-        highChance = 346,
+        lowChance = 96,
+        highChance = 350,
         objectIds =
             arrayOf(
                 Objs.ROCKS_32441, // PROJECT48 O16 Grand Tree mine (Void rocks.objs.toml iron_rocks_dirt; depleted in objs.yml)
@@ -243,7 +244,7 @@ enum class RockType(
         reward = Items.SILVER_ORE,
         respawnDelay = 100,
         varrockArmourAffected = Items.VARROCK_ARMOUR_1,
-        lowChance = 24,
+        lowChance = 25,
         highChance = 200,
         objectIds =
             arrayOf(
@@ -283,7 +284,7 @@ enum class RockType(
         reward = Items.COAL,
         respawnDelay = 50,
         varrockArmourAffected = Items.VARROCK_ARMOUR_1,
-        lowChance = 15,
+        lowChance = 16,
         highChance = 100,
         objectIds =
             arrayOf(
@@ -337,7 +338,7 @@ enum class RockType(
         reward = Items.GOLD_ORE,
         respawnDelay = 100,
         varrockArmourAffected = Items.VARROCK_ARMOUR_1,
-        lowChance = 6,
+        lowChance = 7,
         highChance = 75,
         objectIds =
             arrayOf(
@@ -406,7 +407,7 @@ enum class RockType(
         reward = Items.MITHRIL_ORE,
         respawnDelay = 200,
         varrockArmourAffected = Items.VARROCK_ARMOUR_2,
-        lowChance = 2,
+        lowChance = 4,
         highChance = 50,
         objectIds =
             arrayOf(
@@ -477,7 +478,7 @@ enum class RockType(
         reward = Items.ADAMANTITE_ORE,
         respawnDelay = 400,
         varrockArmourAffected = Items.VARROCK_ARMOUR_3,
-        lowChance = 1,
+        lowChance = 2,
         highChance = 25,
         objectIds =
             arrayOf(

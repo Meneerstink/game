@@ -105,11 +105,11 @@ object HunterCreatures {
             net("Red salamander", Npcs.RED_SALAMANDER, 59, 272.0, 0, 240, Items.RED_SALAMANDER),
             net("Black salamander", Npcs.BLACK_SALAMANDER, 67, 319.2, 0, 212, Items.BLACK_SALAMANDER),
             // HUNTER-GATEN deadfall (OSRS Deadfall wiki + kebbit infoboxes: level/xp/loot; donor 2009scape Traps.DEAD_FALL for the
-            // 667 'Boulder - Check' objects). The Wiki has no success chart for kebbits: low/high is our own pick on the bird/ferret
-            // curve by level (BUGLIJST sectie 3 DEADFALL-KANS).
-            deadfall("Wild kebbit", Npcs.WILD_KEBBIT, Objs.BOULDER_19218, 23, 128.0, 72, 360, Items.KEBBIT_CLAWS),
-            deadfall("Barb-tailed kebbit", Npcs.BARBTAILED_KEBBIT, Objs.BOULDER_19217, 33, 168.0, 60, 330, Items.BARBTAIL_HARPOON),
-            deadfall("Prickly kebbit", Npcs.PRICKLY_KEBBIT, Objs.BOULDER_19215, 37, 204.0, 56, 320, Items.KEBBIT_SPIKE),
+            // 667 'Boulder - Check' objects). low/high: the 'catch chance' chart of each kebbit on the OSRS
+            // Wiki (31-12-2026, without bait or smoke); it was our own pick before.
+            deadfall("Wild kebbit", Npcs.WILD_KEBBIT, Objs.BOULDER_19218, 23, 128.0, 29, 385, Items.KEBBIT_CLAWS),
+            deadfall("Barb-tailed kebbit", Npcs.BARBTAILED_KEBBIT, Objs.BOULDER_19217, 33, 168.0, -220, 1037, Items.BARBTAIL_HARPOON),
+            deadfall("Prickly kebbit", Npcs.PRICKLY_KEBBIT, Objs.BOULDER_19215, 37, 204.0, -70, 331, Items.KEBBIT_SPIKE),
             // Audit 30-12: three creatures of the 667 world stood there without a way to catch them, and Aleck sold a magic box that did
             // nothing. Levels, experience, objects, loot and chances: donor darkan BoxHunterType.java + data/npcs/drops/hunter.
             HunterCreature(
@@ -128,7 +128,7 @@ object HunterCreatures {
                 "Imp", setOf(Npcs.IMP), Items.MAGIC_BOX, Objs.MAGIC_BOX_19226, 71, 450.0, 15, 130,
                 listOf(Items.IMPINABOX_2 to 1..1), keepsTrap = true,
             ),
-            deadfall("Sabre-toothed kebbit", Npcs.SABRETOOTHED_KEBBIT, Objs.BOULDER_19216, 51, 200.0, 40, 290, Items.KEBBIT_TEETH),
+            deadfall("Sabre-toothed kebbit", Npcs.SABRETOOTHED_KEBBIT, Objs.BOULDER_19216, 51, 200.0, -434, 820, Items.KEBBIT_TEETH),
         )
 
     private fun deadfall(

@@ -24,10 +24,10 @@ import java.util.concurrent.ConcurrentHashMap
  * Leaving the area (any way but logout) takes the glove away (donor PiscFalconryListener; OSRS: the falcon is returned).
  */
 object Falconry {
-    enum class Catch(val npc: Int, val level: Int, val xp: Double, val fur: Int) {
-        SPOTTED(Npcs.SPOTTED_KEBBIT, 43, 104.0, Items.SPOTTED_KEBBIT_FUR),
-        DARK(Npcs.DARK_KEBBIT, 57, 132.0, Items.DARK_KEBBIT_FUR),
-        DASHING(Npcs.DASHING_KEBBIT, 69, 156.0, Items.DASHING_KEBBIT_FUR),
+    enum class Catch(val npc: Int, val level: Int, val xp: Double, val fur: Int, val low: Int, val high: Int) {
+        SPOTTED(Npcs.SPOTTED_KEBBIT, 43, 104.0, Items.SPOTTED_KEBBIT_FUR, 26, 310),
+        DARK(Npcs.DARK_KEBBIT, 57, 132.0, Items.DARK_KEBBIT_FUR, 0, 253),
+        DASHING(Npcs.DASHING_KEBBIT, 69, 156.0, Items.DASHING_KEBBIT_FUR, 0, 205),
         ;
 
         companion object {
@@ -80,8 +80,8 @@ object Falconry {
         return "You give Matthias $COST coins and he hands you a falcon."
     }
 
-    /** OSRS-keuze (Wiki geeft geen vangkans-grafiek; BUGLIJST sectie 3): ~50% op het vereiste level, oplopend naar ~90% op 99. */
-    fun chance(level: Int, req: Int): Int = interpolate(128, 230, (level - req + 1).coerceIn(1, 99))
+    /** Out of 256: the 'catch chance' chart of each kebbit on the OSRS Wiki (31-12-2026). */
+    fun chance(level: Int, kebbit: Catch): Int = interpolate(kebbit.low, kebbit.high, level)
 
     fun catch(p: Player, npc: Npc) {
         val c = Catch.byNpc(npc.id) ?: return
@@ -114,7 +114,7 @@ object Falconry {
             wait(flight)
             p.resetFacePawn()
             // Donor: a kebbit that moved meanwhile is a 1-in-3; otherwise the level roll.
-            val roll = if (npc.tile != start) p.world.random(2) == 1 else p.world.random(255) < chance(gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(p, Skills.HUNTER), c.level)
+            val roll = if (npc.tile != start) p.world.random(2) == 1 else p.world.random(255) < chance(gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(p, Skills.HUNTER), c)
             if (npc.invisible || !roll) {
                 if (p.equipment.contains(GLOVE_EMPTY)) p.equipment[EquipmentType.WEAPON.id] = Item(GLOVE_FALCON)
                 p.filterableMessage("The falcon swoops down on the kebbit, but just misses catching it.")

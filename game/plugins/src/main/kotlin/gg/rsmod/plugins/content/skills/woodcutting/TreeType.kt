@@ -261,7 +261,7 @@ enum class TreeType(
         log = Items.MAGIC_LOGS,
         depleteChance = 8,
         respawnTime = 199,
-        lowChance = 6,
+        lowChance = 2,
         highChance = 6,
         arrayOf(Objs.MAGIC_TREE_1306, Objs.MAGIC_TREE_37823),
     ),
