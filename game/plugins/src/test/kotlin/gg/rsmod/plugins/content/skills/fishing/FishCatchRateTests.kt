@@ -62,7 +62,7 @@ class FishCatchRateTests {
         assertEquals(listOf(FishingTool.KBWANJI_NET), toolsOf(npcs.FISHING_SPOT_1174), "Holy Lake = karambwanji")
         assertEquals(listOf(Fish.KARAMBWANJI, Fish.SHRIMP), FishingTool.KBWANJI_NET.fish)
         assertEquals(20, Fishing.karambwanjiAmount(99), "Wiki: 1 + level / 5")
-        assertEquals(listOf(FishingTool.DARK_CRAB_POT), toolsOf(npcs.FISHING_SPOT_3804), "Wilderness east coast = dark crab")
+        assertEquals(listOf(FishingTool.DARK_CRAB_POT, FishingTool.HARPOON_NON_SHARK), toolsOf(npcs.FISHING_SPOT_3804), "Wilderness east coast = dark crab; the 667 spot also says Harpoon")
         assertEquals(85, FishingTool.DARK_CRAB_POT.level)
         assertEquals(listOf(gg.rsmod.plugins.api.cfg.Items.DARK_FISHING_BAIT), FishingTool.DARK_CRAB_POT.baitId)
         assertEquals(listOf(FishingTool.OILY_FISHING_ROD), toolsOf(npcs.FISHING_SPOT_800), "lava eel")

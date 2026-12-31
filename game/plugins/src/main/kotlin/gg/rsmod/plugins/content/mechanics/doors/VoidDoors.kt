@@ -131,7 +131,9 @@ object VoidDoors {
                 listOf(Replacement(obj, next, tile(obj.tile, obj.rot, 0), rotate(obj.rot, 3)))
             }
         }
-        val doubleNext = (if (open) closedToOpened else openedToClosed)[double.id] ?: return null
+        // A single door that turns on its own tile needs no partner: a tent flap beside an open one opens by itself (5889 beside 5888).
+        val doubleNext = (if (open) closedToOpened else openedToClosed)[double.id]
+            ?: return if (inPlace(obj.id)) listOf(Replacement(obj, next, obj.tile, obj.rot)) else null
 
         val (dirX, dirZ) = CARDINAL[obj.rot and 0x3]
         val deltaX = (obj.tile.x - double.tile.x).coerceIn(-1, 1)
