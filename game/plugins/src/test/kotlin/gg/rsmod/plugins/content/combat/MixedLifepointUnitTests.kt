@@ -19,7 +19,6 @@ class MixedLifepointUnitTests {
     /** file name -> reason; each entry must still match, so a fixed file drops out of the list. */
     private val allowed = mapOf(
         "home_pool.plugin.kts" to "heal(9999) is a heal-to-full sentinel, capped at the maximum",
-        "FightCaveCombatScripts.kt" to "PARKED minigame (Fight Caves): Yt-HurKot +100 heal recorded, not in scope",
         "VespulaRoom.kt" to "Chambers of Xeric Vespula grubs: 125 hp is the OSRS wiki value 1:1, not an x10 donor figure",
         "PhotoStudio.kt" to "fototool: hp= is a percentage (1..100) of the actor's own maximum, no HP amount",
         "elidinis_statuette.plugin.kts" to "heal(9999) is a heal-to-full sentinel, capped at the maximum",
