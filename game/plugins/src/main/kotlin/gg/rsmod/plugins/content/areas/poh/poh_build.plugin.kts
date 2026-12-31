@@ -167,6 +167,27 @@ on_command("pohdev", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
             player.attr.remove(PlayerHouse.ROOM_ROTATIONS_ATTR)
             PohBuild.setBuildMode(player, false)
         }
+        // One room with every hotspot filled, to look at it: pohdev room <TYPE> <tier 0-..> [rotation]; the house holds nothing else.
+        "room" -> {
+            val type = PohRooms.RoomType.valueOf(args[1].uppercase())
+            val dungeon = type.where == PohRooms.Where.DUNGEON || type.where == PohRooms.Where.OUBLIETTE
+            val up = type.where == PohRooms.Where.UPSTAIRS
+            val plane = if (dungeon) PohRooms.DUNGEON else if (up) PohRooms.UPSTAIRS else PohRooms.GROUND_FLOOR
+            val room = PohRooms.Built(type, 0, 0, plane, args.getOrNull(3)?.toInt() ?: 0)
+            val rooms = if (up) listOf(PohRooms.Built(PohRooms.RoomType.PARLOUR, 0, 0, PohRooms.GROUND_FLOOR, 0), room) else listOf(room)
+            player.attr[PohRooms.ROOMS_ATTR] = rooms.map { it.encode() }.toMutableList()
+            player.attr[PohRooms.FURNITURE_ATTR] = mutableListOf()
+            if (PlayerHouse.enter(player)) {
+                val area = PlayerHouse.houseAreaOf(player)!!
+                val corner = PohRooms.cornerOf(area.bottomLeftX, area.bottomLeftZ, 0, 0, plane)
+                PohRooms.spots(world, PlayerHouse.styleOf(player), room, corner).forEach { spot ->
+                    val decos = spot.hotspot.decos.filterNotNull()
+                    decos.getOrNull(args.getOrNull(2)?.toInt()?.coerceAtMost(decos.size - 1) ?: 0)?.let { PohRooms.setFurniture(player, spot.key(room), it.key) }
+                }
+                PlayerHouse.rebuild(player)
+                player.moveTo(corner.transform(3, 3))
+            }
+        }
         "location" -> player.attr[PlayerHouse.LOCATION_ATTR] = args[1].toInt()
         "style" -> PlayerHouse.setStyle(player, PlayerHouse.Style.values()[args[1].toInt()])
         "rebuild" -> PlayerHouse.rebuild(player)
