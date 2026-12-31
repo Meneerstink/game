@@ -5,6 +5,7 @@ import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.combat.CombatScript
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.game.model.combat.WeaponStyle
+import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.HitType
@@ -18,8 +19,8 @@ import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
  *
  * Ported from the 2009scape GiantMoleNPC handler (same-era ids): dig animation 3314 + gfx 572,
  * surface animation 3315 + gfx 573, dust gfx 571 on the players nearby, and the twelve burrow
- * destinations inside the Falador mole lair. 2011 wiki: after taking a hit the mole has a chance
- * (higher when below half health) to burrow away to another part of the lair, kicking dust into
+ * destinations inside the Falador mole lair. When she burrows: [onHit]. The donor lets her
+ * burrow away to another part of the lair, kicking dust into
  * the eyes of nearby players; melee max hit 21.
  */
 object GiantMoleCombatScript : CombatScript() {
@@ -41,12 +42,6 @@ object GiantMoleCombatScript : CombatScript() {
 
         while (it.awaitAttackDelay(npc) && npc.canEngageCombat(target)) {
             npc.facePawn(target)
-            val hurt = npc.getCurrentLifepoints() < npc.getMaximumLifepoints()
-            val low = npc.getCurrentLifepoints() < npc.getMaximumLifepoints() / 2
-            if (hurt && world.random(if (low) 6 else 12) == 0) {
-                dig(it)
-                break
-            }
             if (npc.moveToAttackRange(it, target, distance = 1, projectile = false)) {
                 // RCV-005: the attack itself is Void giant_mole.combat.toml (anim, sound, hit) via the shared model;
                 // this script keeps only the burrowing mechanic. Fallback only if the table is missing.
@@ -65,6 +60,26 @@ object GiantMoleCombatScript : CombatScript() {
         npc.resetFacePawn()
         npc.removeCombatTarget()
     }
+
+    /**
+     * OSRS Wiki "Giant Mole": "While between 50% and 5% of her health, every attack from the player has a 25% chance of causing her to burrow",
+     * also a hit of 0, not a splash or poison. Called for each such hit, after its damage.
+     */
+    fun onHit(
+        mole: Npc,
+        roll: () -> Boolean = { mole.world.random(BURROW_CHANCE - 1) == 0 },
+    ) {
+        if (mole.id !in ids || mole.isDead() || !mole.lock.canMove()) return
+        if (!burrowsAt(mole.getCurrentLifepoints(), mole.getMaximumLifepoints()) || !roll()) return
+        mole.queue { dig(this) }
+    }
+
+    const val BURROW_CHANCE = 4
+
+    fun burrowsAt(
+        lifepoints: Int,
+        maximum: Int,
+    ): Boolean = lifepoints * 2 <= maximum && lifepoints * 20 >= maximum
 
     private suspend fun dig(it: QueueTask) {
         val npc = it.npc

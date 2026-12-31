@@ -98,6 +98,12 @@ class NpcCombatLoopTests {
         if (failures.isNotEmpty()) fail("npc combat scripts that stop after an attack:\n" + failures.joinToString("\n"))
     }
 
+    @Test
+    fun `the Giant Mole burrows between half and a twentieth of her health`() {
+        assertTrue(GiantMoleCombatScript.burrowsAt(100, 200) && GiantMoleCombatScript.burrowsAt(10, 200))
+        assertTrue(!GiantMoleCombatScript.burrowsAt(101, 200) && !GiantMoleCombatScript.burrowsAt(9, 200))
+    }
+
     /**
      * C4 review (Codex 2026-10-21): awaitAttackDelay keeps Darkan's semantics - a long attack delay (longer than the old, unsourced
      * 32-tick limit) does not end the fight; a lost target and the npc's death do; a new attack after that starts a new fight.

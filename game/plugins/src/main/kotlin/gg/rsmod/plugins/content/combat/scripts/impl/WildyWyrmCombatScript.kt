@@ -37,7 +37,7 @@ object WildyWyrmCombatScript : CombatScript() {
     private const val RANGED_MIN = 5.0
     private const val RANGED_MAX = 40.0
     private const val MAGIC_MAX = 17.0
-    private const val POISON_DAMAGE = 60
+    private const val POISON_DAMAGE = 6 // 60 in the donor's x10 life points
     private const val FREEZE_TICKS = 5
     private const val TARGET_RADIUS = 15
 
