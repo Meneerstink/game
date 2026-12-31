@@ -88,7 +88,7 @@ class MagicCombatFormulaTests {
     @Test
     fun `the special attack damage factor of a magic special raises the max hit`() {
         val p = newPlayer(spell = CombatSpell.WIND_BOLT, magicDamageBonus = 500)
-        val target = mockk<Npc>(relaxed = true)
+        val target = newPlayer()
         val normal = MagicCombatFormula.getMaxHit(p, target, 1.0)
         assertEquals(13.0, normal)
         assertEquals(floor(normal * 1.6), MagicCombatFormula.getMaxHit(p, target, 1.6))

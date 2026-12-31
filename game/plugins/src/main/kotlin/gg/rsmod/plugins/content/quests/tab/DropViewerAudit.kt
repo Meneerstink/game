@@ -40,6 +40,10 @@ object DropViewerAudit {
                 problems += "${s.name} (${s.key}): $what"
             }
             if (s.name.isBlank()) bad("no name")
+            // TESTPLAN-3012: never the table of a copy nobody can kill while another copy stands in the world.
+            if (s.kind == DropSources.Kind.NPC && s.group == DropSources.Group.MONSTERS && DropViewerPlaces.spawnOf(world, s.tableNpc) == null &&
+                s.npcs.any { gg.rsmod.plugins.content.drops.DropTableFactory.hasTable(it) && DropViewerPlaces.spawnOf(world, it) != null }
+            ) bad("shows the drops of npc ${s.tableNpc}, which stands nowhere")
             if (s.kind != DropSources.Kind.CHEST && s.modelNpc <= 0 && s.modelItem < 0) bad("no model")
             if (s.kind == DropSources.Kind.CHEST && DropViewer.chestModel(player) < 0) bad("no chest model")
             val card = DropViewer.cardName(world, s.title).first
