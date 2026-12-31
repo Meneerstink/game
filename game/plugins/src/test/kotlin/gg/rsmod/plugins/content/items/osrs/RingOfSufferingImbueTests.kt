@@ -77,6 +77,8 @@ class RingOfSufferingImbueTests {
 
     @Before
     fun traces() {
+        // The dialogue lines are read from this trace: on here, whether or not this machine has a trace.on file.
+        Trace.set(Trace.Cat.INTERFACE, true)
         Trace.capture(traced)
     }
 

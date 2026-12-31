@@ -29,7 +29,8 @@ val infernalMage =
             obj(Items.STAFF_OF_FIRE, quantity = 1, slots = 8) // chance = 1/128
             obj(Items.LAVA_BATTLESTAFF, quantity = 1, slots = 1) // chance = 1/1024
             // ELEMENTAL RUNES
-            obj(Items.EARTH_RUNE, quantity = 36, slots = 16) // chance = 1/64
+            obj(Items.EARTH_RUNE, quantity = 36, slots = 32) // chance = 4/128
+            obj(Items.EARTH_RUNE, quantity = 18, slots = 16) // chance = 2/128
             obj(Items.FIRE_RUNE, quantity = 18, slots = 16) // chance = 1/64
             obj(Items.AIR_RUNE, quantity = 10, slots = 24) // chance = 1/42
             obj(Items.AIR_RUNE, quantity = 18, slots = 16) // chance = 1/64
@@ -50,7 +51,7 @@ val infernalMage =
             // OTHER
             nothing(slots = 2) // was Starved ancient effigy (667, geen OSRS): weg, eigenaar 20-12 SPELER-20261219-9
             // NOTHING
-            nothing(slots = 190)
+            nothing(slots = 158)
         }
         // DMM2: OSRS Infernal Mage rev15403365, Fire ruby is a separate tertiary 1/64 roll.
         gg.rsmod.plugins.content.mechanics.deadman.Dmm2Ids.ItemId.FIRE_RUBY.local?.let { ruby ->

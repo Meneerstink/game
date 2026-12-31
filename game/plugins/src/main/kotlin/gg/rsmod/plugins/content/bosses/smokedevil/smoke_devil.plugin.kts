@@ -249,8 +249,9 @@ val smokeDevilDrops =
             obj(Items.SOUL_RUNE, quantity = 10, slots = 4)
             obj(Items.FIRE_RUNE, quantity = 150, slots = 2)
             obj(Items.RUNE_ARROW, quantity = 24, slots = 2)
-            // herbs
-            table(Herbs.minorHerbTable, slots = 18)
+            // herbs: 18/128, two times out of three one herb, else two
+            table(Herbs.minorHerbTable, slots = 12)
+            table(Herbs.minorHerbTable, slots = 6, rolls = 2)
             // coins
             obj(Items.COINS_995, quantity = 750, slots = 12)
             obj(Items.COINS_995, quantity = 80, slots = 7)

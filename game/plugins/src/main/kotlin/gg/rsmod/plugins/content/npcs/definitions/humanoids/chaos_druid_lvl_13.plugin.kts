@@ -16,7 +16,8 @@ val chaosDruid =
             total(total = 128)
 
             obj(Items.LAW_RUNE, quantity = 2, slots = 7)
-            obj(Items.MITHRIL_BOLTS, quantity = world.random(2..12), slots = 5)
+            obj(Items.MITHRIL_BOLTS, quantity = world.random(2..12), slots = 4)
+            obj(Items.UNHOLY_MOULD, slots = 1)
             obj(Items.AIR_RUNE, quantity = 36, slots = 3)
             obj(Items.BODY_RUNE, quantity = 9, slots = 2)
             obj(Items.EARTH_RUNE, quantity = 9, slots = 2)
