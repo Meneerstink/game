@@ -4,6 +4,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.timer.TELEBLOCK_TIMER
 import gg.rsmod.game.model.timer.TimerKey
+import gg.rsmod.plugins.api.ext.message
 
 /**
  * Owner A7 2026-10-10 / decision 2026-10-11: a chat line when a timer ends - the skull, Tele Block and every buff timer RuneLite's
@@ -60,6 +61,17 @@ object TimerExpiry {
         } else {
             player.timers.remove(TELEBLOCK_WARNING_TIMER)
         }
+    }
+
+    /**
+     * OSRS Wiki Tele Block: "Kill the player who cast the Tele Block. When this occurs, the message 'Your Tele Block has been removed because
+     * you killed [player name].'" Only the block of [victim] himself, not one that somebody else cast later.
+     */
+    fun teleblockKill(
+        killer: Player,
+        victim: Player,
+    ) {
+        if (clearTeleblockFrom(killer, victim)) killer.message("<col=4f006f>Your Tele Block has been removed because you killed ${victim.username}.</col>")
     }
 
     /** A boss death may clear only its own still-active cast, never a later PvP Tele Block. */

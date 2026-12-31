@@ -40,6 +40,26 @@ class TimerExpiryTests {
         assertTrue(TimerExpiry.clearTeleblockFrom(player, otherBoss))
     }
 
+    /** OSRS Wiki Tele Block: killing its caster removes it, killing somebody else does not; 95 experience when it lands, 84 when it fails. */
+    @Test
+    fun `killing the caster removes his teleblock`() {
+        val player = mockk<Player>(relaxed = true)
+        val timers = TimerMap()
+        every { player.attr } returns AttributeMap()
+        every { player.timers } returns timers
+        val caster = mockk<Player>(relaxed = true)
+        val other = mockk<Player>(relaxed = true)
+        TimerExpiry.teleblock(player, 250, source = caster)
+        TimerExpiry.teleblockKill(player, other)
+        assertTrue(timers.has(TELEBLOCK_TIMER))
+        TimerExpiry.teleblockKill(player, caster)
+        assertFalse(timers.has(TELEBLOCK_TIMER))
+        val magic = gg.rsmod.plugins.content.combat.strategy.MagicCombatStrategy
+        assertEquals(95.0, magic.effectSpellXp(gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell.TELEPORT_BLOCK, landed = true))
+        assertEquals(84.0, magic.effectSpellXp(gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell.TELEPORT_BLOCK, landed = false))
+        assertEquals(gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell.CONFUSE.experience, magic.effectSpellXp(gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell.CONFUSE, landed = false))
+    }
+
     @Test
     fun `OSRS texts are word for word, the rest is red`() {
         assertEquals("<col=8f4808>Your stamina potion has expired.</col>", TimerExpiry.STAMINA_EXPIRED)

@@ -20,6 +20,12 @@ on_timer(TimerExpiry.TELEBLOCK_WARNING_TIMER) {
     if (p.timers.has(TELEBLOCK_TIMER)) p.message(TimerExpiry.TELEBLOCK_WARNING)
 }
 
+// OSRS Wiki Tele Block, 23 August 2018: "The effects of Tele Block now expire upon logging out."
+on_login {
+    player.timers.remove(TELEBLOCK_TIMER)
+    player.timers.remove(TimerExpiry.TELEBLOCK_WARNING_TIMER)
+}
+
 on_timer(TELEBLOCK_TIMER) {
     val p = ctx as? Player ?: return@on_timer
     p.timers.remove(TimerExpiry.TELEBLOCK_WARNING_TIMER)

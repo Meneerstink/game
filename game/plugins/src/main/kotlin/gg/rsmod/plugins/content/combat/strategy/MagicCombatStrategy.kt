@@ -143,6 +143,12 @@ object MagicCombatStrategy : CombatStrategy {
      */
     const val DEADMAN_TELEBLOCK_TICKS = 250
 
+    /** OSRS Wiki Tele Block, 2 March 2017: "Failing a Tele Block will now give 84 experience, while a successful cast now gives 95". */
+    fun effectSpellXp(
+        spell: CombatSpell,
+        landed: Boolean,
+    ): Double = if (spell.effect == SpellEffect.Teleblock) (if (landed) 95.0 else 84.0) else spell.experience
+
     fun teleblockTicks(protectedFromMagic: Boolean): Int = if (protectedFromMagic) DEADMAN_TELEBLOCK_TICKS / 2 else DEADMAN_TELEBLOCK_TICKS
 
     /**
@@ -410,7 +416,7 @@ object MagicCombatStrategy : CombatStrategy {
             }
             // OSRS: a splashed spell still gives its base experience (splash training), so the cast XP does not depend on landHit.
             if (pawn is Player) {
-                pawn.addXp(Skills.MAGIC, spell.experience, checkBrawlingGloves = true)
+                pawn.addXp(Skills.MAGIC, effectSpellXp(spell, landHit), checkBrawlingGloves = true)
             }
             return
         }
@@ -548,7 +554,7 @@ object MagicCombatStrategy : CombatStrategy {
                         target.isProtectedFrom(gg.rsmod.game.model.combat.CombatClass.MAGIC)
                     // With the OSRS 30-second warning (owner A7, TimerExpiry).
                     val ticks = teleblockTicks(protectedFromMagic)
-                    gg.rsmod.plugins.content.mechanics.hud.TimerExpiry.teleblock(target, ticks)
+                    gg.rsmod.plugins.content.mechanics.hud.TimerExpiry.teleblock(target, ticks, source = pawn as? Player)
                     val caster = if (pawn is Player) pawn.username else (pawn as? Npc)?.def?.name ?: ""
                     target.message(teleblockMessage(caster, ticks))
                     if (pawn is Player) pawn.message("You have teleblocked ${target.username}.")
