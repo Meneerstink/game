@@ -56,8 +56,11 @@ class WorldMapTeleportsTests {
     fun `every icon exists in the client`() {
         val dir = java.io.File(System.getProperty("rsps.clientSrc") ?: return, "runescape/src/main/resources/runelite/worldmap")
         if (!java.io.File(dir, "xerics_talisman_teleport_icon.png").exists()) return // a client checkout from before this branch
-        val used = Regex("\"([a-z_]+)\"").findAll(java.io.File("src/main/kotlin/gg/rsmod/plugins/content/inter/gameframe/WorldMapTeleports.kt").readText()).map { it.groupValues[1] }
-        val missing = used.filter { it.endsWith("_teleport") || it.endsWith("_cape") || it.endsWith("_travel") || it == "transportation" }.filterNot { java.io.File(dir, it + "_icon.png").exists() }.toList()
+        // The icons written out in the file (not the "_teleport" the spell names get) and the icon of every spell.
+        val written = Regex("\"([a-z][a-z_]+)\"").findAll(java.io.File("src/main/kotlin/gg/rsmod/plugins/content/inter/gameframe/WorldMapTeleports.kt").readText())
+            .map { it.groupValues[1] }.filter { it.endsWith("_teleport") || it.endsWith("_cape") || it.endsWith("_travel") || it == "transportation" }
+        val used = written.toSet() + (WorldMapTeleports.spells { 0 } + WorldMapTeleports.BOOKS_AND_CAPES + WorldMapTeleports.NETWORKS).map { it.icon }
+        val missing = used.filterNot { java.io.File(dir, it + "_icon.png").exists() }
         assertEquals(emptyList(), missing)
     }
 }
