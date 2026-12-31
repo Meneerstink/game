@@ -45,6 +45,12 @@ class LookTextsTests {
     }
 
     @Test
+    fun `a gravestone of Fenkenstrain names who lies there`() {
+        assertTrue(5168 in LookTexts.gravestones)
+        assertEquals("Ed Lestwit", LookTexts.graveNames[3608 to 3491])
+    }
+
+    @Test
     fun `each stone tablet of Underground Pass has its own poem`() {
         val poems = (3295..3299).map { assertNotNull(LookTexts.find(it, "read")).lines.drop(2).joinToString(" ") }
         assertEquals(5, poems.toSet().size)

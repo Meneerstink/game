@@ -329,6 +329,35 @@ object LookTexts {
     /** Tall mirrors: the player admires themselves (OSRS Wiki, Tall mirror). */
     val mirrors = intArrayOf(16708)
 
+    /** The gravestones of Creature of Fenkenstrain: each grave names who lies there (donor Void, CreatureOfFenkenstrain.kt). */
+    val gravestones = intArrayOf(5168, 5169)
+
+    val graveNames: Map<Pair<Int, Int>, String> =
+        mapOf(
+            (3608 to 3491) to "Ed Lestwit",
+            (3594 to 3491) to "Isla Skye",
+            (3596 to 3479) to "Kandik Kludge",
+            (3588 to 3472) to "Jayna Harrow",
+            (3604 to 3466) to "Korvic Frey",
+            (3608 to 3466) to "Marcus Harrow",
+            (3619 to 3469) to "Anton Hayes",
+            (3616 to 3478) to "Serra Alcanthric",
+            (3631 to 3476) to "Petrik Corbo",
+            (3639 to 3470) to "Jayna Corbo",
+            (3629 to 3483) to "Eryn Treforest",
+            (3634 to 3503) to "Domin O'Raleigh",
+            (3626 to 3495) to "Callum Elding",
+            (3593 to 3509) to "Elena Frey",
+            (3585 to 3497) to "Marabella Kludge",
+            (3502 to 3576) to "Rolomere, 14th Lord of the North Coast",
+            (3504 to 3577) to "Rolovanne, 13th Lord of the North Coast",
+            (3506 to 3576) to "Rologray, 12th Lord of the North Coast",
+            (3542 to 3486) to "Unknown",
+            (3541 to 3471) to "Unknown",
+            (3572 to 3527) to "Unknown",
+            (3576 to 3526) to "Unknown",
+        )
+
     private val byClick: Map<Pair<Int, String>, Entry> by lazy {
         texts.flatMap { e -> e.ids.map { (it to e.option) to e } }.toMap()
     }
