@@ -178,6 +178,8 @@ abstract class ShortQuest(
      */
     open val needs: QuestRequirements get() = QuestRequirements.NONE
 
+    fun missingToStart(player: Player): List<String> = if (stage(player) == 0) needs.missing(player) else emptyList()
+
     /** The reply of the start npc when something in [needs] is missing, one box per three lines. */
     suspend fun QueueTask.refuseStart(missing: List<String>) {
         chatNpc("I could do with your help, but", "you are not ready for this yet.", facialExpression = gg.rsmod.plugins.api.cfg.FacialExpression.THINKING)
@@ -290,11 +292,17 @@ abstract class ShortQuest(
         if (stage <= 0) {
             lines += "I can start this quest by speaking to ${red(startNpcName)}"
             lines += "at $startPlace."
-            val needLines = needs.lines(player).filter { it.blocking }
+            val needLines = needs.lines(player)
             if (needLines.isNotEmpty()) {
                 lines += ""
                 lines += "Requirements:"
-                needLines.forEach { lines += if (it.met) striked(it.text) else red(it.text) }
+                needLines.forEach { requirement ->
+                    lines += when {
+                        !requirement.blocking -> requirement.text
+                        requirement.met -> striked(requirement.text)
+                        else -> red(requirement.text)
+                    }
+                }
             }
             return QuestStage(lines)
         }
