@@ -37,7 +37,6 @@ on_login_early {
     if (player.attr[NEW_ACCOUNT_ATTR] != true) return@on_login_early
     player.message("Welcome to Deadman mode. On these worlds, you die.")
     BeginnerProtection.grantForFirstLogin(player)
-    gg.rsmod.plugins.content.areas.poh.PlayerHouse.startEmpty(player)
     // INTRO-NIEUW/05 (owner 04-12): the dangerous-area warning starts on for a new character, like the OSRS Wilderness warning;
     // its own "don't ask again" row or the Doomsayer turns it off (saved).
     gg.rsmod.plugins.content.mechanics.pvp.DangerWarning.setActive(player, true)
