@@ -21,6 +21,7 @@ import gg.rsmod.game.service.log.LoggerService
 import gg.rsmod.plugins.api.ext.refreshBonuses
 import gg.rsmod.plugins.content.mechanics.pvp.BEST_KILLSTREAK_ATTR
 import gg.rsmod.plugins.content.mechanics.pvp.KillGrace
+import gg.rsmod.plugins.content.mechanics.pvp.LootKeys
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
@@ -109,6 +110,61 @@ class DeathExecutorTests {
         // order since 2026-10-04), so it spawns at once instead of waiting another 5 ticks after the victim respawned.
         verify(exactly = 0) { world.queue(any()) }
         verify(exactly = 1) { world.spawn(any<GroundItem>()) }
+    }
+
+    @Test
+    fun `PvP ground loot removes only the rounded-down fifth from each lost stack`() {
+        val cases = listOf(1 to 0, 4 to 0, 5 to 1, 99 to 19, 100 to 20, Int.MAX_VALUE to 429_496_729)
+        for ((amount, destroyed) in cases) {
+            val victim = newPlayer()
+            val killer = newPlayer()
+            killer.attr[BEST_KILLSTREAK_ATTR] = 5
+            killer.attr[LootKeys.ENABLED] = false
+            val world = victim.world
+            val coins = Item(KEPT_ITEM, amount)
+            victim.inventory[0] = coins
+            victim.inventory[1] = Item(LOST_ITEM)
+            val lost = listOf(
+                DeathSlotItem(DeathContainerSource.INVENTORY, 0, coins),
+                DeathSlotItem(DeathContainerSource.INVENTORY, 1, Item(LOST_ITEM)),
+            )
+            val risk = DeathItemRiskResult(0, emptyList(), lost)
+            val start = spawnedItems.size
+            assertTrue(DeathExecutor.execute(world, DeathResolutionResult(DeathContext.WILDERNESS_PVP, victim, killer, risk)))
+            assertTrue(victim.inventory.isEmpty)
+            val drops = spawnedItems.drop(start)
+            val received = drops.single { it.item == KEPT_ITEM }.amount
+            assertEquals(amount - destroyed, received)
+            assertEquals(amount.toLong(), received.toLong() + destroyed)
+            assertEquals(1, drops.single { it.item == LOST_ITEM }.amount)
+        }
+    }
+
+    @Test
+    fun `a player loot key contains the reduced stack and the protected remainder stays with the victim`() {
+        val victim = newPlayer()
+        val killer = newPlayer()
+        killer.attr[BEST_KILLSTREAK_ATTR] = 5
+        val world = victim.world
+        victim.inventory[0] = Item(KEPT_ITEM, 103)
+        val protected = DeathSlotItem(DeathContainerSource.INVENTORY, 0, Item(KEPT_ITEM, 3))
+        val lost = protected.copy(item = Item(KEPT_ITEM, 100))
+        val risk = DeathItemRiskResult(1, listOf(protected), listOf(lost))
+        assertTrue(DeathExecutor.execute(world, DeathResolutionResult(DeathContext.WILDERNESS_PVP, victim, killer, risk)))
+        assertEquals(3, victim.inventory.getItemCount(KEPT_ITEM))
+        assertEquals(80, LootKeys.slotItems(killer, 0).single { it.id == KEPT_ITEM }.amount)
+        assertTrue(spawnedItems.isEmpty())
+    }
+
+    @Test
+    fun `a monster death leaves the full lost stack in the gravestone`() {
+        val victim = newPlayer()
+        val coins = Item(KEPT_ITEM, 100)
+        victim.inventory[0] = coins
+        val lost = DeathSlotItem(DeathContainerSource.INVENTORY, 0, coins)
+        assertTrue(DeathExecutor.execute(victim.world, pvmResult(victim, lost)))
+        assertEquals(100, victim.gravestone.getItemCount(KEPT_ITEM))
+        assertTrue(victim.inventory.isEmpty)
     }
 
     /**
