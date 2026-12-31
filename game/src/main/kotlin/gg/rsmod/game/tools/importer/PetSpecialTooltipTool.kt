@@ -9,8 +9,8 @@ import com.displee.cache.CacheLibrary
  * Clientscript 606 draws both buttons and lights the icon (sprite 1194, dark 1195) only with the familiar's scroll in the backpack (664:
  * INV_TOTAL(93, enum 1283[pouch])); a pet has no scroll, so its icon was always dark. The server now says in varc [SPECIAL_ITEM_VARC] which item
  * pictures the pet's special (0 = no pet): 606 then lights both icons and gives the tab's button the tooltip [TOOLTIP_SCRIPT] - a copy of
- * clientscript 10, the familiars' own tooltip, without "Level n:", without the "0/1" scroll count
- * and with a solid box.
+ * clientscript 10, the familiars' own tooltip, without "Level n:" and without the "0/1" scroll count:
+ * the same see-through box, fonts and scroll picture as a familiar's (his photo of the Steel titan).
  *
  * Usage: `[--apply]`.
  */
@@ -42,9 +42,6 @@ object PetSpecialTooltipTool {
     private const val CC_FIND = 200
     private const val CC_SETGRAPHIC = 1105
     private const val CC_SETTEXT = 1112
-    private const val CC_SETTRANS = 1103
-    private const val CC_SETCOLOUR = 1101
-    private const val BOX_COLOUR = 0x362E23
     private const val CC_ONMOUSELEAVE = 1404
     private const val CC_ONMOUSEREPEAT = 1412
     private const val TOSTRING = 4106
@@ -68,11 +65,6 @@ object PetSpecialTooltipTool {
         check(count.size == 1) { "clientscript $FAMILIAR_TOOLTIP: ${count.size} scroll counts - refusing to guess" }
         for (i in 0..6) script.code[count[0] + i] = text("")
         script.code[count[0] + 7] = ins(JOIN, 7)
-        // The buttons of the tab shone through the picture: the box is solid, and dark brown because a dark weapon was lost on black.
-        val glass = script.find(INT to 0, CC_SETCOLOUR to null, INT to 42, CC_SETTRANS to null)
-        check(glass.size == 1) { "clientscript $FAMILIAR_TOOLTIP: ${glass.size} see-through boxes - refusing to guess" }
-        script.code[glass[0]] = ins(INT, BOX_COLOUR)
-        script.code[glass[0] + 2] = ins(INT, 0)
         return script.encode()
     }
 
