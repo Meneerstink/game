@@ -21,7 +21,7 @@ class SnelplanF3112MonsterTests {
         val defs = rows("npcs/combat-defs.json")
         val life = mapOf(13459 to 1200, 13457 to 1300, 7492 to 400, 7496 to 400, 1183 to 1050, 7610 to 1220, 7611 to 1220, 7612 to 1220)
         assertEquals(life, life.keys.associateWith { defs.getValue(it)["lifepoints"].asInt })
-        val aggressive = (7492..7496) + (6753..6756) + (6764..6768) + listOf(6772, 7921, 9611)
+        val aggressive = (7492..7496) + (6753..6756) + (6764..6768) + (7622..7625) + listOf(6772, 7613, 7921, 9611, 14072)
         assertEquals(emptyList(), aggressive.filterNot { defs.getValue(it)["aggressive"].asBoolean })
         assertTrue("LIVING_ROCK_STRIKER) 3160 else 2000" in File(content + "npcs/definitions/other/living_rock_protector.plugin.kts").readText())
     }
@@ -45,7 +45,7 @@ class SnelplanF3112MonsterTests {
     @Test
     fun `npcs that only greeted now hold their own conversation`() {
         val rows = File(cfg + "npcs/transcript-dialogue.json").reader().use { JsonParser().parse(it).asJsonObject }
-        for (id in listOf(206, 678, 1065, 1076, 1822, 1881, 1926, 3241, 5498, 7747, 7751, 9362, 14081, 14112, 14120, 15417, 15700, 15794)) {
+        for (id in listOf(69, 206, 2372, 3402, 8544, 678, 1065, 1076, 1822, 1881, 1926, 3241, 5498, 7747, 7751, 9362, 14081, 14112, 14120, 15417, 15700, 15794)) {
             assertTrue(rows["$id"]!!.asJsonObject["nodes"].asJsonArray.size() > 0, "$id")
         }
         // Purchases take the money the npc asks for.
