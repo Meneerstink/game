@@ -54,6 +54,25 @@ class SlayerTaskTableTests {
         assertTrue(SlayerTaskTable.matches(SlayerAssignment.TZHAAR, npc("TzHaar-Ket")))
     }
 
+    /** Every row: the "Slayer category" of the monster's OSRS Wiki infobox (the lists had the common monsters only). */
+    @Test fun `the less common monsters of the Wiki categories count for the task`() {
+        val expected = mapOf(
+            SlayerAssignment.TROLLS to listOf("thrower troll", "troll spectator", "stick", "twig", "berry"),
+            SlayerAssignment.SCORPION to listOf("grave scorpion", "scorpia's offspring"),
+            SlayerAssignment.BIRD to listOf("penguin", "oomlie bird"),
+            SlayerAssignment.OGRES to listOf("zogre", "skogre", "city guard"),
+            SlayerAssignment.SKELETON to listOf("giant skeleton", "undead one"),
+            SlayerAssignment.ZOMBIE to listOf("undead druid", "sorebones", "skogre"),
+            SlayerAssignment.GHOST to listOf("revenant imp", "revenant dragon", "revenant maledictus"),
+            SlayerAssignment.VAMPYRES to listOf("vampyre juvenile"),
+            SlayerAssignment.DOG to listOf("shadow hound"),
+            SlayerAssignment.GREATER_DEMON to listOf("tormented demon"),
+        )
+        for ((task, names) in expected) assertEquals(emptyList(), names - SlayerTaskTable.variants.getValue(task), task.name)
+        assertFalse("callisto" in SlayerTaskTable.variants.getValue(SlayerAssignment.SPIDER)) // a bear
+        assertTrue("callisto" in SlayerTaskTable.variants.getValue(SlayerAssignment.BEAR))
+    }
+
     @Test fun `assignment commit rejects second request and preserves the first count and points`() {
         N11Fixture().use { f ->
             every { f.player.combatLevel } returns 50
