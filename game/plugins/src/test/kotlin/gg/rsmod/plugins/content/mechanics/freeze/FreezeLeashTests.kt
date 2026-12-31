@@ -62,11 +62,11 @@ class FreezeLeashTests {
     }
 
     @Test
-    fun `a caster on another plane or logged out breaks the freeze`() {
+    fun `a caster who logged out breaks the freeze, one who climbed a ladder does not`() {
         val caster = player(Tile(3200, 3200, 1))
         val target = player(Tile(3200, 3201, 0))
         assertTrue(target.freeze(8, caster) {})
-        assertTrue(FreezeLeash.check(target))
+        assertFalse(FreezeLeash.check(target), "OSRS Wiki Freeze: only the X and Y coordinates are checked")
 
         val gone = player(Tile(3200, 3200))
         every { gone.isOnline } returns false
