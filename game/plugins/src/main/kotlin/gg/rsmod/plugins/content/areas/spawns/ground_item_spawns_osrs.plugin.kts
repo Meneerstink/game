@@ -36,32 +36,10 @@ spawn_item(item = Items.BONES, amount = 1, x = 2910, z = 9797, respawnCycles = 1
 spawn_item(item = Items.BONES, amount = 1, x = 2938, z = 9796, respawnCycles = 100)
 
 // Necropolis
-spawn_item(item = Items.SPADE, amount = 1, x = 3333, z = 2702, respawnCycles = 100)
-spawn_item(item = Items.SPADE, amount = 1, x = 3334, z = 2719, respawnCycles = 100)
-spawn_item(item = Items.SPADE, amount = 1, x = 3338, z = 2751, respawnCycles = 100)
-spawn_item(item = Items.SPADE, amount = 1, x = 3355, z = 2758, respawnCycles = 100)
-spawn_item(item = Items.WATERSKIN_4, amount = 1, x = 3296, z = 2731, respawnCycles = 100)
-spawn_item(item = Items.WATERSKIN_4, amount = 1, x = 3297, z = 2737, respawnCycles = 100)
-spawn_item(item = Items.WATERSKIN_4, amount = 1, x = 3302, z = 2739, respawnCycles = 100)
 spawn_item(item = Items.BRONZE_NAILS, amount = 5, x = 3325, z = 2727, respawnCycles = 100)
 
-// Necropolis - south-east of Sophanem
-spawn_item(item = Items.PLANK, amount = 1, x = 3312, z = 2724, respawnCycles = 100)
-spawn_item(item = Items.PLANK, amount = 1, x = 3323, z = 2733, respawnCycles = 100)
-spawn_item(item = Items.PLANK, amount = 1, x = 3352, z = 2747, respawnCycles = 100)
-spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3295, z = 2736, respawnCycles = 100)
-spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3312, z = 2726, respawnCycles = 100)
-spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3315, z = 2704, respawnCycles = 100)
-spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3332, z = 2719, respawnCycles = 100)
-spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3339, z = 2712, respawnCycles = 100)
-spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3339, z = 2760, respawnCycles = 100)
-
 // Necropolis camps - south-east of Sophanem
-spawn_item(item = Items.CHISEL, amount = 1, x = 3325, z = 2740, respawnCycles = 100)
 spawn_item(item = Items.BIRD_SNARE, amount = 1, x = 3324, z = 2742, respawnCycles = 100)
-
-// Necropolis mine - south-east of Sophanem
-spawn_item(item = Items.CHISEL, amount = 1, x = 3320, z = 2708, respawnCycles = 100)
 
 // Ruins of Ullek
 spawn_item(item = Items.BONES, amount = 1, x = 3393, z = 2800, respawnCycles = 100)
