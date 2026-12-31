@@ -13,6 +13,8 @@ import gg.rsmod.plugins.content.magic.MagicSpells
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.teleports.JewelleryDestinations
 import gg.rsmod.plugins.content.magic.teleports.TeleportSpell
+import gg.rsmod.plugins.content.mechanics.travel.FairyRings
+import gg.rsmod.plugins.content.mechanics.travel.SpiritTrees
 
 /**
  * SPELER-20261224-19 (owner 24-12: 'veel teleport locaties staan niet in de worldmap check portal nexus check osrs donors'):
@@ -107,6 +109,26 @@ object WorldMapTeleports {
                 Entry(Kind.MISC, "royal_seed_pod_teleport", Tile(2465, 3497), "Grand seed pod - Grand Tree"),
             )
 
+    /** Tiles of items/jewellery/silver_jewellery.plugin.kts, items/teleport_items.plugin.kts and stronghold_of_security.plugin.kts (scripts). */
+    private val PASSAGE_AND_SCEPTRE =
+        listOf(
+            Entry(Kind.JEWELLERY, "necklace_of_passage_teleport", Tile(3114, 3179), "Necklace of passage - Wizards' Tower"),
+            Entry(Kind.JEWELLERY, "necklace_of_passage_teleport", Tile(2430, 3349), "Necklace of passage - The Outpost"),
+            Entry(Kind.JEWELLERY, "necklace_of_passage_teleport", Tile(3405, 3158), "Necklace of passage - Eagles' Eyrie"),
+            Entry(Kind.MISC, "skull_sceptre_teleport", Tile(3081, 3421), "Skull sceptre - Barbarian Village"),
+            Entry(Kind.MISC, "scroll_teleport", Tile(2953, 2933), "Juju teleport spiritbag - Herblore Habitat"),
+        )
+
+    /** RuneLite FairyRingLocation ("Fairy Ring - AIQ") and TransportationPointLocation ("Spirit Tree", "Gnome Glider"), at our own stations. */
+    val NETWORKS: List<Entry> =
+        FairyRings.CODES.map { (code, ring) -> Entry(Kind.MISC, "fairy_ring_travel", ring.tile, "Fairy Ring - ${code.uppercase()}") } +
+            SpiritTrees.STATIONS.map { Entry(Kind.MISC, "transportation", it.tile, "Spirit Tree - ${it.label}") } +
+            // tiles of mechanics/travel/gnome_glider.plugin.kts
+            listOf(
+                "Feldip Hills" to Tile(2544, 2973), "Al Kharid" to Tile(3285, 3213), "White Wolf Mountain" to Tile(2847, 3499),
+                "Grand Tree" to Tile(2465, 3504, 3), "Karamja" to Tile(2970, 2973), "Ruins of Gu'Tanoth" to Tile(2496, 3189),
+            ).map { (name, tile) -> Entry(Kind.MISC, "transportation", tile, "Gnome Glider - $name") }
+
     private val READ_SCROLLS =
         listOf("Nardah", "Bandit Camp", "Miscellania", "Phoenix Lair", "Tai Bwo Wannai").zip(CasketTeleportScrolls.READ_SCROLLS.values)
             .map { (name, d) -> Entry(Kind.SCROLL, "scroll_teleport", Tile(d.centreX, d.centreZ), "$name Teleport") }
@@ -139,7 +161,7 @@ object WorldMapTeleports {
                 leaf.tile(player)?.let { Entry(if (leaf.name == "Home") Kind.MISC else Kind.SCROLL, icon, it, "${leaf.name} Teleport") }
             }
         val talisman = gg.rsmod.plugins.content.areas.kourend.KourendTeleports.XERIC.map { Entry(Kind.JEWELLERY, "xerics_talisman_teleport", it.tile, "Xeric's talisman - ${it.name}") }
-        return (spells(::magicLevel) + jewellery + scrolls + talisman + READ_SCROLLS + ITEMS + DIARY + BOOKS_AND_CAPES).distinctBy { it.tooltip }
+        return (spells(::magicLevel) + jewellery + scrolls + talisman + READ_SCROLLS + ITEMS + DIARY + BOOKS_AND_CAPES + PASSAGE_AND_SCEPTRE + NETWORKS).distinctBy { it.tooltip }
     }
 
     fun payloads(entries: List<Entry>): List<String> {
