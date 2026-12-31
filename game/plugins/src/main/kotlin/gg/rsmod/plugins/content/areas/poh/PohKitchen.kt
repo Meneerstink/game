@@ -117,7 +117,7 @@ object PohKitchen {
             if (!replace(player, item, BEER_GLASS)) return
             player.animate(829)
             player.playSound(gg.rsmod.plugins.api.cfg.Sfx.DRINK)
-            player.heal(10) // 1 hitpoint in OSRS (lifepoints here)
+            player.heal(1)
             player.message("You drink the ${player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).name.lowercase()}. You feel slightly reinvigorated.")
         }
     }

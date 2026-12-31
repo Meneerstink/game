@@ -41,11 +41,14 @@ object PohDungeon {
         mapOf(
             3582 to Triple(6562, 6563, 6564),
             3584 to Triple(1158, -1, -1),
-            3588 to Triple(25, 26, 28),
+            3591 to Triple(1341, 1340, 1342),
             3592 to Triple(9245, 9242, 9239),
             3593 to Triple(64, 65, 67),
             3594 to Triple(3709, 3710, 3711),
         )
+
+    /** The house's baby red dragon has the old skeleton (bdrag_*) and OSRS's 50 hitpoints; its shared row is that of the newer, bigger ones. */
+    const val BABY_DRAGON = 3588
 
     enum class Trap(val loc: Int) {
         SPIKE(13356),
@@ -63,8 +66,6 @@ object PohDungeon {
 
     private const val HAZARD_INTERVAL = 4
 
-    /** This server's lifepoints are ten times the hitpoints. */
-    private const val LIFEPOINTS = 10
     private const val TANGLE_TICKS = 8
     private const val TANGLE_START_GFX = 617
     private const val TANGLE_LOOP_GFX = 619
@@ -148,6 +149,10 @@ object PohDungeon {
                 world.spawn(npc)
                 // After the spawn: the global spawn hook writes its own check. [tick] sends them at the owner in challenge mode.
                 npc.aggroCheck = { _, _ -> false }
+                if (npcId == BABY_DRAGON) {
+                    npc.combatDef = npc.combatDef.copy(lifepoints = 50, attackAnimation = 25, blockAnimation = 26, deathAnimation = listOf(28))
+                    npc.setCurrentLifepoints(50)
+                }
                 state.monsters.add(npc)
             }
         }
@@ -242,7 +247,7 @@ object PohDungeon {
         player: Player,
         range: IntRange,
     ) {
-        player.hit(damage = player.world.random(range) * LIFEPOINTS)
+        player.hit(damage = player.world.random(range))
     }
 
     private fun sound(

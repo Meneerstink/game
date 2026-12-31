@@ -373,7 +373,7 @@ object PohGames {
         stone.dealt[part] += damage
         stone.npc.setTransmogId(stone.kind.whole + crack(stone.dealt, stone.npc.getMaximumLifepoints()))
         if (world.random(9) == 0) {
-            player.hit(damage = world.random(1..2) * 10)
+            player.hit(damage = world.random(1..2))
             player.message("Fragments of stone hit you in the face!")
         }
     }

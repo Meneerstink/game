@@ -15,7 +15,7 @@ PohGames.StoneKind.values().forEach { kind ->
             respawnDelay = 0
         }
         stats {
-            hitpoints = kind.hitpoints * 10
+            hitpoints = kind.hitpoints * 10 // this builder counts in tenths
             attack = 1
             strength = 1
             defence = 1
