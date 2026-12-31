@@ -35,7 +35,7 @@ object ForthosDrops {
                 obj(Items.MAPLE_SEED, quantity = 2, slots = 8)
                 obj(Items.PAPAYA_TREE_SEED, quantity = 2, slots = 8)
                 obj(Items.YEW_SEED, slots = 8)
-                table(Seeds.rareSeedTable, slots = 16, rolls = 3)
+                table(Seeds.rareSeedTable, slots = 16, quantity = 3)
                 table(Gems.gemTable, slots = 8) // Wiki: gem drop table 1/100
                 obj(Items.GRIMY_KWUARM_NOTED, quantityRange = 10..15, slots = 15)
                 obj(Items.GRIMY_DWARF_WEED_NOTED, quantityRange = 10..15, slots = 12)

@@ -97,4 +97,27 @@ class DropTableTotalSlotsTests {
         assertEquals(Items.COAL, drops[0]!!.single().id)
         assertEquals(Items.COAL, drops[1]!!.single().id)
     }
+
+    /** OSRS Wiki Sarachnis: the rare seed table gives 3 of the seed it lands on, it does not pick three times (that is `rolls`, Nechryael). */
+    @Test
+    fun `a nested table with a quantity picks once and gives that many of the same item`() {
+        val npcId = 910004
+        val nested: DropTableBuilder.() -> Unit =
+            DropTableFactory.build {
+                main {
+                    total(7)
+                    obj(Items.COAL, slots = 3)
+                    obj(Items.IRON_ORE, quantityRange = 2..4, slots = 4)
+                }
+            }
+        every { randomMock.nextInt(5) } returns 0
+        every { randomMock.nextInt(7) } returnsMany listOf(0, 3)
+        factory.register(factory.build { main { table(nested, slots = 5, quantity = 3) } }, npcId)
+
+        val coal = factory.getDrop(player, npcId)!!.single()
+        assertEquals(Items.COAL to 3, coal.id to coal.amount)
+        val ore = factory.getDrop(player, npcId)!!.single()
+        assertEquals(Items.IRON_ORE, ore.id)
+        assertEquals(true, ore.amount in setOf(6, 9, 12), "amount ${ore.amount}")
+    }
 }

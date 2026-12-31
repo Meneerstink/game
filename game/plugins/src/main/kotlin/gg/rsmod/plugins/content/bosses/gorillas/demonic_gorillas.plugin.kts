@@ -160,7 +160,7 @@ val demonicDrops =
             obj(Items.RUNITE_BOLTS, quantityRange = 100..150, slots = 25)
             // herbs and seeds
             table(herbs(7..13), slots = 18, label = "Herbs")
-            table(Seeds.treeHerbSeedTable, slots = 25, rolls = 2)
+            table(Seeds.treeHerbSeedTable, slots = 25, quantity = 2)
             // other
             obj(Items.PRAYER_POTION_3, quantity = 2, slots = 40)
             obj(Items.SHARK, quantityRange = 2..3, slots = 35)

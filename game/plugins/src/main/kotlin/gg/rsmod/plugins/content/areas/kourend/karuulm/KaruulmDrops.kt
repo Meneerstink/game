@@ -36,9 +36,9 @@ object KaruulmDrops {
         }
 
     private fun TableBuilder.herbs(slots: Int, quantity: IntRange) {
-        // HerbDropLines "1-2" / "1-3" = that many herbs of the common herb table.
+        // HerbDropLines "1-2" / "1-3" = that many of the one herb the table lands on.
         val each = slots / (quantity.last - quantity.first + 1)
-        quantity.forEach { table(Herbs.minorHerbTable, slots = each, rolls = it) }
+        quantity.forEach { table(Herbs.minorHerbTable, slots = each, quantity = it) }
     }
 
     private fun DropTableBuilder.charms(gold: Int, green: Int, crimson: Int, blue: Int) =
@@ -280,8 +280,8 @@ object KaruulmDrops {
         obj(Items.DRAGON_BOLTS_E, quantityRange = 100..120, slots = 4)
         obj(Items.ONYX_BOLTS_E, quantityRange = 35..50, slots = 2)
         table(bossHerbs, slots = 20)
-        table(treeHerbSeeds, slots = 2, rolls = 2)
-        table(treeHerbSeeds, slots = 2, rolls = 3)
+        table(treeHerbSeeds, slots = 2, quantity = 2)
+        table(treeHerbSeeds, slots = 2, quantity = 3)
         obj(Items.COINS_995, quantityRange = 5_550..25_550, slots = 1)
         obj(Items.COINS_995, quantityRange = 40_000..60_000, slots = 19)
         obj(Items.SHARK, quantityRange = 2..4, slots = 14)
