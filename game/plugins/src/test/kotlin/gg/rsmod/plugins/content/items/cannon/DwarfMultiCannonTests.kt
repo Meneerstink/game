@@ -32,4 +32,11 @@ class DwarfMultiCannonTests {
             DwarfMultiCannon.BANNED_REGIONS[Tile(3150, 3482, 0).regionId],
         )
     }
+
+    /** OSRS Wiki infobox "immunecannon": jellies, turoths, spirituals and Vorkath yes; dagannoths, hellhounds and fire giants no. */
+    @Test
+    fun `the cannon leaves the immune monsters alone`() {
+        listOf(1637, 1626, 6255, 15511, 15566, 15629).forEach { assertEquals(true, CannonImmunity.isImmune(it), "npc $it") }
+        listOf(2455, 6210, 110, 1, 41).forEach { assertEquals(false, CannonImmunity.isImmune(it), "npc $it") }
+    }
 }

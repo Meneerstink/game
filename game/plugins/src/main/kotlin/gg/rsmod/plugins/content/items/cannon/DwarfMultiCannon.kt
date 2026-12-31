@@ -331,6 +331,7 @@ object DwarfMultiCannon {
     fun canTarget(player: Player, cannon: Cannon, npc: Npc): Boolean {
         val world = player.world
         if (!npc.isSpawned() || npc.isDead() || npc.invisible) return false
+        if (CannonImmunity.isImmune(npc.id)) return false
         if (npc.tile.height != cannon.centre.height) return false
         if (!polygonContains(cannon.polygons.getValue(cannon.direction), npc.tile.x, npc.tile.z)) return false
         if (npc.owner != null || CityGuards.isGuard(npc)) return false
