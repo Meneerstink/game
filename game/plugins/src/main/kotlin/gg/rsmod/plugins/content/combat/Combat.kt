@@ -397,7 +397,8 @@ object Combat {
             )
         return (
             1.0 +
-                Math.floor(averageLvl * (averageDefBonus + npc.getStrengthBonus() + npc.getAttackBonus()) / 5120.0) /
+                // Never below zero: chickens, rats, goblins and other weak monsters with negative bonuses gave 2.5% less (OSRS Wiki xpbonus 0, 31-12).
+                Math.floor(averageLvl * (averageDefBonus + npc.getStrengthBonus() + npc.getAttackBonus()) / 5120.0).coerceAtLeast(0.0) /
                 40.0
         ) *
             npc.combatDef.xpMultiplier
