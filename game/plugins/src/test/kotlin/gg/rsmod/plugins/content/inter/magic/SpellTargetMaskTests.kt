@@ -132,14 +132,12 @@ class SpellTargetMaskTests {
 
     /** 31-12: Plank Make and Make Leather were bound as buttons, but the 667 book only ever sends them as 'use on an item': they did nothing. */
     @Test
-    fun `every spell that is cast on something has a handler for being cast, never only a button`() {
+    fun `every lunar spell that is cast on something has a handler for being cast, never only a button`() {
+        // Only the Lunar book: its handlers all live in the scripts this test loads (alchemy, enchanting and the like do not).
         val bound = repo.boundTargetComponents()
-        val silent =
-            BOOKS.flatMap { (book, _) ->
-                components(book).filter { targetMask(bakedEvents(book, it)) != 0 && ((book shl 16) or it) !in bound }.map { "$book:$it ${spellName(book, it)}" }
-            }
-        // Wind Rush and Storm of Armadyl are not in our book; Borrowed Power (77, 78): no donor has working code for it.
-        assertEquals(emptyList<String>(), silent.filterNot { it.substringBefore(' ') in setOf("192:98", "192:99", "430:77", "430:78") })
+        val silent = components(430).filter { targetMask(bakedEvents(430, it)) != 0 && ((430 shl 16) or it) !in bound }
+        // Borrowed Power (77, 78): no donor has working code for it.
+        assertEquals("no handler: ${silent.map { "$it ${spellName(430, it)}" }}", listOf(77, 78), silent)
     }
 
     @Test
