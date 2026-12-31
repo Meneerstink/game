@@ -141,8 +141,9 @@ class OsrsItemsAuditTests {
         assertEquals(10, ZurielsStaff.bloodHeal(other, 10))
         assertEquals(1.1, ZurielsStaff.iceAccuracyMultiplier(zuriel, CombatSpell.ICE_BARRAGE))
         assertEquals(1.0, ZurielsStaff.iceAccuracyMultiplier(zuriel, CombatSpell.BLOOD_BARRAGE))
-        assertEquals(35, ZurielsStaff.freezeTicks(zuriel, CombatSpell.ICE_BARRAGE, 32))
-        assertEquals(32, ZurielsStaff.freezeTicks(other, CombatSpell.ICE_BARRAGE, 32))
+        // OSRS Wiki: smoke poison and shadow Attack drain + 100 %.
+        assertEquals(listOf(40, 20), listOf(zuriel, other).map { ZurielsStaff.smokeSeverity(it, 20) })
+        assertEquals(listOf(30, 15), listOf(zuriel, other).map { ZurielsStaff.shadowDrainPercent(it, 15) })
     }
 
     private data class YmlItem(val id: Int, val name: String, val equipped: Boolean, val reqs: String?, val attackSpeed: Int?)

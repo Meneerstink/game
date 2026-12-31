@@ -484,12 +484,7 @@ object MagicCombatStrategy : CombatStrategy {
                 val sceptreBoost = spell in gg.rsmod.plugins.content.items.osrs.AncientSceptres.ICE_SPELLS && gg.rsmod.plugins.content.items.osrs.AncientSceptres.boosted(pawn)
                 // Swampbark helm, body and legs: +2 ticks each to standard bind spells (BarkArmour).
                 val ticks =
-                    // Audit I-08: Zuriel's staff lengthens ice-spell freezes.
-                    gg.rsmod.plugins.content.items.osrs.ZurielsStaff.freezeTicks(
-                        pawn,
-                        spell,
-                        gg.rsmod.plugins.content.items.osrs.AncientSceptres.freezeTicks(effect.ticks, sceptreBoost),
-                    ) + gg.rsmod.plugins.content.items.osrs.BarkArmour.bindBonus(pawn, spell)
+                    gg.rsmod.plugins.content.items.osrs.AncientSceptres.freezeTicks(effect.ticks, sceptreBoost) + gg.rsmod.plugins.content.items.osrs.BarkArmour.bindBonus(pawn, spell)
                 val bind = spell in BIND_SPELLS
                 val frozen = target.freeze(ticks, pawn, if (bind) FreezeWarning.FADE else FreezeWarning.THAW) {
                     if (!bind && target is Player) target.message("You have been frozen!")
@@ -511,7 +506,7 @@ object MagicCombatStrategy : CombatStrategy {
                 if (damage > 0 && pawn.world.random(SMOKE_POISON_CHANCE - 1) == 0) {
                     // Smoke spells poison at OSRS severity 10 / 20 (22 / 11 with an ancient sceptre) - AncientSceptres, Poison.
                     val sceptres = gg.rsmod.plugins.content.items.osrs.AncientSceptres
-                    val smoke = sceptres.smokeSeverity(effect.damage, sceptres.boosted(pawn))
+                    val smoke = gg.rsmod.plugins.content.items.osrs.ZurielsStaff.smokeSeverity(pawn, sceptres.smokeSeverity(effect.damage, sceptres.boosted(pawn)))
                     // N463 Fumus' Vow: a poison the attack inflicts deals its damage at once.
                     if (Poison.poisonSeverity(target, smoke)) gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.afterPoisonInflicted(pawn, target, smoke)
                     // Smoke quartz: 20 % less healing for 6 seconds on a poisoned target.
@@ -536,7 +531,8 @@ object MagicCombatStrategy : CombatStrategy {
             is SpellEffect.ShadowDrain -> {
                 // OSRS Wiki "Ancient sceptre": Rush/Burst 10 %, Blitz/Barrage 15 % of Attack, +10 % with a sceptre.
                 val sceptres = gg.rsmod.plugins.content.items.osrs.AncientSceptres
-                drainSkill(target, Skills.ATTACK, sceptres.shadowDrainPercent(spell), if (sceptres.boosted(pawn)) 1.1 else 1.0)
+                val percent = gg.rsmod.plugins.content.items.osrs.ZurielsStaff.shadowDrainPercent(pawn, sceptres.shadowDrainPercent(spell))
+                drainSkill(target, Skills.ATTACK, percent, if (sceptres.boosted(pawn)) 1.1 else 1.0)
             }
             is SpellEffect.StatDrain -> drainSkill(target, effect.skill, effect.percent, gg.rsmod.plugins.content.items.osrs.Tomes.drainBoost(pawn, spell))
             is SpellEffect.GodDrain -> gg.rsmod.plugins.content.combat.strategy.magic.GodSpellEffects.apply(target, effect)
