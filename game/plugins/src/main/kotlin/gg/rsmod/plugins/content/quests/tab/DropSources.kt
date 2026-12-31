@@ -201,12 +201,13 @@ object DropSources {
             // A hand-written table is the one a kill rolls: the Kalphite Queen's first form has a (longer) row in drop-tables.json, but only turns into
             // the second one, so her entry had neither the jar nor the pet (GIDSEN-DROPS-LOG-2812).
             val real = if (npcName(world, ids.first()).lowercase() in BOSS_NAMES) ids.filterNot { it in BulkNpcDropTables.registered }.ifEmpty { ids } else ids
-            // With equal tables the one that stands in the world (the rev-667 revenants instead of their OSRS copies).
-            val table = real.maxWithOrNull(
+            // A kind that stands in the world goes before one nobody can kill, however long that one's table is: Greater demon, Dwarf, Guard and Thug
+            // showed the table of an unused copy and missed their charms (TESTPLAN-3012). A boss keeps the longest table: his last form is not a spawn.
+            val boss = npcName(world, ids.first()).lowercase() in BOSS_NAMES
+            val table = (if (boss) real else real.filter { DropViewerPlaces.spawnOf(world, it) != null }.ifEmpty { real }).maxWithOrNull(
                 compareBy({ id -> DropTableFactory.tables(player, id)?.sumOf { it.entries.size } ?: 0 }, { id -> DropViewerPlaces.spawnOf(world, id) != null }, { id -> -id }),
             ) ?: continue
             val name = npcName(world, table)
-            val boss = name.lowercase() in BOSS_NAMES
             val all = (ids + sameName[key].orEmpty()).distinct().sorted().toIntArray()
             if ("$name|${npcLevel(world, table)}" in NEVER_SPAWNED && all.none { DropViewerPlaces.spawnOf(world, it) != null }) continue
             out += Source("npc:$table", name, table, all, npcLevel(world, table), if (boss) Group.BOSSES else Group.MONSTERS, Kind.NPC, table, place = placeOf[key])

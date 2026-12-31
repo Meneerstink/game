@@ -14,7 +14,6 @@ val whiteWolf =
     table.build {
         guaranteed {
             obj(Items.WOLF_BONES, quantity = 1)
-            obj(Items.BONES, quantity = 1)
         }
         main {
             total(1000)

@@ -191,6 +191,8 @@ object MagicCombatFormula : CombatFormula {
             // AUDIT-2612: the lance and the crossbow keep their dragonbane for a spell cast with them (wiki DPS calculator).
             hit = Math.floor(hit * TargetModifiers.meleeDragonbaneDamage(pawn, target))
             if (TargetModifiers.isDragonbaneRanged(pawn, target)) hit = Math.floor(hit * TargetModifiers.DHCB_DAMAGE)
+            // Special attack damage factor (OSRS Wiki, Zorya's tome: "60% increased damage", 120% back-to-back). It was accepted but never used.
+            hit = Math.floor(hit * specialAttackMultiplier)
             // "Damage per second/Magic": against a player praying Protect from Magic, multiply by 6/10 - the same step
             // melee and ranged already take (owner audit 2026-09-22: magic was the only style that ignored it in PvP).
             // Deflect Magic is excluded here because AncientCurses.deflectDamageTaken applies its own 6/10, never both.
