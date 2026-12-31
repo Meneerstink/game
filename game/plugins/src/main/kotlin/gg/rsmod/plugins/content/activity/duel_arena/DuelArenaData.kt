@@ -54,6 +54,9 @@ enum class DuelEquipLock(val id631: Int, val id637: Int, val slot: EquipmentType
  * engine's missing instance/zone manager (unlike Stealing Creation's game or Dungeoneering).
  */
 object DuelArenaLocations {
+    /** Every loc of the arenas with the option "Forfeit": the trapdoors 3203 and the tunnel entrances 3108 and 3111-3114. */
+    val FORFEIT_EXITS = listOf(3108, 3111, 3112, 3113, 3114, 3203)
+
     val REGULAR = listOf(Tile(3346, 3251, 0), Tile(3376, 3232, 0))
     val OBSTACLES = listOf(Tile(3345, 3231, 0), Tile(3376, 3213, 0))
     val SUMMONING = listOf(Tile(3346, 3214, 0))
