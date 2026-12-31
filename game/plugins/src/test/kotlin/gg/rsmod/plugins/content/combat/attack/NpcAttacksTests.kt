@@ -288,6 +288,21 @@ class NpcAttacksTests {
     }
 
     @Test
+    fun `Slayer monsters without the right equipment hit as on the OSRS Wiki`() {
+        fun attacks(id: Int) = NpcAttacks.rowFor(id)!!.attacks.associateBy { it.id }
+        fun sure(id: Int, section: String) = attacks(id).getValue(section).hits.single().let { if (it.accuracyRoll) -1 else it.max / 10 }
+        assertEquals(6, sure(1612, "scream"), "banshee without earmuffs")
+        assertEquals(16, sure(1624, "special"), "dust devil without a facemask always hits 16")
+        assertEquals(11, sure(1620, "piercing_gaze"), "cockatrice without a mirror shield")
+        assertEquals(14, sure(1604, "special"), "aberrant spectre without a nose peg always hits, also through protection prayers")
+        assertEquals("damage", attacks(2850).getValue("disease").hits.single().offense, "fever spider without slayer gloves: 12.5% of the Hitpoints level")
+        assertEquals("damage", attacks(4355).getValue("special").hits.single().offense, "cave horror without a witchwood icon: 10% of the Hitpoints level")
+        assertTrue(attacks(1831).getValue("melee_poison").impactRegardless, "cave slimes poison regardless of whether they do damage")
+        assertTrue(attacks(4527).values.all { it.range == 1 }, "a Suqah casts no spells out of melee range")
+        assertEquals(listOf(6, 15, 8, 15), listOf("melee", "melee_uninsulated", "range", "range_uninsulated").map { attacks(3201).getValue(it).hits.single().max / 10 })
+    }
+
+    @Test
     fun `KBD breath effects as on the OSRS Wiki - 1 in 2 per landed breath, 1 in 8 with a shield or Protect from Magic`() {
         // OSRS Wiki "King Black Dragon/Strategies" (Mod Ash), TSPS-241 KingBlackDragon.plugin.js; every stat but Hitpoints drops by two.
         val kbd = NpcAttacks.rows().single { it.combatDef == "king_black_dragon" }.attacks.associateBy { it.id }

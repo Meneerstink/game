@@ -83,6 +83,24 @@ NpcAttacks.onImpact("elvarg", "dragonfire") { _, target ->
     true
 }
 
+// OSRS Wiki "Cave horror": the howl "always deals damage equal to 10% of the player's base Hitpoints level, rounded down", "completely
+// nullified by having Protect from Melee activated". "Fever spider": "damaged for 12.5% of their Hitpoints level" without slayer gloves.
+// "Cockatrice": the gaze "can be negated by Protect from Melee". The rows carry these as offense "damage".
+NpcAttacks.onHitRoll("cave_horror") { _, target, roll -> if (roll.offense == "damage") setTypelessHit(target, roll, 10, blockedByMelee = true) }
+NpcAttacks.onHitRoll("fever_spider") { _, target, roll -> if (roll.offense == "damage") setTypelessHit(target, roll, 8, blockedByMelee = false) }
+NpcAttacks.onHitRoll("cockatrice") { _, target, roll -> if (roll.offense == "damage" && target.isProtectedFrom(CombatClass.MELEE)) roll.landHit = false }
+
+/** One [part]th of the target's own Hitpoints level, at least 1. */
+fun setTypelessHit(
+    target: Pawn,
+    roll: NpcAttacks.HitRoll,
+    part: Int,
+    blockedByMelee: Boolean,
+) {
+    roll.maxHit = (target.getMaximumLifepoints() / part).coerceAtLeast(1).toDouble()
+    if (blockedByMelee && target.isProtectedFrom(CombatClass.MELEE)) roll.landHit = false
+}
+
 // Void Wizards.kt: Spell.canDrain, on the rule shared with player casts (Ahrim, dark wizards, chaos druids, skeleton mages)
 // OSRS Wiki Confuse: "can only be cast if an opponent's stats haven't already been lowered" - also not while an earlier npc drain
 // still holds the stat under the level it had (a boosted player never drops under his base level; NpcAttacks.stillLowered).

@@ -33,8 +33,13 @@ import java.io.FileReader
 
 CatacombsMonsters.attackRows().forEach { NpcAttacks.register(it) }
 CatacombsMonsters.SOUNDS.forEach { (npc, of) -> NpcCombatAudio.alias(npc, of) }
-NpcAttacks.onSwing(CatacombsMonsters.combatDef("abyssal_demon")) { npc, target, _ -> CatacombsMonsters.abyssalTeleport(npc, target) }
-NpcAttacks.onSwing(CatacombsMonsters.combatDef("nechryael")) { npc, target, _ -> CatacombsMonsters.callDeathSpawn(npc, target) }
+// The demons and nechryael of the Slayer Tower do the same as the ones here (OSRS Wiki "Abyssal demon", "Nechryael").
+listOf("abyssal_demon", CatacombsMonsters.combatDef("abyssal_demon")).forEach { def ->
+    NpcAttacks.onSwing(def) { npc, target, _ -> CatacombsMonsters.abyssalTeleport(npc, target) }
+}
+listOf("nechryael", CatacombsMonsters.combatDef("nechryael")).forEach { def ->
+    NpcAttacks.onSwing(def) { npc, target, _ -> CatacombsMonsters.callDeathSpawn(npc, target) }
+}
 
 // Multicombat, except where the brutal dragons live: that corner is single (OSRS Wiki).
 val DRAGONS_DEN_X = 1600..1639
