@@ -452,6 +452,8 @@ class SummoningSpecialResourceTests {
         }
         val player = mockk<Player>(relaxed = true)
         every { player.attr } returns AttributeMap()
+        // The panel text also sends the battle-pet icon varc (1650); a relaxed mock's varcs list is empty.
+        every { player.varcs } returns MutableList(2000) { 0 }
         every { player.world } returns world
         every { player.inventory } returns ItemContainer(DEFINITIONS, INVENTORY_KEY)
         every { player.bank } returns ItemContainer(DEFINITIONS, BANK_KEY)

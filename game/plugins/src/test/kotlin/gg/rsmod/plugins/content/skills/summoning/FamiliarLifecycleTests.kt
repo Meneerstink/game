@@ -79,6 +79,8 @@ class FamiliarLifecycleTests {
         every { world.npcs } returns npcs
         val player = mockk<Player>(relaxed = true)
         every { player.attr } returns AttributeMap()
+        // The panel text also sends the battle-pet icon varc (1650); a relaxed mock's varcs list is empty.
+        every { player.varcs } returns MutableList(2000) { 0 }
         every { player.world } returns world
         every { player.tile } returns Tile(3222, 3218, 0)
 
@@ -211,6 +213,8 @@ class FamiliarLifecycleTests {
 
         val player = mockk<Player>(relaxed = true)
         every { player.attr } returns AttributeMap()
+        // The panel text also sends the battle-pet icon varc (1650); a relaxed mock's varcs list is empty.
+        every { player.varcs } returns MutableList(2000) { 0 }
         every { player.world } returns world
         every { player.tile } returns tile
         every { player.inventory } returns ItemContainer(DEFINITIONS, INVENTORY_KEY)
