@@ -62,6 +62,27 @@ NpcAttacks.condition("no_protect_magic") { _, target -> !target.isProtectedFrom(
 NpcAttacks.condition("no_protect_range") { _, target -> !target.isProtectedFrom(CombatClass.RANGED) }
 NpcAttacks.condition("target_protect_magic") { _, target -> target is Player && target.isProtectedFrom(CombatClass.MAGIC) }
 
+// OSRS Wiki "Mithril dragon" (Mod Ash): in melee range 60% melee and 40% magic, else ranged or magic; 20% of either is dragonfire.
+NpcAttacks.condition("beyond_melee") { npc, target ->
+    !gg.rsmod.game.model.path.MeleeReach.bordersWithoutWall(npc.world.collision, npc.tile, npc.getSize(), npc.getSize(), target.tile, target.getSize(), target.getSize())
+}
+
+// OSRS Wiki "Kree'arra": "if no one is targeting Kree'arra, he will fly up to players to use Melee attacks as well".
+NpcAttacks.condition("untargeted") { npc, _ ->
+    var targeted = false
+    npc.world.players.forEach { if (it.attr[gg.rsmod.game.model.attr.COMBAT_TARGET_FOCUS_ATTR]?.get() === npc) targeted = true }
+    !targeted
+}
+
+// OSRS Wiki "Elvarg": "Every dragonfire attack will deduct 10% of the Player's remaining Prayer points, rounded down."
+NpcAttacks.onImpact("elvarg", "dragonfire") { _, target ->
+    if (target is Player) {
+        val points = target.skills.getCurrentLevel(Skills.PRAYER)
+        if (points >= 10) target.skills.setCurrentLevel(Skills.PRAYER, points - points / 10)
+    }
+    true
+}
+
 // Void Wizards.kt: Spell.canDrain, on the rule shared with player casts (Ahrim, dark wizards, chaos druids, skeleton mages)
 // OSRS Wiki Confuse: "can only be cast if an opponent's stats haven't already been lowered" - also not while an earlier npc drain
 // still holds the stat under the level it had (a boosted player never drops under his base level; NpcAttacks.stillLowered).

@@ -16,6 +16,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.entity.Projectile
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.ext.hasEquipped
 import gg.rsmod.plugins.api.ext.freeze
 import gg.rsmod.plugins.api.ext.isMulti
 import gg.rsmod.plugins.api.ext.message
@@ -940,7 +941,12 @@ object NpcAttacks {
         if (attack.impactAnim >= 0) target.animate(attack.impactAnim)
         if (!attack.impactRegardless && !landed) return
         val shielded = attack.effectChanceProtected > 0 && target is Player &&
-            gg.rsmod.plugins.content.combat.formula.DragonfireFormula.protectionOf(target).let { it.shield || it.prayer }
+            if (attack.hits.any { it.offense == "icy_breath" }) {
+                // OSRS Wiki "Skeletal Wyvern/Strategies": "There is a 1/7 chance to be frozen while wielding one of the shields".
+                target.hasEquipped(gg.rsmod.plugins.api.EquipmentType.SHIELD, *WyvernIcyBreath.SHIELDS)
+            } else {
+                DragonfireFormula.protectionOf(target).let { it.shield || it.prayer }
+            }
         val effect = effectRolls(if (shielded) attack.effectChanceProtected else attack.effectChance)
         if (effect || attack.effectChance <= 1) attack.drains.forEach { drain(target, it) }
         if (!effect) return

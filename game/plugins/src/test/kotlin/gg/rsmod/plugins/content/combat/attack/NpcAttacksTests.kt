@@ -269,6 +269,25 @@ class NpcAttacksTests {
     }
 
     @Test
+    fun `Elvarg, spinolyps, wyverns, mithril dragons and Kree'arra attack as on the OSRS Wiki`() {
+        fun attacks(id: Int) = NpcAttacks.rowFor(id)!!.attacks.associateBy { it.id }
+        assertEquals(10, attacks(742).getValue("dragonfire").range, "Elvarg does not need to be within melee distance to use her dragonfire")
+        // Mod Ash: "Both attacks roll the ranged accuracy against your ranged defence, but one deals magic damage and drains prayer".
+        val spinolyp = attacks(2892)
+        assertEquals(setOf("magic", "ranged"), spinolyp.keys)
+        assertTrue(spinolyp.values.all { it.hits.single().defence == "range" })
+        assertEquals(0 to 60, spinolyp.getValue("magic").poison to spinolyp.getValue("ranged").poison)
+        assertEquals(listOf("prayer"), spinolyp.getValue("magic").drains.map { it.skill })
+        assertEquals(7, attacks(3068).getValue("ice_breath").effectChanceProtected)
+        // 60 % melee and 40 % magic beside it, else half ranged and half magic; a fifth of either becomes dragonfire.
+        val mithril = NpcAttacks.rowFor(5363)!!.attacks
+        fun share(near: Boolean) = mithril.filter { if (near) it.condition != "beyond_melee" else it.id != "melee" }.groupBy { it.id.removeSuffix("_far") }.mapValues { (_, v) -> v.sumOf { it.chance } }
+        assertEquals(mapOf("melee" to 60, "dragonfire" to 8, "magic" to 32), share(near = true))
+        assertEquals(mapOf("dragonfire" to 20, "magic" to 40, "range" to 40), share(near = false))
+        assertEquals("untargeted", attacks(Npcs.KREEARRA).getValue("melee").condition)
+    }
+
+    @Test
     fun `KBD breath effects as on the OSRS Wiki - 1 in 2 per landed breath, 1 in 8 with a shield or Protect from Magic`() {
         // OSRS Wiki "King Black Dragon/Strategies" (Mod Ash), TSPS-241 KingBlackDragon.plugin.js; every stat but Hitpoints drops by two.
         val kbd = NpcAttacks.rows().single { it.combatDef == "king_black_dragon" }.attacks.associateBy { it.id }
