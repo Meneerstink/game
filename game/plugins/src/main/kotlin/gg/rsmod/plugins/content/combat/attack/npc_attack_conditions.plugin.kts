@@ -74,12 +74,6 @@ NpcAttacks.condition("untargeted") { npc, _ ->
     !targeted
 }
 
-// OSRS Wiki "Elvarg": "Every dragonfire attack will deduct 10% of the Player's remaining Prayer points, rounded down."
-NpcAttacks.onImpact("elvarg", "dragonfire") { _, target ->
-    if (target is Player) target.alterPrayerPoints(-(target.getCurrentPrayerPoints() / 10))
-    true
-}
-
 // OSRS Wiki "Cave horror": the howl "always deals damage equal to 10% of the player's base Hitpoints level, rounded down", "completely
 // nullified by having Protect from Melee activated". "Fever spider": "damaged for 12.5% of their Hitpoints level" without slayer gloves.
 // "Cockatrice": the gaze "can be negated by Protect from Melee". The rows carry these as offense "damage".

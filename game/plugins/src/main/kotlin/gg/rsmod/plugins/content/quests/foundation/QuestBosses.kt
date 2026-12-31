@@ -7,6 +7,7 @@ import gg.rsmod.game.model.combat.WeaponStyle
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.path.MeleeReach
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.PrayerIcon
@@ -162,12 +163,16 @@ object QuestBosses {
 
         override suspend fun handleSpecialCombat(it: QueueTask) =
             fight(it) { npc, target ->
-                if (npc.world.random(3) == 0 || !npc.tile.isWithinRadius(target.tile, 1)) {
+                // Beside her whole body, not only beside her south-west tile: from the north or east she used nothing but dragonfire.
+                val beside = MeleeReach.bordersWithoutWall(npc.world.collision, npc.tile, npc.getSize(), npc.getSize(), target.tile, target.getSize(), target.getSize())
+                if (npc.world.random(3) == 0 || !beside) {
                     npc.prepareAttack(CombatClass.MAGIC, StyleType.MAGIC, WeaponStyle.ACCURATE)
                     npc.animate(id = Anims.DRAGON_DRAGONFIRE_ATTACK, priority = true)
                     npc.graphic(Gfx.DRAGON_DRAGONFIRE_HOSE)
                     if (target is Player) target.playSound(Sfx.DRAGONSLAYER_DRAGONBREATH, delay = 2)
-                    npc.dealHit(target = target, formula = DragonfireFormula(DragonfireTable.Type.CHROMATIC), delay = 2)
+                    val fire = npc.dealHit(target = target, formula = DragonfireFormula(DragonfireTable.Type.CHROMATIC), delay = 2)
+                    // OSRS Wiki "Elvarg": "Every dragonfire attack will deduct 10% of the Player's remaining Prayer points, rounded down."
+                    if (target is Player) fire.hit.addAction { target.alterPrayerPoints(-(target.getCurrentPrayerPoints() / 10)) }
                 } else {
                     melee(npc, target, npc.combatDef.attackAnimation)
                 }

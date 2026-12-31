@@ -28,4 +28,10 @@ class PrayerPointsNotLevelTests {
         assertTrue("if (skill == Skills.PRAYER) target.getCurrentPrayerPoints() else target.skills.getMaxLevel(skill)" in drain)
         assertTrue("target.alterPrayerPoints(-amount)" in drain)
     }
+
+    @Test
+    fun `Elvarg's own fight script drains the prayer points, a hook on her attack table row is never reached`() {
+        val elvarg = File("src/main/kotlin/gg/rsmod/plugins/content/quests/foundation/QuestBosses.kt").readText().substringAfter("object Elvarg")
+        assertTrue("target.alterPrayerPoints(-(target.getCurrentPrayerPoints() / 10))" in elvarg.substringBefore("val SCRIPTS"))
+    }
 }
