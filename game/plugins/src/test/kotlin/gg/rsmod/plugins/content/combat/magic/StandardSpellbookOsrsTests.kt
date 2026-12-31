@@ -108,6 +108,12 @@ class StandardSpellbookOsrsTests {
         assertEquals(ElementalWeakness.Weakness(ElementalWeakness.Element.WATER, 40), ElementalWeakness.of("Tz-Kih"))
         assertEquals(ElementalWeakness.Element.AIR, ElementalWeakness.elementOf(CombatSpell.WIND_SURGE))
         assertEquals(ElementalWeakness.Element.FIRE, ElementalWeakness.elementOf(CombatSpell.FIRE_STRIKE))
+        // Variants of one name with their own weakness are listed by npc id (OSRS Wiki infobox_monster).
+        assertEquals(ElementalWeakness.Weakness(ElementalWeakness.Element.EARTH, 35), ElementalWeakness.of(92, "Skeleton"))
+        assertEquals(ElementalWeakness.Weakness(ElementalWeakness.Element.WATER, 50), ElementalWeakness.of(55, "Blue dragon"))
+        assertEquals(ElementalWeakness.Weakness(ElementalWeakness.Element.AIR, 30), ElementalWeakness.of(6221, "Spiritual mage"))
+        assertNull(ElementalWeakness.of(6210, "Hellhound")) // God Wars Dungeon, level 127
+        assertEquals(ElementalWeakness.Weakness(ElementalWeakness.Element.WATER, 50), ElementalWeakness.of(49, "Hellhound"))
         assertNull(ElementalWeakness.elementOf(CombatSpell.FLAMES_OF_ZAMORAK))
         assertNull(ElementalWeakness.elementOf(CombatSpell.ICE_BARRAGE))
     }
