@@ -54,7 +54,7 @@ suspend fun preQuest(it: QueueTask) {
         1 -> { // Why don't you save your own village?
             it.chatPlayer("Why don't you save your own village?", facialExpression = FacialExpression.CONFUSED)
             it.chatNpc(
-                "I, I, I couldn't. The fear grips me like a hand. I tremble at the the idea of leaving my house!",
+                "I, I, I couldn't. The fear grips me like a hand. I tremble at the idea of leaving my house!",
                 facialExpression = FacialExpression.AFRAID,
                 wrap = true,
             )

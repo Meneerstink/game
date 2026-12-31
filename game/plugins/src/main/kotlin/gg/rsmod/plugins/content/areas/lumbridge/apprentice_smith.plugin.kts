@@ -12,13 +12,13 @@ on_npc_option(npc = Npcs.APPRENTICE_SMITH, option = "talk-to") {
 }
 
 suspend fun noItemsDialogue(task: QueueTask) {
-    task.itemMessageBox("Look for this icon on your minimap to find a furnance to smelt ores into metal.", 2349)
+    task.itemMessageBox("Look for this icon on your minimap to find a furnace to smelt ores into metal.", 2349)
     task.chatNpc(
         "You'll need to have mined some ore to smelt first. Go",
         "see the mining tutor to the south if you're not",
         "sure how to do this.",
     )
-    task.itemMessageBox("Look for this icon on your minimap to find a furnance to smelt ores into metal.", 1265)
+    task.itemMessageBox("Look for this icon on your minimap to find a furnace to smelt ores into metal.", 1265)
 }
 
 suspend fun dialogue(task: QueueTask) {

@@ -90,7 +90,7 @@ on_obj_option(obj = Objs.BALANCING_ROPE, option = "Walk-on") {
         player.resetRenderAnimation()
         player.advanceCourse(GNOME_AGILITY_STAGE, 4)
         player.gnomeXp(10.0)
-        player.filterableMessage("You passed the obstacle succesfully.")
+        player.filterableMessage("You passed the obstacle successfully.")
     }
 }
 
@@ -106,7 +106,7 @@ arrayOf(Objs.TREE_BRANCH, Objs.TREE_BRANCH_2315).forEach { branch ->
             player.animate(828)
             wait(1)
             player.moveTo(Tile(2487, 3421, 0))
-            player.message("You climbed the tree branch succesfully.")
+            player.message("You climbed the tree branch successfully.")
             player.advanceCourse(GNOME_AGILITY_STAGE, 5)
             wait(1)
             player.gnomeXp(6.5)

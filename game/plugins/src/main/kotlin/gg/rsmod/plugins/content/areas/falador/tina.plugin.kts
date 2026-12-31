@@ -70,7 +70,7 @@ suspend fun chat(it: QueueTask) {
                         "Drop a gold coin into asgarnian ale and",
                         "watch it unfold.",
                     )
-                    it.chatPlayer("Thanks, I wont forg...err...misplcae it, this time.")
+                    it.chatPlayer("Thanks, I won't forg...err...misplace it, this time.")
                 }
 
                 3 -> {
