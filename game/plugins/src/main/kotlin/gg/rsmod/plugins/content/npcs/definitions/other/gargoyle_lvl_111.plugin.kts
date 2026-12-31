@@ -109,6 +109,7 @@ ids.forEach {
         bonuses {
             defenceStab = 50
             defenceSlash = 60
+            defenceCrush = -20 // OSRS Wiki Gargoyle: weak to crush
             defenceMagic = 20
             defenceRanged = 20
         }

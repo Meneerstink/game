@@ -43,6 +43,14 @@ SpinolypCombatScript.ids.forEach { id ->
             magic = 1
             ranged = 100
         }
+        // OSRS Wiki Spinolyp (level 76)
+        bonuses {
+            defenceStab = 100
+            defenceSlash = 100
+            defenceCrush = 100
+            defenceMagic = 50
+            defenceRanged = 50
+        }
         anims {
             attack = 2868
             block = 2869
