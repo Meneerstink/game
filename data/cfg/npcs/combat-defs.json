@@ -7014,7 +7014,7 @@
       "defence_magic": 0,
       "defence_ranged": 0,
       "attack_bonus": 0,
-      "strength_bonus": 21,
+      "strength_bonus": 0,
       "ranged_strength_bonus": 0,
       "magic_damage_bonus": 0
     },
@@ -61421,7 +61421,7 @@
       "defence_magic": 0,
       "defence_ranged": 0,
       "attack_bonus": 0,
-      "strength_bonus": 416,
+      "strength_bonus": 0,
       "ranged_strength_bonus": 0,
       "magic_damage_bonus": 0
     },

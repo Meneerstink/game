@@ -42,5 +42,7 @@ class NpcMaxHitTableTests {
     }
 
     private fun highest(row: JsonObject): Int =
-        row.getAsJsonArray("attacks").flatMap { it.asJsonObject.getAsJsonArray("hits") }.maxOf { it.asJsonObject.get("max").asInt }
+        row.getAsJsonArray("attacks").flatMap { it.asJsonObject.getAsJsonArray("hits") }
+            .filter { it.asJsonObject.get("offense").asString != "damage" } // a share of the player's own hitpoints, set by onHitRoll
+            .maxOf { it.asJsonObject.get("max").asInt }
 }

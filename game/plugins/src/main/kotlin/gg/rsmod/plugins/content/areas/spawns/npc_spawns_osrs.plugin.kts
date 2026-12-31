@@ -3,7 +3,8 @@ package gg.rsmod.plugins.content.areas.spawns
 /**
  * TESTPLAN-3012 "elke dungeon: monsters op plek en aantal": the OSRS Wiki map pins (LocLine) of 701 monster pages, matched one to one with our
  * own spawns; these are the ones without a partner, on tiles where the revision-667 map equals the OSRS map (`work/run-3012n/monmaak30.py`).
- * Cities, quest areas, instances and bosses are left as they were.
+ * Cities, quest areas, instances and bosses are left as they were. The Wiki draws some dungeons on a composite map (LocLine mapID): those pins
+ * are not world tiles; `work/run-3012n/wmap34.py` turns them back with the world map sections of the OSRS cache (index 19).
  */
 
 // Abyss
@@ -676,11 +677,6 @@ spawn_npc(npc = Npcs.RAT_4415, x = 1910, z = 5202, walkRadius = 5)
 spawn_npc(npc = Npcs.RAT_4415, x = 1911, z = 5205, walkRadius = 5)
 spawn_npc(npc = Npcs.RAT_4415, x = 1913, z = 5235, walkRadius = 5)
 
-// Tarn's Lair
-spawn_npc(npc = Npcs.TERROR_DOG_5418, x = 3183, z = 4621, walkRadius = 5)
-spawn_npc(npc = Npcs.TERROR_DOG_5418, x = 3190, z = 4615, walkRadius = 5)
-spawn_npc(npc = Npcs.TERROR_DOG_5418, x = 3190, z = 4621, walkRadius = 5)
-
 // Taverley Dungeon
 spawn_npc(npc = Npcs.BABY_BLUE_DRAGON, x = 2911, z = 9808, walkRadius = 5)
 spawn_npc(npc = Npcs.BABY_BLUE_DRAGON, x = 2917, z = 9801, walkRadius = 5)
@@ -809,11 +805,6 @@ spawn_npc(npc = Npcs.ICE_TROLL_1936, x = 2792, z = 10222, walkRadius = 5)
 spawn_npc(npc = Npcs.ICE_TROLL_1936, x = 2798, z = 10216, walkRadius = 5)
 spawn_npc(npc = Npcs.ICE_TROLL_1936, x = 2800, z = 10218, walkRadius = 5)
 
-// Tunnel entrance to Keldagrim
-spawn_npc(npc = Npcs.MOUNTAIN_TROLL_1112, x = 2827, z = 10095, walkRadius = 5)
-spawn_npc(npc = Npcs.MOUNTAIN_TROLL_1110, x = 2833, z = 10094, walkRadius = 5)
-spawn_npc(npc = Npcs.MOUNTAIN_TROLL_1110, x = 2837, z = 10095, walkRadius = 5)
-
 // Underground Pass (dungeon)
 spawn_npc(npc = Npcs.SKELETON_92, x = 2396, z = 9611, walkRadius = 5)
 spawn_npc(npc = Npcs.SKELETON_92, x = 2397, z = 9606, walkRadius = 5)
@@ -838,10 +829,6 @@ spawn_npc(npc = Npcs.WALLASALKI, x = 2523, z = 10145, walkRadius = 5)
 spawn_npc(npc = Npcs.WALLASALKI, x = 2526, z = 10142, walkRadius = 5)
 spawn_npc(npc = Npcs.WALLASALKI, x = 2530, z = 10141, walkRadius = 5)
 spawn_npc(npc = Npcs.WALLASALKI, x = 2536, z = 10142, walkRadius = 5)
-
-// Waterbirth Dungeon (Sub-level 4 Room 8)
-spawn_npc(npc = Npcs.WALLASALKI, x = 2551, z = 9843, walkRadius = 5)
-spawn_npc(npc = Npcs.WALLASALKI, x = 2553, z = 9844, walkRadius = 5)
 
 // Waterbirth Island Dungeon
 spawn_npc(npc = Npcs.ROCKS, x = 2449, z = 10164, walkRadius = 5)
@@ -886,14 +873,6 @@ spawn_npc(npc = Npcs.DAGANNOTH_2456, x = 2544, z = 10131, walkRadius = 5)
 spawn_npc(npc = Npcs.DAGANNOTH_2456, x = 2545, z = 10129, walkRadius = 5)
 spawn_npc(npc = Npcs.DAGANNOTH_2456, x = 2548, z = 10130, walkRadius = 5)
 spawn_npc(npc = Npcs.DAGANNOTH_2456, x = 2550, z = 10134, walkRadius = 5)
-
-// Waterbirth Island Dungeon (Sub Levels)
-spawn_npc(npc = Npcs.DAGANNOTH_2456, x = 2583, z = 9832, walkRadius = 5)
-spawn_npc(npc = Npcs.DAGANNOTH_2456, x = 2587, z = 9832, walkRadius = 5)
-spawn_npc(npc = Npcs.DAGANNOTH_2456, x = 2590, z = 9831, walkRadius = 5)
-spawn_npc(npc = Npcs.DAGANNOTH_2456, x = 2606, z = 9831, walkRadius = 5)
-spawn_npc(npc = Npcs.DAGANNOTH_2456, x = 2616, z = 9837, walkRadius = 5)
-spawn_npc(npc = Npcs.DAGANNOTH_2455, x = 2629, z = 9882, walkRadius = 5)
 
 // Waterfall Dungeon
 spawn_npc(npc = Npcs.FIRE_GIANT, x = 2573, z = 9895, walkRadius = 5)
@@ -961,17 +940,12 @@ spawn_npc(npc = Npcs.GIANT_BAT, x = 2601, z = 9478, walkRadius = 5)
 spawn_npc(npc = Npcs.GIANT_BAT, x = 2607, z = 9485, walkRadius = 5)
 
 // Yanille Agility dungeon
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2530, z = 9447, walkRadius = 5)
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2535, z = 9458, walkRadius = 5)
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2537, z = 9460, walkRadius = 5)
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2538, z = 9463, walkRadius = 5)
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2539, z = 9457, walkRadius = 5)
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2539, z = 9463, walkRadius = 5)
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2541, z = 9463, walkRadius = 5)
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2542, z = 9457, walkRadius = 5)
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2544, z = 9455, walkRadius = 5)
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2554, z = 9449, walkRadius = 5)
-spawn_npc(npc = Npcs.POISON_SPIDER, x = 2556, z = 9436, walkRadius = 5)
+spawn_npc(npc = Npcs.POISON_SPIDER, x = 2575, z = 9578, walkRadius = 5)
+spawn_npc(npc = Npcs.POISON_SPIDER, x = 2577, z = 9580, walkRadius = 5)
+spawn_npc(npc = Npcs.POISON_SPIDER, x = 2578, z = 9583, walkRadius = 5)
+spawn_npc(npc = Npcs.POISON_SPIDER, x = 2579, z = 9583, walkRadius = 5)
+spawn_npc(npc = Npcs.POISON_SPIDER, x = 2581, z = 9583, walkRadius = 5)
+spawn_npc(npc = Npcs.POISON_SPIDER, x = 2582, z = 9577, walkRadius = 5)
 
 // Yanille Dungeon
 spawn_npc(npc = Npcs.SKELETON_5341, x = 2562, z = 9506, walkRadius = 5)
