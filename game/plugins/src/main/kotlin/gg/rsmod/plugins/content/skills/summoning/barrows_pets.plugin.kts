@@ -9,46 +9,10 @@ import gg.rsmod.plugins.content.combat.audio.NpcCombatAudio
 if (Pets.variants.isEmpty()) Pets.load()
 
 val fightingPetNpcs = FightingPet.ALL.mapNotNull { brother -> brother.variant?.let { brother to it.npc } }
-
-// BARROWS-PETS-2 (owner 2026-12-26): with a burden trinket he carries and fights, so the Upgraded copy has the same combat definition.
-val fighterNpcs = fightingPetNpcs.flatMap { (brother, npcId) -> listOfNotNull(npcId, Pets.upgradedNpc(npcId)).map { brother to it } }
+val fighterNpcs = FightingPet.ALL.flatMap { brother -> brother.fighterNpcIds().map { brother to it } }
 
 fighterNpcs.forEach { (brother, npcId) ->
-    set_combat_def(npcId) {
-        configs {
-            attackSpeed = brother.speed
-            respawnDelay = 0
-            attackStyle = brother.style
-        }
-        stats {
-            hitpoints = brother.hitpoints * 10 // the DSL takes real hitpoints x10
-            attack = brother.attack
-            strength = brother.strength
-            defence = brother.defence
-            ranged = brother.ranged
-            magic = brother.magic
-        }
-        // Like the familiars: the level is the bonus too, since PETS-TIERS-3012 his Defence as well. Magic of a pet that does not cast only defends.
-        bonuses {
-            attackStab = brother.attack
-            attackSlash = brother.attack
-            attackCrush = brother.attack
-            attackMagic = if (brother.combatClass == gg.rsmod.game.model.combat.CombatClass.MAGIC) brother.magic else 1
-            attackRanged = brother.ranged
-            attackBonus = brother.attack
-            strengthBonus = brother.strength
-            defenceStab = brother.defence
-            defenceSlash = brother.defence
-            defenceCrush = brother.defence
-            defenceMagic = brother.defence
-            defenceRanged = brother.defence
-        }
-        anims {
-            attack = brother.attackAnimation
-            block = brother.blockAnimation
-            death = brother.deathAnimation
-        }
-    }
+    set_combat_def(npcId, brother.combatDefinition())
     on_npc_combat(npc = npcId) { npc.queue { BarrowsPets.handleCombat(this) } }
     on_npc_pre_death(npcId) { BarrowsPets.onDeath(npc) }
 }

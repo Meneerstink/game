@@ -12,13 +12,35 @@ class PetStats(
     val hitpoints: Int,
     val magic: Int,
     val ranged: Int,
-)
+    armour: PetArmour = PetArmour.EVEN,
+) {
+    val accuracy: Int = when (tier) {
+        1, 2, 3 -> 110
+        4 -> 115
+        5 -> 120
+        else -> error("Invalid battle pet tier: $tier")
+    }
+
+    val defenceStab = defence + armour.stab
+    val defenceSlash = defence + armour.slash
+    val defenceCrush = defence + armour.crush
+    val defenceMagic = defence + armour.magic
+    val defenceRanged = defence + armour.ranged
+}
+
+/** Defence bonus adjustments for the gear a battle pet wears. */
+enum class PetArmour(val stab: Int, val slash: Int, val crush: Int, val magic: Int, val ranged: Int) {
+    EVEN(0, 0, 0, 0, 0),
+    PLATE(10, 15, -5, -25, 5),
+    ROBES(-5, -5, -5, 30, -15),
+    BOW(-10, -10, -5, 20, 5),
+}
 
 /**
  * PETS-TIERS-3012 (owner 2026-12-30: "de tiers moeten we ook combat stats instellen voor hun", his approved list
  * team\dossiers\PETS-TIERS-3012\STATSLIJST.md): five tiers, 1 the starters and 5 the strongest, and the stats of every battle pet by the weapon he holds.
  * Before that all had 300 hitpoints and level 70. The highest hits, combat level and reach stand with the pet itself ([UniquePet], [BarrowsPets.Brother]).
- * A Prime version has the stats of the ordinary one.
+ * An Upgraded version has the stats of the ordinary one.
  */
 object PetTiers {
     val STATS: Map<FightingPet, PetStats> by lazy {
@@ -43,39 +65,39 @@ object PetTiers {
             UniquePet.COW1337 to PetStats(2, 45, 55, 55, 250, 55, 1),
             // Tier 3
             UniquePet.DURIAL321 to PetStats(3, 65, 60, 55, 270, 55, 1),
-            UniquePet.BATTLEMAGE_GUTHIX to PetStats(3, 1, 1, 55, 260, 60, 1),
+            UniquePet.BATTLEMAGE_GUTHIX to PetStats(3, 1, 1, 55, 260, 60, 1, PetArmour.ROBES),
             UniquePet.SMALL_MARK to PetStats(3, 1, 1, 55, 250, 60, 1),
-            UniquePet.BATTLEMAGE_ZAMMY to PetStats(3, 1, 1, 55, 260, 60, 1),
+            UniquePet.BATTLEMAGE_ZAMMY to PetStats(3, 1, 1, 55, 260, 60, 1, PetArmour.ROBES),
             UniquePet.I_DSCIM_YOU to PetStats(3, 65, 60, 55, 270, 55, 1),
-            UniquePet.BATTLEMAGE_SARA to PetStats(3, 1, 1, 55, 260, 60, 1),
+            UniquePet.BATTLEMAGE_SARA to PetStats(3, 1, 1, 55, 260, 60, 1, PetArmour.ROBES),
             UniquePet.STRANGER to PetStats(3, 65, 60, 55, 270, 55, 1),
             UniquePet.GHOST_QUEEN to PetStats(3, 1, 1, 55, 260, 55, 60),
             UniquePet.FEAR_REAPER to PetStats(3, 60, 60, 60, 270, 60, 1),
-            UniquePet.DEADMAN to PetStats(3, 55, 60, 65, 280, 65, 1),
+            UniquePet.DEADMAN to PetStats(3, 55, 60, 65, 280, 65, 1, PetArmour.PLATE),
             // Tier 4
-            UniquePet.ZURIEL to PetStats(4, 1, 1, 65, 290, 70, 1),
-            UniquePet.TRAHAEARN to PetStats(4, 1, 1, 65, 290, 65, 70),
-            UniquePet.CADARN to PetStats(4, 1, 1, 65, 290, 65, 70),
-            UniquePet.MEILYR to PetStats(4, 1, 1, 65, 290, 65, 70),
+            UniquePet.ZURIEL to PetStats(4, 1, 1, 65, 290, 70, 1, PetArmour.ROBES),
+            UniquePet.TRAHAEARN to PetStats(4, 1, 1, 65, 290, 65, 70, PetArmour.BOW),
+            UniquePet.CADARN to PetStats(4, 1, 1, 65, 290, 65, 70, PetArmour.BOW),
+            UniquePet.MEILYR to PetStats(4, 1, 1, 65, 290, 65, 70, PetArmour.BOW),
             UniquePet.CRAZY_GNOME to PetStats(4, 65, 75, 75, 310, 75, 1),
-            UniquePet.AMLODD to PetStats(4, 1, 1, 65, 290, 65, 70),
-            UniquePet.CRWYS to PetStats(4, 1, 1, 65, 290, 65, 70),
-            UniquePet.ANNIHILATION to PetStats(4, 1, 1, 65, 290, 65, 70),
-            UniquePet.IORWERTH to PetStats(4, 1, 1, 65, 290, 65, 70),
+            UniquePet.AMLODD to PetStats(4, 1, 1, 65, 290, 65, 70, PetArmour.BOW),
+            UniquePet.CRWYS to PetStats(4, 1, 1, 65, 290, 65, 70, PetArmour.BOW),
+            UniquePet.ANNIHILATION to PetStats(4, 1, 1, 65, 290, 65, 70, PetArmour.BOW),
+            UniquePet.IORWERTH to PetStats(4, 1, 1, 65, 290, 65, 70, PetArmour.BOW),
             UniquePet.ENRAGED_PERDU to PetStats(4, 65, 75, 75, 310, 75, 1),
-            UniquePet.MORRIGAN to PetStats(4, 1, 1, 65, 290, 65, 70),
+            UniquePet.MORRIGAN to PetStats(4, 1, 1, 65, 290, 65, 70, PetArmour.BOW),
             UniquePet.HOLY_SMOKE to PetStats(4, 75, 70, 65, 300, 65, 1),
-            BarrowsPets.Brother.KARIL to PetStats(4, 1, 1, 65, 290, 65, 70),
-            BarrowsPets.Brother.TORAG to PetStats(4, 65, 70, 75, 320, 75, 1),
-            UniquePet.JACK to PetStats(4, 65, 75, 75, 300, 75, 1),
-            BarrowsPets.Brother.VERAC to PetStats(4, 70, 70, 70, 300, 70, 1),
-            BarrowsPets.Brother.GUTHAN to PetStats(4, 70, 70, 70, 290, 70, 1),
-            BarrowsPets.Brother.AHRIM to PetStats(4, 1, 1, 65, 290, 70, 1),
-            BarrowsPets.Brother.DHAROK to PetStats(4, 65, 75, 75, 310, 75, 1),
+            BarrowsPets.Brother.KARIL to PetStats(4, 1, 1, 65, 290, 65, 70, PetArmour.BOW),
+            BarrowsPets.Brother.TORAG to PetStats(4, 65, 70, 75, 320, 75, 1, PetArmour.PLATE),
+            UniquePet.JACK to PetStats(4, 65, 75, 75, 300, 75, 1, PetArmour.ROBES),
+            BarrowsPets.Brother.VERAC to PetStats(4, 70, 70, 70, 300, 70, 1, PetArmour.PLATE),
+            BarrowsPets.Brother.GUTHAN to PetStats(4, 70, 70, 70, 290, 70, 1, PetArmour.PLATE),
+            BarrowsPets.Brother.AHRIM to PetStats(4, 1, 1, 65, 290, 70, 1, PetArmour.ROBES),
+            BarrowsPets.Brother.DHAROK to PetStats(4, 65, 75, 75, 310, 75, 1, PetArmour.PLATE),
             // Tier 5
-            UniquePet.SPOOKY_QUEEN to PetStats(5, 1, 1, 75, 330, 80, 1),
+            UniquePet.SPOOKY_QUEEN to PetStats(5, 1, 1, 75, 330, 80, 1, PetArmour.ROBES),
             UniquePet.COLD_BLOODED to PetStats(5, 1, 1, 75, 320, 75, 80),
-            UniquePet.DEATH to PetStats(5, 1, 1, 75, 330, 75, 80),
+            UniquePet.DEATH to PetStats(5, 1, 1, 75, 330, 75, 80, PetArmour.ROBES),
         )
     }
 
