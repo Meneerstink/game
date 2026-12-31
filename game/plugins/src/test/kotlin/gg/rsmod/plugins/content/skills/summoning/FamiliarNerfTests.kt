@@ -183,5 +183,21 @@ class FamiliarNerfTests {
             assertTrue("| ${text.move} |" in guide && "| ${scroll.specialPoints} | ${text.description}" in guide, "${text.move}: '${text.description}' is not in the guide")
         }
         BarrowsPets.Brother.values().forEach { assertTrue("| ${it.petName} | ${it.maxHit} | ${it.maxHitPlayers} |" in guide, it.petName) }
+        val combatRows =
+            guide.substringAfter("### Battle pet combat stats").substringBefore("\n## ")
+                .lineSequence().filter { it.startsWith("| ") }.drop(2)
+                .map { line -> line.trim('|').split('|').map(String::trim) }.toList()
+        assertEquals(FightingPet.ALL.map { it.petName }.sorted(), combatRows.map { it.first() }.sorted())
+        for (row in combatRows) {
+            val pet = FightingPet.named(row.first())!!
+            val stats = pet.stats
+            val (skill, level) = when (pet.style) {
+                gg.rsmod.game.model.combat.StyleType.MAGIC -> "Magic" to stats.magic
+                gg.rsmod.game.model.combat.StyleType.RANGED -> "Ranged" to stats.ranged
+                else -> "Attack" to stats.attack
+            }
+            val numbers = listOf(level, stats.accuracy, stats.defence, stats.defenceStab, stats.defenceSlash, stats.defenceCrush, stats.defenceMagic, stats.defenceRanged)
+            assertEquals(listOf(skill) + numbers.map(Int::toString), row.drop(1), pet.petName)
+        }
     }
 }
