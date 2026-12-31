@@ -4,7 +4,8 @@ package gg.rsmod.plugins.content.bosses.sire
 object AbyssalSireRules {
     const val FIRST_ATTACK_TICKS = 10
     const val SEATED_ATTACK_TICKS = 7
-    const val ATTACK_TICKS = 6
+    /** OSRS Wiki "Abyssal Sire": attack speed 7 in every phase (TSPS has 6; the Wiki goes before a donor). */
+    const val ATTACK_TICKS = 7
     /** Ranged or magic damage that knocks it out, and for how long. */
     const val STUN_DAMAGE = 75
     const val STUN_TICKS = 46
