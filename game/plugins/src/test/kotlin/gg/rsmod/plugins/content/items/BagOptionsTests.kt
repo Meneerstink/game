@@ -7,6 +7,7 @@ import gg.rsmod.plugins.content.items.food.InedibleFoods
 import gg.rsmod.plugins.content.n11.N11Fixture
 import gg.rsmod.plugins.content.skills.prayer.burying.BoneData
 import gg.rsmod.plugins.content.skills.recipes.GnomeCooking
+import io.mockk.verify
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,6 +34,18 @@ class BagOptionsTests {
             assertTrue(TeaFlask.pour(f.player, 0, 1))
             assertEquals(Items.CUP_OF_TEA, f.inventory[1]?.id)
             assertEquals(4, TeaFlask.servings(f.inventory[0]!!))
+        }
+    }
+
+    @Test
+    fun `a drink from the tea flask heals 3 of the 99 hitpoints`() {
+        N11Fixture().use { f ->
+            f.inventory[0] = Item(Items.TEA_FLASK)
+            f.inventory[1] = Item(Items.CUP_OF_TEA)
+            assertTrue(TeaFlask.add(f.player, 0, 1))
+            assertTrue(TeaFlask.drink(f.player, 0))
+            verify(exactly = 1) { f.player.alterLifepoints(3, 0) }
+            assertEquals(0, TeaFlask.servings(f.inventory[0]!!))
         }
     }
 
