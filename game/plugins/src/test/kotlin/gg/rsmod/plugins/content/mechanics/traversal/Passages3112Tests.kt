@@ -5,6 +5,7 @@ import gg.rsmod.game.fs.def.VarbitDef
 import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.EntityType
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.collision.Landing
 import gg.rsmod.game.model.collision.ObjectType
 import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.plugins.content.mechanics.doors.VoidDoors
@@ -63,6 +64,66 @@ class Passages3112Tests {
                 to !in onTheRocks && !free(to)
             }
         assertEquals(emptyList(), stuck.map { "${it.id} ${it.name} -> ${it.to}" })
+    }
+
+    /** Can a player who stands on [from] use the loc of [row]: a walk to a tile beside it, or within the distance it acts from. */
+    private fun reaches(from: Tile, row: ObjectTeleports.Entry): Boolean {
+        val at = Tile(row.tile!!.x, row.tile!!.z, row.tile!!.height)
+        val loc = placed(row.id, at) ?: return false
+        if (PassageForms.FROM_THE_ROCK[row.id]?.let { from.getDistance(at) <= it } == true) return true
+        val def = world.definitions.get(ObjectDef::class.java, row.id)
+        val (width, length) = if (loc.rot % 2 == 0) def.width to def.length else def.length to def.width
+        return Landing.pocket(world.collision, from, limit = 400).any { tile ->
+            val dx = maxOf(at.x - tile.x, tile.x - (at.x + width - 1), 0)
+            val dz = maxOf(at.z - tile.z, tile.z - (at.z + length - 1), 0)
+            dx + dz <= 1 && free(tile)
+        }
+    }
+
+    /** In the game on 31-12 the boat to Meiyerditch left the player on a rock where neither the way on nor the way back could be reached. */
+    @Test
+    fun `who comes out of a passage can reach the way back`() {
+        val mine = rows().map { it.id }.toSet()
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val table = ObjectTeleports.all()
+        val checked = HashSet<Int>()
+        val stranded = ArrayList<String>()
+        // Not 17959: it is climbed from the rock above the landing, where nobody can stand on this map.
+        table.filter { it.id in mine - 17959 || it.id == 17960 || it.id == 17955 }.forEach { row ->
+            val source = Tile(row.tile!!.x, row.tile!!.z, row.tile!!.height)
+            if (placed(row.id, source) == null) return@forEach
+            val landing = Tile(row.to!!.x, row.to!!.z, row.to!!.height)
+            val back =
+                table.filter { other ->
+                    val at = Tile(other.tile!!.x, other.tile!!.z, other.tile!!.height)
+                    val to = Tile(other.to!!.x, other.to!!.z, other.to!!.height)
+                    at.height == landing.height && at.isWithinRadius(landing, 6) && to.height == source.height && to.isWithinRadius(source, 6) &&
+                        placed(other.id, at) != null
+                }
+            if (back.isEmpty()) return@forEach
+            checked += row.id
+            if (back.none { reaches(landing, it) }) stranded += "${row.id} ${row.option} -> $landing, back by ${back.map { it.id }.distinct()}"
+        }
+        assertEquals(emptyList(), stranded.distinct())
+        assertTrue(checked.containsAll(listOf(12945, 17679, 17960, 17955, 18122, 18124, 11046, 15203, 15193, 15763, 28494, 28495)), "checked $checked")
+    }
+
+    @Test
+    fun `half a tent door opens again beside its open partner`() {
+        val flap = gg.rsmod.game.model.entity.DynamicObject(5889, 0, 2, Tile(2778, 3659, 0))
+        val partner = gg.rsmod.game.model.entity.DynamicObject(5888, 0, 2, Tile(2778, 3660, 0))
+        val pairs = VoidDoors.readPairs(Paths.get("..", "..", "data", "cfg", "doors", "void-door-pairs.json"))
+        val plan =
+            VoidDoors.plan(
+                obj = flap,
+                open = true,
+                closedToOpened = pairs,
+                openedToClosed = pairs.entries.associate { (shut, open) -> open to shut },
+                objectAt = { tile, _ -> partner.takeIf { tile.sameAs(it.tile) } },
+                defOf = { world.definitions.getNullable(ObjectDef::class.java, it) },
+                inPlace = { it == 5889 || it == 5890 },
+            )
+        assertEquals(listOf(5890 to flap.tile), plan?.map { it.id to it.tile })
     }
 
     @Test
