@@ -76,6 +76,28 @@ val goblin =
 
 table.register(goblin, *ids)
 
+// SNELPLAN 31-12: the other goblins of this level take their loot from drop-tables.json and missed the charms of the same monster.
+table.registerExtras(
+    table.build {
+        table("Charms") {
+            total(1024)
+            obj(Items.GOLD_CHARM, quantity = 1, slots = 82)
+            obj(Items.GREEN_CHARM, quantity = 1, slots = 21)
+            obj(Items.CRIMSON_CHARM, quantity = 1, slots = 9)
+            obj(Items.BLUE_CHARM, quantity = 1, slots = 1)
+            nothing(slots = 911)
+        }
+    },
+    Npcs.GOBLIN_4481,
+    Npcs.GOBLIN_4486,
+    Npcs.GOBLIN_4487,
+    Npcs.GOBLIN_4490,
+    Npcs.GOBLIN_4499,
+    Npcs.GOBLIN_13096,
+    Npcs.GOBLIN_13098,
+    Npcs.GOBLIN_13099,
+)
+
 on_npc_pre_death(Npcs.GOBLIN_3265, Npcs.GOBLIN_3266, Npcs.GOBLIN_3267, Npcs.GOBLIN_4479, Npcs.GOBLIN_4480, Npcs.GOBLIN_4482, Npcs.GOBLIN_4483, Npcs.GOBLIN_4484, Npcs.GOBLIN_4485, Npcs.GOBLIN_4488, Npcs.GOBLIN_4489, Npcs.GOBLIN_4491, Npcs.GOBLIN_4492, Npcs.GOBLIN_13095) {
     val p = npc.killer() ?: return@on_npc_pre_death
     p.playSound(Sfx.GOBLIN_DEATH)

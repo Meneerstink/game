@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.n11
 
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.Hit
+import gg.rsmod.game.model.attr.POISON_TICKS_LEFT_ATTR
 import gg.rsmod.game.model.timer.ATTACK_DELAY
 import gg.rsmod.game.model.timer.POTION_DELAY
 import gg.rsmod.plugins.api.Skills
@@ -95,8 +96,9 @@ class N11DrinkTests {
             mapOf(Skills.HERBLORE to 52), mapOf(Skills.MAGIC to 54), mapOf(Skills.STRENGTH to 53),
             emptyMap(), mapOf(Skills.WOODCUTTING to 52), mapOf(Skills.COOKING to 54),
             mapOf(Skills.SLAYER to 54), mapOf(Skills.FARMING to 52))
-        val regularDrain = listOf(46, 46, 46, 47, 46, 50, 47, 46, 47, 47)
-        val matureDrain = listOf(45, 45, 45, 46, 46, 50, 46, 45, 46, 46)
+        // OSRS Wiki, the page of every ale: a sip from the keg is the pint (greenman 3, axeman 3, cider 2; mature 6, 2, 4, 2, 5).
+        val regularDrain = listOf(46, 46, 47, 47, 46, 50, 47, 46, 47, 48)
+        val matureDrain = listOf(45, 44, 48, 46, 44, 50, 46, 45, 48, 45)
         N11Fixture().use { f ->
             for (group in 0..19) {
                 val actual = levels(f, 50)
@@ -105,7 +107,8 @@ class N11DrinkTests {
                 val mature = group >= 10
                 expected.putAll((if (mature) matureBoosts else boosts)[type])
                 val drained = when (type) {
-                    0, 2, 3 -> listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)
+                    0, 3 -> listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)
+                    2 -> if (mature) listOf(Skills.ATTACK, Skills.STRENGTH) else listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)
                     1, 4 -> listOf(Skills.ATTACK)
                     5 -> emptyList()
                     else -> listOf(Skills.ATTACK, Skills.STRENGTH)
@@ -190,6 +193,29 @@ class N11DrinkTests {
     @Test fun `table has exactly one row per id and never restores a removed potion`() {
         assertEquals(table.size, table.map { it.id }.toSet().size)
         assertTrue(table.none { it.id in gg.rsmod.plugins.content.items.potion.RemovedPotions.itemIds })
+    }
+
+    @Test fun `a beer tankard is stronger than a pint and guthix rest softens poison and venom`() {
+        N11Fixture().use { f ->
+            f.loadConsumables()
+            val levels = levels(f, 50)
+            GeDrinks.apply(f.player, 3803, false)
+            assertEquals(54, levels[Skills.STRENGTH])
+            assertEquals(43, levels[Skills.ATTACK])
+
+            fun sip(id: Int) {
+                f.timers.remove(POTION_DELAY)
+                f.def(id).name = "Guthix rest (4)"
+                f.inventory[0] = Item(id)
+                assertTrue(f.repo.executeItem(f.player, id, 1))
+            }
+            f.attrs[POISON_TICKS_LEFT_ATTR] = 29
+            sip(4417)
+            assertEquals(24, f.attrs[POISON_TICKS_LEFT_ATTR], "6 damage becomes 5")
+            f.attrs[POISON_TICKS_LEFT_ATTR] = 3
+            sip(4417)
+            assertFalse(f.attrs.has(POISON_TICKS_LEFT_ATTR), "1 damage left is a cure")
+        }
     }
 
     private fun levels(f: N11Fixture, base: Int): MutableMap<Int, Int> {

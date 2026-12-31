@@ -150,6 +150,15 @@ object DropSources {
     const val FIRST_IMPORTED_NPC = 14362
     private const val IMPORTED = "|osrs"
 
+    /** Monsters that share a name and a level but not their loot: "name|level" to the kinds, as the OSRS Wiki names them. */
+    private val KINDS: Map<String, Map<String, Set<Int>>> =
+        mapOf(
+            "hobgoblin|28" to mapOf(
+                "Unarmed" to setOf(Npcs.HOBGOBLIN, Npcs.HOBGOBLIN_2686, Npcs.HOBGOBLIN_2687, Npcs.HOBGOBLIN_13100),
+                "Armed" to setOf(Npcs.HOBGOBLIN_2688, Npcs.HOBGOBLIN_4898),
+            ),
+        )
+
     /** Fills [out] in small steps, so [warmUp] can spread the ~400 ms over ticks; draining it at once gives the same list. */
     private fun build(player: Player, out: MutableList<Source>): Sequence<Unit> = sequence {
         val world = player.world
@@ -183,6 +192,18 @@ object DropSources {
                 placeOf[key + IMPORTED] = place
             }
         }
+        // SNELPLAN 31-12: one name and level, two loot tables on the OSRS Wiki ("Hobgoblin", Unarmed and Armed): both are listed.
+        for ((key, kinds) in KINDS) {
+            val ids = byName[key] ?: continue
+            for ((kind, own) in kinds) {
+                val here = ids.filter { it in own }
+                if (here.isEmpty()) continue
+                byName["$key|$kind"] = here.toMutableList()
+                placeOf["$key|$kind"] = kind
+            }
+            val rest = ids.filter { id -> kinds.values.none { id in it } }
+            if (rest.isEmpty()) byName.remove(key) else byName[key] = rest.toMutableList()
+        }
         // Every npc id with the same name and level counts for the entry's kill count, also a copy without a table of its own
         // (the farm's chickens are several ids).
         val sameName = HashMap<String, MutableList<Int>>()
@@ -193,7 +214,8 @@ object DropSources {
             val name = npcName(world, id)
             if (name.isBlank()) continue
             val key = "${name.lowercase()}|${npcLevel(world, id)}"
-            val own = if (id >= FIRST_IMPORTED_NPC && key + IMPORTED in byName) key + IMPORTED else key
+            val kind = KINDS[key]?.entries?.firstOrNull { id in it.value }?.key
+            val own = if (kind != null) "$key|$kind" else if (id >= FIRST_IMPORTED_NPC && key + IMPORTED in byName) key + IMPORTED else key
             if (own in byName) sameName.getOrPut(own) { ArrayList() } += id
         }
         for ((key, ids) in byName) {

@@ -63,6 +63,24 @@ class DropViewerTests {
         }
     }
     @Test
+    fun `SNELPLAN-3112 the armed and the unarmed hobgoblin are two entries with their own loot`() {
+        val unarmed = intArrayOf(2685, 2686, 2687, 13100)
+        val armed = intArrayOf(2688, 4898)
+        DropTableFactory.register(DropTableFactory.build { main { total(1); obj(Items.IRON_SWORD, slots = 1) } }, *unarmed)
+        DropTableFactory.register(DropTableFactory.build { main { total(1); obj(Items.IRON_JAVELIN, slots = 1) } }, *armed)
+        val account = Account()
+        DropSources.reset()
+        try {
+            val entries = DropSources.all(account.player).filter { it.name == "Hobgoblin" && it.level == 28 }
+            assertEquals(listOf("Hobgoblin (Armed)", "Hobgoblin (Unarmed)"), entries.map { it.title }.sorted())
+            assertTrue(entries.single { it.place == "Armed" }.npcs.toList().containsAll(armed.toList()))
+            assertTrue(entries.single { it.place == "Unarmed" }.npcs.toList().containsAll(unarmed.toList()))
+        } finally {
+            DropSources.reset()
+        }
+    }
+
+    @Test
     fun `the Mage Arena II guardians are in the Drop Viewer but get no Collection Log page`() {
         // MA-NIET-GETEST 13 (besluit eigenaar 14-11 21:3x): local 15231-15233 = OSRS 7858 Justiciar Zachariah, 7859 Derwen, 7860 Porazdir.
         val guardians = intArrayOf(15231, 15232, 15233)

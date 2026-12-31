@@ -139,7 +139,7 @@
 14168	eat	160	160	-1		0		Food (class 4)
 14170	eat	200	200	-1		0		Food (class 5)
 14540	eat	30	30	-1		0		Cooked turkey
-14543	eat	10	10	-1		0		Cooked turkey drumstick
+14543	eat	20	20	-1		0		Cooked turkey drumstick
 14665	eat	20	20	-1		0		Doughnut
 15123	eat	90	90	882		0		Skewered kebab
 15428	eat	20	20	-1		0		Turkey drumstick
@@ -150,7 +150,7 @@
 17821	eat	90	90	-1		0		Edicap mushroom
 18199	eat	20	20	-1		0		Banana
 19467	eat	10	30	-1		0		Biscuits
-19778	eat	120	120	-1		0		Oktoberfest pretzel
+19778	eat	1	1	-1		0	You eat the pretzel. It restores one life point and you feel the spirit of the Oktoberfest festival.	Oktoberfest pretzel
 19948	eat	200	200	-1		0		Baron shark
 19949	eat	220	220	-1		0		Juju gumbo
 20111	eat	50	50	-1		0		10th anniversary cake
@@ -195,10 +195,10 @@
 5845	drink	10	10	5843		0		Cider (2)
 5847	drink	10	10	5845		0		Cider (3)
 5849	drink	10	10	5847		0		Cider (4)
-5851	drink	20	20	5769		0		Dwarven stout (m1)
-5853	drink	20	20	5851		0		Dwarven stout (m2)
-5855	drink	20	20	5853		0		Dwarven stout (m3)
-5857	drink	20	20	5855		0		Dwarven stout (m4)
+5851	drink	10	10	5769		0		Dwarven stout (m1)
+5853	drink	10	10	5851		0		Dwarven stout (m2)
+5855	drink	10	10	5853		0		Dwarven stout (m3)
+5857	drink	10	10	5855		0		Dwarven stout (m4)
 5859	drink	20	20	5769		0		Asgarnian ale (m1)
 5861	drink	20	20	5859		0		Asgarnian ale (m2)
 5863	drink	20	20	5861		0		Asgarnian ale (m3)
@@ -227,10 +227,10 @@
 5909	drink	20	20	5907		0		Chef's delight (m2)
 5911	drink	20	20	5909		0		Chef's delight (m3)
 5913	drink	20	20	5911		0		Chef's delight (m4)
-5915	drink	20	20	5769		0		Slayer's respite (m1)
-5917	drink	20	20	5915		0		Slayer's respite (m2)
-5919	drink	20	20	5917		0		Slayer's respite (m3)
-5921	drink	20	20	5919		0		Slayer's respite (m4)
+5915	drink	10	10	5769		0		Slayer's respite (m1)
+5917	drink	10	10	5915		0		Slayer's respite (m2)
+5919	drink	10	10	5917		0		Slayer's respite (m3)
+5921	drink	10	10	5919		0		Slayer's respite (m4)
 5923	drink	20	20	5769		0		Cider (m1)
 5925	drink	20	20	5923		0		Cider (m2)
 5927	drink	20	20	5925		0		Cider (m3)

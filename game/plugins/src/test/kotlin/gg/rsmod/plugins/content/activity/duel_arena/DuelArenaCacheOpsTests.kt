@@ -46,6 +46,15 @@ class DuelArenaCacheOpsTests {
         assertTrue(LIBRARY.data(3, I.SPOILS, I.SPOILS_ITEMS) != null, "634:${I.SPOILS_ITEMS} missing")
     }
 
+    /** SNELPLAN 31-12: the trapdoors and entrances of the arenas said "Forfeit" and did nothing. */
+    @Test
+    fun `every forfeit exit says Forfeit in the cache`() {
+        val wrong = DuelArenaLocations.FORFEIT_EXITS.filter { id ->
+            LIBRARY.data(16, id ushr 8, id and 0xFF)?.toString(Charsets.ISO_8859_1)?.contains("Forfeit") != true
+        }
+        assertTrue(wrong.isEmpty(), "$wrong")
+    }
+
     companion object {
         private lateinit var LIBRARY: CacheLibrary
 

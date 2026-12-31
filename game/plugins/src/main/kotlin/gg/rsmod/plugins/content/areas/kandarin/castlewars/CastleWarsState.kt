@@ -132,6 +132,7 @@ object CastleWarsRound {
         score[CastleWarsTeam.SARADOMIN] = 0
         score[CastleWarsTeam.ZAMORAK] = 0
         CastleWarsTeam.values().forEach { CastleWarsHandler.makeSafe(it) }
+        CastleWarsCatapult.reset()
         barricadeCount[CastleWarsTeam.SARADOMIN] = 0
         barricadeCount[CastleWarsTeam.ZAMORAK] = 0
         // The round's barricades go with it (npc and its solid tile), whichever route ends the round.

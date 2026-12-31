@@ -55,7 +55,7 @@ private val GROUP_TELEPORTS =
         "Tele Group Fishing Guild" to Triple(Tile(2611, 3393, 0), 90.0, "the Fishing Guild"),
         "Tele Group Catherby" to Triple(Tile(2804, 3433, 0), 93.0, "Catherby"),
         "Tele Group Ice Plateau" to Triple(Tile(2972, 3873, 0), 99.0, "the Ice Plateau"),
-        "Tele Group Trollheim" to Triple(Tile(2831, 3677, 0), 93.0, "Trollheim"),
+        "Tele Group Trollheim" to Triple(Tile(2831, 3677, 0), 102.0, "Trollheim"),
     )
 
 GROUP_TELEPORTS.forEach { (name, data) ->
