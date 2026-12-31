@@ -76,7 +76,7 @@ gg.rsmod.game.CommandServerCommands.handlers["optdump"] = { w, a ->
 }
 
 /**
- * TESTPLAN-3012 (30-12): `optall <region|region-region> ...` / `optall items` / `optall npcs` -> C:/RSPS/bugs/optall-<stamp>.tsv: every option, also the
+ * TESTPLAN-3012 (30-12): `optall <region|region-region> ...` / `optall items` / `optall npcs` / `optall buttons` -> C:/RSPS/bugs/optall-<stamp>.tsv: every option, also the
  * answered ones, with WHAT answers it. For an object that is asked per placement: its own code, the stair/ladder table, the generic ladder route, the
  * fairy ring dial, the "not in OSRS" line, or nothing ("none"). A placement of a multi-form object is judged on its base form and on every form.
  */
@@ -124,6 +124,11 @@ gg.rsmod.game.CommandServerCommands.handlers["optall"] = { w, a ->
                 if (!option.isNullOrBlank() && option != "null") add("worn\t$id\t$id\t${def.name}\t${i + 1}\t$option\t${if (w.plugins.hasEquipmentOption(id, i + 1)) "code" else "none"}", Tile(0, 0))
             }
         }
+    }
+    // Offline half: tools/cache667/if667.py knows which components have an option or a target mask (work/run-3012n/knoppen23.py).
+    if ("buttons" in a) {
+        w.plugins.boundButtons().sorted().forEach { add("button\t${it shr 16}\t${it and 0xFFFF}", Tile(0, 0)) }
+        w.plugins.boundTargetComponents().sorted().forEach { add("target\t${it shr 16}\t${it and 0xFFFF}", Tile(0, 0)) }
     }
     if ("npcs" in a) {
         for (npc in w.npcs.entries.filterNotNull()) {
