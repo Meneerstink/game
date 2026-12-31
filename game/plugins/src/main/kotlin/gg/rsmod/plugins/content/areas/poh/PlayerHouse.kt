@@ -178,7 +178,8 @@ object PlayerHouse {
      * SPELER-20261229-20 (owner 29-12: 'vanuit de house viewer kun je nu nog geen kamer verwijderen check de donors en hoe osrs t
      * doet'): the rooms every house comes with can be moved and removed like a room the player built. Saved as "ROOM=x,z" (moved to
      * that cell) or "ROOM=-" (taken away); a room without an entry stands where the plan has it. The garden holds the exit portal and
-     * always stays. A removed room can be put back for free ([PohRooms.restorable]) with everything it had.
+     * always stays. HUIS-LEEG-3112 (owner 31-12 'iedereen begint leeg'): a removed room is gone for good, like any other room, and a
+     * new account never has the four ([startEmpty]).
      */
     val FIXED_ROOMS_ATTR = AttributeKey<MutableList<String>>(persistenceKey = "poh_fixed_rooms")
 
@@ -227,6 +228,23 @@ object PlayerHouse {
     ) {
         if (room != Room.GARDEN) saveFixed(player, room, "-")
     }
+
+    /** Set on an account whose house started empty ([startEmpty]): its garden holds only the exit portal ([furnishGarden]). */
+    val EMPTY_START_ATTR = AttributeKey<Boolean>(persistenceKey = "poh_empty_start")
+
+    fun startedEmpty(player: Player): Boolean = player.attr[EMPTY_START_ATTR] == true
+
+    /**
+     * HUIS-LEEG-3112 (owner 2026-12-31 'totaal onduidelijk waarom 4 vaste kamers', 'iedereen begint leeg'): a new account's house is a bare
+     * garden with the exit portal, as in OSRS; the player builds and pays for the rest. Older accounts keep the house they have.
+     */
+    fun startEmpty(player: Player) {
+        player.attr[EMPTY_START_ATTR] = true
+        player.attr[FIXED_ROOMS_ATTR] = emptyStartRooms().toMutableList()
+        player.attr[GARDEN_THEME_ATTR] = false
+    }
+
+    internal fun emptyStartRooms(): List<String> = Room.values().filter { it != Room.GARDEN }.map { "${it.name}=-" }
 
     /** Each room's own rotation (0-3 clockwise quarter turns), two bits per [Room] ordinal. */
     val ROOM_ROTATIONS_ATTR = AttributeKey<Int>(persistenceKey = "poh_room_rotations")
@@ -1080,13 +1098,14 @@ object PlayerHouse {
         buildMode: Boolean,
         room: RoomFrame,
     ) {
-        room.spawn(POOL, 10, 0, 6, 0)
-        val obelisk = !withoutObeliskAndDummy(player.username)
+        val empty = startedEmpty(player)
+        if (!empty) room.spawn(POOL, 10, 0, 6, 0)
+        val obelisk = !empty && !withoutObeliskAndDummy(player.username)
         if (obelisk) room.spawn(OBELISK, 10, 0, 1, 1)
-        room.spawn(SPIRITUAL_FAIRY_TREE, 10, 0, 0, 6)
+        if (!empty) room.spawn(SPIRITUAL_FAIRY_TREE, 10, 0, 0, 6)
         // Minimap icons: the transport arrow on the tree's and the obelisk's tile (the ground-decoration layer under a
         // scenery loc) and the purple portal on the exit portal's.
-        room.spawn(TRANSPORT_MARKER, 22, 0, 0, 6)
+        if (!empty) room.spawn(TRANSPORT_MARKER, 22, 0, 0, 6)
         if (obelisk) room.spawn(TRANSPORT_MARKER, 22, 0, 1, 1)
         room.spawn(PORTAL_MARKER, 22, 0, 3, 3)
         if (hasGardenTheme(player) || buildMode) spawnTheme(player, room)
@@ -1106,14 +1125,22 @@ object PlayerHouse {
         THEME_EDGES.forEach { edge ->
             // A marker tile keeps its minimap icon (one ground decoration per tile); the edging under the obelisk and the
             // exit portal is hidden by them anyway.
-            if (edge.x to edge.z in MARKER_TILES && !(edge.x to edge.z == OBELISK_TILE && withoutObeliskAndDummy(player.username))) return@forEach
+            if (edge.x to edge.z in markerTiles(player)) return@forEach
             room.spawn(if (built) theme.edge(edge.space) else edge.space, 22, edge.rot, edge.x, edge.z)
         }
     }
 
     /** Garden tiles holding a minimap marker (exit portal 3,3, obelisk 1,1, tree 0,6). */
     private val OBELISK_TILE = 1 to 1
-    private val MARKER_TILES = setOf(3 to 3, OBELISK_TILE, 0 to 6)
+    private val TREE_TILE = 0 to 6
+    private val PORTAL_TILE = 3 to 3
+
+    private fun markerTiles(player: Player): Set<Pair<Int, Int>> =
+        when {
+            startedEmpty(player) -> setOf(PORTAL_TILE)
+            withoutObeliskAndDummy(player.username) -> setOf(PORTAL_TILE, TREE_TILE)
+            else -> setOf(PORTAL_TILE, OBELISK_TILE, TREE_TILE)
+        }
 
     /**
      * POH-OBELISK-DUMMY-2712 (owner 2026-12-27 "kun je nu de obelisk uit me huis weghalen en de combat dummy"): his own houses go without

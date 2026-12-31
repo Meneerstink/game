@@ -186,16 +186,6 @@ object PohConstruct {
             task.messageBox("There is no room below to hold up a room here.")
             return
         }
-        when (val answer = askOwnRoom(task, plane)) {
-            is OwnRoom.Put -> {
-                if (!PohRooms.restorable(player).contains(answer.room) || PohRooms.roomAt(player, cellX, cellZ, plane) != null) return
-                putBack(player, answer.room, cellX, cellZ, setOf(side))
-                PlayerHouse.rebuild(player)
-                return
-            }
-            OwnRoom.Cancel -> return
-            OwnRoom.New -> Unit
-        }
         if (PohRooms.roomCount(player) >= PohRooms.maxRooms(level)) {
             task.messageBox("You can't build any more rooms: your Construction level allows ${PohRooms.maxRooms(level)}.")
             return
@@ -230,42 +220,6 @@ object PohConstruct {
         PohRooms.addRoom(player, PohRooms.Built(type, cellX, cellZ, plane, rot))
         player.playSound(Sfx.POH_BUILD_WOOD)
         PlayerHouse.rebuild(player)
-    }
-
-    /** What goes on an empty cell: a new room, one of the house's own rooms back, or nothing. */
-    internal sealed class OwnRoom {
-        object New : OwnRoom()
-
-        object Cancel : OwnRoom()
-
-        class Put(val room: PlayerHouse.Room) : OwnRoom()
-    }
-
-    /** Asked before the Room Creation Menu when the player took away a room the house came with (none: straight to the menu). */
-    internal suspend fun askOwnRoom(
-        task: QueueTask,
-        plane: Int,
-    ): OwnRoom {
-        val gone = if (plane == PohRooms.GROUND_FLOOR) PohRooms.restorable(task.player) else emptyList()
-        if (gone.isEmpty()) return OwnRoom.New
-        // At most four of the five can be gone (the garden stays), so this is one page of five lines.
-        val lines = listOf("Build a new room") + gone.map { "Put the ${it.displayName} back (free)" }
-        val pick = task.options(*lines.toTypedArray(), title = ROOM_MENU_TITLE)
-        return if (pick == 1) OwnRoom.New else gone.getOrNull(pick - 2)?.let { OwnRoom.Put(it) } ?: OwnRoom.Cancel
-    }
-
-    /** [room] back on cell [x],[z], turned so one of its doorways is on one of [facing] when one can. */
-    internal fun putBack(
-        player: Player,
-        room: PlayerHouse.Room,
-        x: Int,
-        z: Int,
-        facing: Set<Int>,
-    ) {
-        val doors = PlayerHouse.doorSides(player.world, PlayerHouse.styleOf(player), room)
-        PlayerHouse.setRoomRotation(player, room, (0..3).firstOrNull { r -> doors.any { ((it + r) and 3) in facing } } ?: 0)
-        PlayerHouse.placeFixed(player, room, x, z)
-        player.playSound(Sfx.POH_BUILD_WOOD)
     }
 
     /**
@@ -450,7 +404,7 @@ object PohConstruct {
     }
 
     private fun pieceOf(deco: PohFurniture.Deco): PohBuild.Piece =
-        PohBuild.Piece(deco.objs.first(), deco.name, deco.level, deco.xp, deco.materials, plant = deco.watering && 'H' !in deco.tools, needsTools = deco.tools.isNotEmpty())
+        PohBuild.Piece(deco.objs.first(), deco.name, deco.level, deco.xp, deco.materials, plant = deco.watering && 'H' !in deco.tools, needsTools = deco.tools.isNotEmpty(), icon = if (isDeadmanRug(deco)) Items.DMM2_ARMAGEDDON_RUG_OSRS_29619 else -1)
 
     /** The spots one build on [spot] fills: its linked group's spots, every spot of a recursive hotspot, or itself. */
     private fun targets(
@@ -676,7 +630,15 @@ object PohConstruct {
     internal fun returnedItems(
         hotspot: String,
         deco: PohFurniture.Deco,
-    ): List<Pair<Int, Int>> = if (hotspot in RETURNING) deco.materials.filter { it.first !in FRAME } else emptyList()
+    ): List<Pair<Int, Int>> =
+        when {
+            isDeadmanRug(deco) -> listOf(Items.DMM2_ARMAGEDDON_RUG_OSRS_29619 to 1)
+            hotspot in RETURNING -> deco.materials.filter { it.first !in FRAME }
+            else -> emptyList()
+        }
+
+    /** OSRS Wiki "Deadman rug": the Armageddon rug comes back when it is removed, the cloth does not ([DeadmanPohAdapter] for the older houses). */
+    private fun isDeadmanRug(deco: PohFurniture.Deco): Boolean = deco.key.startsWith("DEADMAN_RUG_")
 
     /** Into the inventory, or on the floor under the player when it is full. */
     private fun giveBack(

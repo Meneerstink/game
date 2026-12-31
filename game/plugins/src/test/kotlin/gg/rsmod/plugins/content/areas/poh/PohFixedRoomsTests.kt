@@ -38,6 +38,36 @@ class PohFixedRoomsTests {
         }
     }
 
+    /** HUIS-LEEG-3112 (owner 31-12 'totaal onduidelijk waarom 4 vaste kamers', 'iedereen begint leeg'). */
+    @Test
+    fun `a new account starts with only the garden, its portal and no theme`() {
+        val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        val attr = gg.rsmod.game.model.attr.AttributeMap()
+        io.mockk.every { player.attr } returns attr
+        assertFalse(PlayerHouse.startedEmpty(player), "an older account keeps its house")
+        assertEquals(plan, PlayerHouse.fixedCells(player))
+        PlayerHouse.startEmpty(player)
+        assertEquals(setOf(PlayerHouse.Room.GARDEN), PlayerHouse.fixedCells(player).keys)
+        assertTrue(PlayerHouse.startedEmpty(player))
+        assertFalse(PlayerHouse.hasGardenTheme(player))
+        val login = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/starter/starter_kit.plugin.kts").readText().substringAfter("on_login_early {")
+        val guard = login.indexOf("NEW_ACCOUNT_ATTR] != true) return@on_login_early")
+        assertTrue(guard >= 0 && login.indexOf("PlayerHouse.startEmpty(player)") > guard, "only on the first login of a new account")
+    }
+
+    @Test
+    fun `the Deadman rug can be built on every rug space and gives only the Armageddon rug back`() {
+        val rugs = PohFurniture.HOTSPOTS.filter { h -> h.decos.any { it?.key?.startsWith("OPULENT_RUG") == true } }
+        assertTrue(rugs.size >= 14)
+        rugs.forEach { h ->
+            val deco = assertNotNull(h.decos.last(), h.key)
+            assertTrue(deco.key.startsWith("DEADMAN_RUG_"), h.key)
+            assertEquals(listOf(Items.DMM2_ARMAGEDDON_RUG_OSRS_29619 to 1), PohConstruct.returnedItems(h.key, deco))
+            assertEquals(28, deco.level)
+            assertEquals(283.0, deco.xp)
+        }
+    }
+
     @Test
     fun `mounted items and armour come back, the planks and gold leaf of the frame do not`() {
         fun back(
