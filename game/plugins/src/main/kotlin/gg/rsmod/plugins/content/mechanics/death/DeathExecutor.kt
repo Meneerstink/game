@@ -27,6 +27,20 @@ import gg.rsmod.plugins.api.ext.refreshBonuses
  */
 object DeathExecutor {
     /**
+     * What a PvP death hands out beside the lost slots. [lost] are the victim's own stacks and lose the same fifth ([afterLoss]);
+     * [compensation] are coins the server pays for a broken or lost item or a fee, no stack of the victim, so they stay whole.
+     */
+    data class ExtraPvpLoot(val lost: List<Item> = emptyList(), val compensation: List<Item> = emptyList()) {
+        companion object {
+            /** [converted] mixes both: its coins are payments, the rest came out of an item (pouch runes, darts, scales, ether, scrolls). */
+            fun of(lost: List<Item>, converted: List<Item>, fees: List<Item> = emptyList()): ExtraPvpLoot {
+                val (coins, stacks) = converted.partition { it.id == Items.COINS_995 }
+                return ExtraPvpLoot(lost = lost + stacks, compensation = coins + fees)
+            }
+        }
+    }
+
+    /**
      * @return
      * `true` if this call actually performed the loot/recovery transfer,
      * `false` if it was a no-op because [result]'s victim already had loot
@@ -42,8 +56,6 @@ object DeathExecutor {
      * Where a PvM death's gravestone appears: the death tile, or outside the instance the player died in (OSRS "In
      * instanced areas, the Gravestone will aim to appear outside the instance where its owner can loot it").
      */
-    data class ExtraPvpLoot(val lost: List<Item> = emptyList(), val compensation: List<Item> = emptyList())
-
     fun execute(
         world: World,
         result: DeathResolutionResult,
@@ -212,6 +224,20 @@ object DeathExecutor {
         }
     }
 
+    /**
+     * Owner 30-12: "de killer krijgt 80 procent, 20 procent verdwijnt". One fifth of a lost stack, rounded down, is gone for good (1 to
+     * 4 pieces go to the killer whole). Emblems, loot keys, blood money and items that do not stack are left as they are.
+     */
+    internal fun afterLoss(world: World, item: Item): Item =
+        if (item.amount < 5 || DeathRules.isEmblem(item.id) ||
+            gg.rsmod.plugins.content.mechanics.pvp.LootKeys.isKey(item.id) ||
+            item.id == Items.DMM2_BLOOD_MONEY_OSRS_13307 || !DeathStorage.stackable(world.definitions, item.id)
+        ) {
+            item
+        } else {
+            Item(item, item.amount - (item.amount.toLong() * 20 / 100).toInt())
+        }
+
     private fun spawnPvpLoot(
         world: World,
         result: DeathResolutionResult,
@@ -220,17 +246,7 @@ object DeathExecutor {
         logger: LoggerService?,
     ) {
         val victim = result.victim
-        val loot = if (result.killer == null) lost else lost.map { item ->
-            if (item.amount < 5 || DeathRules.isEmblem(item.id) ||
-                gg.rsmod.plugins.content.mechanics.pvp.LootKeys.isKey(item.id) ||
-                item.id == Items.DMM2_BLOOD_MONEY_OSRS_13307 || !DeathStorage.stackable(world.definitions, item.id)
-            ) {
-                item
-            } else {
-                // Remove the rounded-down 20% from the loot, after removing the full loss from the victim.
-                Item(item, item.amount - (item.amount.toLong() * 20 / 100).toInt())
-            }
-        }
+        val loot = if (result.killer == null) lost else lost.map { afterLoss(world, it) }
         val lostItems = loot + compensation
         if (lostItems.isEmpty()) return
         // No gravestone and no GP printing for Wilderness/PvP deaths - the

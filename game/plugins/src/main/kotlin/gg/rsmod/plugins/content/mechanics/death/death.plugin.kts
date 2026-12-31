@@ -149,9 +149,10 @@ fun resolveDeath(victim: Player) {
                 converted += PvpDeathBreakables.stripProtectedEther(victim, result)
                 converted += droppedProtectedAmmo
                 // Audit X-01: a beast of burden's cargo is unprotected PvP loot, not a free Death's Domain batch (taken above).
-                DeathExecutor.ExtraPvpLoot(
+                DeathExecutor.ExtraPvpLoot.of(
                     lost = droppedLostAmmo + cargo + casinoCoins(victim),
-                    compensation = converted + revenantFeeCoins,
+                    converted = converted,
+                    fees = revenantFeeCoins,
                 )
             },
             // Owner 2026-09-26: on a PvM death the beast of burden's cargo goes to the gravestone with everything else - taken

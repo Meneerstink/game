@@ -157,6 +157,25 @@ class DeathExecutorTests {
     }
 
     @Test
+    fun `stacks out of a pouch or weapon lose the fifth but the coins paid for broken items stay whole`() {
+        val items = gg.rsmod.plugins.api.cfg.Items
+        val victim = newPlayer()
+        val killer = newPlayer()
+        killer.attr[BEST_KILLSTREAK_ATTR] = 5
+        killer.attr[LootKeys.ENABLED] = false
+        val extra = DeathExecutor.ExtraPvpLoot.of(
+            lost = listOf(Item(items.BRONZE_ARROW, 50)),
+            converted = listOf(Item(items.DEATH_RUNE, 1_000), Item(items.COINS_995, 270_000), Item(LOST_ITEM)),
+            fees = listOf(Item(items.COINS_995, 100_000)),
+        )
+        val risk = DeathItemRiskResult(0, emptyList(), emptyList())
+        assertTrue(DeathExecutor.execute(victim.world, DeathResolutionResult(DeathContext.WILDERNESS_PVP, victim, killer, risk), extraPvpLoot = { extra }))
+        val received = spawnedItems.groupBy({ it.item }, { it.amount })
+        assertEquals(mapOf(items.BRONZE_ARROW to listOf(40), items.DEATH_RUNE to listOf(800), items.COINS_995 to listOf(270_000, 100_000),
+            LOST_ITEM to listOf(1)), received)
+    }
+
+    @Test
     fun `a monster death leaves the full lost stack in the gravestone`() {
         val victim = newPlayer()
         val coins = Item(KEPT_ITEM, 100)
