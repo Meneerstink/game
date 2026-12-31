@@ -3,9 +3,12 @@ package gg.rsmod.plugins.content.inter.gameframe
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.hud.ClientHud
+import gg.rsmod.plugins.content.areas.kourend.KourendTeleports
 import gg.rsmod.plugins.content.areas.poh.PohTeleports
 import gg.rsmod.plugins.content.diaries.DiaryItems
+import gg.rsmod.plugins.content.items.EnchantedLyre
 import gg.rsmod.plugins.content.items.osrs.CasketTeleportScrolls
+import gg.rsmod.plugins.content.items.osrs.MaxCapeTeleports
 import gg.rsmod.plugins.content.magic.MagicSpells
 import gg.rsmod.plugins.content.magic.TeleportType
 import gg.rsmod.plugins.content.magic.teleports.JewelleryDestinations
@@ -62,7 +65,7 @@ object WorldMapTeleports {
             Entry(Kind.MISC, "pharaohs_sceptre_teleport", Tile(1934, 4428, 3), "Pharaoh's sceptre - Jalsavrah"),
             Entry(Kind.MISC, "pharaohs_sceptre_teleport", Tile(3341, 2827), "Pharaoh's sceptre - Jaleustrophos"),
             Entry(Kind.MISC, "pharaohs_sceptre_teleport", Tile(3232, 2897), "Pharaoh's sceptre - Jaldraocht"),
-            Entry(Kind.MISC, "pharaohs_sceptre_teleport", Tile(3317, 2716), "Pharaoh's sceptre - Jaltevas"),
+            Entry(Kind.MISC, "pharaohs_sceptre_teleport", Tile(3313, 2718), "Pharaoh's sceptre - Jaltevas"),
             Entry(Kind.MISC, "ardougne_cloak", Tile(2606, 3219), "Ardougne cloak - Kandarin Monastery"),
             Entry(Kind.MISC, "ardougne_cloak", Tile(2665, 3374), "Ardougne cloak - Ardougne Farm"),
             Entry(Kind.MISC, "karamja_gloves", Tile(2840, 9386), "Karamja gloves - Gem mine"),
@@ -82,6 +85,27 @@ object WorldMapTeleports {
             Entry(Kind.MISC, "desert_amulet", DiaryItems.NARDAH, "Desert amulet - Nardah"),
             Entry(Kind.MISC, "desert_amulet", DiaryItems.KALPHITE_CAVE, "Desert amulet - Kalphite Cave"),
         )
+
+    /**
+     * TESTPLAN-3012 270: RuneLite TeleportLocationData also has these, and our items go there; the tiles are the items' own.
+     */
+    val BOOKS_AND_CAPES: List<Entry> =
+        KourendTeleports.MEMORIES.map { Entry(Kind.MISC, "kharedsts_memoirs_teleport", it.tile, "Kharedst's memoirs - ${it.name}") } +
+            EnchantedLyre.DESTINATIONS.map { Entry(Kind.MISC, "enchanted_lyre_teleport", it.tile, "Enchanted lyre - ${it.name}") } +
+            MaxCapeTeleports.POH_PORTALS.map { Entry(Kind.MISC, "construction_cape", it.tile, "Construction cape - ${it.name}") } +
+            listOf(
+                Entry(Kind.MISC, "strength_cape", MaxCapeTeleports.WARRIORS_GUILD.tile, "Strength cape - Warriors' Guild"),
+                Entry(Kind.MISC, "fishing_cape", MaxCapeTeleports.FISHING_GUILD.tile, "Fishing cape - Fishing Guild"),
+                Entry(Kind.MISC, "fishing_cape", MaxCapeTeleports.OTTOS_GROTTO.tile, "Fishing cape - Otto's Grotto"),
+                Entry(Kind.MISC, "crafting_cape", MaxCapeTeleports.CRAFTING_GUILD.tile, "Crafting cape - Crafting Guild"),
+                Entry(Kind.MISC, "hunter_cape", MaxCapeTeleports.FELDIP_HUNTER.tile, "Hunter cape - Carnivorous Chinchompas"),
+                Entry(Kind.MISC, "hunter_cape", MaxCapeTeleports.WILDERNESS_HUNTER.tile, "Hunter cape - Black Chinchompas"),
+                Entry(Kind.MISC, "quest_cape", MaxCapeTeleports.LEGENDS_GUILD.tile, "Quest cape - Legends' Guild"),
+                Entry(Kind.MISC, "music_cape", Tile(2689, 3549), "Music cape - Falo the Bard"),
+                Entry(Kind.MISC, "kandarin_headgear", DiaryItems.SHERLOCK, "Kandarin headgear - Sherlock"),
+                Entry(Kind.MISC, "western_banner", DiaryItems.PISCATORIS, "Western banner - Piscatoris"),
+                Entry(Kind.MISC, "royal_seed_pod_teleport", Tile(2465, 3497), "Grand seed pod - Grand Tree"),
+            )
 
     private val READ_SCROLLS =
         listOf("Nardah", "Bandit Camp", "Miscellania", "Phoenix Lair", "Tai Bwo Wannai").zip(CasketTeleportScrolls.READ_SCROLLS.values)
@@ -115,7 +139,7 @@ object WorldMapTeleports {
                 leaf.tile(player)?.let { Entry(if (leaf.name == "Home") Kind.MISC else Kind.SCROLL, icon, it, "${leaf.name} Teleport") }
             }
         val talisman = gg.rsmod.plugins.content.areas.kourend.KourendTeleports.XERIC.map { Entry(Kind.JEWELLERY, "xerics_talisman_teleport", it.tile, "Xeric's talisman - ${it.name}") }
-        return (spells(::magicLevel) + jewellery + scrolls + talisman + READ_SCROLLS + ITEMS + DIARY).distinctBy { it.tooltip }
+        return (spells(::magicLevel) + jewellery + scrolls + talisman + READ_SCROLLS + ITEMS + DIARY + BOOKS_AND_CAPES).distinctBy { it.tooltip }
     }
 
     fun payloads(entries: List<Entry>): List<String> {

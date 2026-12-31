@@ -30,4 +30,15 @@ class WorldMapTeleportsTests {
         assertEquals(spells.size, back.size)
         assertTrue(back.all { it.split(",").size == 5 }, "a name with a comma or semicolon breaks the wire: ${back.filter { it.split(",").size != 5 }}")
     }
+
+    /** TESTPLAN-3012 270: the memoirs, the lyre, the skillcapes and the diary items were not on the map (RuneLite TeleportLocationData). */
+    @Test
+    fun `books, capes and diary items are on the map`() {
+        val entries = WorldMapTeleports.BOOKS_AND_CAPES
+        assertEquals(entries.size, entries.map { it.tooltip }.distinct().size)
+        listOf("Kharedst's memoirs - The Fisher's Flute", "Enchanted lyre - Neitiznot", "Fishing cape - Otto's Grotto", "Construction cape - Yanille").forEach { name ->
+            assertTrue(entries.any { it.tooltip == name }, name)
+        }
+        assertTrue(WorldMapTeleports.payloads(entries).all { it.length <= ClientHud.MAX_PAYLOAD })
+    }
 }

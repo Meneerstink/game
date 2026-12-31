@@ -46,8 +46,8 @@ object DiaryItems {
         return DiaryRewards.items(player.world, Diary.MORYTANIA).lastOrNull() == legs
     }
 
-    private val SHERLOCK = Tile(2733, 3415, 0)
-    private val PISCATORIS = Tile(2337, 3690, 0)
+    val SHERLOCK = Tile(2733, 3415, 0)
+    val PISCATORIS = Tile(2337, 3690, 0)
     private val KANDARIN_DAY = AttributeKey<Int>(persistenceKey = "diary_kandarin_tele_day")
     private val WESTERN_DAY = AttributeKey<Int>(persistenceKey = "diary_western_tele_day")
 
