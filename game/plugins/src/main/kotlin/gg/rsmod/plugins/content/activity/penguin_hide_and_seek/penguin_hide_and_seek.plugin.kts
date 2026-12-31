@@ -34,6 +34,7 @@ fun updateWeekIfNeeded(player: gg.rsmod.game.model.entity.Player) {
 PenguinDisguise.values().forEach { disguise ->
     on_npc_option(npc = disguise.npcId, option = "Spy-on") {
         val npc = player.getInteractingNpc()
+        PenguinHideAndSeekHandler.ensureCurrentWeek(world) // a new week moves the penguins first, or last week's one pays twice
         val index = PenguinHideAndSeekHandler.indexOf(npc)
         if (index == -1) {
             return@on_npc_option
