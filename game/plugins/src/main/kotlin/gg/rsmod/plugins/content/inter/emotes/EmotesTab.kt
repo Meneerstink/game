@@ -134,6 +134,8 @@ object EmotesTab {
         }
         gg.rsmod.plugins.content.diaries.Diaries.event(p, "emote:${emote.name.lowercase()}") // DIARIES-OSRS Varrock medium 5 (the Stronghold emotes, only an unlocked one)
 
+        gg.rsmod.plugins.content.areas.poh.PohGames.emoted(p, emote) // the house's jester
+
         if (emote == Emote.GIVE_THANKS || emote == Emote.SEAL_OF_APPROVAL) {
             markRunning(p, transformSteps(emote).sumOf { it.wait } + 2)
             transformEmote(p, emote)

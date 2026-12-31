@@ -211,6 +211,7 @@ on_timer(PlayerHouse.DUMMY_SPAWN_TIMER) {
     PohServant.spawn(player)
     PohMenagerie.refreshPets(player)
     PohDummies.refresh(player)
+    PohDungeon.refresh(player)
 }
 
 /*

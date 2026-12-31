@@ -371,6 +371,9 @@ object MagicCombatStrategy : CombatStrategy {
             arrivalDelay = hitDelay * 30
         }
 
+        // CONSTRUCTION-3112: a spell on the games room's elemental balance shifts it instead of hitting it.
+        if (pawn is Player && target is Npc && gg.rsmod.plugins.content.areas.poh.PohGames.cast(pawn, target, spell, hitDelay)) return
+
         val formula = MagicCombatFormula
         val accuracy = formula.getAccuracy(pawn, target)
         // Confliction gauntlets: after a miss the next cast of this spell on the same primary target rolls accuracy twice; never for

@@ -432,7 +432,7 @@ object PohConstruct {
         }
     }
 
-    private suspend fun buildFurniture(
+    internal suspend fun buildFurniture(
         task: QueueTask,
         room: PohRooms.Built,
         spot: PohRooms.Spot,
@@ -622,6 +622,8 @@ object PohConstruct {
             PohRooms.setFurniture(player, s.key(room), null)
         }
         returnedItems(spot.hotspot.key, deco).forEach { (item, amount) -> giveBack(player, item, amount) }
+        if (deco.objs.any { it in PohGames.PRIZE_CHESTS }) PohGames.emptyPrize(player).takeIf { it > 0 }?.let { giveBack(player, Items.COINS_995, it) }
+        if (deco.objs.any { it in PohDungeon.CHESTS }) PohDungeon.emptyChest(player).takeIf { it > 0 }?.let { giveBack(player, Items.COINS_995, it) }
         player.unlock()
         PohMenagerie.refreshPets(player)
         PohDummies.refresh(player)
@@ -651,7 +653,7 @@ object PohConstruct {
     private fun isDeadmanRug(deco: PohFurniture.Deco): Boolean = deco.key.startsWith("DEADMAN_RUG_")
 
     /** Into the inventory, or on the floor under the player when it is full. */
-    private fun giveBack(
+    internal fun giveBack(
         player: Player,
         item: Int,
         amount: Int,

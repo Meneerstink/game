@@ -46,7 +46,7 @@ object PohLevels {
         val id = obj.id
         when {
             option == "remove-room" -> player.queue { removeOtherEnd(this, obj) }
-            id in DOORS -> passDoor(player, obj)
+            id in DOORS -> if (PohDungeon.mayPass(player, obj, option)) passDoor(player, obj)
             option == "climb-up" -> player.queue {
                 // A ground-floor hall's staircase also leads down to a dungeon stairs room (OSRS: Climb up / Climb down).
                 val cell = PohRooms.cellOf(obj.tile)

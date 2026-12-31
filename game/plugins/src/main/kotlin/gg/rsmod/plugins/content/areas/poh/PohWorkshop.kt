@@ -60,13 +60,13 @@ object PohWorkshop {
         listOfNotNull(PACKS[deco], deco.flatpack.takeIf { it > 0 }).firstOrNull { player.inventory.contains(it) }
 
     private val RINGS = (13126..13145).toSet()
-    private val CHESTS = setOf(13283, 13285, 13287, 13289, 13291, 13385, 13387, 13389)
+    private val CHESTS = setOf(13283, 13284, 13285, 13286, 13287, 13288, 13289, 13290, 13291, 13292, 13385, 13387, 13389)
     private val GAMES = setOf(13379, 13390, 13392, 13393, 13394, 13395, 13396, 13397, 13398, 13400, 13402, 13404)
     private val HEADS = (13481..13487).toSet()
     private val LOOK = (13155..13171).toSet() + (13200..13207).toSet() + (13214..13216).toSet() + (13656..13664).toSet() +
         setOf(13313, 13316, 13319, 13322, 13325, 13480, 13672, 13673, 13674, 13716, 13717, 13718, 13639)
 
-    fun handles(id: Int): Boolean = id in WORKBENCHES || id in CRAFTING_TABLES || id in RINGS || id in CHESTS || id in GAMES || id in HEADS || id in LOOK
+    fun handles(id: Int): Boolean = id in WORKBENCHES || id in CRAFTING_TABLES || id in RINGS || id in CHESTS || id in GAMES || id in HEADS || id in LOOK || PohGames.handles(id)
 
     fun handle(
         player: Player,
@@ -82,6 +82,8 @@ object PohWorkshop {
             option == "scry" -> player.message("You gaze into the pool, but there is nobody in your house to watch.")
             option == "climb-over" || option == "walk-through" -> across(player, obj)
             option == "stand-on" || option == "get-down" -> player.message("There is nobody here to duel with on the balance beam.")
+            PohGames.handles(id) -> return PohGames.handle(player, obj)
+            id in PohDungeon.CHESTS -> PohDungeon.openChest(player, obj)
             id in CHESTS -> player.message("The chest is empty.")
             id in GAMES -> player.message("There is nobody here to play with.")
             id in HEADS -> if (option != "talk-to" || !PohTrophies.talkToHead(player, id)) player.message("The mounted head stares back at you silently.")
@@ -94,9 +96,9 @@ object PohWorkshop {
             option == "change-clothes" || option == "preen" -> player.message("You admire your reflection; for a new look, visit a hairdresser or Thessalia.")
             option == "observe" && id in TELESCOPE_SPREAD -> telescope(player, TELESCOPE_SPREAD.getValue(id))
             option == "study" -> player.message("You study the chart for a while.")
-            option == "pull" || option == "challenge-mode" -> player.message("There are no guests in your house to drop into the oubliette.")
+            option == "pull" || option == "challenge-mode" -> PohDungeon.lever(player, option)
             option == "drink" -> player.message("The fountain is only for show.")
-            option == "build-in" -> player.message("The cage is built with the oubliette's cage door space.")
+            option == "build-in" -> player.queue { PohDungeon.buildInCage(this, obj) }
             (option == "make-helmet" || option == "use") && id in PohHeraldry.STANDS -> player.queue { PohHeraldry.paint(this, id) }
             else -> return false
         }

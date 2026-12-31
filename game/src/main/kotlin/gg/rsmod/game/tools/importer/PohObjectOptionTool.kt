@@ -22,7 +22,7 @@ object PohObjectOptionTool {
 
     val EDITS =
         listOf(
-            Edit(13480, listOf(2 to "Rejuvenation pool", 30 to "Drink"), listOf(34 to "Remove"), "null", listOf(null, null, null, null, "Remove")),
+            Edit(13480, listOf(2 to "Rejuvenation pool", 30 to "Drink"), listOf(34 to "Remove"), "Ornamental fountain", listOf(null, null, null, null, "Remove")),
             Edit(13405, listOf(31 to "Lock", 34 to "Remove"), emptyList(), null, listOf("Enter", null, null, null, null)),
             Edit(13199, emptyList(), listOf(34 to "Remove"), null, listOf("Pray", null, null, null, "Remove")),
             Edit(13523, emptyList(), listOf(34 to "Remove"), null, listOf("Rub", null, null, null, "Remove")),
