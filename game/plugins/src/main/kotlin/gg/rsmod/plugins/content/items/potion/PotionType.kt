@@ -554,7 +554,7 @@ enum class PotionType(
 
     /**
      * OSRS Wiki "Holy wrench": "increases the amount of Prayer points restored when drinking a dose of certain prayer restoring
-     * potions by an additional 2% of your prayer level" (prayer potion and super restore: 27% / 27% instead of 25%, on top of the base
+     * potions by an additional 2% of your prayer level" (prayer potion and super restore: 27% instead of 25%, on top of the base
      * restore); "Prayer cape": "When worn or in the inventory, acts as a holy wrench" - the plain max cape too. The item itself is not in
      * this cache, so only the capes carry it. The extra is the difference of the floored totals.
      */
@@ -562,9 +562,11 @@ enum class PotionType(
         p: Player,
         strategy: String,
     ): Int {
-        if (strategy != "prayer" && strategy != "s_restore") return 0
+        if (strategy != "prayer" && strategy != "s_restore" && strategy != "sanfew") return 0
         if (!gg.rsmod.plugins.content.skills.SkillcapePerks.wornOrCarried(p, gg.rsmod.plugins.content.skills.Skillcapes.PRAYER)) return 0
         val level = p.skills.getMaxLevel(Skills.PRAYER).toDouble()
+        // OSRS Wiki "Sanfew serum": 4 + 32% instead of 4 + 30%.
+        if (strategy == "sanfew") return floor(level * 32 / 100).toInt() - floor(level * 30 / 100).toInt()
         return floor(level * 27 / 100).toInt() - floor(level / 4).toInt()
     }
 

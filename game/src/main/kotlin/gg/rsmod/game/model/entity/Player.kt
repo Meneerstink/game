@@ -480,6 +480,9 @@ abstract class Player(
      * @param capValue An optional cap value to limit the change in lifepoints (default is 0).
      *                 If provided, it must have the same sign as the value parameter.
      * @throws IllegalArgumentException If the cap value and value parameter have different signs.
+     *
+     * The caps never move the value the other way (the same rule as SkillSet.alterCurrentLevel): with 115/99 Hitpoints after a
+     * Saradomin brew a shark or a Guthan's heal used to put the player back on 99, and a drain of 1 took a boosted 104 prayer to 99.
      */
     fun alterLifepoints(
         value: Int,
@@ -490,9 +493,10 @@ abstract class Player(
         }
         val altered =
             when {
-                capValue > 0 -> min(getCurrentLifepoints() + value, getMaximumLifepoints() + capValue)
-                capValue < 0 -> max(getCurrentLifepoints() + value, getMaximumLifepoints() + capValue)
-                else -> min(getMaximumLifepoints(), getCurrentLifepoints() + value)
+                capValue > 0 -> max(getCurrentLifepoints(), min(getCurrentLifepoints() + value, getMaximumLifepoints() + capValue))
+                capValue < 0 -> min(getCurrentLifepoints(), max(getCurrentLifepoints() + value, getMaximumLifepoints() + capValue))
+                value < 0 -> getCurrentLifepoints() + value
+                else -> max(getCurrentLifepoints(), min(getMaximumLifepoints(), getCurrentLifepoints() + value))
             }
         val newLevel = max(0, altered)
         val curLevel = getCurrentLifepoints()
@@ -511,9 +515,10 @@ abstract class Player(
         }
         val altered =
             when {
-                capValue > 0 -> min(getCurrentPrayerPoints() + value, getMaximumPrayerPoints() + capValue)
-                capValue < 0 -> max(getCurrentPrayerPoints() + value, getMaximumPrayerPoints() + capValue)
-                else -> min(getMaximumPrayerPoints(), getCurrentPrayerPoints() + value)
+                capValue > 0 -> max(getCurrentPrayerPoints(), min(getCurrentPrayerPoints() + value, getMaximumPrayerPoints() + capValue))
+                capValue < 0 -> min(getCurrentPrayerPoints(), max(getCurrentPrayerPoints() + value, getMaximumPrayerPoints() + capValue))
+                value < 0 -> getCurrentPrayerPoints() + value
+                else -> max(getCurrentPrayerPoints(), min(getMaximumPrayerPoints(), getCurrentPrayerPoints() + value))
             }
         val newLevel = max(0, altered)
         val curLevel = getCurrentPrayerPoints()
