@@ -10,8 +10,8 @@ import gg.rsmod.plugins.content.inter.osrsui.OsrsUiInterfaces
  * _zamorak 59 (side box 106x172 with the own castle, flags + score row on top, timer bottom right), ported by
  * OsrsInterfacePortTool 'osrsui' (data/cfg/osrsui/interfaces.tsv). OSRS fills the texts with [clientscript,castlewars_overlay_saradomin]
  * 887 / _zamorak 888 from the castlewars vars; the 667 client cannot run those, so the server writes the same texts here
- * (Joshua-F/osrs-dumps script 887/888, letter for letter). The castle doors here cannot break and there are no tunnels/catapult
- * states: those lines show OSRS's untouched values (Health 100%, Locked, Collapsed, Operational).
+ * (Joshua-F/osrs-dumps script 887/888, letter for letter). The castle doors here cannot break and there are no tunnel
+ * states: those lines show OSRS's untouched values (Health 100%, Locked, Collapsed). The catapult line follows [CastleWarsCatapult].
  *
  * [clientscript,castlewars_hud_init] 884 runs interface_dodger_init on the side box and the top row with 65256 (bit 10 = below the
  * mouse-over text row): on desktop both move 23 px down (same as ToA's HUD, ToaHudUi.DODGER_MOUSEOVER_OFFSET); the timer (bits 12/13)
@@ -58,6 +58,7 @@ object CastleWarsHudOsrs {
         saradominScore: Int,
         zamorakScore: Int,
         minutes: Int,
+        catapultDestroyed: Boolean = false,
     ): Map<Int, String> {
         val c = ids(team)
         return linkedMapOf(
@@ -65,7 +66,7 @@ object CastleWarsHudOsrs {
             c.sideDoor to "Locked",
             c.tunnel1 to "Collapsed",
             c.tunnel2 to "Collapsed",
-            c.catapult to "Operational",
+            c.catapult to if (catapultDestroyed) "<col=ff0000>Destroyed</col>" else "Operational",
             c.barricades to "$barricades/10 Barricades",
             c.saradominFlag to flag(saradominFlag),
             c.zamorakFlag to flag(zamorakFlag),
@@ -91,6 +92,7 @@ object CastleWarsHudOsrs {
             saradominScore = CastleWarsRound.score[CastleWarsTeam.SARADOMIN]!!,
             zamorakScore = CastleWarsRound.score[CastleWarsTeam.ZAMORAK]!!,
             minutes = CastleWarsRound.minutesLeft.coerceAtLeast(0),
+            catapultDestroyed = CastleWarsCatapult.isDestroyed(team),
         ).forEach { (component, text) -> player.setComponentText(iface, component, text) }
     }
 }
