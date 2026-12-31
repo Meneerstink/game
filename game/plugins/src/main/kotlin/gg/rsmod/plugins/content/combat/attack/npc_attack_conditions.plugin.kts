@@ -31,25 +31,25 @@ NpcAttacks.condition("ranged_only") { npc, target ->
 }
 
 // Void Banshee.kt
-NpcAttacks.condition("earmuffs") { _, target -> target is Player && (target.wearsSlayerHat("earmuffs") || target.wornName(EquipmentType.HEAD) == "masked earmuffs") }
+NpcAttacks.condition("earmuffs") { _, target -> target !is Player || (target.wearsSlayerHat("earmuffs") || target.wornName(EquipmentType.HEAD) == "masked earmuffs") }
 NpcAttacks.condition("no_earmuffs") { _, target -> target is Player && !(target.wearsSlayerHat("earmuffs") || target.wornName(EquipmentType.HEAD) == "masked earmuffs") }
 
-// Void AberrantSpectre.kt (no_nose_peg is also true for a non-player target)
-NpcAttacks.condition("nose_peg") { _, target -> target is Player && target.wearsSlayerHat("nose peg") }
-NpcAttacks.condition("no_nose_peg") { _, target -> !(target is Player && target.wearsSlayerHat("nose peg")) }
+// Void AberrantSpectre.kt. A familiar needs no slayer equipment: in all these pairs it takes the ordinary attack, or the monster would not hit it at all.
+NpcAttacks.condition("nose_peg") { _, target -> target !is Player || target.wearsSlayerHat("nose peg") }
+NpcAttacks.condition("no_nose_peg") { _, target -> target is Player && !target.wearsSlayerHat("nose peg") }
 
 // Void DustDevil.kt
-NpcAttacks.condition("face_mask") { _, target -> target is Player && target.wearsSlayerHat("face mask") }
+NpcAttacks.condition("face_mask") { _, target -> target !is Player || target.wearsSlayerHat("face mask") }
 NpcAttacks.condition("no_face_mask") { _, target -> target is Player && !target.wearsSlayerHat("face mask") }
 
 // Void Cockatrice.kt
-NpcAttacks.condition("mirror_shield") { _, target -> target is Player && gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.mirror(target) }
+NpcAttacks.condition("mirror_shield") { _, target -> target !is Player || gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.mirror(target) }
 NpcAttacks.condition("no_mirror_shield") { _, target -> target is Player && !gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.mirror(target) }
-NpcAttacks.condition("insulated") { _, target -> target is Player && gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.insulated(target) }
+NpcAttacks.condition("insulated") { _, target -> target !is Player || gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.insulated(target) }
 NpcAttacks.condition("not_insulated") { _, target -> target is Player && !gg.rsmod.plugins.content.skills.slayer.SlayerEquipment.insulated(target) }
 
 // Void FeverSpider.kt
-NpcAttacks.condition("slayer_gloves") { _, target -> target is Player && target.wornName(EquipmentType.GLOVES) == "slayer gloves" }
+NpcAttacks.condition("slayer_gloves") { _, target -> target !is Player || target.wornName(EquipmentType.GLOVES) == "slayer gloves" }
 NpcAttacks.condition("no_slayer_gloves") { _, target -> target is Player && target.wornName(EquipmentType.GLOVES) != "slayer gloves" }
 
 // Void MosLeHarmlessCave.kt

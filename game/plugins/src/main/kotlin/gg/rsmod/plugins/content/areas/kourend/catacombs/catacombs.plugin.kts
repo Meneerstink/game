@@ -33,10 +33,8 @@ import java.io.FileReader
 
 CatacombsMonsters.attackRows().forEach { NpcAttacks.register(it) }
 CatacombsMonsters.SOUNDS.forEach { (npc, of) -> NpcCombatAudio.alias(npc, of) }
-// The demons and nechryael of the Slayer Tower do the same as the ones here (OSRS Wiki "Abyssal demon", "Nechryael").
-listOf("abyssal_demon", CatacombsMonsters.combatDef("abyssal_demon")).forEach { def ->
-    NpcAttacks.onSwing(def) { npc, target, _ -> CatacombsMonsters.abyssalTeleport(npc, target) }
-}
+NpcAttacks.onSwing(CatacombsMonsters.combatDef("abyssal_demon")) { npc, target, _ -> CatacombsMonsters.abyssalTeleport(npc, target) }
+// The nechryael of the Slayer Tower do the same as the ones here (OSRS Wiki "Nechryael"); its abyssal demons: AbyssalDemonCombatScript.
 listOf("nechryael", CatacombsMonsters.combatDef("nechryael")).forEach { def ->
     NpcAttacks.onSwing(def) { npc, target, _ -> CatacombsMonsters.callDeathSpawn(npc, target) }
 }

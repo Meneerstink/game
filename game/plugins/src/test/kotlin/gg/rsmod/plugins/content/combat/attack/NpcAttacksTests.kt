@@ -174,7 +174,7 @@ class NpcAttacksTests {
         listOf(
             "KalphiteQueenCombatScript", "KingBlackDragonCombatScript", "DragonCombatScript", "DagannothKingsCombatScript",
             "ChaosElementalCombatScript", "MetalDragonCombatScript", "FrostDragonCombatScript", "SkeletalWyvernCombatScript",
-            "SpinolypCombatScript",
+            "SpinolypCombatScript", "AberrantSpectreCombatScript", "CockatriceCombatScript", "BansheeCombatScript", "BloodveldCombatScript",
         ).forEach { script -> assertFalse(binding.contains("on_npc_combat(*$script.ids)"), "$script is still bound") }
         val generals = String(Files.readAllBytes(root.resolve(Paths.get("areas", "godwars", "godwars_generals.plugin.kts"))))
         assertFalse(generals.contains("on_npc_combat("), "God Wars generals still bound to scripts")

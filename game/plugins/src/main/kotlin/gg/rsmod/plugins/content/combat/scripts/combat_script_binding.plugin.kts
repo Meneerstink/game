@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.combat.scripts
 
-import AberrantSpectreCombatScript
 import gg.rsmod.plugins.content.areas.wilderness.Revenants
 import gg.rsmod.plugins.content.combat.scripts.impl.*
 
@@ -14,6 +13,8 @@ import gg.rsmod.plugins.content.combat.scripts.impl.*
  * data-driven attack model (NpcAttacks, Void `*.combat.toml`) in the generic combat cycle, and keep their real
  * mechanics as NpcAttacks hooks: Kalphite Queen, King Black Dragon, chromatic dragons, Dagannoth Kings and the
  * Chaos Elemental (confusion/madness, see chaos_elemental_attacks.plugin.kts).
+ * TESTPLAN-3012 (31-12): aberrant spectres, banshees, cockatrices and bloodvelds too. Their scripts never hit a familiar, had no sounds and
+ * rolled the wrong way (OSRS Wiki: the bloodveld is "magical melee", so Protect from Melee blocks it; the script dealt a magic hit).
  */
 
 /**
@@ -26,47 +27,11 @@ on_npc_combat(*AbyssalDemonCombatScript.ids) {
 }
 
 /**
- * Sets the [on_npc_combat] for Aberrant Spectres
- */
-on_npc_combat(*AberrantSpectreCombatScript.ids) {
-    npc.queue {
-        AberrantSpectreCombatScript.handleSpecialCombat(this)
-    }
-}
-
-/**
  * Sets the [on_npc_combat] for Highwaymen
  */
 on_npc_combat(*HighwaymanCombatScript.ids) {
     npc.queue {
         HighwaymanCombatScript.handleSpecialCombat(this)
-    }
-}
-
-/**
- * Sets the [on_npc_combat] for Cockatrices
- */
-on_npc_combat(*CockatriceCombatScript.ids) {
-    npc.queue {
-        CockatriceCombatScript.handleSpecialCombat(this)
-    }
-}
-
-/**
- * Sets the [on_npc_combat] for Banshees
- */
-on_npc_combat(*BansheeCombatScript.ids) {
-    npc.queue {
-        BansheeCombatScript.handleSpecialCombat(this)
-    }
-}
-
-/**
- * Sets the [on_npc_combat] for Bloodvelds
- */
-on_npc_combat(*BloodveldCombatScript.ids) {
-    npc.queue {
-        BloodveldCombatScript.handleSpecialCombat(this)
     }
 }
 
