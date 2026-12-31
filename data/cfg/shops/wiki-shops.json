@@ -20,22 +20,37 @@
    694
   ],
   "currency": 1464,
-  "source": "runescape.wiki Ranging Guild Ticket Exchange (rev 37120675)",
+  "source": "OSRS Wiki Ranging Guild Ticket Exchange; sold there per lot (30 bolttips 140, 50 rune arrows 2000, 20 adamant javelins 2000), here the price of one",
   "stock": [
+   [
+    47,
+    1000,
+    5
+   ],
    [
     1133,
     1000,
-    51
+    150
    ],
    [
     892,
     1000,
-    1020
+    40
+   ],
+   [
+    1169,
+    1000,
+    100
+   ],
+   [
+    1135,
+    1000,
+    2400
    ],
    [
     829,
     1000,
-    292
+    100
    ]
   ]
  },
@@ -1030,7 +1045,10 @@
  {
   "title": "Banana Store",
   "npcs": [
-   13191
+   13191,
+   13186,
+   13187,
+   13188
   ],
   "currency": 995,
   "source": "runescape.wiki Banana Store (rev 37181514)",

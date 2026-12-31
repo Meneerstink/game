@@ -58,7 +58,9 @@ suspend fun QueueTask.sawmillMenu() {
 val GUILD_OPERATOR = 15615
 
 listOf(Npcs.SAWMILL_OPERATOR, GUILD_OPERATOR).filter { if_npc_has_option(it, "buy-plank") }.forEach { operator ->
-    on_npc_option(operator, "talk-to") {
+    // The guild operator stands behind his saw table (OSRS Wiki map 1623,3500): no tile next to him can walk to him, so by sight.
+    val reach = if (operator == GUILD_OPERATOR) 3 else -1
+    on_npc_option(operator, "talk-to", lineOfSightDistance = reach) {
         player.queue {
             chatNpc(
                 "Hello there. Do you want me to make some planks for you? I can make planks from wood, oak, teak and mahogany logs. " +
@@ -82,7 +84,7 @@ listOf(Npcs.SAWMILL_OPERATOR, GUILD_OPERATOR).filter { if_npc_has_option(it, "bu
         }
     }
 
-    on_npc_option(operator, "buy-plank") {
+    on_npc_option(operator, "buy-plank", lineOfSightDistance = reach) {
         player.queue { sawmillMenu() }
     }
 }

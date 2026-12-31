@@ -183,10 +183,9 @@ val SCEPTRE_DESTS =
 /*
  * N462: OSRS Wiki Pharaoh's sceptre - "Jaltevas, the Tomb of the Father. Teleports players next to the obelisk in the necropolis";
  * "Players must commune with the obelisk with the sceptre in your inventory before being able to teleport here" (uncharged works).
- * Obelisk = OSRS necropolis_obelisk 44296 (Commune) at 3316,2718 rot 1 (cache 2686 square 13098). ONZEKER: the landing tile (no
- * source gives it) = the free tile south of the obelisk.
+ * Obelisk = OSRS necropolis_obelisk 44296 (Commune) at 3316,2718 rot 1 (cache 2686 square 13098). Landing tile: 3313,2718 (Skretzo's shortest-path plugin, teleportation_items.tsv). It was 3317,2716, a blocked tile: you stood fast.
  */
-val JALTEVAS = Dest("Jaltevas", Tile(3317, 2716, 0))
+val JALTEVAS = Dest("Jaltevas", Tile(3313, 2718, 0))
 val JALTEVAS_UNLOCKED = gg.rsmod.game.model.attr.AttributeKey<Boolean>("sceptre_jaltevas")
 
 /** One charge less on the sceptre that was used; above 3 the number is on the item itself (PlunderSceptre, DIARIES-OSRS 46-48). */

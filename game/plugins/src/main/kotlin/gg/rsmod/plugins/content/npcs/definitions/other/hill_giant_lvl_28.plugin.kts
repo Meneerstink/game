@@ -24,8 +24,8 @@ val hillgiant =
         main {
             total(total = 128)
 
-            obj(Items.IRON_FULL_HELM, quantity = 1, slots = 4)
-            obj(Items.IRON_DAGGER, quantity = 1, slots = 5)
+            obj(Items.IRON_FULL_HELM, quantity = 1, slots = 5)
+            obj(Items.IRON_DAGGER, quantity = 1, slots = 4)
             obj(Items.IRON_KITESHIELD, quantity = 1, slots = 3)
             obj(Items.STEEL_LONGSWORD, quantity = 1, slots = 2)
 

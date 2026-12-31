@@ -176,7 +176,7 @@ val BULK_SHOPS = listOf(
     BulkShop("Tamayu's Spear Stall", intArrayOf(1167), false, listOf(3188 to 10)),
     BulkShop("Vigr's Warhammers", intArrayOf(2151), false, listOf(1337 to 5, 1335 to 4, 1339 to 3, 1341 to 3, 1343 to 2, 1345 to 1)),
     BulkShop("Weapons galore", intArrayOf(5486), false, listOf(1299 to 4, 1343 to 4, 1369 to 4, 3099 to 4, 1315 to 4)),
-    BulkShop("Construction supplies", intArrayOf(4250), false, listOf(8794 to 1000, 8790 to 1000, 4819 to 1000, 4820 to 1000, 1539 to 1000)),
+    BulkShop("Construction supplies", intArrayOf(4250, 15615), false, listOf(8794 to 1000, 8790 to 1000, 4819 to 1000, 4820 to 1000, 1539 to 1000)),
     BulkShop("The Toad and Chicken", intArrayOf(1079, 1357, 1358), false, listOf(1905 to 12, 1907 to 12, 1913 to 12)),
     BulkShop("Martin Thwait's Lost and Found.", intArrayOf(2270), false, listOf(954 to 50, 1523 to 25, 1755 to 30, 946 to 20, 5560 to 25, 864 to 15, 863 to 10, 865 to 5, 3095 to 3, 3096 to 2, 3097 to 1)),
     BulkShop("Diango's Toy Store", intArrayOf(970), false, listOf(2526 to 10, 2520 to 10, 2522 to 10, 2524 to 10, 4613 to 250, 12844 to 10)),
