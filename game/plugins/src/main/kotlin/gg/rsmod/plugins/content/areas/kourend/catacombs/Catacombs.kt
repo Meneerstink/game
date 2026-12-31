@@ -3,7 +3,6 @@ package gg.rsmod.plugins.content.areas.kourend.catacombs
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
-import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.hasItem
 import gg.rsmod.plugins.content.areas.kourend.KourendItems
@@ -103,7 +102,7 @@ object Catacombs {
     fun buried(player: Player, bone: Int) {
         val points = if (inside(player.tile)) prayerFrom(bone) else 0
         if (points <= 0) return
-        player.skills.alterCurrentLevel(Skills.PRAYER, points)
+        player.alterPrayerPoints(points)
     }
 
     // ----------------------------------------------------------------------------------------------------------------- Skotizo

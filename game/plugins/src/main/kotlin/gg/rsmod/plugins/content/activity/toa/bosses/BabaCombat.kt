@@ -254,7 +254,7 @@ object BabaCombat : CombatScript() {
                     players().filter { p -> cone.any { sameTile(it, p.tile) } }.forEach { victim ->
                         // ONZEKER T16: unquantified sarcophagus hit uses the published Ba-Ba max24.
                         val faith = if (inv("Gotta Have Faith")) faithBonus(victim.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.PRAYER),
-                            victim.skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER)) else 0
+                            victim.getCurrentPrayerPoints()) else 0
                         val hit = ToaScale.damage(24, context) + faith
                         attack(victim, hit, null, accuracy = false, minHit = faith)
                     }

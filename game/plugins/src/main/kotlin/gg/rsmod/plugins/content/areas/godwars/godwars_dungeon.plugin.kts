@@ -553,7 +553,7 @@ on_obj_option(obj = Objs.ICE_BRIDGE, option = "climb-off") {
         wait(4)
         player.message("Dripping, you climb out of the water.")
         if (north) {
-            player.skills.setCurrentLevel(Skills.PRAYER, 0)
+            player.setCurrentPrayerPoints(0)
             player.message("The extreme evil of this area leaves your Prayer drained.")
         }
         player.moveTo(GodWars.zamorakBridgeLanding(obj.tile, north))

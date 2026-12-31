@@ -159,7 +159,7 @@ object DmmItems {
         player.attr[MEM_Z] = player.tile.z
         player.attr[MEM_H] = player.tile.height
         player.attr[MEM_HP] = player.getCurrentLifepoints()
-        player.attr[MEM_PRAYER] = player.skills.getCurrentLevel(Skills.PRAYER)
+        player.attr[MEM_PRAYER] = player.getCurrentPrayerPoints()
         player.attr[MEM_SPEC] = AttackTab.getEnergy(player)
         player.message("You store the memory of this place in the crystal.")
     }
@@ -183,7 +183,7 @@ object DmmItems {
         player.canTeleport(TeleportType.QUEST_RETURN) {
             player.teleport(Tile(x, z, player.attr[MEM_H] ?: 0), TeleportType.QUEST_RETURN)
             player.attr[MEM_HP]?.let { player.setCurrentLifepoints(it) }
-            player.attr[MEM_PRAYER]?.let { player.skills.setCurrentLevel(Skills.PRAYER, it) }
+            player.attr[MEM_PRAYER]?.let { player.setCurrentPrayerPoints(it) }
             player.attr[MEM_SPEC]?.let { AttackTab.setEnergy(player, it.coerceIn(0, 100)) }
         }
     }

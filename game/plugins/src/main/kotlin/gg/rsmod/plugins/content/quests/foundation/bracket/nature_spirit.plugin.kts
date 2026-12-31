@@ -28,7 +28,6 @@ on_obj_option(Objs.ALTAR_OF_NATURE, "Pray-at") {
     val boosted = player.getMaximumPrayerPoints() + 2
     if (player.getCurrentPrayerPoints() < boosted) {
         player.setCurrentPrayerPoints(boosted)
-        player.skills.setCurrentLevel(Skills.PRAYER, boosted)
     }
     player.playSound(Sfx.PRAYER_RECHARGE)
     player.message("You recharge your Prayer at the Altar of Nature.")

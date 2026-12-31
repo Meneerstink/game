@@ -133,7 +133,7 @@ object QuestBosses {
             fight(it) { npc, target ->
                 melee(npc, target, 440)
                 if (npc.id == Npcs.DAMIS_1975 && target is Player) {
-                    target.skills.decrementCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER, 5, capped = false)
+                    target.decreasePrayerPoints(5)
                 }
             }
     }

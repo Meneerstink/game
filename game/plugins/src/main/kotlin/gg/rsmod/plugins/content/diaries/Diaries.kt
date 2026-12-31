@@ -223,7 +223,7 @@ object Diaries {
             }
             for (s in xp.indices) if (xp[s] > oldXp[s]) events += E.Xp(s)
         }
-        val pray = player.skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER)
+        val pray = player.getCurrentPrayerPoints()
         if ((player.attr[SNAP_PRAY] ?: pray) < pray) events += E.PrayUp
         val cape = player.equipment[gg.rsmod.plugins.api.EquipmentType.CAPE.id]?.id ?: -1
         val oldCape = player.attr[SNAP_CAPE]

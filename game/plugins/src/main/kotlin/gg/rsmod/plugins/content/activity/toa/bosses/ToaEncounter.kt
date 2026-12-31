@@ -399,8 +399,7 @@ abstract class ToaBossSession(npc: Npc, input: ToaEncounterContext) {
             hit.hit.addAction {
                 val dealt = hitmarks.sumOf { it.damage }
                 // TOA-INVOCATIONS 1b Deadly Prayers (Wiki/param 1262): 'Prayer is drained by 20% of damage taken'.
-                if (dealt > 0 && inv("Deadly Prayers")) p.skills.setCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER,
-                    (p.skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER) - dealt * 20 / 100).coerceAtLeast(0))
+                if (dealt > 0 && inv("Deadly Prayers")) p.decreasePrayerPoints(dealt * 20 / 100)
                 after(dealt)
             }
         }

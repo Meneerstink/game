@@ -139,10 +139,8 @@ class MageArenaTests {
         val effect = MagicCombatStrategy.javaClass.getDeclaredMethod("applyEffect",
             Pawn::class.java, Pawn::class.java, CombatSpell::class.java, Int::class.javaPrimitiveType).apply { isAccessible = true }
         fun cast(target: Pawn, spell: CombatSpell) { effect.invoke(MagicCombatStrategy, caster, target, spell, 0) }
-        a.skills.setBaseLevel(Skills.PRAYER, 3)
-        a.skills.setCurrentLevel(Skills.PRAYER, 3)
         repeat(5) { cast(a.player, CombatSpell.SARADOMIN_STRIKE) }
-        assertEquals(0, a.skills.getCurrentLevel(Skills.PRAYER))
+        verify(exactly = 5) { a.player.decreasePrayerPoints(1) } // the prayer points, not the Prayer level
         val npc = Npc(1, MageArena.FOE_TILE, a.world).apply { stats = Npc.Stats(5) }
         for ((spell, playerSkill, npcSkill) in listOf(
             Triple(CombatSpell.CLAWS_OF_GUTHIX, Skills.DEFENCE, NpcSkills.DEFENCE),

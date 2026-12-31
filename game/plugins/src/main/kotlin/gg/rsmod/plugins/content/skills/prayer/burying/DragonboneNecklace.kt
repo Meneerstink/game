@@ -2,7 +2,6 @@ package gg.rsmod.plugins.content.skills.prayer.burying
 
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.EquipmentType
-import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.getEquipment
 
@@ -39,6 +38,6 @@ object DragonboneNecklace {
         val worn = player.getEquipment(EquipmentType.AMULET)?.id
         if (worn != Items.DRAGONBONE_NECKLACE && worn != Bonecrusher.NECKLACE) return
         val points = points(bone)
-        if (points > 0) player.skills.alterCurrentLevel(Skills.PRAYER, points)
+        if (points > 0) player.alterPrayerPoints(points)
     }
 }

@@ -41,15 +41,15 @@ val PICKS = mapOf(
 )
 
 fun bloom(p: gg.rsmod.game.model.entity.Player) {
-    if (p.skills.getCurrentLevel(Skills.PRAYER) <= 0) {
+    if (p.getCurrentPrayerPoints() <= 0) {
         p.message("You need to recharge your Prayer points at an altar.") // no OSRS source for this line (BUGLIJST P48-TEKST)
         return
     }
     p.animate(Anims.HUMANOID_1100)
     p.graphic(Gfx.GFX_264)
     p.playSound(Sfx.CAST_BLOOM)
-    // setCurrentLevel, not decrementCurrentLevel: alterCurrentLevel never goes below 1, and Bloom can drain Prayer to 0 (wiki).
-    p.skills.setCurrentLevel(Skills.PRAYER, maxOf(0, p.skills.getCurrentLevel(Skills.PRAYER) - world.random(1..6)))
+    // The prayer POINTS (their own counter), not the Prayer level: Bloom was free.
+    p.decreasePrayerPoints(world.random(1..6))
     val found = mutableListOf<GameObject>()
     for (dx in -1..1) for (dz in -1..1) {
         if (dx == 0 && dz == 0) continue

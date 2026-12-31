@@ -46,7 +46,7 @@ SpecialAttacks.register(50, OsrsMeleeWeapons.ABYSSAL_BLUDGEON) {
     player.animate(OsrsSeq.ABYSSAL_BLUDGEON_SPECIAL_ATTACK)
     player.playSound(2715) // QUICKSMASH (Near-Reality PENANCE sound)
     victim.graphic(OsrsGfx.ABYSSAL_MIASMA_SPOTANIM_BLUDGEON)
-    val missing = (player.skills.getMaxLevel(Skills.PRAYER) - player.skills.getCurrentLevel(Skills.PRAYER)).coerceAtLeast(0)
+    val missing = (player.getMaximumPrayerPoints() - player.getCurrentPrayerPoints()).coerceAtLeast(0)
     meleeHit(player, victim, damage = 1.0 + 0.005 * missing, traceSpecial = "penance")
 }
 

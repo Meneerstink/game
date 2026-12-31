@@ -6,7 +6,6 @@ import gg.rsmod.game.model.combat.CombatClass
 import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
-import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.activity.cox.CoxIds
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
@@ -215,8 +214,8 @@ class VespulaRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, 
             projectile(from, at, 1366, 0, 60, 35, 30, angle = 2, steepness = 128)
             later(1) {
                 if (r.tile.x != at.x || r.tile.z != at.z) return@later
-                val pray = r.skills.getCurrentLevel(Skills.PRAYER)
-                if (pray > 0) r.skills.setCurrentLevel(Skills.PRAYER, maxOf(0, pray - 3)) // Wiki Abyssal portal: 3 points per 2 ticks
+                val pray = r.getCurrentPrayerPoints()
+                if (pray > 0) r.decreasePrayerPoints(3) // Wiki Abyssal portal: 3 points per 2 ticks
                 else damage(null, r, 3) // '... then three damage will be applied instead'
             }
         }

@@ -574,7 +574,7 @@ object Prayers {
                     p.setVarc(QUICK_PRAYERS_ACTIVE_VARC, 0)
                     p.message("You haven't selected any quick-prayers.")
                 }
-                p.skills.getCurrentLevel(Skills.PRAYER) <= 0 -> {
+                p.getCurrentPrayerPoints() <= 0 -> {
                     p.setVarc(QUICK_PRAYERS_ACTIVE_VARC, 0)
                     p.message("You have run out of prayer points, you can recharge at an altar.")
                 }

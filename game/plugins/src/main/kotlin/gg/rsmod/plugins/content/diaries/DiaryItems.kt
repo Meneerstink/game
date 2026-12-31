@@ -378,12 +378,12 @@ object DiaryItems {
     fun faladorPrayerRestore(player: Player, shield: Int): String {
         val skills = player.skills
         val max = skills.getMaxLevel(gg.rsmod.plugins.api.Skills.PRAYER)
-        val cur = skills.getCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER)
+        val cur = player.getCurrentPrayerPoints()
         val used = faladorPrayerUsed(player)
         if (used >= faladorShieldUses(shield)) return "You have already used your shield's prayer restore today."
         if (cur >= max) return "You already have full prayer points."
         val add = maxOf(1, max * faladorShieldPercent(shield) / 100)
-        skills.setCurrentLevel(gg.rsmod.plugins.api.Skills.PRAYER, minOf(max, cur + add))
+        player.setCurrentPrayerPoints(minOf(max, cur + add))
         player.attr[FALADOR_PRAYER_DAY] = today()
         player.attr[FALADOR_PRAYER_USED] = used + 1
         return "You feel a surge of energy as your prayer points are restored."

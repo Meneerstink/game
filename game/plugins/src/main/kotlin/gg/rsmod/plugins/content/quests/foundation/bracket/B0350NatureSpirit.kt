@@ -372,7 +372,7 @@ object NatureSpirit : ShortQuest(
             player.message("Stand next to an empty rotting log.")
             return
         }
-        if (player.skills.getCurrentLevel(Skills.PRAYER) < 1) {
+        if (player.getCurrentPrayerPoints() < 1) {
             player.message("Recharge your Prayer points before casting the spell.")
             return
         }
@@ -381,7 +381,7 @@ object NatureSpirit : ShortQuest(
         player.animate(Anims.HUMANOID_1100)
         player.graphic(Gfx.GFX_264)
         player.playSound(Sfx.CAST_BLOOM)
-        player.skills.setCurrentLevel(Skills.PRAYER, player.skills.getCurrentLevel(Skills.PRAYER) - 1)
+        player.decreasePrayerPoints(1)
         player.world.spawnTemporaryObject(DynamicObject(Objs.FUNGI_ON_LOG, log.type, log.rot, log.tile), 50, DynamicObject(log))
         player.world.spawn(TileGraphic(log.tile, Gfx.GFX_263, 0))
         QuestHelper.start(player)
