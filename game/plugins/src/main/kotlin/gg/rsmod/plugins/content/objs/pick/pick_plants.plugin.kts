@@ -10,6 +10,7 @@ val PLANTS =
         29115 to Items.TANSYMUM,
         29116 to Items.PRIMWEED,
         29117 to Items.STINKBLOOM,
+        6311 to Items.BLACK_MUSHROOM, // Uzer ruins and the goblin cave (31-12)
         5006 to Items.TROLLWEISS,
         12615 to Items.TCHIKI_MONKEY_NUTS,
         15846 to Items.RED_FLOWERS_8938,

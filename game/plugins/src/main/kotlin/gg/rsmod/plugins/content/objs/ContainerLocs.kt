@@ -17,6 +17,17 @@ object ContainerLocs {
             "shelves", "dresser", "basket", "trunk", "table", "desk", "bed", "bedside table")
     private const val MAX_GAP = 3
 
+    /**
+     * Closed forms whose open one does not follow them in the cache (night run 31-12): the loc right before it, or the nearest one with the
+     * model that every other chest or chest of drawers with this closed model opens into (1249 -> 1226, 5272 -> 5273, 12959 -> 25071,
+     * 36497 -> 36487, 32110 -> 32139).
+     */
+    val OPEN_ELSEWHERE =
+        mapOf(
+            2995 to 378, 9762 to 378, 25793 to 5273, 32010 to 32009, 40093 to 40092, 29400 to 29399, 30928 to 30927,
+            17466 to 24322, 44293 to 44305,
+        )
+
     private fun ObjectDef.has(vararg names: String) = options.any { o -> o != null && names.any { it.equals(o, ignoreCase = true) } }
 
     fun kind(name: String): String? = name.lowercase().split(' ').lastOrNull()?.takeIf { it in KINDS }
@@ -42,7 +53,7 @@ object ContainerLocs {
         while (closed(def(last + 1)) && kind(def(last + 1)!!.name) == kind(def.name)) last++
         val run = last - first + 1
         (id + run).takeIf { opened(def(it), def) }?.let { return it }
-        return (last + 1..last + MAX_GAP).firstOrNull { opened(def(it), def) }
+        return (last + 1..last + MAX_GAP).firstOrNull { opened(def(it), def) } ?: OPEN_ELSEWHERE[id]?.takeIf { opened(def(it), def) }
     }
 
     /** The closed form an open one goes back to: of the closed locs before it whose [openForm] it is, the first of the run. */

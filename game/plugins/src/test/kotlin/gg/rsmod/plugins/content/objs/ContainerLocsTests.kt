@@ -20,6 +20,7 @@ class ContainerLocsTests {
             loc(2191, "Chest", 1, 1, "Open"), loc(2194, "Chest", 1, 1, "Search", "Close"),
             loc(2566, "Chest", 1, 1, "Open", "Search for traps"), loc(2567, "Chest", 1, 1, "Search", "Close"),
             loc(4111, "Bronze Chest", 1, 1, "Open"),
+            loc(32009, "Open chest", 1, 1, "Search", "Close"), loc(32010, "Closed chest", 1, 1, "Open"), loc(2995, "Closed chest", 1, 1, "Open"),
         ).associateBy { it.id }
 
     private val definitions = mockk<DefinitionSet> { every { getNullable(ObjectDef::class.java, any()) } answers { rows[secondArg()] } }
@@ -41,6 +42,11 @@ class ContainerLocsTests {
         assertEquals(368, ContainerLocs.closedForm(definitions, 371))
         assertEquals(375, ContainerLocs.closedForm(definitions, 378), "377 opens as 378 too, but 375 is its own form")
         assertEquals(2191, ContainerLocs.closedForm(definitions, 2194))
+    }
+
+    @Test
+    fun `a closed form whose open one stands elsewhere in the cache opens too`() {
+        assertEquals(listOf(32009, 378), listOf(32010, 2995).map { ContainerLocs.openForm(definitions, it) })
     }
 
     @Test

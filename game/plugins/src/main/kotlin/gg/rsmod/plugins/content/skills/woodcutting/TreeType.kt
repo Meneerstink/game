@@ -26,6 +26,10 @@ enum class TreeType(
         lowChance = 64,
         highChance = 200,
         arrayOf(
+            // TESTPLAN-3012 (31-12): the jungle trees of the Feldip Hills, Ape Atoll and the Kharazi Jungle (OSRS Wiki "Jungle tree": level 1, 25 xp, logs).
+            Objs.JUNGLE_TREE,
+            Objs.JUNGLE_TREE_4818,
+            Objs.JUNGLE_TREE_4820,
             42893, // Dead tree covered in snow (26 of them on Trollweiss; dead until 26-12)
             Objs.TREE_1276,
             Objs.TREE_1277,

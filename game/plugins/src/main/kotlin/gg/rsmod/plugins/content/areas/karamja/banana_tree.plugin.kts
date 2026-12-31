@@ -29,7 +29,7 @@ on_timer(treeUpdateTimer) {
         world.spawn(oneMoreBanana)
         trees[it.key] = oneMoreBanana
 
-        if (oneMoreBanana.id == Objs.BANANA_TREE) {
+        if (oneMoreBanana.id == Objs.BANANA_TREE || oneMoreBanana.id == Objs.BANANA_TREE_4749) {
             toRemove.add(it.key)
         }
     }
@@ -42,8 +42,11 @@ on_timer(treeUpdateTimer) {
     world.timers[treeUpdateTimer] = 100
 }
 
-bananaTrees.forEach {
-    on_obj_option(obj = it, option = "Pick") {
+// TESTPLAN-3012 (31-12): the trees of Ape Atoll give their five bananas on "Search" (OSRS Wiki "Banana tree (Ape Atoll)", 4749 full - 4754 empty).
+val apeAtollTrees = (Objs.BANANA_TREE_4749..Objs.BANANA_TREE_4753).toList()
+
+(bananaTrees.map { it to "Pick" } + apeAtollTrees.map { it to "Search" }).forEach { (treeId, option) ->
+    on_obj_option(obj = treeId, option = option) {
         player.lockingQueue(lockState = LockState.FULL) {
             val interactingTree = player.getInteractingGameObj()
             val added = player.inventory.add(Items.BANANA, 1)
@@ -73,8 +76,10 @@ bananaTrees.forEach {
     }
 }
 
-on_obj_option(obj = Objs.BANANA_TREE_2078, option = "Search") {
-    player.message("There are no bananas left on the tree.")
+listOf(Objs.BANANA_TREE_2078, Objs.BANANA_TREE_4754).forEach { empty ->
+    on_obj_option(obj = empty, option = "Search") {
+        player.message("There are no bananas left on the tree.")
+    }
 }
 
 fun getOneLess(id: Int): Int {
@@ -84,6 +89,7 @@ fun getOneLess(id: Int): Int {
         Objs.BANANA_TREE_2075 -> Objs.BANANA_TREE_2076
         Objs.BANANA_TREE_2076 -> Objs.BANANA_TREE_2077
         Objs.BANANA_TREE_2077 -> Objs.BANANA_TREE_2078
+        in Objs.BANANA_TREE_4749..Objs.BANANA_TREE_4754 -> minOf(id + 1, Objs.BANANA_TREE_4754)
         else -> Objs.BANANA_TREE_2078
     }
 }
@@ -95,6 +101,7 @@ fun getOneMore(id: Int): Int {
         Objs.BANANA_TREE_2076 -> Objs.BANANA_TREE_2075
         Objs.BANANA_TREE_2077 -> Objs.BANANA_TREE_2076
         Objs.BANANA_TREE_2078 -> Objs.BANANA_TREE_2077
+        in Objs.BANANA_TREE_4749..Objs.BANANA_TREE_4754 -> maxOf(id - 1, Objs.BANANA_TREE_4749)
         else -> Objs.BANANA_TREE
     }
 }
