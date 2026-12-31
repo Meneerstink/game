@@ -154,13 +154,30 @@ on_command("dueldecline") {
     match.clear()
 }
 
-on_command("forfeit") {
-    val match = player.getDuelMatch() ?: run { player.message("You're not in a duel."); return@on_command }
+fun forfeitDuel(player: Player) {
+    val match = player.getDuelMatch() ?: run { player.message("You're not in a duel."); return }
     DuelArenaRules.forfeitRefusal(match)?.let {
         player.message(it)
-        return@on_command
+        return
     }
     endDuel(match, winner = match.other(player), loser = player)
+}
+
+on_command("forfeit") { forfeitDuel(player) }
+
+// SNELPLAN 31-12 (list 268): the way out of the arena. RuneScape Wiki 2011 "Duel Arena": "players who are losing (or simply wish to end the
+// duel early) can retreat through one of the trapdoors, ending the battle immediately. Anything staked is awarded to the other player."
+DuelArenaLocations.FORFEIT_EXITS.forEach { exit ->
+    on_obj_option(obj = exit, option = "Forfeit") {
+        val refusal = player.getDuelMatch()?.let { DuelArenaRules.forfeitRefusal(it) }
+        if (player.getDuelMatch() == null || refusal != null) {
+            player.message(refusal ?: "You're not in a duel.")
+            return@on_obj_option
+        }
+        player.queue {
+            if (options("Yes", "No", title = "Do you wish to forfeit?") == 1) forfeitDuel(player)
+        }
+    }
 }
 
 fun challengerAndOpponentMessage(match: DuelArenaMatch, message: String) {
