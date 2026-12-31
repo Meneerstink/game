@@ -16,6 +16,7 @@ import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.closeFullscreenInterface
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.content.areas.poh.PohFurniture
 import gg.rsmod.plugins.content.items.food.ConsumableTable
 import gg.rsmod.plugins.content.items.food.Food
 import gg.rsmod.plugins.content.items.food.InedibleFoods
@@ -132,6 +133,8 @@ object AdminItems {
     private val drinks: Set<Int> by lazy {
         (Potion.values().map { it.item } + table.filter { it.drink }.map { it.id }).toSet()
     }
+    /** MARBLE-BLOCK-ITEMTOOL (owner 31-12): what the house is built from (marble block, magic stone, limestone brick, bagged plants). */
+    private val building: Set<Int> by lazy { PohFurniture.DECOS.values.flatMap { deco -> deco.materials.map { it.first } }.toSet() }
     private val summoning: Set<Int> by lazy {
         (SummoningPouchData.values.map { it.pouch } + SummoningScrollData.values().map { it.scroll }).toSet()
     }
@@ -257,7 +260,7 @@ object AdminItems {
                 KIT.matches(name) -> return Category.KITS
                 CLUE.matches(name) -> return Category.CLUES
                 TOOL.matches(name) -> return Category.TOOLS
-                MATERIAL.matches(name) -> return Category.MATERIALS
+                MATERIAL.matches(name) || def.id in building -> return Category.MATERIALS
             }
         }
         return if (def.equipSlot >= 0) AdminItemSorting.gear(def) else Category.OTHER

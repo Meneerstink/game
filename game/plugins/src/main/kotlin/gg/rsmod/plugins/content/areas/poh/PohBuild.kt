@@ -340,6 +340,7 @@ object PohBuild {
     ) {
         player.lock = gg.rsmod.game.model.LockState.FULL
         player.animate(REMOVE_ANIM)
+        player.playSound(Sfx.POH_BUILD_WOOD)
         player.queue {
             wait(2)
             restore()

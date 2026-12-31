@@ -196,13 +196,8 @@ object PohLevels {
             if (types.size == 1) {
                 types[0]
             } else {
-                // BOUWKAMER-GUI (owner 28-11): the OSRS Room Creation Menu; only a room with stairs fits above/below stairs.
-                val picked = PohBuildUi.chooseRoom(task, to) ?: return false
-                if (picked !in types) {
-                    task.messageBox("That room can't go at the $where of these stairs.")
-                    return false
-                }
-                picked
+                // BOUWKAMER-GUI (owner 28-11): the OSRS Room Creation Menu, with only the rooms that fit above/below these stairs.
+                PohBuildUi.chooseRoom(task, to, types) ?: return false
             }
         val level = player.skills.getCurrentLevel(Skills.CONSTRUCTION)
         when {

@@ -260,7 +260,12 @@ object PohConstruct {
                 spawned.add(obj)
             }
         }
-        task.terminateAction = { clear() }
+        // SPELER-20261231-6 to -12 (owner 31-12 'in een bedroom kan niks gebouwd worden'): the menu's own close action replaced the clean-up
+        // that stood in terminateAction, so walking away left the ghost standing as if the room was there and its Build did nothing.
+        task.terminateCleanup = {
+            clear()
+            player.message("The ${type.displayName.lowercase()} has not been built.")
+        }
         show()
         while (true) {
             // CON-WERKING-OSRS-1812 punt 04 (TSPS House.Construction.js:864-888, rsprox captures poh_add_room:list): "Select an option"
@@ -281,12 +286,12 @@ object PohConstruct {
                     show()
                 }
                 3 -> {
-                    task.terminateAction = null
+                    task.terminateCleanup = null
                     clear() // doorBuild rebuilds the house with the room once
                     return rotations[i]
                 }
                 else -> {
-                    task.terminateAction = null
+                    task.terminateCleanup = null
                     clear()
                     return null
                 }
@@ -602,6 +607,7 @@ object PohConstruct {
         val targets = targets(player, room, spot, spot.hotspot.decos.indexOf(PohGallery.baseDeco(PohSuperiorGarden.baseDeco(deco)))).filter { (s, _) -> built[s.key(room)] != null }
         player.lock = LockState.FULL
         player.animate(PohBuild.REMOVE_ANIM)
+        player.playSound(Sfx.POH_BUILD_WOOD) // SPELER-20261231-3 (owner 31-12): taking a piece down is heard, as putting it up is
         task.wait(2)
         targets.forEach { (s, _) ->
             val id = built[s.key(room)]?.let { PohRooms.placedObj(it, style, PohHeraldry.crestIndex(player)) }

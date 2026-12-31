@@ -112,6 +112,9 @@ object CharacterCreator {
         var yaw = 0
         var random = false
 
+        /** He just clicked Save with something he may not keep: the status line says so once. */
+        var refused = false
+
         /** INTRO-NIEUW/45: the last free skin he clicked here (-1 = none) and the skin he had when it opened */
         var lastFreeSkin = -1
         val ownSkin = colours.getOrElse(CharacterCreatorRules.SKIN_COLOUR) { -1 }
@@ -507,24 +510,14 @@ object CharacterCreator {
         refreshAll(player, s)
     }
 
-    /** Save for the pet: a colour he may not use is not kept, the part keeps what it had. */
+    /** Save for the pet; [refusal] has already stopped a colour he may not use. */
     private fun savePet(
         player: Player,
         s: State,
-        rights: CharacterCreatorRules.Rights,
     ) {
         val pet = s.pet ?: return
         if (!s.petTouched) return
-        val before = PetColours.choices(player, pet)
-        val chosen = s.petColours.copyOf()
-        PetColours.Part.values().forEach { part ->
-            val tried = chosen[part.ordinal]
-            if (tried == before[part.ordinal] || PetColours.allowed(part, tried, rights)) return@forEach
-            chosen[part.ordinal] = before[part.ordinal]
-            val why = if (SkinColours.tierOf(tried) == SkinColours.Tier.UNLOCK) "is unlocked in game" else "is a 78 Member colour"
-            player.message("${skinName(player, tried)} $why: the ${part.label} of $pet stays as it was.")
-        }
-        PetColours.save(player, pet, chosen)
+        PetColours.save(player, pet, s.petColours.copyOf())
     }
 
     // ------------------------------------------------------------------ no top, no trousers (owner 2026-12-29)
@@ -734,7 +727,31 @@ object CharacterCreator {
         return freeSkins(player).firstOrNull() ?: CharacterCreatorRules.FREE_FALLBACK_SKIN
     }
 
-    /** Play!: keep what he may keep, close, and (first login) hand over to Death's Delegate. */
+    /**
+     * CUSTOMIZER-PREMIUM-SAVE (owner 31-12 'kan dan saven met premium kleur dan pakt ie em niet maar dan is de customizer weg'): why this
+     * look can't be saved (a member colour, a locked colour or a Legendary Look he may only try on), or null when everything is his.
+     * The window then stays open with all he chose, instead of closing with another colour than he picked.
+     */
+    private fun refusal(
+        player: Player,
+        s: State,
+        rights: CharacterCreatorRules.Rights,
+        result: CharacterCreatorRules.Result,
+    ): String? {
+        if (!result.keptLook) return "${LegendaryLooks.LOOKS[s.legendaryLook].name} is ${CharacterCreatorRules.lookBlockReason(s.legendaryLook, rights) ?: "for 78 Legendary Members"}"
+        if (!result.keptSkin) return colourRefusal(player, s.colours[CharacterCreatorRules.SKIN_COLOUR])
+        val pet = s.pet?.takeIf { s.petTouched } ?: return null
+        val before = PetColours.choices(player, pet)
+        val part = PetColours.Part.values().firstOrNull { s.petColours[it.ordinal] != before[it.ordinal] && !PetColours.allowed(it, s.petColours[it.ordinal], rights) } ?: return null
+        return "${colourRefusal(player, s.petColours[part.ordinal])} (the ${part.label} of $pet)"
+    }
+
+    private fun colourRefusal(
+        player: Player,
+        colour: Int,
+    ): String = "${skinName(player, colour)} " + if (SkinColours.tierOf(colour) == SkinColours.Tier.UNLOCK) "is unlocked in game" else "is a 78 Member colour"
+
+    /** Play!: only a look he may keep ([refusal]); saves it, closes, and (first login) hands over to Death's Delegate. */
     fun play(player: Player): CharacterCreatorRules.Result? {
         val s = state(player) ?: return null
         if (player.tile != s.origin) {
@@ -748,23 +765,19 @@ object CharacterCreator {
                 rights,
                 fallbackSkin(player, s, rights),
             )
-        savePet(player, s, rights)
+        refusal(player, s, rights, result)?.let { why ->
+            player.message("$why: choose something else and click '${CharacterCreatorRules.playText(s.firstLogin)}' again.")
+            s.refused = true
+            refreshAll(player, s)
+            s.refused = false
+            return null
+        }
+        savePet(player, s)
         discard(player)
         val renderAnim = player.appearance.renderAnim
         player.appearance = Appearance(result.looks, result.colours, gender(s)).also { it.renderAnim = renderAnim }
         player.addBlock(UpdateBlockType.APPEARANCE)
         player.closeInterface(Ui.INTERFACE)
-        if (!result.keptSkin) {
-            val tried = s.colours[CharacterCreatorRules.SKIN_COLOUR]
-            // INTRO-NIEUW/34 (11-12): an unlock-in-game skin (Deadman Crimson, Revenant, ...) is not a member colour - a member
-            // who Randomised one was told 'is a 78 Member colour'; same words as the Play! button (refreshPlay)
-            val why = if (SkinColours.tierOf(tried) == SkinColours.Tier.UNLOCK) "is unlocked in game" else "is a 78 Member colour"
-            player.message("${skinName(player, tried)} $why: you play with ${skinName(player, result.colours[CharacterCreatorRules.SKIN_COLOUR])}.")
-        }
-        if (!result.keptLook && s.legendaryLook >= 0) {
-            val why = CharacterCreatorRules.lookBlockReason(s.legendaryLook, CharacterCreatorRules.rights(player)) ?: "for 78 Legendary Members"
-            player.message("${LegendaryLooks.LOOKS[s.legendaryLook].name} is $why: you keep your own look.")
-        }
         return result
     }
 
@@ -936,6 +949,7 @@ object CharacterCreator {
         text(player, Ui.UNLOCK_COUNT, CharacterCreatorRules.unlockProgress(rights))
         val name = skinName(player, skin)
         when {
+            s.refused -> skinStatus(player, if (s.legendaryLook >= 0) LegendaryLooks.LOOKS[s.legendaryLook].name else name, "Not saved, choose another", TRY_ON)
             s.legendaryLook >= 0 -> skinStatus(player, LegendaryLooks.LOOKS[s.legendaryLook].name, "Legendary look", NORMAL_TEXT)
             CharacterCreatorRules.skinAllowed(skin, rights) -> skinStatus(player, name, "Available now", NORMAL_TEXT)
             SkinColours.tierOf(skin) == SkinColours.Tier.MEMBER -> skinStatus(player, name, "78 Member", TRY_ON)

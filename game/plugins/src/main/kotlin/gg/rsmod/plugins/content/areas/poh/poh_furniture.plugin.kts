@@ -105,6 +105,13 @@ on_obj_option(obj = PlayerHouse.ARMOUR_STAND, option = "repair") {
     }
 }
 
+// SPELER-20261231-4 (owner 31-12): using the armour (or anything else) on the stand asks the same.
+on_any_item_on_obj(obj = PlayerHouse.ARMOUR_STAND) {
+    player.queue {
+        BarrowsRepair.repairAtStand(this)
+    }
+}
+
 // ------------------------------------------------------------------ the PvP/PvM room
 
 // N506: cache 62926 currently has only Teleport Menu; Claude adds Last-destination separately.
