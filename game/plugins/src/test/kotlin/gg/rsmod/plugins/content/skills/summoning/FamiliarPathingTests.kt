@@ -586,6 +586,34 @@ class FamiliarPathingTests {
         assertTrue(!gg.rsmod.game.model.path.MeleeReach.bordersWithoutWall(open.collision, Tile(3198, 3200, 0), 2, 2, owner, 1, 1), "a wall in between is not 'beside'")
     }
 
+    /** PETS-AFVINKEN-3112: under the arch of Varrock square every tile has a wall along one side; no follower came along after a teleport. */
+    @Test
+    fun `a follower comes along into a passage with walls on both sides, never through them`() {
+        val world = newWorld()
+        val owner = Tile(3212, 3428, 1)
+        // Two tiles wide, 3212 and 3213, with a wall along the west and the east side.
+        (3420..3436).forEach { z ->
+            for (x in listOf(3211, 3213)) {
+                block(world, Tile(x, z, 1), Direction.EAST)
+                block(world, Tile(x + 1, z, 1), Direction.WEST)
+            }
+        }
+        val player = io.mockk.mockk<gg.rsmod.game.model.entity.Player>(relaxed = true)
+        every { player.attr } returns gg.rsmod.game.model.attr.AttributeMap()
+        every { player.tile } answers { owner }
+        every { player.getSize() } returns 1
+        every { player.world } returns world
+        repeat(40) {
+            val placed = Familiar.recoveryPlacement(player, newNpc(world, SMALL_FAMILIAR, Tile(3200, 3200, 0)))
+            assertTrue(placed in listOf(Tile(3213, 3428, 1), Tile(3212, 3427, 1), Tile(3212, 3429, 1)), "beside him, not behind the wall ($placed)")
+        }
+        // A body of two tiles fits the passage as well, north or south of him.
+        repeat(40) {
+            val placed = Familiar.recoveryPlacement(player, newNpc(world, LARGE_FAMILIAR, Tile(3200, 3200, 0)))
+            assertTrue(placed in listOf(Tile(3212, 3426, 1), Tile(3212, 3429, 1)), "inside the passage ($placed)")
+        }
+    }
+
     /** Owner 2026-10-04 (bug 154831): familiars faced where the player looked. Darkan EntityFollow keeps faceEntity(owner) while following. */
     @Test
     fun `a following familiar holds its owner as face target`() {
