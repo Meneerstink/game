@@ -13,8 +13,8 @@ import java.io.File
  */
 val EMPTY_TABLE_PATH = "./data/cfg/item_empty.tsv"
 
-// N11 (2026-10-31): burnt bowls and pies name the option "Empty Bowl" / "Empty Dish" (Burnt stew, curry, gnomebowl, pie).
-val EMPTY_OPTIONS = listOf("Empty", "Empty Bowl", "Empty Dish")
+// N11 (2026-10-31): burnt bowls and pies name the option "Empty Bowl" / "Empty Dish" (Burnt stew, curry, gnomebowl, pie); batta "Empty Tin", crunchies "Empty Tray" (OSRS Wiki Burnt batta / crunchies).
+val EMPTY_OPTIONS = listOf("Empty", "Empty Bowl", "Empty Dish", "Empty Tin", "Empty Tray")
 
 val EMPTIED: Map<Int, Int> =
     File(EMPTY_TABLE_PATH).takeIf { it.exists() }?.readLines().orEmpty()

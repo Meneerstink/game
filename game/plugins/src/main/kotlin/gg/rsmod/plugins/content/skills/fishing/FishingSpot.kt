@@ -29,7 +29,8 @@ enum class FishingSpot(
     /** The three 667 spots on the east coast of the Wilderness stand on the OSRS dark crab tiles: Cage = dark crab. */
     DARK_CRAB(
         objectIds = listOf(Npcs.FISHING_SPOT_3804),
-        tools = listOf(FishingTool.DARK_CRAB_POT),
+        // The 667 spot also says Harpoon (tuna and swordfish, as at every other cage and harpoon spot).
+        tools = listOf(FishingTool.DARK_CRAB_POT, FishingTool.HARPOON_NON_SHARK),
     ),
     /** Lava eel (oily rod + bait, 53): Lava Maze and Taverley Dungeon. */
     LAVA_EEL(

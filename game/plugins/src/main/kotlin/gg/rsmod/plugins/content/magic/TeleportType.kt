@@ -66,6 +66,12 @@ enum class TeleportType(
         endAnimation = Anims.HUMANOID_4546,
         endGraphic = Graphic(Gfx.GFX_769, 0),
         wildLvlRestriction = 30),
+    /** Grand seed pod "Launch": the pod is launched and Captain Lamdoo's glider picks the player up (2009scape GrandSeedPodHandler: 4547, 768, 7 ticks). */
+    GRAND_SEED_POD_LAUNCH(
+        teleportDelay = 7,
+        animation = 4547,
+        graphic = Graphic(Gfx.GFX_768, 0),
+        wildLvlRestriction = 30),
     WILDERNESS_OBELISK(
         teleportDelay = 5,
         animation = Anims.WILDERNESS_OBELISK_TELEPORT,

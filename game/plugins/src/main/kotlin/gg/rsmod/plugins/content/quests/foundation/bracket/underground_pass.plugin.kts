@@ -104,6 +104,7 @@ on_obj_option(obj = Objs.CAVE_STAIRS, option = "Descend") { UndergroundPassOrbs.
 on_obj_option(obj = Objs.CAVE_STAIRS_3223, option = "Ascend") { UndergroundPassOrbs.ascend(player, player.getInteractingGameObj().tile) }
 on_obj_option(obj = Objs.CAVE_3224, option = "Enter") { UndergroundPassOrbs.leaveLastCave(player) }
 
+on_npc_option(Npcs.BOULDER_986, "Push") { UndergroundPassOrbs.touchBoulder(player) }
 on_npc_option(Npcs.BOULDER_986, 2) { UndergroundPassOrbs.touchBoulder(player) }
 on_item_on_npc(item = Items.PIECE_OF_RAILING, npc = Npcs.BOULDER_986) { UndergroundPassOrbs.leverBoulder(player, player.getInteractingNpc()) }
 on_obj_option(obj = Objs.CAGE_3267, option = "Search") { UndergroundPassOrbs.searchUnicornCage(player) }
