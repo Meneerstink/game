@@ -6,7 +6,7 @@ import gg.rsmod.plugins.api.ext.message
 
 /**
  * RCV-010: armour harnesses carry the cache inventory op "Unpack" (items 9666/9668/9670) but no handler existed; they
- * were only reachable through the Grand Exchange sets screen, which the 667 set roster (enum 1087) does not include.
+ * were only reachable through the Grand Exchange sets screen, whose 667 roster (enum 1087) lacked them until GE-SETS-3112.
  *
  * Contents and behaviour: Novite 667 `ArmourSets.Sets` (PROSELYTE_LG/SK, INITIATE_SET) and
  * `ArmourSetOpening.handleSetOpening` (needs `components - 1` free slots, removes the harness, adds each part once).

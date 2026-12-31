@@ -19,7 +19,7 @@ const val GE_SETS_SIDE_INTERFACE = 644
 fun openGeSets(p: Player) {
     p.openInterface(GE_SETS_INTERFACE, InterfaceDestination.MAIN_SCREEN)
     p.openInterface(GE_SETS_SIDE_INTERFACE, InterfaceDestination.INVENTORY_TAB)
-    p.unlockIComponentOptionSlots(GE_SETS_INTERFACE, 16, 0, 115, 0, 1)
+    p.unlockIComponentOptionSlots(GE_SETS_INTERFACE, 16, 0, GeItemSet.values().size, 0, 1)
     p.runClientScriptReversed(676)
     p.unlockIComponentOptionSlots(GE_SETS_SIDE_INTERFACE, 0, 0, 27, 0, 1)
     p.runClientScript(150, GE_SETS_SIDE_INTERFACE shl 16, 93, 4, 7, 0, -1, "Components", "Exchange")
@@ -145,7 +145,16 @@ enum class GeItemSet(val id: Int, vararg val items: Int) {
     SPINED(11944, 6131, 6133, 6135, 6143, 6149),
     SKELETAL(11946, 6137, 6139, 6141, 6147, 6153),
     CANNON(11967, 6, 8, 10, 12),
-    DAGON_HAI(14525, 14497, 14499, 14501);
+    DAGON_HAI(14525, 14497, 14499, 14501),
+
+    // GE-SETS-3112 (owner 31-12 "Ja, allemaal"): the harnesses of 667 and the OSRS sets (Wiki "Ancestral robes set", "Justiciar armour set",
+    // "Masori armour set (f)") whose pieces are in the game; GeSetsCacheTool put them in the window. No Obsidian or Inquisitor's armour here.
+    INITIATE(9668, 5574, 5575, 5576),
+    PROSELYTE_M(9666, 9672, 9674, 9676),
+    PROSELYTE_F(9670, 9672, 9674, 9678),
+    ANCESTRAL(26640, 22876, 22878, 22880),
+    JUSTICIAR(26642, 26032, 26033, 26034),
+    MASORI_F(24663, 22378, 22380, 22382);
 
     /** Existing noted sets remain redeemable through the 667 item sets window. */
     fun unpackNoted(player: Player): Boolean {
@@ -169,4 +178,45 @@ enum class GeItemSet(val id: Int, vararg val items: Int) {
         val def = player.world.definitions.getNullable(ItemDef::class.java, item) ?: return null
         return def.noteLinkId.takeIf { def.noteTemplateId == 0 && it > 0 }
     }
+}
+
+fun unpackSet(player: Player, set: GeItemSet?) {
+    if (set == null) {
+        player.message("This isn't a set item.")
+        return
+    }
+    if (!player.inventory.contains(set.id)) {
+        return
+    }
+    // The set itself frees one slot.
+    if (player.inventory.freeSlotCount < set.items.size - 1) {
+        player.playSound(GrandExchangeSounds.TRADE_ERROR)
+        player.message("You don't have enough inventory space for the component parts.")
+        return
+    }
+    if (player.inventory.remove(set.id, 1).hasFailed()) {
+        return
+    }
+    set.items.forEach { itemId ->
+        player.inventory.add(itemId, 1)
+    }
+    player.playSound(GrandExchangeSounds.TRADE_OK)
+    player.message("You successfully traded your set for its component items!")
+}
+
+fun packSet(player: Player, set: GeItemSet?) {
+    if (set == null) {
+        return
+    }
+    if (set.items.any { !player.inventory.contains(it) }) {
+        player.playSound(GrandExchangeSounds.TRADE_ERROR)
+        player.message("You don't have the parts that make up this set.")
+        return
+    }
+    set.items.forEach { itemId ->
+        player.inventory.remove(itemId, 1)
+    }
+    player.inventory.add(set.id, 1)
+    player.playSound(GrandExchangeSounds.TRADE_OK)
+    player.message("You successfully traded your item components for a set!")
 }

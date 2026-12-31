@@ -323498,3 +323498,27 @@
   tradeable: false
   weight: 1.0
   equipment: null
+- id: 26640
+  name: "Ancestral robes set"
+  examine: "A set containing an Ancestral hat, robe top and robe bottom."
+  tradeable: true
+  weight: 0.05
+  equipment: null
+- id: 26641
+  name: "Ancestral robes set"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26642
+  name: "Justiciar armour set"
+  examine: "A set containing a Justiciar faceguard, Justiciar chestguard and Justiciar legguards."
+  tradeable: true
+  weight: 0.05
+  equipment: null
+- id: 26643
+  name: "Justiciar armour set"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null

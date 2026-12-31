@@ -4031,5 +4031,7 @@
   {"id": 26373, "limit": 70, "name": "Broken dragon hasta"},
   {"id": 26375, "limit": 13000, "name": "Xerician fabric"},
   {"id": 26379, "limit": 125, "name": "Cursed amulet of magic"},
-  {"id": 26426, "limit": 5, "name": "Chugging barrel (disassembled)"}
+  {"id": 26426, "limit": 5, "name": "Chugging barrel (disassembled)"},
+  {"id": 26640, "limit": 5, "name": "Ancestral robes set"},
+  {"id": 26642, "limit": 5, "name": "Justiciar armour set"}
 ]
