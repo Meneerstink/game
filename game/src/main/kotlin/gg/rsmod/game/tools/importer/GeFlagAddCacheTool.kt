@@ -33,7 +33,7 @@ object GeFlagAddCacheTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val mode = args.getOrNull(0) ?: "plan"
+        val mode = (args.getOrNull(0) ?: "plan").removePrefix("--") // the release train (zetlive.sh) calls a cache tool bare and then with "--apply"
         require(mode == "plan" || mode == "apply") { "Usage: plan|apply" }
         val mutations = ArrayList<CacheMutation>()
         val library = CacheLibrary(GAME_CACHE)
