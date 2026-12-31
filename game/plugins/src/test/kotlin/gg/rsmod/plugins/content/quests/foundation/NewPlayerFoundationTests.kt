@@ -727,21 +727,10 @@ class NewPlayerFoundationTests {
                     val place = step.location ?: return@mapNotNull null
                     if (step.npc <= 0 || step.fight != null || step.search != null) return@mapNotNull null
                     val at = posts[step.npc] ?: return@mapNotNull null
-                    // The Grand Exchange hall: its quest npcs stand on the first floor and the helper points at the stairs.
-                    if (place == gg.rsmod.game.model.Tile(3162, 3489, 0) && at.any { it.height == 1 && it.isWithinRadius(gg.rsmod.game.model.Tile(3162, 3489, 1), 12) }) return@mapNotNull null
                     if (at.any { it.height == place.height && maxOf(Math.abs(it.x - place.x), Math.abs(it.z - place.z)) <= 8 }) null else "${quest.name}: npc ${step.npc} not at $place (${step.place}), stands at $at"
                 }
             }.distinct()
         assertTrue(wrong.isEmpty(), wrong.joinToString("\n"))
-    }
-
-    @Test
-    fun `the quest helper shows the ladder of a dungeon step`() {
-        gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
-        val tile = { x: Int, z: Int -> gg.rsmod.game.model.Tile(x, z, 0) }
-        assertEquals(tile(2960, 3507), QuestHelper.entranceTo(tile(2980, 9871)) { true }, "Mudknuckles")
-        assertEquals(tile(3315, 2797), QuestHelper.entranceTo(tile(3222, 9248)) { true }, "Maisa")
-        assertEquals(null, QuestHelper.entranceTo(tile(2980, 9871)) { false }, "no way in")
     }
 
     /** SPELER-20261211-5: without the Quest Tutor every quest must really start at its npc: one post within 8 tiles of the start. */

@@ -367,7 +367,7 @@ object AncientCurses {
             player.filterableMessage("You already know the Ancient Curses.")
             return
         }
-        player.filterableMessage("Complete The Temple at Senntisten (Azzanadra, Grand Exchange hall) to learn the Ancient Curses.")
+        player.filterableMessage("Complete The Temple at Senntisten (Azzanadra, Jaldraocht Pyramid) to learn the Ancient Curses.")
     }
     // ---- Turmoil ------------------------------------------------------------------------------
 

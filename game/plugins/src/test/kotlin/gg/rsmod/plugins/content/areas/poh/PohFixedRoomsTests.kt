@@ -3,7 +3,6 @@ package gg.rsmod.plugins.content.areas.poh
 import gg.rsmod.plugins.api.cfg.Items
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -12,29 +11,37 @@ import kotlin.test.assertTrue
  * aanmaken in de combat dummy space'; 30-12 'spelers moeten alles kunnen bouwen').
  */
 class PohFixedRoomsTests {
-    private val plan = PlayerHouse.Room.values().associateWith { (it.dx + PlayerHouse.GARDEN_CHUNK_X) to (it.dz + PlayerHouse.GARDEN_CHUNK_Z) }
+    private val garden = PlayerHouse.GARDEN_CHUNK_X to PlayerHouse.GARDEN_CHUNK_Z
 
+    private fun cells(vararg saved: String) = PlayerHouse.fixedCells(saved.toList())
+
+    /** HUIS-LEEG-3112 (owner 31-12 'totaal onduidelijk waarom 4 vaste kamers', 'iedereen begint leeg'). */
     @Test
-    fun `a house nobody changed has the five rooms of the plan`() {
-        assertEquals(plan, PlayerHouse.fixedCells(saved = null))
-        assertEquals(plan, PlayerHouse.fixedCells(emptyList()))
+    fun `every house starts with only the garden, whatever an account had saved`() {
+        val bare = mapOf(PlayerHouse.Room.GARDEN to garden)
+        assertEquals(bare, PlayerHouse.fixedCells(saved = null))
+        assertEquals(bare, cells())
+        assertEquals(bare, cells("CHAPEL=1,2", "DINING_ROOM=-", "PVM_ROOM=0,1", "GARDEN=-"), "the garden with the exit portal always stays")
+        assertEquals(mapOf(PlayerHouse.Room.GARDEN to (5 to 5)), cells("GARDEN=5,5"), "the garden can move")
     }
 
     @Test
-    fun `a room can be moved and taken away, the garden with the exit portal always stays`() {
-        val cells = PlayerHouse.fixedCells(listOf("CHAPEL=1,2", "DINING_ROOM=-", "GARDEN=-"))
-        assertEquals(1 to 2, cells[PlayerHouse.Room.CHAPEL])
-        assertFalse(PlayerHouse.Room.DINING_ROOM in cells)
-        assertEquals(plan[PlayerHouse.Room.GARDEN], cells[PlayerHouse.Room.GARDEN])
-        assertEquals(plan[PlayerHouse.Room.PVM_ROOM], cells[PlayerHouse.Room.PVM_ROOM])
-        assertEquals(4, cells.size)
-        assertEquals(5 to 5, PlayerHouse.fixedCells(listOf("GARDEN=5,5"))[PlayerHouse.Room.GARDEN], "the garden can move")
+    fun `a damaged garden entry puts it back in the middle instead of off the map`() {
+        listOf("GARDEN=", "GARDEN=9,1", "GARDEN=-1,2", "GARDEN=3", "GARDEN=a,b", "GARDEN", "NOROOM=1,1").forEach {
+            assertEquals(garden, cells(it)[PlayerHouse.Room.GARDEN], it)
+        }
     }
 
     @Test
-    fun `a damaged entry puts the room back on the plan instead of off the map`() {
-        listOf("CHAPEL=", "CHAPEL=9,1", "CHAPEL=-1,2", "CHAPEL=3", "CHAPEL=a,b", "CHAPEL", "NOROOM=1,1").forEach {
-            assertEquals(plan, PlayerHouse.fixedCells(listOf(it)), it)
+    fun `the Deadman rug can be built on every rug space and gives only the Armageddon rug back`() {
+        val rugs = PohFurniture.HOTSPOTS.filter { h -> h.decos.any { it?.key?.startsWith("OPULENT_RUG") == true } }
+        assertTrue(rugs.size >= 14)
+        rugs.forEach { h ->
+            val deco = assertNotNull(h.decos.last(), h.key)
+            assertTrue(deco.key.startsWith("DEADMAN_RUG_"), h.key)
+            assertEquals(listOf(Items.DMM2_ARMAGEDDON_RUG_OSRS_29619 to 1), PohConstruct.returnedItems(h.key, deco))
+            assertEquals(28, deco.level)
+            assertEquals(283.0, deco.xp)
         }
     }
 

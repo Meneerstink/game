@@ -57,7 +57,7 @@ object PohKitchen {
     /** Items that never leave the house: the kitchen's drinks and everything the tea chain uses. */
     val HOUSE_ONLY: Set<Int> =
         DRINKS + setOf(BEER_GLASS, KETTLE, FULL_KETTLE, HOT_KETTLE, TEA_LEAVES) + POTS.flatMap { listOf(it.empty, it.leaves) + it.doses.toList() } +
-            CUPS.flatMap { listOf(it.empty, it.tea, it.milky) }
+            CUPS.flatMap { listOf(it.empty, it.tea, it.milky) } + PohGames.TREASURE_STONE
 
     val LEAVE_TIMER = TimerKey()
     const val LEAVE_CHECK_TICKS = 3
@@ -76,7 +76,7 @@ object PohKitchen {
             return
         }
         carried.forEach { id -> player.inventory.remove(id, player.inventory.getItemCount(id)) }
-        player.message("The items from your house's kitchen stay behind.")
+        player.message("The items from your house stay behind.")
     }
 
     fun inHouse(player: Player): Boolean = PlayerHouse.houseArea(player.tile) != null

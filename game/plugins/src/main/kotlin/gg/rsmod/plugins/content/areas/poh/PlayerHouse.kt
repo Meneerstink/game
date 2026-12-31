@@ -178,7 +178,8 @@ object PlayerHouse {
      * SPELER-20261229-20 (owner 29-12: 'vanuit de house viewer kun je nu nog geen kamer verwijderen check de donors en hoe osrs t
      * doet'): the rooms every house comes with can be moved and removed like a room the player built. Saved as "ROOM=x,z" (moved to
      * that cell) or "ROOM=-" (taken away); a room without an entry stands where the plan has it. The garden holds the exit portal and
-     * always stays. A removed room can be put back for free ([PohRooms.restorable]) with everything it had.
+     * always stays. HUIS-LEEG-3112 (owner 31-12 'totaal onduidelijk waarom 4 vaste kamers', 'iedereen begint leeg'): only the garden is
+     * left of them, for every account; the player builds and pays for the rest, as in OSRS. A saved entry of the other four is ignored.
      */
     val FIXED_ROOMS_ATTR = AttributeKey<MutableList<String>>(persistenceKey = "poh_fixed_rooms")
 
@@ -187,12 +188,11 @@ object PlayerHouse {
 
     internal fun fixedCells(saved: List<String>?): Map<Room, Pair<Int, Int>> {
         val own = (saved ?: emptyList()).associate { it.substringBefore('=') to it.substringAfter('=') }
-        return Room.values().mapNotNull { room ->
+        return listOf(Room.GARDEN).associateWith { room ->
             val value = own[room.name]
-            if (value == "-" && room != Room.GARDEN) return@mapNotNull null
             val cell = value?.split(',')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 && it.all { c -> c in 0 until HOUSE_CHUNKS } }
-            room to (if (cell != null) cell[0] to cell[1] else (room.dx + GARDEN_CHUNK_X) to (room.dz + GARDEN_CHUNK_Z))
-        }.toMap()
+            if (cell != null) cell[0] to cell[1] else (room.dx + GARDEN_CHUNK_X) to (room.dz + GARDEN_CHUNK_Z)
+        }
     }
 
     /** The room of the plan on ground-floor cell [x],[z] of [player]'s house. */
@@ -371,14 +371,10 @@ object PlayerHouse {
     const val THEME_SPACE = 62931
     const val OTHERWORLDLY_THEME = 62944
 
-    /**
-     * Whether the Otherworldly theme is built (persisted). A23 (owner 2026-10-11: "iedereen krijgt het thema (bestaande + nieuwe
-     * accounts, zoals vroeger)"): every house has it until its owner removes it in building mode (false); nothing is written to an
-     * account that never touched it.
-     */
+    /** Whether the garden's theme is built (persisted). HUIS-LEEG-3112: nobody has one until it is built (was: everybody, A23). */
     val GARDEN_THEME_ATTR = AttributeKey<Boolean>(persistenceKey = "poh_garden_theme")
 
-    fun hasGardenTheme(player: Player): Boolean = player.attr[GARDEN_THEME_ATTR] != false
+    fun hasGardenTheme(player: Player): Boolean = player.attr[GARDEN_THEME_ATTR] == true
 
     /**
      * SPELER-20261224-31 (owner 24-12: 'build theme space heeft maar 1 theme laat alle themes gratis zijn en importeer alle themes
@@ -797,7 +793,7 @@ object PlayerHouse {
         if (Room.PORTAL_CHAMBER in cells) furnishPortalChamber(frame(Room.PORTAL_CHAMBER))
 
         player.attr.remove(PENDING_DUMMY_ATTR)
-        if (Room.PVM_ROOM in cells && !withoutObeliskAndDummy(player.username)) player.attr[PENDING_DUMMY_ATTR] = map to frame(Room.PVM_ROOM).tile(2, 3)
+        if (Room.PVM_ROOM in cells) player.attr[PENDING_DUMMY_ATTR] = map to frame(Room.PVM_ROOM).tile(2, 3)
         // Without its dining room the servant waits in the garden, by the exit portal.
         player.attr[PENDING_SERVANT_ATTR] = map to (if (Room.DINING_ROOM in cells) frame(Room.DINING_ROOM).tile(1, 2) else frame(Room.GARDEN).tile(5, 3))
         player.timers[DUMMY_SPAWN_TIMER] = DUMMY_SPAWN_DELAY
@@ -1080,14 +1076,7 @@ object PlayerHouse {
         buildMode: Boolean,
         room: RoomFrame,
     ) {
-        room.spawn(POOL, 10, 0, 6, 0)
-        val obelisk = !withoutObeliskAndDummy(player.username)
-        if (obelisk) room.spawn(OBELISK, 10, 0, 1, 1)
-        room.spawn(SPIRITUAL_FAIRY_TREE, 10, 0, 0, 6)
-        // Minimap icons: the transport arrow on the tree's and the obelisk's tile (the ground-decoration layer under a
-        // scenery loc) and the purple portal on the exit portal's.
-        room.spawn(TRANSPORT_MARKER, 22, 0, 0, 6)
-        if (obelisk) room.spawn(TRANSPORT_MARKER, 22, 0, 1, 1)
+        // HUIS-LEEG-3112: no free pool, obelisk or fairy tree any more; only the exit portal and its minimap icon.
         room.spawn(PORTAL_MARKER, 22, 0, 3, 3)
         if (hasGardenTheme(player) || buildMode) spawnTheme(player, room)
     }
@@ -1106,22 +1095,13 @@ object PlayerHouse {
         THEME_EDGES.forEach { edge ->
             // A marker tile keeps its minimap icon (one ground decoration per tile); the edging under the obelisk and the
             // exit portal is hidden by them anyway.
-            if (edge.x to edge.z in MARKER_TILES && !(edge.x to edge.z == OBELISK_TILE && withoutObeliskAndDummy(player.username))) return@forEach
+            if (edge.x to edge.z == PORTAL_TILE) return@forEach
             room.spawn(if (built) theme.edge(edge.space) else edge.space, 22, edge.rot, edge.x, edge.z)
         }
     }
 
-    /** Garden tiles holding a minimap marker (exit portal 3,3, obelisk 1,1, tree 0,6). */
-    private val OBELISK_TILE = 1 to 1
-    private val MARKER_TILES = setOf(3 to 3, OBELISK_TILE, 0 to 6)
-
-    /**
-     * POH-OBELISK-DUMMY-2712 (owner 2026-12-27 "kun je nu de obelisk uit me huis weghalen en de combat dummy"): his own houses go without
-     * these two; every player's house keeps them.
-     */
-    private val WITHOUT_OBELISK_AND_DUMMY = setOf("anudd", "anudd2", "anudd22")
-
-    fun withoutObeliskAndDummy(houseOwner: String): Boolean = houseOwner.lowercase() in WITHOUT_OBELISK_AND_DUMMY
+    /** The garden tile holding the exit portal and its minimap marker. */
+    private val PORTAL_TILE = 3 to 3
 
     /** Spawns the house combat dummy once the owner is inside the house it was built for. */
     fun spawnDummy(player: Player) {
@@ -1144,9 +1124,11 @@ object PlayerHouse {
         world: World,
         npc: Int,
         tile: Tile,
+        facing: gg.rsmod.game.model.Direction = gg.rsmod.game.model.Direction.SOUTH,
     ): Npc {
         val dummy = Npc(npc, tile, world)
         dummy.walkRadius = 0
+        dummy.setSpawnFacing(facing)
         // Swap is an NPC interaction, but the dummy is furniture and must not turn toward the player.
         dummy.static = true
         world.spawn(dummy)

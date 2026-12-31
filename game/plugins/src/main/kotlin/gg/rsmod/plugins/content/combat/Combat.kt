@@ -386,6 +386,14 @@ object Combat {
             return 0.0
         }
 
+        // CONSTRUCTION-3112: the guards of a player's own house dungeon come back with every visit; they give no experience.
+        if (gg.rsmod.plugins.content.areas.poh.PohDungeon.isGuard(npc)) {
+            return 0.0
+        }
+        if (gg.rsmod.plugins.content.areas.poh.PohGames.isStone(npc)) {
+            return gg.rsmod.plugins.content.areas.poh.PohGames.STONE_XP
+        }
+
         val averageLvl = Math.floor((attackLvl + strengthLvl + defenceLvl + hitpoints) / 4.0)
         val averageDefBonus =
             Math.floor(

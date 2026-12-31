@@ -19,7 +19,7 @@ import gg.rsmod.plugins.api.ext.*
  * Layout: [HouseViewerInterfaceImportTool] (interface [VIEWER]); logic after OSRS (`poh_viewer` clientscripts, OSRS Wiki "House
  * Viewer") and the donors Kronos / Near-Reality `HouseViewer`: room limit, house size, a room below upstairs rooms, one games room /
  * menagerie / gallery, coins and level. The rooms every house comes with (garden, PvP/PvM room, portal chamber, chapel, dining room)
- * move, turn and go like any other (owner 29-12, SPELER-20261229-20); a removed one is put back for free with "Add room". Only the
+ * move, turn and go like any other (owner 29-12, SPELER-20261229-20). Only the
  * garden can't be deleted: it has the exit portal. Not allowed (house stays consistent): deleting the room the player stands in,
  * moving or turning a room with a staircase / trapdoor / ladder built in it, moving a room that holds up a room above it.
  *
@@ -647,7 +647,7 @@ object PohViewer {
         }
     }
 
-    /** Delete on a room the house came with: asked first, and it can be put back for free. */
+    /** Delete on a room the house came with: asked first. */
     private fun deleteFixed(
         player: Player,
         s: State,
@@ -666,7 +666,6 @@ object PohViewer {
             if (options("Yes", "No", title = "Remove the ${room.displayName}?") == 1 && PohBuild.removeRefusal(player, room) == null) {
                 PlayerHouse.removeFixed(player, room)
                 player.message(PohConstruct.ROOM_DELETED)
-                player.message(PohBuild.PUT_BACK)
                 reload(player, plane, null)
             } else {
                 open(player, plane, sel)
@@ -698,7 +697,7 @@ object PohViewer {
         val level = player.skills.getCurrentLevel(Skills.CONSTRUCTION)
         val facing = facingDoors(player, x, z, plane)
         when {
-            PohRooms.roomCount(player) >= PohRooms.maxRooms(level) && (plane != PohRooms.GROUND_FLOOR || PohRooms.restorable(player).isEmpty()) -> {
+            PohRooms.roomCount(player) >= PohRooms.maxRooms(level) -> {
                 refuse(player, s, "You can't build any more rooms: your Construction level allows ${PohRooms.maxRooms(level)}.")
                 return
             }
@@ -713,18 +712,6 @@ object PohViewer {
         }
         close(player)
         player.queue {
-            when (val answer = PohConstruct.askOwnRoom(this, plane)) {
-                is PohConstruct.OwnRoom.Put -> {
-                    if (answer.room in PohRooms.restorable(player) && PohRooms.roomAt(player, x, z, plane) == null) PohConstruct.putBack(player, answer.room, x, z, facing)
-                    reload(player, plane, x to z)
-                    return@queue
-                }
-                PohConstruct.OwnRoom.Cancel -> {
-                    open(player, plane, null)
-                    return@queue
-                }
-                PohConstruct.OwnRoom.New -> Unit
-            }
             val type = PohBuildUi.chooseRoom(this, plane)
             val reason =
                 when {

@@ -244,13 +244,23 @@ object QuestHelper {
         val step = quest.helperStep(player, stage)
         val foe = QuestFights.active(player)
         val found = foe ?: nearestNpc(player, npcId)
-        // Owner 2026-10-07 ("quest helper stays stuck"): an npc on another floor (the hall's first floor) is reached by the
-        // stairs - the arrow goes to the nearest staircase and the panel names the floor, never to an empty tile below it.
-        // QUEST-LAMP 22-12: a step in a dungeon (map z + 6400) seen from the surface: the ladder or cave that leads there, not an arrow
-        // to the far north.
-        val entrance = if (found == null) place?.let { dungeonEntrance(player, it) } else null
-        val goal = found?.tile ?: entrance ?: place
-        val otherFloor = goal != null && goal.height != player.tile.height && goal.isWithinRadius(Tile(player.tile.x, player.tile.z, goal.height), NPC_RANGE)
+        // Owner 2026-10-07 ("quest helper stays stuck"): an npc on another floor is reached by the stairs - the arrow goes to the
+        // staircase and the panel names the floor, never to an empty tile below it. QUESTHELPER-PIJL (owner 2026-12-31): the same for
+        // dungeons, upper floors far away and the way out again; QuestRoute looks up which staircase, ladder or cave mouth is first.
+        val target = found?.tile ?: place
+        val route = target?.let { QuestRoute.next(player, it) } ?: QuestRoute.Unknown
+        val inSight = found != null && found.tile.height == player.tile.height
+        val via = (route as? QuestRoute.Via)?.loc?.takeIf { !inSight }
+        // No way known. From the surface the place itself still says where to go: the ground above a dungeon (which lies 6400 tiles
+        // north of it on the map) or below an upper floor; from inside a closed place any arrow would be a lie.
+        val lost = target != null && !inSight && route == QuestRoute.Unknown
+        val above =
+            target?.takeIf { lost && QuestRoute.onSurface(player.tile) }?.let {
+                if (it.z < SURFACE_Z) Tile(it.x, it.z, 0) else if (it.z in ABOVE) Tile(it.x, it.z - DUNGEON_Z, 0) else null
+            }
+        val otherFloor = target != null && target.height != player.tile.height && target.isWithinRadius(Tile(player.tile.x, player.tile.z, target.height), NPC_RANGE)
+        // Where the arrow and the map icon point: the next staircase or entrance, else the place itself.
+        val goal = if (otherFloor) target else via ?: if (lost) above else target
         // The floor goes into the (wrapping) instruction: the one-line "Go to" cut it off ("... hall - first fl", 2026-10-07).
         // The way to the other floor: the hall's staircases, else a staircase / ladder here that leads towards the goal
         // (climbLoc). None (Camelot: the nearby ladders end in closed tower tops, night run 2026-10-08): the step npc's
@@ -259,14 +269,14 @@ object QuestHelper {
             if (!otherFloor) {
                 null
             } else {
-                STAIRS.map { Tile(it.x, it.z, player.tile.height) }.minByOrNull { it.getDistance(player.tile) }?.takeIf { it.isWithinRadius(player.tile, NPC_RANGE) }
+                via ?: STAIRS.map { Tile(it.x, it.z, player.tile.height) }.minByOrNull { it.getDistance(player.tile) }?.takeIf { it.isWithinRadius(player.tile, NPC_RANGE) }
                     ?: climbLoc(player, up = goal!!.height > player.tile.height, goal = goal)
             }
         // RuneLite Quest Helper: the step's world point carries the quest icon on the world map and the minimap arrow, the
         // step npc is outlined in the game view, and the right dialogue options are highlighted (client RspsQuestHelper).
         // The live foe's own id: a second form or the next wave (Damis 1975, Knight Waves) is another npc than the fight's first,
         // and the game view outlined nobody while it fought (quests run 2026-10-10).
-        sendTarget(player, goal, foe?.id ?: npcId)
+        sendTarget(player, climb ?: goal, foe?.id ?: npcId)
         sendDialogueHints(player, quest, stage)
         val floorName = goal?.let { g -> FLOORS.getOrElse(g.height) { "level ${g.height}" } }
         // No way: the npc who offers the travel (on any floor near here), and the way to that npc.
@@ -277,6 +287,8 @@ object QuestHelper {
         val guideIsGoal = guide != null && step?.fight == null && guide.id == npcId
         val floorHint =
             when {
+                !otherFloor && via != null && target!!.z >= SURFACE_Z && QuestRoute.onSurface(player.tile) -> " The arrow shows the way in."
+                !otherFloor && via != null -> " The arrow shows the way there."
                 !otherFloor -> ""
                 climb == null && guideIsGoal -> " ${floorName!!.replaceFirstChar { it.uppercase() }}: no stairs lead there from here - take the quest's trip or teleport."
                 climb != null -> " ${floorName!!.replaceFirstChar { it.uppercase() }}: take the stairs ${if (goal!!.height > player.tile.height) "up" else "down"}."
@@ -331,7 +343,12 @@ object QuestHelper {
             }
             return
         }
-        val tile = entrance ?: place ?: return clearArrow(player)
+        val tile = goal
+        if (tile == null) {
+            player.attr[LAST_TARGET] = "none"
+            clearArrow(player)
+            return
+        }
         if (tile.height != player.tile.height) {
             if (player.attr[LAST_TARGET] != "none") {
                 player.attr[LAST_TARGET] = "none"
@@ -418,28 +435,10 @@ object QuestHelper {
         }
     }
 
-    /** Dungeon maps lie at z 6400 and up; the surface ends below 4160. */
+    /** The surface ends below 4160; an ordinary dungeon lies 6400 tiles north of the ground above it. */
     private const val DUNGEON_Z = 6400
     private const val SURFACE_Z = 4160
-    private const val ENTRANCE_RADIUS = 64
-    private val ENTRANCES = HashMap<Tile, Tile?>()
-
-    private fun dungeonEntrance(player: Player, goal: Tile): Tile? {
-        if (goal.z < DUNGEON_Z || player.tile.z >= SURFACE_Z) return null
-        if (goal in ENTRANCES) return ENTRANCES[goal]
-        return entranceTo(goal) { landing -> walkable(player.world, landing, goal) }.also { ENTRANCES[goal] = it }
-    }
-
-    /** The surface tile of the ladder, trapdoor or cave (ObjectTeleports) that lands nearest [goal] with a [reachable] way to it. */
-    internal fun entranceTo(goal: Tile, reachable: (Tile) -> Boolean): Tile? =
-        gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports.all()
-            .mapNotNull { entry ->
-                val from = entry.tile?.takeIf { it.z < SURFACE_Z }?.let { Tile(it.x, it.z, it.height) } ?: return@mapNotNull null
-                val landing = gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports.destination(entry, from)
-                if (landing.height == goal.height && landing.isWithinRadius(goal, ENTRANCE_RADIUS)) from to landing else null
-            }.sortedBy { (_, landing) -> landing.getDistance(goal) }
-            .firstOrNull { (_, landing) -> reachable(landing) }
-            ?.first
+    private val ABOVE = (DUNGEON_Z + 2500)..(DUNGEON_Z + SURFACE_Z)
 
     private val CLIMB_CACHE = AttributeKey<MutableMap<String, Tile?>>()
 

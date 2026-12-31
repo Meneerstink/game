@@ -105,6 +105,13 @@ on_obj_option(obj = PlayerHouse.ARMOUR_STAND, option = "repair") {
     }
 }
 
+// SPELER-20261231-4 (owner 31-12): using the armour (or anything else) on the stand asks the same.
+on_any_item_on_obj(obj = PlayerHouse.ARMOUR_STAND) {
+    player.queue {
+        BarrowsRepair.repairAtStand(this)
+    }
+}
+
 // ------------------------------------------------------------------ the PvP/PvM room
 
 // N506: cache 62926 currently has only Teleport Menu; Claude adds Last-destination separately.
@@ -209,10 +216,20 @@ listOf(PohDummies.COMBAT_NPC, PohDummies.UNDEAD_NPC).forEach { dummy ->
     }
 }
 
+// SPELER-20261231-25 (owner 'combat dummy poh kan niet verwijderd worden zeker als je swapt'): the ornate dummy and every variant its Swap
+// gives. "Remove" is added to the seven npcs by PohDummyRemoveTool; until that cache step ran the option is not there to bind.
+PlayerHouse.Dummy.values().filter { v -> world.definitions.get(gg.rsmod.game.fs.def.NpcDef::class.java, v.npc).options.any { it.equals("Remove", true) } }.forEach { variant ->
+    on_npc_option(npc = variant.npc, option = "remove") {
+        val npc = player.getInteractingNpc()
+        player.queue { PohDummies.remove(this, npc) }
+    }
+}
+
 // ------------------------------------------------------------------ the removed costume room
 
 // Owner 2026-10-10 removed the costume room's storage: whatever a player had stored goes to the bank on login.
 on_login {
+    PohClear3112.onLogin(player) // before returnToBank: the emptied costume room's items go to the bank
     PohStorage.returnToBank(player)
     JewelleryBoxRecent.sync(player) // SPELER-20261220-6: the box's op3 names the last destination
     PohNexusLeftClick.sync(player) // SPELER-20261225-2: the nexus's op1 names the left-click teleport

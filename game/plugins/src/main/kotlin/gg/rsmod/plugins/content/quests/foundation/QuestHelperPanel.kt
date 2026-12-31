@@ -68,19 +68,17 @@ object QuestHelperPanel {
     private const val GE_MIN_Z = 3462
     private const val GE_MAX_Z = 3518
 
-    /** Where the quest's next travel goes (place, tile, npc to land beside), or null when it starts in the hall itself. */
+    /** Where the quest's next travel goes (place, tile, npc to land beside); null = none. */
     fun travelTarget(player: Player, quest: ShortQuest): Triple<String, Tile, Int?>? {
         if (quest.isFinished(player)) return null
         val stage = quest.stage(player)
         if (stage <= 0) {
             val tile = quest.startLocation ?: return null
-            if (quest.startPlace == "the Grand Exchange hall") return null
             return Triple(quest.startPlace, tile, quest.startNpc)
         }
         val step = quest.helperStep(player, stage) ?: return null
         val place = step.place ?: return null
         val tile = step.location ?: return null
-        if (place == "the Grand Exchange hall") return null
         return Triple(place, tile, step.npc.takeIf { step.fight == null })
     }
 

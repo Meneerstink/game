@@ -60,13 +60,13 @@ object PohWorkshop {
         listOfNotNull(PACKS[deco], deco.flatpack.takeIf { it > 0 }).firstOrNull { player.inventory.contains(it) }
 
     private val RINGS = (13126..13145).toSet()
-    private val CHESTS = setOf(13283, 13285, 13287, 13289, 13291, 13385, 13387, 13389)
+    private val CHESTS = setOf(13283, 13284, 13285, 13286, 13287, 13288, 13289, 13290, 13291, 13292, 13385, 13387, 13389)
     private val GAMES = setOf(13379, 13390, 13392, 13393, 13394, 13395, 13396, 13397, 13398, 13400, 13402, 13404)
     private val HEADS = (13481..13487).toSet()
     private val LOOK = (13155..13171).toSet() + (13200..13207).toSet() + (13214..13216).toSet() + (13656..13664).toSet() +
         setOf(13313, 13316, 13319, 13322, 13325, 13480, 13672, 13673, 13674, 13716, 13717, 13718, 13639)
 
-    fun handles(id: Int): Boolean = id in WORKBENCHES || id in CRAFTING_TABLES || id in RINGS || id in CHESTS || id in GAMES || id in HEADS || id in LOOK
+    fun handles(id: Int): Boolean = id in WORKBENCHES || id in CRAFTING_TABLES || id in RINGS || id in CHESTS || id in GAMES || id in HEADS || id in LOOK || PohGames.handles(id)
 
     fun handle(
         player: Player,
@@ -79,30 +79,19 @@ object PohWorkshop {
             option == "work-at" && id in WORKBENCHES -> player.queue { workAt(this, (WORKBENCHES.indexOf(id) + 1) * 20) }
             option == "craft" && id in CRAFTING_TABLES -> player.queue { clockwork(this) }
             option == "direct-portal" && id == 13639 -> return PohFurnitureUse.handle(player, obj, option)
-            option == "scry" -> player.message("You gaze into the pool, but there is nobody in your house to watch.")
+            PohRoomExtras.handles(id) && PohRoomExtras.handle(player, obj, option) -> {}
             option == "climb-over" || option == "walk-through" -> across(player, obj)
             option == "stand-on" || option == "get-down" -> player.message("There is nobody here to duel with on the balance beam.")
+            PohGames.handles(id) -> return PohGames.handle(player, obj)
+            id in PohDungeon.CHESTS -> PohDungeon.openChest(player, obj)
             id in CHESTS -> player.message("The chest is empty.")
             id in GAMES -> player.message("There is nobody here to play with.")
-            id in HEADS -> {
-                player.message("The mounted head stares back at you silently.")
-                // DIARIES-OSRS Desert elite 4 (OSRS Wiki: "Speak to the KQ head in your POH"); only in your own house.
-                if (id == 13487 && option == "talk-to" && PlayerHouse.ownsHouseAt(player)) {
-                    gg.rsmod.plugins.content.diaries.Diaries.event(player, "poh_talk:kq head")
-                }
-            }
+            id in HEADS -> if (option != "talk-to" || !PohTrophies.talkToHead(player, id)) player.message("The mounted head stares back at you silently.")
             option == "read" -> player.message("It's ${java.time.LocalTime.now(java.time.ZoneOffset.UTC).let { "%d:%02d".format(it.hour, it.minute) }} (game time).")
-            option == "light" -> player.message("The lights are already burning as bright as they can.")
-            option == "play" -> {
-                player.playSound(Sfx.POH_BUILD_WOOD)
-                player.message("You play a short tune.")
-            }
-            option == "change-clothes" || option == "preen" -> player.message("You admire your reflection; for a new look, visit a hairdresser or Thessalia.")
             option == "observe" && id in TELESCOPE_SPREAD -> telescope(player, TELESCOPE_SPREAD.getValue(id))
-            option == "study" -> player.message("You study the chart for a while.")
-            option == "pull" || option == "challenge-mode" -> player.message("There are no guests in your house to drop into the oubliette.")
+            option == "pull" || option == "challenge-mode" -> PohDungeon.lever(player, option, obj)
             option == "drink" -> player.message("The fountain is only for show.")
-            option == "build-in" -> player.message("The cage is built with the oubliette's cage door space.")
+            option == "build-in" -> player.queue { PohDungeon.buildInCage(this, obj) }
             (option == "make-helmet" || option == "use") && id in PohHeraldry.STANDS -> player.queue { PohHeraldry.paint(this, id) }
             else -> return false
         }
@@ -129,7 +118,7 @@ object PohWorkshop {
             val timer = gg.rsmod.plugins.content.activity.shooting_star.ShootingStarEventTimer
             val minutes = (if (world.timers.has(timer)) world.timers[timer] else 0) / 100
             val guess = (minutes + world.random(-spread..spread)).coerceAtLeast(1)
-            messageBox("You see a shooting star! The star looks like it will land", "in about $guess minutes!")
+            messageBox("You see a shooting star! The star looks like it will land", if (guess == 1) "in about a minute!" else "in about $guess minutes!")
         }
     }
 
@@ -189,17 +178,63 @@ object PohWorkshop {
     }
 
     /** Over a combat ring's rope or through a magic barrier: to the tile on the far side of [obj] from the player. */
+    /** The ropes (and the ranging pedestals' barrier) of each ring, and the mats inside it. */
+    private class Ring(val ropes: Set<Int>, val mats: Set<Int>, val rule: String = "")
+
+    private val COMBAT_RINGS =
+        listOf(
+            Ring((13129..13132).toSet(), setOf(13126, 13127, 13128), "boxing"),
+            Ring(setOf(13133), setOf(13134, 13135, 13136), "fencing"),
+            Ring(setOf(13137), setOf(13138, 13139, 13140)),
+            Ring(setOf(13145), setOf(13147)),
+        )
+    private const val RED_GLOVES = 7671
+    private const val BLUE_GLOVES = 7673
+    private val STEPS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, 1 to -1, -1 to 1, -1 to -1)
+
+    /**
+     * Over the ropes of a combat room ring, or through the pedestals' barrier (TSPS-241 `CombatRings.Construction.js`): from a mat to the
+     * rope's own tile, from outside onto the mat behind the rope. It looked for the far side of the rope before, and as a rope is a wall on
+     * its own tile that was two tiles away or "blocked".
+     */
     private fun across(
         player: Player,
         obj: GameObject,
     ) {
-        val dx = Integer.signum(obj.tile.x - player.tile.x)
-        val dz = Integer.signum(obj.tile.z - player.tile.z)
-        val dest = obj.tile.transform(dx, dz)
-        if (player.world.collision.isClipped(dest)) {
-            player.message("You can't get over there.")
-            return
+        val world = player.world
+        val ring = COMBAT_RINGS.firstOrNull { obj.id in it.ropes } ?: return
+
+        fun mat(tile: gg.rsmod.game.model.Tile) = PohRooms.objectsAt(world, tile).any { it.id in ring.mats }
+        val inside = mat(player.tile)
+        val ringSide =
+            if (inside && !mat(obj.tile)) {
+                obj.tile
+            } else {
+                STEPS.map { (dx, dz) -> obj.tile.transform(dx, dz) }.firstOrNull { mat(it) != inside && it.isWithinRadius(obj.tile, 1) && (!inside || !world.collision.isClipped(it)) }
+            }
+        // A piece of the pedestals' barrier with no mat beside it: straight through, as a door on its own tile's edge.
+        val (dx, dz) = listOf(-1 to 0, 0 to 1, 1 to 0, 0 to -1)[obj.rot and 3]
+        val to = ringSide ?: if (player.tile == obj.tile) obj.tile.transform(dx, dz) else obj.tile
+        if (!inside) {
+            val worn = gg.rsmod.plugins.api.EquipmentType.values().filter { player.getEquipment(it) != null }
+            if (ring.rule == "boxing" && worn.any { player.getEquipment(it)!!.id !in setOf(RED_GLOVES, BLUE_GLOVES) }) {
+                player.message("You can't wear weapons or armour in the boxing ring (except boxing gloves).")
+                return
+            }
+            if (ring.rule == "fencing" && worn.any { it != gg.rsmod.plugins.api.EquipmentType.WEAPON && it != gg.rsmod.plugins.api.EquipmentType.AMMO }) {
+                player.message("You can't wear any armour in the fencing ring.")
+                return
+            }
         }
-        player.moveTo(dest)
+        if (obj.id != 13145) {
+            player.animate(
+                when (player.getEquipment(gg.rsmod.plugins.api.EquipmentType.GLOVES)?.id) {
+                    RED_GLOVES -> 3689
+                    BLUE_GLOVES -> 3690
+                    else -> 3688
+                },
+            )
+        }
+        player.moveTo(to)
     }
 }

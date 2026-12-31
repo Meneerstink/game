@@ -50,6 +50,9 @@ object PohConstruct {
         id: Int,
     ): Boolean = player.world.definitions.get(ObjectDef::class.java, id).name.equals("door hotspot", true)
 
+    /** The workshop's tool racks that have a next one. */
+    private val TOOL_RACKS = 13699..13702
+
     /** The object override: true when the click was a Construction action of a built room (or a new room) and is handled. */
     fun override(
         player: Player,
@@ -72,6 +75,11 @@ object PohConstruct {
             if (PohCostume.handles(obj.id)) return PohCostume.handle(player, obj, option)
             if (PohSuperiorGarden.handles(obj.id)) return PohSuperiorGarden.handle(player, obj, option)
             if (PohGallery.handles(obj.id)) return PohGallery.handle(player, obj, option)
+            if (PohCapeHanger.handles(obj.id)) return PohCapeHanger.handle(player, obj, option)
+            if (option == "scry" || (option == "upgrade" && obj.id in TOOL_RACKS)) {
+                player.queue { if (option == "scry") PohFurnitureUse.scry(this, obj) else upgradePiece(this, obj) }
+                return true
+            }
             if (PohWorkshop.handles(obj.id) && (option == "upgrade" || !PohFurnitureUse.handles(obj.id))) return PohWorkshop.handle(player, obj, option)
             return PohFurnitureUse.handles(obj.id) && PohFurnitureUse.handle(player, obj, option)
         }
@@ -100,7 +108,7 @@ object PohConstruct {
             player.queue { buildFurniture(this, found.first, found.second) }
             return true
         }
-        if (option == REMOVE && (PohFurniture.PIECE_IDS.containsKey(obj.id) || obj.id in PohFurnitureUse.PORTALS)) {
+        if (option == REMOVE && (PohFurniture.PIECE_IDS.containsKey(obj.id) || obj.id in PohFurnitureUse.PORTALS || obj.id in PohRoomExtras.LIT_PIECES)) {
             val found = PohRooms.spotAt(player, obj, matchLoc = false) ?: return false
             if (PohRooms.furniture(player)[found.second.key(found.first)] == null) return false
             player.queue { removeFurniture(this, found.first, found.second) }
@@ -186,16 +194,6 @@ object PohConstruct {
             task.messageBox("There is no room below to hold up a room here.")
             return
         }
-        when (val answer = askOwnRoom(task, plane)) {
-            is OwnRoom.Put -> {
-                if (!PohRooms.restorable(player).contains(answer.room) || PohRooms.roomAt(player, cellX, cellZ, plane) != null) return
-                putBack(player, answer.room, cellX, cellZ, setOf(side))
-                PlayerHouse.rebuild(player)
-                return
-            }
-            OwnRoom.Cancel -> return
-            OwnRoom.New -> Unit
-        }
         if (PohRooms.roomCount(player) >= PohRooms.maxRooms(level)) {
             task.messageBox("You can't build any more rooms: your Construction level allows ${PohRooms.maxRooms(level)}.")
             return
@@ -230,42 +228,6 @@ object PohConstruct {
         PohRooms.addRoom(player, PohRooms.Built(type, cellX, cellZ, plane, rot))
         player.playSound(Sfx.POH_BUILD_WOOD)
         PlayerHouse.rebuild(player)
-    }
-
-    /** What goes on an empty cell: a new room, one of the house's own rooms back, or nothing. */
-    internal sealed class OwnRoom {
-        object New : OwnRoom()
-
-        object Cancel : OwnRoom()
-
-        class Put(val room: PlayerHouse.Room) : OwnRoom()
-    }
-
-    /** Asked before the Room Creation Menu when the player took away a room the house came with (none: straight to the menu). */
-    internal suspend fun askOwnRoom(
-        task: QueueTask,
-        plane: Int,
-    ): OwnRoom {
-        val gone = if (plane == PohRooms.GROUND_FLOOR) PohRooms.restorable(task.player) else emptyList()
-        if (gone.isEmpty()) return OwnRoom.New
-        // At most four of the five can be gone (the garden stays), so this is one page of five lines.
-        val lines = listOf("Build a new room") + gone.map { "Put the ${it.displayName} back (free)" }
-        val pick = task.options(*lines.toTypedArray(), title = ROOM_MENU_TITLE)
-        return if (pick == 1) OwnRoom.New else gone.getOrNull(pick - 2)?.let { OwnRoom.Put(it) } ?: OwnRoom.Cancel
-    }
-
-    /** [room] back on cell [x],[z], turned so one of its doorways is on one of [facing] when one can. */
-    internal fun putBack(
-        player: Player,
-        room: PlayerHouse.Room,
-        x: Int,
-        z: Int,
-        facing: Set<Int>,
-    ) {
-        val doors = PlayerHouse.doorSides(player.world, PlayerHouse.styleOf(player), room)
-        PlayerHouse.setRoomRotation(player, room, (0..3).firstOrNull { r -> doors.any { ((it + r) and 3) in facing } } ?: 0)
-        PlayerHouse.placeFixed(player, room, x, z)
-        player.playSound(Sfx.POH_BUILD_WOOD)
     }
 
     /**
@@ -306,7 +268,12 @@ object PohConstruct {
                 spawned.add(obj)
             }
         }
-        task.terminateAction = { clear() }
+        // SPELER-20261231-6 to -12 (owner 31-12 'in een bedroom kan niks gebouwd worden'): the menu's own close action replaced the clean-up
+        // that stood in terminateAction, so walking away left the ghost standing as if the room was there and its Build did nothing.
+        task.terminateCleanup = {
+            clear()
+            player.message("The ${type.displayName.lowercase()} has not been built.")
+        }
         show()
         while (true) {
             // CON-WERKING-OSRS-1812 punt 04 (TSPS House.Construction.js:864-888, rsprox captures poh_add_room:list): "Select an option"
@@ -327,12 +294,12 @@ object PohConstruct {
                     show()
                 }
                 3 -> {
-                    task.terminateAction = null
+                    task.terminateCleanup = null
                     clear() // doorBuild rebuilds the house with the room once
                     return rotations[i]
                 }
                 else -> {
-                    task.terminateAction = null
+                    task.terminateCleanup = null
                     clear()
                     return null
                 }
@@ -450,7 +417,7 @@ object PohConstruct {
     }
 
     private fun pieceOf(deco: PohFurniture.Deco): PohBuild.Piece =
-        PohBuild.Piece(deco.objs.first(), deco.name, deco.level, deco.xp, deco.materials, plant = deco.watering && 'H' !in deco.tools, needsTools = deco.tools.isNotEmpty())
+        PohBuild.Piece(deco.objs.first(), deco.name, deco.level, deco.xp, deco.materials, plant = deco.watering && 'H' !in deco.tools, needsTools = deco.tools.isNotEmpty(), icon = if (isDeadmanRug(deco)) Items.DMM2_ARMAGEDDON_RUG_OSRS_29619 else -1)
 
     /** The spots one build on [spot] fills: its linked group's spots, every spot of a recursive hotspot, or itself. */
     private fun targets(
@@ -473,7 +440,7 @@ object PohConstruct {
         }
     }
 
-    private suspend fun buildFurniture(
+    internal suspend fun buildFurniture(
         task: QueueTask,
         room: PohRooms.Built,
         spot: PohRooms.Spot,
@@ -531,6 +498,12 @@ object PohConstruct {
             return
         }
         if (!flatpack && !PohSuperiorGarden.canPlant(task, deco)) return
+        // Pools, pet houses and the big wardrobe cost every step at once here: more than fits in a backpack, so the way is Upgrade, as in OSRS.
+        if (cost == null && !flatpack && slotsFor(player, picked) > 28 - toolSlots(deco)) {
+            val before = spot.hotspot.decos.getOrNull(spot.hotspot.decos.indexOf(deco) - 1)
+            task.messageBox("The materials for that don't fit in your backpack all at once. " + if (before == null) "" else "Build the ${before.name.lowercase()} first and upgrade it.")
+            return
+        }
         if (!flatpack && !PohBuild.canBuild(task, picked)) return
         val targets = targets(player, room, spot, spot.hotspot.decos.indexOf(deco))
         if (targets.isEmpty()) return
@@ -565,10 +538,25 @@ object PohConstruct {
         if (picked.name.contains("yanille", ignoreCase = true) && picked.name.contains("portal", ignoreCase = true))
             gg.rsmod.plugins.content.diaries.Diaries.event(player, "poh_build:yanille_portal")
         if (!flatpack) PohSuperiorGarden.plantXp(player, deco)
+        // SPELER-20261231-23 (owner 'poh portal frame hoe teleport instellen'): an empty frame has no option of its own, as in OSRS.
+        if (deco.objs.first() in PohFurnitureUse.PORTAL_FRAMES) {
+            player.message("The portal doesn't lead anywhere yet: use Direct-portal on the teleport focus in the middle of the room.")
+        }
         PohMenagerie.refreshPets(player)
         PohDummies.refresh(player)
         player.unlock()
     }
+
+    /** The backpack slots the materials of [piece] take (planks may also be in the plank sack). */
+    private fun slotsFor(
+        player: Player,
+        piece: PohBuild.Piece,
+    ): Int =
+        piece.materials.sumOf { (item, qty) ->
+            if (item <= 0 || player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).stackable) 1 else qty
+        }
+
+    private fun toolSlots(deco: PohFurniture.Deco): Int = deco.tools.count { it in "HSCW" }.coerceAtMost(3)
 
     /** "Upgrade" on a workbench or clockmaker's bench: the next piece of its hotspot built in its place (its full materials). */
     internal suspend fun upgradePiece(
@@ -639,6 +627,17 @@ object PohConstruct {
             upgradeAt(task, room, spot)
             return
         }
+        // A costume room piece has no Upgrade of its own in the cache, so an empty one offers it here (the marble and magic ones only fit in a
+        // backpack step by step).
+        val built0 = costumeKey?.let { key -> spot.hotspot.decos.indexOfFirst { it?.key == key } } ?: -1
+        val bigger = spot.hotspot.decos.getOrNull(built0 + 1)?.takeIf { built0 >= 0 && PohCostume.upgradeCost(spot.hotspot.decos[built0]!!, it) != null }
+        if (bigger != null) {
+            when (task.options("Upgrade to ${bigger.name.lowercase()}", "Remove it", "Cancel")) {
+                1 -> return upgradeAt(task, room, spot)
+                2 -> {}
+                else -> return
+            }
+        }
         if (!PohBuild.confirmRemove(task)) return
         // Read again after the dialogue: the piece may have changed meanwhile.
         val built = PohRooms.furniture(player)
@@ -648,16 +647,19 @@ object PohConstruct {
         val targets = targets(player, room, spot, spot.hotspot.decos.indexOf(PohGallery.baseDeco(PohSuperiorGarden.baseDeco(deco)))).filter { (s, _) -> built[s.key(room)] != null }
         player.lock = LockState.FULL
         player.animate(PohBuild.REMOVE_ANIM)
+        player.playSound(Sfx.POH_BUILD_WOOD) // SPELER-20261231-3 (owner 31-12): taking a piece down is heard, as putting it up is
         task.wait(2)
         targets.forEach { (s, _) ->
             val id = built[s.key(room)]?.let { PohRooms.placedObj(it, style, PohHeraldry.crestIndex(player)) }
             if (id != null) {
-                PohRooms.objectsAt(world, s.pieceTile(world, id)).filter { it.id == id }.forEach { world.remove(it) }
+                PohRooms.objectsAt(world, s.pieceTile(world, id)).filter { it.id == id || PohRoomExtras.LIT_PIECES[it.id] == id }.forEach { world.remove(it) }
             }
             world.spawn(DynamicObject(s.loc, s.type, s.houseRot, s.tile))
             PohRooms.setFurniture(player, s.key(room), null)
         }
         returnedItems(spot.hotspot.key, deco).forEach { (item, amount) -> giveBack(player, item, amount) }
+        if (deco.objs.any { it in PohGames.PRIZE_CHESTS }) PohGames.emptyPrize(player).takeIf { it > 0 }?.let { giveBack(player, Items.COINS_995, it) }
+        if (deco.objs.any { it in PohDungeon.CHESTS }) PohDungeon.emptyChest(player).takeIf { it > 0 }?.let { giveBack(player, Items.COINS_995, it) }
         player.unlock()
         PohMenagerie.refreshPets(player)
         PohDummies.refresh(player)
@@ -676,10 +678,18 @@ object PohConstruct {
     internal fun returnedItems(
         hotspot: String,
         deco: PohFurniture.Deco,
-    ): List<Pair<Int, Int>> = if (hotspot in RETURNING) deco.materials.filter { it.first !in FRAME } else emptyList()
+    ): List<Pair<Int, Int>> =
+        when {
+            isDeadmanRug(deco) -> listOf(Items.DMM2_ARMAGEDDON_RUG_OSRS_29619 to 1)
+            hotspot in RETURNING -> deco.materials.filter { it.first !in FRAME }
+            else -> emptyList()
+        }
+
+    /** OSRS Wiki "Deadman rug": the Armageddon rug comes back when it is removed, the cloth does not ([DeadmanPohAdapter] for the older houses). */
+    private fun isDeadmanRug(deco: PohFurniture.Deco): Boolean = deco.key.startsWith("DEADMAN_RUG_")
 
     /** Into the inventory, or on the floor under the player when it is full. */
-    private fun giveBack(
+    internal fun giveBack(
         player: Player,
         item: Int,
         amount: Int,

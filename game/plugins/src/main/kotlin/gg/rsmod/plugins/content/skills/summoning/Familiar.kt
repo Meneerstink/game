@@ -989,6 +989,11 @@ object Familiar {
      */
     const val FOLLOW_RECOVERY_DISTANCE = 12
 
+    /** How many ticks a follower stands without a way to its owner before it is put beside him. */
+    internal const val SHUT_OUT_TICKS = 3
+    private val SHUT_OUT = gg.rsmod.game.model.attr.AttributeKey<Int>()
+    private val OWNER_STOOD = gg.rsmod.game.model.attr.AttributeKey<Int>()
+
     /**
      * RCV-010 D2 root cause ("familiar noclips while following"): the recovery teleport used the rounded-up Euclidean
      * `Tile.getDistance`, so a familiar trailing diagonally (e.g. 11 east + 11 north = 16) was teleported next to its
@@ -1083,6 +1088,19 @@ object Familiar {
             gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.SUMMON) {
                 "familiar ${npc.id} cannot reach ${player.username}: ${if (steps.isEmpty()) "waits" else "walks to the closest tile ${route.tail}"}, no teleport"
             }
+        }
+        // PET-GEBOUW-IN (owner 2026-12-31, "battle pet lijkt niet goed te teleporteren naar de owner wanneer je een gebouw binnen gaat"):
+        // a door that shut behind the owner, or a doorway too small for its body, leaves it standing at the nearest tile outside, well
+        // within the twelve tiles. After [SHUT_OUT_TICKS] ticks there without a way to him it comes to his side, if there is room.
+        // Only while he stands still: a wide follower that waits at a corner as he walks on through a street catches up by itself.
+        val stands = npc.attr[OWNER_STOOD] == player.tile.as30BitInteger
+        npc.attr[OWNER_STOOD] = player.tile.as30BitInteger
+        val shutOut = if (!route.success && steps.isEmpty() && stands) (npc.attr[SHUT_OUT] ?: 0) + 1 else 0
+        npc.attr[SHUT_OUT] = shutOut
+        if (shutOut >= SHUT_OUT_TICKS && recoveryPlacement(player, npc) != null) {
+            npc.attr[SHUT_OUT] = 0
+            recover(player, npc, "shut out", recovered)
+            return
         }
         if (steps.isEmpty()) {
             npc.movementQueue.clear()

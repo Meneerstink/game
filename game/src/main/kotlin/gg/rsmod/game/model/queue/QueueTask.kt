@@ -40,6 +40,12 @@ data class QueueTask(
     var terminateAction: ((QueueTask).() -> Unit)? = null
 
     /**
+     * Also run when this task is terminated. Every dialogue puts its own close action in [terminateAction], so a caller that has to undo
+     * something while it asks (the ghost room of the house, SPELER-20261231-11) keeps that here.
+     */
+    var terminateCleanup: (() -> Unit)? = null
+
+    /**
      * The next [SuspendableStep], if any, that must be handled once a [SuspendableCondition]
      * returns [SuspendableCondition.resume] as true.
      */
@@ -125,6 +131,9 @@ data class QueueTask(
         awaitingReturnValue = false
         requestReturnValue = null
         terminateAction?.invoke(this)
+        val cleanup = terminateCleanup
+        terminateCleanup = null
+        cleanup?.invoke()
     }
 
     /**
