@@ -1581,6 +1581,17 @@ enum class SpellbookData(
         sound = -1,
         hitSound = -1,
     ),
+    REPAIR_RUNE_POUCH(
+        interfaceId = 430,
+        component = 68,
+        uniqueId = 4586,
+        spellType = SpellType.MISC_SPELL_TYPE,
+        spellName = "Repair Rune Pouch",
+        level = 75,
+        runes = listOf(Item(Items.ASTRAL_RUNE, 2), Item(Items.COSMIC_RUNE, 1), Item(Items.LAW_RUNE, 1)),
+        sound = -1,
+        hitSound = -1,
+    ),
     REMOTE_FARM(
         interfaceId = 430,
         component = 70,

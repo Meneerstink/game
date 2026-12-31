@@ -50,9 +50,21 @@ class LunarCastDelayTests {
         assertTrue("LunarCastDelay.busy(player)" in swap && "LunarCastDelay.start(player, metadata.name)" in swap)
         val share = src.substringAfter("fun potionShare(").substringBefore("on_spell_on_item(")
         assertTrue("LunarCastDelay.busy(player)" in share && "LunarCastDelay.start(player, metadata.name)" in share)
-        listOf("Bake Pie", "Plank Make", "String Jewellery").forEach { name ->
+        listOf("Bake Pie", "String Jewellery").forEach { name ->
             val body = src.substringAfter("on_magic_spell_button(\"$name\")").substringBefore("\n}\n")
             assertTrue("LunarCastDelay.busy(player)" in body && "repeatCast = repeatCast" in body, name)
         }
+    }
+
+    /** The 667 book bakes 430:33, 430:72 and 430:68 as 'use on an item' without a Cast option: bound as a button they did nothing. */
+    @Test
+    fun `Plank Make, Make Leather and Repair Rune Pouch answer the item they are cast on`() {
+        for (name in listOf("PLANK_MAKE", "MAKE_LEATHER", "REPAIR_RUNE_POUCH")) {
+            assertTrue("on_spell_on_item(430, SpellbookData.$name.component)" in src, name)
+        }
+        assertTrue("on_magic_spell_button(\"Plank Make\")" !in src && "on_magic_spell_button(\"Make Leather\")" !in src)
+        val plank = src.substringAfter("on_spell_on_item(430, SpellbookData.PLANK_MAKE.component)").substringBefore("\n}\n")
+        assertTrue("LunarCastDelay.busy(player)" in plank && "repeatCast = repeatCast" in plank)
+        assertTrue("if (repeatCast) 6 else 5" in plank) // OSRS Wiki: second plank after 5 ticks, every next after 6
     }
 }

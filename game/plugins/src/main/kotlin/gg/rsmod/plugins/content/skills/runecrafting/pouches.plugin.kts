@@ -2,27 +2,6 @@ package gg.rsmod.plugins.content.skills.runecrafting
 
 import kotlin.math.*
 
-enum class Pouch(
-    val id: Int,
-    val capacity: Int,
-    val requiredLevel: Int,
-) {
-    SMALL_POUCH(Items.SMALL_POUCH, 3, 1),
-    MEDIUM_POUCH(Items.MEDIUM_POUCH, 6, 25),
-    LARGE_POUCH(Items.LARGE_POUCH, 9, 50),
-    GIANT_POUCH(Items.GIANT_POUCH, 12, 75),
-}
-
-val SMALL_POUCH_VARP = 760
-val MEDIUM_POUCH_VARP = 761
-val LARGE_POUCH_VARP = 762
-val GIANT_POUCH_VARP = 763
-
-val SMALL_POUCH_DEGRADATION_VARP = 770
-val MEDIUM_POUCH_DEGRADATION_VARP = 771
-val LARGE_POUCH_DEGRADATION_VARP = 772
-val GIANT_POUCH_DEGRADATION_VARP = 773
-
 val darkMage = Npcs.DARK_MAGE_2262
 
 on_npc_option(darkMage, option = "repair-pouches") {
@@ -146,17 +125,7 @@ on_item_option(item = Items.MEDIUM_POUCH_5511, option = "check") {
 /** True when at least one pouch was worn. */
 fun restoreAllPouches(player: Player): Boolean {
     var repaired = false
-    val pouchesToRepair =
-        listOf(
-            PouchRepairInfo(Items.GIANT_POUCH, Items.GIANT_POUCH, Pouch.GIANT_POUCH, "giant"),
-            PouchRepairInfo(Items.LARGE_POUCH, Items.LARGE_POUCH, Pouch.LARGE_POUCH, "large"),
-            PouchRepairInfo(Items.MEDIUM_POUCH, Items.MEDIUM_POUCH, Pouch.MEDIUM_POUCH, "medium"),
-            PouchRepairInfo(Items.GIANT_POUCH_5515, Items.GIANT_POUCH, Pouch.GIANT_POUCH, "giant"),
-            PouchRepairInfo(Items.LARGE_POUCH_5513, Items.LARGE_POUCH, Pouch.LARGE_POUCH, "large"),
-            PouchRepairInfo(Items.MEDIUM_POUCH_5511, Items.MEDIUM_POUCH, Pouch.MEDIUM_POUCH, "medium"),
-        )
-
-    pouchesToRepair.forEach { pouchInfo ->
+    PouchRepair.POUCHES.forEach { pouchInfo ->
         val worn = pouchInfo.degradedItemId != pouchInfo.repairedItemId || player.getPouchDegradation(pouchInfo.pouch) > 0
         if (worn && player.inventory.contains(pouchInfo.degradedItemId)) {
             repaired = true
@@ -169,13 +138,6 @@ fun restoreAllPouches(player: Player): Boolean {
     return repaired
 }
 
-data class PouchRepairInfo(
-    val degradedItemId: Int,
-    val repairedItemId: Int,
-    val pouch: Pouch,
-    val pouchSize: String,
-)
-
 suspend fun fillPouch(
     it: QueueTask,
     player: Player,
@@ -186,9 +148,9 @@ suspend fun fillPouch(
 
     val degradationCapacityLoss =
         when (pouch) {
-            Pouch.GIANT_POUCH -> if (degradationCount > 10) degradationCount - 10 else 0
-            Pouch.LARGE_POUCH -> if (degradationCount > 34) degradationCount - 34 else 0
-            Pouch.MEDIUM_POUCH -> if (degradationCount > 44) degradationCount - 44 else 0
+            Pouch.GIANT_POUCH -> if (degradationCount > pouch.uses) degradationCount - pouch.uses else 0
+            Pouch.LARGE_POUCH -> if (degradationCount > pouch.uses) degradationCount - pouch.uses else 0
+            Pouch.MEDIUM_POUCH -> if (degradationCount > pouch.uses) degradationCount - pouch.uses else 0
             else -> 0
         }
 
@@ -273,13 +235,14 @@ fun degradePouch(
 ) {
     // OSRS Wiki "Runecraft cape": "When worn, prevents essence pouches from degrading when filling them" - every max cape too.
     if (gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.SkillcapePerks.VariantPerk.ESSENCE_POUCHES)) return
+    if (PouchRepair.useStrength(player, pouch)) return
     val degradationCount = player.getPouchDegradation(pouch) + 1
 
     val capacityLoss: Int =
         when (pouch) {
-            Pouch.GIANT_POUCH -> maxOf(degradationCount - 10, 0)
-            Pouch.LARGE_POUCH -> maxOf(degradationCount - 34, 0)
-            Pouch.MEDIUM_POUCH -> maxOf(degradationCount - 44, 0)
+            Pouch.GIANT_POUCH -> maxOf(degradationCount - pouch.uses, 0)
+            Pouch.LARGE_POUCH -> maxOf(degradationCount - pouch.uses, 0)
+            Pouch.MEDIUM_POUCH -> maxOf(degradationCount - pouch.uses, 0)
             else -> 0
         }
 
@@ -313,49 +276,4 @@ fun degradePouch(
         }
     }
     player.setPouchDegradation(pouch, degradationCount)
-}
-
-/** How much of the pouch's content is rune essence; the varp only holds the total, the rest is pure essence. */
-fun pouchRuneKey(pouch: Pouch) = AttributeKey<Int>(persistenceKey = "pouch_rune_essence_${pouch.name.lowercase()}")
-
-fun Player.runeEssenceIn(pouch: Pouch): Int = (attr[pouchRuneKey(pouch)] ?: 0).coerceIn(0, getPouchAmount(pouch))
-
-fun Player.getPouchAmount(pouch: Pouch): Int {
-    return this.getVarp(pouchVarpId(pouch))
-}
-
-fun Player.setPouchAmount(
-    pouch: Pouch,
-    amount: Int,
-) {
-    this.setVarp(pouchVarpId(pouch), amount)
-}
-
-fun Player.getPouchDegradation(pouch: Pouch): Int {
-    return this.getVarp(pouchDegradationVarpId(pouch))
-}
-
-fun Player.setPouchDegradation(
-    pouch: Pouch,
-    degradation: Int,
-) {
-    this.setVarp(pouchDegradationVarpId(pouch), degradation)
-}
-
-fun pouchVarpId(pouch: Pouch): Int {
-    return when (pouch) {
-        Pouch.SMALL_POUCH -> SMALL_POUCH_VARP
-        Pouch.MEDIUM_POUCH -> MEDIUM_POUCH_VARP
-        Pouch.LARGE_POUCH -> LARGE_POUCH_VARP
-        Pouch.GIANT_POUCH -> GIANT_POUCH_VARP
-    }
-}
-
-fun pouchDegradationVarpId(pouch: Pouch): Int {
-    return when (pouch) {
-        Pouch.SMALL_POUCH -> SMALL_POUCH_DEGRADATION_VARP
-        Pouch.MEDIUM_POUCH -> MEDIUM_POUCH_DEGRADATION_VARP
-        Pouch.LARGE_POUCH -> LARGE_POUCH_DEGRADATION_VARP
-        Pouch.GIANT_POUCH -> GIANT_POUCH_DEGRADATION_VARP
-    }
 }
