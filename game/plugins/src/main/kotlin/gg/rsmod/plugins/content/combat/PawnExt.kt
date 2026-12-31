@@ -377,6 +377,8 @@ fun Pawn.dealHit(
     if (target is Npc) damage = gg.rsmod.plugins.content.bosses.BossFights.damageTaken(target, this, hitType, damage.toInt()).toDouble()
     // AUDIT-2612: zogres take a quarter without brutal arrows, Slagilith a third without a pickaxe.
     if (target is Npc) damage = gg.rsmod.plugins.content.combat.formula.WeaponBanes.damageTaken(this, target, hitType, damage.toInt()).toDouble()
+    // OSRS flat armour of a few monsters (gargoyles -2, drakes 2, wyrms 1 ...): a fixed amount off, or on, every hit that lands.
+    if (target is Npc) damage = gg.rsmod.plugins.content.combat.formula.FlatArmour.damageTaken(this, target, hitType, damage.toInt(), landHit).toDouble()
     // Preserve the hit's declared style and the damage before Deflect reduces it to zero.
     // Reading getCombatClass again on impact can use a different style after a weapon switch.
     val curseHitStyle = when (hitType) {
