@@ -35,12 +35,33 @@ on_world_init {
                     player.animate(Anims.REACH_FORWARD)
                     player.filterableMessage("You search the ${def.name.lowercase()}...")
                     wait(2)
-                    if (player.world.random(49) == 0 && player.inventory.add(Items.NEEDLE).hasSucceeded()) {
+                    val roll = player.world.random(99)
+                    if (roll < 2) {
+                        player.hit(1)
+                        chatPlayer("Ow! There's something sharp in there!")
+                    } else if (roll < 12 && player.inventory.add(Items.NEEDLE).hasSucceeded()) {
                         chatPlayer("Wow! A needle!", "Now what are the chances of finding that?")
                     } else {
                         player.filterableMessage("You find nothing of interest.")
                     }
                 }
+                true
+            }
+            option == "investigate" && obj.id in LookTexts.trapStairs -> {
+                if (player.skills.getCurrentLevel(Skills.THIEVING) < 21) {
+                    player.filterableMessage("You don't find anything interesting")
+                } else {
+                    player.queue {
+                        messageBox(
+                            "Your trained senses as a thief enable you to see that there is a trap in these stairs.",
+                            "You make a note of its location for future reference when using these stairs.",
+                        )
+                    }
+                }
+                true
+            }
+            option == "study" && obj.id in LookTexts.strangeWalls && player.tile.z >= obj.tile.z -> {
+                player.filterableMessage("You cannot see anything unusual about the wall from this side.")
                 true
             }
             option == "search" -> {

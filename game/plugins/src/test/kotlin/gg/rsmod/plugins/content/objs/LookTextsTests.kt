@@ -38,8 +38,16 @@ class LookTextsTests {
         val orrery = assertNotNull(LookTexts.find(25401, "view"))
         assertEquals(listOf("o:Oooooh, bizarre!"), orrery.lines)
         assertNull(LookTexts.find(25401, "search"))
-        assertEquals("rock", LookTexts.nothingNoun(2835))
+        assertEquals("tapestry", LookTexts.nothingNoun(44214))
         assertTrue(16708 in LookTexts.mirrors)
         assertTrue(300 in LookTexts.haystacks)
+        assertTrue(2711 in LookTexts.trapStairs && 4543 in LookTexts.strangeWalls)
+    }
+
+    @Test
+    fun `each stone tablet of Underground Pass has its own poem`() {
+        val poems = (3295..3299).map { assertNotNull(LookTexts.find(it, "read")).lines.drop(2).joinToString(" ") }
+        assertEquals(5, poems.toSet().size)
+        assertTrue(poems.first().startsWith("b:All those who thirst for knowledge"))
     }
 }

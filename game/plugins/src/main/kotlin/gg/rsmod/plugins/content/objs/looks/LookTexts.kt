@@ -27,10 +27,6 @@ object LookTexts {
             Entry("search", intArrayOf(6843, 6844, 6845), listOf("b:You search the coffin and find a small geometrically shaped hole in the side. It looks as if this hole was made with a considerable amount of force, maybe the thing which made the hole is still inside?")),
             // OSRS Wiki, Transcript:Legends' Quest (Searching the marked wall)
             Entry("search", intArrayOf(2927), listOf("m:You search the wall.", "b:You find five slightly round depressions and some strange markings. There is a lot of dirt and mould growing over the markings, but you clear it out. It looks like some kind of message - would you like to try and read it?")),
-            // OSRS Wiki, Transcript:Legends' Quest (Searching rocks or mossy rocks)
-            Entry("search", intArrayOf(2965), listOf("m:You search the rocks but see nothing significant.")),
-            // OSRS Wiki, Transcript:Legends' Quest (Searching the buried skeleton)
-            Entry("search", intArrayOf(651, 2929, 19996), listOf("b:It looks as though some poor unfortunate soul died here.", "m:There's nothing interesting about this remains.")),
             // OSRS Wiki, Transcript:Legends' Quest (Searching the winch)
             Entry("search", intArrayOf(2934), listOf("m:You see nothing special about this...", "m:Perhaps with a rope, it might be a bit more functional.")),
             // OSRS Wiki, Transcript:Shilo Village (Search Loose rocks)
@@ -69,8 +65,6 @@ object LookTexts {
             Entry("search", intArrayOf(2687, 2688), listOf("b:These wrought iron gates look like they're designed to keep people out. It looks like you'll need a key to get past these.")),
             // OSRS Wiki, Transcript:Shilo Village (Look-at Ancient gallows)
             Entry("look-at", intArrayOf(2224), listOf("b:You take a look at the gallows. It's pretty eerie looking.")),
-            // donor Void ShiloVillageGates.kt
-            Entry("look-at", intArrayOf(2216), listOf("b:You approach the cart and see undead creatures gathering by the village gates. There is a note attached to the cart. The note says, :: Danger :: Deadly green mist DO NOT ENTER IF YOU VALUE YOUR LIFE !")),
             // OSRS Wiki, Transcript:Darkness of Hallowvale (Looking at the fireplace across from the portrait)
             Entry("look-at", intArrayOf(18039), listOf("b:This fireplace looks pretty old. It certainly hasn't been dusted recently. You see a loose tile and some scratch marks where a sharp instrument has been used.")),
             // OSRS Wiki, Transcript:Darkness of Hallowvale (Inspecting the portrait)
@@ -137,8 +131,6 @@ object LookTexts {
             Entry("investigate", intArrayOf(2634), listOf("m:These rocks contain nothing interesting. They are just in the way.")),
             // OSRS Wiki, Transcript:Shilo Village (Investigate Well stacked rocks)
             Entry("investigate", intArrayOf(2234), listOf("b:These rocks look like they have been stacked uniformly.")),
-            // OSRS Wiki, Transcript:Tribal Totem (Investigating the stairs)
-            Entry("investigate", intArrayOf(2711), listOf("b:Your trained senses as a thief enable you to see that there is a trap in these stairs. You make a note of its location for future reference when using these stairs.")),
             // OSRS Wiki, Transcript:Mountain Daughter (Listening to the outer shining pools)
             Entry("listen-to", intArrayOf(5897), listOf("m:You think you can hear soft singing!", "m:The sound seems to be coming from the center of the pool.")),
             // OSRS Wiki, Transcript:Telescope (Observing heavenly bodies)
@@ -159,8 +151,6 @@ object LookTexts {
             Entry("read", intArrayOf(37209), listOf("p:Hmm. The Varrock Census - year 160. That means it's nine years out of date.")),
             // OSRS Wiki, Transcript:Creature of Fenkenstrain (Reading the signpost)
             Entry("read", intArrayOf(5164), listOf("b:The signpost has a note pinned onto it. The note says: '---- Braindead Butler Wanted ---- Gravedigging skills essential - Hunchback advantageous. See Dr Fenkenstrain at the castle NE of Canifis'")),
-            // OSRS Wiki, Transcript:The Dig Site (Reading the stone tablet)
-            Entry("read", intArrayOf(3295, 3296, 3297, 3298, 3299), listOf("p:It says: Tremble mortal, before the altar of our dread lord Zaros.")),
             // RS Wiki, Transcript:Legends' Quest (Look)
             Entry("look-at", intArrayOf(2906), listOf("b:A crudely constructed makeshift table made from various pieces of wood. You see a piece of screwed up paper on the table top.")),
             // RS Wiki, Transcript:Legends' Quest (Looking at the desk)
@@ -199,6 +189,56 @@ object LookTexts {
             Entry("listen", intArrayOf(47251), listOf("b:Silas doesn't react as you approach, instead concentrating on his journal and muttering the words as he writes them.")),
             // OSRS Wiki, Transcript:Shilo Village (Inspect Tomb dolmen)
             Entry("inspect", intArrayOf(2235), listOf("b:The dolmen is intricately decorated with the symbol of two crossed palm trees. It might be the family crest?")),
+            // donor LostCity quest_zombiequeen.rs2
+            Entry("look-at", intArrayOf(2216), listOf("b:You see a broken cart has been placed here. You suspect it's intended to keep people out.")),
+            // donor LostCity quest_legends.rs2
+            Entry("search", intArrayOf(2965), listOf("m:These rocks look somehow manufactured.")),
+            // donor LostCity quest_legends.rs2
+            Entry("search", intArrayOf(2969), listOf("b:You see a heart-shaped depression in the wall. A message reads... All ye who stand 'ere the dragons teeth, Place your full true heart within, and proceed...")),
+            // donor LostCity quest_itwatchtower.rs2
+            Entry("search", intArrayOf(2835, 2836, 2837), listOf("m:You search the rock.", "m:There's nothing here.")),
+            // donor LostCity quest_itwatchtower.rs2
+            Entry("search", intArrayOf(2798, 2799, 2800, 2801, 2802, 2803, 17989, 18121, 31018, 31019, 31020, 31021, 31022, 31023, 31024, 31025, 53515), listOf("p:I am not sure why I am searching this bush.")),
+            // donor LostCity area_digsite.rs2
+            Entry("search", intArrayOf(651), listOf("m:You search the skeleton...", "m:You find nothing of interest.")),
+            // donor LostCity quest_legends.rs2
+            Entry("search", intArrayOf(2929, 19996), listOf("b:It looks as if some poor unfortunate soul died here.")),
+            // donor LostCity quest_mortton.rs2
+            Entry("search", intArrayOf(4066, 6849), listOf("b:You inspect the signpost more closely. You see nothing wrong with it initially, but after some time you notice teeth marks in the wood.. it looks like several people have tried eating the post.")),
+            // donor LostCity quest_zombiequeen.rs2
+            Entry("search", intArrayOf(2243), listOf("b:You can see a small recepticle, not unlike the one on the opposite side of the door!")),
+            // donor LostCity quest_desertrescue.rs2
+            Entry("watch", intArrayOf(2675, 2676), listOf("b:You watch the doors for some time. You notice that only slaves seem to go down there. You might be able to sneak down if you pass as a slave.")),
+            // donor LostCity quest_blackknight.rs2
+            Entry("listen-at", intArrayOf(2342), listOf("m:I can't hear much right now.")),
+            // donor LostCity quest_ball.rs2
+            Entry("check", intArrayOf(2864), listOf("m:There is nothing in the fountain.")),
+            // donor LostCity quest_ball.rs2
+            Entry("look-under", intArrayOf(2867), listOf("m:You don't find anything interesting.")),
+            // donor LostCity quest_legends.rs2
+            Entry("look", intArrayOf(2966), listOf("b:This is an ancient looking furnace, it is partially molten and buried by years of rock debris. Inside the furnace there is a compartment with strangely shaped sections.")),
+            // donor LostCity shilo_sandpit.rs2
+            Entry("look", intArrayOf(2978), listOf("m:This looks like a medium pile of sand.")),
+            // donor LostCity routequest_myreque.rs2
+            Entry("look", intArrayOf(5050), listOf("b:It looks like an ordinary stalagmite, however, beyond it you can see that there is a small cave entrance.")),
+            // donor LostCity boardgames.rs2
+            Entry("read", intArrayOf(4642, 11755, 11756, 18969, 52603, 52689, 52739, 52911), listOf("b:Board Games News: The empty rooms will be used for future expansion. If the games rooms prove to be popular then these rooms will be opened up for other board games such as Slime Wars and Chess.")),
+            // donor LostCity railings.rs2
+            Entry("inspect", intArrayOf(15, 16, 17, 18, 19, 20, 15590, 15591, 15592, 15593, 15594, 15595, 15601), listOf("m:Nothing interesting happens.")),
+            // donor LostCity quest_totem.rs2
+            Entry("investigate", intArrayOf(2707), listOf("b:There is a label on this crate. It says; To Lord Handelmort, Handelmort Mansion, Ardougne.")),
+            // donor LostCity quest_totem.rs2
+            Entry("investigate", intArrayOf(2708), listOf("b:There is a label on this crate. It says;", "b:Senior Patents Clerk, Chamber of Invention, The Wizards' Tower, Misthalin. The crate is securely fastened shut and ready for delivery.")),
+            // donor LostCity quest_upass.rs2
+            Entry("read", intArrayOf(3295), listOf("m:The writing seems to have been scratched", "m:into the rock with bare hands, it reads...", "b:All those who thirst for knowledge, Bow down to the lord. All you that crave eternal life, Come and meet your god. For no man nor beast can cast a spell against the wake of eternal hell.")),
+            // donor LostCity quest_upass.rs2
+            Entry("read", intArrayOf(3296), listOf("m:The writing seems to have been scratched", "m:into the rock with bare hands, it reads...", "b:Most men do live in fear of death that it might steal their soul. Some work and pray, to shield their life from the ravages of the cold. But only those who embrace the end can truly make their life extend.", "b:And when all hope begins to fade look above and use nature as your aid.")),
+            // donor LostCity quest_upass.rs2
+            Entry("read", intArrayOf(3297), listOf("m:The writing seems to have been scratched", "m:into the rock with bare hands, it reads...", "b:And now our God has given us one who is from our own. A saviour who once sat upon his father's glorious throne. It is in your name that we will lead the attack, Iban, Son of Zamorak!")),
+            // donor LostCity quest_upass.rs2
+            Entry("read", intArrayOf(3298), listOf("m:The writing seems to have been scratched", "m:into the rock with bare hands, it reads...", "b:Here lies the sacred well, entrance to Iban's hell. He blesses all his disciples keen. 'We bathe in pure evil' they yell. The force of darkness is strong, the wait for morning forever long.", "b:If a light should break the night the dark will rise to win the fight.")),
+            // donor LostCity quest_upass.rs2
+            Entry("read", intArrayOf(3299), listOf("m:The writing seems to have been scratched", "m:into the rock with bare hands, it reads...", "b:Leave this battered corpse be, for now he lives as spirit alone. Turn and leave, run and flee before the Soulless writhe and moan. It is the soil that shall rise to turn away the mites and flies.", "b:Only as flesh becomes ash, and wood becomes dust, will Iban's corpse embrace nature's eternal lust.")),
         )
 
     /** Nothing to find: noun to object ids ("You search the <noun> but find nothing.", donor 2009scape SearchOptionPlugin). */
@@ -211,7 +251,6 @@ object LookTexts {
             "bucket" to intArrayOf(9568),
             "bunkbed" to intArrayOf(52693, 52694),
             "bush" to intArrayOf(19427, 19428, 19429, 56735),
-            "bush" to intArrayOf(2798, 2799, 2800, 2801, 2802, 2803, 17989, 18121, 31018, 31019, 31020, 31021, 31022, 31023, 31024, 31025, 53515),
             "cabinet" to intArrayOf(30838, 46549),
             "centre piece" to intArrayOf(6606),
             "coffin" to intArrayOf(61092),
@@ -253,8 +292,6 @@ object LookTexts {
             "plaque" to intArrayOf(12750),
             "pots" to intArrayOf(18065),
             "rack" to intArrayOf(3821),
-            "recess" to intArrayOf(2969),
-            "rock" to intArrayOf(2835, 2836, 2837),
             "rocks" to intArrayOf(47713),
             "rubble pile" to intArrayOf(12749),
             "rubble" to intArrayOf(6650, 6654, 6655, 31546, 33049, 37743, 37744),
@@ -280,8 +317,14 @@ object LookTexts {
             "workbench" to intArrayOf(53658, 53659, 53660, 53661),
         )
 
-    /** Haystacks give a needle now and then (donor 2009scape HaystackPlugin). */
+    /** Haystacks give a needle now and then, or prick you (donor LostCity haybales.rs2). */
     val haystacks = intArrayOf(300)
+
+    /** The trapped stairs of Tribal Totem: seen from 21 Thieving (donor LostCity quest_totem.rs2). */
+    val trapStairs = intArrayOf(2711)
+
+    /** The strange wall of Horror from the Deep: from behind there is nothing to see (donor LostCity quest_horror.rs2). */
+    val strangeWalls = intArrayOf(4543, 4544)
 
     /** Tall mirrors: the player admires themselves (OSRS Wiki, Tall mirror). */
     val mirrors = intArrayOf(16708)
