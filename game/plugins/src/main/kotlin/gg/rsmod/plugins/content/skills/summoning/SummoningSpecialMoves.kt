@@ -25,6 +25,7 @@ import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.restorePrayer
 import gg.rsmod.plugins.api.ext.sendRunEnergy
 import gg.rsmod.plugins.api.ext.setVarbit
+import gg.rsmod.plugins.api.ext.setVarc
 import gg.rsmod.plugins.api.ext.setVarcString
 import gg.rsmod.plugins.api.ext.stun
 import gg.rsmod.plugins.content.combat.createProjectile
@@ -595,20 +596,24 @@ object SummoningSpecialMoves {
             binding?.scrolls?.firstOrNull { data -> familiar != null && familiar.id in data.familiars }
                 ?: binding?.scroll
         val text = scroll?.let { SummoningSpecialMoveText[it] }
-        val move = text?.move ?: ""
+        // PET-SPEC-ICOON: a battle pet has no scroll; its own special is named here and the varc lights the icon.
+        val pet = if (familiar == null) PetSpecialTooltip.of(player) else null
+        val move = text?.move ?: pet?.second?.title ?: ""
         // 662:74 lists varcstrTriggers=[205], so 205 has to be written last for the redraw to see
         // the new name and cost.
         //
         // [force] defeats the guard for the same reason it does on [refreshOrbButton]: a varc is
         // client state, so an unchanged value on the server is no evidence the client still holds
         // it after a rebuild.
-        if (!force && player.attr[PANEL_TEXT_ATTR] == move) {
+        val shown = if (pet == null) move else "${PetSpecialTooltip.scroll(pet.first)}:$move"
+        if (!force && player.attr[PANEL_TEXT_ATTR] == shown) {
             return
         }
-        player.attr[PANEL_TEXT_ATTR] = move
+        player.attr[PANEL_TEXT_ATTR] = shown
+        player.setVarc(PetSpecialTooltip.ITEM_VARC, pet?.let { PetSpecialTooltip.scroll(it.first) } ?: 0)
         player.setVarbit(SPECIAL_COST_VARBIT, scroll?.specialPoints ?: 0)
         player.setVarcString(SPECIAL_NAME_VARCSTR, move)
-        player.setVarcString(SPECIAL_DESCRIPTION_VARCSTR, text?.description ?: "")
+        player.setVarcString(SPECIAL_DESCRIPTION_VARCSTR, text?.description ?: pet?.second?.description ?: "")
     }
 
     /**

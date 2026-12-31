@@ -538,7 +538,7 @@ object SummoningUi {
         }
 
         player.setComponentHidden(PANEL, PANEL_MODEL, false)
-        player.setComponentHidden(PANEL, PANEL_SPECIAL_INFO, pet)
+        player.setComponentHidden(PANEL, PANEL_SPECIAL_INFO, pet && PetSpecialTooltip.of(player) == null)
         // N384 (owner 2026-10-24: "Tumeken's damaged guardian" ran off the name bar): script 751 writes the name in the bar's bold
         // font; a name wider than the bar is drawn in the small font instead (the client's RspsUi font hook).
         // N427 (owner 2026-10-30: "waarom staat er overal Pet voor?"): the follower's own name, as OSRS names the creature at your
@@ -602,7 +602,7 @@ object SummoningUi {
         player.setComponentHidden(PANEL, PANEL_ATTACK_LAYER, false)
         player.setComponentHidden(PANEL, PANEL_SPECIAL, false)
         player.setComponentHidden(PANEL, PANEL_SPECIAL_STONE, false)
-        player.setComponentHidden(PANEL, PANEL_SPECIAL_INFO, !active || pet)
+        player.setComponentHidden(PANEL, PANEL_SPECIAL_INFO, !active || (pet && PetSpecialTooltip.of(player) == null))
         player.setComponentHidden(PANEL, PANEL_MODEL, !active)
         if (upgraded) {
             player.setComponentSprite(PANEL, PANEL_RENEW_ICON, STORE_SPRITE)
