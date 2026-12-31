@@ -23,7 +23,7 @@ object SlayerGem {
         SlayerMaster.SUMONA -> "Pollnivneach"
         SlayerMaster.KONAR -> "Mount Karuulm"
         SlayerMaster.DURADEL, SlayerMaster.LAPALOK -> "Shilo Village"
-        SlayerMaster.KURADAL -> "the Ancient Cavern"
+        SlayerMaster.KURADAL -> "the Grand Exchange" // GeHomeHall: she stands upstairs in the hall, not in the Ancient Cavern
     }
     fun open(player: Player, fromRing: Boolean = false) {
         player.queue {

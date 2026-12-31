@@ -771,7 +771,7 @@ on_obj_option(obj = Objs.FROZEN_DOOR, option = "open") {
     }
     val keySlot = FrozenKey.chargedSlot(player)
     if (keySlot == null) {
-        player.queue { messageBox("You try to push the door open, but it wont budge.... It looks like there is some kind of key hole.") }
+        player.queue { messageBox("You try to push the door open, but it won't budge.... It looks like there is some kind of key hole.") }
         return@on_obj_option
     }
     val key = player.inventory[keySlot]!!

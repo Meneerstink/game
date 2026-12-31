@@ -35,9 +35,20 @@ object Stalls {
             player.animate(Anims.REACH_OUT_GRAB)
             player.playSound(Sfx.PICK2)
             task.wait(waitTime)
+            // OSRS Wiki "Food Stall" and the four others of Ape Atoll: "Unlike most thievable stalls, the player has a chance to fail"; no guard comes.
+            if (misses(targetInfo, gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.THIEVING), player.world.random(255))) {
+                player.filterableMessage("You attempt to steal from the stall but you miss your chance...")
+                return
+            }
             handleSuccess(player, target, targetInfo)
         }
     }
+
+    fun misses(
+        targetInfo: StallTarget,
+        level: Int,
+        roll: Int,
+    ): Boolean = targetInfo.highChance > 0 && roll >= interpolate(targetInfo.lowChance, targetInfo.highChance, level)
 
     fun handleSuccess(
         player: Player,

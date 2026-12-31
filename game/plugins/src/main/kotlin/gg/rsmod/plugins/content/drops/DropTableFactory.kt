@@ -704,15 +704,39 @@ class TableBuilder(
         label: String? = DropTableNames.of(table),
         /** N614: rolls of the nested table per hit (OSRS Nechryael rare seed table = 2). */
         rolls: Int = 1,
+        /** One roll that gives this many of whatever it lands on (OSRS Sarachnis: 3 of the same rare seed), where [rolls] picks again each time. */
+        quantity: Int = 1,
     ) {
         val tab =
             DropTableBuilder(player, prng)
                 .apply(table)
                 .build()
                 .first()
+                .times(quantity)
 
         occupiedSlots += slots
         entries.add(Entry(occupiedSlots, DropEntry.TableDrop(tab, label, rolls)))
+    }
+
+    /** This table with every amount multiplied by [quantity]; the chances stay as they are. */
+    private fun DropTable.times(quantity: Int): DropTable {
+        if (quantity == 1) return this
+        fun Item.more() = Item(this, amount * quantity)
+        return copy(
+            entries =
+                entries.map { entry ->
+                    val drop =
+                        when (val d = entry.drop) {
+                            is DropEntry.ItemDrop -> DropEntry.ItemDrop(d.item.more())
+                            is DropEntry.MultiDrop -> DropEntry.MultiDrop(*d.items.map { it.more() }.toTypedArray())
+                            is DropEntry.ItemRangeDrop ->
+                                DropEntry.ItemRangeDrop(d.item, d.quantityRange.first * quantity..d.quantityRange.last * quantity, d.step * quantity)
+                            is DropEntry.TableDrop -> DropEntry.TableDrop(d.table.times(quantity), d.label, d.rolls)
+                            DropEntry.NothingDrop -> d
+                        }
+                    entry.copy(drop = drop)
+                }.toTypedArray(),
+        )
     }
 
     /**

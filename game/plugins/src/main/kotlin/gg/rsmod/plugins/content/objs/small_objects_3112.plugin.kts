@@ -1,6 +1,8 @@
 package gg.rsmod.plugins.content.objs
 
 import gg.rsmod.game.model.entity.DynamicObject
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
+import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
 import gg.rsmod.plugins.content.skills.agility.shortcut
 
@@ -52,11 +54,14 @@ shortcut(Objs.NET_14973, "Take-from") {
 
 // Swamp boaty at Mort'ton: "Board" was there, the quick option costs 10 coins (OSRS Wiki "Swamp Boaty"). Same landing as "Board".
 shortcut(6969, "Board ( Pay 10 )") {
-    if (player.inventory.remove(Items.COINS_995, 10, assureFullRemoval = true).hasFailed()) {
+    if (player.inventory.getItemCount(Items.COINS_995) < 10) {
         player.message("You need 10 coins to use the boat.")
         return@shortcut
     }
-    player.moveTo(Tile(3500, 3380))
+    // Deadman: the 7-second timer first; the fare is taken only when the boat leaves.
+    DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
+        if (player.inventory.remove(Items.COINS_995, 10, assureFullRemoval = true).hasSucceeded()) player.moveTo(Tile(3500, 3380))
+    }
 }
 
 // The other two church organs, played like the ones of Lumbridge and Seers' Village.

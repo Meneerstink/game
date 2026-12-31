@@ -11,7 +11,7 @@ import gg.rsmod.plugins.content.mechanics.doors.DoorCrossing
  * 2307/2308 (2998/2997,3931), pipe 65362 -> 2288 (3004,3938 south end / 3004,3948 north end), rope swing 64696 -> 2283 (3005,3952),
  * stepping stone 64699 -> 37704 (3001,3960), log 64698 -> 2297 (3001,3945), cliffside 65734 -> rocks 2328 (2993-2995,3936).
  *
- * Mechanism, levels (52 ridge, 49 the rest), experience, failure rolls (Darkan Agility.rollSuccess(150, 250) = [agilitySuccess]),
+ * Mechanism, levels (52 ridge, 49 the rest), experience, failure rolls (rope and log 200 to 250, stones 180 to 250 out of 256: OSRS Wiki success charts, 31-12; the ridge Darkan 150 to 250),
  * fall tiles and messages are Darkan's; damage is Darkan's 26.6% of the current life points (Darkan cap 200 = 20 here, this server
  * counts life points 1:1). Tick mapping as DarkanShortcuts.kt: the task starts at Darkan's T+1, a Darkan coroutine's FIRST
  * wait(n) is n - 1 ticks and every later one n; darkanForceMove resumes when its glide has ended.
@@ -150,7 +150,7 @@ on_obj_option(obj = Objs.ROPESWING_2283, option = "Swing-on") {
             walkToTile(player, Tile(3005, 3953))
             face(player, Direction.NORTH)
             animateLoc(world, target, 497)
-            if (agilitySuccess(player, 150, 250)) {
+            if (agilitySuccess(player, 200, 250)) {
                 darkanForceMove(player, Tile(target.tile.x, 3958), startCycles = 30, speedCycles = 90, anim = 751, direction = Direction.NORTH)
                 player.filterableMessage("You skillfully swing across the rope.")
                 player.wildernessXp(20.0)
@@ -181,7 +181,7 @@ on_obj_option(obj = Objs.STEPPING_STONE_37704, option = "Cross") {
         walkToTile(player, Tile(3002, 3960))
         player.message("You carefully start crossing the stepping stones...")
         for (i in 0..5) {
-            if (i == 3 && !agilitySuccess(player, 150, 250)) {
+            if (i == 3 && !agilitySuccess(player, 180, 250)) {
                 player.message("...You lose your footing and fall into the lava.")
                 player.animate(771)
                 wait(1)
@@ -208,7 +208,7 @@ on_obj_option(obj = Objs.LOG_BALANCE_2297, option = "Walk-across") {
     obstacle {
         walkToTile(player, Tile(3002, 3945))
         player.filterableMessage("You walk carefully across the slippery log...")
-        if (agilitySuccess(player, 150, 250)) {
+        if (agilitySuccess(player, 200, 250)) {
             walkOverTile(player, Tile(2994, 3945), Render.ROPE_BALANCE)
             wait(1)
             player.resetRenderAnimation()

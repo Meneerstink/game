@@ -14,6 +14,7 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.NpcSpecies
+import gg.rsmod.plugins.api.ext.getWildernessLevel
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.npc
 import gg.rsmod.plugins.api.ext.prepareAttack
@@ -125,7 +126,7 @@ object SlayerSuperiors {
     const val UNLOCK_NAME = "Bigger and Badder"
     val UNLOCK: AttributeKey<Boolean> get() = SlayerTaskTable.unlockKey(UNLOCK_NAME)
 
-    /** OSRS Wiki: 1/200 per task kill; 1/180 on a Wilderness task from Krystilia. */
+    /** OSRS Wiki: 1/200 per task kill; 1/180 in the Wilderness, on a task from any Slayer master. */
     const val CHANCE = 200
     const val KRYSTILIA_CHANCE = 180
 
@@ -144,8 +145,12 @@ object SlayerSuperiors {
     val INFERIOR = AttributeKey<Int>()
     private val ACTIVE = AttributeKey<WeakReference<Npc>>()
 
-    /** OSRS Wiki: the unique chance is 1/(200 - (S + 55)^2 / 125), S = the superior's Slayer level; the 8 slots split 3/3/1/1. */
-    fun uniqueTotal(superior: Superior): Int = Math.round(8.0 * (200.0 - (superior.slayerLevel + 55).let { it * it } / 125.0)).toInt()
+    /**
+     * OSRS Wiki "Superior slayer monster" (Mod Ash, 28 May 2020): two unique tables, each at 1/X with X = 200 - (S + 55)^2 / 125, S = the
+     * superior's Slayer level. The first is dust 7/16, mist 7/16, heart 2/16; the second the eternal gem 2/16, otherwise nothing. In
+     * sixteenths of X: 7 + 7 + 2 + 2 slots.
+     */
+    fun uniqueTotal(superior: Superior): Int = Math.round(16.0 * (200.0 - (superior.slayerLevel + 55).let { it * it } / 125.0)).toInt()
 
     fun registerDrops() {
         ROSTER.forEach { s ->
@@ -153,11 +158,11 @@ object SlayerSuperiors {
             DropTableFactory.register(DropTableFactory.build {
                 table("superior") {
                     total(total)
-                    obj(DUST_BATTLESTAFF, slots = 3)
-                    obj(MIST_BATTLESTAFF, slots = 3)
-                    obj(IMBUED_HEART, slots = 1)
-                    obj(ETERNAL_GEM, slots = 1)
-                    nothing(slots = total - 8)
+                    obj(DUST_BATTLESTAFF, slots = 7)
+                    obj(MIST_BATTLESTAFF, slots = 7)
+                    obj(IMBUED_HEART, slots = 2)
+                    obj(ETERNAL_GEM, slots = 2)
+                    nothing(slots = total - 18)
                 }
             }, s.id)
         }
@@ -169,7 +174,7 @@ object SlayerSuperiors {
      * A Slayer task kill by [player] himself (SlayerExt.handleDecrease): with Bigger and Badder there is a 1/200 chance the killed
      * [npc]'s superior appears where it died. False when nothing spawned.
      */
-    fun roll(player: Player, npc: Npc, krystilia: Boolean = player.attr[Krystilia.TASK] == true): Boolean {
+    fun roll(player: Player, npc: Npc, krystilia: Boolean = player.attr[Krystilia.TASK] == true || npc.tile.getWildernessLevel() > 0): Boolean {
         if (npc.id in BY_ID || npc.owner != null) return false
         if (player.attr[UNLOCK] != true) return false
         val superior = forInferior(npc.def.name) ?: return false

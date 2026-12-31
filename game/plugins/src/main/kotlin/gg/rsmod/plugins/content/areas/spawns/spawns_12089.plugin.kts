@@ -6,8 +6,8 @@
 spawn_npc(npc = Npcs.FISHING_SPOT_FROGSPAWN, x = 3050, z = 3704, direction = Direction.SOUTH, static = true)
 
 spawn_npc(npc = Npcs.FAT_TONY, x = 3037, z = 3707, walkRadius = 3, direction = Direction.WEST)
-spawn_item(item = Items.CHEESE, amount = 1, x = 3039, z = 3707, respawnCycles = 90)
-spawn_item(item = Items.TOMATO, amount = 1, x = 3039, z = 3706, respawnCycles = 90)
+spawn_item(item = Items.CHEESE, amount = 1, x = 3039, z = 3707, respawnCycles = 100)
+spawn_item(item = Items.TOMATO, amount = 1, x = 3039, z = 3706, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.BANDIT, x = 3024, z = 3696, walkRadius = 5) // N522 OSRS O0188 Bandit
 spawn_npc(npc = Npcs.BANDIT, x = 3029, z = 3701, walkRadius = 5) // N522 OSRS O0189 Bandit

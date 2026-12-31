@@ -97,17 +97,21 @@ on_obj_option(obj = Objs.WALL_SAFE, option = "crack") {
 
     // Queue the actions for cracking the safe
     player.queue {
-        // Determine if the player is successful in cracking the safe based on their thieving level
-        val success =
-            interpolate(
-                target.lowChance,
-                target.highChance,
-                gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.THIEVING),
-            ) > RANDOM.nextInt(255)
+        // OSRS Wiki "Wall safe (lobby)": 8 to 160 out of 256, 16 to 192 with a stethoscope in the inventory. Half of the misses is a trap, after the
+        // other half the next attempt follows by itself every 4 ticks.
+        val safe = player.getInteractingGameObj()
+        val listening = player.inventory.contains(Items.STETHOSCOPE)
+        val low = if (listening) 16 else target.lowChance
+        val high = if (listening) 192 else target.highChance
+        var success: Boolean
+        do {
+            success = interpolate(low, high, gg.rsmod.plugins.content.skills.summoning.SummoningBoosts.effectiveLevel(player, Skills.THIEVING)) > world.random(255)
 
-        // Play the safe-cracking animation
-        player.animate(Anims.CRACKING_SAFE)
-        wait(4)
+            // Play the safe-cracking animation
+            player.animate(Anims.CRACKING_SAFE)
+            wait(4)
+            if (!world.isSpawned(safe)) return@queue // somebody else emptied it meanwhile
+        } while (!success && world.random(1) == 0)
 
         // Check if the safe-cracking attempt was unsuccessful
         if (!success) {
@@ -129,7 +133,7 @@ on_obj_option(obj = Objs.WALL_SAFE, option = "crack") {
             player.interruptQueues()
         } else {
             // Handle the success scenario, including giving the player the loot from the safe
-            Stalls.handleSuccess(player, player.getInteractingGameObj(), target)
+            Stalls.handleSuccess(player, safe, target)
         }
     }
 }

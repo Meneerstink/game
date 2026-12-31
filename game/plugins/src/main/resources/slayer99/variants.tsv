@@ -5,12 +5,12 @@ ANKOU	ankou|dark ankou
 AQUANITES	aquanite
 ARAXYTES	araxyte
 AVIANSIE	aviansie|flight kilisa|flockleader geerin|kree'arra|wingman skree
-BANDIT	bandit|black heather|donny the lad|speedy keith
+BANDIT	bandit|black heather|donny the lad|guard bandit|speedy keith
 BANSHEE	banshee|screaming twisted banshee|twisted banshee
 BASILISKS	basilisk|monstrous basilisk
 BAT	albino bat|bat|death wing|giant bat
 BEAR	artio|bear cub|black bear|callisto|grizzly bear|grizzly bear cub
-BIRD	bird|chicken|chompy bird|duck|duckling|mounted terrorbird gnome|rooster|seagull|terrorbird|undead chicken|vulture
+BIRD	bird|chicken|chompy bird|duck|duckling|entrana firebird|mounted terrorbird gnome|oomlie bird|penguin|rooster|seagull|terrorbird|undead chicken|vulture
 BLACK_DEMON	balfrug kreeyath|black demon|porazdir|skotizo
 BLACK_DRAGON	baby black dragon|black dragon|brutal black dragon|king black dragon
 BLACK_KNIGHT	black knight
@@ -23,20 +23,20 @@ CAVE_CRAWLER	cave crawler
 CAVE_HORRORS	cave abomination|cave horror
 CAVE_KRAKEN	cave kraken|kraken
 CAVE_SLIME	cave slime
-CHAOS_DRUID	chaos druid|elder chaos druid
+CHAOS_DRUID	chaos druid|chaos druid warrior|elder chaos druid|salarin the twisted
 COCKATRICE	cockatrice
 COW	cow|cow calf|undead cow
-CRABS	crab|king sand crab|rock crab
-CRAWLING_HAND	crawling hand
+CRABS	crab|giant rock crab|king sand crab|rock crab
+CRAWLING_HAND	crawling hand|skeletal hand
 CROCODILES	crocodile
 DAGANNOTH	dagannoth|dagannoth fledgeling|dagannoth prime|dagannoth rex|dagannoth spawn|dagannoth supreme
 DARK_BEASTS	dark beast|night beast
 DARK_WARRIOR	dark warrior
 DESERT_LIZARD	desert lizard|lizard|small lizard|sulphur lizard
-DOG	guard dog|jackal|temple guardian|wild dog
+DOG	guard dog|jackal|shadow hound|temple guardian|wild dog
 DRAKES	drake
 DUST_DEVIL	dust devil
-DWARF	black guard|chaos dwarf|dwarf|dwarf gang member
+DWARF	black guard|black guard berserker|chaos dwarf|dwarf|dwarf gang member
 EARTH_WARRIOR	earth warrior
 ELVES	elf warrior|mourner
 ENT	ent
@@ -45,10 +45,10 @@ FIRE_GIANT	fire giant
 FLESH_CRAWLER	flesh crawler
 FROST_DRAGONS	frost dragon
 GARGOYLE	gargoyle|dusk
-GHOST	death wing|ghost|tortured soul
+GHOST	death wing|ghost|revenant cyclops|revenant dark beast|revenant demon|revenant dragon|revenant goblin|revenant hellhound|revenant hobgoblin|revenant imp|revenant knight|revenant maledictus|revenant ork|revenant pyrefiend|tortured soul
 GHOUL	ghoul
-GOBLIN	cave goblin guard|goblin|sergeant grimspike|sergeant steelwill|sergeant strongstack
-GREATER_DEMON	greater demon|k'ril tsutsaroth|skotizo|tstanon karlak
+GOBLIN	cave goblin guard|cave goblin miner|goblin|sergeant grimspike|sergeant steelwill|sergeant strongstack|skoblin|wormbrain
+GREATER_DEMON	greater demon|k'ril tsutsaroth|skotizo|tormented demon|tstanon karlak
 GREEN_DRAGON	brutal green dragon|elvarg|green dragon
 HARPIE_BUG_SWARMS	harpie bug swarm
 HELLHOUNDS	cerberus|hellhound
@@ -76,36 +76,36 @@ MONKEY	monkey|monkey archer|monkey guard|monkey zombie
 MOSS_GIANT	moss giant
 MUTATED_ZYGOMITES	mutated zygomite
 NECHRYAEL	greater nechryael|nechryael
-OGRES	enclave guard|ogre|ogre chieftain|ogress warrior
+OGRES	city guard|enclave guard|gorad|ogre|ogre chieftain|ogress warrior|skogre|zogre
 OTHERWORLDLY_BEINGS	otherworldly being
 PIRATE	pirate|zombie pirate
 PYREFIEND	flaming pyrelord|pyrefiend|pyrelord
-RATS	brine rat|crypt rat|dungeon rat|giant crypt rat|giant rat|rat
+RATS	blessed giant rat|brine rat|crypt rat|dungeon rat|giant crypt rat|giant rat|rat|zombie rat
 RED_DRAGONS	baby red dragon|brutal red dragon|red dragon
 ROCK_SLUG	rockslug
 ROGUE	rogue
-SCABARITES	locust rider|scarab|scarab mage|scarab swarm|scarabs
-SCORPION	king scorpion|scorpia|scorpia's guardian|scorpion
+SCABARITES	giant scarab|locust rider|scarab|scarab mage|scarab swarm|scarabs
+SCORPION	grave scorpion|king scorpion|scorpia|scorpia's guardian|scorpia's offspring|scorpion
 SEA_SNAKES	giant sea snake|sea snake hatchling|sea snake young
 SHADE	asyn shade|fiyr shade|loar shade|phrin shade|riyl shade|shade
 SHADOW_WARRIORS	shadow warrior
 SKELETAL_WYVERNS	skeletal wyvern
-SKELETON	calvar'ion|skeleton|skeleton fremennik|skeleton mage|skogre|vet'ion
+SKELETON	calvar'ion|giant skeleton|skeleton|skeleton brute|skeleton fremennik|skeleton heavy|skeleton hero|skeleton mage|skeleton thug|skeleton warlord|skoblin|skogre|undead one|vet'ion
 SMOKE_DEVILS	smoke devil|smokedevil|thermonuclear smoke devil
-SPIDER	araxyte|blessed spider|callisto|crypt spider|deadly red spider|giant crypt spider|giant spider|ice spider|jungle spider|poison spider|sarachnis|shadow spider|spider|spindel|temple spider|venenatis
+SPIDER	araxyte|blessed spider|crypt spider|deadly red spider|giant crypt spider|giant spider|ice spider|jungle spider|poison spider|sarachnis|shadow spider|spider|spindel|temple spider|venenatis
 SPIRITUAL_CREATURE	spiritual mage|spiritual ranger|spiritual warrior
 SUQAHS	suqah
 TERROR_DOGS	terror dog
-TROLLS	arrg|dad|ice troll|ice troll female|ice troll grunt|ice troll king|ice troll male|ice troll runt|mountain troll|river troll|troll|troll general
+TROLLS	arrg|berry|dad|ice troll|ice troll female|ice troll grunt|ice troll king|ice troll male|ice troll runt|kraka|mountain troll|pee hat|river troll|rock|stick|thrower troll|troll|troll general|troll spectator|twig
 TUROTH	turoth
 TZHAAR	tzhaar-hur|tzhaar-ket|tzhaar-mej|tzhaar-xil
-VAMPYRES	vampyre|vampyre juvinate|vyrewatch
+VAMPYRES	vampyre|vampyre juvenile|vampyre juvinate|vyrewatch
 WALL_BEASTS	wall beast
 WARPED_CREATURES	warped terrorbird|warped tortoise
 WEREWOLVES	werewolf
 WILDERNESS_BOSSES_DEMI_BOSSES	artio|callisto
 WOLF	big wolf|desert wolf|dire wolf|ice wolf|jungle wolf|white wolf|wolf
-ZOMBIE	armoured zombie|monkey zombie|undead chicken|undead cow|undead one|zogre|zombie|zombie pirate|zombie rat
+ZOMBIE	armoured zombie|monkey zombie|skogre|sorebones|undead chicken|undead cow|undead druid|undead one|zogre|zombie|zombie pirate|zombie rat|zombie swab
 WYRMS	wyrm
 HYDRAS	hydra|alchemical hydra
 WATERFIENDS	waterfiend

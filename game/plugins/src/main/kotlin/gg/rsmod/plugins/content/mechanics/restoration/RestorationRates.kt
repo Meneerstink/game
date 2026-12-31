@@ -79,6 +79,19 @@ object RestorationRates {
      */
     fun lifePointAmount(player: Player): Int = if (player.hasEquipped(EquipmentType.GLOVES, Items.REGEN_BRACELET)) 2 else 1
 
+    /**
+     * [life] natural Hitpoints up to the maximum, or [decay] back down when above it. OSRS Wiki "Hitpoints": "Boosted hitpoints
+     * levels above a player's maximum Hitpoints level decay at a rate of one per minute, identically to other temporary boosts";
+     * the regen bracelet and the Rapid prayers do not speed that up. They never decayed here until 31-12.
+     */
+    fun regenerateLife(player: Player, life: Int, decay: Int) {
+        val above = player.getCurrentLifepoints() - player.getMaximumLifepoints()
+        when {
+            above > 0 && decay > 0 -> player.alterLifepoints(-minOf(decay, above))
+            above < 0 && life > 0 -> player.alterLifepoints(life)
+        }
+    }
+
     /** Ticks until the next natural life point at the current rate (Regeneration Meter); -1 when the timer is not running. */
     fun ticksUntilLifeRestore(player: Player): Int {
         if (!player.timers.has(gg.rsmod.game.model.timer.STAT_RESTORE)) return -1

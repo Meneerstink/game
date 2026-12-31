@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.areas.ghorrock
 
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
+import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 import gg.rsmod.plugins.content.skills.agility.*
 
 /*
@@ -18,7 +20,9 @@ on_login {
     if (player.getVarbit(CANOE_STATE) != CANOE_READY) player.setVarbit(CANOE_STATE, CANOE_READY)
 }
 
-on_obj_option(obj = RELLEKKA_CANOE, option = "travel") { player.moveTo(Tile(2856, 3933, 0)) }
+on_obj_option(obj = RELLEKKA_CANOE, option = "travel") {
+    DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) { player.moveTo(Tile(2856, 3933, 0)) }
+}
 
 // The ice blocks in the west and east wall: Darkan carries the player 4 tiles along x, to the other side of the 3x3 block.
 val ICE_BLOCKS = listOf(47131, 47132) // what 47130 looks like, by varbit 6783

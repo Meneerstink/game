@@ -30,6 +30,9 @@ object NpcHpRegen {
     /** Donor vampyre_slayer_npcs.toml: npc.count_draynor regenRate = 5. */
     const val COUNT_DRAYNOR_RATE = 5
 
+    /** OSRS Wiki "Corporeal Beast/Strategies": it "regenerates each drained stat once every 20 ticks (12 seconds)". */
+    const val CORPOREAL_BEAST_RATE = 20
+
     /** Donor content/raids/toa/pack/.../toa_*.toml: regenRate = 0 for every one of these (OSRS ids, RuneLite gameval NpcID). */
     val TOA_NO_REGEN: Set<Int> =
         (
@@ -41,6 +44,7 @@ object NpcHpRegen {
         when {
             id in TOA_NO_REGEN -> 0
             id == Npcs.COUNT_DRAYNOR -> COUNT_DRAYNOR_RATE
+            id == Npcs.CORPOREAL_BEAST -> CORPOREAL_BEAST_RATE
             else -> DEFAULT_RATE
         }
 

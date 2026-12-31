@@ -239,6 +239,7 @@ object DeadmanEmblem {
             }
         }
         if (killer != null) {
+            gg.rsmod.plugins.content.mechanics.hud.TimerExpiry.teleblockKill(killer, victim)
             gg.rsmod.plugins.content.mechanics.deadman.BloodMoney.onJudgedKill(killer, victim, verdict)
             gg.rsmod.plugins.content.mechanics.pvp.Killstreaks.onJudgedKill(killer, victim, verdict)
             gg.rsmod.plugins.content.mechanics.pvp.KillGrace.grantForKill(killer, victim, verdict, victim.tile.isMulti(world))

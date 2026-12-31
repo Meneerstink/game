@@ -21,7 +21,7 @@ import gg.rsmod.plugins.content.combat.strategy.RangedCombatStrategy
  *
  * Void waterbirth_island.combat.toml: a ranged attack that looks like a Water Strike (projectile 2703,
  * impact gfx 2708, attack anim 2868, range 10), max hit 10, and every landed hit poisons the target for
- * 2 (impact_poison = 20). Novite Spinolyp.java agrees on the "magic-looking projectile with a 2-tick
+ * 6 (OSRS Wiki; the donor has impact_poison = 20, which is 2). Novite Spinolyp.java agrees on the "magic-looking projectile with a 2-tick
  * hit delay" shape but uses the pre-2010 projectile 94 and a 30 max hit that does not match a level-76
  * npc with 100 lifepoints, so Void's numbers are used. The attack rolls against Ranged defence, so
  * Protect from Missiles blocks it.
@@ -31,7 +31,7 @@ object SpinolypCombatScript : CombatScript() {
 
     private const val MAX_HIT = 10.0
     private const val ATTACK_ANIM = 2868
-    private const val POISON_DAMAGE = 20
+    private const val POISON_DAMAGE = 6 // OSRS Wiki "Spinolyp": poisonous "Yes (6)" (was 20)
     private const val RANGE = 10
 
     override suspend fun handleSpecialCombat(it: QueueTask) {

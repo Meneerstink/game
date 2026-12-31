@@ -13969,11 +13969,11 @@
 - id: 14228
   examine: "Shiny armour!"
 - id: 14229
-  examine: "Shiny armour!"
+  examine: "A White Knight proselyte."
 - id: 14230
-  examine: "Shiny armour!"
+  examine: "A White Knight acolyte."
 - id: 14231
-  examine: "Shiny armour!"
+  examine: "A White Knight partisan."
 - id: 14236
   examine: "It's huge and delicious!"
 - id: 14244
@@ -14743,7 +14743,7 @@
 - id: 15070
   examine: "That'll get your arachnophobia going..."
 - id: 15071
-  examine: "It's more scared of you than you are of it... right?"
+  examine: "I wonder if it's venomous..."
 - id: 15072
   examine: "Eek! A bear!"
 - id: 15073
@@ -17949,7 +17949,7 @@
 - id: 15399
   examine: "Am I losing my marbles?"
 - id: 15400
-  examine: "I don't ever want to visit that darker dimension..."
+  examine: "I don't want to ever visit that darker dimension..."
 - id: 15401
   examine: "A greater denizen of the Abyss."
 - id: 15402
@@ -17959,9 +17959,9 @@
 - id: 15404
   examine: "A ferocious Hydra!"
 - id: 15407
-  examine: "It quacks like a duck."
+  examine: "A dragon-like creature with no wings."
 - id: 15408
-  examine: "It quacks like a duck."
+  examine: "A dragon-like creature with no wings."
 - id: 15409
   examine: "A cold-blooded creature, partial to warmth."
 - id: 15415
@@ -18029,7 +18029,7 @@
 - id: 15462
   examine: "A magic axe with a mind of its own."
 - id: 15463
-  examine: "A one-eyed man eater."
+  examine: "A one-eyed woman eater."
 - id: 15464
   examine: "A one-eyed man eater."
 - id: 15469
@@ -18075,9 +18075,9 @@
 - id: 15502
   examine: "He's set up a telescope pointing deep into the swamp."
 - id: 15506
-  examine: "A slithering serpent spawn of Zulrah."
+  examine: "Spawn of Zulrah."
 - id: 15507
-  examine: "A slithering serpent spawn of Zulrah."
+  examine: "Spawn of Zulrah."
 - id: 15508
   examine: "A slithering serpent spawn of Zulrah."
 - id: 15510
@@ -18099,7 +18099,7 @@
 - id: 15520
   examine: "A tortured soul, summoned from the river to do the bidding of Cerberus."
 - id: 15521
-  examine: "How.... is it walking?"
+  examine: "We'll fight, until world's end."
 - id: 15527
   examine: "A pirate, a seemingly intoxicated one."
 - id: 15528
@@ -18115,7 +18115,7 @@
 - id: 15540
   examine: "The Sire has temporarily lost control of the tentacle."
 - id: 15543
-  examine: "Aww, cute."
+  examine: "A juvenile spawn."
 - id: 15544
   examine: "Aww, cute."
 - id: 15547
@@ -18123,7 +18123,7 @@
 - id: 15548
   examine: "The Abyss stares back."
 - id: 15564
-  examine: "Well, there's something you don't see every day."
+  examine: "Stay away from smoke, kids."
 - id: 15565
   examine: "You probably shouldn't sell him life insurance."
 - id: 15590

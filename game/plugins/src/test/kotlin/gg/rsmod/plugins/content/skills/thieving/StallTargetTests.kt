@@ -1,8 +1,10 @@
 package gg.rsmod.plugins.content.skills.thieving
 
 import gg.rsmod.plugins.content.skills.thieving.stalls.StallTarget
+import gg.rsmod.plugins.content.skills.thieving.stalls.Stalls
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Audit 30-12: the market stalls against the table of the OSRS Wiki ("Stall", rebalanced 8 May 2024): level, experience, restock ticks. */
@@ -39,5 +41,19 @@ class StallTargetTests {
         listOf(StallTarget.BakerStall, StallTarget.SilkStall, StallTarget.FurStall, StallTarget.SilverStall, StallTarget.SpiceStall, StallTarget.GemStall)
             .forEach { assertTrue(it.guards.isNotEmpty(), it.name) }
         listOf(StallTarget.MagicStall, StallTarget.ScimitarStall, StallTarget.CraftingStall).forEach { assertTrue(it.guards.isEmpty(), it.name) }
+    }
+
+    /** Night run 31-12: the "Skilling success chart" of the five stall pages; no other stall can be missed. */
+    @Test
+    fun `only the stalls of Ape Atoll can be missed, at the chance of their wiki chart`() {
+        val charts =
+            mapOf(
+                StallTarget.CraftingStall to (128 to 512), StallTarget.MonkeyGeneralStall to (128 to 512), StallTarget.MonkeyFoodStall to (200 to 480),
+                StallTarget.MagicStall to (20 to 180), StallTarget.ScimitarStall to (20 to 180), StallTarget.WallSafe to (8 to 160),
+            )
+        StallTarget.values().forEach { assertEquals(charts[it] ?: (0 to 0), it.lowChance to it.highChance, it.name) }
+        assertTrue(Stalls.misses(StallTarget.MagicStall, 65, 200))
+        assertFalse(Stalls.misses(StallTarget.MagicStall, 65, 100))
+        assertFalse(Stalls.misses(StallTarget.SilkStall, 20, 255))
     }
 }

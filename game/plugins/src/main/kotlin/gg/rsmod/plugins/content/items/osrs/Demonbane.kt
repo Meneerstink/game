@@ -77,6 +77,8 @@ object Demonbane {
             // DONORS-HERCONTROLE-ALLES-1712 (18-12): the OSRS Wiki DPS calculator monster data (weirdgloop osrs-dps-calc
             // cdn/json/monsters.json, attribute 'demon') also lists these four; osrsbox missed them.
             "agrith naar", "blood reaver", "chronozon", "nezikchened",
+            // Night run 31-12: the vents of the Abyssal Sire carry the wiki's demon attribute as well ("Respiratory system").
+            "respiratory system",
         )
 
     fun isDemonName(name: String): Boolean = name.trim().lowercase() in DEMON_NAMES

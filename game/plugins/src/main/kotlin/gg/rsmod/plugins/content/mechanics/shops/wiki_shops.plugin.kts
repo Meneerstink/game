@@ -68,4 +68,6 @@ on_world_init_late {
         }
     }
     println("wiki_shops: created $created shops, bound $bound keepers.")
+    // The last shops exist now: hand-written, bulk and these.
+    if (ShopRestock.FILE.isFile) println("shop restock: ${ShopRestock.apply(ShopRestock.load(ShopRestock.FILE), world::getShop)} rows follow the OSRS Wiki.")
 }

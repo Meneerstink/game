@@ -4,15 +4,15 @@ package gg.rsmod.plugins.content.areas.spawns
  * Lumbridge Castle Region
  */
 
-spawn_item(item = Items.MIND_RUNE, amount = 1, x = 3206, z = 3208, respawnCycles = 90)
-spawn_item(item = Items.BRONZE_ARROW, amount = 1, x = 3205, z = 3227, respawnCycles = 160)
+spawn_item(item = Items.MIND_RUNE, amount = 1, x = 3206, z = 3208, respawnCycles = 100)
+spawn_item(item = Items.BRONZE_ARROW, amount = 1, x = 3205, z = 3227, respawnCycles = 100)
 spawn_item(item = Items.KNIFE, amount = 1, x = 3205, z = 3212, respawnCycles = 100)
 spawn_item(item = Items.KNIFE, amount = 1, x = 3224, z = 3202, respawnCycles = 100)
-spawn_item(item = Items.IRON_DAGGER, amount = 1, x = 3248, z = 3245, respawnCycles = 200)
-spawn_item(item = Items.BRONZE_DAGGER, amount = 1, x = 3213, z = 3216, height = 1, respawnCycles = 210)
-spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3229, z = 3223, height = 2, respawnCycles = 210)
-spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3229, z = 3215, height = 2, respawnCycles = 210)
-spawn_item(item = Items.LOGS, amount = 1, x = 3208, z = 3225, height = 2, respawnCycles = 280)
+spawn_item(item = Items.IRON_DAGGER, amount = 1, x = 3248, z = 3245, respawnCycles = 500)
+spawn_item(item = Items.BRONZE_DAGGER, amount = 1, x = 3213, z = 3216, height = 1, respawnCycles = 100)
+spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3229, z = 3223, height = 2, respawnCycles = 100)
+spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3229, z = 3215, height = 2, respawnCycles = 100)
+spawn_item(item = Items.LOGS, amount = 1, x = 3208, z = 3225, height = 2, respawnCycles = 100)
 spawn_item(item = Items.BOWL, amount = 1, x = 3208, z = 3214, respawnCycles = 100)
 spawn_item(item = Items.EMPTY_POT, amount = 1, x = 3209, z = 3214, respawnCycles = 100)
 spawn_item(item = Items.JUG, amount = 1, x = 3211, z = 3212, respawnCycles = 100)

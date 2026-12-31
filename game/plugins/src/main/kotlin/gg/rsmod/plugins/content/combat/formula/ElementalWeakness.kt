@@ -13,7 +13,7 @@ import java.nio.file.Paths
  *   accuracy."
  * - Max hit: "⌊⌊Base Max×(1+Magic Damage%)⌋×(1+Slayer or Salve%)⌋+⌊Base Max×Elemental Weakness%⌋" - added after every other source.
  * - Only standard-spellbook strike, bolt, blast, wave and surge spells count (not god spells, not Ancient Magicks).
- * Data: data/cfg/elemental_weakness.tsv (wiki infobox_monster, by monster name).
+ * Data: data/cfg/elemental_weakness.tsv (wiki infobox_monster, by monster name; by npc id where the variants of a name differ).
  */
 object ElementalWeakness {
     enum class Element { AIR, WATER, EARTH, FIRE }
@@ -24,17 +24,22 @@ object ElementalWeakness {
 
     fun load(path: Path = Paths.get("./data/cfg/elemental_weakness.tsv")) {
         if (!Files.exists(path)) return
-        table =
-            Files.readAllLines(path).asSequence()
+        val (ids, names) =
+            Files.readAllLines(path)
                 .filter { it.isNotBlank() && !it.startsWith("#") }
                 .map { it.split('\t') }
                 .filter { it.size >= 3 }
-                .mapNotNull { (name, element, percent) ->
-                    val e = Element.values().firstOrNull { it.name == element.trim().uppercase() } ?: return@mapNotNull null
-                    name.lowercase() to Weakness(e, percent.trim().toInt())
-                }
-                .toMap()
+                .partition { it[0].toIntOrNull() != null }
+        table = names.mapNotNull { row -> weakness(row)?.let { row[0].lowercase() to it } }.toMap()
+        // A row that starts with an npc id: that variant only. What the code sets for an npc itself stays.
+        ids.forEach { row ->
+            val id = row[0].toInt()
+            if (!idOverrides.containsKey(id)) idOverrides[id] = weakness(row)
+        }
     }
+
+    private fun weakness(row: List<String>): Weakness? =
+        Element.values().firstOrNull { it.name == row[1].trim().uppercase() }?.let { Weakness(it, row[2].trim().toInt()) }
 
     val size: Int get() = table.size
 
@@ -66,12 +71,16 @@ object ElementalWeakness {
     /** Present-but-null marker for [INSTANCE] (attribute maps cannot hold a "present null"). */
     val INSTANCE_NONE = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
 
+    /** What [target] is weak to right now, null when nothing (players never are). */
+    fun weaknessOf(target: Pawn): Weakness? {
+        if (target !is Npc || target.attr[INSTANCE_NONE] == true) return null
+        return target.attr[INSTANCE] ?: of(target.id, target.def.name)
+    }
+
     /** The weakness percentage [spell] exploits on [target], 0 when none applies. */
     fun percent(target: Pawn, spell: CombatSpell?): Int {
-        if (target !is Npc) return 0
         val element = elementOf(spell) ?: return 0
-        if (target.attr[INSTANCE_NONE] == true) return 0
-        val weakness = target.attr[INSTANCE] ?: of(target.id, target.def.name) ?: return 0
+        val weakness = weaknessOf(target) ?: return 0
         return if (weakness.element == element) weakness.percent else 0
     }
 }

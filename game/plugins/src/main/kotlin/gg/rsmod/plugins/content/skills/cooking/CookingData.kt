@@ -230,15 +230,15 @@ enum class CookingData(
         lowChance = 70,
         highChance = 255,
     ),
-    // SKILLS-OSRS-GATEN/08: OSRS Wiki Poison karambwan: cooking a raw karambwan with the 'poison' choice, Cooking 1, 80 xp, never burns.
+    // SKILLS-OSRS-GATEN/08: OSRS Wiki Poison karambwan: cooking a raw karambwan with the 'poison' choice, Cooking 1, 80 xp, the burn chance of a normal one (70/255).
     // Same raw item as KARAMBWAN, so it is kept out of [cookingDefinitions] and offered next to it in the cook menu.
     POISON_KARAMBWAN(
         raw = Items.RAW_KARAMBWAN,
         cooked = Items.POISON_KARAMBWAN,
-        burnt = Items.POISON_KARAMBWAN,
+        burnt = Items.BURNT_KARAMBWAN,
         levelRequirement = 1,
         experience = 80.0,
-        lowChance = 255,
+        lowChance = 70,
         highChance = 255,
     ),
     SEA_TURTLE(
@@ -317,6 +317,8 @@ enum class CookingData(
         experience = 80.0,
         lowChance = 93,
         highChance = 444,
+        rangeLowChance = 85,
+        rangeHighChance = 428,
     ),
     FAT_SNAIL(
         raw = Items.FAT_SNAIL,
@@ -455,17 +457,18 @@ enum class CookingData(
         burnt = Items.BURNT_CURRY,
         levelRequirement = 60,
         experience = 280.0,
-        lowChance = 68,
-        highChance = 392,
+        lowChance = 38, // OSRS Wiki chart; 68/392 is the stew's
+        highChance = 332,
     ),
+    // OSRS Wiki Nettle tea: "Players may accidentally let the water boil over, returning an empty bowl"; never again from level 54.
     NETTLE_TEA(
         raw = Items.NETTLEWATER,
         cooked = Items.NETTLE_TEA,
-        burnt = Items.NETTLEWATER,
+        burnt = Items.BOWL,
         levelRequirement = 20,
         experience = 52.0,
-        lowChance = 255,
-        highChance = 255,
+        lowChance = 78,
+        highChance = 412,
     ),
     // Wiki Cup of hot water / Bowl of hot water: a cup (bowl) of water heated on a range or fire, no level, no experience, never fails.
     // The cup of hot water is the base of Guthix rest (herb_tea.plugin.kts, One Small Favour).
@@ -644,8 +647,10 @@ enum class CookingData(
         burnt = Items.BURNT_MEAT,
         levelRequirement = 1,
         experience = 40.0,
-        lowChance = 30,
-        highChance = 253,
+        lowChance = 40,
+        highChance = 252,
+        rangeLowChance = 30,
+        rangeHighChance = 253,
     ),
     // OSRS Wiki Lava eel: Cooking 53, 30 xp, never burns (friendscape cooking_lava_eel 256/256).
     LAVA_EEL(

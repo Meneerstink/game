@@ -9,6 +9,8 @@ import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.Entity
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.*
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate
+import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -277,7 +279,25 @@ object ObjectTeleports {
         return false
     }
 
+    /**
+     * A boat or canoe instead of a door or a ladder. Deadman (OSRS Wiki): non-teleport transport always opens the 7-second timer first, as
+     * every charter, ferry and carpet does; the boats of this table left at once (night run 31-12).
+     */
+    internal fun isTransport(entry: Entry): Boolean = normalise(entry.option) in setOf("travel", "board")
+
     private fun travel(
+        player: Player,
+        name: String,
+        entry: Entry,
+    ) {
+        if (isTransport(entry)) {
+            DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) { go(player, name, entry) }
+        } else {
+            go(player, name, entry)
+        }
+    }
+
+    private fun go(
         player: Player,
         name: String,
         entry: Entry,

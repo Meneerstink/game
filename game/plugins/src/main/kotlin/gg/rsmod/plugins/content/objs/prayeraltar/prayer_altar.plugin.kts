@@ -30,7 +30,7 @@ ALTARS_PRAY_AT.forEach { altar ->
             player.animate(Anims.ALTAR_PRAY)
             player.filterableMessage("You recharge your Prayer points.")
             player.playSound(Sfx.PRAYER_RECHARGE)
-            Prayers.rechargePrayerPoints(player)
+            PrayerAltars.recharge(player, altar, player.getInteractingGameObj().tile)
             if (altar == FeroxObjects.ALTAR) {
                 // N463 (owner 2026-10-31): the Ruinous Powers are the third book, chosen here like the other two.
                 when (options("Use Normal Prayers.", "Use Ancient Curses.", "Use Ruinous Powers.", "Change my spellbook.", "Keep my books.")) {
@@ -68,7 +68,7 @@ world.plugins.bindObjectFallback { player, obj, opt ->
         player.animate(Anims.ALTAR_PRAY)
         player.filterableMessage("You recharge your Prayer points.")
         player.playSound(Sfx.PRAYER_RECHARGE)
-        Prayers.rechargePrayerPoints(player)
+        PrayerAltars.recharge(player, obj.id, obj.tile)
     }
     true
 }
@@ -78,7 +78,7 @@ ALTARS_PRAY.forEach { altar ->
             player.animate(Anims.ALTAR_PRAY)
             player.filterableMessage("You recharge your Prayer points.")
             player.playSound(Sfx.PRAYER_RECHARGE)
-            Prayers.rechargePrayerPoints(player)
+            PrayerAltars.recharge(player, altar, player.getInteractingGameObj().tile)
         }
     }
 }

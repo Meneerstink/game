@@ -1,7 +1,7 @@
 package gg.rsmod.plugins.content.areas.spawns
 
-spawn_item(item = Items.SMALL_FISHING_NET, amount = 1, x = 3245, z = 3155, respawnCycles = 160)
-spawn_item(item = Items.SMALL_FISHING_NET, amount = 1, x = 3244, z = 3159, respawnCycles = 160)
+spawn_item(item = Items.SMALL_FISHING_NET, amount = 1, x = 3245, z = 3155, respawnCycles = 100)
+spawn_item(item = Items.SMALL_FISHING_NET, amount = 1, x = 3244, z = 3159, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.GIANT_RAT, x = 3212, z = 3191, walkRadius = 4, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.GIANT_RAT, x = 3207, z = 3192, walkRadius = 4, direction = Direction.NORTH_EAST)

@@ -64,7 +64,7 @@ fun stateLine(p: Player): String {
             .joinToString(",") { n -> "${n.id}#${n.index}@${n.tile.x},${n.tile.z} hp=${n.getCurrentLifepoints()} t=${who(n.getCombatTarget())}" }
     val seq = if (TestLib.watched(p)) TestLib.events(p, Long.MAX_VALUE).first else -1
     return "tick=${w.currentCycle} ${p.username}@${t.x},${t.z},${t.height} stand=${TestLib.standable(w, t)} wild=${t.getWildernessLevel()} multi=${t.isMulti(w)}" +
-        " hp=${p.getCurrentLifepoints()}/${p.getMaximumLifepoints()} pray=${s.getCurrentLevel(5)}/${s.getMaxLevel(5)} run=${p.runEnergy.toInt()}" +
+        " hp=${p.getCurrentLifepoints()}/${p.getMaximumLifepoints()} pray=${p.getCurrentPrayerPoints()}/${p.getMaximumPrayerPoints()} run=${p.runEnergy.toInt()}" +
         " book=$book prayers=[$active] lock=${internals["lock"]} queues=[${internals["queues"]}] path=[${internals["path"]?.take(80)}]" +
         // N559 D15 (07-12): the skull state, so a scenario can prove the skull is recalculated at respawn.
         " skull=${gg.rsmod.plugins.content.mechanics.pvp.PvpSkull.isSkulled(p)}" +

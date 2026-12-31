@@ -4,7 +4,7 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia <https://github.com/alycii>
  */
 
-spawn_item(item = Items.SEAWEED, amount = 1, x = 2864, z = 3195, respawnCycles = 180)
+spawn_item(item = Items.SEAWEED, amount = 1, x = 2864, z = 3195, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.RAT, x = 2821, z = 3170, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.SCORPION, x = 2870, z = 3166, walkRadius = 5, direction = Direction.WEST)

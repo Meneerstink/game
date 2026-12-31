@@ -2,7 +2,7 @@ package gg.rsmod.plugins.content.skills.cooking
 
 /**
  * Nettle tea chain: bowl_of_water+nettles -> nettle_water (no xp), then nettle_water is boiled
- * on a fire/range via CookingData.NETTLE_TEA -> nettle_tea (guaranteed success, no burn). Ported
+ * on a fire/range via CookingData.NETTLE_TEA -> nettle_tea (it can boil over, OSRS Wiki). Ported
  * from Donors/void data/skill/cooking/cooking.recipes.toml [nettle_water] and cooking.tables.toml
  * [.nettle_water]. Milky nettle tea / cup variants are Ghosts Ahoy quest-only steps (not yet
  * implemented) and are deferred with that quest.

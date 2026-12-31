@@ -4,10 +4,10 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia <https://github.com/alycii>
  */
 
-spawn_item(item = Items.WOODEN_SHIELD, amount = 1, x = 3217, z = 3514, respawnCycles = 45)
+spawn_item(item = Items.WOODEN_SHIELD, amount = 1, x = 3217, z = 3514, respawnCycles = 50)
 spawn_item(item = Items.BUCKET, amount = 1, x = 3221, z = 3497, height = 1, respawnCycles = 100)
 spawn_item(item = Items.BUCKET, amount = 1, x = 3222, z = 3491, height = 1, respawnCycles = 100)
-spawn_item(item = Items.PIE_DISH, amount = 1, x = 3222, z = 3494, respawnCycles = 120)
+spawn_item(item = Items.PIE_DISH, amount = 1, x = 3222, z = 3494, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.FATHER_LAWRENCE, x = 3252, z = 3485, walkRadius = 5, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.KING_ROALD, x = 3220, z = 3471, walkRadius = 3, direction = Direction.SOUTH)

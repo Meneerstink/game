@@ -156,11 +156,13 @@ object CatacombsMonsters {
     fun besideTile(pawn: Pawn): Tile? =
         listOf(0 to -1, -1 to 0, 0 to 1, 1 to 0).shuffled().map { (x, z) -> pawn.tile.transform(x, z) }.firstOrNull { !pawn.world.collision.isClipped(it) }
 
-    /** Abyssal demons now and then put themselves or their target next to the other (OSRS Wiki 'Abyssal demon'). */
+    /**
+     * Abyssal demons now and then put themselves or their target next to the other. OSRS Wiki "Abyssal demon" (Mod Ash): each hit, also
+     * one of 0, is "a 1/6 chance of teleporting themselves, and if that fails they call a 1/3 chance of teleporting the player".
+     */
     fun abyssalTeleport(npc: Npc, target: Pawn) {
         val world = npc.world
-        if (world.random(5) != 0) return
-        val moves = if (world.random(1) == 0) npc else target
+        val moves = if (world.random(5) == 0) npc else if (world.random(2) == 0) target else return
         val to = besideTile(if (moves === npc) target else npc) ?: return
         if (!moves.lock.canMove() || (moves is Player && !moves.lock.canTeleport())) return
         world.spawn(gg.rsmod.game.model.TileGraphic(tile = to, id = 409, height = 0))

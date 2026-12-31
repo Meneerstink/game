@@ -33,6 +33,14 @@ import kotlin.test.assertTrue
  */
 class ObjectTeleportsTests {
     @Test
+    fun `the boats and canoes of the table wait for the Deadman timer, doors and ladders do not`() {
+        ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+        val transport = ObjectTeleports.all().filter(ObjectTeleports::isTransport)
+        assertTrue(transport.map { it.id }.containsAll(listOf(42858, 6970, 6969, 17955, 21175)), "$transport")
+        assertTrue(transport.none { it.name.orEmpty().contains("ladder") || it.name.orEmpty().contains("stairs") }, "$transport")
+    }
+
+    @Test
     fun `a landing on a blocked tile becomes the free tile under the player, else the nearest free one`() {
         val to = Tile(3049, 3208, 0)
         val from = Tile(3048, 3207, 1)

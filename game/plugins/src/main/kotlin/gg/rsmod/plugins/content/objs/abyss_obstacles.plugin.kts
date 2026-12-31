@@ -47,10 +47,10 @@ val PICKAXE_SWING_LOW =
         PickaxeType.ADAMANT to 628, PickaxeType.RUNE to 624, PickaxeType.DRAGON to 12189,
     )
 
-/** Void `Level.success(level, 2..100)`: the chance climbs from 2 at level 1 to 100 at level 99, out of 256. */
+/** OSRS Wiki, the charts of "Rock (Abyss)", "Tendrils (Abyss)", "Boil", "Eyes (Abyss)" and "Gap (Abyss)" (31-12): 0 to 255 out of 256; it was Void's 2 to 100. */
 fun abyssSuccess(p: Player, skill: Int): Boolean {
     val level = p.skills.getCurrentLevel(skill).coerceIn(1, 99)
-    val chance = (2 * (99 - level) + 100 * (level - 1)) / 98
+    val chance = 1 + 255 * (level - 1) / 98
     return chance > ThreadLocalRandom.current().nextInt(256)
 }
 

@@ -4,9 +4,9 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia <https://github.com/alycii>
  */
 
-spawn_item(item = Items.LIT_CANDLE, amount = 1, x = 3208, z = 3395, height = 1, respawnCycles = 60)
-spawn_item(item = Items.KNIFE, amount = 1, x = 3218, z = 3416, height = 1, respawnCycles = 120)
-spawn_item(item = Items.SPADE, amount = 1, x = 3218, z = 3412, height = 1, respawnCycles = 90)
+spawn_item(item = Items.LIT_CANDLE, amount = 1, x = 3208, z = 3395, height = 1, respawnCycles = 100)
+spawn_item(item = Items.KNIFE, amount = 1, x = 3218, z = 3416, height = 1, respawnCycles = 100)
+spawn_item(item = Items.SPADE, amount = 1, x = 3218, z = 3412, height = 1, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.MAN, x = 3237, z = 3404, walkRadius = 5, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.MAN, x = 3237, z = 3408, walkRadius = 5, direction = Direction.NORTH_WEST)

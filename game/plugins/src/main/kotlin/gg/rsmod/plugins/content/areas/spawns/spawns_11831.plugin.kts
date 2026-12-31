@@ -3,8 +3,8 @@
  * @author Harley Gilpin <https://github.com/HarleyGilpin>
  */
 /** REGION: 11831 **/
-spawn_item(item = Items.SKULL, amount = 1, x = 2977, z = 3527, respawnCycles = 90)
-spawn_item(item = Items.SKULL, amount = 1, x = 2978, z = 3531, respawnCycles = 90)
+spawn_item(item = Items.SKULL, amount = 1, x = 2977, z = 3527, respawnCycles = 100)
+spawn_item(item = Items.SKULL, amount = 1, x = 2978, z = 3531, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.DARK_WIZARD_174, x = 2976, z = 3570, walkRadius = 5) // N522 OSRS O0001 Dark wizard
 spawn_npc(npc = Npcs.DARK_WIZARD, x = 2977, z = 3565, walkRadius = 5) // N522 OSRS O0002 Dark wizard

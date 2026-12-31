@@ -29,7 +29,7 @@ suspend fun monkDialogue(it: QueueTask) {
     )
     it.chatNpc(
         "so our prayers seem to have less effect down there. Oh,",
-        "also, you wont be able to come back this way -  This",
+        "also, you won't be able to come back this way -  This",
         "ladder only goes one way",
         npc = Npcs.CAVE_MONK,
     )

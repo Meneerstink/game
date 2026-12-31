@@ -81,7 +81,7 @@ class NpcAttacksTests {
     }
 
     @Test
-    fun `Kalphite Queen attacks equal Void kalphite combat toml`() {
+    fun `Kalphite Queen attacks equal Void kalphite combat toml with the OSRS rules`() {
         val kq = assertNotNull(NpcAttacks.rowFor(Npcs.KALPHITE_QUEEN))
         val attacks = kq.attacks.associateBy { it.id }
         assertEquals(setOf("melee", "claws", "range", "magic"), attacks.keys)
@@ -92,7 +92,16 @@ class NpcAttacksTests {
         attacks.getValue("range").let {
             assertEquals(10, it.range)
             assertEquals(288, it.projectiles.single().id) // kaplhite_queen_spines
-            assertEquals("kalphite_queen_lair", it.multiTargetArea?.name) // spines hit everyone in the lair
+            // OSRS Wiki: "If there are players close to the person being targeted with this attack they will also be hit".
+            assertEquals(Triple(null, 1, 1), Triple(it.multiTargetArea, it.multiTargetRadius, it.multiRadius))
+            assertEquals(listOf("prayer" to 1), it.drains.map { d -> d.skill to d.max })
+        }
+        // OSRS Wiki: "Her Magic and Ranged attacks will always land as successful hits", both forms; magic "bounces from player to player".
+        for (id in listOf(Npcs.KALPHITE_QUEEN, Npcs.KALPHITE_QUEEN_1160)) {
+            NpcAttacks.rowFor(id)!!.attacks.forEach {
+                assertEquals(it.id != "range" && it.id != "magic", it.hits.single().accuracyRoll, "$id ${it.id}")
+                assertEquals(if (it.id == "magic") 1 else 0, it.chainRadius, "$id ${it.id}")
+            }
         }
         attacks.getValue("magic").let {
             assertEquals(listOf(278), it.gfx.map { g -> g.id }) // lightning cast
@@ -165,7 +174,7 @@ class NpcAttacksTests {
         listOf(
             "KalphiteQueenCombatScript", "KingBlackDragonCombatScript", "DragonCombatScript", "DagannothKingsCombatScript",
             "ChaosElementalCombatScript", "MetalDragonCombatScript", "FrostDragonCombatScript", "SkeletalWyvernCombatScript",
-            "SpinolypCombatScript",
+            "SpinolypCombatScript", "AberrantSpectreCombatScript", "CockatriceCombatScript", "BansheeCombatScript", "BloodveldCombatScript",
         ).forEach { script -> assertFalse(binding.contains("on_npc_combat(*$script.ids)"), "$script is still bound") }
         val generals = String(Files.readAllBytes(root.resolve(Paths.get("areas", "godwars", "godwars_generals.plugin.kts"))))
         assertFalse(generals.contains("on_npc_combat("), "God Wars generals still bound to scripts")
@@ -252,20 +261,60 @@ class NpcAttacksTests {
     }
 
     @Test
-    fun `KBD breath effects equal OpenRune KingBlackDragon kt - 1 in 3 per landed breath`() {
-        // OpenRune content/bosses/kbd/KingBlackDragon.kt:32-79 (WILDY-BAZEN-1512/10).
+    fun `Dagannoth Prime hits the players beside his target, Supreme those within three tiles`() {
+        // OSRS Wiki "Dagannoth Prime": "hits in a 3x3 radius around his target"; "Dagannoth Supreme": "any player standing within the 6x6 area around his target".
+        for ((id, radius) in mapOf(Npcs.DAGANNOTH_PRIME to 1, Npcs.DAGANNOTH_SUPREME to 3, Npcs.DAGANNOTH_REX to 0)) {
+            assertEquals(radius to radius, NpcAttacks.rowFor(id)!!.attacks.single().let { it.multiTargetRadius to it.multiRadius }, "$id")
+        }
+    }
+
+    @Test
+    fun `Elvarg, spinolyps, wyverns, mithril dragons and Kree'arra attack as on the OSRS Wiki`() {
+        fun attacks(id: Int) = NpcAttacks.rowFor(id)!!.attacks.associateBy { it.id }
+        assertEquals(10, attacks(742).getValue("dragonfire").range, "Elvarg does not need to be within melee distance to use her dragonfire")
+        // Mod Ash: "Both attacks roll the ranged accuracy against your ranged defence, but one deals magic damage and drains prayer".
+        val spinolyp = attacks(2892)
+        assertEquals(setOf("magic", "ranged"), spinolyp.keys)
+        assertTrue(spinolyp.values.all { it.hits.single().defence == "range" })
+        assertEquals(0 to 60, spinolyp.getValue("magic").poison to spinolyp.getValue("ranged").poison)
+        assertEquals(listOf("prayer"), spinolyp.getValue("magic").drains.map { it.skill })
+        assertEquals(7, attacks(3068).getValue("ice_breath").effectChanceProtected)
+        // 60 % melee and 40 % magic beside it, else half ranged and half magic; a fifth of either becomes dragonfire.
+        val mithril = NpcAttacks.rowFor(5363)!!.attacks
+        fun share(near: Boolean) = mithril.filter { if (near) it.condition != "beyond_melee" else it.id != "melee" }.groupBy { it.id.removeSuffix("_far") }.mapValues { (_, v) -> v.sumOf { it.chance } }
+        assertEquals(mapOf("melee" to 60, "dragonfire" to 8, "magic" to 32), share(near = true))
+        assertEquals(mapOf("dragonfire" to 20, "magic" to 40, "range" to 40), share(near = false))
+        assertEquals("untargeted", attacks(Npcs.KREEARRA).getValue("melee").condition)
+    }
+
+    @Test
+    fun `Slayer monsters without the right equipment hit as on the OSRS Wiki`() {
+        fun attacks(id: Int) = NpcAttacks.rowFor(id)!!.attacks.associateBy { it.id }
+        fun sure(id: Int, section: String) = attacks(id).getValue(section).hits.single().let { if (it.accuracyRoll) -1 else it.max / 10 }
+        assertEquals(6, sure(1612, "scream"), "banshee without earmuffs")
+        assertEquals(16, sure(1624, "special"), "dust devil without a facemask always hits 16")
+        assertEquals(11, sure(1620, "piercing_gaze"), "cockatrice without a mirror shield")
+        assertEquals(14, sure(1604, "special"), "aberrant spectre without a nose peg always hits, also through protection prayers")
+        assertEquals("damage", attacks(2850).getValue("disease").hits.single().offense, "fever spider without slayer gloves: 12.5% of the Hitpoints level")
+        assertEquals("damage", attacks(4355).getValue("special").hits.single().offense, "cave horror without a witchwood icon: 10% of the Hitpoints level")
+        assertTrue(attacks(1831).getValue("melee_poison").impactRegardless, "cave slimes poison regardless of whether they do damage")
+        assertTrue(attacks(4527).values.all { it.range == 1 }, "a Suqah casts no spells out of melee range")
+        assertEquals(listOf(6, 15, 8, 15), listOf("melee", "melee_uninsulated", "range", "range_uninsulated").map { attacks(3201).getValue(it).hits.single().max / 10 })
+    }
+
+    @Test
+    fun `KBD breath effects as on the OSRS Wiki - 1 in 2 per landed breath, 1 in 8 with a shield or Protect from Magic`() {
+        // OSRS Wiki "King Black Dragon/Strategies" (Mod Ash), TSPS-241 KingBlackDragon.plugin.js; every stat but Hitpoints drops by two.
         val kbd = NpcAttacks.rows().single { it.combatDef == "king_black_dragon" }.attacks.associateBy { it.id }
         assertEquals(mapOf("melee" to 30, "dragonfire" to 30, "toxic" to 10, "ice" to 10, "shock" to 10), kbd.mapValues { it.value.chance })
         assertEquals(80, kbd.getValue("toxic").poison) // poison(damage = 8, ...)
-        assertEquals(3, kbd.getValue("toxic").effectChance)
+        listOf("toxic", "ice", "shock").forEach { assertEquals(2 to 8, kbd.getValue(it).let { a -> a.effectChance to a.effectChanceProtected }, it) }
         assertEquals(10, kbd.getValue("ice").freeze) // freeze(ticks = 10, ...)
-        assertEquals(3, kbd.getValue("ice").effectChance)
-        assertEquals(1, kbd.getValue("shock").effectChance)
         assertEquals(
-            mapOf("attack" to 1, "strength" to 2, "defence" to 2, "ranged" to 2, "magic" to 2),
+            listOf("attack", "strength", "defence", "ranged", "magic", "prayer", "agility").associateWith { 2 },
             kbd.getValue("shock").drains.associate { it.skill to it.min },
         )
-        assertTrue(kbd.getValue("shock").drains.all { it.chance == 3 && it.max == it.min })
+        assertTrue(kbd.getValue("shock").drains.all { it.chance == 1 && it.max == it.min })
         listOf("melee", "dragonfire").forEach { assertEquals(1, kbd.getValue(it).effectChance) }
         assertTrue(NpcAttacks.effectRolls(3) { 0 })
         assertFalse(NpcAttacks.effectRolls(3) { 1 })

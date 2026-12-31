@@ -36,7 +36,7 @@ data class ShopItem(
     val sellPrice: Int? = null,
     val buyPrice: Int? = null,
     val resupplyAmount: Int = Shop.DEFAULT_RESUPPLY_AMOUNT,
-    val resupplyCycles: Int = Shop.DEFAULT_RESUPPLY_CYCLES,
+    var resupplyCycles: Int = Shop.DEFAULT_RESUPPLY_CYCLES,
     val deliverNoted: Boolean = false,
 ) {
     /**

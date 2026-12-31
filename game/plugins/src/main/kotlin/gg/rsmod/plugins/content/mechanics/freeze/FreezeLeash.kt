@@ -16,7 +16,8 @@ import java.lang.ref.WeakReference
  * of a barrage while the caster ran or teleported away (combat run 2026-09-29).
  *
  * A player-on-player freeze remembers its caster and re-checks the distance every tick. Once the caster is out of the 10-tile
- * square, on another plane or logged out, the freeze ends and the normal 5-tick refreeze immunity starts from that tick.
+ * square or logged out, the freeze ends and the normal 5-tick refreeze immunity starts from that tick.
+ * "The game code only checks the X and Y coordinates of both players": a caster who climbs a ladder on the spot keeps the freeze.
  * Freezes by npcs (and on npcs) are not leashed.
  */
 object FreezeLeash {
@@ -42,7 +43,7 @@ object FreezeLeash {
     fun inRange(
         target: Player,
         source: Player?,
-    ): Boolean = source != null && source.isOnline && source.tile.isWithinRadius(target.tile, MAX_DISTANCE)
+    ): Boolean = source != null && source.isOnline && source.tile.isWithinRadius(target.tile.x, target.tile.z, source.tile.height, MAX_DISTANCE)
 
     /** Runs every tick of a leashed freeze. @return true when this tick broke the freeze. */
     fun check(target: Player): Boolean {

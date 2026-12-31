@@ -343,14 +343,30 @@ object FightCaves {
         session.pendingTicks = WAVE_DELAY_TICKS
     }
 
-    /** Spawns the four Yt-HurKot healers once Jad drops below half health. */
+    /** OSRS Wiki "Yt-HurKot": "They spawn when TzTok-Jad falls below 150 hitpoints". */
+    const val HEALERS_BELOW = 150
+    const val HEALERS = 4
+
+    /** How many healers come now: up to four in all, and none while this set is still out ([healersOut]) or Jad has [HEALERS_BELOW] or more. */
+    fun healersDue(
+        jadLifepoints: Int,
+        healersOut: Boolean,
+        alive: Int,
+    ): Int = if (healersOut || jadLifepoints >= HEALERS_BELOW) 0 else (HEALERS - alive).coerceAtLeast(0)
+
+    /**
+     * Spawns the Yt-HurKot healers once Jad drops below [HEALERS_BELOW]. "If they manage to heal him to full health ... the healers that have
+     * died will respawn once he is reduced to below 150 health again."
+     */
     fun checkJadHealers(session: Session) {
         val jad = session.jad ?: return
-        if (session.healersSpawned || jad.isDead()) return
-        if (jad.getCurrentLifepoints() > jad.getMaximumLifepoints() / 2) return
+        if (jad.isDead()) return
+        if (jad.getCurrentLifepoints() >= jad.getMaximumLifepoints()) session.healersSpawned = false
+        val due = healersDue(jad.getCurrentLifepoints(), session.healersSpawned, session.npcs.count { it.id == Npcs.YTHURKOT && it.isSpawned() && !it.isDead() })
+        if (due == 0) return
         session.healersSpawned = true
         val world = jad.world
-        repeat(4) {
+        repeat(due) {
             val tile = world.findRandomTileAround(jad.getCentreTile(), radius = 4) ?: return@repeat
             val healer = Npc(Npcs.YTHURKOT, tile, world)
             healer.respawns = false

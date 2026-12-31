@@ -1473,6 +1473,14 @@ class PluginRepository(
         pluginCount++
     }
 
+    /** Every component (interface shl 16 or component) with a button handler, for the test plan's `optall buttons`. */
+    fun boundButtons(): Set<Int> = buttonPlugins.keys.toSet()
+
+    /** Every component with a handler for being used on something (a spell, a scroll). */
+    fun boundTargetComponents(): Set<Int> =
+        spellOnItemPlugins.keys.map { (it shr 32).toInt() }.toSet() + spellOnGroundItemPlugins.keys.map { (it shr 32).toInt() } +
+            spellOnNpcPlugins.keys + spellOnPlayerPlugins.keys + spellOnObjectPlugins.keys
+
     fun executeButton(
         p: Player,
         parent: Int,

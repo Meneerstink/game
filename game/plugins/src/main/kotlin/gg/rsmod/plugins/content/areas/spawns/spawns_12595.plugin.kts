@@ -1,7 +1,7 @@
 package gg.rsmod.plugins.content.areas.spawns
 
-spawn_item(item = Items.SHEARS, amount = 1, x = 3192, z = 3272, respawnCycles = 160)
-spawn_item(item = Items.SHEARS, amount = 1, x = 3152, z = 3306, respawnCycles = 90)
+spawn_item(item = Items.SHEARS, amount = 1, x = 3192, z = 3272, respawnCycles = 100)
+spawn_item(item = Items.SHEARS, amount = 1, x = 3152, z = 3306, respawnCycles = 100)
 spawn_item(item = Items.EMPTY_POT, amount = 1, x = 3166, z = 3310, respawnCycles = 120)
 spawn_item(item = Items.SUPER_LARGE_EGG, amount = 1, x = 3191, z = 3276, respawnCycles = 55)
 

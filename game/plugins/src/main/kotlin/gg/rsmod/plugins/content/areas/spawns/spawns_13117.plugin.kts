@@ -4,8 +4,8 @@
  */
 spawn_npc(npc = Npcs.ROGUE, x = 3286, z = 3927, walkRadius = 5) // N522 OSRS O0627 Rogue (retained Wiki pin, imported definition)
 
-spawn_item(item = Items.IRON_DAGGER, amount = 1, x = 3281, z = 3938, respawnCycles = 90)
-spawn_item(item = Items.GOLD_ORE, amount = 1, x = 3283, z = 3933, respawnCycles = 90)
+spawn_item(item = Items.IRON_DAGGER, amount = 1, x = 3279, z = 3938, height = 3, respawnCycles = 500)
+spawn_item(item = Items.GOLD_ORE, amount = 1, x = 3283, z = 3933, respawnCycles = 500)
 
 spawn_npc(npc = Npcs.ROGUE, x = 3276, z = 3930, walkRadius = 5) // N522 OSRS O0615 Rogue
 spawn_npc(npc = Npcs.ROGUE_OSRS_135, x = 3276, z = 3933, walkRadius = 5) // N522 OSRS O0616 Rogue

@@ -3,11 +3,11 @@ package gg.rsmod.plugins.content.areas.spawns
 /**
  *  Falador West Region
  */
-spawn_item(item = Items.BRONZE_ARROW, amount = 2, x = 2944, z = 3332, respawnCycles = 90)
-spawn_item(item = Items.SPADE, amount = 1, x = 2981, z = 3370, respawnCycles = 150)
+spawn_item(item = Items.BRONZE_ARROW, amount = 2, x = 2944, z = 3332, respawnCycles = 100)
+spawn_item(item = Items.SPADE, amount = 1, x = 2981, z = 3370, respawnCycles = 100)
 spawn_item(item = Items.BRONZE_HATCHET, amount = 1, x = 2970, z = 3376, height = 1, respawnCycles = 90)
-spawn_item(item = Items.COOKED_CHICKEN, amount = 1, x = 2971, z = 3382, height = 1, respawnCycles = 90)
-spawn_item(item = Items.HAMMER, amount = 1, x = 2975, z = 3368, height = 1, respawnCycles = 90)
+spawn_item(item = Items.COOKED_CHICKEN, amount = 1, x = 2971, z = 3382, height = 1, respawnCycles = 200)
+spawn_item(item = Items.HAMMER, amount = 1, x = 2975, z = 3368, height = 1, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.GUARD, x = 2965, z = 3389, walkRadius = 5, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.WHITE_KNIGHT, x = 2971, z = 3349, walkRadius = 5, direction = Direction.EAST)

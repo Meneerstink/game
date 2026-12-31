@@ -244,7 +244,7 @@ object QuestTabInfo {
                 Fact("You must risk", col(GOLD, "${number(DeadmanChestConfig.MIN_RISK.toInt())} coins")),
                 Fact("PvP protection", col(RED, "not allowed")),
                 Fact("Loot goes to", "the first to finish"),
-                Fact("Bonus chest", "1 in ${DeadmanChestConfig.KILL_CHANCE} monster kills"),
+                Fact("Bonus chest", "1 in ${DeadmanChestConfig.KILL_CHANCE} kills, monsters with ${DeadmanChestConfig.MIN_LIFEPOINTS}+ Hitpoints"),
             ),
             text = "Any fight (a hit taken or dealt) stops the opening: click again. A bonus chest stays " +
                 "${minutes(DeadmanChestConfig.KILL_CHEST_TICKS)} minutes; a timed one stays until the next one appears.",
@@ -266,7 +266,8 @@ object QuestTabInfo {
                 Fact("Attacking a player", col(RED, "ends it for good")),
             ),
             // N319: "(you confirm first)" left the fact row, where it touched its label; it is said here.
-            text = "The time does not run while you are logged out or standing idle. Before your first attack on a player you are asked to confirm.",
+            text = "The time does not run while you are logged out or standing idle. Before your first attack on a player you are asked to confirm.<br>" +
+                "Every new combat bracket gives you a new hour of protection.",
             bar = if (protectedNow) "Your protection: ${col(GREEN, QuestTab.clock(left))} left" else "You have no PvP protection",
         )
     }
@@ -286,7 +287,8 @@ object QuestTabInfo {
                 Fact("Paused", "in an instance or AFK ~1 minute"),
                 Fact("Teleport while skulled", col(RED, "$gate s countdown")),
             ),
-            text = "Being hit or doing anything else (eating, attacking back) cancels the countdown - start it again.",
+            text = "Being hit or doing anything else (eating, attacking back) cancels the countdown - start it again.<br>" +
+                "Entering the Abyss or wearing an Amulet of avarice also gives you a skull.",
             bar = if (skulled) "Your skull: ${col(RED, QuestTab.clock(left))} left" else "You are not skulled",
         )
     }
@@ -306,8 +308,9 @@ object QuestTabInfo {
             table = rows,
             highlight = 1 + AnnihilationTier.values().indexOf(mine),
             text = "Combat, Prayer and Hitpoints use your combat level, every other skill its own level. Rewards give exact XP.<br>" +
-                "Rare drops are ${rate(AnnihilationTier.DROP_RATE)} as often for everyone, charms ${rate(AnnihilationTier.CHARM_RATE)}.<br>" +
-                "You only fight players of your own combat bracket (see below).",
+                "Rare drops are ${rate(AnnihilationTier.DROP_RATE)} as often for everyone, charms ${rate(AnnihilationTier.CHARM_RATE)}, defenders 4x, " +
+                "the uniques of raids and clue caskets ${rate(gg.rsmod.plugins.content.scrolls.ClueRewardCatalogue.UNIQUE_RATE)}.<br>" +
+                "You only fight players of your own combat bracket.",
             bar = "You: combat ${col(WHITE, "${player.combatLevel}")} - you fight ${col(WHITE, "${range.first} - ${range.last}")}",
         )
     }

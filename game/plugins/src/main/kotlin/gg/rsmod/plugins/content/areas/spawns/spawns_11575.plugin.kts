@@ -4,11 +4,11 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia <https://github.com/alycii>
  */
 
-spawn_item(item = Items.STONE_BALL, amount = 1, x = 2893, z = 3565, respawnCycles = 22)
-spawn_item(item = Items.STONE_BALL_3110, amount = 1, x = 2893, z = 3564, respawnCycles = 22)
-spawn_item(item = Items.STONE_BALL_3111, amount = 1, x = 2893, z = 3561, respawnCycles = 22)
-spawn_item(item = Items.STONE_BALL_3112, amount = 1, x = 2893, z = 3563, respawnCycles = 22)
-spawn_item(item = Items.STONE_BALL_3113, amount = 1, x = 2893, z = 3562, respawnCycles = 22)
+spawn_item(item = Items.STONE_BALL, amount = 1, x = 2893, z = 3565, respawnCycles = 10)
+spawn_item(item = Items.STONE_BALL_3110, amount = 1, x = 2893, z = 3564, respawnCycles = 10)
+spawn_item(item = Items.STONE_BALL_3111, amount = 1, x = 2893, z = 3561, respawnCycles = 10)
+spawn_item(item = Items.STONE_BALL_3112, amount = 1, x = 2893, z = 3563, respawnCycles = 10)
+spawn_item(item = Items.STONE_BALL_3113, amount = 1, x = 2893, z = 3562, respawnCycles = 10)
 
 spawn_npc(npc = Npcs.DENULTH, x = 2898, z = 3528, walkRadius = 2, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.SERGEANT, x = 2898, z = 3532, direction = Direction.EAST)

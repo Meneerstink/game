@@ -5,8 +5,8 @@ package gg.rsmod.plugins.content.areas.spawns
  */
 
 spawn_item(item = Items.BUCKET, amount = 1, x = 3026, z = 3289, respawnCycles = 100)
-spawn_item(item = Items.EGG, amount = 1, x = 3015, z = 3295, respawnCycles = 90)
-spawn_item(item = Items.EGG, amount = 1, x = 3016, z = 3295, respawnCycles = 90)
+spawn_item(item = Items.EGG, amount = 1, x = 3015, z = 3295, respawnCycles = 25)
+spawn_item(item = Items.EGG, amount = 1, x = 3016, z = 3295, respawnCycles = 25)
 
 spawn_npc(npc = Npcs.GUARD, x = 3008, z = 3324, walkRadius = 5, direction = Direction.NORTH_EAST)
 spawn_npc(npc = Npcs.DUCK, x = 3015, z = 3285, walkRadius = 5, direction = Direction.NORTH_WEST)

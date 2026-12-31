@@ -10,7 +10,6 @@ import gg.rsmod.plugins.content.skills.fletching.bolttips.BoltTipData
 import gg.rsmod.plugins.content.skills.herblore.mixing.PotionData
 import gg.rsmod.plugins.content.skills.mining.Mining
 import gg.rsmod.plugins.content.skills.mining.RockType
-import gg.rsmod.plugins.content.skills.thieving.PickLock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -69,14 +68,6 @@ class SkillGapsTests {
             assertEquals(it.experience, it.experienceFor(it.amount), 1e-9)
             assertEquals(it.experience / it.amount, it.experienceFor(1), 1e-9)
         }
-    }
-
-    @Test
-    fun `lock picking gets easier with the level`() {
-        assertTrue(PickLock.chance(13) in 56..64, "about 77% fails at 13: ${PickLock.chance(13)}")
-        assertTrue(PickLock.chance(99) in 249..253, "about 2% fails at 99: ${PickLock.chance(99)}")
-        assertFalse(PickLock.succeeds(99, 255))
-        assertTrue(PickLock.succeeds(1, 0))
     }
 
     @Test

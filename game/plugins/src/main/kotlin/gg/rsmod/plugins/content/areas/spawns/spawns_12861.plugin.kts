@@ -12,12 +12,10 @@ spawn_npc(npc = Npcs.SCORPION, x = 3247, z = 3948, walkRadius = 5, direction = D
 spawn_npc(npc = Npcs.SCORPION, x = 3232, z = 3939, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.SCORPION, x = 3224, z = 3944, walkRadius = 5, direction = Direction.WEST)
 
-spawn_item(item = Items.BONES, amount = 1, x = 3232, z = 3948, respawnCycles = 90)
-spawn_item(item = Items.BONES, amount = 1, x = 3237, z = 3938, respawnCycles = 90)
-spawn_item(item = Items.BONES, amount = 1, x = 3250, z = 3953, respawnCycles = 90)
-spawn_item(item = Items.HEADLESS_ARROW, amount = 3, x = 3240, z = 3940, respawnCycles = 90)
-spawn_item(item = Items.HEADLESS_ARROW, amount = 3, x = 3235, z = 3950, respawnCycles = 90)
-spawn_item(item = Items.HEADLESS_ARROW, amount = 2, x = 3237, z = 3949, respawnCycles = 90)
+spawn_item(item = Items.BONES, amount = 1, x = 3232, z = 3948, respawnCycles = 100)
+spawn_item(item = Items.BONES, amount = 1, x = 3237, z = 3938, respawnCycles = 100)
+spawn_item(item = Items.BONES, amount = 1, x = 3250, z = 3953, respawnCycles = 100)
+spawn_item(item = Items.HEADLESS_ARROW, amount = 3, x = 3240, z = 3940, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.SCORPION, x = 3225, z = 3943, walkRadius = 5) // N522 OSRS O0572 Scorpion
 spawn_npc(npc = Npcs.SCORPION, x = 3231, z = 3940, walkRadius = 5) // N522 OSRS O0573 Scorpion

@@ -74,8 +74,24 @@ object CookingAction {
         }
     }
 
-    /** Lumbridge Castle range (Cook's Assistant): +10 on both ends of the curve for foods below level 30 (OSRS Wiki burn charts). */
-    const val LUMBRIDGE_RANGE_BONUS = 10
+    /**
+     * Lumbridge Castle range (Cook's Assistant): what it adds to the low and the high end of the curve, for the foods on the OSRS Wiki page
+     * "Cooking range (Lumbridge Castle)" (31-12-2026, the burn chart of each food). Everything else cooks there as on any range.
+     */
+    private val LUMBRIDGE_RANGE: Map<CookingData, Pair<Int, Int>> =
+        listOf(
+            CookingData.BREAD, CookingData.BEEF, CookingData.BEAR, CookingData.RAT, CookingData.BOAR_MEAT, CookingData.CHICKEN, CookingData.SHRIMPS,
+            CookingData.ANCHOVIES, CookingData.CRAYFISH, CookingData.SARDINE, CookingData.HERRING, CookingData.MACKEREL, CookingData.THIN_SNAIL,
+            CookingData.TROUT, CookingData.LEAN_SNAIL, CookingData.PIKE, CookingData.MEAT_PIE, CookingData.FAT_SNAIL, CookingData.STEW,
+        ).associateWith { 10 to 20 } +
+            mapOf(CookingData.REDBERRY_PIE to (10 to 10), CookingData.SALMON to (10 to 10), CookingData.COD to (5 to 10))
+
+    /**
+     * The two clay ovens of the Hosidius Kitchen (OSRS Wiki): "a flat increase to the low and high values (+12 for the easy diary and +25 for the
+     * elite diary)". The Kourend & Kebos diary does not exist here, so they are open to everybody and give the 5%.
+     */
+    const val HOSIDIUS_OVEN = 68817
+    const val HOSIDIUS_BONUS = 12
 
     /**
      * Burn curve per surface, taken over from friendscape CookingEvents.burnCurve: gauntlets of cooking use their own curve
@@ -87,12 +103,17 @@ object CookingAction {
         objectId: Int,
         cookingGauntlets: Boolean,
     ): Pair<Int, Int> {
-        val bonus = if (!usingFire && objectId == gg.rsmod.plugins.api.cfg.Objs.COOKING_RANGE && data.levelRequirement < 30) LUMBRIDGE_RANGE_BONUS else 0
+        val (low, high) =
+            when (objectId) {
+                gg.rsmod.plugins.api.cfg.Objs.COOKING_RANGE -> LUMBRIDGE_RANGE[data] ?: (0 to 0)
+                HOSIDIUS_OVEN -> HOSIDIUS_BONUS to HOSIDIUS_BONUS
+                else -> 0 to 0
+            }
         if (cookingGauntlets && data.gauntletLowChance != null && data.gauntletHighChance != null) {
-            return data.gauntletLowChance + bonus to data.gauntletHighChance + bonus
+            return data.gauntletLowChance + low to data.gauntletHighChance + high
         }
         if (usingFire) return data.lowChance to data.highChance
-        return (data.rangeLowChance ?: data.lowChance) + bonus to (data.rangeHighChance ?: data.highChance) + bonus
+        return (data.rangeLowChance ?: data.lowChance) + low to (data.rangeHighChance ?: data.highChance) + high
     }
 
     private fun canCook(

@@ -377,6 +377,8 @@ fun Pawn.dealHit(
     if (target is Npc) damage = gg.rsmod.plugins.content.bosses.BossFights.damageTaken(target, this, hitType, damage.toInt()).toDouble()
     // AUDIT-2612: zogres take a quarter without brutal arrows, Slagilith a third without a pickaxe.
     if (target is Npc) damage = gg.rsmod.plugins.content.combat.formula.WeaponBanes.damageTaken(this, target, hitType, damage.toInt()).toDouble()
+    // OSRS flat armour of a few monsters (gargoyles -2, drakes 2, wyrms 1 ...): a fixed amount off, or on, every hit that lands.
+    if (target is Npc) damage = gg.rsmod.plugins.content.combat.formula.FlatArmour.damageTaken(this, target, hitType, damage.toInt(), landHit).toDouble()
     // Preserve the hit's declared style and the damage before Deflect reduces it to zero.
     // Reading getCombatClass again on impact can use a different style after a weapon switch.
     val curseHitStyle = when (hitType) {
@@ -445,6 +447,14 @@ fun Pawn.dealHit(
         hit.addAction {
             if (hit.hitmarks.any { it.damage > 0 }) gg.rsmod.plugins.content.mechanics.deadman.UndeadThralls.recordDamage(owner, target)
             gg.rsmod.plugins.content.items.jewellery.SilverJewellery.onHitLanded(owner, target) // Efaritay's aid charge
+        }
+    }
+    // Any hit of a player, a 0 too; a magic splash is no hit.
+    if (this is Player && target is Npc && (landHit || curseHitStyle != CombatClass.MAGIC)) {
+        val owner = this
+        hit.addAction {
+            gg.rsmod.plugins.content.bosses.KalphiteCocoons.onQueenHit(owner, target)
+            gg.rsmod.plugins.content.combat.scripts.impl.GiantMoleCombatScript.onHit(target)
         }
     }
     // RUNELITE-PLUGINS-12/10 PvP Performance Tracker: every player-on-player attack; its damage when the hitsplat lands.
@@ -527,6 +537,16 @@ fun Pawn.dealHit(
         hit.addAction {
             if (hit.hitmarks.sumOf { it.damage } > 0) gg.rsmod.plugins.content.items.osrs.CrystalEquipment.onHitReceived(target)
         }
+    }
+
+    // Charged black masks and broodoo shields, and the blackjack in a fight (WornCombatEffects, OSRS Wiki "Passive effect").
+    if (this is Npc && target is Player) {
+        val monster = this
+        hit.addAction { gg.rsmod.plugins.content.items.charges.WornCombatEffects.onAttacked(monster, target, hit.hitmarks.sumOf { it.damage }) }
+    }
+    if (this is Player && executeHit) {
+        val attacker = this
+        hit.addAction { gg.rsmod.plugins.content.items.charges.WornCombatEffects.onMeleeHit(attacker, target, hit.hitmarks.sumOf { it.damage }, hitType) }
     }
 
     if (target is Npc && target.id == gg.rsmod.plugins.api.cfg.Npcs.CORPOREAL_BEAST && executeHit) {

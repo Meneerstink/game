@@ -113,9 +113,13 @@ object AutocastWeapons {
     /**
      * Weapon exceptions to [SPELL_ATTACK_SPEED]: weapon -> (ticks, applies only to autocast standard spells). Harmonised nightmare
      * staff: "attack speed is increased to 4" for standard spells, and "The 4-tick spell speed only applies when autocasting".
-     * Twinflame staff (6 ticks) is not on this server.
+     * Twinflame staff: "an attack and cast speed of 6", whichever spell and also when cast by hand.
      */
-    val SPELL_SPEED_EXCEPTIONS: Map<Int, Pair<Int, Boolean>> = mapOf(Items.HARMONISED_NIGHTMARE_STAFF to (4 to true))
+    val SPELL_SPEED_EXCEPTIONS: Map<Int, Pair<Int, Boolean>> =
+        mapOf(
+            Items.HARMONISED_NIGHTMARE_STAFF to (4 to true),
+            gg.rsmod.plugins.content.items.osrs.TwinflameStaff.ID to (6 to false),
+        )
 
     fun spellAttackSpeed(weaponId: Int?, spell: CombatSpell?, autocast: Boolean): Int {
         val (ticks, autocastStandardOnly) = SPELL_SPEED_EXCEPTIONS[weaponId] ?: return SPELL_ATTACK_SPEED
@@ -318,7 +322,8 @@ object Autocast {
             player.attr.remove(MANUAL_TARGET)
         }
         // FOTOTOOL4-2512: a photo bot casts the spell chosen in the Photo Studio, with any weapon.
-        val spell = gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.spellFor(player, target) ?: resolve(player)
+        val spell = gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.spellFor(player, target)
+            ?: resolve(player)?.let { gg.rsmod.plugins.content.items.osrs.TwinflameStaff.autocastSpell(player, target, it) }
         if (spell != null) {
             player.attr[Combat.CASTING_SPELL] = spell
             player.attr[AUTO_CAST] = true

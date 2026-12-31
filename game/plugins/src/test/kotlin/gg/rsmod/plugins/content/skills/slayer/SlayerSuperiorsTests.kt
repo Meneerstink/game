@@ -26,12 +26,12 @@ class SlayerSuperiorsTests {
     }
 
     @Test
-    fun `unique chance is 1 in 200 minus (slayer level + 55) squared over 125, in eighths`() {
+    fun `unique chance is 1 in 200 minus (slayer level + 55) squared over 125, in sixteenths`() {
         // Wiki: Crushing hand 1/171.2, Greater abyssal demon 1/43.2, Nuclear smoke devil 1/24.77.
-        assertEquals(1370, SlayerSuperiors.uniqueTotal(SlayerSuperiors.BY_ID.getValue(15383)))
-        assertEquals(346, SlayerSuperiors.uniqueTotal(SlayerSuperiors.BY_ID.getValue(15401)))
-        assertEquals(198, SlayerSuperiors.uniqueTotal(SlayerSuperiors.BY_ID.getValue(15398)))
-        SlayerSuperiors.ROSTER.forEach { assertTrue(SlayerSuperiors.uniqueTotal(it) > 8, it.name) }
+        assertEquals(2739, SlayerSuperiors.uniqueTotal(SlayerSuperiors.BY_ID.getValue(15383)))
+        assertEquals(691, SlayerSuperiors.uniqueTotal(SlayerSuperiors.BY_ID.getValue(15401)))
+        assertEquals(396, SlayerSuperiors.uniqueTotal(SlayerSuperiors.BY_ID.getValue(15398)))
+        SlayerSuperiors.ROSTER.forEach { assertTrue(SlayerSuperiors.uniqueTotal(it) > 18, it.name) }
     }
 
     @Test

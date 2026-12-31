@@ -24,6 +24,7 @@ import gg.rsmod.plugins.content.mechanics.combatresponse.Vengeance
 import gg.rsmod.plugins.content.mechanics.poison.Poison
 import gg.rsmod.plugins.content.mechanics.poison.Venom
 import gg.rsmod.plugins.content.skills.cooking.CookingData
+import gg.rsmod.plugins.content.skills.runecrafting.PouchRepair
 import gg.rsmod.plugins.content.skills.summoning.Familiar
 import gg.rsmod.plugins.content.skills.summoning.SummoningPouchData
 import gg.rsmod.plugins.content.skills.farming.LunarFarming
@@ -40,7 +41,7 @@ import gg.rsmod.plugins.content.magic.MonsterInformation
  * LunarListeners/HealSpell/VengeanceSpell/MagicImbueSpell handlers (same-era ids) and the 2011
  * RuneScape Wiki for experience values.
  *
- * Out of scope / not implemented here: Borrowed Power, Tune Bane Ore, Repair Rune Pouch. Those buttons currently do nothing.
+ * Not implemented here: Borrowed Power and Tune Bane Ore (see below Repair Rune Pouch).
  * Fertile Soil and Cure Plant (cast on a patch) are at the bottom (N72 deel C, LunarFarming).
  */
 
@@ -418,13 +419,24 @@ private val PLANK_MAKE =
         Items.MAHOGANY_LOGS to (Items.MAHOGANY_PLANK to 1050),
     )
 
-on_magic_spell_button("Plank Make") { metadata ->
-    if (LunarCastDelay.busy(player)) return@on_magic_spell_button
+/**
+ * 430:33 bakes a target mask of 'item' (events 0x10000) and has no Cast option: the client only ever sends it as spell-on-item. As a
+ * button it did nothing at all. OSRS Wiki "Plank Make": "The first plank is made on the tick the spell is initially cast, the second
+ * plank 5 ticks later, and every plank after that is made with a 6 tick delay"; a cast by hand may follow every 3 ticks.
+ */
+on_spell_on_item(430, SpellbookData.PLANK_MAKE.component) {
+    val log = player.getInteractingItem().id
+    val metadata = spell(SpellbookData.PLANK_MAKE)
+    val (plank, fee) = PLANK_MAKE[log] ?: run {
+        player.message("You can only cast this spell on a log.") // Darkan LunarSpellbook.handlePlankMake
+        return@on_spell_on_item
+    }
+    if (LunarCastDelay.busy(player)) return@on_spell_on_item
+    player.interruptQueues() // a second cast by hand takes over from the running one
     player.queue {
         var repeatCast = false
-        while (true) {
-            val log = player.inventory.rawItems.filterNotNull().firstOrNull { it.id in PLANK_MAKE } ?: break
-            val (plank, fee) = PLANK_MAKE.getValue(log.id)
+        while (player.inventory.contains(log)) {
+            val pause = if (repeatCast) 6 else 5
             if (player.inventory.getItemCount(Items.COINS_995) < fee) {
                 player.message("You need $fee coins to make that plank.")
                 break
@@ -432,10 +444,10 @@ on_magic_spell_button("Plank Make") { metadata ->
             if (!player.castLunar(metadata, xp = 90.0, animation = 6298, graphic = 1063, height = 120, sound = 3617, repeatCast = repeatCast)) break
             repeatCast = true
             player.inventory.remove(Items.COINS_995, fee)
-            if (player.inventory.remove(log.id).hasSucceeded()) {
+            if (player.inventory.remove(log).hasSucceeded()) {
                 player.inventory.add(plank)
             }
-            wait(3)
+            wait(pause)
         }
     }
 }
@@ -480,11 +492,13 @@ private val MAKE_LEATHER =
         Items.BLACK_DRAGONHIDE to Items.BLACK_DRAGON_LEATHER,
     )
 
-on_magic_spell_button("Make Leather") { metadata ->
-    val hide = player.inventory.rawItems.filterNotNull().firstOrNull { it.id in MAKE_LEATHER }
-    if (hide == null) {
-        player.message("You have no hides to tan.")
-        return@on_magic_spell_button
+/** 430:72 is a spell on an item too (events 0x10000, no Cast option), see Plank Make. Donor for the refusal: Darkan handleLeatherMake. */
+on_spell_on_item(430, SpellbookData.MAKE_LEATHER.component) {
+    val hide = player.getInteractingItem()
+    val metadata = spell(SpellbookData.MAKE_LEATHER)
+    if (hide.id !in MAKE_LEATHER) {
+        player.message("You can only make leather from hides.")
+        return@on_spell_on_item
     }
     if (player.castLunar(metadata, xp = 87.0, animation = 4413, graphic = 733, height = 130, sound = Sfx.LUNAR_CAST)) {
         val count = minOf(5, player.inventory.getItemCount(hide.id))
@@ -626,6 +640,34 @@ on_spell_on_item(430, SpellbookData.SPIRITUALISE_FOOD.component) {
         }
     }
 }
+
+/**
+ * Repair Rune Pouch (Livid Farm, 2011): the pouch is whole again and lasts four times as long (PouchRepair). RuneScape Wiki: 75 Magic
+ * experience, medium, large and giant pouch only, "This pouch isn't degraded" when there is nothing to repair.
+ */
+on_spell_on_item(430, SpellbookData.REPAIR_RUNE_POUCH.component) {
+    val item = player.getInteractingItem().id
+    val slot = player.getInteractingItemSlot()
+    val pouch = PouchRepair.of(item)
+    if (pouch == null && item != Items.SMALL_POUCH) {
+        player.message("You can only cast this spell on a rune pouch.")
+        return@on_spell_on_item
+    }
+    if (pouch == null || !PouchRepair.isWorn(player, pouch)) {
+        player.message("This pouch isn't degraded.")
+        return@on_spell_on_item
+    }
+    if (player.castLunar(spell(SpellbookData.REPAIR_RUNE_POUCH), xp = 75.0, animation = 4413, graphic = 733, height = 130, sound = Sfx.LUNAR_CAST)) {
+        PouchRepair.strengthen(player, pouch, slot)
+        player.message("Your ${pouch.pouchSize} pouch has been repaired and strengthened.")
+    }
+}
+
+/**
+ * Tune Bane Ore (430:35) said nothing at all. Bane ore is not found, sold or smelted anywhere in this game, so the spell can only ask
+ * for it (Darkan LunarSpellbook.handleTuneBanite). Borrowed Power (430:77) stays unbound: no donor has working code for it.
+ */
+on_spell_on_item(430, 35) { player.message("You need some banite ore to cast this spell.") }
 
 /*
  * Spellbook Swap: opens Ancient or Modern for one spell (or 2 minutes), bypassing the normal

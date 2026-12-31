@@ -16,6 +16,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.entity.Projectile
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.api.ext.hasEquipped
 import gg.rsmod.plugins.api.ext.freeze
 import gg.rsmod.plugins.api.ext.isMulti
 import gg.rsmod.plugins.api.ext.message
@@ -146,6 +147,8 @@ object NpcAttacks {
         @SerializedName("multi_target_area") val multiTargetArea: Area? = null,
         @SerializedName("multi_target_radius") val multiTargetRadius: Int = 0,
         @SerializedName("multi_radius") val multiRadius: Int = 0,
+        /** The attack jumps on from its target to the nearest player not hit yet within this many tiles, and so on ([chain]); 0 = no jump. */
+        @SerializedName("chain_radius") val chainRadius: Int = 0,
         @SerializedName("impact_anim") val impactAnim: Int = -1,
         @SerializedName("impact_gfx") val impactGfx: List<Gfx> = emptyList(),
         @SerializedName("impact_sounds") val impactSounds: List<Sound> = emptyList(),
@@ -158,10 +161,11 @@ object NpcAttacks {
         val disease: Int = 0,
         val message: String = "",
         /**
-         * One in [effectChance] landed hits applies the freeze, poison and message (1 = every landed hit). OpenRune
-         * KingBlackDragon.kt:32-49: poison(damage = 8, chance = 1, outOf = 3), freeze(ticks = 10, chance = 1, outOf = 3).
+         * One in [effectChance] landed hits applies the freeze, poison, message and (above 1) the drains; 1 = every landed hit.
          */
         @SerializedName("effect_chance") val effectChance: Int = 1,
+        /** The same against a player with an anti-dragon shield or Protect from Magic (0 = no difference); King Black Dragon, 1/8. */
+        @SerializedName("effect_chance_protected") val effectChanceProtected: Int = 0,
     )
 
     class Row(
@@ -508,7 +512,11 @@ object NpcAttacks {
             "npcattack npc=${npc.id}#${npc.index} section=${attack.id} anim=$anim primary=${primaryTarget.entityType}#${primaryTarget.index} " +
                 "targets=${targetSet.joinToString(",") { "${it.entityType}#${it.index}" }} cycle=${npc.world.currentCycle}"
         }
+        var previous: Pawn? = null
         for (target in targetSet) {
+            // A jumping attack flies on from the player it hit before ([chain]).
+            val from = previous?.takeIf { attack.chainRadius != 0 }?.tile
+            previous = target
             val targetHeight = heightOf(target)
             if (attack.targetAnim >= 0) {
                 target.animate(attack.targetAnim)
@@ -523,7 +531,7 @@ object NpcAttacks {
 
             val delays = IntArray(attack.projectiles.size)
             attack.projectiles.forEachIndexed { i, p ->
-                delays[i] = if (p.id < 0) p.delay ?: 0 else shoot(npc, row, attack, p, target, targetHeight)
+                delays[i] = if (p.id < 0) p.delay ?: 0 else shoot(npc, row, attack, p, target, targetHeight, from)
             }
 
             var landed = false
@@ -621,6 +629,7 @@ object NpcAttacks {
         attack: Attack,
     ): Set<Pawn> {
         if (gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach.isBreachNpc(npc)) return breachTargets(npc, target, attack)
+        if (attack.chainRadius != 0) return chain(npc, target, attack.chainRadius)
         val area = attack.multiTargetArea
         if (area == null) {
             return when {
@@ -635,6 +644,26 @@ object NpcAttacks {
         npc.world.players.forEach { if (!it.isDead() && area.holds(it.tile)) set.add(it) }
         return set
     }
+
+    /**
+     * The Kalphite Queen's magic: "bounces from player to player" (OSRS Wiki). TSPS-241 Encounter.KalphiteQueen: each jump goes to a player
+     * within one tile of the last one hit and within ten tiles of the queen, nobody twice. Only in multi-way combat.
+     */
+    internal fun chain(
+        npc: Npc,
+        target: Pawn,
+        radius: Int,
+    ): Set<Pawn> {
+        val set = linkedSetOf(target)
+        if (!target.tile.isMulti(npc.world)) return set
+        var last = target
+        while (true) {
+            last = around(npc, last, last.tile, 1, radius).firstOrNull { it !in set && it.tile.getDistance(npc.tile) <= CHAIN_REACH } ?: return set
+            set += last
+        }
+    }
+
+    private const val CHAIN_REACH = 10
 
     private fun Area.holds(t: Tile): Boolean = t.height == level && t.x in minX..maxX && t.z in minZ..maxZ
 
@@ -714,11 +743,13 @@ object NpcAttacks {
         p: Proj,
         target: Pawn,
         targetHeight: Int,
+        from: Tile? = null,
     ): Int {
         val size = npc.getSize()
-        val explicitOrigin = attack.originX != 0 || attack.originY != 0
+        val explicitOrigin = from == null && (attack.originX != 0 || attack.originY != 0)
         val source =
             when {
+                from != null -> from
                 attack.projectileOrigin == "centre" -> {
                     val half = size / 2
                     val cx = npc.tile.x + half
@@ -779,7 +810,7 @@ object NpcAttacks {
         attack: Attack,
         landed: Boolean,
         accurate: Boolean,
-    ): Boolean = landed || (accurate && attack.drains.isNotEmpty() && attack.drains.all { it.chance <= 1 })
+    ): Boolean = landed || (accurate && attack.effectChance <= 1 && attack.drains.isNotEmpty() && attack.drains.all { it.chance <= 1 })
 
     // ---- hits (Void Attack.kt target hits + Damage.roll) -------------------------------------------------
 
@@ -909,8 +940,16 @@ object NpcAttacks {
         if (hook != null && !hook(npc, target, accurate)) return
         if (attack.impactAnim >= 0) target.animate(attack.impactAnim)
         if (!attack.impactRegardless && !landed) return
-        attack.drains.forEach { drain(target, it) }
-        if (!effectRolls(attack.effectChance)) return
+        val shielded = attack.effectChanceProtected > 0 && target is Player &&
+            if (attack.hits.any { it.offense == "icy_breath" }) {
+                // OSRS Wiki "Skeletal Wyvern/Strategies": "There is a 1/7 chance to be frozen while wielding one of the shields".
+                target.hasEquipped(gg.rsmod.plugins.api.EquipmentType.SHIELD, *WyvernIcyBreath.SHIELDS)
+            } else {
+                DragonfireFormula.protectionOf(target).let { it.shield || it.prayer }
+            }
+        val effect = effectRolls(if (shielded) attack.effectChanceProtected else attack.effectChance)
+        if (effect || attack.effectChance <= 1) attack.drains.forEach { drain(target, it) }
+        if (!effect) return
         val freeze = freezeTicks(row.combatDef, attack)
         if (freeze != 0 && !(target is Player && freezeBlocked(row.combatDef, attack, target))) {
             target.freeze(freeze)
@@ -937,7 +976,7 @@ object NpcAttacks {
             "agility" to Skills.AGILITY, "summoning" to Skills.SUMMONING,
         )
 
-    /** Void `Levels.drain` for players: max(0, amount) + max level x multiplier; floor 0 for prayer/summoning, else 1. */
+    /** Void `Levels.drain` for players: max(0, amount) + max level x multiplier; prayer = the prayer points; floor 0 for summoning, else 1. */
     private fun drain(
         target: Pawn,
         drain: Drain,
@@ -953,8 +992,12 @@ object NpcAttacks {
             }
         for (skill in skills) {
             val amount = (if (drain.max > drain.min) Random.nextInt(drain.min, drain.max + 1) else drain.min).coerceAtLeast(0) +
-                (if (drain.multiplier > 0.0) (target.skills.getMaxLevel(skill) * drain.multiplier).toInt() else 0)
-            val floor = if (skill == Skills.PRAYER || skill == Skills.SUMMONING) 0 else 1
+                (if (drain.multiplier > 0.0) ((if (skill == Skills.PRAYER) target.getCurrentPrayerPoints() else target.skills.getMaxLevel(skill)) * drain.multiplier).toInt() else 0)
+            if (skill == Skills.PRAYER) {
+                target.alterPrayerPoints(-amount) // the points, not the level; OSRS Wiki "K'ril Tsutsaroth", "Shadow spider": half of the current points
+                continue
+            }
+            val floor = if (skill == Skills.SUMMONING) 0 else 1
             val current = target.skills.getCurrentLevel(skill)
             val after = (current - amount).coerceAtLeast(floor).coerceAtMost(current)
             if (after < current) noteLowered(target, skill, current)

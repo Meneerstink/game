@@ -21,8 +21,7 @@ import gg.rsmod.plugins.content.skills.crafting.MouldItems
  *  - [proc,skillmain_setup] 2928: the quantity buttons 1 (>1 bar), 5 (>5), 10 (>10), X (>2), All (always) and the chosen amount
  *    (make_some, when it is none of those) stacked from the top in steps of 40; the chosen one pressed with a white text.
  *    %makexcrafting: 0 = X (asks the amount on Make), 28 = All. Clicking Make closes the window and starts crafting.
- * Zenyte jewellery (zenyte ring/necklace/amulet/bracelet) does not exist in this cache: those slots always show the black placeholder
- * (register: ZENYTE-SIERADEN). Without the port (no table row) the old 667 window is used (Player.openJewelleryCraftingInterface).
+ * Zenyte jewellery: JewelleryData.ZENYTE. Without the port (no table row) the old 667 window is used (Player.openJewelleryCraftingInterface).
  * Keuze agent (kopje F INTERFACE): first opening = quantity 1 (OSRS varp default 0 would pre-select X).
  */
 object GoldJewelleryUi {

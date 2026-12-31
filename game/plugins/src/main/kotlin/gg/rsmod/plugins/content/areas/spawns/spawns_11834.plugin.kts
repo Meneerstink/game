@@ -6,8 +6,8 @@ spawn_npc(npc = Npcs.DRUNKEN_MUSICIAN, x = 3003, z = 3739, direction = Direction
 spawn_npc(npc = Npcs.IAN, x = 2987, z = 3764, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.MAN, x = 2968, z = 3739, walkRadius = 5, direction = Direction.WEST)
 
-spawn_item(item = Items.BONES, amount = 1, x = 2979, z = 3763, respawnCycles = 90)
-spawn_item(item = Items.BONES, amount = 1, x = 2980, z = 3764, respawnCycles = 90)
+spawn_item(item = Items.BONES, amount = 1, x = 2979, z = 3763, respawnCycles = 100)
+spawn_item(item = Items.BONES, amount = 1, x = 2980, z = 3764, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.ANKOU_4383, x = 2960, z = 3744, walkRadius = 5) // N522 OSRS O0048 Ankou
 spawn_npc(npc = Npcs.ANKOU_4383, x = 2960, z = 3751, walkRadius = 5) // N522 OSRS O0049 Ankou

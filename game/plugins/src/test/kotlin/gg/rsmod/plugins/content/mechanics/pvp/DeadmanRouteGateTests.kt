@@ -27,6 +27,10 @@ class DeadmanRouteGateTests {
             // N49 / N50: the Shilo cart and the Waterbirth boat keep the gate after their trip became a WEAK task.
             "areas/karamja/travel_cart.plugin.kts",
             "mechanics/travel/waterbirth_boat.plugin.kts",
+            // Night run 31-12: these left at once - the canoe to Ghorrock, the paid Swamp boaty and every boat of the object-teleport table.
+            "areas/ghorrock/ghorrock.plugin.kts",
+            "objs/small_objects_3112.plugin.kts",
+            "mechanics/objteleports/ObjectTeleports.kt",
         ).forEach { route -> assertTrue(read(route).contains("DeadmanTimerGate.requestRoute"), route) }
     }
 

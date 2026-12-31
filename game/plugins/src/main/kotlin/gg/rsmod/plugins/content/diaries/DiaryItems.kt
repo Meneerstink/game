@@ -96,8 +96,9 @@ object DiaryItems {
     val UNNOTED_DRAGON_BONES = AttributeKey<Boolean>(persistenceKey = "diary_unnoted_dragon_bones")
     val UNNOTED_DAGANNOTH_BONES = AttributeKey<Boolean>(persistenceKey = "diary_unnoted_dagannoth_bones")
 
-    /** Wilderness hard: "Wine of Zamorak taken from the Chaos Temple (church) ... will now be noted" - its spawn there. */
-    val WINE_SPAWN = Tile(2931, 3515, 0)
+    /** Wilderness hard: "Wine of Zamorak taken from the Chaos Temple (church) ... will now be noted" - the
+     * one in level 38 Wilderness, not the temple of Asgarnia (that stood here until 31-12). The Deep Wilderness Dungeon has no wine room on our map. */
+    val WINE_SPAWN = gg.rsmod.plugins.content.areas.asgarnia.ZamorakWine.WILDERNESS
 
     fun notedWine(player: Player, item: Int, tile: Tile): Boolean =
         item == gg.rsmod.plugins.api.cfg.Items.WINE_OF_ZAMORAK && tile == WINE_SPAWN && Diaries.hasClaimed(player, Diary.WILDERNESS, Tier.HARD)

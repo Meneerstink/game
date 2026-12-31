@@ -4,11 +4,11 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia
  */
 
-spawn_item(item = Items.LEATHER_BOOTS, amount = 1, x = 3111, z = 3159, respawnCycles = 210)
-spawn_item(item = Items.LEATHER_BOOTS, amount = 1, x = 3112, z = 3155, respawnCycles = 120)
-spawn_item(item = Items.LOGS, amount = 1, x = 3106, z = 3160, respawnCycles = 180)
-spawn_item(item = Items.LOGS, amount = 1, x = 3106, z = 3159, respawnCycles = 180)
-spawn_item(item = Items.LOGS, amount = 1, x = 3105, z = 3159, respawnCycles = 180)
+spawn_item(item = Items.LEATHER_BOOTS, amount = 1, x = 3111, z = 3159, respawnCycles = 100)
+spawn_item(item = Items.LEATHER_BOOTS, amount = 1, x = 3112, z = 3155, height = 1, respawnCycles = 100)
+spawn_item(item = Items.LOGS, amount = 1, x = 3106, z = 3160, respawnCycles = 100)
+spawn_item(item = Items.LOGS, amount = 1, x = 3106, z = 3159, respawnCycles = 100)
+spawn_item(item = Items.LOGS, amount = 1, x = 3105, z = 3159, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.WIZARD, x = 3108, z = 3157, height = 1, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.WIZARD, x = 3113, z = 3157, height = 1, walkRadius = 5, direction = Direction.EAST)

@@ -111,6 +111,19 @@ class RangedCombatFormulaTests {
         assertEquals(floor(0.5 + 9.0 * 64.0 / 640.0), hit, 1e-9)
     }
 
+    /** OSRS Wiki "Dwarf multicannon", Accuracy: a ranged weapon uses the ranged roll, a melee weapon the melee roll. */
+    @Test
+    fun `the cannon uses the attack roll of the weapon in hand`() {
+        val player = newPlayer(rangedLevel = 99)
+        every { CombatConfigs.getCombatStyle(player) } returns gg.rsmod.game.model.combat.StyleType.RANGED
+        val ranged = RangedCombatFormula.cannonAttackRoll(player)
+        assertEquals((99 + 8) * 64, ranged)
+        every { CombatConfigs.getCombatStyle(player) } returns gg.rsmod.game.model.combat.StyleType.SLASH
+        val melee = RangedCombatFormula.cannonAttackRoll(player)
+        assertEquals((player.skills.getCurrentLevel(Skills.ATTACK) + 8) * 64, melee)
+        assertTrue(melee < ranged)
+    }
+
     // ---- getAccuracy: regression coverage ----
 
     @Test

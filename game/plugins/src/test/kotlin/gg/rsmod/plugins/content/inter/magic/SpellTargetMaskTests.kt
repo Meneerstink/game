@@ -130,6 +130,16 @@ class SpellTargetMaskTests {
         if (problems.isNotEmpty()) fail("${problems.size} spell target masks disagree with the server:\n" + problems.joinToString("\n"))
     }
 
+    /** 31-12: Plank Make and Make Leather were bound as buttons, but the 667 book only ever sends them as 'use on an item': they did nothing. */
+    @Test
+    fun `every lunar spell that is cast on something has a handler for being cast, never only a button`() {
+        // Only the Lunar book: its handlers all live in the scripts this test loads (alchemy, enchanting and the like do not).
+        val bound = repo.boundTargetComponents()
+        val silent = components(430).filter { targetMask(bakedEvents(430, it)) != 0 && ((430 shl 16) or it) !in bound }
+        // Borrowed Power (77, 78): no donor has working code for it.
+        assertEquals("no handler: ${silent.map { "$it ${spellName(430, it)}" }}", listOf(77, 78), silent)
+    }
+
     @Test
     fun `N76 the player-only masks are re-armed on every open - book switch 192 to 193 to 430 and back, relog`() {
         val player = player("n76re", OWNER_TILE)

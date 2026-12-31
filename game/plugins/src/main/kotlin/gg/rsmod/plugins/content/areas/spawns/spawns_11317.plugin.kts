@@ -4,11 +4,11 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia <https://github.com/alycii>
  */
 
-spawn_item(item = Items.BURNT_FISH_357, amount = 1, x = 2820, z = 3453, respawnCycles = 110)
-spawn_item(item = Items.KNIFE, amount = 1, x = 2820, z = 3450, respawnCycles = 110)
-spawn_item(item = Items.BUCKET_OF_WATER, amount = 1, x = 2820, z = 3452, respawnCycles = 110)
-spawn_item(item = Items.BUCKET_OF_WATER, amount = 1, x = 2823, z = 3449, respawnCycles = 110)
-spawn_item(item = Items.PIE_DISH, amount = 1, x = 2820, z = 3455, respawnCycles = 110)
+spawn_item(item = Items.BURNT_FISH_357, amount = 1, x = 2820, z = 3453, respawnCycles = 100)
+spawn_item(item = Items.KNIFE, amount = 1, x = 2820, z = 3450, respawnCycles = 100)
+spawn_item(item = Items.BUCKET_OF_WATER, amount = 1, x = 2820, z = 3452, respawnCycles = 100)
+spawn_item(item = Items.BUCKET_OF_WATER, amount = 1, x = 2823, z = 3449, respawnCycles = 100)
+spawn_item(item = Items.PIE_DISH, amount = 1, x = 2820, z = 3455, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.MAN_3, x = 2818, z = 3443, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.WOMAN_BRUNETTE_PONYTAIL_5, x = 2817, z = 3447, walkRadius = 5, direction = Direction.SOUTH_WEST)

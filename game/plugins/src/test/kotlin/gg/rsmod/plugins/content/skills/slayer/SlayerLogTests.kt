@@ -31,6 +31,7 @@ class SlayerLogTests {
     @Test fun `master locations no longer send every player to Burthorpe`() {
         assertEquals("Edgeville Dungeon", SlayerGem.location(gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster.VANNAKA))
         assertEquals("Shilo Village", SlayerGem.location(gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster.DURADEL))
+        assertEquals("the Grand Exchange", SlayerGem.location(gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster.KURADAL))
         assertEquals("Zanaris", SlayerGem.location(gg.rsmod.plugins.content.skills.slayer.data.SlayerMaster.CHAELDAR))
     }
 }

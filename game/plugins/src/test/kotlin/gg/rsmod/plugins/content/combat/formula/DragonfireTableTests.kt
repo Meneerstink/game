@@ -59,7 +59,7 @@ class DragonfireTableTests {
                 "king_black_dragon:shock" to Type.KING_BLACK_DRAGON_SPECIAL,
                 "bronze_dragon" to Type.METALLIC, "iron_dragon" to Type.METALLIC, "steel_dragon" to Type.METALLIC, "mithril_dragon" to Type.METALLIC,
                 "green_dragon" to Type.CHROMATIC, "red_dragon" to Type.CHROMATIC, "blue_dragon" to Type.CHROMATIC, "black_dragon" to Type.CHROMATIC,
-                "brutal_green_dragon" to Type.CHROMATIC, "frost_dragon" to Type.CHROMATIC,
+                "brutal_green_dragon" to Type.CHROMATIC, "frost_dragon" to Type.CHROMATIC, "elvarg" to Type.CHROMATIC,
             )
         var dragonfireHits = 0
         // Load the table here: rows() is only populated when another test happened to load it first (order-dependent).
@@ -74,6 +74,6 @@ class DragonfireTableTests {
                 }
             }
         }
-        assertEquals(42, dragonfireHits, "dragonfire hits in npc-attacks.json")
+        assertEquals(44, dragonfireHits, "dragonfire hits in npc-attacks.json")
     }
 }

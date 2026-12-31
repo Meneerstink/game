@@ -59,7 +59,7 @@ suspend fun noDialogue(it: QueueTask) {
 
 suspend fun vampyreSlayerDialogue(it: QueueTask) {
     if (it.player.finishedQuest(VampyreSlayer)) {
-        it.chatNpc("Well done killing that vampyre. Business has certainly improved since the attacks have stoppped.",
+        it.chatNpc("Well done killing that vampyre. Business has certainly improved since the attacks have stopped.",
             facialExpression = FacialExpression.NORMAL,
             wrap = true)
         it.chatPlayer("Happy to help.", facialExpression = FacialExpression.HAPPY_TALKING, wrap = true)

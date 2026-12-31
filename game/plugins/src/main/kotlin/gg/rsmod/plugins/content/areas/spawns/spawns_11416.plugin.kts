@@ -4,8 +4,8 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia <https://github.com/alycii>
  */
 
-spawn_item(item = Items.BONES, amount = 1, x = 2831, z = 9766, respawnCycles = 120)
-spawn_item(item = Items.BONES, amount = 1, x = 2829, z = 9764, respawnCycles = 120)
+spawn_item(item = Items.BONES, amount = 1, x = 2831, z = 9766, respawnCycles = 100)
+spawn_item(item = Items.BONES, amount = 1, x = 2829, z = 9764, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.ZOMBIE_74, x = 2843, z = 9767, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.ZOMBIE_74, x = 2845, z = 9762, walkRadius = 5, direction = Direction.SOUTH_EAST)
