@@ -209,7 +209,7 @@ rooftop(Loc.POLL_BASKET, "Climb-on", Course.POLLNIVNEACH, 1) { player ->
 rooftop(Loc.POLL_MARKET_STALL, "Jump-on", Course.POLLNIVNEACH, 2) { player ->
     val x = laneX(player, 3349, 3350)
     walkToTile(player, Tile(x, 2968, 1))
-    val success = agilitySuccessUntil(player, 85)
+    val success = agilitySuccess(player, 60, 300) // OSRS Wiki "Market stall (Pollnivneach Rooftop Course)": 60 to 300 out of 256
     player.playSound(SOUND_JUMP, delay = 15)
     darkanForceMove(player, Tile(3350, 2971, 1), startCycles = 15, speedCycles = 35, anim = ANIM_JUMP, direction = Direction.NORTH)
     wait(1)
