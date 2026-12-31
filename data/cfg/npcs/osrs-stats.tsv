@@ -68,6 +68,7 @@
 449	Jail guard	26	attackBonus=9 style=2
 643	Weaponsmaster	23	attackBonus=8 style=2
 645	Jonny the beard	2	style=2
+655	Tree spirit	101	stab=0 slash=0 crush=0 rangedDefence=0
 708	Imp	2	strengthBonus=-37 attackBonus=-42 style=0
 840	Ugthanki	42	respawn=350
 877	Tower guard	28	attack=26 strength=26 defence=26 stab=23 slash=35 crush=28 magicDefence=0 rangedDefence=0 strengthBonus=8 attackBonus=8
@@ -146,6 +147,7 @@
 2701	Guard	21	attackBonus=4
 2702	Guard	21	attackBonus=4
 2703	Guard	21	attackBonus=4
+2884	Wallasalki	98	attack=1
 3219	Dwarf	11	attackBonus=5
 3220	Dwarf	11	attackBonus=5
 3221	Dwarf	10	attackBonus=5
@@ -180,8 +182,10 @@
 3268	Dwarf	11	attackBonus=5
 3269	Dwarf	11	attackBonus=5
 3270	Dwarf	11	attackBonus=5
+3271	Dwarf	11	speed=5
 3272	Dwarf	10	attackBonus=5
 3273	Dwarf	11	attackBonus=5
+3274	Dwarf	11	speed=5
 3276	Black Guard	25	respawn=25
 3277	Black Guard	25	respawn=25
 3278	Black Guard	25	respawn=25
@@ -195,7 +199,9 @@
 3408	Guard	21	attackBonus=4
 3419	Ogre	53	respawn=30
 3451	Ogre	53	respawn=30
+3588	Baby red dragon	65	hitpoints=650 attack=55 strength=55 defence=55 stab=30
 3673	Ram	2	attackBonus=-15 style=2
+3914	Gardener	4	attack=1 defence=7 speed=4
 3915	Man	2	style=2
 4261	Goblin	2	attackBonus=-21 style=2
 4262	Goblin	2	attackBonus=-21 style=2
@@ -372,6 +378,8 @@
 11237	Goblin	2	attackBonus=-21 style=2
 11239	Goblin	2	attackBonus=-21 style=2
 11241	Goblin	2	attackBonus=-21 style=2
+11259	Goblin	11	hitpoints=70 attack=10 strength=3 defence=7 speed=6
+11260	Goblin	5	hitpoints=120 attack=3 strength=1 defence=4 speed=6
 12346	Man	2	style=2
 12354	Goblin	2	attackBonus=-21 style=2
 12356	Goblin	2	attackBonus=-21 style=2
@@ -384,6 +392,7 @@
 13249	Goblin	2	attackBonus=-21 style=2
 13250	Goblin	2	attackBonus=-21 style=2
 15379	Black chinchompa	2	respawn=7
+15543	Spawn	55	magicDefence=-10
 15603	Highwayman	5	respawn=100 aggro=4
 15611	Dwarf	7	slayerXp=10
 15621	Fox	19	respawn=10

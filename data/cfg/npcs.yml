@@ -13845,11 +13845,11 @@
 - id: 14037
   examine: "Arrghh... a ghast!"
 - id: 14038
-  examine: "Arrghh... a ghast!"
+  examine: "Aaargh... a Ghast!"
 - id: 14039
-  examine: "Arrghh... a ghast!"
+  examine: "Aaargh... a Ghast!"
 - id: 14040
-  examine: "Arrghh... a ghast!"
+  examine: "Aaargh... a Ghast!"
 - id: 14041
   examine: "It looks really hungry!"
 - id: 14042
@@ -13939,9 +13939,9 @@
 - id: 14210
   examine: "A Heimland Games snowman."
 - id: 14211
-  examine: "A bow-wielding ninja monkey."
+  examine: "A bow wielding ninja monkey."
 - id: 14212
-  examine: "A huge brutish gorilla armoured with dangerous looking vambraces."
+  examine: "A scimitar wielding ninja monkey."
 - id: 14213
   examine: "an undead sea scoundrel."
 - id: 14214
@@ -17979,7 +17979,7 @@
 - id: 15421
   examine: "A hunter of the Kahlith."
 - id: 15435
-  examine: "It's escaped from the abyss."
+  examine: "A denizen of the Abyss!"
 - id: 15436
   examine: "A big, scary, jet-black demon."
 - id: 15437
