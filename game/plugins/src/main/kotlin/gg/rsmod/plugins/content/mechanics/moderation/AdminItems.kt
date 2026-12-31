@@ -144,8 +144,19 @@ object AdminItems {
 
     fun entries(definitions: DefinitionSet): List<Entry> = cached ?: build(definitions).also { cached = it }
 
+    /**
+     * Owner 1-1-2027 "er staan 2 buckets of water in de itemtool": quests and minigames have a Bucket of water, Steel bar ... of their own that works
+     * nowhere else. The one the Grand Exchange trades or the house is built from stays, its look-alikes go. Gear and OSRS items are left alone.
+     */
+    private fun withoutCopies(defs: List<ItemDef>): List<ItemDef> {
+        fun real(def: ItemDef) = def.grandExchange || def.id in building
+        fun plain(def: ItemDef) = def.id < FIRST_OSRS_ID && def.equipSlot < 0
+        val names = defs.filter { plain(it) && real(it) }.mapTo(HashSet()) { it.name.trim().lowercase() }
+        return defs.filter { !plain(it) || real(it) || it.name.trim().lowercase() !in names }
+    }
+
     private fun build(definitions: DefinitionSet): List<Entry> {
-        val defs = (0 until definitions.getCount(ItemDef::class.java)).mapNotNull { definitions.getNullable(ItemDef::class.java, it) }.filter { isListed(it) }.let { withoutLocked(it) }
+        val defs = (0 until definitions.getCount(ItemDef::class.java)).mapNotNull { definitions.getNullable(ItemDef::class.java, it) }.filter { isListed(it) }.let { withoutLocked(it) }.let { withoutCopies(it) }
         val names = defs.mapTo(HashSet()) { it.name.trim().lowercase() }
         val fullest = HashMap<String, Int>()
         for (def in defs) DOSES.matchEntire(def.name.trim().lowercase())?.let { fullest.merge(it.groupValues[1], it.groupValues[2].toInt(), ::maxOf) }
@@ -307,8 +318,8 @@ object AdminItems {
         return out
     }
 
-    /** A hud payload over ~235 characters is dropped whole. */
-    private const val MAX_LINE = 225
+    /** 1-1-2027: at 225 the server cut every full line in two on its way out and the client lost the end of it (Steel bar, Mahogany plank, Super restore). */
+    private const val MAX_LINE = ClientHud.MAX_PAYLOAD
 
     fun login(player: Player) {
         if (PhotoStudio.mayDirect(player)) ClientHud.send(player, "admintool|1")
