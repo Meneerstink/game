@@ -271,22 +271,23 @@ enum class UniquePet(
         rise = AncientCurse.SAP_WARRIOR.castAnimation, leaves = AncientCurse.SAP_WARRIOR.castAnimation, outGraphic = PetArrows.SAP_WARRIOR, awayGraphic = PetArrows.SAP_WARRIOR,
     ),
 
-    // SPELER-20261228-23 (owner 2026-12-28): the three birds of the gods, with the combat movements of every 667 bird (8310-8312). Their specials are their
-    // god's own: Healing Blade of the Saradomin godsword, Ice Cleave of the Zamorak godsword, Claws of Guthix.
+    // SPELER-20261228-23 (owner 2026-12-28): the three birds of the gods, on the skeleton of the 667 magpie: up with both claws (8020, its
+    // Thieving Fingers), a start with the wings when hit (8311), over on his back (8012). 8310 and 8312 are how a chick stands and walks: he stood still in a fight
+    // and never fell (PETS-AFVINKEN-3112). Their specials are their god's own: Healing Blade of the Saradomin godsword, Ice Cleave of the Zamorak godsword, Claws of Guthix.
     HOLY_PECKER(
-        "Holy Pecker", 6951, StyleType.STAB, FamiliarSkillFocus.DEFENCE, 92, 4, 3, 1, 8310, 8312, 8311, Sfx.BIRD_ATTACK,
+        "Holy Pecker", 6951, StyleType.STAB, FamiliarSkillFocus.DEFENCE, 92, 4, 3, 1, 8020, 8311, 8012, Sfx.BIRD_ATTACK,
         Sfx.FOOT_TRAMP_1, Sfx.PARROT1, Effect.NONE, Special.HEAL, scale = 128, props = listOf(Items.SARADOMIN_GODSWORD, Items.BIRDS_NEST),
-        rise = 8009, defendSound = Sfx.BIRD_HIT, deathSound = Sfx.BIRD_DEATH,
+        rise = 8009, leaves = 8311, defendSound = Sfx.BIRD_HIT, deathSound = Sfx.BIRD_DEATH,
     ),
     HOT_WING(
-        "Hot Wing", 6954, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 94, 4, 3, 1, 8310, 8312, 8311, Sfx.BIRD_ATTACK,
+        "Hot Wing", 6954, StyleType.SLASH, FamiliarSkillFocus.STRENGTH, 94, 4, 3, 1, 8020, 8311, 8012, Sfx.BIRD_ATTACK,
         Sfx.FOOT_TRAMP_1, Sfx.TERRORBIRD_APPEAR, Effect.NONE, Special.ICE_CLEAVE, scale = 128, props = listOf(Items.ZAMORAK_GODSWORD, Items.BIRDS_NEST),
-        rise = 8009, defendSound = Sfx.BIRD_HIT, deathSound = Sfx.BIRD_DEATH,
+        rise = 8009, leaves = 8311, defendSound = Sfx.BIRD_HIT, deathSound = Sfx.BIRD_DEATH,
     ),
     TWEET(
-        "Tweet of Guthix", 6957, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 90, 4, 3, 1, 8310, 8312, 8311, Sfx.BIRD_ATTACK,
+        "Tweet of Guthix", 6957, StyleType.CRUSH, FamiliarSkillFocus.CONTROLLED, 90, 4, 3, 1, 8020, 8311, 8012, Sfx.BIRD_ATTACK,
         Sfx.FOOT_TRAMP_1, Sfx.PARROT2, Effect.NONE, Special.GOD_DRAIN, scale = 128, props = listOf(Items.GUTHIX_STAFF, Items.BIRDS_NEST),
-        rise = 8009, defendSound = Sfx.BIRD_HIT, deathSound = Sfx.BIRD_DEATH, drains = Skills.DEFENCE,
+        rise = 8009, leaves = 8311, defendSound = Sfx.BIRD_HIT, deathSound = Sfx.BIRD_DEATH, drains = Skills.DEFENCE,
     ),
 
     // GEKKEPETS-2912 (owner 2026-12-29, his approved plate ONTWERP-ronde-2 and table): six funny ones, "iets zwakker dan de rest", 4 on a monster and 3 on a
@@ -344,8 +345,6 @@ enum class UniquePet(
         get() =
             when (this) {
                 COW1337 -> listOf(2067, 2066)
-                // The beak, or both claws.
-                HOLY_PECKER, HOT_WING, TWEET -> listOf(8310, 8312)
                 // Left and right, as the crossbows are shot (ArchiveWeapons.nextAnimation).
                 DEATH -> listOf(17899, 17901)
                 else -> listOf(attackAnimation)

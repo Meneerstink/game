@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.skills.summoning
 
 import gg.rsmod.game.fs.def.AnimDef
+import gg.rsmod.game.fs.def.BasDef
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.Direction
@@ -75,6 +76,19 @@ class UniquePetsTests {
             for (anim in (pet.attackAnimations + pet.blockAnimation + pet.deathAnimation + pet.riseAnimation + pet.fallAnimation).filter { it >= 0 }) {
                 assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, anim), "${pet.petName}: animation $anim")
             }
+        }
+    }
+
+    /** PETS-AFVINKEN-3112: the three birds "attacked" with 8310 and 8312, how a Zamorak chick (npc 6952, bas 19) stands and walks, and never fell. */
+    @Test
+    fun `no pet strikes, is hit or falls with the movement somebody stands or walks with`() {
+        val stances = (0 until 4000).mapNotNull { SummoningTestCache.definitions.getNullable(BasDef::class.java, it) }.flatMap { listOf(it.ready, it.walk, it.run) }.filter { it >= 0 }.toSet()
+        assertTrue(8310 in stances && 8312 in stances)
+        for (pet in FightingPet.ALL) {
+            assertEquals(emptyList(), (pet.attackAnimations + pet.blockAnimation + pet.deathAnimation).filter { it in stances }, pet.petName)
+        }
+        for (bird in listOf(UniquePet.HOLY_PECKER, UniquePet.HOT_WING, UniquePet.TWEET)) {
+            assertEquals(listOf(listOf(8020), listOf(8311), listOf(8012)), listOf(bird.attackAnimations, listOf(bird.blockAnimation), listOf(bird.deathAnimation)), bird.petName)
         }
     }
 
