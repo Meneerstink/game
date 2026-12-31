@@ -4033,5 +4033,6 @@
   {"id": 26379, "limit": 125, "name": "Cursed amulet of magic"},
   {"id": 26426, "limit": 5, "name": "Chugging barrel (disassembled)"},
   {"id": 26640, "limit": 5, "name": "Ancestral robes set"},
-  {"id": 26642, "limit": 5, "name": "Justiciar armour set"}
+  {"id": 26642, "limit": 5, "name": "Justiciar armour set"},
+  {"id": 26644, "limit": 10000, "name": "Abyssal bracelet(5)"}
 ]

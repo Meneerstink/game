@@ -20843,4 +20843,9 @@ object Items {
     const val SKELETAL_VISAGE = 26227 // OSRS 22006
     const val SUPERIOR_DRAGON_BONES = 26233 // OSRS 22124
     const val TOKEN_78 = 26429 // the look of a 78 Token (Token78CacheTool); the balance is on the account
+    const val ABYSSAL_BRACELET_5 = 26644 // OSRS 11095
+    const val ABYSSAL_BRACELET_4 = 26646 // OSRS 11097
+    const val ABYSSAL_BRACELET_3 = 26648 // OSRS 11099
+    const val ABYSSAL_BRACELET_2 = 26650 // OSRS 11101
+    const val ABYSSAL_BRACELET_1 = 26652 // OSRS 11103
 }

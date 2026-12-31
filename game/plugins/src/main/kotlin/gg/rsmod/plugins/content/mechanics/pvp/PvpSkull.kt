@@ -189,8 +189,11 @@ object PvpSkull {
     /**
      * Owner 30-12-2026: the Abyss skulls whoever the Mage of Zamorak sends there, as in OSRS (Wiki "Abyss": "immediately given a skull";
      * "Skull (status)": entering again resets the timer). The skull is this server's own 5-minute one ([SKULL_DURATION_CYCLES]).
+     * A worn Abyssal bracelet stops it (AbyssalBracelet).
      */
-    fun onAbyssEntered(player: Player) = applySkull(player)
+    fun onAbyssEntered(player: Player) {
+        if (!gg.rsmod.plugins.content.items.jewellery.AbyssalBracelet.protects(player, skulled = isSkulled(player))) applySkull(player)
+    }
 
     /** Owner retest helper (`skullme` command): the same 5-minute skull + pause tracking a real
      * unprovoked attack gives, without needing a second account. */
