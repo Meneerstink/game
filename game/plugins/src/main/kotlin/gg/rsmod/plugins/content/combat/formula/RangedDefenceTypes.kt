@@ -5,6 +5,7 @@ import gg.rsmod.game.model.entity.Pawn
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.BonusSlot
 import gg.rsmod.plugins.api.WeaponType
+import gg.rsmod.plugins.api.ext.getBonus
 import gg.rsmod.plugins.api.ext.hasWeaponType
 
 /**
