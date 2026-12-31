@@ -9,6 +9,7 @@ import gg.rsmod.game.model.timer.SUPER_ANTIFIRE_TIMER
 import gg.rsmod.game.model.timer.TimerMap
 import gg.rsmod.game.model.timer.VENOM_IMMUNITY
 import gg.rsmod.plugins.api.Skills
+import gg.rsmod.plugins.content.mechanics.restoration.RestorationRates
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
@@ -221,5 +222,22 @@ class PotionWikiEffectTests {
         low.player.alterLifepoints(20)
         low.player.alterPrayerPoints(20)
         assertEquals(99 to 99, low.hp to low.prayer, "a normal heal still stops at the maximum")
+    }
+
+    @Test
+    fun `boosted Hitpoints go down one per minute and stop at the maximum`() {
+        val d = Drinker(99, hp = 101)
+        RestorationRates.regenerateLife(d.player, life = 2, decay = 0)
+        assertEquals(101, d.hp, "natural regeneration does nothing above the maximum")
+        RestorationRates.regenerateLife(d.player, life = 2, decay = 1)
+        assertEquals(100, d.hp)
+        repeat(3) { RestorationRates.regenerateLife(d.player, life = 0, decay = 1) }
+        assertEquals(99, d.hp)
+        d.hp = 90
+        RestorationRates.regenerateLife(d.player, life = 2, decay = 1)
+        assertEquals(92, d.hp, "2 with the regen bracelet")
+        d.hp = 98
+        RestorationRates.regenerateLife(d.player, life = 2, decay = 1)
+        assertEquals(99, d.hp)
     }
 }
