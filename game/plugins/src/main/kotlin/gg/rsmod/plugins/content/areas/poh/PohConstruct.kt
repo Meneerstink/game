@@ -524,6 +524,10 @@ object PohConstruct {
         if (picked.name.contains("yanille", ignoreCase = true) && picked.name.contains("portal", ignoreCase = true))
             gg.rsmod.plugins.content.diaries.Diaries.event(player, "poh_build:yanille_portal")
         if (!flatpack) PohSuperiorGarden.plantXp(player, deco)
+        // SPELER-20261231-23 (owner 'poh portal frame hoe teleport instellen'): an empty frame has no option of its own, as in OSRS.
+        if (deco.objs.first() in PohFurnitureUse.PORTAL_FRAMES) {
+            player.message("The portal doesn't lead anywhere yet: use Direct-portal on the teleport focus in the middle of the room.")
+        }
         PohMenagerie.refreshPets(player)
         PohDummies.refresh(player)
         player.unlock()

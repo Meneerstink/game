@@ -132,7 +132,7 @@ object PohFurnitureUse {
 
     /** Every loc this file gives an option to. */
     fun handles(id: Int): Boolean =
-        id in SIT || id in TAKE || id in BURNERS || id in FIREPLACES || id in LECTERNS || id in PORTALS || id == 13639 || id == 13640 || id == 13641 ||
+        id in SIT || id in TAKE || id in BURNERS || id in FIREPLACES || id in LECTERNS || id in PORTALS || id in FOCI ||
             id == 13308 || id == 13309 || (id in ALTARS && id != PlayerHouse.ALTAR) || id in 13597..13599
 
     /** A furniture option inside a house; true when handled. */
@@ -158,7 +158,7 @@ object PohFurnitureUse {
             }
             option == "enter" && id in PORTALS && id !in setOf(PlayerHouse.VARROCK_PORTAL, PlayerHouse.FALADOR_PORTAL, PlayerHouse.CAMELOT_PORTAL) ->
                 enterPortal(player, PORTALS.getValue(id))
-            option == "direct-portal" && (id == 13639 || id == 13640 || id == 13641) -> player.queue { directPortal(this, obj) }
+            option == "direct-portal" && id in FOCI -> player.queue { directPortal(this, obj) }
             option == "ring" && (id == 13308 || id == 13309) -> {
                 if (PlayerHouse.ownsHouseAt(player)) PohServant.call(player) else player.message("I'd better not do this...")
             }
@@ -365,9 +365,32 @@ object PohFurnitureUse {
         }
     }
 
+    /** The focus locs that direct portals: teleport focus, greater focus, scrying pool. */
+    val FOCI = setOf(13639, 13640, 13641)
+
+    private val FRAME_KEYS = setOf("TEAK_PORTAL", "MAHOGANY_PORTAL", "MARBLE_PORTAL")
+
+    private fun runeName(
+        player: Player,
+        id: Int,
+    ): String = player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, id).name.lowercase()
+
+    /** "100 x law rune, 300 x air rune", what directing a portal to [dest] costs. */
+    private fun costText(
+        player: Player,
+        dest: Destination,
+    ): String = dest.runes.joinToString(", ") { (id, qty) -> "${qty * PORTAL_RUNES} x ${runeName(player, id)}" }
+
+    /** OSRS Wiki "Portal chamber": directing a portal takes 100 times the teleport's runes. */
+    private const val PORTAL_RUNES = 100
+
     /**
-     * The teleport focus: direct one of the room's portal frames (or portals) to a destination - the teleport's Magic level and
-     * 100 times its runes (OSRS Wiki "Portal chamber"). Saved with the furniture ("KEY#destination").
+     * The teleport focus: direct one of the room's portal frames (or portals) to a destination - the teleport's Magic level and 100 times
+     * its runes (OSRS Wiki "Portal chamber"). Saved with the furniture ("KEY#destination").
+     *
+     * SPELER-20261231-22 (owner 'direct portal en teleportation room poh helemaal broken'): it only answered "You do not have enough law
+     * runes", with no word of what it takes. As the donor (TSPS-241 Portals.Construction.js, rsprox captures): "Which portal?", the
+     * destination, then the runes with "Consume these runes to direct the teleport?"; the portal gives 5 times the spell's experience.
      */
     private suspend fun directPortal(
         task: QueueTask,
@@ -378,38 +401,47 @@ object PohFurnitureUse {
             player.message("Only the owner of the house can direct the portals.")
             return
         }
-        if (!PlayerHouse.isBuildMode(player)) {
-            // OSRS directs portals outside building mode as well; the house reloads after a change.
-        }
         val room = PohRooms.builtAt(player, focus.tile) ?: return
         val corner = PlayerHouse.cellCorner(focus.tile) ?: return
         val style = PlayerHouse.styleOf(player)
-        val built = PohRooms.furniture(player)
-        val portals =
-            PohRooms.spots(player.world, style, room, corner).filter { s ->
-                built[s.key(room)]?.let { PohRooms.decoKey(it) } in setOf("TEAK_PORTAL", "MAHOGANY_PORTAL", "MARBLE_PORTAL")
-            }
+
+        fun portalAt(s: PohRooms.Spot) = PohRooms.furniture(player)[s.key(room)]?.takeIf { PohRooms.decoKey(it) in FRAME_KEYS }
+        val portals = PohRooms.spots(player.world, style, room, corner).filter { portalAt(it) != null }
         if (portals.isEmpty()) {
-            task.messageBox("There are no portal frames in this room to direct.")
+            task.messageBox("Build a portal frame in this room first.")
             return
         }
         val which =
             if (portals.size == 1) {
                 portals[0]
             } else {
-                val labels = portals.mapIndexed { i, s -> "Portal ${i + 1}" + (PohRooms.variantOf(built[s.key(room)]!!)?.let { " (${DESTINATIONS[it].name})" } ?: "") }
-                portals.getOrNull(task.options(*labels.toTypedArray(), title = "Direct which portal?") - 1) ?: return
+                val labels = portals.mapIndexed { i, s -> "Portal ${i + 1}: " + (PohRooms.variantOf(portalAt(s)!!)?.let { DESTINATIONS[it].name } ?: "empty") }
+                portals.getOrNull(task.options(*labels.toTypedArray(), title = "Which portal?") - 1) ?: return
             }
-        val dests = DESTINATIONS.map { PohBuild.Piece(0, it.name, it.level, 0.0, it.runes.map { (r, q) -> r to q * 100 }) }
-        val picked = PohBuild.choose(task, dests, "Direct the portal to") ?: return
-        val dest = DESTINATIONS[dests.indexOf(picked)]
-        val runes = dest.runes.map { (id, qty) -> Item(id, qty * 100) }
-        if (!MagicSpells.canCast(player, dest.level, runes)) return
+        val now = PohRooms.variantOf(portalAt(which) ?: return)
+        val offered = DESTINATIONS.filterIndexed { i, _ -> i != now }
+        val rows = offered.map { PohBuild.Piece(0, it.name, it.level, 0.0, emptyList()) }
+        val picked = PohBuild.choose(task, rows, "Where should the portal lead?") { "${it.name} (Magic ${it.level})" } ?: return
+        val dest = offered[rows.indexOf(picked)]
+        if (player.skills.getCurrentLevel(Skills.MAGIC) < dest.level) {
+            task.messageBox("You need a Magic level of ${dest.level} to direct a portal to ${dest.name}.")
+            return
+        }
+        val runes = dest.runes.map { (id, qty) -> Item(id, qty * PORTAL_RUNES) }
+        MagicSpells.castProblem(player, dest.level, runes)?.let { problem ->
+            task.messageBox("Directing a portal to ${dest.name} takes ${costText(player, dest)}.", problem)
+            return
+        }
+        task.messageBox("Directing a portal to ${dest.name} takes ${costText(player, dest)}.")
+        if (task.options("Yes", "No", title = "Consume these runes to direct the teleport?") != 1) return
+        // Read again after the question: the portal may have gone, the runes may have been used.
+        val value = portalAt(which) ?: return
+        if (!PlayerHouse.ownsHouseAt(player) || !MagicSpells.canCast(player, dest.level, runes)) return
         MagicSpells.removeRunes(player, runes, -1)
-        val key = PohRooms.decoKey(built.getValue(which.key(room)))
-        PohRooms.setFurniture(player, which.key(room), "$key#${DESTINATIONS.indexOf(dest)}")
+        PohRooms.setFurniture(player, which.key(room), "${PohRooms.decoKey(value)}#${DESTINATIONS.indexOf(dest)}")
+        player.addXp(Skills.MAGIC, dest.spell.xp * 5, checkBrawlingGloves = true)
         player.playSound(Sfx.POH_BUILD_WOOD)
-        task.messageBox("The portal now leads to ${dest.name}.")
         PlayerHouse.rebuild(player)
+        player.message("The portal now leads to ${dest.name}.")
     }
 }

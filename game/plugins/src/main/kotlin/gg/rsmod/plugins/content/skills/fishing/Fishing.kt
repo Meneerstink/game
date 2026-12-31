@@ -269,6 +269,14 @@ object Fishing {
             gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.caught(player, fish.id)
             return
         }
+        // SPELER-20261231-19 (OSRS Wiki): a big bass, swordfish or shark now and then in place of the raw one, with the raw fish's experience.
+        gg.rsmod.plugins.content.areas.poh.PohTrophies.rollBigFish(fish.id)?.let { big ->
+            gg.rsmod.plugins.content.areas.poh.PohTrophies.giveBigFish(player, big)
+            player.playSound(id = Sfx.FISH_SWIM)
+            tool.baitId?.let { TackleBox.useBait(player, it) }
+            player.addXp(Skills.FISHING, xp * (1 + anglerBonus(player)), checkBrawlingGloves = true)
+            return
+        }
         player.filterableMessage(caughtMessage(fish))
         player.playSound(id = Sfx.FISH_SWIM)
 

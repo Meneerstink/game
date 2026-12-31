@@ -1124,9 +1124,11 @@ object PlayerHouse {
         world: World,
         npc: Int,
         tile: Tile,
+        facing: gg.rsmod.game.model.Direction = gg.rsmod.game.model.Direction.SOUTH,
     ): Npc {
         val dummy = Npc(npc, tile, world)
         dummy.walkRadius = 0
+        dummy.setSpawnFacing(facing)
         // Swap is an NPC interaction, but the dummy is furniture and must not turn toward the player.
         dummy.static = true
         world.spawn(dummy)
