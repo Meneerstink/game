@@ -22,6 +22,10 @@ PohGames.StoneKind.values().forEach { kind ->
             magic = 1
             ranged = 1
         }
+        // No sequences of their own: the broken stone is a form, not a death.
+        anims {
+            death = -1
+        }
     }
     on_npc_death(kind.whole) {
         npc.damageMap.getMostDamage()?.let { it as? Player }?.let { PohGames.stoneBroke(it, npc) }
@@ -41,6 +45,10 @@ PohGames.BalanceKind.values().forEach { kind ->
             defence = 1
             magic = 1
             ranged = 1
+        }
+        // No sequences of their own: the broken stone is a form, not a death.
+        anims {
+            death = -1
         }
     }
 }

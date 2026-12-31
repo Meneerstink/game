@@ -79,7 +79,6 @@ object PohWorkshop {
             option == "work-at" && id in WORKBENCHES -> player.queue { workAt(this, (WORKBENCHES.indexOf(id) + 1) * 20) }
             option == "craft" && id in CRAFTING_TABLES -> player.queue { clockwork(this) }
             option == "direct-portal" && id == 13639 -> return PohFurnitureUse.handle(player, obj, option)
-            option == "scry" -> player.queue { PohFurnitureUse.scry(this, obj) }
             PohRoomExtras.handles(id) && PohRoomExtras.handle(player, obj, option) -> {}
             option == "climb-over" || option == "walk-through" -> across(player, obj)
             option == "stand-on" || option == "get-down" -> player.message("There is nobody here to duel with on the balance beam.")
@@ -90,7 +89,7 @@ object PohWorkshop {
             id in HEADS -> if (option != "talk-to" || !PohTrophies.talkToHead(player, id)) player.message("The mounted head stares back at you silently.")
             option == "read" -> player.message("It's ${java.time.LocalTime.now(java.time.ZoneOffset.UTC).let { "%d:%02d".format(it.hour, it.minute) }} (game time).")
             option == "observe" && id in TELESCOPE_SPREAD -> telescope(player, TELESCOPE_SPREAD.getValue(id))
-            option == "pull" || option == "challenge-mode" -> PohDungeon.lever(player, option)
+            option == "pull" || option == "challenge-mode" -> PohDungeon.lever(player, option, obj)
             option == "drink" -> player.message("The fountain is only for show.")
             option == "build-in" -> player.queue { PohDungeon.buildInCage(this, obj) }
             (option == "make-helmet" || option == "use") && id in PohHeraldry.STANDS -> player.queue { PohHeraldry.paint(this, id) }
@@ -119,7 +118,7 @@ object PohWorkshop {
             val timer = gg.rsmod.plugins.content.activity.shooting_star.ShootingStarEventTimer
             val minutes = (if (world.timers.has(timer)) world.timers[timer] else 0) / 100
             val guess = (minutes + world.random(-spread..spread)).coerceAtLeast(1)
-            messageBox("You see a shooting star! The star looks like it will land", "in about $guess minutes!")
+            messageBox("You see a shooting star! The star looks like it will land", if (guess == 1) "in about a minute!" else "in about $guess minutes!")
         }
     }
 
@@ -179,17 +178,63 @@ object PohWorkshop {
     }
 
     /** Over a combat ring's rope or through a magic barrier: to the tile on the far side of [obj] from the player. */
+    /** The ropes (and the ranging pedestals' barrier) of each ring, and the mats inside it. */
+    private class Ring(val ropes: Set<Int>, val mats: Set<Int>, val rule: String = "")
+
+    private val COMBAT_RINGS =
+        listOf(
+            Ring((13129..13132).toSet(), setOf(13126, 13127, 13128), "boxing"),
+            Ring(setOf(13133), setOf(13134, 13135, 13136), "fencing"),
+            Ring(setOf(13137), setOf(13138, 13139, 13140)),
+            Ring(setOf(13145), setOf(13147)),
+        )
+    private const val RED_GLOVES = 7671
+    private const val BLUE_GLOVES = 7673
+    private val STEPS = listOf(1 to 0, -1 to 0, 0 to 1, 0 to -1, 1 to 1, 1 to -1, -1 to 1, -1 to -1)
+
+    /**
+     * Over the ropes of a combat room ring, or through the pedestals' barrier (TSPS-241 `CombatRings.Construction.js`): from a mat to the
+     * rope's own tile, from outside onto the mat behind the rope. It looked for the far side of the rope before, and as a rope is a wall on
+     * its own tile that was two tiles away or "blocked".
+     */
     private fun across(
         player: Player,
         obj: GameObject,
     ) {
-        val dx = Integer.signum(obj.tile.x - player.tile.x)
-        val dz = Integer.signum(obj.tile.z - player.tile.z)
-        val dest = obj.tile.transform(dx, dz)
-        if (player.world.collision.isClipped(dest)) {
-            player.message("You can't get over there.")
-            return
+        val world = player.world
+        val ring = COMBAT_RINGS.firstOrNull { obj.id in it.ropes } ?: return
+
+        fun mat(tile: gg.rsmod.game.model.Tile) = PohRooms.objectsAt(world, tile).any { it.id in ring.mats }
+        val inside = mat(player.tile)
+        val ringSide =
+            if (inside && !mat(obj.tile)) {
+                obj.tile
+            } else {
+                STEPS.map { (dx, dz) -> obj.tile.transform(dx, dz) }.firstOrNull { mat(it) != inside && it.isWithinRadius(obj.tile, 1) && (!inside || !world.collision.isClipped(it)) }
+            }
+        // A piece of the pedestals' barrier with no mat beside it: straight through, as a door on its own tile's edge.
+        val (dx, dz) = listOf(-1 to 0, 0 to 1, 1 to 0, 0 to -1)[obj.rot and 3]
+        val to = ringSide ?: if (player.tile == obj.tile) obj.tile.transform(dx, dz) else obj.tile
+        if (!inside) {
+            val worn = gg.rsmod.plugins.api.EquipmentType.values().filter { player.getEquipment(it) != null }
+            if (ring.rule == "boxing" && worn.any { player.getEquipment(it)!!.id !in setOf(RED_GLOVES, BLUE_GLOVES) }) {
+                player.message("You can't wear weapons or armour in the boxing ring (except boxing gloves).")
+                return
+            }
+            if (ring.rule == "fencing" && worn.any { it != gg.rsmod.plugins.api.EquipmentType.WEAPON && it != gg.rsmod.plugins.api.EquipmentType.AMMO }) {
+                player.message("You can't wear any armour in the fencing ring.")
+                return
+            }
         }
-        player.moveTo(dest)
+        if (obj.id != 13145) {
+            player.animate(
+                when (player.getEquipment(gg.rsmod.plugins.api.EquipmentType.GLOVES)?.id) {
+                    RED_GLOVES -> 3689
+                    BLUE_GLOVES -> 3690
+                    else -> 3688
+                },
+            )
+        }
+        player.moveTo(to)
     }
 }

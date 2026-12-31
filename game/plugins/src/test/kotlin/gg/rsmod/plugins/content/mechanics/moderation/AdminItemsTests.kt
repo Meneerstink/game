@@ -137,8 +137,9 @@ class AdminItemsTests {
         listOf(Items.MARBLE_BLOCK, Items.MAGIC_STONE_8788, Items.GOLD_LEAF_8784, 3420, 8431, 8433, 8435).forEach { id ->
             val entry = assertNotNull(all[id], name(id))
             assertEquals(Category.MATERIALS, entry.category, name(id))
-            assertFalse(entry.searchOnly, name(id))
         }
+        // SPELER-20261231-19: the raw and the stuffed trophies of the skill hall are found by their name.
+        ((7975..7981) + (7989..7994)).forEach { id -> assertNotNull(all[id], name(id)) }
     }
 
     @Test

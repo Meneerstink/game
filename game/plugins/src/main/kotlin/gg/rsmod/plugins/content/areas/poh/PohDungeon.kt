@@ -161,6 +161,7 @@ object PohDungeon {
     fun lever(
         player: Player,
         option: String,
+        lever: GameObject,
     ) {
         if (!PlayerHouse.ownsHouseAt(player)) {
             player.message("Only the owner of the house can pull the lever.")
@@ -172,7 +173,7 @@ object PohDungeon {
         }
         player.animate(PULL_ANIM)
         player.playSound(Sfx.LEVER)
-        if (option == "challenge-mode") challenge(player) else trapdoor(player)
+        if (option == "challenge-mode") challenge(player) else trapdoor(player, lever)
     }
 
     private fun challenge(player: Player) {
@@ -191,8 +192,11 @@ object PohDungeon {
     }
 
     /** "Pull": the floor trap under the throne room works on whoever stands on it - here the owner himself never does, so it says so. */
-    private fun trapdoor(player: Player) {
-        val room = PohRooms.builtAt(player, player.tile) ?: return
+    private fun trapdoor(
+        player: Player,
+        lever: GameObject,
+    ) {
+        val room = PohRooms.builtAt(player, lever.tile) ?: return
         val floor =
             PohRooms.furniture(player).entries.firstOrNull { (key, value) ->
                 key.startsWith("${room.x},${room.z},${room.plane}:") && PohRooms.decoKey(value) in FLOOR_TRAPS
@@ -334,7 +338,10 @@ object PohDungeon {
         val room = PohRooms.rooms(player).firstOrNull { it.type == PohRooms.RoomType.OUBLIETTE } ?: return null
         val area = PlayerHouse.houseAreaOf(player) ?: return null
         val corner = PohRooms.cornerOf(area.bottomLeftX, area.bottomLeftZ, room.x, room.z, room.plane)
-        return listOf(3 to 3, 4 to 4, 3 to 4, 4 to 3, 2 to 2, 5 to 5).map { (x, z) -> corner.transform(x, z) }.firstOrNull { !player.world.collision.isClipped(it) }
+        return listOf(3 to 3, 4 to 4, 3 to 4, 4 to 3, 2 to 2, 5 to 5).map { (x, z) -> corner.transform(x, z) }.let { tiles ->
+            // isClipped is also true beside the cage bars: the middle is the way out when the whole floor lies behind them.
+            tiles.firstOrNull { !player.world.collision.isClipped(it) } ?: tiles.first()
+        }
     }
 
     // ---- locked doors ----

@@ -149,9 +149,9 @@ object AdminItems {
         val names = defs.mapTo(HashSet()) { it.name.trim().lowercase() }
         val fullest = HashMap<String, Int>()
         for (def in defs) DOSES.matchEntire(def.name.trim().lowercase())?.let { fullest.merge(it.groupValues[1], it.groupValues[2].toInt(), ::maxOf) }
-        // The copy the Grand Exchange trades is the real one; between equals the oldest id.
+        // What the house is built from comes first (a quest has a "Marble block" of its own), then the copy the Grand Exchange trades; between equals the oldest id.
         val first = HashMap<String, Int>()
-        for (def in defs.sortedWith(compareByDescending<ItemDef> { it.grandExchange }.thenBy { it.id })) first.putIfAbsent(copyKey(def), def.id)
+        for (def in defs.sortedWith(compareByDescending<ItemDef> { it.id in building }.thenByDescending { it.grandExchange }.thenBy { it.id })) first.putIfAbsent(copyKey(def), def.id)
         // Owner 28-12 "sorteer alles beter": in a list of gear the best comes first, so the highest level and then the best numbers.
         val best = HashMap<Int, Int>()
         val order = defs.map { def ->

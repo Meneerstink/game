@@ -50,6 +50,9 @@ object PohConstruct {
         id: Int,
     ): Boolean = player.world.definitions.get(ObjectDef::class.java, id).name.equals("door hotspot", true)
 
+    /** The workshop's tool racks that have a next one. */
+    private val TOOL_RACKS = 13699..13702
+
     /** The object override: true when the click was a Construction action of a built room (or a new room) and is handled. */
     fun override(
         player: Player,
@@ -72,6 +75,10 @@ object PohConstruct {
             if (PohCostume.handles(obj.id)) return PohCostume.handle(player, obj, option)
             if (PohSuperiorGarden.handles(obj.id)) return PohSuperiorGarden.handle(player, obj, option)
             if (PohGallery.handles(obj.id)) return PohGallery.handle(player, obj, option)
+            if (option == "scry" || (option == "upgrade" && obj.id in TOOL_RACKS)) {
+                player.queue { if (option == "scry") PohFurnitureUse.scry(this, obj) else upgradePiece(this, obj) }
+                return true
+            }
             if (PohWorkshop.handles(obj.id) && (option == "upgrade" || !PohFurnitureUse.handles(obj.id))) return PohWorkshop.handle(player, obj, option)
             return PohFurnitureUse.handles(obj.id) && PohFurnitureUse.handle(player, obj, option)
         }
@@ -490,6 +497,12 @@ object PohConstruct {
             return
         }
         if (!flatpack && !PohSuperiorGarden.canPlant(task, deco)) return
+        // Pools, pet houses and the big wardrobe cost every step at once here: more than fits in a backpack, so the way is Upgrade, as in OSRS.
+        if (cost == null && !flatpack && slotsFor(player, picked) > 28 - toolSlots(deco)) {
+            val before = spot.hotspot.decos.getOrNull(spot.hotspot.decos.indexOf(deco) - 1)
+            task.messageBox("The materials for that don't fit in your backpack all at once. " + if (before == null) "" else "Build the ${before.name.lowercase()} first and upgrade it.")
+            return
+        }
         if (!flatpack && !PohBuild.canBuild(task, picked)) return
         val targets = targets(player, room, spot, spot.hotspot.decos.indexOf(deco))
         if (targets.isEmpty()) return
@@ -532,6 +545,17 @@ object PohConstruct {
         PohDummies.refresh(player)
         player.unlock()
     }
+
+    /** The backpack slots the materials of [piece] take (planks may also be in the plank sack). */
+    private fun slotsFor(
+        player: Player,
+        piece: PohBuild.Piece,
+    ): Int =
+        piece.materials.sumOf { (item, qty) ->
+            if (item <= 0 || player.world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, item).stackable) 1 else qty
+        }
+
+    private fun toolSlots(deco: PohFurniture.Deco): Int = deco.tools.count { it in "HSCW" }.coerceAtMost(3)
 
     /** "Upgrade" on a workbench or clockmaker's bench: the next piece of its hotspot built in its place (its full materials). */
     internal suspend fun upgradePiece(
@@ -601,6 +625,17 @@ object PohConstruct {
             if (task.options("Upgrade to ${next.name.lowercase()} (contents stay)", "Cancel", title = "It isn't empty - you can't remove it.") != 1) return
             upgradeAt(task, room, spot)
             return
+        }
+        // A costume room piece has no Upgrade of its own in the cache, so an empty one offers it here (the marble and magic ones only fit in a
+        // backpack step by step).
+        val built0 = costumeKey?.let { key -> spot.hotspot.decos.indexOfFirst { it?.key == key } } ?: -1
+        val bigger = spot.hotspot.decos.getOrNull(built0 + 1)?.takeIf { built0 >= 0 && PohCostume.upgradeCost(spot.hotspot.decos[built0]!!, it) != null }
+        if (bigger != null) {
+            when (task.options("Upgrade to ${bigger.name.lowercase()}", "Remove it", "Cancel")) {
+                1 -> return upgradeAt(task, room, spot)
+                2 -> {}
+                else -> return
+            }
         }
         if (!PohBuild.confirmRemove(task)) return
         // Read again after the dialogue: the piece may have changed meanwhile.
