@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.mechanics.prayer
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * TESTPLAN-3012 254: the prayer POINTS are their own counter (varp 2382, [gg.rsmod.game.model.entity.Player.getCurrentPrayerPoints]);
@@ -19,5 +20,12 @@ class PrayerPointsNotLevelTests {
             .filterNot { "cmd" in it.relativeTo(root).path.split(File.separatorChar) || it.name == "Prayers.kt" }
             .flatMap { f -> f.readLines().mapIndexedNotNull { i, l -> if (change.containsMatchIn(l)) "${f.name}:${i + 1}" else null } }.toList()
         assertEquals(emptyList(), wrong)
+    }
+
+    @Test
+    fun `a monster attack that drains prayer takes prayer points`() {
+        val drain = File("src/main/kotlin/gg/rsmod/plugins/content/combat/attack/NpcAttacks.kt").readText().substringAfter("private fun drain(").substringBefore("private val NPC_LOWERED_FROM")
+        assertTrue("if (skill == Skills.PRAYER) target.getCurrentPrayerPoints() else target.skills.getMaxLevel(skill)" in drain)
+        assertTrue("target.alterPrayerPoints(-amount)" in drain)
     }
 }

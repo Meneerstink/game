@@ -76,10 +76,7 @@ NpcAttacks.condition("untargeted") { npc, _ ->
 
 // OSRS Wiki "Elvarg": "Every dragonfire attack will deduct 10% of the Player's remaining Prayer points, rounded down."
 NpcAttacks.onImpact("elvarg", "dragonfire") { _, target ->
-    if (target is Player) {
-        val points = target.skills.getCurrentLevel(Skills.PRAYER)
-        if (points >= 10) target.skills.setCurrentLevel(Skills.PRAYER, points - points / 10)
-    }
+    if (target is Player) target.alterPrayerPoints(-(target.getCurrentPrayerPoints() / 10))
     true
 }
 

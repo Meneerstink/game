@@ -976,7 +976,7 @@ object NpcAttacks {
             "agility" to Skills.AGILITY, "summoning" to Skills.SUMMONING,
         )
 
-    /** Void `Levels.drain` for players: max(0, amount) + max level x multiplier; floor 0 for prayer/summoning, else 1. */
+    /** Void `Levels.drain` for players: max(0, amount) + max level x multiplier; prayer = the prayer points; floor 0 for summoning, else 1. */
     private fun drain(
         target: Pawn,
         drain: Drain,
@@ -992,8 +992,12 @@ object NpcAttacks {
             }
         for (skill in skills) {
             val amount = (if (drain.max > drain.min) Random.nextInt(drain.min, drain.max + 1) else drain.min).coerceAtLeast(0) +
-                (if (drain.multiplier > 0.0) (target.skills.getMaxLevel(skill) * drain.multiplier).toInt() else 0)
-            val floor = if (skill == Skills.PRAYER || skill == Skills.SUMMONING) 0 else 1
+                (if (drain.multiplier > 0.0) ((if (skill == Skills.PRAYER) target.getCurrentPrayerPoints() else target.skills.getMaxLevel(skill)) * drain.multiplier).toInt() else 0)
+            if (skill == Skills.PRAYER) {
+                target.alterPrayerPoints(-amount) // the points, not the level; OSRS Wiki "K'ril Tsutsaroth", "Shadow spider": half of the current points
+                continue
+            }
+            val floor = if (skill == Skills.SUMMONING) 0 else 1
             val current = target.skills.getCurrentLevel(skill)
             val after = (current - amount).coerceAtLeast(floor).coerceAtMost(current)
             if (after < current) noteLowered(target, skill, current)
