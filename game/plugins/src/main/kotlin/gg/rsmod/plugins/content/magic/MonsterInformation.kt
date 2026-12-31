@@ -7,6 +7,7 @@ import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.plugins.api.*
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.combat.formula.ElementalWeakness
+import gg.rsmod.plugins.content.combat.formula.RangedDefenceTypes
 import gg.rsmod.plugins.content.quests.tab.N108Ui
 
 /** OSRS Wiki Monster Inspect/Examine, 2686 interface 522 and scripts 1179/1181.
@@ -58,10 +59,11 @@ object MonsterInformation {
         val defensive = listOf(
             "Stab bonus" to BonusSlot.DEFENCE_STAB, "Slash bonus" to BonusSlot.DEFENCE_SLASH,
             "Crush bonus" to BonusSlot.DEFENCE_CRUSH, "Magic bonus" to BonusSlot.DEFENCE_MAGIC,
-            // This server's ranged formula uses one shared defence bonus for the three projectile weights.
-            "Light ranged bonus" to BonusSlot.DEFENCE_RANGED, "Standard ranged bonus" to BonusSlot.DEFENCE_RANGED,
-            "Heavy ranged bonus" to BonusSlot.DEFENCE_RANGED,
-        ).map { (label, slot) -> "$label: ${npc.getBonus(slot)}" }
+        ).map { (label, slot) -> "$label: ${npc.getBonus(slot)}" } +
+            listOf(
+                "Light ranged bonus" to RangedDefenceTypes.Type.LIGHT, "Standard ranged bonus" to RangedDefenceTypes.Type.STANDARD,
+                "Heavy ranged bonus" to RangedDefenceTypes.Type.HEAVY,
+            ).map { (label, type) -> "$label: ${RangedDefenceTypes.bonus(npc, type)}" }
         val other = mutableListOf<String>()
         if (npc.combatDef.slayerAssignment != null) other += "Can be killed for a Slayer task."
         other += if (npc.combatDef.poisonImmunity) "Immune to poison." else "Can be poisoned."

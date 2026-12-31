@@ -211,6 +211,17 @@ object MeleeCombatFormula : CombatFormula {
         return maxRoll.toInt()
     }
 
+    /** The melee attack roll without any target-specific boost (the dwarf multicannon); a style without a melee bonus counts as crush. */
+    internal fun untargetedAttackRoll(player: Player): Int {
+        val slot =
+            when (CombatConfigs.getCombatStyle(player)) {
+                StyleType.STAB -> BonusSlot.ATTACK_STAB
+                StyleType.SLASH -> BonusSlot.ATTACK_SLASH
+                else -> BonusSlot.ATTACK_CRUSH
+            }
+        return floor(getEffectiveAttackLevel(player) * (player.getBonus(slot) + 64.0)).toInt()
+    }
+
     private fun getDefenceRoll(
         pawn: Pawn,
         target: Pawn,

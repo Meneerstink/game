@@ -21,6 +21,7 @@ import gg.rsmod.plugins.api.ext.isMulti
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.formula.RangedCombatFormula
+import gg.rsmod.plugins.content.combat.isAttackedByOtherThan
 import gg.rsmod.plugins.content.mechanics.pvp.CityGuards
 
 /**
@@ -29,19 +30,28 @@ import gg.rsmod.plugins.content.mechanics.pvp.CityGuards
  *
  * Donors: Zenyte/Near-Reality `content/multicannon/DwarfMultiCannon.java` + `Multicannon.java` + `MulticannonDirection.java`
  * (Kris, OSRS behaviour: 4 set-up stages of 2 ticks with anim 827, 30 balls, 0-30 damage, 2 Ranged xp per damage, one rotation
- * step per tick, the OSRS firing polygons per direction, decay after 3000 ticks with a warning 500 ticks before, Nulodion
+ * step per tick, the OSRS firing polygons per direction, Nulodion
  * replaces a lost cannon, single-way combat rules); Darkan `content/DwarfMultiCannon.kt` (the OSRS no-cannon regions and their
  * messages, e.g. the Grand Exchange); Novite `content/cannon/CannonDirection.java` (the 667 object animation per direction;
  * Zenyte's 514-521 are OSRS sequence ids) and projectile gfx 53.
  * Our objects/items are the 667 ones: base 7, stand 8, barrels 9, cannon 6; items 6/8/10/12, cannonball 2.
+ * OSRS Wiki "Dwarf multicannon" (31-12): broken after 25 minutes, gone 10 minutes later unless it is repaired by clicking it; the accuracy of the
+ * weapon in hand against the heavy ranged defence ([RangedCombatFormula.cannonAccuracy]); in single-way combat only the monster that attacks
+ * the owner. Lines: RuneLite TimersAndBuffsPlugin / CannonPlugin. The broken cannon (OSRS object 14916) is a rock in the 667 cache, so it keeps its look.
  * Logging out removes the cannon (Nulodion gives it back, the balls in it are lost - as a decayed cannon in OSRS).
  */
 object DwarfMultiCannon {
     const val CANNONBALL = 2
     const val MAX_BALLS = 30
     const val MAX_HIT = 30
-    const val DECAY_TICKS = 3000
-    const val DECAY_WARNING_TICKS = 500
+    /** 25 minutes. */
+    const val BREAK_TICKS = 2500
+
+    /** 10 minutes more. */
+    const val DECAY_TICKS = 3500
+    const val BROKEN_MESSAGE = "<col=ef1020>Your cannon has broken!"
+    const val REPAIRED_MESSAGE = "You repair your cannon, restoring it to working order."
+    const val OUT_OF_AMMO_MESSAGE = "Your cannon is out of ammo!"
     const val SETUP_ANIM = 827
     const val CANNONBALL_GFX = 53
 
@@ -65,6 +75,7 @@ object DwarfMultiCannon {
         var direction = Direction.NORTH
         var age = 0
         var complete = false
+        val broken: Boolean get() = age >= BREAK_TICKS
         val polygons: Map<Direction, IntArray> = Direction.values().associateWith { it.translated(centre) }
     }
 
@@ -115,37 +126,39 @@ object DwarfMultiCannon {
     private val KARUULM_WYRMS = intArrayOf(1246, 10162, 1255, 10143, 1281, 10156, 1281, 10175, 1296, 10189, 1296, 10211, 1277, 10206, 1257, 10205)
 
     /** Darkan BannedArea (OSRS no-cannon regions) with their OSRS messages. */
-    private const val DEFAULT_BAN = "It is not permitted to set up a cannon here."
+    private const val DEFAULT_BAN = "You can't set up a cannon here."
     val BANNED_REGIONS: Map<Int, String> =
         buildMap {
             fun ban(message: String, vararg regions: Int) = regions.forEach { put(it, message) }
             ban(DEFAULT_BAN, 12108, 12109) // Abyss
-            ban(DEFAULT_BAN, 6995, 6994, 6738, 6482) // Ancient Cavern
+            ban("It's far too damp for you to set up a cannon here.", 6995, 6994, 6738, 6482) // Ancient Cavern
             ban(DEFAULT_BAN, 13105) // Al Kharid palace
-            ban("The influence of the dark altar prevents your cannon being set up here.", 6556, 6557, 6812, 6813) // Catacombs of Kourend
-            ban("A mysterious presence prevents your cannon being set up here.", 7322, 7323) // Forthos Dungeon
+            ban("An ancient power won't let you set up a cannon here.", 6556, 6557, 6812, 6813) // Catacombs of Kourend
+            ban("A mysterious presence won't let you set up a cannon here.", 7322, 7323) // Forthos Dungeon
             ban("The ground is too marshy here.", 5275) // Lizardman Caves
-            ban(DEFAULT_BAN, 5277) // Lizardman Temple
+            ban("This ancient structure is too unstable to handle the idea of a cannon firing at its walls.", 5277) // Lizardman Temple
             ban("It is not permitted to set up a cannon this close to the Dwarf Black Guard.", 11830, 11829, 12085, 12086)
-            ban(DEFAULT_BAN, 11929, 12185, 12184) // Dwarven Mine
+            ban("The dwarves won't be happy if you set up a cannon here.", 11929, 12185, 12184) // Dwarven Mine
             ban(DEFAULT_BAN, 12102) // Enchanted Valley
             ban(DEFAULT_BAN, 11060, 11316) // Entrana
             ban("The air is too dank for you to set up a cannon here.", 11164, 10908, 10907)
             ban(DEFAULT_BAN, 10029) // Feldip Hills
             ban("The Grand Exchange staff prefer not to have heavy artillery operated around their premises.", 12598)
-            ban("The electricity bursting through this plane would render the cannon useless.", 10577)
+            ban("The electricity is too powerful for you to set up a cannon here.", 10577)
             ban("This temple is ancient and would probably collapse if you started firing a cannon.", 12615, 12616)
             ban(DEFAULT_BAN, 13621, 13877, 14133, 13620, 13876, 13619, 13875, 13874, 13618, 13363, 14131, 14130) // Mort Myre
             ban(DEFAULT_BAN, 13131) // Ouriana altar
-            ban(DEFAULT_BAN, 13623) // Slayer Tower
+            ban("A strange magical force won't let you set up a cannon here.", 13623) // Slayer Tower
             ban(DEFAULT_BAN, 12446) // Revenant cave
             ban(DEFAULT_BAN, 11319) // Warriors' Guild
-            ban(DEFAULT_BAN, 12181) // Wyvern cave
+            ban("Fungi start eating into the legs of your cannon; you quickly decide not to set it up here.", 12181) // Wyvern cave
             ban(DEFAULT_BAN, 13972) // Kalphite Queen
             ban(DEFAULT_BAN, 9033) // King Black Dragon
-            ban("You cannot place the cannon here, it would melt.", 4883, 5139, 5140, 5395) // Cerberus' Lair
+            ban("Your cannon would melt if you set it up here.", 4883, 5139, 5140, 5395) // Cerberus' Lair
             ban("Lieve McCracken won't be happy if you set up a cannon here.", 9116) // Kraken Cove
             ban(DEFAULT_BAN, 9363, 9619) // Smoke Devil Dungeon
+            ban(DEFAULT_BAN, 9520, 9620, 10536, 10537) // Castle Wars, Pest Control (OSRS Wiki list)
+            ban("The TzHaar won't be happy if you set up a cannon here.", 9552, 9808, 17743, 18255, 18511, 18512, 18766, 18767, 18768, 19023, 19024) // TzHaar City
             ban(DEFAULT_BAN, 4708, 4964) // Crash Site Cavern (OSRS squares 8280 and 8536)
         }
 
@@ -162,8 +175,8 @@ object DwarfMultiCannon {
         if ((player.attr[LOST] ?: 0) > 0) return "A cannon of yours has decayed. Speak to Nulodion to retrieve it."
         if (PARTS.any { !player.inventory.contains(it) }) return "You need a cannon base, stand, barrels and a furnace to setup a dwarf multicannon."
         BANNED_REGIONS[player.tile.regionId]?.let { return it }
-        if (polygonContains(KARUULM_WYRMS, player.tile.x, player.tile.z)) return "The electricity here is too powerful for you to set up a cannon here."
-        if (world.instanceAllocator.getMap(player.tile) != null) return "You can't place a cannon here."
+        if (polygonContains(KARUULM_WYRMS, player.tile.x, player.tile.z)) return "The electricity bursting through this part of the cavern would render the cannon useless."
+        if (world.instanceAllocator.getMap(player.tile) != null) return DEFAULT_BAN
         val sw = player.tile.transform(-1, -1)
         if (!areaFree(world, sw)) return "There isn't enough space to set up here."
         return null
@@ -229,6 +242,11 @@ object DwarfMultiCannon {
     /** Zenyte DwarfMultiCannon.handleCannon "Fire". */
     fun fire(player: Player, cannon: Cannon) {
         if (!cannon.complete) return
+        if (cannon.broken) {
+            cannon.age = 0
+            player.message(REPAIRED_MESSAGE)
+            return
+        }
         if (cannon.firing || cannon.balls == 0) {
             if (!player.inventory.contains(CANNONBALL)) {
                 if (cannon.balls == 0) {
@@ -300,9 +318,9 @@ object DwarfMultiCannon {
         val cannon = of(player) ?: return
         val world = player.world
         cannon.age++
-        if (cannon.age == DECAY_TICKS - DECAY_WARNING_TICKS) {
+        if (cannon.age == BREAK_TICKS) {
             cannon.firing = false
-            player.message("<col=ff0000>Your dwarf multicannon is about to decay!")
+            player.message(BROKEN_MESSAGE)
         } else if (cannon.age >= DECAY_TICKS) {
             lose(player)
             player.message("<col=ff0000>Your dwarf multicannon has decayed! Speak with Nulodion to retrieve it.")
@@ -316,7 +334,7 @@ object DwarfMultiCannon {
             cannon.balls--
             if (cannon.balls <= 0) {
                 cannon.firing = false
-                player.message("Your cannon has run out of ammo!")
+                player.message(OUT_OF_AMMO_MESSAGE)
             }
         }
         animate(world, cannon)
@@ -338,8 +356,10 @@ object DwarfMultiCannon {
         if (!npc.lock.canBeAttacked()) return false
         if (!Combat.attackOptionDef(npc).isAttackable() || npc.combatDef.lifepoints == -1) return false
         if (Combat.slayerLevelTooLow(player, npc)) return false
-        // Single-way combat: not an npc that is fighting someone else (Zenyte Multicannon.canAttack).
+        // Single-way combat: not an npc that is fighting someone else (Zenyte Multicannon.canAttack), and while a monster attacks the owner
+        // only that one ("In a single-combat zone, the cannon fires at the monster the player is being attacked by", OSRS Wiki).
         if (!npc.tile.isMulti(world)) {
+            if (player.isAttackedByOtherThan(npc) || npc.isAttackedByOtherThan(player)) return false
             val focus = npc.attr[COMBAT_TARGET_FOCUS_ATTR]?.get()
             if (focus != null && focus !== player && !focus.isDead()) return false
         }
@@ -367,7 +387,7 @@ object DwarfMultiCannon {
                 .setTimes(delay = 0, lifespan = lifespan)
                 .build()
         world.spawn(projectile)
-        val accuracy = RangedCombatFormula.getUnprotectedAccuracy(player, npc)
+        val accuracy = RangedCombatFormula.cannonAccuracy(player, npc)
         val damage = if (world.randomDouble() < accuracy) world.random(MAX_HIT) else 0
         val delay = (lifespan + 29) / 30
         npc.hit(damage = damage, type = if (damage == 0) HitType.BLOCK else HitType.CANNON, delay = delay, source = player)

@@ -150,6 +150,7 @@ object RangedCombatFormula : CombatFormula {
     private fun getDefenceRoll(
         pawn: Pawn,
         target: Pawn,
+        type: RangedDefenceTypes.Type = RangedDefenceTypes.typeOf(pawn),
     ): Int {
         // S2, 2026-09-03: this must read the TARGET's effective Defence level, not the
         // attacker's - `MeleeCombatFormula`'s equivalent function already does this
@@ -165,11 +166,40 @@ object RangedCombatFormula : CombatFormula {
             } else {
                 0.0
             }
-        val b = getEquipmentDefenceBonus(target)
+        val b = getEquipmentDefenceBonus(target, type)
 
         var maxRoll = a * (b + 64.0)
         maxRoll = applyDefenceSpecials(target, maxRoll)
         return maxRoll.toInt()
+    }
+
+    /**
+     * The hit chance of the dwarf multicannon (OSRS Wiki "Dwarf multicannon", Accuracy): the player's own attack roll of the weapon he holds,
+     * without anything that asks for a kind of target (Slayer helmet, Salve amulet), against the heavy ranged defence of the monster.
+     */
+    fun cannonAccuracy(
+        player: Player,
+        target: Npc,
+    ): Double {
+        val attack = cannonAttackRoll(player)
+        val defence = getDefenceRoll(player, target, RangedDefenceTypes.Type.HEAVY)
+        return if (attack > defence) 1.0 - (defence + 2.0) / (2.0 * (attack + 1.0)) else attack / (2.0 * (defence + 1))
+    }
+
+    /** Ranged weapon: ranged roll (with the crystal set); melee weapon, unarmed or an autocasting staff: melee roll; powered staff: the higher skill. */
+    internal fun cannonAttackRoll(player: Player): Int {
+        val ranged by lazy {
+            floor(gg.rsmod.plugins.content.items.osrs.CrystalEquipment.applyAccuracy(player, getEffectiveAttackLevel(player) * (getEquipmentAttackBonus(player) + 64.0))).toInt()
+        }
+        val melee by lazy { MeleeCombatFormula.untargetedAttackRoll(player) }
+        if (gg.rsmod.plugins.content.items.osrs.PoweredStaves.wielded(player) != null) {
+            return if (player.skills.getCurrentLevel(Skills.ATTACK) > player.skills.getCurrentLevel(Skills.RANGED)) melee else ranged
+        }
+        return when (CombatConfigs.getCombatStyle(player)) {
+            gg.rsmod.game.model.combat.StyleType.RANGED -> ranged
+            gg.rsmod.game.model.combat.StyleType.MAGIC -> maxOf(ranged, melee) // a salamander on Blaze
+            else -> melee
+        }
     }
 
     private fun applyRangedSpecials(
@@ -304,8 +334,12 @@ object RangedCombatFormula : CombatFormula {
         return (pawn.getBonus(BonusSlot.ATTACK_RANGED) + sunfire + quiverAmmo + gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.attackBonus(pawn, BonusSlot.ATTACK_RANGED)).toDouble()
     }
 
-    private fun getEquipmentDefenceBonus(target: Pawn): Double {
-        return (target.getBonus(BonusSlot.DEFENCE_RANGED) + gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.defenceBonus(target, BonusSlot.DEFENCE_RANGED)).toDouble()
+    private fun getEquipmentDefenceBonus(
+        target: Pawn,
+        type: RangedDefenceTypes.Type,
+    ): Double {
+        val bonus = if (target is Npc) RangedDefenceTypes.bonus(target, type) else target.getBonus(BonusSlot.DEFENCE_RANGED)
+        return (bonus + gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat.defenceBonus(target, BonusSlot.DEFENCE_RANGED)).toDouble()
     }
 
     private fun getEffectiveRangedLevel(player: Player): Double {
