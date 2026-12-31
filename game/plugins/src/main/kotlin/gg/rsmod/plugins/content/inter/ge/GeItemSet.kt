@@ -152,8 +152,8 @@ enum class GeItemSet(val id: Int, vararg val items: Int) {
     INITIATE(9668, 5574, 5575, 5576),
     PROSELYTE_M(9666, 9672, 9674, 9676),
     PROSELYTE_F(9670, 9672, 9674, 9678),
-    ANCESTRAL(26640, 22876, 22878, 22880),
-    JUSTICIAR(26642, 26032, 26033, 26034),
+    ANCESTRAL(26688, 22876, 22878, 22880),
+    JUSTICIAR(26690, 26032, 26033, 26034),
     MASORI_F(24663, 22378, 22380, 22382);
 
     /** Existing noted sets remain redeemable through the 667 item sets window. */

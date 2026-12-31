@@ -20,15 +20,15 @@ class GeSetsCacheToolTests {
 
     @Test
     fun `new sets follow the last place and a second run changes nothing`() {
-        val edited = GeSetsCacheTool.withSets(roster(11814, 11816), listOf(9668, 26640))
-        assertArrayEquals(roster(11814, 11816, 9668, 26640), edited)
-        assertArrayEquals(edited, GeSetsCacheTool.withSets(edited, listOf(9668, 26640)))
+        val edited = GeSetsCacheTool.withSets(roster(11814, 11816), listOf(9668, 26688))
+        assertArrayEquals(roster(11814, 11816, 9668, 26688), edited)
+        assertArrayEquals(edited, GeSetsCacheTool.withSets(edited, listOf(9668, 26688)))
     }
 
     @Test
     fun `new texts follow the old ones, the default stays and another text for the same set is refused`() {
-        val edited = GeSetsCacheTool.withTexts(texts(11814 to "Bronze."), linkedMapOf(9668 to "Initiate.", 26640 to "Ancestral."))
-        assertArrayEquals(texts(11814 to "Bronze.", 9668 to "Initiate.", 26640 to "Ancestral."), edited)
+        val edited = GeSetsCacheTool.withTexts(texts(11814 to "Bronze."), linkedMapOf(9668 to "Initiate.", 26688 to "Ancestral."))
+        assertArrayEquals(texts(11814 to "Bronze.", 9668 to "Initiate.", 26688 to "Ancestral."), edited)
         assertArrayEquals(edited, GeSetsCacheTool.withTexts(edited, mapOf(9668 to "Initiate.")))
         assertThrows(IllegalStateException::class.java) { GeSetsCacheTool.withTexts(edited, mapOf(9668 to "Something else.")) }
     }

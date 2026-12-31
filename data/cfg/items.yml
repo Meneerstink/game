@@ -323498,31 +323498,31 @@
   tradeable: false
   weight: 1.0
   equipment: null
-- id: 26640
+- id: 26688
   name: "Ancestral robes set"
   examine: "A set containing an Ancestral hat, robe top and robe bottom."
   tradeable: true
   weight: 0.05
   equipment: null
-- id: 26641
+- id: 26689
   name: "Ancestral robes set"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
-- id: 26642
+- id: 26690
   name: "Justiciar armour set"
   examine: "A set containing a Justiciar faceguard, Justiciar chestguard and Justiciar legguards."
   tradeable: true
   weight: 0.05
   equipment: null
-- id: 26643
+- id: 26691
   name: "Justiciar armour set"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
-- id: 26644
+- id: 26692
   name: "Abyssal bracelet(5)"
   examine: "Makes using the Abyss just slightly safer."
   tradeable: true
@@ -323555,13 +323555,13 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
-- id: 26645
+- id: 26693
   name: "Abyssal bracelet(5)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
-- id: 26646
+- id: 26694
   name: "Abyssal bracelet(4)"
   examine: "Makes using the Abyss just slightly safer."
   tradeable: true
@@ -323594,13 +323594,13 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
-- id: 26647
+- id: 26695
   name: "Abyssal bracelet(4)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
-- id: 26648
+- id: 26696
   name: "Abyssal bracelet(3)"
   examine: "Makes using the Abyss just slightly safer."
   tradeable: true
@@ -323633,13 +323633,13 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
-- id: 26649
+- id: 26697
   name: "Abyssal bracelet(3)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
-- id: 26650
+- id: 26698
   name: "Abyssal bracelet(2)"
   examine: "Makes using the Abyss just slightly safer."
   tradeable: true
@@ -323672,13 +323672,13 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
-- id: 26651
+- id: 26699
   name: "Abyssal bracelet(2)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
   weight: 0.0
   equipment: null
-- id: 26652
+- id: 26700
   name: "Abyssal bracelet(1)"
   examine: "Makes using the Abyss just slightly safer."
   tradeable: true
@@ -323711,7 +323711,7 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
-- id: 26653
+- id: 26701
   name: "Abyssal bracelet(1)"
   examine: "Swap this note at any bank for the equivalent item."
   tradeable: true
