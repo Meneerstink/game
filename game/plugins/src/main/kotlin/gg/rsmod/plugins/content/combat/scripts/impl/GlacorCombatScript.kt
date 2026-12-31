@@ -35,6 +35,9 @@ import gg.rsmod.plugins.content.combat.strategy.RangedCombatStrategy
 object GlacorCombatScript : CombatScript() {
     override val ids = intArrayOf(Npcs.GLACOR)
 
+    /** 20 in the donors, whose prayer points are x10 like their life points (until 31-12 this took a fifth of a full prayer bar per hit). */
+    val SAPPED_PRAYER = LifepointUnits.fromLedger(20)
+
     val GLACYTES = AttributeKey<MutableList<Npc>>()
     val GLACYTES_SPAWNED = AttributeKey<Boolean>()
     val LAST_GLACYTE = AttributeKey<Int>()
@@ -245,17 +248,17 @@ object GlacorCombatScript : CombatScript() {
         }
     }
 
-    /** Sapping glacyte killed last: every glacor hit drains 20 prayer points. */
+    /** Sapping glacyte killed last: every glacor hit drains [SAPPED_PRAYER] prayer points. */
     private fun sapping(npc: Npc, target: Pawn, damage: Int) {
         if (damage > 0 && npc.attr[LAST_GLACYTE] == Npcs.SAPPING_GLACYTE && target is Player) {
-            target.alterPrayerPoints(-20)
+            target.alterPrayerPoints(-SAPPED_PRAYER)
         }
     }
 }
 
 /**
- * Glacytes: melee that mirrors the glacor's parent behaviour; sapping glacytes drain 20 prayer
- * points per hit.
+ * Glacytes: melee that mirrors the glacor's parent behaviour; sapping glacytes drain [SAPPED_PRAYER]
+ * prayer points per hit.
  */
 object GlacyteCombatScript : CombatScript() {
     override val ids = GlacorCombatScript.GLACYTE_IDS
@@ -271,7 +274,7 @@ object GlacyteCombatScript : CombatScript() {
                 val victim = target
                 npc.dealHit(target = victim, formula = MeleeCombatFormula, delay = 1, type = HitType.MELEE, onHit = { hit ->
                     if (npc.id == Npcs.SAPPING_GLACYTE && victim is Player && hit.hit.hitmarks.sumOf { h -> h.damage } > 0) {
-                        victim.alterPrayerPoints(-20)
+                        victim.alterPrayerPoints(-GlacorCombatScript.SAPPED_PRAYER)
                     }
                 })
             }
