@@ -3741,10 +3741,17 @@
                   },
                   {
                       "closed":  21341,
-                      "opened":  21342,
+                      "opened":  21343,
                       "name":  "door_416_closed",
                       "kind":  "door",
                       "source":  "entity/obj/door/door.objs.toml"
+                  },
+                  {
+                      "closed":  5889,
+                      "opened":  5890,
+                      "name":  "tent_door_mirrored_single_closed",
+                      "kind":  "door",
+                      "source":  "Darkan world/doors/Doors.java handleInPlaceSingleDoors"
                   },
                   {
                       "closed":  21399,
@@ -3755,7 +3762,7 @@
                   },
                   {
                       "closed":  21400,
-                      "opened":  21401,
+                      "opened":  21402,
                       "name":  "large_door_58_closed",
                       "kind":  "door",
                       "source":  "entity/obj/door/door.objs.toml"
