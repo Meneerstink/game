@@ -28,10 +28,17 @@ val BEST_KILLSTREAK_ATTR = AttributeKey<Int>(persistenceKey = "best_killstreak")
  * every restart) is gone; the persisted [ValidPkKill] cooldowns replace it.
  */
 object Killstreaks {
-    private val leaderboardFile = gg.rsmod.util.io.SharedDataFiles.of("data/killstreak_leaderboard.txt")
+    private var leaderboardFile = gg.rsmod.util.io.SharedDataFiles.of("data/killstreak_leaderboard.txt")
     private val leaderboard = ConcurrentHashMap<String, Int>()
 
     @Volatile private var loaded = false
+
+    /** Tests only: forget the leaderboard in memory and read it from [file] again, as a restarted server does. */
+    internal fun restartWith(file: File) {
+        leaderboardFile = file
+        leaderboard.clear()
+        loaded = false
+    }
 
     private fun load() {
         if (loaded) return
