@@ -14,7 +14,7 @@ object GodSpellEffects {
     fun apply(target: Pawn, effect: SpellEffect.GodDrain) {
         val skill = effect.skill
         if (skill == Skills.PRAYER) {
-            if (target is Player) target.skills.setCurrentLevel(skill, maxOf(0, target.skills.getCurrentLevel(skill) - 1))
+            if (target is Player) target.decreasePrayerPoints(1) // the points, not the Prayer level: Saradomin Strike drained nothing
             return // NPCs do not have a Prayer stat.
         }
         val base: Int

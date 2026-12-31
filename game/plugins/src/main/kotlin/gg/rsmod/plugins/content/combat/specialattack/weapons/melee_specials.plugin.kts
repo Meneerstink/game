@@ -241,16 +241,21 @@ SpecialAttacks.register(60, Items.ABYSSAL_VINE_WHIP) {
     }
 }
 
-/* Ancient mace - Favour of the War God: 100%, +10% accuracy; restores prayer points equal to the damage dealt. */
+/* Ancient mace - Favour of the War God: 100%; the damage dealt goes from the prayer points of the target to yours. */
 SpecialAttacks.register(100, Items.ANCIENT_MACE) {
     val victim = target
     player.animate(6147)
     player.graphic(1052)
     player.playSound(Sfx.GOBLIN_MACE)
-    meleeHit(player, victim, accuracy = 1.1) { dealt ->
-        player.restorePrayer(dealt, capValue = dealt)
-        if (victim is Player) {
-            victim.setCurrentPrayerPoints((victim.getCurrentPrayerPoints() - dealt).coerceAtLeast(0))
+    // OSRS Wiki "Ancient mace": "hits through Protect from Melee"; the style of the player "rolled against an enemy's crush defence"
+    // (Mod Ash, 9 April 2017); no accuracy or damage bonus.
+    val landHit = MeleeCombatFormula.getAccuracyAgainst(player, victim, 1.0, StyleType.CRUSH) >= world.randomDouble()
+    val hit = player.dealHit(target = victim, maxHit = MeleeCombatFormula.getMaxHitIgnoringMeleeProtection(player, victim), landHit = landHit, delay = 1, hitType = HitType.MELEE)
+    val dealt = hit.hit.hitmarks.sumOf { it.damage }
+    if (landHit && dealt > 0) {
+        hit.hit.addAction {
+            player.restorePrayer(dealt, capValue = dealt)
+            if (victim is Player) victim.decreasePrayerPoints(dealt)
         }
     }
 }
@@ -287,9 +292,12 @@ SpecialAttacks.register(50, Items.BARRELCHEST_ANCHOR) {
     player.animate(5870)
     player.graphic(1027)
     player.playSound(Sfx.ANCHOR_SUNDER) // N3: Jagex anchor_sunder 3481 (Darkan SpecialAttacks.kt:558, Void sunder_special)
-    meleeHit(player, victim, damage = 1.1) { dealt ->
-        val amount = dealt / 10
-        listOf(Skills.DEFENCE, Skills.ATTACK, Skills.RANGED, Skills.MAGIC).forEach { drain(victim, it, amount) }
+    // "doubles the player's accuracy, increases max damage by 10%".
+    meleeHit(player, victim, accuracy = 2.0, damage = 1.1) { dealt ->
+        // OSRS Wiki "Barrelchest anchor", Mod Ash (28 October 2014): "Drains one stat by 10% of damage - if Defence is already on 1, it
+        // drains Attack, etc." It used to drain all four at once.
+        val skill = listOf(Skills.DEFENCE, Skills.ATTACK, Skills.RANGED, Skills.MAGIC).firstOrNull { currentLevel(victim, it) > 1 }
+        if (skill != null) drain(victim, skill, (dealt / 10).coerceAtMost(currentLevel(victim, skill) - 1))
     }
 }
 
@@ -333,13 +341,21 @@ SpecialAttacks.register(60, Items.KORASIS_SWORD_19780, Items.KORASIS_SWORD_19784
     }
 }
 
-/* Brine sabre - Liquefy: 75%, +25% accuracy and damage; on a hit boosts Attack, Strength and Defence by 25% of the damage. */
+/*
+ * Brine sabre - Liquify (OSRS Wiki "Brine sabre"): 75%, double accuracy (no extra damage); on a hit boosts Attack, Strength and Defence
+ * by 25% of the damage. "The special attack only works underwater": region 11924 is the seabed of the Mogre Camp.
+ */
 SpecialAttacks.register(75, Items.BRINE_SABRE) {
+    if (player.tile.regionId != 11924) {
+        player.message("This special attack can only be used underwater.")
+        specialFailed()
+        return@register
+    }
     val victim = target
     player.animate(6118)
     player.graphic(1048)
     player.playSound(Sfx.BRAIN_SPECIAL_BRINE_SABER) // N3: Jagex brain_special_brine_saber 3473 (Void liquify_special)
-    meleeHit(player, victim, accuracy = 1.25, damage = 1.25) { dealt ->
+    meleeHit(player, victim, accuracy = 2.0) { dealt ->
         val boost = dealt / 4
         if (boost > 0) {
             listOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE).forEach { skill ->

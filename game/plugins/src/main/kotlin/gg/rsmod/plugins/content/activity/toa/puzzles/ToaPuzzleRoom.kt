@@ -150,6 +150,8 @@ abstract class ToaPuzzleRoom(val raid: ToaRaid) : ToaRoom {
 
     protected fun clearIf(done: Boolean) { if (live && done) scope.run.clear(raid.world.currentCycle) }
     protected fun drain(player: Player, skill: Int, amount: Int) {
+        // Prayer is drained in points (their own counter); its level alone changes nothing for the player.
+        if (skill == gg.rsmod.plugins.api.Skills.PRAYER) return player.decreasePrayerPoints(amount)
         player.skills.setCurrentLevel(skill, (player.skills.getCurrentLevel(skill) - amount).coerceAtLeast(0))
     }
     protected fun damage(player: Player, amount: Int) {

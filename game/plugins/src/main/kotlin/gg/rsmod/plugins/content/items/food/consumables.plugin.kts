@@ -88,8 +88,8 @@ fun boost(player: Player, skill: Int, amount: Int, multiplier: Double = 0.0) {
 /** Void Levels.drain (stacking): -(amount + max*multiplier), never below 1 (0 for Prayer). */
 fun drain(player: Player, skill: Int, amount: Int, multiplier: Double = 0.0) {
     val drain = amount + (player.skills.getMaxLevel(skill) * multiplier).toInt()
-    val floor = if (skill == Skills.PRAYER) 0 else 1
-    player.skills.setCurrentLevel(skill, maxOf(floor, player.skills.getCurrentLevel(skill) - drain))
+    if (skill == Skills.PRAYER) return player.decreasePrayerPoints(drain)
+    player.skills.setCurrentLevel(skill, maxOf(1, player.skills.getCurrentLevel(skill) - drain))
 }
 
 fun effect(player: Player, itemName: String) {

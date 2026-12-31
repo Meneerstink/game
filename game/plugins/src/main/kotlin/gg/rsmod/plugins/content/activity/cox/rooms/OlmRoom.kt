@@ -375,7 +375,7 @@ class OlmRoom(raid: CoxRaid, laid: CoxLaidRoom) : CoxRoom(raid, raid.layout.floo
             val praying = styles.any { p.isProtectedFrom(it) }
             if (praying) {
                 Prayers.deactivateAll(p)
-                p.skills.setCurrentLevel(Skills.PRAYER, p.skills.getCurrentLevel(Skills.PRAYER) / 2)
+                p.setCurrentPrayerPoints(p.getCurrentPrayerPoints() / 2)
             }
             p.message(SPHERE_TEXT[type] + if (praying) " Your prayers have been sapped." else "")
             val lands = headShot(p, listOf(1345, 1343, 1341)[type], 180)
