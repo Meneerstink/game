@@ -160,10 +160,11 @@ object NpcAttacks {
         val disease: Int = 0,
         val message: String = "",
         /**
-         * One in [effectChance] landed hits applies the freeze, poison and message (1 = every landed hit). OpenRune
-         * KingBlackDragon.kt:32-49: poison(damage = 8, chance = 1, outOf = 3), freeze(ticks = 10, chance = 1, outOf = 3).
+         * One in [effectChance] landed hits applies the freeze, poison, message and (above 1) the drains; 1 = every landed hit.
          */
         @SerializedName("effect_chance") val effectChance: Int = 1,
+        /** The same against a player with an anti-dragon shield or Protect from Magic (0 = no difference); King Black Dragon, 1/8. */
+        @SerializedName("effect_chance_protected") val effectChanceProtected: Int = 0,
     )
 
     class Row(
@@ -808,7 +809,7 @@ object NpcAttacks {
         attack: Attack,
         landed: Boolean,
         accurate: Boolean,
-    ): Boolean = landed || (accurate && attack.drains.isNotEmpty() && attack.drains.all { it.chance <= 1 })
+    ): Boolean = landed || (accurate && attack.effectChance <= 1 && attack.drains.isNotEmpty() && attack.drains.all { it.chance <= 1 })
 
     // ---- hits (Void Attack.kt target hits + Damage.roll) -------------------------------------------------
 
@@ -938,8 +939,11 @@ object NpcAttacks {
         if (hook != null && !hook(npc, target, accurate)) return
         if (attack.impactAnim >= 0) target.animate(attack.impactAnim)
         if (!attack.impactRegardless && !landed) return
-        attack.drains.forEach { drain(target, it) }
-        if (!effectRolls(attack.effectChance)) return
+        val shielded = attack.effectChanceProtected > 0 && target is Player &&
+            gg.rsmod.plugins.content.combat.formula.DragonfireFormula.protectionOf(target).let { it.shield || it.prayer }
+        val effect = effectRolls(if (shielded) attack.effectChanceProtected else attack.effectChance)
+        if (effect || attack.effectChance <= 1) attack.drains.forEach { drain(target, it) }
+        if (!effect) return
         val freeze = freezeTicks(row.combatDef, attack)
         if (freeze != 0 && !(target is Player && freezeBlocked(row.combatDef, attack, target))) {
             target.freeze(freeze)

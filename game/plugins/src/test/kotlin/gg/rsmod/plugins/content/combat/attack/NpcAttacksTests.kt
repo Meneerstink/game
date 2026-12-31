@@ -261,20 +261,26 @@ class NpcAttacksTests {
     }
 
     @Test
-    fun `KBD breath effects equal OpenRune KingBlackDragon kt - 1 in 3 per landed breath`() {
-        // OpenRune content/bosses/kbd/KingBlackDragon.kt:32-79 (WILDY-BAZEN-1512/10).
+    fun `Dagannoth Prime hits the players beside his target, Supreme those within three tiles`() {
+        // OSRS Wiki "Dagannoth Prime": "hits in a 3x3 radius around his target"; "Dagannoth Supreme": "any player standing within the 6x6 area around his target".
+        for ((id, radius) in mapOf(Npcs.DAGANNOTH_PRIME to 1, Npcs.DAGANNOTH_SUPREME to 3, Npcs.DAGANNOTH_REX to 0)) {
+            assertEquals(radius to radius, NpcAttacks.rowFor(id)!!.attacks.single().let { it.multiTargetRadius to it.multiRadius }, "$id")
+        }
+    }
+
+    @Test
+    fun `KBD breath effects as on the OSRS Wiki - 1 in 2 per landed breath, 1 in 8 with a shield or Protect from Magic`() {
+        // OSRS Wiki "King Black Dragon/Strategies" (Mod Ash), TSPS-241 KingBlackDragon.plugin.js; every stat but Hitpoints drops by two.
         val kbd = NpcAttacks.rows().single { it.combatDef == "king_black_dragon" }.attacks.associateBy { it.id }
         assertEquals(mapOf("melee" to 30, "dragonfire" to 30, "toxic" to 10, "ice" to 10, "shock" to 10), kbd.mapValues { it.value.chance })
         assertEquals(80, kbd.getValue("toxic").poison) // poison(damage = 8, ...)
-        assertEquals(3, kbd.getValue("toxic").effectChance)
+        listOf("toxic", "ice", "shock").forEach { assertEquals(2 to 8, kbd.getValue(it).let { a -> a.effectChance to a.effectChanceProtected }, it) }
         assertEquals(10, kbd.getValue("ice").freeze) // freeze(ticks = 10, ...)
-        assertEquals(3, kbd.getValue("ice").effectChance)
-        assertEquals(1, kbd.getValue("shock").effectChance)
         assertEquals(
-            mapOf("attack" to 1, "strength" to 2, "defence" to 2, "ranged" to 2, "magic" to 2),
+            listOf("attack", "strength", "defence", "ranged", "magic", "prayer", "agility").associateWith { 2 },
             kbd.getValue("shock").drains.associate { it.skill to it.min },
         )
-        assertTrue(kbd.getValue("shock").drains.all { it.chance == 3 && it.max == it.min })
+        assertTrue(kbd.getValue("shock").drains.all { it.chance == 1 && it.max == it.min })
         listOf("melee", "dragonfire").forEach { assertEquals(1, kbd.getValue(it).effectChance) }
         assertTrue(NpcAttacks.effectRolls(3) { 0 })
         assertFalse(NpcAttacks.effectRolls(3) { 1 })
