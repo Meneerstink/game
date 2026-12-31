@@ -49,6 +49,8 @@ on_world_init_late {
 }
 
 on_npc_killed { killer, npc ->
+    // 1-1-2027: the Kalphite Queen dropped her loot twice. Her first form only changes into the second (OSRS), which has the loot; the row stays for the Drop Viewer.
+    if (npc.id == Npcs.KALPHITE_QUEEN) return@on_npc_killed
     // CONSTRUCTION-3112: the guards of a player's own house dungeon drop nothing.
     if (npc.id !in bulkDropIds || gg.rsmod.plugins.content.areas.poh.PohDungeon.isGuard(npc)) {
         return@on_npc_killed

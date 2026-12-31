@@ -38,7 +38,7 @@ object KrakenCove {
     val MOUTH = Tile(2277, 3611)
     private val CAVE = Tile(2276, 9988)
     private val POOL = Tile(2280, 10022)
-    private val OUTSIDE_POOL = Tile(2280, 10016)
+    val OUTSIDE_POOL = Tile(2280, 10016)
 
     const val LEAVE_KRAKEN = "Oi, I'm Lieve McCracken and I say leave m' Kraken alone!"
     const val LEAVE_WATERFIEND = "Oi, I'm Lieve, and I say leave it!"

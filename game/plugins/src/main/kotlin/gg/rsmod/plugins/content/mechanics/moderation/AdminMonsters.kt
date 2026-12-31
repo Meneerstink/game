@@ -195,6 +195,17 @@ object AdminMonsters {
         AdminItems.tell(player, "Removed ${if (gone.size > 1) "${gone.size} x " else ""}${names.singleOrNull() ?: "monsters"}.${if (spawned.isEmpty()) "" else " ${spawned.size} left."}")
     }
 
+    /** Owner 1-1-2027 (Zulrah, Kraken): bosses that only wake in a fight of their own have no place in the world, so the tool goes to where that fight starts. */
+    private val FIGHT_STARTS: Map<String, Tile> by lazy {
+        mapOf(
+            "zulrah" to gg.rsmod.plugins.content.bosses.zulrah.ZulrahFight.PIER,
+            "kraken" to gg.rsmod.plugins.content.bosses.kraken.KrakenCove.OUTSIDE_POOL,
+            "dusk" to gg.rsmod.plugins.content.bosses.guardians.GuardiansFight.TOWER,
+            "dawn" to gg.rsmod.plugins.content.bosses.guardians.GuardiansFight.TOWER,
+            "tztok-jad" to gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaves.OUTSIDE,
+        )
+    }
+
     /** The place of the last teleport: the monster and which of its places. */
     private val PLACE = AttributeKey<Pair<Int, Int>>()
 
@@ -211,6 +222,11 @@ object AdminMonsters {
         }
         val places = places(homes(world, def))
         if (places.isEmpty()) {
+            FIGHT_STARTS[def.name.trim().lowercase()]?.let { start ->
+                AdminItems.teleport(player, start)
+                AdminItems.tell(player, "Teleported to where the fight with ${def.name} starts.")
+                return
+            }
             // Raid bosses only exist in a raid: the Photo Studio opens one of his own.
             val raid = PhotoBosses.ALL.firstOrNull { it.tile == null && it.label.substringAfter(": ").equals(def.name.trim(), ignoreCase = true) }
             if (raid == null || !PhotoBosses.teleport(player, raid.key)) AdminItems.tell(player, "${def.name} has no place in the world: it only comes in a quest, a raid or a fight of its own. You can spawn it.")
