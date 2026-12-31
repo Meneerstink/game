@@ -393,7 +393,9 @@ class AutocastTests {
             // N462 ToA Wardens/Zebak and N415 MA2 followers (the Justiciar's 3-tick sword while bound) set an npc's own attack delay.
             "WardensCombat.kt", "ZebakCombat.kt", "MageArenaIIEncounter.kt",
             // SIGIL-FERAL-FIGHTER (04-12): the Sigil of the Feral Fighter shortens the melee attack delay after an attack (OSRS DMM sigil).
-            "SigilCombat.kt"), sources)
+            "SigilCombat.kt",
+            // OSRS Wiki "Blackjack": a hit can stun the monster, which delays the monster's own next attack.
+            "WornCombatEffects.kt"), sources)
     }
 
     @Test
