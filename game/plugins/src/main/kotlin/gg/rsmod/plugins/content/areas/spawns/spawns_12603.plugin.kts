@@ -4,10 +4,8 @@
  */
 spawn_npc(npc = Npcs.EDMOND_1785, x = 3130, z = 3785, walkRadius = 5, direction = Direction.WEST)
 
-spawn_item(item = Items.CHAOS_RUNE, amount = 3, x = 3100, z = 3860, respawnCycles = 113)
-spawn_item(item = Items.CHAOS_RUNE, amount = 3, x = 3145, z = 3825, respawnCycles = 113)
-spawn_item(item = Items.CHAOS_RUNE, amount = 3, x = 3148, z = 3829, respawnCycles = 113)
-spawn_item(item = Items.CHAOS_RUNE, amount = 3, x = 3147, z = 3821, respawnCycles = 113)
+spawn_item(item = Items.CHAOS_RUNE, amount = 3, x = 3100, z = 3860, respawnCycles = 200)
+spawn_item(item = Items.CHAOS_RUNE, amount = 3, x = 3148, z = 3829, respawnCycles = 200)
 
 spawn_npc(npc = Npcs.MOSS_GIANT, x = 3139, z = 3818, walkRadius = 5) // N522 OSRS O0427 Moss giant
 spawn_npc(npc = Npcs.MOSS_GIANT, x = 3140, z = 3805, walkRadius = 5) // N522 OSRS O0428 Moss giant

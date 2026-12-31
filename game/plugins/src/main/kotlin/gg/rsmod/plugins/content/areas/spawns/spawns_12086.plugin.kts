@@ -4,8 +4,8 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia <https://github.com/alycii>
  */
 
-spawn_item(item = Items.MONKS_ROBE, amount = 1, x = 3059, z = 3488, height = 1, respawnCycles = 110)
-spawn_item(item = Items.MONKS_ROBE_544, amount = 1, x = 3059, z = 3487, height = 1, respawnCycles = 110)
+spawn_item(item = Items.MONKS_ROBE, amount = 1, x = 3059, z = 3488, height = 1, respawnCycles = 100)
+spawn_item(item = Items.MONKS_ROBE_544, amount = 1, x = 3059, z = 3487, height = 1, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.BROTHER_FINTAN_8071, x = 3033, z = 3518, walkRadius = 5, direction = Direction.NORTH)
 

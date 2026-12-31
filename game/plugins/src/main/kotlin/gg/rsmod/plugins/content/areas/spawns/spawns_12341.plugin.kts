@@ -1,11 +1,11 @@
 package gg.rsmod.plugins.content.areas.spawns
 
 spawn_item(item = Items.BRONZE_PICKAXE, amount = 1, x = 3081, z = 3429, respawnCycles = 100)
-spawn_item(item = Items.BEER, amount = 1, x = 3080, z = 3438, respawnCycles = 70)
-spawn_item(item = Items.BEER, amount = 1, x = 3077, z = 3439, respawnCycles = 90)
-spawn_item(item = Items.BEER, amount = 1, x = 3077, z = 3443, respawnCycles = 90)
-spawn_item(item = Items.COOKED_MEAT, amount = 1, x = 3080, z = 3443, respawnCycles = 90)
-spawn_item(item = Items.COOKED_MEAT, amount = 1, x = 3077, z = 3441, respawnCycles = 90)
+spawn_item(item = Items.BEER, amount = 1, x = 3080, z = 3438, respawnCycles = 100)
+spawn_item(item = Items.BEER, amount = 1, x = 3077, z = 3439, respawnCycles = 100)
+spawn_item(item = Items.BEER, amount = 1, x = 3077, z = 3443, respawnCycles = 100)
+spawn_item(item = Items.COOKED_MEAT, amount = 1, x = 3080, z = 3443, respawnCycles = 200)
+spawn_item(item = Items.COOKED_MEAT, amount = 1, x = 3077, z = 3441, respawnCycles = 200)
 
 spawn_npc(npc = Npcs.UNICORN, x = 3085, z = 3448, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.CHIEFTAIN_GUNTHOR, x = 3079, z = 3443, walkRadius = 5, direction = Direction.WEST)

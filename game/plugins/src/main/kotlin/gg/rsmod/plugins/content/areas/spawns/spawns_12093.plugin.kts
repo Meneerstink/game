@@ -2,7 +2,7 @@
  * WILDERNESS NPC & ITEM SPAWNS
  * @author Harley Gilpin <https://github.com/HarleyGilpin>
  */
-spawn_item(item = Items.HALF_A_REDBERRY_PIE, amount = 1, x = 3042, z = 3952, respawnCycles = 90)
+spawn_item(item = Items.HALF_A_REDBERRY_PIE, amount = 1, x = 3042, z = 3952, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.PIRATE_184, x = 3039, z = 3950, walkRadius = 5) // N522 OSRS O0243 Pirate
 spawn_npc(npc = Npcs.PIRATE_184, x = 3039, z = 3955, walkRadius = 5) // N522 OSRS O0244 Pirate

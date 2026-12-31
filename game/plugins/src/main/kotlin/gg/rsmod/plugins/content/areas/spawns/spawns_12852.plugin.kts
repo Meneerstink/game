@@ -4,11 +4,11 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia <https://github.com/alycii>
  */
 
-spawn_item(item = Items.PHOENIX_CROSSBOW, amount = 1, x = 3245, z = 3385, height = 1, respawnCycles = 70)
-spawn_item(item = Items.PHOENIX_CROSSBOW, amount = 1, x = 3243, z = 3383, height = 1, respawnCycles = 70)
-spawn_item(item = Items.LEATHER_GLOVES, amount = 1, x = 3242, z = 3385, height = 1, respawnCycles = 110)
-spawn_item(item = Items.LEATHER_BOOTS, amount = 1, x = 3244, z = 3386, height = 1, respawnCycles = 210)
-spawn_item(item = Items.IRON_DAGGER, amount = 1, x = 3242, z = 3383, height = 1, respawnCycles = 260)
+spawn_item(item = Items.PHOENIX_CROSSBOW, amount = 1, x = 3245, z = 3385, height = 1, respawnCycles = 100)
+spawn_item(item = Items.PHOENIX_CROSSBOW, amount = 1, x = 3243, z = 3383, height = 1, respawnCycles = 100)
+spawn_item(item = Items.LEATHER_GLOVES, amount = 1, x = 3242, z = 3385, height = 1, respawnCycles = 100)
+spawn_item(item = Items.LEATHER_BOOTS, amount = 1, x = 3244, z = 3386, height = 1, respawnCycles = 100)
+spawn_item(item = Items.IRON_DAGGER, amount = 1, x = 3242, z = 3383, height = 1, respawnCycles = 500)
 
 spawn_npc(npc = Npcs.SHEEP, x = 3237, z = 3346, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.SHEEP_43, x = 3241, z = 3354, walkRadius = 5, direction = Direction.WEST)

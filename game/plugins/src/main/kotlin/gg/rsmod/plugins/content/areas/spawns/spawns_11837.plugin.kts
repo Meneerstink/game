@@ -3,8 +3,8 @@
  * @author Harley Gilpin <https://github.com/HarleyGilpin>
  */
 
-spawn_item(item = Items.BONES, amount = 1, x = 3002, z = 3923, respawnCycles = 90)
-spawn_item(item = Items.BONES, amount = 1, x = 3004, z = 3919, respawnCycles = 90)
+spawn_item(item = Items.BONES, amount = 1, x = 3002, z = 3923, respawnCycles = 100)
+spawn_item(item = Items.BONES, amount = 1, x = 3004, z = 3919, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.ICE_GIANT, x = 2947, z = 3921, walkRadius = 5) // N522 OSRS O0097 Ice giant
 spawn_npc(npc = Npcs.ICE_GIANT, x = 2950, z = 3932, walkRadius = 5) // N522 OSRS O0098 Ice giant

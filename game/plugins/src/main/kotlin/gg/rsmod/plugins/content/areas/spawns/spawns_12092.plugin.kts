@@ -3,8 +3,8 @@
  * @author Harley Gilpin <https://github.com/HarleyGilpin>
  */
 
-spawn_item(item = Items.GOLD_NECKLACE, amount = 1, x = 3067, z = 3865, respawnCycles = 90)
-spawn_item(item = Items.KNIFE, amount = 1, x = 3061, z = 3851, respawnCycles = 90)
+spawn_item(item = Items.GOLD_NECKLACE, amount = 1, x = 3067, z = 3865, respawnCycles = 500)
+spawn_item(item = Items.KNIFE, amount = 1, x = 3061, z = 3851, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.BLACK_KNIGHT, x = 3023, z = 3849, walkRadius = 5) // N522 OSRS O0216 Black Knight
 spawn_npc(npc = Npcs.BLACK_KNIGHT, x = 3029, z = 3852, walkRadius = 5) // N522 OSRS O0217 Black Knight

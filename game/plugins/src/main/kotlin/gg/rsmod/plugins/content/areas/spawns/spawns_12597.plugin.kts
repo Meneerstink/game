@@ -5,16 +5,16 @@ package gg.rsmod.plugins.content.areas.spawns
  *     Varrock West Region
  */
 
-spawn_item(item = Items.CAKE_TIN, amount = 1, x = 3141, z = 3452, height = 1, respawnCycles = 110)
-spawn_item(item = Items.BOWL, amount = 1, x = 3140, z = 3452, height = 1, respawnCycles = 110)
+spawn_item(item = Items.CAKE_TIN, amount = 1, x = 3141, z = 3452, height = 1, respawnCycles = 100)
+spawn_item(item = Items.BOWL, amount = 1, x = 3140, z = 3452, height = 1, respawnCycles = 100)
 spawn_item(item = Items.EMPTY_POT, amount = 1, x = 3144, z = 3449, height = 2, respawnCycles = 110)
-spawn_item(item = Items.JUG, amount = 1, x = 3142, z = 3447, height = 2, respawnCycles = 110)
-spawn_item(item = Items.COOKING_APPLE, amount = 1, x = 3141, z = 3447, height = 1, respawnCycles = 110)
-spawn_item(item = Items.COOKING_APPLE, amount = 1, x = 3140, z = 3447, height = 1, respawnCycles = 110)
-spawn_item(item = Items.COOKING_APPLE, amount = 1, x = 3141, z = 3447, height = 2, respawnCycles = 110)
-spawn_item(item = Items.CHOCOLATE_BAR, amount = 1, x = 3143, z = 3453, respawnCycles = 80)
-spawn_item(item = Items.GRAPES, amount = 1, x = 3144, z = 3450, height = 2, respawnCycles = 110)
-spawn_item(item = Items.PIE_DISH, amount = 1, x = 3142, z = 3447, height = 1, respawnCycles = 110)
+spawn_item(item = Items.JUG, amount = 1, x = 3142, z = 3447, respawnCycles = 100)
+spawn_item(item = Items.COOKING_APPLE, amount = 1, x = 3141, z = 3447, height = 1, respawnCycles = 100)
+spawn_item(item = Items.COOKING_APPLE, amount = 1, x = 3140, z = 3447, height = 1, respawnCycles = 100)
+spawn_item(item = Items.COOKING_APPLE, amount = 1, x = 3141, z = 3447, height = 2, respawnCycles = 100)
+spawn_item(item = Items.CHOCOLATE_BAR, amount = 1, x = 3143, z = 3453, respawnCycles = 100)
+spawn_item(item = Items.GRAPES, amount = 1, x = 3144, z = 3450, height = 2, respawnCycles = 80)
+spawn_item(item = Items.PIE_DISH, amount = 1, x = 3142, z = 3447, respawnCycles = 100)
 
 // cooking guild bankers
 spawn_npc(npc = Npcs.BANKER_CLASSIC_MALE_PURPLE_44, x = 3147, z = 3448, direction = Direction.NORTH)

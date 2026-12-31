@@ -3,14 +3,14 @@
  * @author Harley Gilpin <https://github.com/HarleyGilpin>
  */
 
-spawn_item(item = Items.PLANK, amount = 1, x = 3294, z = 3650, respawnCycles = 90)
-spawn_item(item = Items.TILE, amount = 1, x = 3294, z = 3647, respawnCycles = 90)
-spawn_item(item = Items.BONES, amount = 1, x = 3272, z = 3655, respawnCycles = 90)
-spawn_item(item = Items.BONES, amount = 1, x = 3272, z = 3658, respawnCycles = 90)
-spawn_item(item = Items.BONES, amount = 1, x = 3270, z = 3658, respawnCycles = 90)
-spawn_item(item = Items.BONES, amount = 1, x = 3280, z = 3657, respawnCycles = 90)
-spawn_item(item = Items.PLANK, amount = 1, x = 3276, z = 3662, respawnCycles = 90)
-spawn_item(item = Items.PLANK, amount = 1, x = 3274, z = 3662, respawnCycles = 90)
+spawn_item(item = Items.PLANK, amount = 1, x = 3294, z = 3650, respawnCycles = 100)
+spawn_item(item = Items.TILE, amount = 1, x = 3294, z = 3647, respawnCycles = 100)
+spawn_item(item = Items.BONES, amount = 1, x = 3272, z = 3655, respawnCycles = 100)
+spawn_item(item = Items.BONES, amount = 1, x = 3272, z = 3658, respawnCycles = 100)
+spawn_item(item = Items.BONES, amount = 1, x = 3270, z = 3658, respawnCycles = 100)
+spawn_item(item = Items.BONES, amount = 1, x = 3280, z = 3657, respawnCycles = 100)
+spawn_item(item = Items.PLANK, amount = 1, x = 3276, z = 3662, respawnCycles = 100)
+spawn_item(item = Items.PLANK, amount = 1, x = 3274, z = 3662, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.GHOST, x = 3272, z = 3664, walkRadius = 5) // N522 OSRS O0589 Ghost
 spawn_npc(npc = Npcs.GHOST, x = 3278, z = 3663, walkRadius = 5) // N522 OSRS O0590 Ghost

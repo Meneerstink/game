@@ -4,10 +4,10 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia <https://github.com/alycii>
  */
 
-spawn_item(item = Items.AIR_RUNE, amount = 1, x = 2938, z = 3158, respawnCycles = 130)
+spawn_item(item = Items.AIR_RUNE, amount = 1, x = 2938, z = 3158, respawnCycles = 100)
 spawn_item(item = Items.KNIFE, amount = 1, x = 2903, z = 3148, respawnCycles = 100)
 spawn_item(item = Items.JUG, amount = 1, x = 2905, z = 3146, respawnCycles = 100)
-spawn_item(item = Items.BANANA, amount = 1, x = 2907, z = 3146, respawnCycles = 170)
+spawn_item(item = Items.BANANA, amount = 1, x = 2907, z = 3146, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.SNAKE, x = 2887, z = 3145, direction = Direction.NORTH_WEST)
 spawn_npc(npc = Npcs.MONKEY, x = 2883, z = 3147, walkRadius = 5, direction = Direction.SOUTH)

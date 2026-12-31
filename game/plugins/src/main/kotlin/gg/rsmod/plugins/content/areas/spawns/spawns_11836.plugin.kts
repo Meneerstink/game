@@ -4,8 +4,8 @@
  */
 spawn_npc(npc = Npcs.DARREN, x = 3004, z = 3877, walkRadius = 5, direction = Direction.WEST)
 
-spawn_item(item = Items.COSMIC_RUNE, amount = 3, x = 2946, z = 3902, respawnCycles = 113)
-spawn_item(item = Items.WATER_RUNE, amount = 3, x = 2961, z = 3893, respawnCycles = 113)
+spawn_item(item = Items.COSMIC_RUNE, amount = 3, x = 2946, z = 3902, respawnCycles = 200)
+spawn_item(item = Items.WATER_RUNE, amount = 3, x = 2961, z = 3893, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.ICE_GIANT, x = 2947, z = 3895, walkRadius = 5) // N522 OSRS O0079 Ice giant
 spawn_npc(npc = Npcs.ICE_GIANT, x = 2952, z = 3902, walkRadius = 5) // N522 OSRS O0080 Ice giant

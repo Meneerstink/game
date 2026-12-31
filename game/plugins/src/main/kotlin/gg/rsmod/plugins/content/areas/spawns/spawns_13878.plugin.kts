@@ -580,4 +580,4 @@ spawn_npc(npc = Npcs.YURI, x = 3497, z = 3497, height = 0, walkRadius = 5, direc
 spawn_npc(npc = Npcs.ZOJA, x = 3505, z = 3491, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Zoja
 
 // Item spawns
-spawn_item(item = Items.PICKLED_BRAIN, amount = 1, x = 3492, z = 3474, respawnCycles = 90)
+spawn_item(item = Items.PICKLED_BRAIN, amount = 1, x = 3492, z = 3474, respawnCycles = 100)

@@ -6,7 +6,7 @@ package gg.rsmod.plugins.content.areas.spawns
  *     Source : Runescape - New Grand Exchange and Edgeville Graphical Update Commentary 8-9-11  https://www.youtube.com/watch?v=IBuw1T5dgh8
  */
 
-spawn_item(item = Items.LEATHER_GLOVES, amount = 1, x = 3097, z = 3486, respawnCycles = 120)
+spawn_item(item = Items.LEATHER_GLOVES, amount = 1, x = 3097, z = 3486, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.MAN, x = 3093, z = 3509, walkRadius = 5, direction = Direction.WEST)
 spawn_npc(npc = Npcs.MAN, x = 3098, z = 3508, walkRadius = 5, direction = Direction.SOUTH_EAST)

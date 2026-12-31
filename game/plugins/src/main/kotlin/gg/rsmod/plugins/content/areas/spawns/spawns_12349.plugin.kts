@@ -3,7 +3,7 @@
  * @author Harley Gilpin <https://github.com/HarleyGilpin>
  */
 
-spawn_item(item = Items.KNIFE, amount = 1, x = 3106, z = 3952, respawnCycles = 90)
+spawn_item(item = Items.KNIFE, amount = 1, x = 3106, z = 3952, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.BATTLE_MAGE_913, x = 3102, z = 3936, walkRadius = 5, direction = Direction.SOUTH_EAST)
 

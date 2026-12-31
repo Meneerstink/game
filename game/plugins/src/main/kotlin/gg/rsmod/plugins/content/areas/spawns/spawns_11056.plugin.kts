@@ -4,9 +4,9 @@ package gg.rsmod.plugins.content.areas.spawns
  * @author Alycia <https://github.com/alycii>
  */
 
-spawn_item(item = Items.SEAWEED, amount = 1, x = 2764, z = 3131, respawnCycles = 180)
-spawn_item(item = Items.SEAWEED, amount = 1, x = 2753, z = 3125, respawnCycles = 180)
-spawn_item(item = Items.SEAWEED, amount = 1, x = 2757, z = 3109, respawnCycles = 180)
+spawn_item(item = Items.SEAWEED, amount = 1, x = 2764, z = 3131, respawnCycles = 100)
+spawn_item(item = Items.SEAWEED, amount = 1, x = 2753, z = 3125, respawnCycles = 100)
+spawn_item(item = Items.SEAWEED, amount = 1, x = 2757, z = 3109, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.JUNGLE_SPIDER, x = 2776, z = 3107, walkRadius = 5, direction = Direction.NORTH)
 spawn_npc(npc = Npcs.JUNGLE_SPIDER, x = 2794, z = 3121, walkRadius = 5, direction = Direction.WEST)
