@@ -84,7 +84,7 @@ class BulkNpcCombatDefsTests {
 
         val strength = def.stats[NpcSkills.STRENGTH].toDouble()
         val bonus = def.bonuses[NPC_STRENGTH_BONUS_INDEX]
-        val maxHit = Math.floor(0.5 + strength * (bonus + 64.0) / 640.0).toInt()
+        val maxHit = Math.floor(0.5 + (strength + 9) * (bonus + 64.0) / 640.0).toInt()
         assertEquals(11, maxHit, "strength bonus must be solved so the formula yields the sourced max hit")
     }
 
