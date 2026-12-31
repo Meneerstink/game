@@ -19,7 +19,7 @@ class SnelplanF3112Tests {
                 current = all.getOrPut(line.substring(6).trim().toInt()) { HashMap() }
             } else if (line.startsWith("    ") && ':' in line) {
                 val key = line.substringBefore(':').trim()
-                assertTrue(current?.put(key, line.substringAfter(':').trim()) == null || key == "level" || key == "skill", "double $key: $line")
+                assertTrue(current?.put(key, line.substringAfter(':').trim()) == null || key == "level" || key == "- skill", "double $key: $line")
             }
         }
         all
