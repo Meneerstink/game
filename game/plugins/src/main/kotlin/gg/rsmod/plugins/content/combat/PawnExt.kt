@@ -531,6 +531,16 @@ fun Pawn.dealHit(
         }
     }
 
+    // Charged black masks and broodoo shields, and the blackjack in a fight (WornCombatEffects, OSRS Wiki "Passive effect").
+    if (this is Npc && target is Player) {
+        val monster = this
+        hit.addAction { gg.rsmod.plugins.content.items.charges.WornCombatEffects.onAttacked(monster, target, hit.hitmarks.sumOf { it.damage }) }
+    }
+    if (this is Player && executeHit) {
+        val attacker = this
+        hit.addAction { gg.rsmod.plugins.content.items.charges.WornCombatEffects.onMeleeHit(attacker, target, hit.hitmarks.sumOf { it.damage }, hitType) }
+    }
+
     if (target is Npc && target.id == gg.rsmod.plugins.api.cfg.Npcs.CORPOREAL_BEAST && executeHit) {
         hit.addAction {
             gg.rsmod.plugins.content.combat.scripts.impl.CorporealBeastCombatScript.onBeastDamaged(target, this@dealHit, hit.hitmarks.sumOf { it.damage })
