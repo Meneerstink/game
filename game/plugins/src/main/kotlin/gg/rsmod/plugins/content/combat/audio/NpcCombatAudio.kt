@@ -135,7 +135,34 @@ object NpcCombatAudio {
 
     fun hasScriptedDeathSound(npcId: Int): Boolean = npcId in deathByScript
 
-    fun rowFor(npcId: Int): Row? = withGaps(npcId, familiars[npcId] ?: creatureRows[npcId] ?: baseRow(npcId))
+    fun rowFor(npcId: Int): Row? = withGaps(npcId, familiars[npcId] ?: creatureRows[npcId]?.let { registeredFirst(npcId, it) } ?: baseRow(npcId))
+
+    /**
+     * PETS-AFVINKEN-3112: a creature row only fills what the npc has not got itself, but it was made before the pets registered theirs (both at
+     * world init), so Crazy Gnome, Enraged Perdu, Drive-By Nana and Death fell with the human death sound instead of their own, and nine
+     * were hit in silence. What was registered in code wins, whichever came first.
+     */
+    private fun registeredFirst(
+        npcId: Int,
+        creature: Row,
+    ): Row {
+        val own = registered[npcId]?.takeIf { npcId !in rows } ?: return creature
+        return Row(
+            id = npcId,
+            name = own.name.ifEmpty { creature.name },
+            voidKey = creature.voidKey,
+            combatDef = creature.combatDef,
+            attack = own.attack.ifEmpty { creature.attack },
+            attackBlocked = own.attackBlocked ?: creature.attackBlocked,
+            defend = if (own.defend >= 0) own.defend else creature.defend,
+            death = if (own.death >= 0) own.death else creature.death,
+        )
+    }
+
+    /** Tests only: the rows [resolveFamilies] makes of a whole world. */
+    internal fun creatureRowsForTest(rows: Map<Int, Row>) {
+        creatureRows = rows
+    }
 
     /**
      * Night run 26-12 (world scan + 800 bot fights): 208 live npcs still attacked, blocked or died in silence. `combat-sound-gaps.json`
@@ -492,7 +519,8 @@ object NpcCombatAudio {
     ) {
         if (WildernessBossAudio.handles(npc.id)) { WildernessBossAudio.dispatch(npc, "death", killer); return }
         // A familiar's death is voiced once, for its owner and everyone near it, by Familiar.onDeath (also when no player killed it).
-        if (FamiliarAudio.isFamiliarNpc(npc.id)) return
+        // A battle pet's as well, by BarrowsPets.onDeath: one a player killed was heard twice.
+        if (FamiliarAudio.isFamiliarNpc(npc.id) || gg.rsmod.plugins.content.skills.summoning.BarrowsPets.canFight(npc.id)) return
         val id = (rowFor(npc.id)?.death ?: -1).takeIf { it >= 0 } ?: unheardDeathFrameSound(npc)
         val frame = id >= 0 && npc.combatDef.deathAnimation.any { hasAudibleFrameSounds(npc, it) }
         if (gg.rsmod.game.model.BreachTrace.watches(npc.id)) {

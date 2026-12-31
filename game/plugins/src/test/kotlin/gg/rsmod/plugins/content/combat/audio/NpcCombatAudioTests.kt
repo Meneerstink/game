@@ -46,6 +46,27 @@ class NpcCombatAudioTests {
         NpcCombatAudio.load(file)
     }
 
+    /** PETS-AFVINKEN-3112: four battle pets fell with the human death sound (512), their own was registered after the creature rows were made. */
+    @Test
+    fun `what an npc registered itself wins from the row of its creature, whichever came first`() {
+        val pet = 16071
+        val other = 16073
+        val creature = NpcCombatAudio.Row(name = "creature", attack = listOf(NpcCombatAudio.Sound(id = 511)), defend = 513, death = 512)
+        loadRows("[]")
+        try {
+            NpcCombatAudio.creatureRowsForTest(mapOf(pet to creature, other to creature))
+            NpcCombatAudio.register(NpcCombatAudio.Row(id = pet, name = "Crazy Gnome", death = 454))
+            val row = assertNotNull(NpcCombatAudio.rowFor(pet))
+            assertEquals(454, row.death, "his own")
+            assertEquals(513, row.defend, "he has none: the creature's")
+            assertEquals(listOf(511), row.attack.map { it.id })
+            assertEquals(512, assertNotNull(NpcCombatAudio.rowFor(other)).death, "nothing registered")
+        } finally {
+            NpcCombatAudio.creatureRowsForTest(emptyMap())
+            loadReal()
+        }
+    }
+
     @Test
     fun `every row names its 667 npc and every sound id exists in the synth sound index`() {
         assertTrue(loadReal() > 0)

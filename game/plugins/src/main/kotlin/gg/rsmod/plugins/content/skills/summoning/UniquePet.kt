@@ -68,8 +68,8 @@ enum class UniquePet(
     override val impactGraphic: Int = -1,
     override val impactHeight: Int = FightingPet.IMPACT_HEIGHT,
     override val impactSound: Int = -1,
-    override val defendSound: Int = BreachMonsters.SFX_HUMAN_HIT,
-    override val deathSound: Int = BreachMonsters.SFX_HUMAN_DEATH,
+    override val defendSound: Int = Sfx.HUMAN_HIT,
+    override val deathSound: Int = Sfx.HUMAN_DEATH,
     private val rise: Int? = null,
     /** Movements of his own (pet_stances.tsv): how he comes up out of the ground, how he falls. */
     private val risesAs: String? = null,
