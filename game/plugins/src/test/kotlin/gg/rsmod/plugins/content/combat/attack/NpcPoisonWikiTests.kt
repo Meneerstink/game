@@ -10,7 +10,11 @@ import kotlin.test.assertTrue
  * poison a player; tribesmen, kalphite soldiers and young sea snakes had 0 there and never poisoned anyone, and spinolyps started at 20.
  */
 class NpcPoisonWikiTests {
-    private val rows = NpcAttacks.rows().associateBy { it.id }
+    private val rows =
+        NpcAttacks.run {
+            load(File("../../data/cfg/npcs/npc-attacks.json")) // rows() is empty when no other test loaded the table first
+            rows().associateBy { it.id }
+        }
 
     /** The starting damage is a tenth of the row's value ([NpcAttacks]' impact section). */
     private fun start(id: Int): Int = rows.getValue(id).attacks.maxOf { it.poison } / 10
