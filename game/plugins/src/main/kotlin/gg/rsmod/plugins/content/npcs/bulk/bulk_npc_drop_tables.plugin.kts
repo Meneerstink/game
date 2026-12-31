@@ -49,7 +49,8 @@ on_world_init_late {
 }
 
 on_npc_killed { killer, npc ->
-    if (npc.id !in bulkDropIds) {
+    // CONSTRUCTION-3112: the guards of a player's own house dungeon drop nothing.
+    if (npc.id !in bulkDropIds || gg.rsmod.plugins.content.areas.poh.PohDungeon.isGuard(npc)) {
         return@on_npc_killed
     }
     val tile = npc.tile

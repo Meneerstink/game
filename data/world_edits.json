@@ -8997,6 +8997,11 @@
     {"op": "npc_spawn", "id": 15314, "x": 3150, "z": 3512, "level": 0, "type": 10, "rot": 4, "note": "DMM2 Financial Wizard: owner GE relocation; proposed tile, collision check required", "group": 761},
     {"op": "npc_spawn", "id": 15315, "x": 3150, "z": 3514, "level": 0, "type": 10, "rot": 4, "note": "DMM2 Financial Seer: owner GE relocation; proposed tile, collision check required", "group": 762},
     {"op": "npc_remove", "id": 14478, "x": 3168, "z": 3497, "level": 0, "type": 10, "rot": 0, "note": "DMM2 release only: retired Breach Trader after migration/reward destinations reviewed", "group": 763},
-    {"op": "remove", "id": 11448, "x": 3206, "z": 3433, "level": 0, "type": 11, "rot": 3, "note": "SPELER-20261210-14: Xuan's Varrock reward tent", "group": 764}
+    {"op": "remove", "id": 11448, "x": 3206, "z": 3433, "level": 0, "type": 11, "rot": 3, "note": "SPELER-20261210-14: Xuan's Varrock reward tent", "group": 764},
+    {"op": "npc_remove", "id": 1971, "x": 3170, "z": 3488, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2026-12-31): Azzanadra stands only at the original start place", "group": 765},
+    {"op": "npc_remove", "id": 4511, "x": 3158, "z": 3488, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2026-12-31): Oneiromancer stands only at the original start place", "group": 766},
+    {"op": "npc_remove", "id": 1918, "x": 3156, "z": 3490, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2026-12-31): Archaeologist stands only at the original start place", "group": 767},
+    {"op": "npc_remove", "id": 670, "x": 3166, "z": 3497, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2026-12-31): King Narnode stands only at the original start place", "group": 768},
+    {"op": "npc_remove", "id": 5110, "x": 3163, "z": 3497, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2026-12-31): Aleck stands only at the original start place", "group": 769}
   ]
 }

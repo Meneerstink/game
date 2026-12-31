@@ -71,6 +71,8 @@ class PohObjectRouteTests {
             val def = DEFINITIONS.get(ObjectDef::class.java, id)
             def.options.forEachIndexed { slot, option ->
                 if (option.isNullOrBlank() || option.lowercase() == "examine") return@forEachIndexed
+                // HUIS-LEEG-3112: Remove on a piece a player can build is [PohConstruct.override]'s.
+                if (option.equals("remove", true) && id in PohFurniture.PIECE_IDS) return@forEachIndexed
                 val routed =
                     if (id in baseOf) {
                         val base = baseOf.getValue(id)

@@ -67,14 +67,18 @@ object PohBuildUi {
     val ROOM_ROWS: List<List<PohRooms.RoomType>> =
         PohBuildInterfaceImportTool.ROOM_ROWS.map { row -> row.types.map { PohRooms.RoomType.valueOf(it) } }
 
-    /** The room type of row [index] for a cell on [plane]: the one buildable there, else the first (its own refusal then explains). */
-    fun roomFor(
-        index: Int,
+    /**
+     * The rows the menu shows for a cell on [plane] and the room each one builds: only rooms that can stand there (SPELER-20261231-13 to
+     * -16, owner 31-12 'moet alleen aangeven wat je kan bouwen'), so never a refusal afterwards. [only] = the rooms with stairs, above
+     * or below stairs.
+     */
+    fun rowsFor(
         plane: Int,
-    ): PohRooms.RoomType? {
-        val types = ROOM_ROWS.getOrNull(index) ?: return null
-        return types.firstOrNull { it.buildableOn(plane) } ?: types.first()
-    }
+        only: List<PohRooms.RoomType>? = null,
+    ): List<Pair<Int, PohRooms.RoomType>> =
+        ROOM_ROWS.mapIndexedNotNull { i, types ->
+            types.firstOrNull { if (only == null) it.buildableOn(plane) else it in only }?.let { i to it }
+        }
 
     /** Called by the row/entry buttons: remembers the click if that screen is the one open. */
     fun pick(
@@ -105,17 +109,21 @@ object PohBuildUi {
         return picked.takeIf { it >= 0 }
     }
 
-    /** The Room Creation Menu for a cell on [plane]: the picked room type, or null when closed. */
+    /** The Room Creation Menu for a cell on [plane] ([rowsFor]): the picked room type, or null when closed. */
     suspend fun chooseRoom(
         task: QueueTask,
         plane: Int,
+        only: List<PohRooms.RoomType>? = null,
     ): PohRooms.RoomType? {
         val player = task.player
+        val rows = rowsFor(plane, only)
         player.openInterface(ROOMS, InterfaceDestination.MAIN_SCREEN)
         player.setInterfaceEvents(ROOMS, CLOSE, -1..-1, OP1)
-        ROOM_ROWS.indices.forEach { i ->
-            val type = roomFor(i, plane) ?: return@forEach
+        val shown = rows.map { it.first }.toSet()
+        ROOM_ROWS.indices.filter { it !in shown }.forEach { player.setComponentHidden(ROOMS, Rooms.row(it), true) }
+        rows.forEachIndexed { place, (i, type) ->
             val row = Rooms.row(i)
+            if (place != i) player.setComponentPosition(ROOMS, row, 0, Rooms.ROW_TOP + place * Rooms.ROW_STEP)
             player.setComponentText(ROOMS, row + Rooms.ROW_NAME, "${PohBuildInterfaceImportTool.ROOM_ROWS[i].label}: Lvl ${type.level}")
             player.setInterfaceEvents(ROOMS, row, -1..-1, OP1)
         }
@@ -126,8 +134,7 @@ object PohBuildUi {
             val coins = player.inventory.getItemCount(Items.COINS_995)
             if (coins != shownCoins) {
                 shownCoins = coins
-                ROOM_ROWS.indices.forEach { i ->
-                    val type = roomFor(i, plane) ?: return@forEach
+                rows.forEach { (i, type) ->
                     // [proc,poh_add_room_costupdate]: yellow with enough coins, red without.
                     player.setComponentText(ROOMS, Rooms.row(i) + Rooms.ROW_COST, costText(coins, type.cost))
                 }
@@ -138,7 +145,7 @@ object PohBuildUi {
             DeathsOfficeInterfaceImportTool.SCROLL_SCRIPT,
             (ROOMS shl 16) or Rooms.LIST,
             (ROOMS shl 16) or Rooms.SCROLLBAR,
-            maxOf(Rooms.SCROLL_HEIGHT, Rooms.LIST_H),
+            maxOf(Rooms.ROW_TOP + rows.size * Rooms.ROW_STEP, Rooms.LIST_H),
         )
         player.attr[COST_PAINT] = paintCosts
         player.timers[COST_TIMER] = 1
@@ -149,7 +156,7 @@ object PohBuildUi {
                 player.attr.remove(COST_PAINT)
                 player.timers.remove(COST_TIMER)
             } ?: return null
-        return roomFor(index, plane)
+        return rows.firstOrNull { it.first == index }?.second
     }
 
     /** A room's cost line: "%,d coins", red when the player has fewer coins (poh_add_room_costupdate). */

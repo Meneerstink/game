@@ -167,6 +167,38 @@ on_command("pohdev", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
             player.attr.remove(PlayerHouse.ROOM_ROTATIONS_ATTR)
             PohBuild.setBuildMode(player, false)
         }
+        // One room with every hotspot filled, to look at it: pohdev room <TYPE> <tier 0-..> [rotation]; the house holds nothing else.
+        "room" -> {
+            val type = PohRooms.RoomType.valueOf(args[1].uppercase())
+            val dungeon = type.where == PohRooms.Where.DUNGEON || type.where == PohRooms.Where.OUBLIETTE
+            val up = type.where == PohRooms.Where.UPSTAIRS
+            val plane = if (dungeon) PohRooms.DUNGEON else if (up) PohRooms.UPSTAIRS else PohRooms.GROUND_FLOOR
+            val room = PohRooms.Built(type, 0, 0, plane, args.getOrNull(3)?.toInt() ?: 0)
+            // Upstairs needs a room below it, the dungeon the throne room with its lever above it.
+            val below = if (up) PohRooms.RoomType.PARLOUR else if (dungeon) PohRooms.RoomType.THRONE_ROOM else null
+            val rooms = listOfNotNull(below?.let { PohRooms.Built(it, 0, 0, PohRooms.GROUND_FLOOR, 0) }, room)
+            player.attr[PohRooms.ROOMS_ATTR] = rooms.map { it.encode() }.toMutableList()
+            player.attr[PohRooms.FURNITURE_ATTR] = mutableListOf()
+            if (PlayerHouse.enter(player)) {
+                val area = PlayerHouse.houseAreaOf(player)!!
+                rooms.forEach { built ->
+                    val corner = PohRooms.cornerOf(area.bottomLeftX, area.bottomLeftZ, 0, 0, built.plane)
+                    PohRooms.spots(world, PlayerHouse.styleOf(player), built, corner).forEach { spot ->
+                        val decos = spot.hotspot.decos.filterNotNull()
+                        decos.getOrNull(args.getOrNull(2)?.toInt()?.coerceAtMost(decos.size - 1) ?: 0)?.let { PohRooms.setFurniture(player, spot.key(built), it.key) }
+                    }
+                }
+                PlayerHouse.rebuild(player)
+                // The rebuilt house stands somewhere else.
+                val now = PlayerHouse.houseAreaOf(player)!!
+                player.moveTo(PohRooms.cornerOf(now.bottomLeftX, now.bottomLeftZ, 0, 0, plane).transform(3, 3))
+            }
+        }
+        // To the ground floor, upstairs or the dungeon of that one room: pohdev floor ground|up|dungeon.
+        "floor" -> PlayerHouse.houseAreaOf(player)?.let { area ->
+            val plane = mapOf("up" to PohRooms.UPSTAIRS, "dungeon" to PohRooms.DUNGEON)[args[1]] ?: PohRooms.GROUND_FLOOR
+            player.moveTo(PohRooms.cornerOf(area.bottomLeftX, area.bottomLeftZ, 0, 0, plane).transform(3, 3))
+        }
         "location" -> player.attr[PlayerHouse.LOCATION_ATTR] = args[1].toInt()
         "style" -> PlayerHouse.setStyle(player, PlayerHouse.Style.values()[args[1].toInt()])
         "rebuild" -> PlayerHouse.rebuild(player)

@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.areas.poh
 
+import gg.rsmod.plugins.api.cfg.Anims
+
 /**
  * CONSTRUCTION-99 (owner 2026-11-26 "construction volledig werkend ... lvl 1 tot 99 volledig alles van construction"): the furniture
  * catalogue read from the generated [PohFurnitureData] - every build hotspot of the 667 POH rooms with the pieces it offers, each
@@ -56,7 +58,8 @@ object PohFurniture {
             p[0] to Deco(p[0], p[1].split(',').map(String::toInt).toIntArray(), p[2].toInt(), p[3].toDouble(), mats, p[5], p[6], p.getOrNull(7)?.toIntOrNull() ?: -1)
         }
 
-    private val ANIMS = mapOf("BUILD_LOW_ANIM" to 3683, "BUILD_MID_ANIM" to 3676, "BUILD_HIGH_ANIM" to 3684, "PLANT_ANIM" to 3691)
+    /** Planting = watering (SPELER-20261231-1; Darkan `House.build`: a watering can piece plays 2293; 2009scape's 3691 looks wrong in 667). */
+    private val ANIMS = mapOf("BUILD_LOW_ANIM" to 3683, "BUILD_MID_ANIM" to 3676, "BUILD_HIGH_ANIM" to 3684, "PLANT_ANIM" to Anims.WATER_PATCH)
 
     val HOTSPOTS: List<Hotspot> =
         PohFurnitureData.HOTSPOTS.map { line ->

@@ -99,6 +99,9 @@ object OsrsLocImportTool {
             // the mounted Xeric's talisman, rune case 3, the mounted mythical cape, the menagerie's scratching posts and its pet list.
             "poh-build-3012" to listOf(33408, 33409, 13509, 26858, 26859, 26860, 26868),
             "poh-build-3012-mounted" to listOf(33419, 31986),
+            // CAPE HANGER (31-12, gallery piece 71380 = OSRS 29166): what hangs on it, gameval poh_mounted_<cape>. Order = local ids, PohCapeHanger reads
+            // them in this order: infernal, fire, max, its variants, quest, then agility .. woodcutting, each plain and trimmed.
+            "poh-mounted-capes" to listOf(26713, 29169, 29170, 29171, 26714, 31979, 31980, 31981, 29175, 31982, 46226, 50706, 29178, 29179) + (29180..29225),
             "poh-theme" to listOf(29130, 29123, 29124, 29125, 29126, 29127, 29128, 29129, 29248, 29249, 29250, 29251, 29252, 29253),
             // N522 nachtrun deel 2: Artio's / Callisto's bear trap - RuneLite gameval ObjectID CALLISTO_TRAP_LOC 47146 (Near Reality
             // Callisto.addTrapsAtCoords spawns it; its idle 10000 / snap 9999 animations are skeletal and dropped).
@@ -207,6 +210,9 @@ object OsrsLocImportTool {
             // its menu, so it has no left-click destination to configure.
             "poh-build-3012-mounted" to setOf("Teleport", "Configuration"))
 
+    /** The mounted farming capes: their teleport goes to the Farming Guild, which this world does not have. */
+    private val NO_TELEPORT = setOf(29192, 29193)
+
     /** The raid's id table (data/cfg/cox/ids.tsv, 'loc<TAB>osrs<TAB>local<TAB>...') for a 'cox-' batch; empty otherwise. */
     internal fun raidIds(batch: String): Map<String, Int> {
         if (!batch.startsWith("cox-")) return emptyMap()
@@ -257,7 +263,7 @@ object OsrsLocImportTool {
                     val keepAnim = anim >= 0 && importedSeqs.containsKey("seq:$anim")
                     if (anim >= 0 && !keepAnim) dropped += "loc $osrsId: animation $anim (not an imported classic sequence)"
                     if (!keepAnim) src.animationId = -1
-                    src.options.indices.filter { src.options[it] in stripped }.forEach { src.options[it] = null }
+                    src.options.indices.filter { src.options[it] in stripped || osrsId in NO_TELEPORT && src.options[it] == "Teleport" }.forEach { src.options[it] = null }
                     val def = src
                     def.models.forEach { modernId ->
                         if (modelIdMap.containsKey(modernId)) return@forEach

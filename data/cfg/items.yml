@@ -4643,7 +4643,7 @@
 - id: 594
   name: "Lit torch"
   examine: "A lit home-made torch."
-  tradeable: false
+  tradeable: true
   weight: 0.5
   equipment: null
 - id: 595
@@ -10058,7 +10058,7 @@
 - id: 964
   name: "Skull"
   examine: "Ooooh spooky!"
-  tradeable: false
+  tradeable: true
   weight: 0.0
   equipment: null
 - id: 965
@@ -46507,7 +46507,7 @@
 - id: 4286
   name: "Bucket of slime"
   examine: "It's a bucket of ectoplasm."
-  tradeable: false
+  tradeable: true
   weight: 3.0
   equipment: null
 - id: 4287
@@ -59692,7 +59692,7 @@
 - id: 5375
   name: "Spirit sapling"
   examine: "This sapling is ready to be replanted in a Spirit patch."
-  tradeable: false
+  tradeable: true
   weight: 0.9
   equipment: null
 - id: 5376
@@ -75446,7 +75446,7 @@
 - id: 6696
   name: "Ice cooler"
   examine: "Contains ice-cold water."
-  tradeable: false
+  tradeable: true
   weight: 0.0
   equipment: null
 - id: 6697
@@ -78506,7 +78506,7 @@
   name: "Pink dye"
   examine: "A vial of pink dye."
   destroy_message: "Speak to Betty in Port Sarim to make more pink dye."
-  tradeable: false
+  tradeable: true
   weight: 0.0
   equipment: null
 - id: 6956
@@ -87925,193 +87925,193 @@
 - id: 7975
   name: "Crawling hand"
   examine: "I should get it stuffed!"
-  tradeable: false
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7976
   name: "Cockatrice head"
   examine: "I should get it stuffed!"
-  tradeable: false
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7977
   name: "Basilisk head"
   examine: "I should get it stuffed!"
-  tradeable: false
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7978
   name: "Kurask head"
   examine: "I should get it stuffed!"
-  tradeable: false
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7979
   name: "Abyssal head"
   examine: "I should get it stuffed!"
-  tradeable: false
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7980
   name: "Kbd heads"
   examine: "I should get them stuffed!"
-  tradeable: false
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7981
   name: "Kq head"
   examine: "I should get it stuffed!"
-  tradeable: false
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7982
-  name: "Crawling hand"
-  examine: "I should get it stuffed!"
-  tradeable: false
+  name: "Stuffed crawling hand"
+  examine: "I could mount this on my wall!"
+  tradeable: true
   weight: 0.0
   equipment: null
 - id: 7983
-  name: "Cockatrice head"
-  examine: "I should get it stuffed!"
-  tradeable: false
+  name: "Stuffed cockatrice head"
+  examine: "I could mount this on my wall!"
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7984
-  name: "Basilisk head"
-  examine: "I should get it stuffed!"
-  tradeable: false
+  name: "Stuffed basilisk head"
+  examine: "I could mount this on my wall!"
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7985
-  name: "Kurask head"
-  examine: "I should get it stuffed!"
-  tradeable: false
+  name: "Stuffed kurask head"
+  examine: "I could mount this on my wall!"
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7986
-  name: "Abyssal head"
-  examine: "I should get it stuffed!"
-  tradeable: false
+  name: "Stuffed abyssal head"
+  examine: "I could mount this on my wall!"
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7987
-  name: "Kbd heads"
-  examine: "I should get them stuffed!"
-  tradeable: false
+  name: "Stuffed kbd heads"
+  examine: "I could mount this on my wall!"
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7988
-  name: "Kq head"
-  examine: "I should get it stuffed!"
-  tradeable: false
+  name: "Stuffed kq head"
+  examine: "I could mount this on my wall!"
+  tradeable: true
   weight: 10.0
   equipment: null
 - id: 7989
   name: "Big bass"
   examine: "Whopper! I should get this stuffed!"
-  tradeable: false
+  tradeable: true
   weight: 0.4
   equipment: null
 - id: 7990
-  name: "Big bass"
-  examine: "Whopper! I should get this stuffed!"
-  tradeable: false
+  name: "Stuffed big bass"
+  examine: "I should mount this on my wall!"
+  tradeable: true
   weight: 0.4
   equipment: null
 - id: 7991
   name: "Big swordfish"
   examine: "Whopper! I should get this stuffed!"
-  tradeable: false
+  tradeable: true
   weight: 0.5
   equipment: null
 - id: 7992
-  name: "Big swordfish"
-  examine: "Whopper! I should get this stuffed!"
-  tradeable: false
+  name: "Stuffed big swordfish"
+  examine: "I should mount this on my wall!"
+  tradeable: true
   weight: 0.5
   equipment: null
 - id: 7993
   name: "Big shark"
   examine: "It's a monster! I should get this stuffed!"
-  tradeable: false
+  tradeable: true
   weight: 0.7
   equipment: null
 - id: 7994
-  name: "Big shark"
-  examine: "It's a monster! I should get this stuffed!"
-  tradeable: false
+  name: "Stuffed big shark"
+  examine: "I should mount this on my wall!"
+  tradeable: true
   weight: 0.7
   equipment: null
 - id: 7995
   name: "Arthur portrait"
   examine: "A portrait of King Arthur."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 7996
   name: "Elena portrait"
   examine: "A portrait of Elena."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 7997
   name: "Keldagrim portrait"
   examine: "A painting of the statue of King Alvis of Keldagrim."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 7998
   name: "Misc. portrait"
   examine: "A portrait of Prince Brand and Princess Astrid of Miscellania."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 7999
   name: "Desert painting"
   examine: "The searing Kharid Desert."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 8000
   name: "Isafdar painting"
   examine: "The exotic land of the Elves."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 8001
   name: "Karamja painting"
   examine: "The tropical coast of karamja."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 8002
   name: "Lumbridge painting"
   examine: "Oxtable's famous painting of the Lumbridge water mill."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 8003
   name: "Morytania painting"
   examine: "A painting of the spooky forests of morytania."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 8004
   name: "Small map"
   examine: "A small map of Gielinor."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 8005
   name: "Medium map"
   examine: "A medium map of Gielinor."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 8006
   name: "Large map"
   examine: "A large map of Gielinor."
-  tradeable: false
+  tradeable: true
   weight: 1.0
   equipment: null
 - id: 8007

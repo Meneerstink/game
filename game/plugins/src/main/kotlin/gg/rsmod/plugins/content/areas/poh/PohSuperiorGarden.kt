@@ -170,8 +170,8 @@ object PohSuperiorGarden {
         player.message(if (shape == 0) "You clip the topiary back into a bush." else "You clip the topiary into the shape of ${SHAPES[shape]}.")
     }
 
-    /** The POH planting animation (PohFurniture PLANT_ANIM) - the OSRS clipping animation is not in the 667 cache. */
-    private const val TOPIARY_ANIM = 3691
+    /** The farming secateurs - the OSRS clipping animation is not in the 667 cache (SPELER-20261231-1: 3691 looked wrong). */
+    private const val TOPIARY_ANIM = gg.rsmod.plugins.api.cfg.Anims.HARVEST_SECATEUR
 
     private object KcGate {
         fun kalphiteQueen(player: Player): Int = runCatching { player.getNpcKillCount(Npcs.KALPHITE_QUEEN_1160) }.getOrDefault(0)

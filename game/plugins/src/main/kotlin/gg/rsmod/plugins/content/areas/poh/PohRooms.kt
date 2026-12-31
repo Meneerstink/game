@@ -223,9 +223,6 @@ object PohRooms {
     /** The cells of the rooms [player]'s house came with, as he has them now (moved or removed: [PlayerHouse.fixedCells]). */
     fun fixedCells(player: Player): Set<Pair<Int, Int>> = PlayerHouse.fixedCells(player).values.toSet()
 
-    /** The rooms of the plan the player took away: each can be put back for free on any free ground-floor cell. */
-    fun restorable(player: Player): List<PlayerHouse.Room> = PlayerHouse.Room.values().toList() - PlayerHouse.fixedCells(player).keys
-
     /** True when a room upstairs stands on ground-floor cell [x],[z]. */
     fun holdsUp(
         player: Player,

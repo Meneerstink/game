@@ -59,10 +59,22 @@ object PohDummies {
                 val corner = PohRooms.cornerOf(area.bottomLeftX, area.bottomLeftZ, room.x, room.z, room.plane)
                 PohRooms.spots(world, style, room, corner).mapNotNull { spot ->
                     val npc = built[spot.key(room)]?.let { npcOf(player, PohRooms.decoKey(it)) } ?: return@mapNotNull null
-                    Placed(PlayerHouse.spawnDummy(world, npc, spot.tile), room, spot)
+                    Placed(PlayerHouse.spawnDummy(world, npc, spot.tile, facing(spot.houseRot)), room, spot)
                 }
             }
     }
+
+    /**
+     * SPELER-20261231-24 (owner 'combat dummy poh wrdt verkeerd geplaatst als je em bouwd'): the space is a loc with a rotation, turned with
+     * the room, but the dummy npc always looked south, its post through the wall. A loc's rotation 0 looks south, 1 west, 2 north, 3 east.
+     */
+    internal fun facing(rot: Int): gg.rsmod.game.model.Direction =
+        when (rot and 3) {
+            0 -> gg.rsmod.game.model.Direction.SOUTH
+            1 -> gg.rsmod.game.model.Direction.WEST
+            2 -> gg.rsmod.game.model.Direction.NORTH
+            else -> gg.rsmod.game.model.Direction.EAST
+        }
 
     /** The room and spot of [npc] when it is a dummy the player built. */
     fun spotOf(

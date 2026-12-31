@@ -32,9 +32,11 @@ import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
 const val KNIGHT_WAVES_VARBIT = 3909
 const val KNIGHT_WAVES_COMPLETE = 8
 
-// South of the fountain: 3164,3491 is under the Fountain of Heroes (loc 62778), a fallback landing stood in the water
-// (NewPlayerFoundationTests, quests run 2026-10-10).
-private val GE_HALL = Tile(3162, 3489, 0)
+// Owner 2026-12-31 ("we hadden afgesproken dat alle NPCS verplaatst worden naar de originele start plek"): no quest starts or ends in
+// the Grand Exchange hall any more. Azzanadra waits in the Jaldraocht Pyramid (spawns_12945: 3237,9318; the tunnel behind the pyramid
+// lands on 3233,9313), Aleck in his shop in Yanille (spawns_10288), the Archaeologist at the Bedabin Camp, King Narnode at his tree.
+private val PYRAMID = Tile(3237, 9317, 0)
+private val ALECKS_SHOP = Tile(2568, 3082, 0)
 private val BEDABIN_CAMP = Tile(3178, 3043, 0)
 private val BANDIT_CAMP = Tile(3183, 2982, 0)
 private val RELLEKKA_DOCK = Tile(2621, 3685, 0)
@@ -251,10 +253,10 @@ object DesertTreasure : ShortQuest(
             ),
             QuestStep(
                 npc = Npcs.AZZANADRA,
-                journal = listOf("I should bring the four diamonds to ${red("Azzanadra")}", "in the Grand Exchange hall."),
+                journal = listOf("I should bring the four diamonds to ${red("Azzanadra")}", "in the Jaldraocht Pyramid."),
                 done = listOf("I freed Azzanadra, who taught me the Ancient Magicks."),
-                place = "the Grand Exchange hall",
-                location = GE_HALL,
+                place = "the Jaldraocht Pyramid",
+                location = PYRAMID,
                 talk = {
                     if (!DIAMONDS.all { player.inventory.contains(it) }) {
                         chatNpc(
@@ -287,7 +289,7 @@ object DesertTreasure : ShortQuest(
 
 object TempleAtSenntisten : ShortQuest(
     name = "The Temple at Senntisten",
-    startPoint = "Speak to Azzanadra in the Grand Exchange hall.",
+    startPoint = "Speak to Azzanadra in the Jaldraocht Pyramid.",
     rewards = "2 Quest Points, 10,000 Prayer XP, experience lamps, the Ancient Curses.",
     pointReward = 2,
     questId = Varbits.THE_TEMPLE_AT_SENNTISTEN_PROGRESS,
@@ -296,8 +298,8 @@ object TempleAtSenntisten : ShortQuest(
     usesVarbits = true,
     startNpc = Npcs.AZZANADRA,
     startNpcName = "Azzanadra",
-    startPlace = "the Grand Exchange hall",
-    startLocation = GE_HALL,
+    startPlace = "the Jaldraocht Pyramid",
+    startLocation = PYRAMID,
 ) {
     // The RuneScape Wiki: The Temple at Senntisten (2009 release).
     override val needs = QuestRequirements(
@@ -432,10 +434,10 @@ object TempleAtSenntisten : ShortQuest(
             ),
             QuestStep(
                 npc = Npcs.AZZANADRA,
-                journal = listOf("I won the Frostenhorn and the Barrows icon. I should", "tell ${red("Azzanadra")} in the Grand Exchange hall."),
+                journal = listOf("I won the Frostenhorn and the Barrows icon. I should", "tell ${red("Azzanadra")} in the Jaldraocht Pyramid."),
                 done = listOf("Azzanadra rededicated the temple and taught me the", "Ancient Curses."),
-                place = "the Grand Exchange hall",
-                location = GE_HALL,
+                place = "the Jaldraocht Pyramid",
+                location = PYRAMID,
                 talk = {
                     chatNpc(
                         "The Frostenhorn and the icon, both. The relics are",
@@ -670,7 +672,7 @@ object KingsRansom : ShortQuest(
 
 object DesertTreasureII : ShortQuest(
     name = "Desert Treasure II - The Fallen Empire",
-    startPoint = "Speak to the Archaeologist in the Grand Exchange hall.",
+    startPoint = "Speak to the Archaeologist at Bedabin Camp.",
     rewards = "5 Quest Points, three 100,000 XP ancient lamps, ancient rings, ancient sceptres, the Ring of shadows and access to Ruinous Powers after reading its dropped book.",
     pointReward = 5,
     questId = OsrsQuestVarps.DESERT_TREASURE_II,
@@ -679,8 +681,8 @@ object DesertTreasureII : ShortQuest(
     usesVarbits = false,
     startNpc = Npcs.ARCHAEOLOGIST,
     startNpcName = "the Archaeologist",
-    startPlace = "the Grand Exchange hall",
-    startLocation = GE_HALL,
+    startPlace = "Bedabin Camp",
+    startLocation = BEDABIN_CAMP,
 ) {
     // OSRS Wiki: DesertTreasureII requirements.
     override val needs = QuestRequirements(
@@ -824,10 +826,10 @@ object DesertTreasureII : ShortQuest(
             ),
             QuestStep(
                 npc = Npcs.AZZANADRA,
-                journal = listOf("I should warn ${red("Azzanadra")} in the Grand Exchange", "hall about the Forgotten Four."),
+                journal = listOf("I should warn ${red("Azzanadra")} in the Jaldraocht", "Pyramid about the Forgotten Four."),
                 done = listOf("Azzanadra helped me seal the Forgotten Four away."),
-                place = "the Grand Exchange hall",
-                location = GE_HALL,
+                place = "the Jaldraocht Pyramid",
+                location = PYRAMID,
                 talk = {
                     chatNpc(
                         "The seals fail because someone is breaking them.",
@@ -846,10 +848,10 @@ object DesertTreasureII : ShortQuest(
             ),
             QuestStep(
                 npc = Npcs.AZZANADRA,
-                journal = listOf("I should tell ${red("Azzanadra")} in the Grand", "Exchange hall that the vault is safe."),
+                journal = listOf("I should tell ${red("Azzanadra")} in the Jaldraocht", "Pyramid that the vault is safe."),
                 done = listOf("Azzanadra opened the way to the Ruinous Powers."),
-                place = "the Grand Exchange hall",
-                location = GE_HALL,
+                place = "the Jaldraocht Pyramid",
+                location = PYRAMID,
                 talk = {
                     chatNpc(
                         "The vault is safe. The Ruinous Powers",
@@ -868,7 +870,7 @@ object DesertTreasureII : ShortQuest(
 
 object DragonSlayerII : ShortQuest(
     name = "Dragon Slayer II",
-    startPoint = "Speak to Aleck in the Grand Exchange hall.",
+    startPoint = "Speak to Aleck in his hunter shop in Yanille.",
     rewards = "5 Quest Points, 80,000 Smithing, 60,000 Mining, 50,000 Agility and 50,000 Thieving XP, Ava's assembler.",
     pointReward = 5,
     questId = OsrsQuestVarps.DRAGON_SLAYER_II,
@@ -877,8 +879,8 @@ object DragonSlayerII : ShortQuest(
     usesVarbits = false,
     startNpc = Npcs.ALECK,
     startNpcName = "Aleck",
-    startPlace = "the Grand Exchange hall",
-    startLocation = GE_HALL,
+    startPlace = "Aleck's Hunter Emporium in Yanille",
+    startLocation = ALECKS_SHOP,
 ) {
     // OSRS Wiki: DragonSlayerII requirements.
     override val needs = QuestRequirements(
@@ -1039,10 +1041,10 @@ object DragonSlayerII : ShortQuest(
             ),
             QuestStep(
                 npc = Npcs.ALECK,
-                journal = listOf("I should tell ${red("Aleck")} in the Grand Exchange hall", "that Galvek's call is broken."),
+                journal = listOf("I should tell ${red("Aleck")} in his shop in Yanille", "that Galvek's call is broken."),
                 done = listOf("Aleck welcomed me to the Myths' Guild."),
-                place = "the Grand Exchange hall",
-                location = GE_HALL,
+                place = "Aleck's Hunter Emporium in Yanille",
+                location = ALECKS_SHOP,
                 talk = {
                     chatNpc(
                         "Elvarg slain, Varrock and the Fremennik side by",
@@ -1373,10 +1375,10 @@ object MonkeyMadnessII : ShortQuest(
             ),
             QuestStep(
                 npc = Npcs.KING_NARNODE_SHAREEN,
-                journal = listOf("I should report to ${red("King Narnode Shareen")} in the", "Grand Exchange hall."),
+                journal = listOf("I should report to ${red("King Narnode Shareen")} at the", "Grand Tree."),
                 done = listOf("King Narnode thanked me for saving Ape Atoll."),
-                place = "the Grand Exchange hall",
-                location = GE_HALL,
+                place = "the Grand Tree",
+                location = NARNODE_POST,
                 talk = {
                     chatNpc(
                         "Glough's guard beaten, his archers scattered, and",
@@ -1536,7 +1538,8 @@ object FoundationQuests {
     internal fun canStartAt(quest: ShortQuest, tile: Tile): Boolean =
         quest !in worldStartPosts || quest.startLocation?.isWithinRadius(tile, 8) == true
 
-    internal fun hallQuestNpc(quest: ShortQuest): Int =
+    /** The npc that carries the quest icon on the minimap (QuestMapIconTool). */
+    internal fun iconNpc(quest: ShortQuest): Int =
         if (quest == LunarDiplomacy) Npcs.ONEIROMANCER else quest.startNpc
 
     /**
@@ -1554,12 +1557,6 @@ object FoundationQuests {
             if (stage <= 0) {
                 if (quest.matchesNpc(quest.startNpc, npc) && canStartAt(quest, player.tile)) {
                     actions += Action("${quest.name}.") { runStart(this, quest) }
-                } else if (quest in worldStartPosts && QuestHelperPanel.inHall(player) && player.tile.height > 0 &&
-                    hallQuestNpc(quest) == npc
-                ) {
-                    actions += Action("${quest.name}.") {
-                        chatNpc("${quest.name} starts with ${quest.startNpcName},", "at ${quest.startPlace}.", "Your Quest Helper can send you there from here.")
-                    }
                 }
                 continue
             }

@@ -16,6 +16,7 @@ import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.closeFullscreenInterface
 import gg.rsmod.plugins.api.ext.message
+import gg.rsmod.plugins.content.areas.poh.PohFurniture
 import gg.rsmod.plugins.content.items.food.ConsumableTable
 import gg.rsmod.plugins.content.items.food.Food
 import gg.rsmod.plugins.content.items.food.InedibleFoods
@@ -132,6 +133,8 @@ object AdminItems {
     private val drinks: Set<Int> by lazy {
         (Potion.values().map { it.item } + table.filter { it.drink }.map { it.id }).toSet()
     }
+    /** MARBLE-BLOCK-ITEMTOOL (owner 31-12): what the house is built from (marble block, magic stone, limestone brick, bagged plants). */
+    private val building: Set<Int> by lazy { PohFurniture.DECOS.values.flatMap { deco -> deco.materials.map { it.first } }.toSet() }
     private val summoning: Set<Int> by lazy {
         (SummoningPouchData.values.map { it.pouch } + SummoningScrollData.values().map { it.scroll }).toSet()
     }
@@ -146,9 +149,9 @@ object AdminItems {
         val names = defs.mapTo(HashSet()) { it.name.trim().lowercase() }
         val fullest = HashMap<String, Int>()
         for (def in defs) DOSES.matchEntire(def.name.trim().lowercase())?.let { fullest.merge(it.groupValues[1], it.groupValues[2].toInt(), ::maxOf) }
-        // The copy the Grand Exchange trades is the real one; between equals the oldest id.
+        // What the house is built from comes first (a quest has a "Marble block" of its own), then the copy the Grand Exchange trades; between equals the oldest id.
         val first = HashMap<String, Int>()
-        for (def in defs.sortedWith(compareByDescending<ItemDef> { it.grandExchange }.thenBy { it.id })) first.putIfAbsent(copyKey(def), def.id)
+        for (def in defs.sortedWith(compareByDescending<ItemDef> { it.id in building }.thenByDescending { it.grandExchange }.thenBy { it.id })) first.putIfAbsent(copyKey(def), def.id)
         // Owner 28-12 "sorteer alles beter": in a list of gear the best comes first, so the highest level and then the best numbers.
         val best = HashMap<Int, Int>()
         val order = defs.map { def ->
@@ -257,7 +260,7 @@ object AdminItems {
                 KIT.matches(name) -> return Category.KITS
                 CLUE.matches(name) -> return Category.CLUES
                 TOOL.matches(name) -> return Category.TOOLS
-                MATERIAL.matches(name) -> return Category.MATERIALS
+                MATERIAL.matches(name) || def.id in building -> return Category.MATERIALS
             }
         }
         return if (def.equipSlot >= 0) AdminItemSorting.gear(def) else Category.OTHER

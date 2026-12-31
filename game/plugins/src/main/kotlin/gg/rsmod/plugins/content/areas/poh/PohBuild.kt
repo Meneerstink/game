@@ -340,6 +340,7 @@ object PohBuild {
     ) {
         player.lock = gg.rsmod.game.model.LockState.FULL
         player.animate(REMOVE_ANIM)
+        player.playSound(Sfx.POH_BUILD_WOOD)
         player.queue {
             wait(2)
             restore()
@@ -408,7 +409,7 @@ object PohBuild {
         }
     }
 
-    /** "Remove the chapel?" for a room the house came with; it can be put back for free ([PohConstruct.askOwnRoom]). */
+    /** "Remove the chapel?" for a room the house came with: gone for good, like any other room. */
     suspend fun removeRoom(
         task: QueueTask,
         room: PlayerHouse.Room,
@@ -422,11 +423,8 @@ object PohBuild {
         if (!requireBuildMode(player) || removeRefusal(player, room) != null) return
         PlayerHouse.removeFixed(player, room)
         player.message(PohConstruct.ROOM_DELETED)
-        player.message(PUT_BACK)
         PlayerHouse.rebuild(player)
     }
-
-    const val PUT_BACK = "You can put it back for free: build on a doorway, or use Add room in the House Viewer."
 
     /** CON-WERKING-OSRS-1812 punt 10: TSPS House.Construction.js:313, 1109, 1142 (rsprox captures). */
     const val BUILD_MODE_ON = "Building mode is now on."

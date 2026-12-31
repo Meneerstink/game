@@ -1,5 +1,7 @@
 package gg.rsmod.plugins.content.items.armor
 
+import gg.rsmod.plugins.api.ext.playSound
+import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.queue.QueueTask
@@ -106,6 +108,7 @@ object BarrowsRepair {
                 player.equipment.add(fixed, beginSlot = def.equipSlot)
             }
         }
+        player.playSound(Sfx.POH_BUILD_METAL) // SPELER-20261231-5
         player.message("You repair your equipment at the armour stand.")
     }
 }
