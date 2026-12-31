@@ -40,18 +40,14 @@ class ZamorakWineTests {
         assertEquals(emptyList(), ZamorakWine.guards(others))
     }
 
-    @Test fun `by hand is refused while a monk lives and Telekinetic Grab only angers him`() {
+    @Test fun `the Wilderness temple has no guards`() {
         val monk = monk(Tile(2933, 3516, 0))
         val monks = PawnList(arrayOfNulls<Npc>(4).also { it[1] = monk })
         val world = mockk<World>(relaxed = true)
         every { world.npcs } returns monks
         val player = mockk<Player>(relaxed = true)
         every { player.world } returns world
-        var angry = 0
-        assertFalse(ZamorakWine.mayTake(player, ZamorakWine.ASGARNIA, telekinetic = false) { angry++ })
-        assertTrue(ZamorakWine.mayTake(player, ZamorakWine.ASGARNIA, telekinetic = true) { angry++ })
-        assertEquals(2, angry)
-        assertTrue(ZamorakWine.mayTake(player, ZamorakWine.WILDERNESS, telekinetic = false) { angry++ })
-        assertEquals(2, angry)
+        assertEquals(listOf(monk), ZamorakWine.guardsOf(player, ZamorakWine.ASGARNIA))
+        assertEquals(emptyList(), ZamorakWine.guardsOf(player, ZamorakWine.WILDERNESS))
     }
 }

@@ -8,7 +8,7 @@ import gg.rsmod.plugins.api.cfg.Npcs
 
 /**
  * The Wine of Zamorak of the two Chaos Temples (OSRS Wiki "Wine of Zamorak"). Asgarnia: "you may physically take it while all of the monks are
- * dead", Telekinetic Grab makes them aggressive; the monks' line is 2009scape's WineOfZamorakInteraction. Taking it either way, in either
+ * dead", Telekinetic Grab makes them aggressive; their' line is 2009scape's WineOfZamorakInteraction. Taking it either way, in either
  * temple, deals the damage of the Wiki table (1 below 20 Hitpoints ... 5 from 80). The Wiki also says the combat stats are "slightly drained"
  * but no source gives the amount, so nothing is drained.
  */
@@ -31,18 +31,14 @@ object ZamorakWine {
     fun guards(npcs: List<Npc>): List<Npc> =
         npcs.filter { it.id in MONKS && it.tile.height == ASGARNIA.height && it.tile.isWithinRadius(ASGARNIA, MONK_RANGE) && it.isAlive() && !it.invisible }
 
-    /** By hand: refused while a monk lives. The monks attack in both cases. */
-    fun mayTake(
+    /** The living monks that guard a wine on [tile]: none in the Wilderness temple. */
+    fun guardsOf(
         player: Player,
         tile: Tile,
-        telekinetic: Boolean,
-        anger: (Npc) -> Unit,
-    ): Boolean {
-        if (tile != ASGARNIA) return true
+    ): List<Npc> {
+        if (tile != ASGARNIA) return emptyList()
         val npcs = mutableListOf<Npc>()
         player.world.npcs.forEach { npcs.add(it) }
-        val guards = guards(npcs)
-        guards.forEach(anger)
-        return telekinetic || guards.isEmpty()
+        return guards(npcs)
     }
 }
