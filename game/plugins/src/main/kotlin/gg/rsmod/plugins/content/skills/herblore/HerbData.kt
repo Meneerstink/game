@@ -62,7 +62,7 @@ enum class HerbData(
         clean = Items.CLEAN_SPIRIT_WEED,
         unf = Items.SPIRIT_WEED_POTION_UNF,
         levelRequirement = 35,
-        experience = 7.8,
+        experience = 7.5,
     ),
 
     IRIT(

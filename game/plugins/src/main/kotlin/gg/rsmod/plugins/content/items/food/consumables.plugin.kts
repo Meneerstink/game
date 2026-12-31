@@ -1,10 +1,14 @@
 package gg.rsmod.plugins.content.items.food
 
 import gg.rsmod.game.fs.def.ItemDef
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.timer.ATTACK_DELAY
 import gg.rsmod.game.model.timer.COMBO_FOOD_DELAY
 import gg.rsmod.game.model.timer.FOOD_DELAY
 import gg.rsmod.game.model.timer.POTION_DELAY
+import gg.rsmod.game.model.timer.TimerKey
+import gg.rsmod.plugins.content.mechanics.poison.Poison
+import gg.rsmod.plugins.content.mechanics.poison.Venom
 import gg.rsmod.plugins.content.mechanics.run.RunEnergy
 import java.io.File
 
@@ -76,6 +80,24 @@ fun consume(player: Player, food: Consumable, name: String) {
     if (!GeDrinks.apply(player, food.id, wasInjured)) effect(player, name)
 }
 
+val JUJU_HEALS = 10
+val JUJU_HEALS_LEFT = AttributeKey<Int>()
+val JUJU_HEAL_TIMER = TimerKey()
+
+/** Ten heals in ten seconds: 2, 1 or 2 ticks between them, 17 ticks in all. */
+fun jujuDelay(left: Int): Int = if (left % 3 == 0) 1 else 2
+
+on_timer(JUJU_HEAL_TIMER) {
+    val left = (player.attr[JUJU_HEALS_LEFT] ?: 0) - 1
+    if (left < 0 || player.isDead()) {
+        player.attr.remove(JUJU_HEALS_LEFT)
+        return@on_timer
+    }
+    player.heal(1)
+    player.attr[JUJU_HEALS_LEFT] = left
+    if (left > 0) player.timers[JUJU_HEAL_TIMER] = jujuDelay(left) else player.attr.remove(JUJU_HEALS_LEFT)
+}
+
 /** Void Levels.boost: +amount + max*multiplier, never above max + that boost, never lowering a higher level. */
 fun boost(player: Player, skill: Int, amount: Int, multiplier: Double = 0.0) {
     val max = player.skills.getMaxLevel(skill)
@@ -104,9 +126,15 @@ fun effect(player: Player, itemName: String) {
         "summer pie", "half a summer pie" -> RunEnergy.renew(player, 10.0)
         "white tree fruit" -> RunEnergy.renew(player, world.random(5..10).toDouble())
         "jangerberries" -> player.restorePrayer(1)
+        "juju gumbo" -> { // RuneScape Wiki 2011: 10 lifepoints a second for 10 seconds on top; a second gumbo starts the count again
+            player.attr[JUJU_HEALS_LEFT] = JUJU_HEALS
+            player.timers[JUJU_HEAL_TIMER] = jujuDelay(JUJU_HEALS)
+        }
         "guthix rest" -> {
             RunEnergy.renew(player, 5.0)
             player.heal(5, 5) // Void: +50 lifepoints, up to 50 above the maximum
+            // OSRS Wiki "Guthix rest": "Reduce venom to poison, or reduce poison damage by 1".
+            if (!Venom.downgradeToPoison(player)) Poison.weaken(player)
         }
     }
 }

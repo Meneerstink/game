@@ -558,6 +558,27 @@ class BulkNpcDropTablesTests {
         assertTrue(built.any { it.name == "main" } && built.any { it.name.equals("Charms", true) }, "tables: ${built.map { it.name }}")
     }
 
+    @Test
+    fun `SNELPLAN-3112 - the frost dragon, both elf warriors, the city mourner and the Kourend grizzly drop their OSRS loot`() {
+        val tables = BulkNpcDropTables.load(definitions, TABLE).tables
+
+        fun loot(npc: Int, table: String): Set<Int> =
+            DropTableBuilder(mockk<Player>(relaxed = true), SecureRandom()).apply(tables.getValue(npc)).build().filter { it.name == table }
+                .flatMap { it.entries.asList() }.mapNotNull {
+                    when (val d = it.drop) {
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemDrop -> d.item.id
+                        is gg.rsmod.plugins.content.drops.DropEntry.ItemRangeDrop -> d.item.id
+                        else -> null
+                    }
+                }.toSet()
+        assertEquals(setOf(18830), loot(51, "guaranteed"), "frost dragon bones")
+        assertTrue(loot(51, "main").containsAll(setOf(1319, 1201, 1303, 1275, 4695, 11237, 26233, 452, 450)), "OSRS Wiki Frost dragon")
+        assertEquals(setOf(526), loot(1183, "guaranteed"))
+        assertTrue(loot(1183, "main").containsAll(loot(1184, "main")) && 6102 in loot(1183, "main"))
+        assertEquals(setOf(526), loot(357, "guaranteed"), "OSRS Wiki Mourner level 11: only bones away from Arandar")
+        assertEquals(loot(105, "guaranteed"), loot(15072, "guaranteed"))
+    }
+
     companion object {
         private fun megaRareSlots(built: List<gg.rsmod.plugins.content.drops.DropTable>): Int {
             val main = built.first { it.name == "main" }

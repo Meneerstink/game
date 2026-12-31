@@ -207,6 +207,13 @@ object Poison {
         return poisoned
     }
 
+    /** Takes [damage] off the coming poison hits (Guthix rest): five severity steps per point; what is left below zero is a cure. */
+    fun weaken(pawn: Pawn, damage: Int = 1): Boolean {
+        val left = (pawn.attr[POISON_TICKS_LEFT_ATTR] ?: return false) - damage * 5
+        if (left < 0) cure(pawn) else pawn.attr[POISON_TICKS_LEFT_ATTR] = left
+        return true
+    }
+
     /**
      * Sets the state of the player's HP orb to indicate whether they
      * are currently poisoned or not.

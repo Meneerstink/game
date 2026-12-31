@@ -10879,16 +10879,16 @@
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
-    attack_magic: 4
+    attack_magic: 2
     attack_ranged: 0
     defence_stab: 0
     defence_slash: 0
     defence_crush: 0
-    defence_magic: 6
+    defence_magic: 3
     defence_ranged: 0
     summoning: 3
     melee_strength: 0
-    prayer: 6
+    prayer: 3
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
@@ -10918,16 +10918,16 @@
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
-    attack_magic: 4
+    attack_magic: 2
     attack_ranged: 0
     defence_stab: 0
     defence_slash: 0
     defence_crush: 0
-    defence_magic: 6
+    defence_magic: 3
     defence_ranged: 0
     summoning: 3
     melee_strength: 0
-    prayer: 6
+    prayer: 3
     ranged_strength: 0
     magic_damage: 0
     attack_audio: -1
@@ -43152,7 +43152,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 6
-    attack_speed: 4
+    attack_speed: 5
     attack_stab: 9
     attack_slash: 14
     attack_crush: -2
@@ -49384,7 +49384,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 6
-    attack_speed: 4
+    attack_speed: 5
     attack_stab: 15
     attack_slash: 20
     attack_crush: -2
@@ -49554,7 +49554,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 6
-    attack_speed: 4
+    attack_speed: 5
     attack_stab: 20
     attack_slash: 29
     attack_crush: -2
@@ -50173,9 +50173,9 @@
     remove_arms: false
     weapon_type: 12
     attack_speed: 4
-    attack_stab: 0
-    attack_slash: 0
-    attack_crush: 0
+    attack_stab: -100
+    attack_slash: -100
+    attack_crush: -50
     attack_magic: 0
     attack_ranged: 0
     defence_stab: 0
@@ -50184,7 +50184,7 @@
     defence_magic: 0
     defence_ranged: 0
     summoning: 0
-    melee_strength: 0
+    melee_strength: -10
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
@@ -62809,7 +62809,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 18
-    attack_speed: 4
+    attack_speed: 6
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -63008,7 +63008,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 18
-    attack_speed: 4
+    attack_speed: 6
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -97499,7 +97499,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 14
-    attack_speed: 2
+    attack_speed: 4
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -140359,6 +140359,8 @@
   tradeable: true
   weight: 1.3
   equipment:
+    absorb_ranged: 4
+    absorb_melee: 2
     equip_slot: 0
     equip_type: -1
     appearance_id: 2657
@@ -140389,6 +140391,8 @@
   tradeable: true
   weight: 1.3
   equipment:
+    absorb_ranged: 4
+    absorb_melee: 2
     equip_slot: 0
     equip_type: -1
     appearance_id: 2658
@@ -146354,7 +146358,7 @@
     defence_magic: -1
     defence_ranged: 8
     summoning: 8
-    melee_strength: 2
+    melee_strength: 1
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
@@ -146388,7 +146392,7 @@
     defence_magic: -1
     defence_ranged: 8
     summoning: 8
-    melee_strength: 2
+    melee_strength: 1
     prayer: 0
     ranged_strength: 0
     magic_damage: 0
@@ -147711,7 +147715,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 23
-    attack_speed: 4
+    attack_speed: 5
     attack_stab: 0
     attack_slash: 16
     attack_crush: 11
@@ -151652,7 +151656,7 @@
     appearance_id: 2924
     remove_head: false
     remove_beard: false
-    remove_arms: true
+    remove_arms: false
     weapon_type: -1
     attack_speed: 4
     attack_stab: 0
@@ -151688,7 +151692,7 @@
     appearance_id: 2925
     remove_head: false
     remove_beard: false
-    remove_arms: true
+    remove_arms: false
     weapon_type: -1
     attack_speed: 4
     attack_stab: 0
@@ -151724,7 +151728,7 @@
     appearance_id: 2926
     remove_head: false
     remove_beard: false
-    remove_arms: true
+    remove_arms: false
     weapon_type: -1
     attack_speed: 4
     attack_stab: 0
@@ -158181,7 +158185,7 @@
     defence_stab: 2
     defence_slash: 3
     defence_crush: 1
-    defence_magic: 15
+    defence_magic: 16
     defence_ranged: 0
     summoning: 0
     melee_strength: 33
@@ -175770,6 +175774,7 @@
   tradeable: true
   weight: 3.6
   equipment:
+    attack_speed: 5
     attack_stab: 30
     attack_slash: -2
     attack_crush: 49
@@ -175847,6 +175852,7 @@
   tradeable: true
   weight: 0.0
   equipment:
+    attack_speed: 6
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -176047,6 +176053,7 @@
   tradeable: true
   weight: 0.4
   equipment:
+    attack_speed: 3
     attack_stab: -100
     attack_slash: -100
     attack_crush: -100
@@ -176163,6 +176170,7 @@
   tradeable: true
   weight: 0.4
   equipment:
+    attack_speed: 3
     attack_stab: -100
     attack_slash: -100
     attack_crush: -100
@@ -181042,13 +181050,14 @@
   tradeable: true
   weight: 1.3
   equipment:
+    attack_speed: 5
     attack_stab: -2
     attack_slash: 5
     attack_crush: 3
     attack_magic: 0
     attack_ranged: 0
-    defence_stab: 0
-    defence_slash: 1
+    defence_stab: 1
+    defence_slash: 0
     defence_crush: 0
     defence_magic: 0
     defence_ranged: 0
@@ -182066,6 +182075,7 @@
   tradeable: true
   weight: 2.7
   equipment:
+    attack_speed: 7
     attack_stab: 0
     attack_slash: 95
     attack_crush: 80
@@ -182542,6 +182552,7 @@
   tradeable: true
   weight: 3.0
   equipment:
+    attack_speed: 5
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -182957,6 +182968,7 @@
   tradeable: true
   weight: 2.0
   equipment:
+    attack_speed: 6
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -184084,6 +184096,7 @@
   tradeable: true
   weight: 2.2
   equipment:
+    attack_speed: 5
     attack_stab: 0
     attack_slash: -1
     attack_crush: 7
@@ -230450,6 +230463,7 @@
   tradeable: true
   weight: 1.0
   equipment:
+    attack_speed: 5
     attack_stab: 38
     attack_slash: 47
     attack_crush: -2
@@ -236526,6 +236540,7 @@
   tradeable: true
   weight: 10.0
   equipment:
+    attack_speed: 6
     attack_stab: 10
     attack_slash: -1
     attack_crush: 50
@@ -236959,6 +236974,7 @@
   tradeable: true
   weight: 2.0
   equipment:
+    attack_speed: 5
     attack_stab: 10
     attack_slash: -1
     attack_crush: 40
@@ -236998,6 +237014,7 @@
   tradeable: true
   weight: 2.0
   equipment:
+    attack_speed: 5
     attack_stab: 10
     attack_slash: -1
     attack_crush: 40
@@ -251226,23 +251243,23 @@
   tradeable: true
   weight: 0.4
   equipment:
-    attack_stab: 100
-    attack_slash: 100
-    attack_crush: 100
-    attack_magic: 100
-    attack_ranged: 100
-    defence_stab: 200
-    defence_slash: 200
-    defence_crush: 200
-    defence_magic: 200
-    defence_ranged: 200
-    summoning: 200
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
-    melee_strength: 10
+    melee_strength: 0
     ranged_strength: 0
-    prayer: 5
+    prayer: 0
     magic_damage: 0
     appearance_id: 5242
     equip_slot: 1
@@ -251415,7 +251432,7 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
-    melee_strength: 8
+    melee_strength: 4
     ranged_strength: 0
     prayer: 13
     magic_damage: 0
@@ -251453,7 +251470,7 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
-    melee_strength: 8
+    melee_strength: 4
     ranged_strength: 0
     prayer: 13
     magic_damage: 0
@@ -251519,6 +251536,7 @@
   tradeable: true
   weight: 2.2
   equipment:
+    attack_speed: 5
     attack_stab: 4
     attack_slash: -2
     attack_crush: 2
@@ -251551,6 +251569,7 @@
   tradeable: true
   weight: 2.2
   equipment:
+    attack_speed: 5
     attack_stab: 5
     attack_slash: -2
     attack_crush: 3
@@ -251583,6 +251602,7 @@
   tradeable: true
   weight: 2.2
   equipment:
+    attack_speed: 5
     attack_stab: 8
     attack_slash: -2
     attack_crush: 6
@@ -251616,6 +251636,7 @@
   tradeable: true
   weight: 2.2
   equipment:
+    attack_speed: 5
     attack_stab: 17
     attack_slash: -2
     attack_crush: 15
@@ -251649,6 +251670,7 @@
   tradeable: true
   weight: 1.8
   equipment:
+    attack_speed: 5
     attack_stab: 12
     attack_slash: -2
     attack_crush: 10
@@ -251682,6 +251704,7 @@
   tradeable: true
   weight: 2.2
   equipment:
+    attack_speed: 5
     attack_stab: 26
     attack_slash: -2
     attack_crush: 24
@@ -251715,6 +251738,7 @@
   tradeable: true
   weight: 2.2
   equipment:
+    attack_speed: 5
     attack_stab: 38
     attack_slash: -2
     attack_crush: 32
@@ -252964,6 +252988,7 @@
   tradeable: true
   weight: 3.6
   equipment:
+    attack_speed: 7
     attack_stab: -4
     attack_slash: 13
     attack_crush: 10
@@ -255818,9 +255843,9 @@
   tradeable: true
   weight: 10.0
   equipment:
-    attack_stab: 8
-    attack_slash: 8
-    attack_crush: 8
+    attack_stab: 15
+    attack_slash: 15
+    attack_crush: 15
     attack_magic: 0
     attack_ranged: 0
     defence_stab: 0
@@ -255832,7 +255857,7 @@
     absorb_melee: 0
     absorb_magic: 0
     absorb_ranged: 0
-    melee_strength: 10
+    melee_strength: 15
     ranged_strength: 0
     prayer: 0
     magic_damage: 0
@@ -256036,7 +256061,7 @@
     equip_slot: 3
     equip_type: -1
     weapon_type: 18
-    attack_speed: 6
+    attack_speed: 7
     remove_head: false
     remove_beard: false
     remove_arms: false
@@ -256070,7 +256095,7 @@
     equip_slot: 3
     equip_type: -1
     weapon_type: 18
-    attack_speed: 6
+    attack_speed: 7
     remove_head: false
     remove_beard: false
     remove_arms: false
@@ -256445,6 +256470,7 @@
   tradeable: true
   weight: 1.3
   equipment:
+    attack_speed: 5
     attack_stab: -2
     attack_slash: 2
     attack_crush: 1
@@ -256477,6 +256503,7 @@
   tradeable: true
   weight: 2.2
   equipment:
+    attack_speed: 5
     attack_stab: 2
     attack_slash: -2
     attack_crush: 1
@@ -257003,7 +257030,7 @@
     defence_slash: 8
     defence_crush: 8
     defence_magic: 7
-    defence_ranged: -2
+    defence_ranged: 2
     summoning: 6
     absorb_melee: 0
     absorb_magic: 0
@@ -257655,6 +257682,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 0
     attack_slash: -1
     attack_crush: 7
@@ -257687,6 +257715,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 0
     attack_slash: -1
     attack_crush: 7
@@ -257719,6 +257748,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 1
     attack_slash: -1
     attack_crush: 9
@@ -257751,6 +257781,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 3
     attack_slash: -1
     attack_crush: 9
@@ -257919,6 +257950,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 10
     attack_slash: -1
     attack_crush: 40
@@ -257936,7 +257968,7 @@
     melee_strength: 50
     ranged_strength: 0
     prayer: 0
-    magic_damage: 5
+    magic_damage: 0
     appearance_id: 5745
     equip_slot: 3
     equip_type: -1
@@ -257952,6 +257984,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 10
     attack_slash: -1
     attack_crush: 40
@@ -257969,7 +258002,7 @@
     melee_strength: 50
     ranged_strength: 0
     prayer: 0
-    magic_damage: 5
+    magic_damage: 0
     appearance_id: 5746
     equip_slot: 3
     equip_type: -1
@@ -257985,6 +258018,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 10
     attack_slash: -1
     attack_crush: 40
@@ -258002,7 +258036,7 @@
     melee_strength: 50
     ranged_strength: 0
     prayer: 0
-    magic_damage: 5
+    magic_damage: 0
     appearance_id: 5747
     equip_slot: 3
     equip_type: -1
@@ -258018,6 +258052,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 10
     attack_slash: -1
     attack_crush: 40
@@ -258035,7 +258070,7 @@
     melee_strength: 50
     ranged_strength: 0
     prayer: 0
-    magic_damage: 5
+    magic_damage: 0
     appearance_id: 5748
     equip_slot: 3
     equip_type: -1
@@ -258085,6 +258120,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 10
     attack_slash: -1
     attack_crush: 40
@@ -258102,7 +258138,7 @@
     melee_strength: 50
     ranged_strength: 0
     prayer: 0
-    magic_damage: 5
+    magic_damage: 0
     appearance_id: 5750
     equip_slot: 3
     equip_type: -1
@@ -258152,6 +258188,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 10
     attack_slash: -1
     attack_crush: 40
@@ -258219,6 +258256,7 @@
   tradeable: true
   weight: 2.4
   equipment:
+    attack_speed: 5
     attack_stab: 9
     attack_slash: -1
     attack_crush: 40
@@ -259002,7 +259040,7 @@
     defence_slash: 8
     defence_crush: 8
     defence_magic: 7
-    defence_ranged: -2
+    defence_ranged: 2
     summoning: 6
     absorb_melee: 0
     absorb_magic: 0
@@ -259035,7 +259073,7 @@
     defence_slash: 8
     defence_crush: 8
     defence_magic: 7
-    defence_ranged: -2
+    defence_ranged: 2
     summoning: 6
     absorb_melee: 0
     absorb_magic: 0
@@ -259863,6 +259901,7 @@
   tradeable: true
   weight: 2.2
   equipment:
+    attack_speed: 6
     attack_stab: 6
     attack_slash: -1
     attack_crush: 25
@@ -259879,7 +259918,7 @@
     absorb_ranged: 0
     melee_strength: 32
     ranged_strength: 0
-    prayer: 0
+    prayer: 2
     magic_damage: 5
     appearance_id: 5812
     equip_slot: 3
@@ -261896,6 +261935,7 @@
   tradeable: true
   weight: 2.0
   equipment:
+    attack_speed: 5
     attack_stab: 52
     attack_slash: -4
     attack_crush: 70
@@ -261935,6 +261975,7 @@
   tradeable: true
   weight: 2.0
   equipment:
+    attack_speed: 5
     attack_stab: 52
     attack_slash: -4
     attack_crush: 70
@@ -261968,6 +262009,7 @@
   tradeable: true
   weight: 2.0
   equipment:
+    attack_speed: 5
     attack_stab: 52
     attack_slash: -4
     attack_crush: 70
@@ -262001,6 +262043,7 @@
   tradeable: true
   weight: 2.0
   equipment:
+    attack_speed: 5
     attack_stab: 52
     attack_slash: -4
     attack_crush: 70
@@ -262034,6 +262077,7 @@
   tradeable: true
   weight: 2.0
   equipment:
+    attack_speed: 5
     attack_stab: 52
     attack_slash: -4
     attack_crush: 70
