@@ -201,6 +201,7 @@ val VINE_HITS = 10
 val VINE_ACCURACY = 1.25
 val VINE_DAMAGE = 0.33
 val VINE_MAX_TARGETS = 3
+val VINE_CALL = gg.rsmod.game.model.attr.AttributeKey<Int>()
 
 fun vineStrike(
     attacker: Player,
@@ -222,6 +223,9 @@ SpecialAttacks.register(60, Items.ABYSSAL_VINE_WHIP) {
     player.playSound(Sfx.ENERGYDRAIN)
     vineStrike(attacker, victim)
     victim.graphic(2109)
+    // RuneScape Wiki (28 October 2011): "only one vine can be summoned at a time", the second special makes the first vine disappear.
+    val vine = attacker.attr.getOrDefault(VINE_CALL, 0) + 1
+    attacker.attr[VINE_CALL] = vine
     attacker.world.queue {
         // WORLDQUEUE-SPECIAL-TICK-REST: a world.queue started by the special runs its first wait on the special's own cycle: this wait
         // only uses up that cycle, so the ten vine hits follow one per tick after the initial hit (was: two hits on the special's tick).
@@ -229,6 +233,7 @@ SpecialAttacks.register(60, Items.ABYSSAL_VINE_WHIP) {
         repeat(VINE_HITS) {
             wait(1)
             if (victim.isDead() || attacker.isDead() || (victim is Player && !victim.isOnline) || !attacker.isOnline) return@queue
+            if (attacker.attr[VINE_CALL] != vine) return@queue
             if (attacker.getEquipment(EquipmentType.WEAPON)?.id != Items.ABYSSAL_VINE_WHIP) {
                 attacker.message("Since you no longer wield a vine whip, the vine ignores your call.")
                 return@queue
@@ -325,19 +330,24 @@ SpecialAttacks.register(25, Items.RUNE_CLAWS) {
 /** Korasi's Disrupt sound: the 667 cache names it nothing; Darkan plays 3853 (Void calls it godwars_saradomin_magic_impact). */
 val KORASI_DISRUPT_SOUND = 3853
 
-/* Korasi's sword - Disrupt: 60%; a magic-based hit of 50%-150% of the melee max, hits adjacent enemies in multi. */
+/*
+ * Korasi's sword - Disrupt (RuneScape Wiki, 24 and 29 October 2011): 60%, magic-based, "not only automatically hits (even through
+ * protection prayers", in single combat "anywhere between 50% and 150% of the wielder's maximum melee hit". In multi-way combat "the 50%
+ * damage minimum is dropped" and it hits "up to three targets in a chain reaction": the second takes half of the first hit, the third a
+ * quarter, "at 1 it is rounded up". It used to roll accuracy, and hit every neighbour for the full damage.
+ */
 SpecialAttacks.register(60, Items.KORASIS_SWORD_19780, Items.KORASIS_SWORD_19784) {
     val victim = target
     player.animate(14788)
     player.graphic(1729)
     player.playSound(KORASI_DISRUPT_SOUND) // N3: Darkan SpecialAttacks.kt:491 soundEffect(target, 3853)
-    val maxHit = MeleeCombatFormula.getMaxHit(player, victim)
-    val accuracy = MagicCombatFormula.getAccuracy(player, victim)
-    val landHit = accuracy >= world.randomDouble()
-    player.dealHit(target = victim, minHit = maxHit * 0.5, maxHit = maxHit * 1.5, landHit = landHit, delay = 1, hitType = HitType.MAGIC)
-    adjacentTargets(player, victim, requireCasterMulti = true).forEach { other ->
-        val lands = MagicCombatFormula.getAccuracy(player, other) >= world.randomDouble()
-        player.dealHit(target = other, minHit = maxHit * 0.5, maxHit = maxHit * 1.5, landHit = lands, delay = 1, hitType = HitType.MAGIC)
+    val maxHit = MeleeCombatFormula.getMaxHitIgnoringMeleeProtection(player, victim)
+    val multi = player.tile.isMulti(world) && victim.tile.isMulti(world)
+    val hit = player.dealHit(target = victim, minHit = if (multi) 0.1 else maxHit * 0.5, maxHit = maxHit * 1.5, landHit = true, delay = 1, hitType = HitType.MAGIC)
+    var chained = hit.hit.hitmarks.sumOf { it.damage }
+    adjacentTargets(player, victim, requireCasterMulti = true).take(2).forEach { other ->
+        chained = if (chained == 1) 1 else chained / 2
+        if (chained > 0) player.dealHit(target = other, minHit = chained - 0.1, maxHit = chained.toDouble(), landHit = true, delay = 1, hitType = HitType.MAGIC)
     }
 }
 
