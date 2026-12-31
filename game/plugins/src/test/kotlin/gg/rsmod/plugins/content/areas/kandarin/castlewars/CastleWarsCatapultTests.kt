@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.kandarin.castlewars
 
+import gg.rsmod.game.model.Hit
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeMap
@@ -34,7 +35,10 @@ class CastleWarsCatapultTests {
             every { it.inventory.remove(any<Int>(), any(), any(), any()).hasSucceeded() } answers { true }
         }
 
-    @AfterTest fun clear() = CastleWarsRound.reset()
+    @AfterTest fun clear() {
+        CastleWarsRound.playing.values.forEach { it.clear() }
+        CastleWarsRound.reset()
+    }
 
     @Test fun `the 56 squares lie on the arena as the window draws them, without the castles`() {
         assertEquals(56, CastleWarsCatapult.SQUARES.size)
@@ -67,6 +71,28 @@ class CastleWarsCatapultTests {
         CastleWarsRound.reset()
         assertEquals(Catapult.SARADOMIN.working, spawned.last().id)
         assertEquals(State.WORKING, CastleWarsCatapult.state(Catapult.SARADOMIN))
+    }
+
+    @Test fun `a rock does 5 to 15 of the 99 hitpoints, to both teams within two tiles`() {
+        fun at(tile: Tile, team: CastleWarsTeam, hits: MutableList<Hit>) =
+            mockk<Player>(relaxed = true).also {
+                every { it.tile } returns tile
+                every { it.addHit(capture(hits)) } returns Unit
+                CastleWarsRound.playing[team]!!.add(it)
+            }
+        val near = mutableListOf<Hit>()
+        val far = mutableListOf<Hit>()
+        CastleWarsRound.matchRunning = true
+        at(Tile(2398, 3110), CastleWarsTeam.ZAMORAK, near)
+        at(Tile(2396, 3106), CastleWarsTeam.SARADOMIN, near)
+        at(Tile(2399, 3108), CastleWarsTeam.ZAMORAK, far)
+        for (roll in listOf(5, 15)) {
+            every { world.random(any<IntRange>()) } answers { assertEquals(5..15, firstArg<IntRange>()); roll }
+            near.clear()
+            CastleWarsCatapult.land(world, Tile(2396, 3108))
+            assertEquals(listOf(roll, roll), near.map { hit -> hit.hitmarks.sumOf { it.damage } })
+        }
+        assertTrue(far.isEmpty(), "three tiles away")
     }
 
     @Test fun `it fires at a chosen square only, with a rock, by its own team`() {

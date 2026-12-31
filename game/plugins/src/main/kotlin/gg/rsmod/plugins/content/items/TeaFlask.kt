@@ -77,7 +77,7 @@ object TeaFlask {
         player.playSound(Sfx.DRINK)
         player.message("You take a drink from the flask...")
         player.forceChat("Ahhh, tea is so refreshing!")
-        player.heal(30)
+        player.heal(3)
         BrewPotions.endGoading(player)
         val max = player.skills.getMaxLevel(Skills.ATTACK)
         val boosted = max + 2 + max * 2 / 100 // OSRS Wiki "Cup of tea": Attack 2 + 2%

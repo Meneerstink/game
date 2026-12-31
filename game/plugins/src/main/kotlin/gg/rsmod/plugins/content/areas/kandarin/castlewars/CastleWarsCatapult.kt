@@ -143,12 +143,12 @@ object CastleWarsCatapult {
 
     fun tileOf(catapult: Catapult) = if (catapult == Catapult.ZAMORAK) Tile(2384, 3117) else Tile(2413, 3088)
 
-    /** 5 to 15 damage (50 to 150 life points) for everybody of both teams within the 5 x 5 tiles around [impact]. */
+    /** 5 to 15 damage for everybody of both teams within the 5 x 5 tiles around [impact]. */
     fun land(world: World, impact: Tile) {
         if (!CastleWarsRound.matchRunning) return
         CastleWarsRound.playing.values.flatten()
             .filter { it.tile.height == impact.height && it.tile.isWithinRadius(impact, 2) }
-            .forEach { it.hit(world.random(5..15) * 10) }
+            .forEach { it.hit(world.random(5..15)) }
     }
 
     private fun change(world: World, catapult: Catapult, from: GameObject, state: State) {
