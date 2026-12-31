@@ -35,7 +35,10 @@ class CastleWarsCatapultTests {
             every { it.inventory.remove(any<Int>(), any(), any(), any()).hasSucceeded() } answers { true }
         }
 
-    @AfterTest fun clear() = CastleWarsRound.reset()
+    @AfterTest fun clear() {
+        CastleWarsRound.playing.values.forEach { it.clear() }
+        CastleWarsRound.reset()
+    }
 
     @Test fun `the 56 squares lie on the arena as the window draws them, without the castles`() {
         assertEquals(56, CastleWarsCatapult.SQUARES.size)
