@@ -216,7 +216,7 @@ class AdminItemsTests {
         val entries = AdminItems.entries(definitions)
         val read = mutableListOf<Int>()
         for (line in AdminItems.lines(entries)) {
-            assertTrue(line.length <= 235, "${line.length}: $line")
+            assertTrue(line.length <= gg.rsmod.game.model.hud.ClientHud.MAX_PAYLOAD, "${line.length}: $line")
             var id = 0
             line.split('|')[2].split(',').forEach { id += it.toInt(36); read += id }
         }

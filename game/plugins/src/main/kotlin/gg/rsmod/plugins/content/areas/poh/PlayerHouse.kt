@@ -668,7 +668,7 @@ object PlayerHouse {
     val PLACED_OBJECTS: Set<Int>
         get() = SPOT_REPLACEMENTS.values.toSet() + setOf(ARMOUR_STAND, JEWELLERY_BOX, GLORY, OBELISK, PORTAL, SPIRITUAL_FAIRY_TREE, POOL, OCCULT_ALTAR) +
             Style.values().flatMap { listOf(it.wall, it.stainedGlass) } +
-            setOf(TABLE_SPACE, BELL_PULL, THEME_SPACE, OTHERWORLDLY_THEME) + PohBuild.DINING_TABLES.map { it.obj } +
+            setOf(TABLE_SPACE, BELL_PULL, OTHERWORLDLY_THEME) + PohBuild.DINING_TABLES.map { it.obj } +
             THEME_EDGES.map { it.space } + OTHERWORLDLY_EDGES.values + GardenTheme.values().flatMap { listOf(it.theme) + it.edges }
 
     val DUMMY_HEAL_TIMER = TimerKey()
@@ -1076,9 +1076,9 @@ object PlayerHouse {
         buildMode: Boolean,
         room: RoomFrame,
     ) {
-        // HUIS-LEEG-3112: no free pool, obelisk or fairy tree any more; only the exit portal and its minimap icon.
+        // HUIS-LEEG-3112: no free pool, obelisk or fairy tree any more; only the exit portal and its minimap icon. No theme space either
+        // (owner 1-1-2027 'een theme hoor je alleen te bouwen in superior garden'): that is the built Superior garden's (SG_THEME).
         room.spawn(PORTAL_MARKER, 22, 0, 3, 3)
-        if (hasGardenTheme(player) || buildMode) spawnTheme(player, room)
     }
 
     /**

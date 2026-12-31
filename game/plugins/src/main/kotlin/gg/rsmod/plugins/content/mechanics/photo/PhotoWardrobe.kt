@@ -21,7 +21,7 @@ import java.io.IOException
  */
 object PhotoWardrobe {
     private val SENDING = AttributeKey<Boolean>()
-    private const val MAX_LINE = 230
+    private const val MAX_LINE = gg.rsmod.game.model.hud.ClientHud.MAX_PAYLOAD
 
     /** A place in the cast whose bot was never kept. */
     private const val GONE = "-"
