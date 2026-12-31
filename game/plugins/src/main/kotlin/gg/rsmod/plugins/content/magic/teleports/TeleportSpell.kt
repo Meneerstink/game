@@ -59,7 +59,7 @@ enum class TeleportSpell(
     ICE_PLATEAU("Ice Plateau Teleport", TeleportType.LUNAR, Area(2974, 3937, 2976, 3939), 96.0),
     SOUTH_FALADOR("South Falador Teleport", TeleportType.LUNAR, Area(3010, 3329, 3012, 3331), 70.0),
     NORTH_ARDOUGNE("North Ardougne Teleport", TeleportType.LUNAR, Area(2650, 3355, 2652, 3357), 76.0),
-    LUNAR_TROLLHEIM("Trollheim Teleport", TeleportType.LUNAR, Area(2830, 3676, 2832, 3678), 92.0, spriteId = 7685),
+    LUNAR_TROLLHEIM("Trollheim Teleport", TeleportType.LUNAR, Area(2830, 3676, 2832, 3678), 101.0, spriteId = 7685),
 
     ;
 

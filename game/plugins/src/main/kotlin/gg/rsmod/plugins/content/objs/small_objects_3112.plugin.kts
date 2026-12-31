@@ -14,7 +14,7 @@ import gg.rsmod.plugins.content.skills.agility.shortcut
 // Pelters' Veg Stall, the crate next to the pillories of Varrock, Yanille and Seers' Village (RuneScape Wiki; 2009scape BuyCrateOptionPlugin).
 val PELTERS = "Pelters' Veg Stall"
 create_shop(PELTERS, currency = CoinCurrency(), purchasePolicy = PurchasePolicy.BUY_STOCK, containsSamples = false) {
-    items[0] = ShopItem(Items.ROTTEN_TOMATO, amount = 100, sellPrice = 1)
+    items[0] = ShopItem(Items.ROTTEN_TOMATO, amount = 2000, sellPrice = 1) // OSRS Wiki: stock 2,000
 }
 shortcut(Objs.CRATE_6839, "Buy") { player.openShop(PELTERS) }
 

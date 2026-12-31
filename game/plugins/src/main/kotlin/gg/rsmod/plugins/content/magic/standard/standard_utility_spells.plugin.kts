@@ -158,9 +158,9 @@ data class BoltEnchant(
 private val BOLT_ENCHANTS =
     listOf(
         BoltEnchant(14, Items.OPAL_BOLTS, Items.OPAL_BOLTS_E, 4, 9.0, listOf(Item(Items.COSMIC_RUNE, 1), Item(Items.AIR_RUNE, 2)), Items.OPAL_DRAGON_BOLTS, Items.OPAL_DRAGON_BOLTS_E),
-        BoltEnchant(29, Items.SAPPHIRE_BOLTS, Items.SAPPHIRE_BOLTS_E, 7, 17.0, listOf(Item(Items.COSMIC_RUNE, 1), Item(Items.WATER_RUNE, 1), Item(Items.MIND_RUNE, 1)), Items.SAPPHIRE_DRAGON_BOLTS, Items.SAPPHIRE_DRAGON_BOLTS_E),
+        BoltEnchant(29, Items.SAPPHIRE_BOLTS, Items.SAPPHIRE_BOLTS_E, 7, 17.5, listOf(Item(Items.COSMIC_RUNE, 1), Item(Items.WATER_RUNE, 1), Item(Items.MIND_RUNE, 1)), Items.SAPPHIRE_DRAGON_BOLTS, Items.SAPPHIRE_DRAGON_BOLTS_E),
         BoltEnchant(18, Items.JADE_BOLTS, Items.JADE_BOLTS_E, 14, 19.0, listOf(Item(Items.COSMIC_RUNE, 1), Item(Items.EARTH_RUNE, 2)), Items.JADE_DRAGON_BOLTS, Items.JADE_DRAGON_BOLTS_E),
-        BoltEnchant(22, Items.PEARL_BOLTS, Items.PEARL_BOLTS_E, 24, 29.0, listOf(Item(Items.COSMIC_RUNE, 1), Item(Items.WATER_RUNE, 2)), Items.PEARL_DRAGON_BOLTS, Items.PEARL_DRAGON_BOLTS_E),
+        BoltEnchant(22, Items.PEARL_BOLTS, Items.PEARL_BOLTS_E, 24, 29.5, listOf(Item(Items.COSMIC_RUNE, 1), Item(Items.WATER_RUNE, 2)), Items.PEARL_DRAGON_BOLTS, Items.PEARL_DRAGON_BOLTS_E),
         BoltEnchant(32, Items.EMERALD_BOLTS, Items.EMERALD_BOLTS_E, 27, 37.0, listOf(Item(Items.COSMIC_RUNE, 1), Item(Items.AIR_RUNE, 3), Item(Items.NATURE_RUNE, 1)), Items.EMERALD_DRAGON_BOLTS, Items.EMERALD_DRAGON_BOLTS_E),
         BoltEnchant(26, Items.TOPAZ_BOLTS, Items.TOPAZ_BOLTS_E, 29, 33.0, listOf(Item(Items.COSMIC_RUNE, 1), Item(Items.FIRE_RUNE, 2)), Items.TOPAZ_DRAGON_BOLTS, Items.TOPAZ_DRAGON_BOLTS_E),
         BoltEnchant(35, Items.RUBY_BOLTS, Items.RUBY_BOLTS_E, 49, 59.0, listOf(Item(Items.COSMIC_RUNE, 1), Item(Items.FIRE_RUNE, 5), Item(Items.BLOOD_RUNE, 1)), Items.RUBY_DRAGON_BOLTS, Items.RUBY_DRAGON_BOLTS_E),
