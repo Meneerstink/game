@@ -45,11 +45,17 @@ object UntradeableDeathScenario {
         levels: IntRange,
     ): Tile? {
         fun open(t: Tile) = (-1..2).all { dx -> (-1..2).all { dz -> !runCatching { run.world.collision.isClipped(t.transform(dx, dz)) }.getOrDefault(true) } }
+        // A monster near the spot attacks the killer first and single-way combat then refuses the kill (31-12: "I'm already under attack!").
+        val npcs = run.world.npcs.entries.filterNotNull().map { it.tile }
+        fun quiet(t: Tile) = npcs.none { it.height == t.height && it.isWithinRadius(t, 20) }
+        var busy: Tile? = null
         for (z in 3528..3960 step 4) for (x in 3040..3300 step 4) {
             val t = Tile(x, z, 0)
-            if (t.getWildernessLevel() in levels && open(t)) return t
+            if (t.getWildernessLevel() !in levels || !open(t)) continue
+            if (quiet(t)) return t
+            if (busy == null) busy = t
         }
-        return null
+        return busy
     }
 
     private fun prepare(
