@@ -86,28 +86,31 @@ shortcut(63243, "fill-bucket") {
 
 fun chance(low: Int, high: Int, level: Int): Boolean = world.random(255) < low + (high - low) * (level - 1) / 98
 
-// Dairy cow: cowbells, Thieving 15 (OSRS Wiki "Dairy cow": about 54% at 15 to 78% at 99).
-shortcut(67942, "steal-cowbell") {
-    if (player.skills.getCurrentLevel(Skills.THIEVING) < 15) {
-        player.message("You need a Thieving level of 15 to steal the cowbells.")
-        return@shortcut
-    }
-    if (!player.inventory.hasFreeSpace()) {
-        player.message("You don't have enough inventory space.")
-        return@shortcut
-    }
-    player.queue {
-        player.lock = LockState.FULL
-        player.animate(881)
-        wait(2)
-        player.unlock()
-        if (chance(129, 199, player.skills.getCurrentLevel(Skills.THIEVING))) {
-            player.inventory.add(Items.COWBELLS, 1)
-            player.message("You steal a cowbell.")
-        } else {
-            player.message("The cow notices you and kicks you.")
-            player.hit(1)
-            player.stun(4)
+// Dairy cow: cowbells, Thieving 15 (OSRS Wiki "Dairy cow": about 54% at 15 to 78% at 99). SNELPLAN 31-12: the 667 cows and Gillie's
+// prized cow show the same option.
+listOf(67942, 8689, Objs.PRIZED_DAIRY_COW).filter(::has).forEach { cow ->
+    shortcut(cow, "steal-cowbell") {
+        if (player.skills.getCurrentLevel(Skills.THIEVING) < 15) {
+            player.message("You need a Thieving level of 15 to steal the cowbells.")
+            return@shortcut
+        }
+        if (!player.inventory.hasFreeSpace()) {
+            player.message("You don't have enough inventory space.")
+            return@shortcut
+        }
+        player.queue {
+            player.lock = LockState.FULL
+            player.animate(881)
+            wait(2)
+            player.unlock()
+            if (chance(129, 199, player.skills.getCurrentLevel(Skills.THIEVING))) {
+                player.inventory.add(Items.COWBELLS, 1)
+                player.message("You steal a cowbell.")
+            } else {
+                player.message("The cow notices you and kicks you.")
+                player.hit(1)
+                player.stun(4)
+            }
         }
     }
 }

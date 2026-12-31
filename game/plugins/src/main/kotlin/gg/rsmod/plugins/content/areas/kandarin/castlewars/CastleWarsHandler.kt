@@ -588,7 +588,7 @@ object CastleWarsHandler {
     /** What the tables of the arena hand out stays in the arena. */
     val ARENA_ITEMS =
         listOf(
-            Items.BANDAGES, Items.BARRICADE, Items.ROCK_4043, Items.TOOLKIT_4051, Items.CLIMBING_ROPE, Items.EXPLOSIVE_POTION,
+            Items.BANDAGES, Items.BARRICADE, Items.ROCK_4043, Items.TOOLKIT_4051, Items.CLIMBING_ROPE, Items.EXPLOSIVE_POTION, Items.FLARE,
             Items.SARADOMIN_FLAG, Items.ZAMORAK_FLAG,
         )
 
