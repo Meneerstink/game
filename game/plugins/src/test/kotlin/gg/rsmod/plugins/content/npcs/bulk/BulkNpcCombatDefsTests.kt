@@ -195,6 +195,25 @@ class BulkNpcCombatDefsTests {
         listOf(15621, 15894, 15946, 15947, 15948, 15949).forEach { assertTrue(imported.defs.getValue(it).deathAnimation.any { a -> a > 0 }, "npc $it") }
     }
 
+    /** 31-12: the twelve Crocodiles at the Ruins of Ullek had an Attack option but no stats, animations or drops at all. */
+    @Test
+    fun `the imported crocodile fights with the stats of its wiki page and its own animations`() {
+        val def = BulkNpcCombatDefs.load(definitions, TABLE.resolveSibling("osrs-combat-defs.json")).defs.getValue(15199)
+        assertEquals(62, def.lifepoints)
+        assertEquals(listOf(53, 54, 54, 1, 1), listOf(0, 1, 2, 3, 4).map { def.stats[it] })
+        assertEquals(40, def.respawnDelay)
+        (def.deathAnimation + def.attackAnimation + def.blockAnimation).forEach {
+            assertTrue(it > 0 && AnimSkeletons.fits(definitions, store, 15199, it), "anim $it")
+        }
+    }
+
+    /** OSRS Wiki infobox "poisonresistance = 100". */
+    @Test
+    fun `waterfiends, kurasks, desert bandits and mithril dragons cannot be poisoned`() {
+        val defs = BulkNpcCombatDefs.load(definitions, TABLE).defs
+        listOf(5361, 1608, 1609, 1926, 1931, 5363, 1247, 347, 753, 1018, 1403).forEach { assertTrue(defs.getValue(it).poisonImmunity, "npc $it") }
+    }
+
     /**
      * SPELER-20261229-4 (owner: "ice fiends heeft rare attack animatie"): rows of the 2012 list named sequences above the 667 range (15000+). They
      * were dropped until our OSRS imports filled those numbers with animations of other monsters: 65 monsters (all of the God Wars Dungeon, the

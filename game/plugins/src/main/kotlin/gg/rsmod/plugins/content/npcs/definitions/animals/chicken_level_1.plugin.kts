@@ -36,6 +36,8 @@ ids.forEach {
         configs {
             attackSpeed = 4
             respawnDelay = 25
+            poisonImmune = true // OSRS Wiki "Chicken": immune to poison and venom
+            venomImmune = true
         }
         stats {
             hitpoints = 30
