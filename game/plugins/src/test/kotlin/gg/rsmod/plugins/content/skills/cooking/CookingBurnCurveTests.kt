@@ -35,9 +35,29 @@ class CookingBurnCurveTests {
     }
 
     @Test
-    fun `Lumbridge range helps only foods below level 30`() {
-        assertEquals(128 + 10 to 512 + 10, CookingAction.burnCurve(CookingData.SHRIMPS, false, Objs.COOKING_RANGE, false))
+    fun `Lumbridge range helps the foods of its wiki page, by 10 and 20`() {
+        assertEquals(98 to 452, CookingAction.burnCurve(CookingData.TROUT, false, Objs.COOKING_RANGE, false))
+        assertEquals(93 to 442, CookingAction.burnCurve(CookingData.COD, false, Objs.COOKING_RANGE, false))
+        assertEquals(78 to 402, CookingAction.burnCurve(CookingData.SALMON, false, Objs.COOKING_RANGE, false))
+        assertEquals(95 to 448, CookingAction.burnCurve(CookingData.LEAN_SNAIL, false, Objs.COOKING_RANGE, false))
+        assertEquals(128 + 10 to 512 + 20, CookingAction.burnCurve(CookingData.SHRIMPS, false, Objs.COOKING_RANGE, false))
         assertEquals(38 to 332, CookingAction.burnCurve(CookingData.LOBSTER, false, Objs.COOKING_RANGE, false))
+    }
+
+    /** Night run 31-12: every OSRS Wiki success chart next to our table; these were off. */
+    @Test
+    fun `curry, nettle tea, poison karambwan and ugthanki follow their own charts`() {
+        assertEquals(38 to 332, CookingAction.burnCurve(CookingData.CURRY, true, 0, false))
+        assertEquals(78 to 412, CookingAction.burnCurve(CookingData.NETTLE_TEA, true, 0, false))
+        assertEquals(70 to 255, CookingAction.burnCurve(CookingData.POISON_KARAMBWAN, true, 0, false))
+        assertEquals(40 to 252, CookingAction.burnCurve(CookingData.UGTHANKI, true, 0, false))
+        assertEquals(30 to 253, CookingAction.burnCurve(CookingData.UGTHANKI, false, otherRange, false))
+    }
+
+    @Test
+    fun `the clay ovens of the Hosidius Kitchen add 12 to both ends`() {
+        assertEquals(13 to 244, CookingAction.burnCurve(CookingData.SHARK, false, CookingAction.HOSIDIUS_OVEN, false))
+        assertEquals(27 to 282, CookingAction.burnCurve(CookingData.SHARK, false, CookingAction.HOSIDIUS_OVEN, true))
     }
 
     @Test
