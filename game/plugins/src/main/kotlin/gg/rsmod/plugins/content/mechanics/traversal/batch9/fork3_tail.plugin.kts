@@ -73,7 +73,10 @@ for ((id, landing) in CART_TUNNEL_IN) {
 // 2009scape DesertTreasureListeners "Backdoor": after Desert Treasure the tunnel leads to the pyramid's first level (3233,9313);
 // before it: "This passage does not seem to lead anywhere...". The pyramid ladders are batch-9.json (same source).
 shortcut(6481, "Enter") {
-    if (!QuestStatus.isCompleted(player, DesertTreasure)) {
+    // Since 2026-12-31 Azzanadra waits inside for the four diamonds, so the way in is open from that step of the quest on.
+    val quest = gg.rsmod.plugins.content.quests.foundation.DesertTreasure
+    val diamondsNext = quest.stage(player) >= quest.steps.size && quest.steps.last().npc == Npcs.AZZANADRA
+    if (!QuestStatus.isCompleted(player, DesertTreasure) && !diamondsNext) {
         player.message("This passage does not seem to lead anywhere...")
         return@shortcut
     }

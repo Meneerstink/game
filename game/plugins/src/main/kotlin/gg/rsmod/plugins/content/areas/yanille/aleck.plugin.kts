@@ -30,21 +30,9 @@ on_npc_option(npc = Npcs.ALECK, option = "Trade") {
 }
 
 on_npc_option(npc = Npcs.ALECK, "talk-to") {
-    // The Grand Exchange hall's Aleck starts and ends the short Dragon Slayer II (quests/foundation); its reward only
-    // comes from that quest or the Quest Guide's permanent choice.
-    if (player.getInteractingNpc().tile.regionId == 12598) {
-        player.queue {
-            if (!FoundationQuests.talk(this, Npcs.ALECK)) {
-                chatNpc(
-                    "Dragons come and go, but a good snare lasts",
-                    "forever. Mind the traps on your way out.",
-                    facialExpression = FacialExpression.HAPPY,
-                )
-            }
-        }
-        return@on_npc_option
-    }
     player.queue {
+        // Aleck starts and ends the short Dragon Slayer II (quests/foundation), here in his shop since 2026-12-31.
+        if (FoundationQuests.talk(this, Npcs.ALECK)) return@queue
         chatPlayer("Hello.")
         chatNpc(
             "Hello, Hello,",

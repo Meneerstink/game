@@ -13,8 +13,8 @@ import gg.rsmod.plugins.api.cfg.Npcs
  * Owner 2026-09-27 ("richt hem professioneel in"): the ground floor holds the services, one theme per marble corner -
  * south-east "death and repair" (Death's Domain, Bob, a deposit box), south-west "skills" (the Skilling Basement, Max,
  * Kuradal, the Wise Old Man, Pikkupstix), north-west "PvP" (Skully, the Quartermaster, Perdu, the Breach Trader,
- * Mandrith), north-east "stores" (Loyalty, Donator and Deadman Store, Ava, Aleck) - and the quest start beside the south
- * entrance (Archaeologist, Oneiromancer, Azzanadra). The arms of the carpet cross stay free. The first upper
+ * Mandrith), north-east "stores" (Loyalty, Donator and Deadman Store, Ava, Aleck).
+ * The quest npcs (Archaeologist, Oneiromancer, Azzanadra, Aleck, King Narnode) left on 2026-12-31 for their own places in the world. The arms of the carpet cross stay free. The first upper
  * floor (level 1) is the lounge with the thrones and King Narnode. The second upper floor (level 2, owner 2026-09-27: "bouw
  * een extra verdieping") has three rooms: the casino in the big middle room (four card tables, each with its dealer and a
  * gilded sign), a small west room for other npcs and a small east room; the staircases rise into the side rooms. The owner
@@ -51,12 +51,10 @@ object GeHomeHall {
     /** Every npc world_edits.json posts in the hall, each exactly once; the value is its cache size (tiles per side). */
     val HALL_NPCS: Map<Int, Int> =
         mapOf(
-            Npcs.BOB to 1, Npcs.ARCHAEOLOGIST to 1, Npcs.ONEIROMANCER to 1, Npcs.AZZANADRA to 2,
+            Npcs.BOB to 1,
             Npcs.MAX to 1, Npcs.KURADAL_9085 to 1, Npcs.WISE_OLD_MAN to 1, Npcs.PIKKUPSTIX to 1,
             QUARTERMASTER to 1, Npcs.PERDU to 1, Npcs.MANDRITH to 1,
-            DONATOR_STORE to 1, DEADMAN_STORE to 1, Npcs.AVA to 1, Npcs.ALECK to 1,
-            // Party Pete and the Drunken Dwarf: removed from the lounge by the owner himself (world_edits.json, 2026-09-27).
-            Npcs.KING_NARNODE_SHAREEN to 1,
+            DONATOR_STORE to 1, DEADMAN_STORE to 1, Npcs.AVA to 1,
         ) + CASINO_DEALERS.associateWith { 1 }
 
     /** Npcs that left the hall for good (owner: claim-only npcs, the penguins, Sir Tiffy and the Tool Leprechaun). */
@@ -67,6 +65,8 @@ object GeHomeHall {
             Npcs.XUAN,
             // DMM2 (live 2026-11-18): the Breach Trader is retired (world_edits.json npc_remove 14478) - Nigel + Deadman Points replace him.
             BREACH_TRADER,
+            // Owner 2026-12-31 (QUEST-NPCS-STARTPLEK): every quest npc stands at its original start place, never in the hall.
+            Npcs.ARCHAEOLOGIST, Npcs.ONEIROMANCER, Npcs.AZZANADRA, Npcs.ALECK, Npcs.KING_NARNODE_SHAREEN,
         )
 
     /**
