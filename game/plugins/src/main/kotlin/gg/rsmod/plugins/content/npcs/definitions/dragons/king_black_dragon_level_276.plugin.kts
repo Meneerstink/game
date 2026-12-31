@@ -13,7 +13,7 @@ val dragon =
     table.build {
         guaranteed {
             obj(Items.DRAGON_BONES)
-            obj(Items.BLACK_DRAGONHIDE)
+            obj(Items.BLACK_DRAGONHIDE, quantity = 2)
         }
 
         main {
