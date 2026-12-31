@@ -453,7 +453,7 @@ suspend fun whoAreYou(it: QueueTask) {
     )
 }
 
-/** OSRS Wiki "Transcript:Otto Godblessed" (25-12-2026); the repair of a broken dragon hasta is not here (no such item in this cache). */
+/** OSRS Wiki "Transcript:Otto Godblessed" (25-12-2026); the repair of a broken dragon hasta is in brimstone_chest.plugin.kts. */
 suspend fun hastae(it: QueueTask) {
     val player = it.player
     it.chatPlayer("Can you help me with hastae?")

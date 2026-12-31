@@ -315,6 +315,33 @@ class AutocastTests {
         assertEquals(0, player.getVarp(Combat.SELECTED_AUTOCAST_VARP))
     }
 
+    /** OSRS Wiki "Twinflame staff": speed 6 for every cast, and the element an npc is weak to when the player has the level and the runes. */
+    @Test
+    fun `the twinflame staff casts every six ticks and picks the element the npc is weak to`() {
+        val staff = gg.rsmod.plugins.content.items.osrs.TwinflameStaff.ID
+        assertEquals(6, AutocastWeapons.spellAttackSpeed(staff, CombatSpell.WIND_WAVE, autocast = true))
+        assertEquals(6, AutocastWeapons.spellAttackSpeed(staff, CombatSpell.WIND_WAVE, autocast = false))
+        assertEquals(5, AutocastWeapons.spellAttackSpeed(Items.STAFF_OF_AIR, CombatSpell.WIND_WAVE, autocast = true))
+        val weakness = gg.rsmod.plugins.content.combat.formula.ElementalWeakness
+        val npc = mockk<gg.rsmod.game.model.entity.Npc>(relaxed = true)
+        every { npc.attr } returns AttributeMap()
+        npc.attr[weakness.INSTANCE] = gg.rsmod.plugins.content.combat.formula.ElementalWeakness.Weakness(
+            gg.rsmod.plugins.content.combat.formula.ElementalWeakness.Element.FIRE, 50)
+        val runes = MagicSpells.getMetadata(CombatSpell.FIRE_WAVE.uniqueId)!!.runes
+        fun cast(level: Int, weapon: Int, withRunes: Boolean): CombatSpell? {
+            val player = newPlayer(level)
+            player.wield(weapon)
+            if (withRunes) runes.forEach { player.inventory.add(it.id, 100) }
+            Autocast.select(player, CombatSpell.WIND_WAVE, Autocast.Mode.STANDARD)
+            Autocast.prepareAttack(player, npc)
+            return player.attr[Combat.CASTING_SPELL] as CombatSpell?
+        }
+        assertEquals(CombatSpell.FIRE_WAVE, cast(75, staff, true))
+        assertEquals(CombatSpell.WIND_WAVE, cast(74, staff, true), "Fire Wave needs 75 Magic")
+        assertEquals(CombatSpell.WIND_WAVE, cast(75, staff, false), "no runes for Fire Wave")
+        assertEquals(CombatSpell.WIND_WAVE, cast(75, Items.STAFF_OF_AIR, true), "only the twinflame staff switches")
+    }
+
     @Test
     fun `switching weapons mid-fight drops the loaded autocast spell`() {
         val player = newPlayer()

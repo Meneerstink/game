@@ -71,12 +71,16 @@ object ElementalWeakness {
     /** Present-but-null marker for [INSTANCE] (attribute maps cannot hold a "present null"). */
     val INSTANCE_NONE = gg.rsmod.game.model.attr.AttributeKey<Boolean>()
 
+    /** What [target] is weak to right now, null when nothing (players never are). */
+    fun weaknessOf(target: Pawn): Weakness? {
+        if (target !is Npc || target.attr[INSTANCE_NONE] == true) return null
+        return target.attr[INSTANCE] ?: of(target.id, target.def.name)
+    }
+
     /** The weakness percentage [spell] exploits on [target], 0 when none applies. */
     fun percent(target: Pawn, spell: CombatSpell?): Int {
-        if (target !is Npc) return 0
         val element = elementOf(spell) ?: return 0
-        if (target.attr[INSTANCE_NONE] == true) return 0
-        val weakness = target.attr[INSTANCE] ?: of(target.id, target.def.name) ?: return 0
+        val weakness = weaknessOf(target) ?: return 0
         return if (weakness.element == element) weakness.percent else 0
     }
 }

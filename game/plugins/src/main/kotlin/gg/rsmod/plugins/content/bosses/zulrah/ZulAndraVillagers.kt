@@ -74,7 +74,7 @@ object ZulAndraVillagers {
             "Also, when the sacrifice is made, our mother and I will get an extra large ration of the sacred swamp eels that Zul-Onan catches. I can't wait!"),
     )
 
-    /** His lines about being allowed to catch the eels are left out: the sacred eels are not in this game. */
+    /** OSRS Wiki "Transcript:Zul-Onan": what he says about catching them yourself depends on having offered yourself as a sacrifice. */
     suspend fun onan(it: QueueTask) = it.talk(
         "Shhh! Don't disturb the sacred eels.",
         Topic("Tell me about the sacred eels.",
@@ -82,6 +82,12 @@ object ZulAndraVillagers {
             "Then the mighty Zulrah sends the eels to us. Once you eat of them, and absorb their sacred properties yourself, you become part of our tribe forever - no other community will let you in."),
         Topic("Can you give me any eels?",
             "Zul-Cheray and her younger son are due for an extra large ration of eels when her older son is sacrificed, so I can't spare any for you."),
+        Topic("Can I catch some eels myself?",
+            if (it.offered()) {
+                "The mighty Zulrah sends us the eels as part of a sacred contract with our tribe, as the High Priestess told you. Although you are not of our tribe, Zulrah may be willing to grant you eels too. You may try."
+            } else {
+                "Ignorant tourist! The mighty Zulrah sends us the eels as part of a sacred contract with our tribe - you know nothing of these matters. Ask the High Priestess to educate you about Zulrah first."
+            }),
     )
 
     suspend fun urgish(it: QueueTask) = if (it.offered()) it.chatNpc("Human agreed to sacrifice ${if (it.player.appearance.gender == gg.rsmod.game.model.Gender.MALE) "himself" else "herself"} to mighty Zulrah! We all most grateful.")
