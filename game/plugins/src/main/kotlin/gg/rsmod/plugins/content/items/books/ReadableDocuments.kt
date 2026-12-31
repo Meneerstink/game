@@ -657,6 +657,13 @@ object ReadableDocuments {
         Document(Items.KNIGHTS_NOTES, "Knight's notes", "https://oldschool.runescape.wiki/w/Knight%27s_notes", """
             My friend, you were right to send me to investigate the dwarf's drunken claims, for I have discovered a treasure beyond our wildest dreams. The aviansie are alive, and I suspect they still guard the Godsword! Beneath the remnants of the temple a great battle is being fought between followers of Bandos, Armadyl, Saradomin and Zamorak. My command was slaughtered and I am grieviously wounded. YOU MUST PREVENT THE GODSWORD FROM FALLING INTO THE WRONG HANDS! I do not know how I am going to get this message to you, why is that talking skull never around when he's needed? Your comrade, Sir Gerry.
         """.trimIndent()),
+        Document(Items.KNIGHTS_NOTES_11735, "Knight's notes", "https://oldschool.runescape.wiki/w/Knight%27s_notes", """
+            My friend, you were right to send me to investigate the dwarf's drunken claims, for I have discovered a treasure beyond our wildest dreams. The aviansie are alive, and I suspect they still guard the Godsword! Beneath the remnants of the temple a great battle is being fought between followers of Bandos, Armadyl, Saradomin and Zamorak. My command was slaughtered and I am grieviously wounded. YOU MUST PREVENT THE GODSWORD FROM FALLING INTO THE WRONG HANDS! I do not know how I am going to get this message to you, why is that talking skull never around when he's needed? Your comrade, Sir Gerry.
+        """.trimIndent()),
+        // Source: https://oldschool.runescape.wiki/w/Transcript:Certificate_(Shield_of_Arrav)
+        Document(Items.CERTIFICATE, "Certificate", "https://oldschool.runescape.wiki/w/Transcript:Certificate_(Shield_of_Arrav)", """
+            The bearer of this certificate has brought both halves of the legendary Shield of Arrav to me, Haig Halen, Curator of the Varrock Museum. I have examined the shield and am satisfied as to its authenticity. I recommend to his majesty, King Roald III, that the bearer is rewarded as per Proclimation 252 of the year 143 in the 5th age, by King Roald II.
+        """.trimIndent()),
         // Source: https://oldschool.runescape.wiki/w/Transcript:History_of_Iban; text via Darkan underground_pass/items/IbanBooks.kt
         Document(Items.HISTORY_OF_IBAN, "History of Iban", "https://oldschool.runescape.wiki/w/Transcript:History_of_Iban", """
             Introduction

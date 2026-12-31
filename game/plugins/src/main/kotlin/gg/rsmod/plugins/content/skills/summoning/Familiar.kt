@@ -507,7 +507,11 @@ object Familiar {
         npc.facePawn(player)
     }
 
-    /** Every tile of a [size] body at [tile] is free and no wall runs between two of its tiles (Darkan canTravel(size)). */
+    /**
+     * Every tile of a [size] body at [tile] is free and no wall runs between two of its tiles (Darkan canTravel(size)). PETS-AFVINKEN-3112: a wall
+     * along one side of a tile does not fill it. Asked with isClipped it did, so in a passage of one or two tiles wide (the arch of Varrock
+     * square, 3212,3428) no familiar or pet came along after a teleport. Whether a wall stands between him and his owner is asked apart.
+     */
     private fun bodyOpen(
         player: Player,
         tile: Tile,
@@ -517,7 +521,7 @@ object Familiar {
         for (x in 0 until size) {
             for (z in 0 until size) {
                 val part = tile.transform(x, z)
-                if (collision.isClipped(part)) return false
+                if (collision.isClosedOff(part)) return false
                 if (x < size - 1 && collision.isBlocked(part, gg.rsmod.game.model.Direction.EAST, projectile = false)) return false
                 if (z < size - 1 && collision.isBlocked(part, gg.rsmod.game.model.Direction.NORTH, projectile = false)) return false
             }

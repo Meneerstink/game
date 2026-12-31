@@ -236,6 +236,61 @@ You can feed a wounded battle pet in a safe zone or while you or your pet fight 
 | Tank Torag | 6 | 4 | 159 | 320 | 1 hit in 8 lowers Defence by 1. | Lowers Defence by 2 and takes 5% run energy from a player. |
 | Verac the Merciless | 6 | 4 | 161 | 300 | 1 attack in 6 hits through armour. | Always hits, through armour and protection prayers. |
 
+### Battle pet combat stats
+
+Accuracy is the bonus for the pet’s own attack style. Defence bonuses show how well the pet defends against each attack type. The upgraded version has the same combat stats.
+
+| Pet | Attack skill | Level | Accuracy | Defence | Stab | Slash | Crush | Magic | Ranged |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 HP Dharok | Attack | 65 | 115 | 75 | 85 | 90 | 70 | 50 | 80 |
+| Amlodd | Ranged | 70 | 115 | 65 | 55 | 55 | 60 | 85 | 70 |
+| Annihilation | Ranged | 70 | 115 | 65 | 55 | 55 | 60 | 85 | 70 |
+| Backstabber | Attack | 65 | 110 | 55 | 55 | 55 | 55 | 55 | 55 |
+| Bank Robber | Attack | 45 | 110 | 55 | 55 | 55 | 55 | 55 | 55 |
+| Battlemage Guthix | Magic | 60 | 110 | 55 | 50 | 50 | 50 | 85 | 40 |
+| Battlemage Sara | Magic | 60 | 110 | 55 | 50 | 50 | 50 | 85 | 40 |
+| Battlemage Zammy | Magic | 60 | 110 | 55 | 50 | 50 | 50 | 85 | 40 |
+| Blighted Ahrim | Magic | 70 | 115 | 65 | 60 | 60 | 60 | 95 | 50 |
+| Broke Billy | Attack | 50 | 110 | 50 | 50 | 50 | 50 | 50 | 50 |
+| Cadarn | Ranged | 70 | 115 | 65 | 55 | 55 | 60 | 85 | 70 |
+| Cold Blooded | Ranged | 80 | 120 | 75 | 75 | 75 | 75 | 75 | 75 |
+| Cow1337 | Attack | 45 | 110 | 55 | 55 | 55 | 55 | 55 | 55 |
+| Crazy Gnome | Attack | 65 | 115 | 75 | 75 | 75 | 75 | 75 | 75 |
+| Crwys | Ranged | 70 | 115 | 65 | 55 | 55 | 60 | 85 | 70 |
+| Deadman | Attack | 55 | 110 | 65 | 75 | 80 | 60 | 40 | 70 |
+| Death | Ranged | 80 | 120 | 75 | 70 | 70 | 70 | 105 | 60 |
+| Drive-By Nana | Attack | 45 | 110 | 55 | 55 | 55 | 55 | 55 | 55 |
+| Durial321 | Attack | 65 | 110 | 55 | 55 | 55 | 55 | 55 | 55 |
+| Enraged Perdu | Attack | 65 | 115 | 75 | 75 | 75 | 75 | 75 | 75 |
+| Fear reaper | Attack | 60 | 110 | 60 | 60 | 60 | 60 | 60 | 60 |
+| Haunted Queen | Ranged | 60 | 110 | 55 | 55 | 55 | 55 | 55 | 55 |
+| Headless Billy | Attack | 45 | 110 | 55 | 55 | 55 | 55 | 55 | 55 |
+| Holy Pecker | Attack | 50 | 110 | 50 | 50 | 50 | 50 | 50 | 50 |
+| Holy Smoke | Attack | 75 | 115 | 65 | 65 | 65 | 65 | 65 | 65 |
+| Hopeless creature | Attack | 50 | 110 | 50 | 50 | 50 | 50 | 50 | 50 |
+| Hot Wing | Attack | 50 | 110 | 50 | 50 | 50 | 50 | 50 | 50 |
+| I DSCIM YOU | Attack | 65 | 110 | 55 | 55 | 55 | 55 | 55 | 55 |
+| Iorwerth | Ranged | 70 | 115 | 65 | 55 | 55 | 60 | 85 | 70 |
+| Jack the Rusher | Attack | 65 | 115 | 75 | 70 | 70 | 70 | 105 | 60 |
+| Karil the Silent | Ranged | 70 | 115 | 65 | 55 | 55 | 60 | 85 | 70 |
+| Knockout Bob | Attack | 45 | 110 | 35 | 35 | 35 | 35 | 35 | 35 |
+| Lil' Chicken | Magic | 40 | 110 | 35 | 35 | 35 | 35 | 35 | 35 |
+| Lil' Dick | Ranged | 50 | 110 | 45 | 45 | 45 | 45 | 45 | 45 |
+| Loose Cannon | Ranged | 70 | 115 | 65 | 55 | 55 | 60 | 85 | 70 |
+| Meilyr | Ranged | 70 | 115 | 65 | 55 | 55 | 60 | 85 | 70 |
+| Scrap | Attack | 40 | 110 | 40 | 40 | 40 | 40 | 40 | 40 |
+| Slippery Steve | Attack | 55 | 110 | 45 | 45 | 45 | 45 | 45 | 45 |
+| Slow Death | Magic | 70 | 115 | 65 | 60 | 60 | 60 | 95 | 50 |
+| Small Mark | Magic | 60 | 110 | 55 | 55 | 55 | 55 | 55 | 55 |
+| Sushi Chef | Attack | 55 | 110 | 45 | 45 | 45 | 45 | 45 | 45 |
+| Tank Torag | Attack | 65 | 115 | 75 | 85 | 90 | 70 | 50 | 80 |
+| Trahaearn | Ranged | 70 | 115 | 65 | 55 | 55 | 60 | 85 | 70 |
+| Tweet of Guthix | Attack | 50 | 110 | 50 | 50 | 50 | 50 | 50 | 50 |
+| Vampire Guthan | Attack | 70 | 115 | 70 | 80 | 85 | 65 | 45 | 75 |
+| Verac the Merciless | Attack | 70 | 115 | 70 | 80 | 85 | 65 | 45 | 75 |
+| Witch | Magic | 80 | 120 | 75 | 70 | 70 | 70 | 105 | 60 |
+| You're Fired | Magic | 50 | 110 | 45 | 45 | 45 | 45 | 45 | 45 |
+
 ## Healing
 
 - **Healing Aura** (unicorn stallion): heals 8% of your maximum hitpoints; 8 hitpoints at 99 Hitpoints.

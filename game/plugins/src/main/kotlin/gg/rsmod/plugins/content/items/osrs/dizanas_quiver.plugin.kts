@@ -337,7 +337,12 @@ DizanasQuiver.AMMO_HOLDERS.forEach { quiverId ->
 
 // N537 stap 3a (census 25-11): "Empty" of the broken quivers did nothing. An unprotected PvP death drops the stored ammo before the
 // quiver breaks (QuiverDeathRules), so a broken quiver normally holds none; should one still carry ammo, it comes out like a whole one.
-listOf(Items.DIZANAS_QUIVER_BROKEN, Items.BLESSED_DIZANAS_QUIVER_BROKEN).forEach { broken ->
+listOf(
+    Items.DIZANAS_QUIVER_BROKEN, Items.BLESSED_DIZANAS_QUIVER_BROKEN,
+    // The locked (l) clones of the broken quiver show the same option.
+    Items.DIZANAS_QUIVER_L_BROKEN, Items.DIZANAS_QUIVER_L_MANGLED, Items.DIZANAS_QUIVER_L_UNCHARGED_BROKEN, Items.DIZANAS_QUIVER_L_UNCHARGED_MANGLED,
+    Items.BLESSED_DIZANAS_QUIVER_L_BROKEN, Items.BLESSED_DIZANAS_QUIVER_L_MANGLED,
+).forEach { broken ->
     if (world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, broken).inventoryMenu.none { it.equals("Empty", ignoreCase = true) }) return@forEach
     on_item_option(item = broken, option = "Empty") {
         val slot = player.attr[INTERACTING_ITEM_SLOT] ?: return@on_item_option

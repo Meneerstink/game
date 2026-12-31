@@ -64,6 +64,7 @@ class ItemAttachSoundsTests {
             "items/combine/item_combination.plugin.kts" to "binds CombinationData rows to CombinationAction, which sounds (guarded above)",
             "items/books/god_books.plugin.kts" to "torn pages go into a damaged god book, like the pages of a tome; nothing is attached",
             "items/forging/anvil_forging.plugin.kts" to "holy elixir blesses a spirit shield (Prayer), nothing is attached; OSRS sound id not looked up yet",
+            "items/bag_options.plugin.kts" to "fish food into a fish bowl and tea poured between flask and cup: nothing is attached",
             "items/gut_fish.plugin.kts" to "food preparation",
             "items/o10_item_options.plugin.kts" to "blossomed fungi fill the Druid pouch (P48 O10), nothing is attached",
             "items/teleport_items.plugin.kts" to "ugthanki dung recharges the Camulet (P48 O20), nothing is attached",

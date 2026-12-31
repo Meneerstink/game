@@ -148,6 +148,21 @@ class SummoningCreationDataTests {
         assertTrue(duplicateScrolls.isEmpty(), "duplicate scroll items: $duplicateScrolls")
     }
 
+    /** RuneScape Wiki 2011 ("<familiar> pouch": shards, createxp, usexp). Six of these had the experience of the pouch beside them. */
+    @Test
+    fun `shards and experience of the nine corrected pouches follow the 2011 wiki`() {
+        val wiki =
+            mapOf(
+                SummoningPouchData.GIANT_CHINCHOMPA to Triple(84, 2.9, 255.2), SummoningPouchData.IBIS to Triple(109, 1.1, 98.8),
+                SummoningPouchData.STEEL_MINOTAUR to Triple(141, 5.6, 492.8), SummoningPouchData.BARKER_TOAD to Triple(11, 1.0, 87.0),
+                SummoningPouchData.MITHRIL_MINOTAUR to Triple(152, 6.6, 580.8), SummoningPouchData.FORGE_REGENT to Triple(141, 1.5, 134.0),
+                SummoningPouchData.ADAMANT_MINOTAUR to Triple(144, 7.6, 668.8), SummoningPouchData.RUNE_MINOTAUR to Triple(1, 8.6, 756.8),
+                SummoningPouchData.ABYSSAL_TITAN to Triple(113, 1.9, 163.2),
+            )
+        val faults = wiki.filter { (pouch, row) -> Triple(pouch.shards, pouch.summonExperience, pouch.creationExperience) != row }
+        assertTrue(faults.isEmpty(), "pouches beside the wiki: ${faults.keys}")
+    }
+
     companion object {
         private val DEFINITIONS = DefinitionSet()
         private lateinit var store: CacheLibrary

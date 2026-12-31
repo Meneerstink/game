@@ -30,7 +30,7 @@ object HunterRelease {
     }
 
     fun release(player: Player, slot: Int, held: Item, amount: Int): Boolean {
-        if (held.id !in options || player.inventory[slot] !== held || held.amount != amount || amount < 1) return false
+        if (held.id !in options && held.id != Items.FERRET || player.inventory[slot] !== held || held.amount != amount || amount < 1) return false
         val butterfly = butterflies[held.id]
         if (butterfly != null) {
             if (amount != 1) return false
@@ -45,7 +45,14 @@ object HunterRelease {
             player.message("You release the ${butterfly.third} butterfly from the jar.")
         } else {
             player.inventory[slot] = null
-            player.message(if (held.id in chinchompas) "You release the chinchompa and it bounds away." else "You release the salamander and it darts away.")
+            player.message(
+                when (held.id) {
+                    in chinchompas -> "You release the chinchompa and it bounds away."
+                    // Darkan Hunter.java releaseFerret.
+                    Items.FERRET -> "You release the ferret and it darts away."
+                    else -> "You release the salamander and it darts away."
+                },
+            )
         }
         return true
     }

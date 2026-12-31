@@ -5,6 +5,7 @@ import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.api.HitType
 import gg.rsmod.plugins.api.ProjectileType
 import gg.rsmod.plugins.api.cfg.Sfx
+import gg.rsmod.plugins.api.dsl.NpcCombatDsl
 import gg.rsmod.plugins.content.combat.formula.CombatFormula
 import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
 import gg.rsmod.plugins.content.combat.formula.MeleeCombatFormula
@@ -177,6 +178,9 @@ interface FightingPet {
     /** The follower npc; the Upgraded copy (a bound trinket) is another npc id and fights as well. */
     val variant: Pets.Variant? get() = Pets.variants.firstOrNull { it.classic && it.name == petName }
 
+    /** Both the ordinary follower and the follower carrying a bound trinket. */
+    fun fighterNpcIds(): List<Int> = variant?.let { listOfNotNull(it.npc, Pets.upgradedNpc(it.npc)) }.orEmpty()
+
     /** [height] of a full-size creature at his size. */
     fun height(height: Int): Int = height * scale / 128
 
@@ -206,3 +210,41 @@ interface FightingPet {
         }
     }
 }
+
+fun FightingPet.combatDefinition() = NpcCombatDsl.Builder().apply {
+    val brother = this@combatDefinition
+    val petStats = brother.stats
+    configs {
+        attackSpeed = brother.speed
+        respawnDelay = 0
+        attackStyle = brother.style
+    }
+    stats {
+        hitpoints = brother.hitpoints * 10 // the DSL takes real hitpoints x10
+        attack = brother.attack
+        strength = brother.strength
+        defence = brother.defence
+        ranged = brother.ranged
+        magic = brother.magic
+    }
+    bonuses {
+        val meleeAccuracy = if (brother.combatClass == CombatClass.MELEE) petStats.accuracy else brother.attack
+        attackStab = meleeAccuracy
+        attackSlash = meleeAccuracy
+        attackCrush = meleeAccuracy
+        attackMagic = if (brother.combatClass == CombatClass.MAGIC) petStats.accuracy else 1
+        attackRanged = if (brother.combatClass == CombatClass.RANGED) petStats.accuracy else brother.ranged
+        attackBonus = meleeAccuracy
+        strengthBonus = brother.strength
+        defenceStab = petStats.defenceStab
+        defenceSlash = petStats.defenceSlash
+        defenceCrush = petStats.defenceCrush
+        defenceMagic = petStats.defenceMagic
+        defenceRanged = petStats.defenceRanged
+    }
+    anims {
+        attack = brother.attackAnimation
+        block = brother.blockAnimation
+        death = brother.deathAnimation
+    }
+}.build()

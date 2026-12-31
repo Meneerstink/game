@@ -26,7 +26,15 @@ object ContainerLocs {
         mapOf(
             2995 to 378, 9762 to 378, 25793 to 5273, 32010 to 32009, 40093 to 40092, 29400 to 29399, 30928 to 30927,
             17466 to 24322, 44293 to 44305,
+            // SNELPLAN-3112 R3: the wardrobe of Karamja and its open form share model 5531 (36084 shut, 36092 open); 2380 is 1249 -> 1226 again.
+            33963 to 37053, 2380 to 378,
         )
+
+    /**
+     * Open forms no shut loc of the map leads to, so they could never be closed: the shut loc with the same frame (390 and 388 share model
+     * 36091; 5163 is the open chest 32139 of the pair 29400 / 29399).
+     */
+    private val SHUT_ELSEWHERE = mapOf(390 to 388, 5163 to 29400)
 
     private fun ObjectDef.has(vararg names: String) = options.any { o -> o != null && names.any { it.equals(o, ignoreCase = true) } }
 
@@ -59,4 +67,5 @@ object ContainerLocs {
     /** The closed form an open one goes back to: of the closed locs before it whose [openForm] it is, the first of the run. */
     fun closedForm(definitions: DefinitionSet, id: Int): Int? =
         (id - 12 until id).firstOrNull { openForm(definitions, it) == id }
+            ?: SHUT_ELSEWHERE[id] ?: OPEN_ELSEWHERE.entries.firstOrNull { it.value == id && openForm(definitions, it.key) == id }?.key
 }
