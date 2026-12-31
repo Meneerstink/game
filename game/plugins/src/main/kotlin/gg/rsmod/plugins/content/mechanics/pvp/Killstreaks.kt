@@ -84,7 +84,7 @@ object Killstreaks {
         if (killer === victim) return
         victim.attr[CURRENT_KILLSTREAK_ATTR] = 0
         if (!verdict.valid) {
-            killer.filterableMessage("No PK or Deadman Points awarded - ${verdict.reason}.")
+            killer.filterableMessage("No Deadman Points awarded - ${verdict.reason}.")
             return
         }
         load()
