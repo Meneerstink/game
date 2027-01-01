@@ -40,6 +40,7 @@ object AdminCommands {
         Button(Group.YOU, "God mode", "You take no damage", "god", on = { it.hitModifier != null }),
         Button(Group.YOU, "Endless prayer", "Your prayer points never go down", "infpray", on = { endless(it, InfiniteVarsType.PRAY) }),
         Button(Group.YOU, "Endless run energy", "Your run energy never goes down", "infrun", on = { endless(it, InfiniteVarsType.RUN) }),
+        Button(Group.YOU, "Endless special", "Your special attack energy stays at 100%", "infspec", on = { endless(it, InfiniteVarsType.SPEC) }),
         Button(Group.YOU, "Invisible", "Other players do not see you", "invisible", on = { it.invisible }),
         Button(Group.YOU, "Walk through walls", "Nothing blocks your way", "noclip", on = { it.attr[NO_CLIP_ATTR] == true }),
         Button(Group.YOU, "All skills 99", "Every skill to level 99", "master", confirm = true),
