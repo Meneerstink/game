@@ -91,6 +91,9 @@ object AdminMonsters {
 
     private val spawned = LinkedHashSet<Npc>()
 
+    /** What the last teleport of each staff member brought up, see [bringUp]. */
+    private val raised = HashMap<String, Npc>()
+
     /** What the last click put down. */
     private var lastClick = emptyList<Npc>()
 
@@ -276,12 +279,19 @@ object AdminMonsters {
             val taken = body(at, size).toSet()
             val spot = around(at, 1).firstOrNull { it !in taken && TestLib.standable(world, it) } ?: continue
             if (up == null) {
+                // One at a time: what his last teleport brought up goes away, otherwise they pile up in the arena.
+                raised.remove(player.username.lowercase())?.takeIf { it in spawned }?.let { last ->
+                    last.respawns = false
+                    world.remove(last)
+                    spawned -= last
+                }
                 if (spawned.size >= MAX_ALIVE) return AdminItems.tell(player, "There are already $MAX_ALIVE spawned monsters. Remove them first.")
                 val npc = Npc(def.id, at, world)
                 npc.respawnOverride = false
                 npc.walkRadius = 5
                 if (!world.spawn(npc)) continue
                 spawned += npc
+                raised[player.username.lowercase()] = npc
                 lastClick = listOf(npc)
                 TestSpawnRegistry.trackNpc(npc)
             }
