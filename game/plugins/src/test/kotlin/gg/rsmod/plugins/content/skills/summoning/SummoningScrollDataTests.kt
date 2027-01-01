@@ -33,6 +33,7 @@ class SummoningScrollDataTests {
             mapOf(
             SummoningScrollData.HOWL_SCROLL to Sourced(1, 0.1, 0.1, 3),
             SummoningScrollData.DREADFOWL_STRIKE_SCROLL to Sourced(4, 0.1, 0.1, 3),
+            SummoningScrollData.FETCH_CASKET_SCROLL to Sourced(4, 0.1, 0.1, 12),
             SummoningScrollData.EGG_SPAWN_SCROLL to Sourced(10, 0.2, 0.2, 6),
             SummoningScrollData.SLIME_SPRAY_SCROLL to Sourced(13, 0.2, 0.2, 3),
             SummoningScrollData.STONY_SHELL_SCROLL to Sourced(16, 0.2, 0.2, 12),

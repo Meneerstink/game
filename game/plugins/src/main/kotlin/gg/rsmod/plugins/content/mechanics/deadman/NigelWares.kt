@@ -112,6 +112,12 @@ object NigelWares {
         // HANDIG-0101 (owner 2027-01-01): both at Nigel, the crystals one at a time; prices are proposals. The ring comes with its five charges.
         RING_OF_WEALTH_I(DmmItems.RING_OF_WEALTH_I_CHARGED.first(), UsefulItems.RING_OF_WEALTH_I, "Ring of wealth (i)"),
         ESCAPE_CRYSTAL(DmmItems.ESCAPE_CRYSTAL, UsefulItems.ESCAPE_CRYSTAL, "Escape crystal"),
+        FIGHTER_TORSO(Items.FIGHTER_TORSO, UsefulItems.FIGHTER_TORSO, "Fighter torso"),
+        FIGHTER_HAT(Items.FIGHTER_HAT, UsefulItems.PENANCE_HAT, "Fighter hat"),
+        RANGER_HAT(Items.RANGER_HAT, UsefulItems.PENANCE_HAT, "Ranger hat"),
+        RUNNER_HAT(Items.RUNNER_HAT, UsefulItems.PENANCE_HAT, "Runner hat"),
+        HEALER_HAT(Items.HEALER_HAT, UsefulItems.PENANCE_HAT, "Healer hat"),
+        RUNNER_BOOTS(Items.RUNNER_BOOTS, UsefulItems.RUNNER_BOOTS, "Runner boots"),
     }
 
     /**

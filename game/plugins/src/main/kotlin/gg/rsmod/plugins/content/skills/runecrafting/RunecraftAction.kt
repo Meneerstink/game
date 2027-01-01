@@ -105,6 +105,7 @@ object RunecraftAction {
                 player.addXp(Skills.RUNECRAFTING, count * combo.xp)
                 // Combination runes are crafted at an elemental altar: the rift guardian takes that altar's colour.
                 gg.rsmod.plugins.content.skills.summoning.SkillingPets.runecraft(player, combo.altar.rune, count)
+                gg.rsmod.plugins.content.items.SkillOutfits.runecrafted(player, count)
                 gg.rsmod.plugins.content.skills.summoning.PetMorphs.onRunecraft(player, combo.altar.rune)
             }
         }
@@ -153,6 +154,7 @@ object RunecraftAction {
             gg.rsmod.plugins.content.activity.fist_of_guthix.FogGloves.runecrafted(player, rune.id, rune.xp, essAmount)
             // OSRS Wiki Rift guardian: the pet rolls per essence, in the altar's colour; a following rift guardian takes that colour.
             gg.rsmod.plugins.content.skills.summoning.SkillingPets.runecraft(player, rune, essAmount)
+            gg.rsmod.plugins.content.items.SkillOutfits.runecrafted(player, essAmount)
             gg.rsmod.plugins.content.skills.summoning.PetMorphs.onRunecraft(player, rune)
         }
     }

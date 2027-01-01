@@ -72,7 +72,18 @@ object SlayerRewardsInterfaceImportTool {
     const val BUY_SCROLL = 42
     const val BUY_SCROLLBAR = 43
     const val BUY_FIRST = 44 // per item: graphic, price text
-    const val BUY_SLOTS = 6
+    /** Six places are in the window of 2026; [BUY_MORE] more stand behind all its other parts, so no part changed its number. */
+    const val BUY_OLD_SLOTS = 6
+    const val BUY_MORE = 2
+    const val BUY_SLOTS = BUY_OLD_SLOTS + BUY_MORE
+    const val HEXCREST_POINTS = 400
+    const val FOCUS_SIGHT_POINTS = 400
+
+    /** The component of the picture of Buy [slot]; its price text is the next one. */
+    fun buyComponent(slot: Int): Int = if (slot < BUY_OLD_SLOTS) BUY_FIRST + slot * 2 else TASKS_FIRST + TASKS_COUNT + (slot - BUY_OLD_SLOTS) * 2
+
+    /** The Buy place [component] is the picture or the price of, or -1. */
+    fun buySlot(component: Int): Int = (0 until BUY_SLOTS).firstOrNull { component - buyComponent(it) in 0..1 } ?: -1
     const val HERB_SACK_POINTS = 750
     const val ASH_SANCTIFIER_POINTS = 500
     const val TASKS_LAYER = 56
@@ -208,18 +219,32 @@ object SlayerRewardsInterfaceImportTool {
             // HANDIG-0101 (owner 2027-01-01): both at the Slayer masters. The Ash sanctifier is a diary reward in OSRS; its price is our proposal.
             BuyItem(25472, "Herb sack", 1, HERB_SACK_POINTS, singleOnly = true, info = "The herb sack holds up to 30 of each kind of grimy herb. Level 58 Herblore required."),
             BuyItem(25476, "Ash sanctifier", 1, ASH_SANCTIFIER_POINTS, singleOnly = true, info = "Scatters the demonic ashes your kills drop for you, for half the Prayer experience. Charge it with death runes."),
+            // RuneScape Wiki "Hexcrest" and "Focus sight": 400 Slayer points each in 2011.
+            BuyItem(15488, "Hexcrest", 1, HEXCREST_POINTS, singleOnly = true, info = "Put it on a slayer helmet together with a focus sight to make a full slayer helmet."),
+            BuyItem(15490, "Focus sight", 1, FOCUS_SIGHT_POINTS, singleOnly = true, info = "Put it on a slayer helmet together with a hexcrest to make a full slayer helmet."),
         )
 
-    /** The picture of Buy [slot] with the menu of [item] (none for an empty slot); [SlayerBuyMenuCacheTool] writes just these. */
+    /** The picture of Buy [slot] with the menu of [item] (none for an empty slot); [UsefulItemsCacheTool] writes just these. */
     fun buyPicture(
         slot: Int,
         item: BuyItem?,
     ): DeathsOfficeInterfaceImportTool.Comp {
         val column = SCROLL_WIDTH / 5
         return DeathsOfficeInterfaceImportTool.Comp(
-            BUY_FIRST + slot * 2, 5, slot % 5 * column + (column - 36) / 2, slot / 5 * (32 + 35), 36, 32, BUY_SCROLL, hidden = true,
+            buyComponent(slot), 5, slot % 5 * column + (column - 36) / 2, slot / 5 * (32 + 35), 36, 32, BUY_SCROLL, hidden = true,
             outline = 1, shadow = 0x333333, ops = item?.ops ?: emptyList(), opBase = item?.let { "<col=ff9040>${it.name}</col>" } ?: "",
         )
+    }
+
+    /** The price under the picture of Buy [slot]; the server fills it in. */
+    fun buyPrice(
+        slot: Int,
+        fonts: LootKeyInterfaceImportTool.Fonts,
+    ): DeathsOfficeInterfaceImportTool.Comp {
+        val column = SCROLL_WIDTH / 5
+        val b = DeathsOfficeInterfaceImportTool.Builder(fonts)
+        b.text(buyComponent(slot) + 1, slot % 5 * column, slot / 5 * (32 + 35) + 32, column, 15, BUY_SCROLL, fonts.p12, "", hidden = true)
+        return b.list.single()
     }
 
     /** One placed box: its first component and its rectangle inside the scroll layer. */
@@ -232,7 +257,7 @@ object SlayerRewardsInterfaceImportTool {
     const val EXTEND_SCROLL_HEIGHT = CONTENT_HEIGHT - 22
     val UNLOCK_FIRST_BOX get() = BOX_FIRST
     val EXTEND_FIRST_BOX get() = BOX_FIRST + UNLOCKS.size * BOX_STRIDE
-    val COMPONENT_COUNT get() = TASKS_FIRST + TASKS_COUNT
+    val COMPONENT_COUNT get() = TASKS_FIRST + TASKS_COUNT + BUY_MORE * 2
 
     /** End of the Unlock/Extend boxes; the Tasks tab (OSRS slayer_rewards_tasks_draw, INTERFACES-OSRS-GROOTTE/26) follows. */
     val BOXES_END get() = BOX_FIRST + (UNLOCKS.size + EXTENDS.size) * BOX_STRIDE
@@ -350,12 +375,9 @@ object SlayerRewardsInterfaceImportTool {
         b.layer(BUY_LAYER, 0, 0, 468, CONTENT_HEIGHT, PANEL, hidden = true)
         b.layer(BUY_SCROLL, 0, 0, SCROLL_WIDTH, CONTENT_HEIGHT, BUY_LAYER)
         b.scrollbarFor(BUY_SCROLLBAR, SCROLL_WIDTH, 0, CONTENT_HEIGHT, BUY_LAYER, INTERFACE_ID, BUY_SCROLL)
-        val column = SCROLL_WIDTH / 5
         for (slot in 0 until BUY_SLOTS) {
-            val x = slot % 5 * column
-            val y = slot / 5 * (32 + 35)
             b.add(buyPicture(slot, BUY.getOrNull(slot)))
-            b.text(BUY_FIRST + slot * 2 + 1, x, y + 32, column, 15, BUY_SCROLL, fonts.p12, "", hidden = true)
+            b.add(buyPrice(slot, fonts))
         }
 
         // Tasks (OSRS slayer_rewards_tasks_draw): intro text, current assignment box, stored task box, Cancel/Block/Store,

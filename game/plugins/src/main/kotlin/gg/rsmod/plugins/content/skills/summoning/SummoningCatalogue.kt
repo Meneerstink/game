@@ -111,7 +111,7 @@ object SummoningCatalogue {
             SummoningPouchData.MEERKATS,
             FamiliarSkillFocus.NONE,
             combatLevel = null,
-            categories = emptySet(),
+            categories = setOf(FamiliarCategory.SKILLING_UTILITY),
         ),
         entry(
             SummoningPouchData.SPIRIT_SPIDER,

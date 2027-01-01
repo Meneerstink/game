@@ -11,7 +11,7 @@ class SummoningCombatDefinitionTests {
         SummoningCombatDefinitions.validate()
         assertEquals(79, SummoningCombatDefinitions.values.size)
         assertEquals(73, SummoningCombatDefinitions.combatValues.size)
-        assertEquals(5, SummoningCombatDefinitions.values.count { !it.canFight })
+        assertEquals(6, SummoningCombatDefinitions.values.count { !it.canFight })
         assertEquals(73, SummoningCombatDefinitions.executableCombatValues.size)
         assertEquals(emptyList(), SummoningCombatDefinitions.blockedCombatValues.map { it.pouch })
         assertTrue(SummoningCombatDefinitions.executableCombatValues.all { it.maxHit > 0 && it.attackAnimation >= 0 })
@@ -28,6 +28,7 @@ class SummoningCombatDefinitionTests {
         assertEquals(defensive, SummoningCombatDefinitions.values.filter { it.assistMode == FamiliarAssistMode.DEFENSIVE_ONLY }.map { it.pouch }.toSet())
 
         val nonCombat = setOf(
+            SummoningPouchData.MEERKATS,
             SummoningPouchData.BEAVER,
             SummoningPouchData.MACAW,
             SummoningPouchData.MAGPIE,

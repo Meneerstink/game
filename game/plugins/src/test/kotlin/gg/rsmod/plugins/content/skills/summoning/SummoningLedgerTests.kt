@@ -15,6 +15,7 @@ class SummoningLedgerTests {
         mapOf(
             SummoningPouchData.SPIRIT_WOLF to (1 to 6),
             SummoningPouchData.DREADFOWL to (4 to 4),
+            SummoningPouchData.MEERKATS to (4 to 48),
             SummoningPouchData.SPIRIT_SPIDER to (10 to 15),
             SummoningPouchData.THORNY_SNAIL to (13 to 16),
             SummoningPouchData.GRANITE_CRAB to (16 to 18),
@@ -95,8 +96,8 @@ class SummoningLedgerTests {
 
     @Test
     fun `every familiar keeps its sourced summon level and duration`() {
-        assertEquals(78, SummoningPouchData.values.size)
-        assertEquals(78, sourcedLevelAndDuration.size)
+        assertEquals(79, SummoningPouchData.values.size)
+        assertEquals(79, sourcedLevelAndDuration.size)
         SummoningPouchData.values.forEach { pouch ->
             val (level, duration) = sourcedLevelAndDuration.getValue(pouch)
             assertEquals(level, pouch.level, "${pouch.name} summon level")

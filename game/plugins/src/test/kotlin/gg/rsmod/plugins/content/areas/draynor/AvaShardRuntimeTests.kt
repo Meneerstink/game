@@ -79,7 +79,9 @@ class AvaShardRuntimeTests {
         // N446 + N461 (owner 2026-10-30): the Locator orb and Sunfire splinters follow the shards in the same Buy device shop.
         assertEquals(gg.rsmod.plugins.content.items.osrs.LocatorOrb.ACTIVE, s.items[ORB_SLOT]!!.item)
         assertEquals(Items.SUNFIRE_SPLINTERS, s.items[SPLINTER_SLOT]!!.item)
-        assertEquals(((SPLINTER_SLOT + 1) until s.items.size).toList().filter { s.items[it] != null }, emptyList(), "no stray rows after the splinters")
+        // HANDIG-0101: Ava's alerter behind them, at the 667 price.
+        assertEquals(Items.AVAS_ALERTER to 999, s.items[SPLINTER_SLOT + 1]!!.let { it.item to it.sellPrice })
+        assertEquals(((SPLINTER_SLOT + 2) until s.items.size).toList().filter { s.items[it] != null }, emptyList(), "no stray rows after the alerter")
     }
 
     @Test

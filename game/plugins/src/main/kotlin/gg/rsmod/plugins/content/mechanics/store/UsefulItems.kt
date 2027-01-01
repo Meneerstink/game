@@ -57,6 +57,37 @@ object UsefulItems {
     const val GOLDEN_MINING_PIECE_XP = 0.01
     const val GOLDEN_MINING_SET_XP = 0.06
 
+    /** A piece in so many essence, so crafting one at a time is no faster (a full trip of 28 is about 1 in 214). */
+    const val RUNECRAFTER_PIECE_ONE_IN = 6_000
+
+    // ---- Part 2 of the same day.
+    const val HEXCREST_POINTS = SlayerRewardsInterfaceImportTool.HEXCREST_POINTS
+    const val FOCUS_SIGHT_POINTS = SlayerRewardsInterfaceImportTool.FOCUS_SIGHT_POINTS
+
+    // 78 Tokens.
+    const val GOD_BIRD = 250
+    const val RUNE_GUARDIAN = 250
+    const val GAUNTLETS = 100
+    const val BARRELCHEST_ANCHOR = 250
+    const val COLOSSAL_BLADE = 500
+    const val SUNLIGHT_SPEAR = 1_000
+
+    // Loyalty Points, as the other 667 birds and beasts there.
+    const val RAVEN = 7_500
+    const val VULTURE = 7_500
+
+    // Deadman Points.
+    const val FIGHTER_TORSO = 3_000
+    const val PENANCE_HAT = 250
+    const val RUNNER_BOOTS = 250
+
+    /** OSRS Wiki "Gertrude": a new kitten costs 100 coins. */
+    const val PET_KITTEN = 100
+
+    // Slots of 100,000 in `data/cfg/npcs/drop-tables.json` (that file is what counts; the tests keep them the same).
+    const val SLAYER_PET_SLOTS = 50 // 1 in 2,000
+    const val ANCIENT_WYVERN_SHIELD_SLOTS = 10 // 1 in 10,000, like the visage beside it
+
     // ---- Every clue casket: one in so many holds this.
     const val MEERKATS_CASKET_ONE_IN = 10
     const val MEERKATS_POUCHES = 5

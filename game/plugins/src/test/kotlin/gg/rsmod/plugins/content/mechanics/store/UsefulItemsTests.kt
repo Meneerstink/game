@@ -5,14 +5,18 @@ import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.entity.Client
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool
-import gg.rsmod.game.tools.importer.SlayerBuyMenuCacheTool
+import gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool
+import gg.rsmod.game.tools.importer.NpcOptionsTool
+import gg.rsmod.game.tools.importer.PetForms667
 import gg.rsmod.game.tools.importer.SlayerRewardsInterfaceImportTool
+import gg.rsmod.game.tools.importer.UsefulItemsCacheTool
 import gg.rsmod.game.tools.importer.WornAppearanceRankTool
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.areas.varrock.FancyClothesStore
+import gg.rsmod.plugins.content.areas.varrock.Gertrude
 import gg.rsmod.plugins.content.combat.strategy.ranged.AvasDevices
 import gg.rsmod.plugins.content.items.DiceBag
 import gg.rsmod.plugins.content.items.SkillOutfits
@@ -24,9 +28,12 @@ import gg.rsmod.plugins.content.mechanics.deadman.items.Sacks
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeInterface
 import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeService
 import gg.rsmod.plugins.content.mechanics.exchange.PlayerTradedOnly
+import gg.rsmod.plugins.content.npcs.definitions.barrows.Barrows
 import gg.rsmod.plugins.content.scrolls.TreasureTrailMeerkats
 import gg.rsmod.plugins.content.scrolls.TreasureTrailStepCatalogue
+import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.testutil.BacklogBundleWorld
+import com.fasterxml.jackson.databind.ObjectMapper
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -61,13 +68,6 @@ class UsefulItemsTests {
         // His later answer of the same day: the Infinity set stays with the house.
         listOf(Items.INFINITY_HAT, Items.INFINITY_TOP, Items.INFINITY_BOTTOMS, Items.INFINITY_BOOTS, Items.INFINITY_GLOVES, Items.INFINITY_ROBES_SET)
             .forEach { assertNotNull(exchange.houseQuote(it), def(it).name) }
-        File("build/handig-van-de-beurs.tsv").writeText(
-            gone.sorted().joinToString("\n") { id ->
-                val from = listOf("kist" to PlayerTradedOnly.CHESTS, "Nigel" to PlayerTradedOnly.NIGEL, "sterk" to PlayerTradedOnly.STRONG,
-                    "handig" to PlayerTradedOnly.USEFUL, "set" to PlayerTradedOnly.SETS).filter { id in it.second }.joinToString("+") { it.first }
-                "$id\t${def(id).name}\t$from\t${exchange.seedPrice(def(id))}"
-            },
-        )
     }
 
     @Test
@@ -98,12 +98,14 @@ class UsefulItemsTests {
         assertEquals(750, tool.BUY.single { it.item == Sacks.HERB_SACK }.points)
         assertTrue(tool.BUY.any { it.item == DmmItems.ASH_SANCTIFIER })
         assertTrue(tool.BUY.size <= tool.BUY_SLOTS)
-        // On the cache of today (before the release) the tool writes two places, after it nothing; never anything else.
+        // On the cache of today (before the release) the tool writes the two menus and two new places, after it nothing.
+        val bytes = DeathsOfficeInterfaceImportTool::encode
+        val fonts = LootKeyInterfaceImportTool.fonts(world.filestore)
         val cache = { id: Int -> world.filestore.data(DeathsOfficeInterfaceImportTool.INDEX_INTERFACES, tool.INTERFACE_ID, id) }
-        val changes = SlayerBuyMenuCacheTool.mutations(cache)
-        assertTrue(changes.size == 2 || changes.isEmpty(), "$changes")
-        val before = { id: Int -> DeathsOfficeInterfaceImportTool.encode(tool.buyPicture((id - tool.BUY_FIRST) / 2, tool.BUY.getOrNull((id - tool.BUY_FIRST) / 2)?.takeIf { (id - tool.BUY_FIRST) / 2 < 4 })) }
-        assertEquals(listOf(tool.BUY_FIRST + 8, tool.BUY_FIRST + 10), SlayerBuyMenuCacheTool.mutations(before).map { it.file })
+        val changes = UsefulItemsCacheTool.shopMutations(fonts, cache)
+        assertTrue(changes.size == 6 || changes.isEmpty(), "${changes.map { it.label }}")
+        val all = (0 until tool.BUY_SLOTS).flatMap { listOf(tool.buyPicture(it, tool.BUY.getOrNull(it)), tool.buyPrice(it, fonts)) }.associate { it.id to bytes(it) }
+        assertEquals(emptyList(), UsefulItemsCacheTool.shopMutations(fonts) { all[it] })
     }
 
     @Test
@@ -188,5 +190,113 @@ class UsefulItemsTests {
     fun `the new scripts load`() {
         BacklogBundleWorld.bind("gg.rsmod.plugins.content.items.Dice_bag_plugin")
         BacklogBundleWorld.bind("gg.rsmod.plugins.content.areas.varrock.Fancy_clothes_store_plugin")
+        BacklogBundleWorld.bind("gg.rsmod.plugins.content.areas.varrock.Gertrude_plugin")
+        BacklogBundleWorld.bind("gg.rsmod.plugins.content.items.Runecrafter_hat_plugin")
+    }
+
+    // ---- part 2
+
+    private fun loadPets() {
+        val dir = "../../data/cfg/pets"
+        Pets.load(File("$dir/pets.tsv"), File("$dir/pet_tiers.tsv"), File("$dir/pets_667.tsv"))
+    }
+
+    @Test
+    fun `the second group is in the boxes he named and off the house`() {
+        val config = assertNotNull(StoreBoxConfig.load(File("../../data/cfg/store/boxes.yml")))
+        fun listsOf(box: String) = config.boxes.values.single { it.name == box }.prizes.mapNotNull { it.list }.flatMap { config.lists.getValue(it).flatten() }.toSet()
+        val corrupted = listOf(24958, 24960, 24962, 24964, 24967, 24970, 24976, 24978)
+        corrupted.forEach { assertTrue(def(it).name.startsWith("Corrupted", true), def(it).name) }
+        val want =
+            mapOf(
+                "Deadman Key" to listOf(22333, 22359, 22368, 23021, 23938, 22757, 25494, 22743, 15486, 22911, Items.ZANIKS_CROSSBOW, Items.KORASIS_SWORD_19784),
+                "Deadman's Fortune Key" to listOf(22333, 22359, 22960),
+                "Dead Rich Crate" to listOf(22960, 22423, Items.DIVINE_SPIRIT_SHIELD) + (Items.BATTLEMAGE_HELM..Items.VANGUARD_BOOTS),
+                "Death Crate" to corrupted,
+            )
+        want.forEach { (box, items) -> items.forEach { assertTrue(it in listsOf(box), "${def(it).name} in $box") } }
+        val earned = listOf(Items.DIVINE_SIGIL, Items.HEXCREST, Items.FOCUS_SIGHT, Items.DRAGONBANE_ARROW, Items.ABYSSALBANE_BOLT, Items.CLOCKWORK_CAT, 21768) + Barrows.AKRISAE
+        (want.values.flatten() + earned).forEach { assertNull(exchange.houseQuote(it), def(it).name) }
+        // "Zo laten": the house keeps dealing in these.
+        listOf("Teacher wand", "Dragon platebody", "Soulflame horn", "Light ballista", "Ancient mace").forEach { name ->
+            val id = (0 until 27_000).first { world.definitions.getNullable(ItemDef::class.java, it)?.let { d -> d.name == name && GrandExchangeInterface.exchangeable(d) } == true }
+            assertNotNull(exchange.houseQuote(id), name)
+        }
+    }
+
+    @Test
+    fun `store, Nigel and the Slayer masters sell the second group`() {
+        fun entry(item: Int) = StoreCatalogue.ENTRIES.single { it.purchaseItem == item }
+        listOf(Items.SARADOMIN_OWL_12505, Items.ZAMORAK_HAWK_12508, Items.GUTHIX_RAPTOR_12511, Items.RUNE_GUARDIAN_15626, Items.COOKING_GAUNTLETS,
+            Items.GOLDSMITH_GAUNTLETS, Items.BARRELCHEST_ANCHOR, Items.COLOSSAL_BLADE, 26078)
+            .forEach { assertEquals(StoreCatalogue.Currency.DONATOR, entry(it).currency, def(it).name) }
+        listOf(Items.RAVEN, Items.VULTURE_12499).forEach { assertEquals(StoreCatalogue.Currency.LOYALTY, entry(it).currency, def(it).name) }
+        NigelWares.Gear.values().dropWhile { it != NigelWares.Gear.RING_OF_WEALTH_I }.drop(1).forEach { assertEquals(it.named, def(it.item).name) }
+        assertEquals(listOf("Hexcrest", "Focus sight"), SlayerRewardsInterfaceImportTool.BUY.takeLast(2).map { def(it.item).name })
+    }
+
+    @Test
+    fun `a bought pet changes through all its forms and stays one pet`() {
+        loadPets()
+        val rounds = PetForms667.load(File("../../data/cfg/pets/rs667_pets.tsv"))
+        rounds.forEach { forms ->
+            val pet = assertNotNull(Pets.variantOfItem(forms.first().item), "${forms.first()}").pet
+            assertEquals(forms.map { it.item }, Pets.variantsOf(pet).map { it.item }, pet)
+        }
+        fun forms(item: Int) = Pets.variantsOf(Pets.variantOfItem(item)!!.pet).size
+        assertEquals(listOf(3, 3, 3, 14, 12, 12), listOf(12505, 12508, 12511, 15626, 12485, 12499).map(::forms))
+        // Every young or grown pet of the store that has another age changes; what the store sells is the first of its round.
+        val sold = StoreCatalogue.ENTRIES.map { it.purchaseItem }.filter { Pets.variantOfItem(it)?.classic == true && it != Items.BABY_ICEFIEND }
+        assertEquals(emptyList(), sold.filter { item -> rounds.none { it.first().item == item } }.map { def(it).name })
+        assertEquals("Baby dragon (12470)", Pets.variantOfItem(12469)!!.pet)
+        assertEquals(1, forms(Items.PET_KITTEN))
+    }
+
+    @Test
+    fun `the cache tool gives every form Metamorphosis and nothing else`() {
+        val npcs = UsefulItemsCacheTool.petNpcs(PetForms667.load(File("../../data/cfg/pets/rs667_pets.tsv")), File("../../data/cfg/pets/pet_upgrades.tsv"))
+        assertTrue(npcs.size > 150, "${npcs.size}")
+        val cache = { id: Int -> world.filestore.data(NpcOptionsTool.INDEX_NPC, id ushr 7, id and 0x7F) }
+        val changes = UsefulItemsCacheTool.petMutations(npcs, cache)
+        assertTrue(changes.size == npcs.size || changes.isEmpty(), "${changes.size} of ${npcs.size}")
+        val after = changes.associate { (it.groupId shl 7) + it.fileId to it.newBytes }
+        assertEquals(emptyList(), UsefulItemsCacheTool.petMutations(npcs) { after[it] ?: cache(it) })
+    }
+
+    @Test
+    fun `Gertrude sells one kitten in the colour he picks`() {
+        loadPets()
+        assertEquals(6, Gertrude.KITTENS.map { it.second }.filter { def(it).name == "Pet kitten" }.toSet().size)
+        val player = BacklogBundleWorld.player()
+        assertEquals(Gertrude.Result.NO_COINS, Gertrude.buy(player, Items.PET_KITTEN_1557))
+        player.inventory.add(Items.COINS_995, 300)
+        assertEquals(Gertrude.Result.OK, Gertrude.buy(player, Items.PET_KITTEN_1557))
+        assertNotNull(Pets.whereOwned(player, Pets.variantOfItem(Items.PET_KITTEN_1557)!!.pet))
+        assertEquals(Gertrude.Result.OWNED, Gertrude.buy(player, Items.PET_KITTEN_1558))
+        assertEquals(200, count(player, Items.COINS_995))
+    }
+
+    @Test
+    fun `the monsters drop their own little pet and the wyverns the shield at the proposed chance`() {
+        val rows = ObjectMapper().readTree(File("../../data/cfg/npcs/drop-tables.json"))
+        val pets = mapOf("Crawling hand" to "Creeping hand", "Cockatrice" to "Minitrice", "Basilisk" to "Baby basilisk", "Kurask" to "Baby kurask", "Abyssal demon" to "Abyssal minion")
+        pets.forEach { (monster, pet) ->
+            val own = rows.filter { it["name"].asText().equals(monster, ignoreCase = true) }
+            assertTrue(own.isNotEmpty(), monster)
+            own.forEach { row -> assertEquals(UsefulItems.SLAYER_PET_SLOTS, row["tertiary"].single { def(it["item"].asInt()).name == pet }["slots"].asInt(), monster) }
+        }
+        rows.filter { it["name"].asText() == "Skeletal Wyvern" }.also { assertEquals(4, it.size) }.forEach { row ->
+            assertEquals(UsefulItems.ANCIENT_WYVERN_SHIELD_SLOTS, row["tertiary"].single { it["item"].asInt() == Items.ANCIENT_WYVERN_SHIELD_UNCHARGED }["slots"].asInt())
+        }
+    }
+
+    @Test
+    fun `the runecrafter outfit has four pieces in three colours and comes piece by piece`() {
+        assertEquals(12, SkillOutfits.RUNECRAFTER.size)
+        assertEquals(listOf("hat", "robe", "skirt", "gloves").map { "Runecrafter $it" }, SkillOutfits.RUNECRAFTER.take(4).map { def(it.first()).name })
+        assertTrue(SkillOutfits.RUNECRAFTER.flatten().all { def(it).name.startsWith("Runecrafter") && def(it).equipSlot >= 0 })
+        val player = BacklogBundleWorld.player()
+        assertEquals(12, (1..12).mapNotNull { SkillOutfits.award(player, SkillOutfits.RUNECRAFTER, "Found.") }.toSet().size)
+        assertNull(SkillOutfits.award(player, SkillOutfits.RUNECRAFTER, "Found."))
     }
 }

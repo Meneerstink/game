@@ -75,6 +75,7 @@ object OuraniaAltar {
             if (left > 0) player.world.spawn(gg.rsmod.game.model.entity.GroundItem(craft.id, left, player.tile, player))
             craft.rune?.let { SkillingPets.runecraft(player, it, count) }
         }
+        gg.rsmod.plugins.content.items.SkillOutfits.runecrafted(player, taken)
         player.addXp(Skills.RUNECRAFTING, made.entries.sumOf { (craft, count) -> craft.xp * count } * XP_MULTIPLIER)
     }
 

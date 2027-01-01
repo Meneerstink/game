@@ -30,6 +30,19 @@ object SkillOutfits {
 
     fun mined(player: Player) = roll(player, GOLDEN_MINING, UsefulItems.GOLDEN_MINING_PIECE_ONE_IN, "You find a piece of the golden mining suit in the rock!")
 
+    /** Hat, robe, skirt and gloves in the three colours; the hat is given with its goggles up, its option swaps the two. */
+    val RUNECRAFTER: List<Set<Int>> =
+        listOf(Items.RUNECRAFTER_ROBE, Items.RUNECRAFTER_ROBE_13619, Items.RUNECRAFTER_ROBE_13624)
+            .flatMap { robe -> listOf(setOf(robe + 1, robe + 2), setOf(robe), setOf(robe + 3), setOf(robe + 4)) }
+
+    /** [essence] crafted in one go: every one of them is a chance of 1 in [UsefulItems.RUNECRAFTER_PIECE_ONE_IN]. */
+    fun runecrafted(
+        player: Player,
+        essence: Int,
+    ) {
+        if (player.world.random(UsefulItems.RUNECRAFTER_PIECE_ONE_IN - 1) < essence) award(player, RUNECRAFTER, "You find a piece of a runecrafter's outfit by the altar!")
+    }
+
     private fun roll(
         player: Player,
         pieces: List<Set<Int>>,

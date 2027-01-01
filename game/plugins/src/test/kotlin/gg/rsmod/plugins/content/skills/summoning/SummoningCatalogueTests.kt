@@ -33,10 +33,11 @@ class SummoningCatalogueTests {
      * "Fights" line, so they are the only ones that credit no combat skill.
      */
     @Test
-    fun `only the five pure foragers cannot fight`() {
+    fun `only the five pure foragers and the Meerkats cannot fight`() {
         val peaceful = SummoningCatalogue.byPouch.values.filterNot { it.canFight }.map { it.pouch }.toSet()
         assertEquals(
             setOf(
+                SummoningPouchData.MEERKATS,
                 SummoningPouchData.BEAVER,
                 SummoningPouchData.MACAW,
                 SummoningPouchData.MAGPIE,
