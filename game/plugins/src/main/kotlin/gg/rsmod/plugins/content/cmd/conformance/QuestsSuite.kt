@@ -233,6 +233,29 @@ object QuestsSuite : Conformance.Suite {
         QuestStatus.sync(bot)
     }
 
+    /**
+     * 1-1-2027: outside the eight choice quests every quest of the list counts as completed for these accounts, so the bracket quests and the
+     * extra quests were never played here, and since QUEST-EISEN-3112 a start npc turns away a player without the quest's requirements. This
+     * opens [quest] and completes what it asks for, the asked quests' own requirements too.
+     */
+    private fun openToPlay(
+        bot: Client,
+        quest: ShortQuest,
+    ) {
+        val seen = mutableSetOf(quest.name)
+        fun complete(name: String) {
+            if (!seen.add(name)) return
+            val other = FoundationQuests.SHORT.firstOrNull { it.name == name }
+            other?.needs?.quests?.forEach(::complete)
+            if (other != null) other.setStage(bot, other.completedValue)
+            QuestList.ENTRIES.firstOrNull { it.name == name }?.progress?.complete?.invoke(bot)
+        }
+        quest.needs.quests.forEach(::complete)
+        gg.rsmod.plugins.content.quests.foundation.bracket.BracketQuests.setTestOpen(bot, quest.slot, true)
+        quest.setStage(bot, 0)
+        QuestStatus.sync(bot)
+    }
+
     /** Worn through the items' own Wield/Wear option: Elvarg's fire and Fareed's heat are part of the quests. */
     private suspend fun QueueTask.gear(bot: Client) {
         for (item in listOf(Items.ANTIDRAGON_SHIELD, Items.ICE_GLOVES)) {
@@ -746,6 +769,7 @@ object QuestsSuite : Conformance.Suite {
         val start = quest.startLocation ?: GE_HALL
         val bot = run.bot(standNear(run, start), "Q${code(quest)}")
         freshAccount(bot)
+        openToPlay(bot, quest)
         gear(bot)
         wait(2)
         run.expectTrue(
