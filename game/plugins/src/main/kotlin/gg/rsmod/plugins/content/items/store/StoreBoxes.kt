@@ -139,17 +139,23 @@ object StoreBoxes {
     fun roomNeeded(config: StoreBoxConfig): Int =
         maxOf(2, config.lists.values.maxOf { list -> list.maxOf { it.size } })
 
+    /** The box makes one space itself. */
+    fun hasRoom(
+        player: Player,
+        config: StoreBoxConfig,
+    ): Boolean = player.inventory.freeSlotCount + 1 + player.bank.freeSlotCount >= roomNeeded(config)
+
     fun open(
         player: Player,
         slot: Int,
         random: Random = Random.Default,
         config: StoreBoxConfig? = StoreBoxConfig.current,
+        onDrawn: (Drawn) -> Unit = {},
     ): Result {
         val held = player.inventory[slot] ?: return Result.NO_BOX
         if (config == null) return Result.SHUT
         val box = config.boxes[held.id] ?: return Result.NO_BOX
-        // The box makes one space itself.
-        if (player.inventory.freeSlotCount + 1 + player.bank.freeSlotCount < roomNeeded(config)) return Result.NO_ROOM
+        if (!hasRoom(player, config)) return Result.NO_ROOM
         val dry = dry(player, box.item)
         val drawn = draw(config, box, dry, random, OwnedBy(player))
         if (!player.inventory.remove(box.item, 1, assureFullRemoval = true, beginSlot = slot).hasSucceeded()) return Result.NO_BOX
@@ -172,6 +178,7 @@ object StoreBoxes {
         Trace.log(Trace.Cat.ITEM) { "store: ${player.username} opened a ${box.name} (dry $dry): $found ${drawn.items.map { it.id }}" }
         player.persistNow()
         StoreChestWindow.show(player, box.item, given.second)
+        onDrawn(drawn)
         return Result.OPENED
     }
 
