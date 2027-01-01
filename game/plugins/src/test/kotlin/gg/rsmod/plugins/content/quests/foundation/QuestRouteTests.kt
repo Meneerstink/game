@@ -69,6 +69,7 @@ class QuestRouteTests {
             val services = World::class.java.getDeclaredField("services").apply { isAccessible = true }.get(w) as MutableList<Service>
             services += xteas
             ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+            QuestRoute.load(Paths.get("..", "..", "data", "cfg", "quest_ways.tsv").toFile())
             WORLD = w
         }
 

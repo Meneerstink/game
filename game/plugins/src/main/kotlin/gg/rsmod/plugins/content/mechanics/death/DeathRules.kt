@@ -93,6 +93,8 @@ object DeathRules {
             gg.rsmod.plugins.content.items.osrs.OrnamentKitRules.isKit(itemId) ||
             // QUEST-LAMP (22-12): a quest lamp only works for its owner; a bought one costs points, so it is never lost.
             gg.rsmod.plugins.content.quests.foundation.StorylineLamps.isLamp(itemId) ||
+            // STORE-INHOUD-2912 (owner 29-12, the lamps: "blijven bij dood"): what comes out of the 78 Store is bound to the account.
+            itemId in gg.rsmod.plugins.content.items.store.StoreItems.ALL ||
             itemId == gg.rsmod.plugins.api.cfg.Items.DEADMANS_SKULL
 
     /** The Deadman emblems (tier 1-6) and the breach's Archaic emblem (tier 5). */
