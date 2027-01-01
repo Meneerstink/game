@@ -19,8 +19,8 @@ class SkinColoursTests {
         assertEquals("Bubblegum", SkinColours.byIndex(29)!!.name)
         assertEquals("Swamp", SkinColours.byIndex(37)!!.name)
         assertEquals(10, SkinColours.EXTRA.count { it.tier == SkinColours.Tier.MEMBER })
-        assertEquals(6, SkinColours.EXTRA.count { it.tier == SkinColours.Tier.UNLOCK })
-        assertEquals(14, SkinColours.indicesOf(SkinColours.Tier.FREE).size)
+        assertEquals(5, SkinColours.EXTRA.count { it.tier == SkinColours.Tier.UNLOCK })
+        assertEquals(15, SkinColours.indicesOf(SkinColours.Tier.FREE).size)
     }
 
     @Test
@@ -29,7 +29,19 @@ class SkinColoursTests {
         assertTrue(SkinColours.allowed(28, false, false, emptySet()))
         assertTrue(SkinColours.allowed(29, false, false, emptySet()))
         (12..21).forEach { assertFalse(SkinColours.allowed(it, false, false, emptySet())) }
-        (22..27).forEach { assertFalse(SkinColours.allowed(it, false, false, emptySet())) }
+        (listOf(22, 23) + (25..27)).forEach { assertFalse(SkinColours.allowed(it, false, false, emptySet())) }
+    }
+
+    /** Owner 1-1-2027: 'Goblin ook een gratis kleur maken'. Nothing moves: not its index, not what the bits in a save mean. */
+    @Test
+    fun `Goblin is free and the other Deadman colours keep their own bit`() {
+        assertEquals("Goblin", SkinColours.byIndex(SkinColours.GOBLIN)!!.name)
+        assertTrue(SkinColours.allowed(SkinColours.GOBLIN, member = false, legendary = false, unlocked = emptySet()))
+        val bits = mapOf(0 to "Deadman Crimson", 1 to "Revenant", 3 to "Troll Stone", 4 to "Frost Giant", 5 to "Shadow")
+        for ((bit, name) in bits) assertEquals(listOf(name), SkinColours.unlockedIn(1 shl bit).map { SkinColours.byIndex(it)!!.name })
+        assertEquals(emptySet(), SkinColours.unlockedIn(1 shl 2), "the old bit of Goblin gives no other colour")
+        assertEquals(setOf(22, 23, 25, 26, 27), SkinColours.unlockedIn(SkinColours.ALL_UNLOCKED))
+        assertEquals(emptySet(), SkinColours.unlockedIn(0))
     }
 
     @Test
@@ -37,7 +49,7 @@ class SkinColoursTests {
         (12..21).forEach { assertTrue(SkinColours.allowed(it, member = true, legendary = false, unlocked = emptySet())) }
         (12..21).forEach { assertTrue(SkinColours.allowed(it, member = false, legendary = true, unlocked = emptySet())) }
         assertTrue(SkinColours.allowed(23, false, false, setOf(23)))
-        assertFalse(SkinColours.allowed(24, true, true, setOf(23)))
+        assertFalse(SkinColours.allowed(25, true, true, setOf(23)))
     }
 
     @Test

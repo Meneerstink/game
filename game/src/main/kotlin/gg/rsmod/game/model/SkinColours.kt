@@ -19,6 +19,13 @@ object SkinColours {
     const val CACHE_COUNT = 12
     const val FIRST_EXTRA = 12
 
+    /** Once one of the six Deadman colours, free since 1-1-2027; its index and its (now unused) bit in a save stay where they are. */
+    const val GOBLIN = 24
+
+    /** The colours 22-27 have the bits 0-5 of `unlocked_skins`, whatever their tier is now: a save keeps meaning the same colours. */
+    val UNLOCK_BITS = 22..27
+    const val ALL_UNLOCKED = 0x3F
+
     val EXTRA: List<Skin> =
         listOf(
             "Toxic Pink" to Triple(56, 7, 80),
@@ -51,6 +58,7 @@ object SkinColours {
             val tier =
                 when (i) {
                     in 0..9 -> Tier.MEMBER
+                    GOBLIN - FIRST_EXTRA -> Tier.FREE // owner 1-1-2027: 'Goblin ook een gratis kleur maken'
                     in 10..15 -> Tier.UNLOCK
                     in 16..17 -> Tier.FREE
                     else -> Tier.CANDIDATE
@@ -71,6 +79,9 @@ object SkinColours {
 
     fun indicesOf(tier: Tier): List<Int> =
         (0 until CACHE_COUNT).filter { tier == Tier.FREE } + EXTRA.filter { it.tier == tier }.map { it.index }
+
+    /** The Deadman colours in an `unlocked_skins` value. */
+    fun unlockedIn(mask: Int): Set<Int> = indicesOf(Tier.UNLOCK).filter { (mask ushr (it - UNLOCK_BITS.first)) and 1 == 1 }.toSet()
 
     /**
      * Mag een speler met deze rechten huid [index] houden? Kandidaten (nog niet gekozen door de eigenaar) en indexen buiten de

@@ -46,6 +46,7 @@ class PetColoursTests {
             assertTrue(PetColours.allowed(part, crimson, nobody.copy(unlockedMask = 1)))
             assertTrue(PetColours.allowed(part, PetColours.ORIGINAL, nobody))
             assertTrue(PetColours.allowed(part, 3, nobody))
+            assertTrue(PetColours.allowed(part, SkinColours.GOBLIN, nobody))
         }
         assertTrue(PetColours.allowed(Part.BEARD, PetColours.HAIR_FIRST + 5, nobody))
         assertFalse(PetColours.allowed(Part.SKIN, PetColours.HAIR_FIRST + 5, nobody))
