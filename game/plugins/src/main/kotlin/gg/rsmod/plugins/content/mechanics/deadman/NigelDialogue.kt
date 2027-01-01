@@ -57,10 +57,10 @@ object NigelDialogue {
         "Breach monsters carry good rewards, so expect other players there. While your PvP protection lasts you cannot fight them.",
     )
 
-    /** LootKeys.kt (Skully 1,000,000 coins, max 5 keys, keys always lost on death; Skully + his chest at the Grand Exchange). */
+    /** LootKeys.kt (every kill gives a key, Skully switches them off, max 5 keys, keys always lost on death; SkullyRoster.kt). */
     val KEY_LINES = listOf(
-        "Pay Skully at the Grand Exchange and the loot of a player you kill becomes a loot key instead of a pile on the ground.",
-        "Open your keys at Skully's chest. You can hold at most five keys, and keys are always lost when you die.",
+        "When you kill a player, you get their loot as a loot key. If you would rather have it on the ground, tell Skully.",
+        "Open your keys at Skully's chest. He is at the Grand Exchange and in many banks. You can hold at most five keys, and keys are always lost when you die.",
     )
 
     /** DeadmanStarterPack.kt (11 free spaces, contents(), rollStarterSigil). */
@@ -162,9 +162,9 @@ object NigelDialogue {
         chatPlayer(picked)
         when (picked) {
             asked[0] -> {
-                chatNpc("Deadman mode is an incredibly dangerous survival game mode. Anyone can attack anyone, anywhere. Death comes at a huge cost and killing other players can be extremely lucrative.", npc = npc.id)
+                chatNpc("Deadman mode is an incredibly dangerous survival game mode. Outside the safe zones every player in your combat bracket can attack you. Death comes at a huge cost and killing other players can be extremely lucrative.", npc = npc.id)
                 chatPlayer("Lucrative, you say?")
-                chatNpc("Killing a player will earn you all of the items they had on them. For the unfortunate soul, it's quite the set-back.", npc = npc.id)
+                chatNpc("Killing a player will earn you the items they had on them. For the unfortunate soul, it's quite the set-back.", npc = npc.id)
                 chatPlayer("Wow, that is brutal!")
                 chatNpc("It is, but it is no simple task to kill someone in Deadman mode.", npc = npc.id)
                 chatNpc("Very high level guards patrol every major city and bank. They will kill anyone who has a skull. Getting yourself a kill is only half the battle.", npc = npc.id)
@@ -174,13 +174,13 @@ object NigelDialogue {
                 chatNpc("If you die to a monster when you have a PK skull you will lose all items that you have on your person.", npc = npc.id)
                 chatNpc("If you die to a monster when you do not have a PK skull you will lose all of the items on your person except for the 3 most valuable. You will not lose experience or any items from your bank.", npc = npc.id)
             }
-            asked[2] -> chatNpc("When you kill a player you will receive any items they have on their person.", npc = npc.id)
+            asked[2] -> chatNpc("When you kill a player you will receive the items they have on their person. Of a stack, such as coins or runes, you receive 80%.", npc = npc.id)
             asked[3] -> chatNpc("You can protect up to 10 items by placing them in your safe deposit box. Items in your safe deposit box will never be lost. Remember that you can only place 10 single items into your safe deposit box, no stacks.", npc = npc.id)
             SIGILS -> serverAnswer(SIGIL_LINES, npc.id)
             BREACHES -> serverAnswer(BREACH_LINES, npc.id)
             KEYS -> serverAnswer(KEY_LINES, npc.id)
             STARTER_PACK -> serverAnswer(STARTER_PACK_LINES, npc.id)
-            asked[4] -> chatNpc("Safe zones are areas patrolled by very high level guards which can be found in various places across the map. The guards watch out for any player with a PK skull and will attack them if they're spotted. It is still possible to be attacked inside safe zones but the person doing the attacking will not stand a chance of making it out alive.", npc = npc.id)
+            asked[4] -> chatNpc("Safe zones are areas patrolled by very high level guards which can be found in various places across the map. The guards watch out for any player with a PK skull and will attack them if they're spotted. Players cannot attack each other inside safe zones.", npc = npc.id)
         }
         return true
     }
