@@ -18,7 +18,6 @@ import gg.rsmod.plugins.content.bosses.guardians.GuardiansFight
 import gg.rsmod.plugins.content.cmd.TestLib
 import gg.rsmod.plugins.content.cmd.TestSpawnRegistry
 import gg.rsmod.plugins.content.drops.DropTableFactory
-import gg.rsmod.plugins.content.mechanics.photo.PhotoBosses
 import gg.rsmod.plugins.content.quests.tab.DropSources
 import gg.rsmod.plugins.content.skills.slayer.SlayerFreePass
 import gg.rsmod.plugins.content.skills.slayer.SlayerSuperiors
@@ -110,8 +109,10 @@ object AdminMonsters {
     internal fun build(defs: List<NpcDef>, combat: Set<Int>, drops: Set<Int>, slayer: (Int) -> Boolean): List<Entry> {
         val listed = defs.filter { def ->
             val name = def.name.trim()
-            name.isNotEmpty() && !name.equals("null", ignoreCase = true) && !name.contains('<') && def.isAttackable() &&
-                def.options.none { it.equals("Pick-up", ignoreCase = true) } && (def.combatLevel > 0 || def.id in combat && def.id in drops) && !isDead(def, combat, drops)
+            val raid = AdminBossPlaces.isRaid(def.id, name)
+            name.isNotEmpty() && !name.equals("null", ignoreCase = true) && (raid || !name.contains('<')) && def.isAttackable() &&
+                def.options.none { it.equals("Pick-up", ignoreCase = true) } && (raid || def.combatLevel > 0 || def.id in combat && def.id in drops) &&
+                (raid || !isDead(def, combat, drops))
         }
         // One name and level is often many ids: the one that drops, then the one with stats, then the oldest.
         val best = listed.groupBy { "${it.id >= FIRST_OSRS_ID}|${it.name.trim().lowercase()}|${it.combatLevel}" }.values.map { same ->
@@ -119,7 +120,7 @@ object AdminMonsters {
         }
         return best.sortedWith(compareByDescending<NpcDef> { it.combatLevel }.thenBy { it.name.trim().lowercase() }.thenBy { it.id }).map { def ->
             val category = when {
-                def.name.trim().lowercase() in DropSources.BOSS_NAMES -> Category.BOSSES
+                def.name.trim().lowercase() in DropSources.BOSS_NAMES || AdminBossPlaces.isRaid(def.id, def.name) -> Category.BOSSES
                 slayer(def.id) -> Category.SLAYER
                 else -> kind(def.name)
             }
@@ -129,7 +130,7 @@ object AdminMonsters {
 
     /** Nothing in this server knows how it fights, or it lived in Daemonheim: Dungeoneering is out of the game (owner 2026-10-11). */
     private fun isDead(def: NpcDef, combat: Set<Int>, drops: Set<Int>): Boolean =
-        def.id !in drops && def.name.trim().lowercase() !in DropSources.BOSS_NAMES && (def.id !in combat || DUNGEONEERING.any { def.id in it })
+        def.id !in drops && def.name.trim().lowercase().let { it !in DropSources.BOSS_NAMES && it !in AdminBossPlaces.TABLE } && (def.id !in combat || DUNGEONEERING.any { def.id in it })
 
     private val DUNGEONEERING = listOf(9_725..10_985, 11_086..11_225, 11_708..12_100, 12_436..13_023)
 
@@ -237,18 +238,17 @@ object AdminMonsters {
             return
         }
         SlayerFreePass.give(player)
+        if (AdminBossPlaces.toRaid(player, id, def.name)) return
         val places = places(homes(world, def))
         if (places.isEmpty()) {
-            FIGHT_STARTS[def.name.trim().lowercase()]?.let { start ->
+            (FIGHT_STARTS[def.name.trim().lowercase()] ?: AdminBossPlaces.DOORS[def.name.trim().lowercase()])?.let { start ->
                 AdminItems.teleport(player, start)
                 AdminItems.tell(player, "Teleported to where the fight with ${def.name} starts.")
                 openDoor(player, def.name.trim().lowercase())
                 return
             }
             if (toFollower(player, def.name)) return
-            // Raid bosses only exist in a raid: the Photo Studio opens one of his own.
-            val raid = PhotoBosses.ALL.firstOrNull { it.tile == null && it.label.substringAfter(": ").equals(def.name.trim(), ignoreCase = true) }
-            if (raid == null || !PhotoBosses.teleport(player, raid.key)) AdminItems.tell(player, "${def.name} has no place in the world: it only comes in a quest, a raid or a fight of its own. You can spawn it.")
+            bringUp(player, def)
             return
         }
         val at = player.attr[PLACE]?.takeIf { it.first == id }?.let { (it.second + 1) % places.size } ?: 0
@@ -259,6 +259,37 @@ object AdminMonsters {
         AdminItems.tell(player, "Teleported to ${def.name}${if (places.size > 1) ", place ${at + 1} of ${places.size}: choose it again for the next place" else ""}.")
         if (isWyrm(def)) AdminItems.tell(player, "Investigate the mound and the ${def.name} comes up.")
         if (comesFrom(def).isNotEmpty()) AdminItems.tell(player, "${def.name} only comes up now and then when these monsters are killed.")
+    }
+
+    /**
+     * Owner 1-1-2027 "alle quest bosses ... ik moet overal na toe kunnen teleporteren": a monster that only comes in a quest. To its place out of the
+     * table, or to an empty arena when no source gives one, and it comes up there; what an earlier click brought up there is used again.
+     */
+    private fun bringUp(player: Player, def: NpcDef) {
+        val world = player.world
+        val size = def.size.coerceAtLeast(1)
+        val known = AdminBossPlaces.TABLE[def.name.trim().lowercase()]?.tile
+        for (home in listOfNotNull(known, AdminBossPlaces.ARENA)) {
+            spawned.removeIf { !world.npcs.contains(it) }
+            val up = spawned.firstOrNull { it.id == def.id && !it.isDead() && it.tile.height == home.height && it.tile.isWithinRadius(home, TOGETHER) }
+            val at = up?.tile ?: (sequenceOf(home) + around(home, size)).firstOrNull { to -> body(to, size).all { TestLib.standable(world, it) } } ?: continue
+            val taken = body(at, size).toSet()
+            val spot = around(at, 1).firstOrNull { it !in taken && TestLib.standable(world, it) } ?: continue
+            if (up == null) {
+                if (spawned.size >= MAX_ALIVE) return AdminItems.tell(player, "There are already $MAX_ALIVE spawned monsters. Remove them first.")
+                val npc = Npc(def.id, at, world)
+                npc.respawnOverride = false
+                npc.walkRadius = 5
+                if (!world.spawn(npc)) continue
+                spawned += npc
+                lastClick = listOf(npc)
+                TestSpawnRegistry.trackNpc(npc)
+            }
+            AdminItems.teleport(player, spot)
+            AdminItems.tell(player, if (home == known) "Teleported to where ${def.name} belongs, it comes up now." else "${def.name} has no place in this game: it comes up in the arena under the Champions' Guild.")
+            return
+        }
+        AdminItems.tell(player, "No room for ${def.name} at its place. You can spawn it here.")
     }
 
     /** What the door of this fight asks for: the locks of Obor, Bryophyta and the Slayer Tower roof are open, and the key or totem is in the backpack. */
