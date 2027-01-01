@@ -36,7 +36,6 @@ spawn_npc(
     direction = Direction.NORTH,
     static = false,
 ) // Spider
-spawn_npc(npc = 2085, x = 3231, z = 9609, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Kazgar
 
 spawn_item(item = Items.BUCKET, 1, 3216, 9625, 0)
 spawn_item(item = Items.CABBAGE, 1, 3217, 9622, 0)

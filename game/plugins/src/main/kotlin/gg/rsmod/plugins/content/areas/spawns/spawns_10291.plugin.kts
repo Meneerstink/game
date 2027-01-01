@@ -38,7 +38,6 @@ spawn_npc(
 ) // Butler Jones
 spawn_npc(npc = 7574, x = 2592, z = 3264, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Larry
 spawn_npc(npc = 7580, x = 2597, z = 3265, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Chief Zookeeper
-spawn_npc(npc = 8345, x = 2573, z = 3321, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Lucien
 spawn_npc(npc = 8468, x = 2574, z = 3321, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Local thug
 spawn_npc(npc = Npcs.AEMAD, x = 2613, z = 3294, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Aemad
 spawn_npc(

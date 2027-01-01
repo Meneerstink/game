@@ -5,6 +5,7 @@ import com.google.common.collect.Multimap
 import gg.rsmod.game.Server
 import gg.rsmod.game.event.Event
 import gg.rsmod.game.model.SimplePolygonArea
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.COMMAND_ARGS_ATTR
 import gg.rsmod.game.model.attr.COMMAND_ATTR
@@ -715,9 +716,28 @@ class PluginRepository(
      * [KotlinPlugin]s.
      */
     private fun spawnEntities() {
+        dropDoubleNpcSpawns()
         npcSpawns.forEach { npc -> world.spawn(npc) }
         objSpawns.forEach { obj -> world.spawn(obj) }
         itemSpawns.forEach { item -> world.spawn(item) }
+    }
+
+    /**
+     * NPC-DUBBEL-0101: two files that each put the same npc on the same tile gave two of him (41 bankers, the dragons of the Forthos Dungeon).
+     * One stays: the one that stands still when there is one (a banker behind his booth), else the first.
+     */
+    internal fun dropDoubleNpcSpawns(): Int {
+        val before = npcSpawns.size
+        val kept = LinkedHashMap<Pair<Int, Tile>, Npc>()
+        npcSpawns.forEach { npc ->
+            val key = npc.id to npc.tile
+            val first = kept[key]
+            if (first == null || (npc.static && !first.static)) kept[key] = npc
+        }
+        npcSpawns.clear()
+        npcSpawns.addAll(kept.values)
+        if (npcSpawns.size < before) logger.info("Npc spawns: {} doubles on the same tile left out.", before - npcSpawns.size)
+        return before - npcSpawns.size
     }
 
     /**

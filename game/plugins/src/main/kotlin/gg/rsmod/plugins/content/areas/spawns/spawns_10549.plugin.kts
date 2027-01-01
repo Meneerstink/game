@@ -267,15 +267,6 @@ spawn_npc(
     static = false,
 ) // Ticket Merchant
 spawn_npc(
-    npc = Npcs.TICKET_MERCHANT,
-    x = 2659,
-    z = 3431,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Ticket Merchant
-spawn_npc(
     npc = Npcs.TOWER_ADVISOR_687,
     x = 2666,
     z = 3427,

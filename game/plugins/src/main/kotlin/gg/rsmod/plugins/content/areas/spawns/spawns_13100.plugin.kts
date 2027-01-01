@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.areas.spawns
 
-spawn_npc(npc = 2002, x = 3315, z = 2849, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Wanderer
 spawn_npc(npc = 5283, x = 3290, z = 2819, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Osman
 spawn_npc(
     npc = Npcs.BILLY_GOAT_4935,

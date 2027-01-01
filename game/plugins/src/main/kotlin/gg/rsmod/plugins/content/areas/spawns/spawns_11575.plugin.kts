@@ -34,7 +34,6 @@ spawn_npc(npc = Npcs.SOLDIER_1065, x = 2906, z = 3540, walkRadius = 5, direction
 spawn_npc(npc = Npcs.SOLDIER_1066, x = 2892, z = 3532, direction = Direction.EAST)
 spawn_npc(npc = Npcs.SOLDIER_1067, x = 2893, z = 3533, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.SOLDIER_1068, x = 2894, z = 3532, direction = Direction.WEST)
-spawn_npc(npc = Npcs.EADBURG, x = 2897, z = 3569, walkRadius = 5, direction = Direction.NORTH_WEST)
 spawn_npc(npc = Npcs.EADBURG, x = 2893, z = 3565, walkRadius = 5, direction = Direction.NORTH_WEST)
 spawn_npc(npc = Npcs.ARCHER_1073, x = 2900, z = 3549, walkRadius = 3, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.ARCHER_1074, x = 2897, z = 3549, walkRadius = 3, direction = Direction.SOUTH)

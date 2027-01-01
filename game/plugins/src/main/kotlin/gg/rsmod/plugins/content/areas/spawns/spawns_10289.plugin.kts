@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.areas.spawns
 
-spawn_npc(npc = 258, x = 2569, z = 3199, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Lady Servil added by jazneta
 spawn_npc(npc = 7541, x = 2567, z = 3199, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Justin Servil added by jazneta
 spawn_npc(npc = 7533, x = 2568, z = 3199, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Jeremy Servil added by jazneta
 spawn_npc(npc = 265, x = 2616, z = 3167, height = 0, walkRadius = 0, direction = Direction.EAST, static = true) // Jeremy Servil: stays behind Prison door 80 so he is spoken to through the bars (QUESTS-VOLLEDIG 12)
