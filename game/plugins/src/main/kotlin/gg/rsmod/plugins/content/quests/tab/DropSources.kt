@@ -917,6 +917,8 @@ object DropSources {
             override fun channelFlush() = Unit
             override fun channelClose() = Unit
         }
+        // Tables that ask where the player stands fell out of the list without one (live, release 20270101-090514).
+        nobody.tile = gg.rsmod.game.model.Tile(3222, 3218, 0)
         all(nobody)
         CollectionLogPages.all(nobody)
         warmUp(nobody)
