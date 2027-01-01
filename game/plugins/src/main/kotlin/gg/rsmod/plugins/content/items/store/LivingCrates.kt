@@ -198,7 +198,9 @@ object LivingCrates {
                 player.forceChat("NO WAY!!")
                 if (crate == Crate.RICH) npc.forceChat("My bow... MY BOW!")
             }
-            it.wait(3)
+            // The movement ends with the box folding away (four ticks); still standing there after it, he would pop up again.
+            it.wait(2)
+            remove(player, npc)
             if (crate == Crate.RICH) say(it, crate, "Tell the others I was rich.")
             if (crate == Crate.COLD && drawn.pet != null) say(it, crate, "Fine, take the pet. It keeps licking me anyway.")
             player.playSound(APPEAR)
