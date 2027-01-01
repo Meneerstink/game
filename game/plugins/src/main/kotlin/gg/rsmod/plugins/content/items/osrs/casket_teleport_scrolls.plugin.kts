@@ -11,9 +11,13 @@ import gg.rsmod.plugins.content.magic.teleport
  * consumed only once the teleport is allowed.
  */
 
-CasketTeleportScrolls.REFUSALS.forEach { (scroll, message) ->
+CasketTeleportScrolls.GATED.forEach { (scroll, gate) ->
     on_item_option(item = scroll, option = "Teleport") {
-        player.message(message)
+        if (gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, gate.quest)) {
+            scrollTeleport(scroll, gate.destination, TeleportType.TAB)
+        } else {
+            player.message(gate.refusal)
+        }
     }
 }
 

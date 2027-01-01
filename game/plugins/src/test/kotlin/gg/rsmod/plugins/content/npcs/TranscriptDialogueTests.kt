@@ -136,6 +136,8 @@ class TranscriptDialogueTests {
         assertEquals("little city woman?", her("little city [man/woman/person]?"))
         assertEquals("She says she's looking for her quest!", her("[He/She] says [he's/she's] looking for [his/her] quest!"))
         assertEquals("You want help, JalYt-Ket-Anudd?", him("You want help, [Title]-[Caste]-Player?"))
+        assertEquals("you're in sector one,", him("you're in sector [one/two/three/four/five/six],"))
+        assertEquals("Are you not JalYt-Ket?", him("Are you not [Title]-[Caste]?"))
         assertEquals("a real menu line stays", "[Previous options]", him("[Previous options]"))
     }
 
@@ -153,5 +155,33 @@ class TranscriptDialogueTests {
         }
         root.entrySet().forEach { (id, row) -> walk(id, row.asJsonObject["nodes"]) }
         assertTrue(left.distinct().take(20).joinToString("\n"), left.all { "Fight Pits champion" in it })
+    }
+
+    @Test
+    fun `no npc reads the notes of the wiki editors aloud`() {
+        // NPC-REGIETEKST-0101: Dr Harlow said "(If the player has a beer in backpack:)", Beefy Bill offered "{{tact|opens=Beefy Bill's Supplies}}" and
+        // the shopkeepers "[Leave]"; what belonged under such a line was lost. 148 npcs had one.
+        val note = Regex("(?i)\\{\\{|}}|^\\((if|before|after|dialogue|conversation|end of|same as|with|without|only|otherwise|continues)\\b|^\\(.*\\b(opens?|dialogues?:?)\\.?\\)$|^\\[leave]$|task system")
+        val left = ArrayList<String>()
+        fun walk(id: String, nodes: JsonArray) {
+            nodes.forEach { el ->
+                val n = el.asJsonObject
+                n["x"]?.asString?.let { if (n["t"].asString != "open" && note.containsMatchIn(it)) left += "$id $it" }
+                n["b"]?.asJsonArray?.forEach { walk(id, it.asJsonArray[2].asJsonArray) }
+                n["o"]?.asJsonArray?.forEach { c ->
+                    if (n["t"].asString == "opt") {
+                        if (note.containsMatchIn(c.asJsonArray[0].asString)) left += "$id option ${c.asJsonArray[0].asString}"
+                        walk(id, c.asJsonArray[1].asJsonArray)
+                    } else {
+                        walk(id, c.asJsonArray)
+                    }
+                }
+            }
+        }
+        root.entrySet().forEach { (id, row) -> walk(id, row.asJsonObject["nodes"].asJsonArray) }
+        assertTrue("${left.size}: " + left.take(25).joinToString("\n"), left.isEmpty())
+        val harlow = root["756"].asJsonObject["nodes"].toString()
+        assertTrue("Dr Harlow takes the beer", harlow.contains("lacks_item:1917") && harlow.contains("has_item:1917") && harlow.contains("Cheersh, matey."))
+        assertTrue("Beefy Bill opens his shop", root["246"].asJsonObject["nodes"].toString().contains("\"t\":\"open\""))
     }
 }

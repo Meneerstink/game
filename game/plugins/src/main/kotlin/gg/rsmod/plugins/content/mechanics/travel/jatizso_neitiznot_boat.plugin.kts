@@ -39,6 +39,7 @@ fun sail(
 }
 
 on_npc_option(Npcs.MORD_GUNNARS, "Travel-Jatizso") {
+    if (!FremennikPassage.open(player)) return@on_npc_option
     sail(player, jatizsoTile)
 }
 
@@ -47,6 +48,7 @@ on_npc_option(Npcs.MORD_GUNNARS_5482, "Travel-Rellekka") {
 }
 
 on_npc_option(Npcs.MARIA_GUNNARS_5508, "Travel-Neitiznot") {
+    if (!FremennikPassage.open(player)) return@on_npc_option
     sail(player, neitiznotTile)
 }
 

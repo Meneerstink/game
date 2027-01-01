@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.areas.spawns
 
-spawn_npc(npc = 2020, x = 3503, z = 3477, height = 0, direction = Direction.SOUTH, static = true) // Stranger
 spawn_npc(npc = 8274, x = 3511, z = 3509, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Mazchna
 spawn_npc(
     npc = Npcs.ALEXIS,

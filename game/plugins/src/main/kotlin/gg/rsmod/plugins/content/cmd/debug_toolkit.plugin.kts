@@ -1251,7 +1251,8 @@ gg.rsmod.game.CommandServerCommands.handlers["botfresh"] = { w, a ->
             bot.attr[qc.COHORT] = qc.ARMAGEDDON
             // A bot logs in as level 126, which already recorded the highest bracket and mirrored every quest of the photo as done.
             bot.attr.remove(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.REACHED)
-            bot.setVarp(gg.rsmod.plugins.api.cfg.Varps.HEROES_QUEST_PROGRESS, 0)
+            val photo = gg.rsmod.plugins.content.quests.foundation.QuestBrackets.PHOTO_SLOTS
+            gg.rsmod.plugins.content.quests.QuestList.ENTRIES.filter { it.slot in photo }.forEach { it.progress.reset(bot) }
         }
         gg.rsmod.plugins.content.quests.QuestStatus.sync(bot)
         "bot ${bot.username} fresh account, cohort ${bot.attr[qc.COHORT]}"

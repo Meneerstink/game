@@ -5,7 +5,7 @@ package gg.rsmod.plugins.content.npcs
  * "You can trust me, [player name]."). The transcripts write what differs per player between brackets: the name, and the two forms
  * of a word that follows the character ("[sir/madam]", "[lass/lad]", in either order).
  *
- * A bracket this does not know stays as it is: "[Leave]" and "[Previous options]" are real menu lines.
+ * A bracket without a choice in it stays as it is: "[Previous options]" is a real menu line.
  */
 object TranscriptWords {
     private val SPOT = Regex("""\[([^\[\]]+)]""")
@@ -14,7 +14,7 @@ object TranscriptWords {
     private val FEMALE =
         setOf(
             "madam", "lady", "miss", "missus", "m'lady", "m'laddy", "milady", "ma'am", "lass", "lassy", "woman", "girl", "sister", "heroine",
-            "love", "her", "she", "she's", "herself", "good lady",
+            "love", "her", "she", "she's", "herself", "good lady", "mistress",
         )
 
     private val MALE =
@@ -23,7 +23,7 @@ object TranscriptWords {
             "he", "he's", "himself", "fine fellow",
         )
 
-    private val NAMES = setOf("player name", "fremennik name", "fremennik name/player")
+    private val NAMES = setOf("player name", "fremennik name", "fremennik name/player", "name")
 
     fun fill(
         text: String,
@@ -36,6 +36,8 @@ object TranscriptWords {
             text
                 .replace(Regex("""\[(Title|Race)]-\[Caste]-Player\b"""), "JalYt-Ket-$name".escaped())
                 .replace(Regex("""\[TzHaar caste]-Player\b"""), "JalYt-Ket-$name".escaped())
+                .replace(Regex("""\[(Title|Race)]-\[Caste]"""), "JalYt-Ket")
+                .replace("[TzHaar caste]", "JalYt")
         return SPOT.replace(tzhaar) { m -> word(m.groupValues[1], name, female) ?: m.value }
     }
 
@@ -49,7 +51,8 @@ object TranscriptWords {
         val forms = spot.split('/').map { it.trim() }
         val his = forms.firstOrNull { it.lowercase() in MALE }
         val hers = forms.firstOrNull { it.lowercase() in FEMALE }
-        if (his == null || hers == null) return null
+        // "[one/two/three]", "[new/old]": what the page leaves open and nobody keeps track of here is its first form, never the brackets.
+        if (his == null || hers == null) return forms.first()
         return if (female) hers else his
     }
 

@@ -1,6 +1,5 @@
 package gg.rsmod.plugins.content.areas.spawns
 
-spawn_npc(npc = 664, x = 3281, z = 3403, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Family Crest Quest: Dimitheis
 spawn_npc(npc = 1732, x = 3309, z = 3453, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Tolna
 spawn_npc(npc = 3638, x = 3309, z = 3453, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Launa
 spawn_npc(

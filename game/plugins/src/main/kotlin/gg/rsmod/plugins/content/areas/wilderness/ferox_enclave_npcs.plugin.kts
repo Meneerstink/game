@@ -21,8 +21,6 @@ spawn_npc(npc = Npcs.FEROX, x = 3128, z = 3636, walkRadius = 4, direction = Dire
 spawn_npc(npc = Npcs.SISTER_SCAROPHIA, x = 3128, z = 3636, walkRadius = 4, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.SIGISMUND, x = 3135, z = 3622, walkRadius = 4, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.ZAMORAKIAN_ACOLYTE, x = 3135, z = 3636, walkRadius = 4, direction = Direction.SOUTH)
-spawn_npc(npc = Npcs.ZAMORAKIAN_ACOLYTE_14380, x = 3135, z = 3636, walkRadius = 4, direction = Direction.SOUTH)
-spawn_npc(npc = Npcs.ZAMORAKIAN_ACOLYTE_14381, x = 3135, z = 3636, walkRadius = 4, direction = Direction.SOUTH)
 spawn_npc(npc = Npcs.SKULLY, x = 3139, z = 3626, walkRadius = 0, direction = Direction.SOUTH)
 // Owner 2026-09-23: nobody may walk through any Skully - his tile is solid like the bank Skullys (SkullyRoster.blockTile).
 on_world_init { gg.rsmod.plugins.content.mechanics.pvp.SkullyRoster.blockTile(world, Tile(3139, 3626, 0)) }

@@ -360,6 +360,10 @@ object PohFurnitureUse {
         index: Int,
     ) {
         val spell = DESTINATIONS[index].spell
+        gg.rsmod.plugins.content.magic.teleports.TeleportQuests.refusal(player, spell)?.let {
+            player.message(it)
+            return
+        }
         player.canTeleport(TeleportType.MODERN) {
             player.moveTo(gg.rsmod.game.model.collision.Landing.pick(player.world.collision, spell.endArea))
         }
@@ -461,6 +465,10 @@ object PohFurnitureUse {
         val dest = offered[rows.indexOf(picked)]
         if (player.skills.getCurrentLevel(Skills.MAGIC) < dest.level) {
             task.messageBox("You need a Magic level of ${dest.level} to direct a portal to ${dest.name}.")
+            return
+        }
+        gg.rsmod.plugins.content.magic.teleports.TeleportQuests.refusal(player, dest.spell)?.let {
+            task.messageBox(it)
             return
         }
         val runes = dest.runes.map { (id, qty) -> Item(id, qty * PORTAL_RUNES) }

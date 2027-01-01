@@ -24,6 +24,8 @@ val miscellaniaTile = Tile(2581, 3847, 0)
 
 // Deadman (OSRS Wiki): non-teleport transport always opens the 7-second timer interface first.
 on_npc_option(Npcs.SAILOR, "Travel-Miscellania") {
+    // OSRS Wiki "Miscellania": "Using this boat requires the completion of the quest The Fremennik Trials" (as fairy ring CIP asks here).
+    if (!FremennikPassage.open(player)) return@on_npc_option
     DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
         player.teleport(miscellaniaTile.transform(1, 0), TeleportType.MODERN)
     }

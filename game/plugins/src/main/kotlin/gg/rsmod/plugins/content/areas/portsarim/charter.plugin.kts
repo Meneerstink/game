@@ -77,6 +77,7 @@ fun sail(
 enumValues<Ports>().forEach { port ->
     if (port.component == -1) return@forEach
     on_button(interfaceId = CHARTER_SELECTION_INTERFACE, port.component) {
+        if (!port.isOpenTo(player)) return@on_button
         val destination = port.destination.find { player.tile.isWithinRadius(it.tile, 50) } ?: return@on_button
         if (player.inventory.getItemCount(Items.COINS_995) < destination.cost) {
             player.closeInterface(InterfaceDestination.MAIN_SCREEN)
@@ -508,8 +509,7 @@ fun openSailInterface(player: Player) {
     player.setComponentHidden(CHARTER_SELECTION_INTERFACE, component = 32, hidden = true)
     enumValues<Ports>().forEach { port ->
         val destination = port.destination.find { player.tile.isWithinRadius(it.tile, 50) }
-        val quest = if (port.questReq != null) port.questReq?.let { player.finishedQuest(it) } else true
-        if (destination != null && quest == true) {
+        if (destination != null && port.isOpenTo(player)) {
             player.setComponentHidden(
                 interfaceId = CHARTER_SELECTION_INTERFACE,
                 component = port.component,

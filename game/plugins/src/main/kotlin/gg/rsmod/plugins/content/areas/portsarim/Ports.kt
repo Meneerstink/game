@@ -1,7 +1,8 @@
 package gg.rsmod.plugins.content.areas.portsarim
 
 import gg.rsmod.game.model.Tile
-import gg.rsmod.plugins.content.quests.Quest
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.content.quests.QuestStatus
 
 /**
  * @author raynna
@@ -24,7 +25,7 @@ enum class Ports(
     val component: Int = -1,
     val tile: Tile,
     val charter: CharterType,
-    val questReq: Quest? = null,
+    val questReq: String? = null,
     vararg val destination: Destinations,
 ) {
     ENTRANA_MONKS(
@@ -102,7 +103,7 @@ enum class Ports(
         component = 31,
         tile = MOS_LE_HARMLESS_TILE,
         charter = CharterType.FADE_TO_BLACK,
-        questReq = null, // TODO CavinFever.slot add quest slot, usage: questReq = CabinFeber,
+        questReq = "Cabin Fever", // OSRS Wiki "Charter ship": the quest of each gated port
         Destinations.BRIMHAVEN_TO_MOS_LE_HARMLESS,
         Destinations.CATHERBY_TO_MOS_LE_HARMLESS,
         Destinations.KARAMJA_TO_MOS_LE_HARMLESS,
@@ -170,7 +171,7 @@ enum class Ports(
         component = 33,
         tile = OO_GLOG_TILE,
         charter = CharterType.FADE_TO_BLACK,
-        questReq = null, // TODO AsAFirstResort.slot add quest slot
+        questReq = "As a First Resort",
         Destinations.BRIMHAVEN_TO_OO_GLOG,
         Destinations.CATHERBY_TO_OO_GLOG,
         Destinations.KARAMJA_TO_OO_GLOG,
@@ -202,7 +203,7 @@ enum class Ports(
         component = 23,
         tile = PORT_TYRAS_TILE,
         charter = CharterType.FADE_TO_BLACK,
-        questReq = null, // TODO Regicide.slot add quest slot
+        questReq = "Regicide",
         Destinations.BRIMHAVEN_TO_PORT_TYRAS,
         Destinations.CATHERBY_TO_PORT_TYRAS,
         Destinations.KARAMJA_TO_PORT_TYRAS,
@@ -218,7 +219,7 @@ enum class Ports(
         component = 26,
         tile = SHIPYARD_TILE,
         charter = CharterType.FADE_TO_BLACK,
-        questReq = null, // TODO TheGrandTree.slot add quest slot
+        questReq = "The Grand Tree",
         Destinations.BRIMHAVEN_TO_SHIPYARD,
         Destinations.CATHERBY_TO_SHIPYARD,
         Destinations.KARAMJA_TO_SHIPYARD,
@@ -228,4 +229,8 @@ enum class Ports(
         Destinations.PORT_TYRAS_TO_SHIPYARD,
         Destinations.OO_GLOG_TO_SHIPYARD,
     ),
+    ;
+
+    /** OSRS Wiki "Charter ship": a gated port is only offered once its quest is done. */
+    fun isOpenTo(player: Player): Boolean = questReq == null || QuestStatus.isCompleted(player, questReq)
 }

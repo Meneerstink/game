@@ -27,10 +27,22 @@ class OsrsCasketTeleportScrollsImportTests {
                 Items.IORWERTH_CAMP_TELEPORT to "You need to complete the Regicide quest before you can teleport to Tirannwn.",
                 Items.MOS_LEHARMLESS_TELEPORT to "You need to complete the Cabin Fever quest before you can teleport to Mos Le'harmless.",
             ),
-            CasketTeleportScrolls.REFUSALS,
+            CasketTeleportScrolls.GATED.mapValues { it.value.refusal },
         )
-        assertTrue((CasketTeleportScrolls.DESTINATIONS.keys intersect CasketTeleportScrolls.REFUSALS.keys).isEmpty(), "one handler per scroll")
-        assertEquals(9, (CasketTeleportScrolls.DESTINATIONS.keys + CasketTeleportScrolls.REFUSALS.keys).size)
+        assertTrue((CasketTeleportScrolls.DESTINATIONS.keys intersect CasketTeleportScrolls.GATED.keys).isEmpty(), "one handler per scroll")
+        assertEquals(9, (CasketTeleportScrolls.DESTINATIONS.keys + CasketTeleportScrolls.GATED.keys).size)
+    }
+
+    @Test
+    fun `every gated scroll and port asks a quest of the quest list and the scrolls land on the wiki map square`() {
+        val names = gg.rsmod.plugins.content.quests.QuestList.ENTRIES.map { it.name }.toSet()
+        val gates = CasketTeleportScrolls.GATED
+        gates.values.forEach { assertTrue(it.quest in names, it.quest) }
+        gg.rsmod.plugins.content.areas.portsarim.Ports.values().mapNotNull { it.questReq }.forEach { assertTrue(it in names, it) }
+        assertEquals(CasketTeleportScrolls.Destination(2194, 3258, 2), gates.getValue(Items.IORWERTH_CAMP_TELEPORT).destination)
+        assertEquals(CasketTeleportScrolls.Destination(2094, 3913, 2), gates.getValue(Items.LUNAR_ISLE_TELEPORT).destination)
+        assertEquals(CasketTeleportScrolls.Destination(3488, 3288, 2), gates.getValue(Items.MORTTON_TELEPORT).destination)
+        assertEquals(CasketTeleportScrolls.Destination(3701, 2996, 2), gates.getValue(Items.MOS_LEHARMLESS_TELEPORT).destination)
     }
 
     @Test
