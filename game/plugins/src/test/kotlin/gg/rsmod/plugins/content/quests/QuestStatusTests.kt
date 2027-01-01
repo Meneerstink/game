@@ -197,6 +197,22 @@ class QuestStatusTests {
         assertFalse(QuestStatus.hasAllQuestPoints(account.player))
     }
 
+    /** Every way to a place asks the quest of its teleport spell, or its port (1-1-2027: the house portals, the tablets and the boats did not). */
+    @Test
+    fun `teleports and ports ask their own quest and nothing else`() {
+        val spells = gg.rsmod.plugins.content.magic.teleports.TeleportSpell.values().toList()
+        val quests = gg.rsmod.plugins.content.magic.teleports.TeleportQuests
+        val ports = gg.rsmod.plugins.content.areas.portsarim.Ports.values().toList()
+        val fresh = Account(isNew = true, cohort = null).player
+        val locked = spells.filter { quests.refusal(fresh, it) != null }.map { it.name }
+        assertTrue("ARDOUGNE" in locked && "APE_ATOLL" in locked && "GHORROCK" in locked && "MOONCLAN" in locked, locked.toString())
+        assertFalse("VARROCK" in locked || "CAMELOT" in locked || "WATCHTOWER" in locked, locked.toString())
+        assertEquals(listOf("PORT_TYRAS", "SHIPYARD"), ports.filter { !it.isOpenTo(fresh) }.map { it.name }, "the quests of these two wait for a bracket")
+        val old = Account(isNew = false).player
+        assertTrue(quests.refusal(old, gg.rsmod.plugins.content.magic.teleports.TeleportSpell.ARDOUGNE) == null)
+        assertTrue(ports.all { it.isOpenTo(old) })
+    }
+
     /** DMM-ARMAGEDDON D7 (owner 20-11-2026): an account made today sees the photo's quests not started until their bracket. */
     @Test
     fun `an account made today has the photo's later quests not started and the rest of the list completed`() {

@@ -8,8 +8,8 @@ import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 /*
  * Rellekka <-> Waterbirth Island (Dagannoth Kings) with Jarvald. The Rellekka Jarvald is transform npc 2435 (varbit 814 = varp 520 bit
  * 13): 0 shows 2436 (Talk-to only), 1 shows 2437 with "Travel-Waterbirth". Nothing set the bit and neither travel option was bound, so
- * Waterbirth Island had no way in. OSRS Wiki "Jarvald": the trip costs 1,000 coins before The Fremennik Trials (quests are parked here,
- * so always 1,000); the return is free. Lines from OSRS Wiki "Transcript:Jarvald". Arrival tiles beside each Jarvald: ADAPTED.
+ * Waterbirth Island had no way in. OSRS Wiki "Jarvald": the trip costs 1,000 coins before The Fremennik Trials and nothing
+ * after it; the return is free. Lines from OSRS Wiki "Transcript:Jarvald". Arrival tiles beside each Jarvald: ADAPTED.
  */
 val JARVALD_TRAVEL_VARBIT = 814
 val WATERBIRTH_FEE = 1_000
@@ -22,6 +22,12 @@ on_login {
 
 on_npc_option(npc = Npcs.JARVALD_2437, option = "travel-waterbirth") {
     player.queue {
+        if (gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, FremennikPassage.QUEST)) {
+            // Transcript:Jarvald "After The Fremennik Trials": no fee and no warning for an outerlander.
+            chatNpc("Of course, ${player.username}! Your presence is more than welcome on this cull! You wish to leave now?", facialExpression = FacialExpression.CALM_TALK)
+            if (options("YES", "NO") == 1) voyage(player, WATERBIRTH, null, -1, 0)
+            return@queue
+        }
         chatNpc("I will allow you to escort us, but you must pay me a sum of money first.", facialExpression = FacialExpression.CALM_TALK)
         chatNpc("Let us say... 1,000 coins. Payable in advance, of course.", facialExpression = FacialExpression.CALM_TALK)
         if (options("YES", "NO") != 1) return@queue

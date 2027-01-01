@@ -8,10 +8,8 @@ import gg.rsmod.plugins.api.cfg.Items
  *
  * - Destinations: the wiki item page map square (centre x, z and radius), e.g. Digsite teleport `{{Map|3325,3412|r=2}}`. PROVISIONAL landing
  *   area: the map marks the arrival square, not an exact tile; landing avoids tiles holding an interactable object.
- * - Gated scrolls: "Attempting to use the scroll without meeting the requirements displays the game message" (wiki). Lunar Diplomacy,
- *   Regicide and Cabin Fever are not implemented here, and the Mort'ton requirement ("spoken to Drezel after completing Priest in Peril")
- *   is not tracked by the Priest in Peril implementation, so these four always refuse with the sourced message (the requirement is
- *   enforced, never bypassed).
+ * - Gated scrolls: "Attempting to use the scroll without meeting the requirements displays the game message" (wiki). The quest status decides
+ *   (until 1-1-2027 these four refused everybody, also with the quest done). "Spoken to Drezel" after Priest in Peril is not tracked here.
  * - ADAPTED: the 667 teleport tablet visuals (TeleportType.TAB) and its Wilderness limit (level 20); the wiki states no Wilderness rule
  *   for teleport scrolls (SOURCE_GAP).
  */
@@ -53,11 +51,18 @@ object CasketTeleportScrolls {
             Items.LUMBER_YARD_TELEPORT to Destination(3301, 3486, 1),
         )
 
-    val REFUSALS =
+    class Gate(val quest: String, val destination: Destination, val refusal: String)
+
+    /** The scrolls that ask a quest, with the wiki's map square and message. */
+    val GATED =
         mapOf(
-            Items.LUNAR_ISLE_TELEPORT to "You need to complete the Lunar Diplomacy quest before you can reach the island.",
-            Items.MORTTON_TELEPORT to "You must speak to Drezel after completing the Priest in Peril quest before you can teleport to Mort'ton",
-            Items.IORWERTH_CAMP_TELEPORT to "You need to complete the Regicide quest before you can teleport to Tirannwn.",
-            Items.MOS_LEHARMLESS_TELEPORT to "You need to complete the Cabin Fever quest before you can teleport to Mos Le'harmless.",
+            Items.LUNAR_ISLE_TELEPORT to
+                Gate("Lunar Diplomacy", Destination(2094, 3913, 2), "You need to complete the Lunar Diplomacy quest before you can reach the island."),
+            Items.MORTTON_TELEPORT to
+                Gate("Priest in Peril", Destination(3488, 3288, 2), "You must speak to Drezel after completing the Priest in Peril quest before you can teleport to Mort'ton"),
+            Items.IORWERTH_CAMP_TELEPORT to
+                Gate("Regicide", Destination(2194, 3258, 2), "You need to complete the Regicide quest before you can teleport to Tirannwn."),
+            Items.MOS_LEHARMLESS_TELEPORT to
+                Gate("Cabin Fever", Destination(3701, 2996, 2), "You need to complete the Cabin Fever quest before you can teleport to Mos Le'harmless."),
         )
 }

@@ -75,8 +75,8 @@ private val LOCATIONS =
 
 /**
  * SPELER-20261205-19/10 (OSRS Wiki 'Salve graveyard teleport (tablet)' / 'Fenkenstrain's castle teleport (tablet)': requirement
- * "Priest in Peril"): these two refuse until the quest is done. West Ardougne (Biohazard) and Harmony Island (The Great Brain Robbery)
- * have no requirement here because those quests do not exist on this server (agent choice, card F).
+ * "Priest in Peril"): these two refuse until the quest is done. Harmony Island (The Great Brain Robbery) has no requirement here because
+ * that quest does not exist on this server (agent choice, card F).
  */
 private val PRIEST_IN_PERIL_TABLETS = setOf(Items.SALVE_GRAVEYARD_TELEPORT_TABLET, Items.FENKENSTRAINS_CASTLE_TELEPORT_TABLET)
 
@@ -123,6 +123,16 @@ LOCATIONS.forEach { item, endTile ->
         // magic tablet list: "completion of Lunar Diplomacy is required"): the same unlock as the Lunar spellbook.
         if (item == Items.MOONCLAN_TELEPORT_TABLET && !gg.rsmod.plugins.content.magic.Spellbooks.hasAccess(player, gg.rsmod.plugins.api.Spellbook.LUNAR)) {
             player.message("You need to complete Lunar Diplomacy to use this tablet.")
+            return@on_item_option
+        }
+        // OSRS Wiki "Ardougne teleport (tablet)": "Using the tablet requires completion of Plague City".
+        if (item == Items.ARDOUGNE_TELEPORT && !gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Plague City")) {
+            player.message("You need to complete Plague City to use this tablet.")
+            return@on_item_option
+        }
+        // OSRS Wiki "West ardougne teleport (tablet)": completion of Biohazard.
+        if (item == Items.WEST_ARDOUGNE_TELEPORT_TABLET && !gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Biohazard")) {
+            player.message("You need to complete Biohazard to use this tablet.")
             return@on_item_option
         }
         if (item in PRIEST_IN_PERIL_TABLETS && !player.finishedQuest(gg.rsmod.plugins.content.quests.impl.PriestInPeril)) {

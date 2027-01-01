@@ -55,8 +55,9 @@ object PohTeleports {
     private fun spells(type: TeleportType) =
         TeleportSpell.values().filter { it.type == type }.map { spell ->
             Leaf(spell.spellName.removeSuffix(" Teleport").removePrefix("Teleport to "), spell.type, Icon.Sprite(SPELL_ICONS.getValue(spell))) { player ->
-                if (spell == TeleportSpell.APE_ATOLL && !gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Monkey Madness")) {
-                    player.message("You need to complete Monkey Madness to use this teleport.")
+                val refusal = gg.rsmod.plugins.content.magic.teleports.TeleportQuests.refusal(player, spell)
+                if (refusal != null) {
+                    player.message(refusal)
                     null
                 } else {
                     gg.rsmod.game.model.collision.Landing.pick(player.world.collision, spell.endArea)
