@@ -8,3 +8,10 @@ UnavailableAreas.LOCS.forEach { (id, option) ->
         player.message(UnavailableAreas.MESSAGE)
     }
 }
+
+// All Fired Up, a minigame that is not open: the beacons in the Wilderness and the chest with their logs (owner clicked them, live log 1-1-2027).
+UnavailableAreas.MINIGAME_LOCS.forEach { (id, option) ->
+    on_obj_option(obj = id, option = option) {
+        player.message(UnavailableNpcs.MINIGAME)
+    }
+}

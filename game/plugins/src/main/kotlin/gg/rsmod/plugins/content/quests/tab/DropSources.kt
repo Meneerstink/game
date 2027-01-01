@@ -906,6 +906,23 @@ object DropSources {
     @Volatile private var warming = false
 
     /**
+     * Live log 1-1-2027: the first login after every restart held the server for 1.1 s (this list, then the collection log). Nobody is online
+     * yet when the world starts, so both are built there, for a player who is never in the world.
+     */
+    fun buildAtStart(world: World) {
+        val nobody = object : Player(world) {
+            override fun handleMessages() = Unit
+            override fun write(vararg messages: gg.rsmod.game.message.Message) = Unit
+            override fun write(vararg messages: Any) = Unit
+            override fun channelFlush() = Unit
+            override fun channelClose() = Unit
+        }
+        all(nobody)
+        CollectionLogPages.all(nobody)
+        warmUp(nobody)
+    }
+
+    /**
      * Builds the entries and the item index of the drop rate on the game thread, at most [WARM_UP_MS] per tick (first login after a
      * start), so no player's first search waits ~1 s in one tick. The entries themselves are part of it: made in one go they held the
      * whole world up for 0.4 s at the first login (live log 30-12-2026). A search before it is done builds what it needs itself.

@@ -77,6 +77,17 @@ class PetAccuracyTests {
         }
     }
 
+    @Test
+    fun `on a strong monster a pet lands his least share, on a player and behind a prayer nothing changes`() {
+        assertEquals(0.25, BarrowsPets.onMonster(0.12, 1, monster = true))
+        assertEquals(0.25, BarrowsPets.onMonster(0.12, 3, monster = true))
+        assertEquals(0.30, BarrowsPets.onMonster(0.21, 4, monster = true))
+        assertEquals(0.35, BarrowsPets.onMonster(0.29, 5, monster = true))
+        assertEquals(0.88, BarrowsPets.onMonster(0.88, 5, monster = true))
+        assertEquals(0.12, BarrowsPets.onMonster(0.12, 5, monster = false))
+        assertEquals(0.0, BarrowsPets.onMonster(0.0, 5, monster = true))
+    }
+
     private fun target(level: Int, bonus: Int): Npc {
         val stats = List(5) { level }
         val bonuses = List(18) { if (it in BonusSlot.DEFENCE_STAB.id..BonusSlot.DEFENCE_RANGED.id) bonus else 0 }

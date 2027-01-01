@@ -762,6 +762,19 @@ object BarrowsPets {
         max: Int,
     ): Int = if (max <= 0) 0 else (DHAROK_MIN_HIT * (max - current).coerceIn(0, max) + max / 2) / max
 
+    /** His chance to hit [target]: the combat formula, and on a monster no less than [PetTiers.leastChance]. A protection prayer that stops him stays 0. */
+    fun hitChance(
+        pet: Npc,
+        brother: FightingPet,
+        target: Pawn,
+    ): Double = onMonster(brother.formula.getAccuracy(pet, target), PetTiers.of(brother).tier, monster = target is Npc && target.owner == null)
+
+    internal fun onMonster(
+        chance: Double,
+        tier: Int,
+        monster: Boolean,
+    ): Double = if (monster && chance > 0.0) maxOf(chance, PetTiers.leastChance(tier)) else chance
+
     /**
      * The highest hit of [brother] on [target] now. A special adds to it: Dharok's and Enraged Perdu's up to [RAGE_EXTRA] as his
      * hitpoints run out, the others one or two.
@@ -1023,7 +1036,7 @@ object BarrowsPets {
         hurts: Boolean,
     ) {
         if (!hurts || !mayFight(owner, pet, target, silent = true)) return
-        val lands = !FamiliarCombat.blockedBySummoningProtection(target) && brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()
+        val lands = !FamiliarCombat.blockedBySummoningProtection(target) && hitChance(pet, brother, target) >= pet.world.randomDouble()
         FamiliarCombat.dealLedgerHit(
             familiar = pet, target = target, ledgerMaxHit = 1 * FamiliarCombat.LEDGER_UNITS_PER_HITPOINT, landHit = lands, delay = 1, hitType = HitType.MELEE,
             minHitpoints = if (lands) 0.9 else 0.1,
@@ -1371,7 +1384,7 @@ object BarrowsPets {
         fun rollHit(share: Int = 1): Int {
             // The Voidwaker and the Powershot never miss, but Protect from Summoning still keeps them off.
             val lands = (due && brother.special == Special.PIERCE) ||
-                (!blocked && (defiled || (due && (brother.special == Special.DISRUPT || brother.special == Special.SNIPE)) || butchers(brother, target) || brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()))
+                (!blocked && (defiled || (due && (brother.special == Special.DISRUPT || brother.special == Special.SNIPE)) || butchers(brother, target) || hitChance(pet, brother, target) >= pet.world.randomDouble()))
             return if (forced) roll(pet, brother, target, due, share).coerceAtLeast(1) else if (lands) roll(pet, brother, target, due, share, raging) else 0
         }
         val first = rollHit()
@@ -1504,7 +1517,7 @@ object BarrowsPets {
         brother: FightingPet,
         delay: Int,
     ) {
-        val damage = if (brother.formula.getAccuracy(pet, target) >= pet.world.randomDouble()) roll(pet, brother, target, special = false, share = 2) else 0
+        val damage = if (hitChance(pet, brother, target) >= pet.world.randomDouble()) roll(pet, brother, target, special = false, share = 2) else 0
         FamiliarCombat.dealLedgerHit(
             familiar = pet, target = target, ledgerMaxHit = damage * FamiliarCombat.LEDGER_UNITS_PER_HITPOINT, landHit = damage > 0, delay = delay,
             minHitpoints = if (damage > 0) damage - 0.1 else 0.1,
