@@ -185,7 +185,7 @@ class AdminItemsTests {
         assertTrue(list.all { it.category == AdminMonsters.Category.BOSSES })
         listOf(CoxRoom.TEKTON, CoxRoom.VASA_NISTIRIO, CoxRoom.VESPULA, CoxRoom.MUTTADILES, CoxRoom.VANGUARD, CoxRoom.ICE_DEMON, CoxRoom.DARK_ALTAR_ROOM, CoxRoom.GUARDIANS, CoxRoom.DEATHLY_ROOM)
             .forEach { assertNotNull(AdminBossPlaces.layoutWith(it), "no raid with $it") }
-        val table = AdminBossPlaces.load(File("../../data/cfg/npcs/fight-places.tsv").takeIf { it.exists() } ?: File("data/cfg/npcs/fight-places.tsv"))
+        val table = AdminBossPlaces.load(File("../../data/cfg/npcs/fight-places.tsv"))
         val names = (0 until definitions.getCount(NpcDef::class.java)).mapNotNull { definitions.getNullable(NpcDef::class.java, it)?.name?.trim()?.lowercase() }.toSet()
         assertEquals(emptySet(), table.keys - names, "names that no monster has")
         assertTrue("hazeel" in table && "ice strykewyrm" in table && "dharok the wretched" in table)

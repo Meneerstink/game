@@ -9,6 +9,7 @@ import gg.rsmod.plugins.content.activity.cox.CoxRaids
 import gg.rsmod.plugins.content.activity.cox.CoxRoom
 import gg.rsmod.plugins.content.activity.toa.ToaLobby
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter
+import gg.rsmod.plugins.content.areas.kourend.kourendData
 import gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaves
 import gg.rsmod.plugins.content.mechanics.photo.PhotoBosses
 import java.io.File
@@ -46,7 +47,7 @@ object AdminBossPlaces {
     class Place(val tile: Tile, val source: String)
 
     /** `data/cfg/npcs/fight-places.tsv`: quest monsters, each with the source of its place. */
-    val TABLE: Map<String, Place> by lazy { load(File("./data/cfg/npcs/fight-places.tsv")) }
+    val TABLE: Map<String, Place> by lazy { load(kourendData("npcs/fight-places.tsv")) }
 
     internal fun load(file: File): Map<String, Place> =
         file.readLines().filter { it.isNotBlank() && !it.startsWith("#") }.associate { line ->
