@@ -54,7 +54,7 @@ suspend fun gg.rsmod.game.model.queue.QueueTask.readPoster() {
     messageBox("You look at the huge stone gate.<br>Near the gate is a large billboard poster, it reads:")
     messageBox(
         "<col=ff0000>The Desert is a VERY Dangerous place. Do not enter if you are afraid of dying. Beware of high temperatures, " +
-            "sand storms, robbers, and slavers. No responsibility is take by Stantay if anything bad should happen to you in any " +
+            "sand storms, robbers, and slavers. No responsibility is taken by Shantay if anything bad should happen to you in any " +
             "circumstances whatsoever.",
     )
     messageBox("Despite this warning lots of people seem to pass through the gate.")
