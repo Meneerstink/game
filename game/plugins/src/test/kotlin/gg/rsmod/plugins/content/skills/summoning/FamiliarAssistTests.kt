@@ -49,4 +49,17 @@ class FamiliarAssistTests {
         every { target.isAlive() } returns false
         FamiliarAssistMode.values().forEach { assertNull(FamiliarCombat.ownerAssistTarget(player, it)) }
     }
+
+    @Test
+    fun `a familiar or pet stops when its owner is down`() {
+        val player = mockk<Player>(relaxed = true)
+        every { player.attr } returns AttributeMap()
+        every { player.timers } returns TimerMap()
+        val target = mockk<Npc>(relaxed = true)
+        every { target.isAlive() } returns true
+        player.setCombatTarget(target)
+        assertSame(target, FamiliarCombat.ownerAssistTarget(player, FamiliarAssistMode.ASSIST))
+        every { player.isDead() } returns true
+        FamiliarAssistMode.values().forEach { assertNull(FamiliarCombat.ownerAssistTarget(player, it)) }
+    }
 }

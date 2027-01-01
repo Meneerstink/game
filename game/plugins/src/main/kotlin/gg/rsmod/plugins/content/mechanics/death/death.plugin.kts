@@ -213,7 +213,7 @@ fun casinoCoins(victim: Player): List<Item> =
  * in Death's Office. Typing it only says where to go.
  */
 on_command("reclaim") {
-    player.message("Your items are in your gravestone, or with Death in Death's Office if the gravestone has collapsed.")
+    player.message("Your items are in your gravestone. If it has collapsed, Death's Office has the items that can't be traded.")
 }
 
 // Owner 2026-10-24: items that broke before the OSRS "(broken)" items existed (a hidden mark) become those items at login.
