@@ -302,6 +302,11 @@ object ObjectTeleports {
         name: String,
         entry: Entry,
     ) {
+        // 01-01-2027: two pieces of Tolna's rift and the cave of Ungael led to a map square we do not have; the player stood in the void.
+        if (!gg.rsmod.plugins.content.cmd.TestLib.mapped(player.world, destination(entry, player.tile))) {
+            player.message(UnavailableAreas.MESSAGE)
+            return
+        }
         val climb = isClimbable(name)
         val down = normalise(entry.option) == "climb-down" || entry.name?.endsWith("_down") == true
         player.lockingQueue(lockState = LockState.FULL) {

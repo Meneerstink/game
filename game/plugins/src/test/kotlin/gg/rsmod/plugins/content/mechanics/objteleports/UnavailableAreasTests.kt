@@ -17,6 +17,16 @@ class UnavailableAreasTests {
     }
 
     @Test
+    fun `a listed click gets its own line, any other click none`() {
+        assertEquals(UnavailableAreas.MESSAGE, UnavailableAreas.lineFor(setOf(52853), "Enter"))
+        assertEquals(UnavailableNpcs.MINIGAME, UnavailableAreas.lineFor(setOf(55349), "Open"))
+        assertEquals(UnavailableNpcs.OTHER, UnavailableAreas.lineFor(setOf(46297), "Take-logs(many)"))
+        assertEquals(null, UnavailableAreas.lineFor(setOf(52853), "Examine"))
+        assertEquals(null, UnavailableAreas.lineFor(setOf(1), "Enter"))
+        assertEquals(null, UnavailableAreas.lineFor(setOf(52853), null))
+    }
+
+    @Test
     fun `no unavailable loc is also a row of the object-teleport table`() {
         val dir = listOf("data/cfg/object-teleports", "../data/cfg/object-teleports", "../../data/cfg/object-teleports")
             .map(::File).firstOrNull { it.isDirectory } ?: return

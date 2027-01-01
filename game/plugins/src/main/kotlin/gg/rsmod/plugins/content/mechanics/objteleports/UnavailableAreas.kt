@@ -25,16 +25,23 @@ object UnavailableAreas {
         Objs.ENTRANCE_57050 to "enter", 52639 to "climb-into", 30062 to "climb-down", Objs.HOLE_27186 to "enter", Objs.TRAPDOOR_52309 to "enter",
         Objs.CRACK to "enter", Objs.CRACK_5794 to "enter", Objs.CRACK_5795 to "enter", Objs.CRACK_5796 to "enter", Objs.CRACK_5797 to "enter",
         Objs.CRACK_5798 to "enter", Objs.CRACK_21800 to "enter",
+        12771 to "enter", 12772 to "enter", 30561 to "enter", 48496 to "climb-down", 12031 to "enter", 20979 to "enter", 23096 to "enter",
+        61137 to "squeeze-through", 12944 to "push",
     ) + (Objs.MYSTERIOUS_ENTRANCE_52849..Objs.MYSTERIOUS_ENTRANCE_52863).associateWith { "enter" }
 
     /** Scenery of a minigame that is not open, as [UnavailableNpcs]: All Fired Up. */
     val MINIGAME_LOCS: Map<Int, String> = linkedMapOf(
         Objs.UNLIT_BEACON to "add-logs", Objs.UNLIT_BEACON_38433 to "add-logs", Objs.UNLIT_BEACON_38437 to "add-logs",
-    ) + (Objs.CHEST_55344..Objs.CHEST_55357).associateWith { "open" } // one next to every beacon
+    ) + (Objs.CHEST_55344..Objs.CHEST_55357).associateWith { "open" } + // one next to every beacon
+        // 01-01-2027, clicked by bots: the chests of Shades of Mort'ton, the doors of the Mage Training Arena and the Theatre of Blood.
+        (Objs.BRONZE_CHEST..4130).associateWith { "open" } + (Objs.TELEKINETIC_TELEPORT..Objs.EXIT_TELEPORT).associateWith { "enter" } +
+        mapOf(10721 to "enter", 64063 to "enter")
 
     /** Scenery of something else we do not have: the seed vault of the Farming Guild, the altars of Arceuus. */
-    val OTHER_LOCS: Map<Int, String> = linkedMapOf(
+    val OTHER_LOCS: List<Pair<Int, String>> = listOf(
         69050 to "open", 69614 to "bind", 69616 to "bind", 69615 to "venerate",
+        // 01-01-2027: the saw and the logs of the Sawmill training, the boards of Ver Sinhaza.
+        46317 to "take-saw", 46297 to "take-log", 46297 to "take-logs(many)", 64064 to "read", 64319 to "read",
     )
 
     /**
@@ -75,6 +82,17 @@ object UnavailableAreas {
     val ALL_UNROUTED_TILES: Set<Int> = setOf(31221)
 
     data class Placed(val id: Int, val x: Int, val z: Int, val height: Int)
+
+    /** What a click with [option] on a loc of these lists says; null for every other loc. */
+    fun lineFor(ids: Set<Int>, option: String?): String? {
+        val wanted = option?.lowercase() ?: return null
+        return when {
+            ids.any { LOCS[it] == wanted } -> MESSAGE
+            ids.any { MINIGAME_LOCS[it] == wanted } -> UnavailableNpcs.MINIGAME
+            OTHER_LOCS.any { (id, name) -> id in ids && name == wanted } -> UnavailableNpcs.OTHER
+            else -> null
+        }
+    }
 
     fun isUnavailable(ids: Set<Int>, x: Int, z: Int, height: Int): Boolean =
         ids.any { it in ALL_UNROUTED_TILES || Placed(it, x, z, height) in TILES }
