@@ -54,9 +54,17 @@ object DeadmanInfoUi {
     private val STORY_BRACKETS = Bracket.values().drop(1)
 
     /** [seconds] run down by themselves in the client: protection, skull, next breach, next chest. */
-    internal class Live(val words: List<String>, val seconds: List<Int>)
+    internal class Live(
+        val words: List<String>,
+        val seconds: List<Int>,
+        /** The skull time stands still: he is in an instance or stood on one tile for a minute (PvpSkull). */
+        val skullStands: Boolean = false,
+    )
 
     private class Sent(val cycle: Int, val live: Live)
+
+    /** The skull among the seconds of [Live]. */
+    private const val SKULL = 1
 
     private val SENT = AttributeKey<Sent>()
 
@@ -92,8 +100,12 @@ object DeadmanInfoUi {
         ticks: Int,
     ): Boolean =
         sent.words != now.words ||
-            sent.seconds.zip(now.seconds).any { (then, left) ->
-                if (then <= 0 || left <= 0) (then > 0) != (left > 0) || then.coerceAtMost(0) != left.coerceAtMost(0) else abs(then - ticks * 6 / 10 - left) > 1
+            sent.skullStands != now.skullStands ||
+            sent.seconds.indices.any { i ->
+                val then = sent.seconds[i]
+                val left = now.seconds[i]
+                val passed = if (i == SKULL && now.skullStands) 0 else ticks * 6 / 10
+                if (then <= 0 || left <= 0) (then > 0) != (left > 0) || then.coerceAtMost(0) != left.coerceAtMost(0) else abs(then - passed - left) > 1
             }
 
     private fun send(
@@ -112,7 +124,7 @@ object DeadmanInfoUi {
         val (combat, bracket, points, stories, breach, chest) = Words(live.words)
         val (protection, skull, nextBreach, nextChest) = live.seconds
         fun event(place: String, next: Int) = if (place.isEmpty()) "0|$next" else "1|$place"
-        return "info78|$page|$combat|$bracket|$protection|$skull|$points|$stories|${event(breach, nextBreach)}|${event(chest, nextChest)}"
+        return "info78|$page|$combat|$bracket|$protection|$skull|$points|$stories|${event(breach, nextBreach)}|${event(chest, nextChest)}|${if (live.skullStands) 1 else 0}"
     }
 
     private class Words(private val words: List<String>) {
@@ -144,6 +156,7 @@ object DeadmanInfoUi {
                 if (breach != null) -1 else Duration.between(TestClock.utcNow(), DeadmanBreach.nextOpening).seconds.toInt().coerceAtLeast(0),
                 if (chest != null || DeadmanChestWorld.ticksUntilTimed < 0) -1 else seconds(DeadmanChestWorld.ticksUntilTimed),
             ),
+            player.timers.isPaused(SKULL_ICON_DURATION_TIMER),
         )
     }
 

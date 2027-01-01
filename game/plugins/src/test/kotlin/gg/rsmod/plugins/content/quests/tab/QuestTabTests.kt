@@ -539,15 +539,19 @@ class QuestTabTests {
     fun `the Deadman Info message tells the client what differs per player`() {
         val live =
             DeadmanInfoUi.Live(listOf("104", "3", "12480,250,3900", "YNCCCCLL", "", "North of the Bone Yard"), listOf(3600, -1, 4360, -1))
-        assertEquals("info78|0|104|3|3600|-1|12480,250,3900|YNCCCCLL|0|4360|1|North of the Bone Yard", DeadmanInfoUi.payload(0, live))
+        assertEquals("info78|0|104|3|3600|-1|12480,250,3900|YNCCCCLL|0|4360|1|North of the Bone Yard|0", DeadmanInfoUi.payload(0, live))
     }
 
     @Test
     fun `a new Deadman Info message goes only when the clocks of the client are wrong`() {
-        fun live(vararg seconds: Int, combat: String = "60") = DeadmanInfoUi.Live(listOf(combat, "1", "0,0,0", "CCLLLLLL", "", ""), seconds.toList())
+        fun live(vararg seconds: Int, combat: String = "60", stands: Boolean = false) = DeadmanInfoUi.Live(listOf(combat, "1", "0,0,0", "CCLLLLLL", "", ""), seconds.toList(), stands)
         val sent = live(600, 300, 4000, 1000)
         assertFalse(DeadmanInfoUi.changed(sent, live(594, 294, 3994, 994), 10), "ten ticks are six seconds")
-        assertTrue(DeadmanInfoUi.changed(sent, live(594, 300, 3994, 994), 10), "the skull stands still in a safe zone")
+        assertTrue(DeadmanInfoUi.changed(sent, live(594, 300, 3994, 994), 10), "he got a new skull")
+        assertTrue(DeadmanInfoUi.changed(sent, live(594, 294, 3994, 994, stands = true), 10), "he stood on one tile for a minute")
+        val still = live(600, 300, 4000, 1000, stands = true)
+        assertFalse(DeadmanInfoUi.changed(still, live(594, 300, 3994, 994, stands = true), 10), "the skull time stands still")
+        assertTrue(DeadmanInfoUi.changed(still, live(594, 300, 3994, 994), 10), "he walks again")
         assertTrue(DeadmanInfoUi.changed(sent, live(-1, 294, 3994, 994), 10), "the protection ended")
         assertTrue(DeadmanInfoUi.changed(live(-1, 0, 1, 1), live(-1, -1, 1, 1), 0), "the last loot key is gone")
         assertFalse(DeadmanInfoUi.changed(live(-1, 0, 50, -1), live(-1, 0, 50, -1), 0))
