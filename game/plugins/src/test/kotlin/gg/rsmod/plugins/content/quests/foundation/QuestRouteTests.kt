@@ -28,6 +28,7 @@ class QuestRouteTests {
         assertEquals(Tile(2960, 3507, 0), wayIn(2980, 9871), "Mudknuckles")
         assertEquals(Tile(3315, 2797, 0), wayIn(3222, 9248), "Maisa")
         assertEquals(Tile(3233, 2888, 0), wayIn(3237, 9317), "Azzanadra in the Jaldraocht Pyramid")
+        assertEquals(Tile(3103, 3159, 0), wayIn(3103, 3163, 2), "Grayzag on the top floor of the Wizards' Tower: a staircase of two by two, he stands in a corner")
     }
 
     @Test
@@ -69,6 +70,7 @@ class QuestRouteTests {
             val services = World::class.java.getDeclaredField("services").apply { isAccessible = true }.get(w) as MutableList<Service>
             services += xteas
             ObjectTeleports.loadAll(Paths.get("..", "..", "data", "cfg", "object-teleports"))
+            QuestRoute.load(Paths.get("..", "..", "data", "cfg", "quest_ways.tsv").toFile())
             WORLD = w
         }
 

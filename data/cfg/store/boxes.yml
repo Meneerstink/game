@@ -1,0 +1,166 @@
+# STORE-INHOUD-2912 (owner 29-12-2026: "akkoord dit is een concept dus later gaan we precies t aanpassen"): everything that is in the
+# five lamps, two keys and three boxes of the 78 Store. A CONCEPT: change a number here and restart, no code. Not for sale yet.
+#
+# chance     = whole percent; the prizes of one table must add up to 100 (the server refuses the file otherwise)
+# list       = one entry of that list below; an entry is an item id, or [ids] that are given together
+# coins      = [from, to] | item = that item | pot = a prize of that pot | pet = fighting, or a name of the pet lists below
+# trinket    = true: a burden trinket on top of the prize (the pet becomes an Upgraded pet)
+# once       = true: never one he already has; does he have them all, then another prize of the same table is drawn
+# jackpot    = true: the whole server reads it, and it ends the row the guarantee counts
+# guarantee  = after so many of the same box without a jackpot the next one is a jackpot
+# uncharged  = weapons that need charges are in here in their uncharged, tradeable form
+boxes:
+  - item: 26505
+    name: Deadman Key
+    guarantee: 25
+    sounds: [2308, 5069]
+    prizes:
+      - { chance: 20, name: "Strong gear", list: gear_10_17 }
+      - { chance: 11, name: "Very strong gear", list: gear_25_45 }
+      - { chance: 16, name: "3 to 5 million coins", coins: [3000000, 5000000] }
+      - { chance: 10, name: "Another Deadman Key", item: 26505 }
+      - { chance: 14, name: "Deadman pot", pot: deadman }
+      - { chance: 24, name: "Bonus pot", pot: bonus }
+      - { chance: 3, name: "Combat pet", pet: fighting, once: true }
+      - { chance: 2, name: "Elder maul or Ancestral", list: jackpot_deadman_key, jackpot: true }
+  - item: 26506
+    name: Deadman's Fortune Key
+    guarantee: 75
+    sounds: [2308, 2303]
+    prizes:
+      - { chance: 21, name: "Very strong gear", list: gear_25_45 }
+      - { chance: 20, name: "Top gear", list: gear_50_90 }
+      - { chance: 12, name: "10 to 20 million coins", coins: [10000000, 20000000] }
+      - { chance: 10, name: "Another Fortune Key", item: 26506 }
+      - { chance: 15, name: "Deadman pot", pot: deadman }
+      - { chance: 16, name: "Bonus pot", pot: bonus }
+      - { chance: 5, name: "Combat pet", pet: fighting, once: true }
+      - { chance: 1, name: "Twisted bow, Scythe or Shadow", list: jackpot_raids, jackpot: true }
+  - item: 26508
+    name: Death Crate
+    guarantee: 25
+    sounds: [5515, 5074]
+    prizes:
+      - { chance: 22, name: "Armadyl godsword or Dragon claws", list: pk_weapons }
+      - { chance: 15, name: "Vesta's, Statius's or Zuriel's gear", list: pvp_gear }
+      - { chance: 12, name: "5 to 10 million coins", coins: [5000000, 10000000] }
+      - { chance: 8, name: "A Deadman Key", item: 26505 }
+      - { chance: 18, name: "Deadman pot", pot: deadman }
+      - { chance: 16, name: "Bonus pot", pot: bonus }
+      - { chance: 6, name: "Combat pet", pet: fighting, once: true }
+      - { chance: 3, name: "A full PvP set with its weapon", list: jackpot_pvp_sets, jackpot: true }
+  - item: 26507
+    name: Dead Rich Crate
+    guarantee: 25
+    sounds: [50, 5439]
+    prizes:
+      - { chance: 25, name: "Top gear", list: gear_50_90 }
+      - { chance: 19, name: "Rare gear", list: gear_95_305 }
+      - { chance: 10, name: "25 to 50 million coins", coins: [25000000, 50000000] }
+      - { chance: 8, name: "A Fortune Key", item: 26506 }
+      - { chance: 13, name: "Deadman pot", pot: deadman }
+      - { chance: 12, name: "Bonus pot", pot: bonus }
+      - { chance: 8, name: "Combat pet", pet: fighting, once: true }
+      - { chance: 5, name: "Twisted bow, Scythe or Shadow", list: jackpot_raids, jackpot: true }
+  - item: 26509
+    name: Dead Cold Chest
+    guarantee: 25
+    sounds: [5272, 52]
+    prizes:
+      - { chance: 30, name: "Boss pet", pet: boss, once: true }
+      - { chance: 17, name: "Raid pet", pet: raid, once: true }
+      - { chance: 8, name: "5 to 10 million coins", coins: [5000000, 10000000] }
+      - { chance: 8, name: "A Deadman Key", item: 26505 }
+      - { chance: 11, name: "Deadman pot", pot: deadman }
+      - { chance: 11, name: "Bonus pot", pot: bonus }
+      - { chance: 12, name: "Combat pet", pet: fighting, once: true }
+      - { chance: 3, name: "Upgraded combat pet", pet: fighting, trinket: true, once: true, jackpot: true }
+
+pots:
+  deadman:
+    - { chance: 30, name: "Deadman gear", list: deadman_gear }
+    - { chance: 20, name: "Coloured slayer helmet", list: slayer_helmets, once: true }
+    - { chance: 15, name: "Coal bag, Gem bag or Chugging barrel", list: handy, once: true }
+    - { chance: 15, name: "Deadman looks", list: deadman_looks, once: true }
+    - { chance: 10, name: "Deadman weapon", list: deadman_weapons }
+    - { chance: 8, name: "Top gear", list: deadman_top }
+    - { chance: 2, name: "Scythe of vitur", list: scythes }
+  bonus:
+    - { chance: 22, name: "XP lamp", list: lamps }
+    - { chance: 17, name: "Sigil", list: sigils }
+    - { chance: 17, name: "Trinket", list: trinkets }
+    - { chance: 16, name: "Prayer scroll", list: prayer_scrolls, once: true }
+    - { chance: 14, name: "Ornament kit", list: ornament_kits }
+    - { chance: 8, name: "Burden trinket", list: burden_trinkets, once: true }
+    - { chance: 6, name: "Ruinous powers", item: 24624, once: true }
+
+# The gear bands are the Grand Exchange values of 29-12-2026 as fixed lists, no live price filter.
+lists:
+  gear_10_17: [22351, 22341, 22346, 22404, 23892, 22915, 22372, 22714, 22670, 22638, 22955, 23000, 23008, 23005, 24938]
+  gear_25_45: [22356, 22636, 22376, 22876, 11335, 2577, 22913, 23426, 22672, 22685, 26019, 26022, 22680, 22634, 22953, 10340, 10330, 22411, 25648]
+  gear_50_90: [22878, 22380, 22364, 24936, 26049, 23019, 22734, 22382, 22948, 22880, 22969, 22374, 25471]
+  gear_95_305: [23890, 22962, 23030, 22917, 25651, 23616, 26070, 22413]
+  jackpot_deadman_key: [24936, [22876, 22878, 22880]]
+  jackpot_raids: [22326, 26043, 24659]
+  jackpot_pvp_sets: [[13887, 13893, 13899], [13896, 13884, 13890, 13902], [13864, 13858, 13861, 13867]]
+  pk_weapons: [11694, 14484]
+  pvp_gear: [13887, 13893, 13899, 13896, 13884, 13890, 13902, 13864, 13858, 13861, 13867]
+  # Not in here: the Thunder khopesh (its attack is still off) and the Trinket of advanced weaponry (OSRS: from breach monsters only).
+  deadman_gear: [25497, 25498, 25499, 25500, 26059, 26065, 26077, 26072, 26074, 26076, 26067, 26069, 26073, 26079, 26075, 26071, 25723, 26039]
+  slayer_helmets: [25981, 25983, 25985, 25987, 25989, 25991, 25993, 25995]
+  handy: [26384, 26386, 26428]
+  deadman_looks: [24984, 24985, 24986, 25003, 25005, 25007, 24987, 24989, 24991, 24993, 24995, 24997, 24999]
+  deadman_weapons: [24980, 24981, 24982, 24983, 25001, 25009]
+  deadman_top: [26040, 26041, 26070, 26049, 26022, 26032, 26033, 26034, 26024, 26025]
+  scythes: [26043, 26045, 26047]
+  lamps: [26500, 26501, 26502, 26503, 26504]
+  # Every sigil in the game, unattuned (25502, 25504 ... 25580).
+  sigils: { from: 25502, to: 25580, step: 2 }
+  # Fortuity is the rare one: its inactive form, 1 in 20.
+  trinkets: [23822, 23822, 23822, 23822, 23822, 23822, 23822, 23823, 23823, 23823, 23823, 23823, 23823, 23824, 23824, 23824, 23824, 23824, 23824, 23825]
+  prayer_scrolls: [24127, 24128, 25777, 25778]
+  ornament_kits: [23642, 23644, 23646, 23648, 22348, 22343, 19333]
+  burden_trinkets: [24232, 24233, 24234, 24235, 24236]
+
+pets:
+  raid: [Olmlet, "Lil' Zik", "Tumeken's guardian"]
+  boss:
+    - Callisto cub
+    - Pet Snakeling
+    - Baby Mole
+    - Hellpuppy
+    - Ikkle Hydra
+    - Kalphite Princess
+    - Little Nightmare
+    - Nexling
+    - Noon
+    - Pet chaos elemental
+    - Pet Dagannoth Prime
+    - Pet Dagannoth Rex
+    - Pet Dagannoth Supreme
+    - Pet dark core
+    - Pet General Graardor
+    - Pet K'ril Tsutsaroth
+    - Pet Kraken
+    - Pet Kree'arra
+    - Pet Smoke Devil
+    - Pet Zilyana
+    - Prince Black Dragon
+    - Scorpia's offspring
+    - Skotos
+    - Sraracha
+    - TzRek-Jad
+    - Venenatis spiderling
+    - Vet'ion Jr.
+    - Vorki
+
+# The lamps give exactly this experience; the XP rate does not touch it. skills: skilling | combat | all
+lamps:
+  - { item: 26500, skills: skilling, xp: 400000, sounds: [1589, 2919] }
+  - { item: 26502, skills: combat, xp: 400000, sounds: [2911] }
+  # xp by chance; broadcast = the whole server reads it when he gets at least this much
+  - { item: 26501, skills: all, sounds: [1085, 6647], broadcast: 2500000, draw: [[50, 200000], [35, 400000], [13, 800000], [2, 2500000]] }
+  # days: that many times, once a day
+  - { item: 26503, skills: all, xp: 75000, days: 7, sounds: [2417, 5078] }
+  # level: exactly one level, in a skill up to and including this level
+  - { item: 26504, skills: all, level: 90, sounds: [3678] }

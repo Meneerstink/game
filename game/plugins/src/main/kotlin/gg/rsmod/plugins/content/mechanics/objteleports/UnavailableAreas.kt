@@ -39,6 +39,17 @@ object UnavailableAreas {
         Placed(46936, 3744, 5288, 0), // map square not in OSRS; 46936 at 3809,5276 keeps its batch-6 route
         Placed(63376, 3154, 3743, 0), // wilderness, OSRS: LADDER_BROKEN 17028 (no way down)
         Placed(64375, 3682, 3231, 0), // Ver Sinhaza, OSRS: the ToB-quest crypt entrance (area not in our map)
+        // 01-01-2027: clicked by bots from every side, nothing happened; no OSRS or donor route.
+        Placed(27543, 2581, 9852, 0), // Waterfall dungeon
+        Placed(32015, 2555, 9658, 0), // Clock tower cellar
+        Placed(12622, 2758, 2735, 1), Placed(12622, 2760, 2737, 1), Placed(12622, 2761, 2738, 1), // Ape Atoll course, the vine is used from the tree
+        Placed(12622, 2764, 2741, 1), Placed(12622, 2766, 2743, 1), Placed(12622, 2768, 2745, 1),
+        Placed(44208, 2839, 3855, 0), Placed(44207, 2812, 10263, 0), // the ritual site in the north
+        Placed(40900, 2004, 4396, 0), Placed(40901, 2097, 4406, 0),
+        Placed(20056, 2932, 4719, 0), Placed(22936, 2483, 4301, 1), Placed(24360, 1865, 5550, 0),
+        Placed(27866, 4319, 5474, 0), Placed(37625, 2334, 5737, 0),
+        Placed(63710, 3293, 3746, 0), // Wilderness Slayer Cave (not in our map)
+        Placed(70662, 1464, 3568, 0), Placed(70663, 1582, 3428, 0), Placed(72820, 1772, 9980, 0), // Kourend
     )
 
     /**

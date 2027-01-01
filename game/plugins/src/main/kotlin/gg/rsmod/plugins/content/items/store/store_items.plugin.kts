@@ -1,6 +1,20 @@
 package gg.rsmod.plugins.content.items.store
 
-// Not used up: what these items do is not decided yet (STORE-ITEMS-2912).
-StoreItems.ALL.forEach { (item, look) ->
-    look.second.forEach { option -> on_item_option(item, option = option.lowercase()) { player.message(StoreItems.notYet(option)) } }
+// STORE-INHOUD-2912: the lamps give experience, the boxes open. The two keys open a chest each.
+StoreItems.LAMPS.forEach { lamp ->
+    StoreItems.ALL.getValue(lamp).second.forEach { option -> on_item_option(lamp, option = option.lowercase()) { StoreLamps.use(player, lamp) } }
+}
+
+StoreItems.BOXES.forEach { box ->
+    on_item_option(box, option = "open") {
+        StoreChests.report(player, StoreBoxes.open(player, player.getInteractingItemSlot()))
+    }
+    on_item_option(box, option = "rewards") { StoreOdds.open(player, box) }
+}
+
+// A cache without the chests (before StoreKeyChestTool ran) has nothing to bind.
+StoreChests.KEYS.filterKeys { world.definitions.getNullable(gg.rsmod.game.fs.def.ObjectDef::class.java, it)?.options?.contains("Rewards") == true }.keys.forEach { chest ->
+    on_obj_option(obj = chest, option = "open") { StoreChests.open(player, chest) }
+    on_obj_option(obj = chest, option = "rewards") { StoreChests.rewards(player, chest) }
+    StoreItems.KEYS.forEach { key -> on_item_on_obj(obj = chest, item = key) { if (StoreChests.KEYS[chest] == key) StoreChests.open(player, chest) else player.message("The key doesn't fit.") } }
 }

@@ -321,7 +321,8 @@ on_obj_option(17974, "Climb-up") {
     val destination = if (player.tile.z > 4000) TowerOfLife.TRAPDOOR_EXIT else gg.rsmod.plugins.content.mechanics.ladders.GenericLadders.destination(
         world, ladder, player.tile, gg.rsmod.plugins.content.mechanics.ladders.GenericLadders.Direction.UP)
     if (destination == null) {
-        player.message(gg.rsmod.game.model.entity.Entity.NOTHING_INTERESTING_HAPPENS)
+        // No matching ladder above: the sourced table knows the others (Meiyerditch 3629,3240).
+        gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports.fallback(player)
         return@on_obj_option
     }
     player.lockingQueue(lockState = LockState.FULL) {

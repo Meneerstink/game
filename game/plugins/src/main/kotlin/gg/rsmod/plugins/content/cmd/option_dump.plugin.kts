@@ -167,3 +167,34 @@ gg.rsmod.game.CommandServerCommands.handlers["optall"] = { w, a ->
     f.writeText("kind\tid\tform\tname\topt\toption\tanswer\tcount\ttile\n" + out.entries.joinToString("\n") { (k, v) -> "$k\t${v.first}\t${v.second.x},${v.second.z},${v.second.height}" } + "\n")
     "OPTALL $seen objects, ${out.size} rows -> $f"
 }
+
+/**
+ * QUESTHELPER-PIJL (1-1-2027): `waydump <region|region-region> ...` -> C:/RSPS/bugs/ways-<stamp>.tsv: every placement of a climbing or entering loc that
+ * is answered by code of its own, so neither the stair table nor the ladder rule knows where it leads. Bots click these once; what they find is
+ * data/cfg/quest_ways.tsv (QuestRoute).
+ */
+gg.rsmod.game.CommandServerCommands.handlers["waydump"] = { w, a ->
+    val moves =
+        setOf("climb", "climb-up", "climb-down", "climb up", "climb down", "walk-up", "walk-down", "go-up", "go-down", "ascend", "descend", "enter", "exit", "leave", "crawl-down", "crawl-through", "squeeze-through", "go-through", "pass-through")
+    val rows = LinkedHashSet<String>()
+    for (region in a.flatMap { s -> s.split('-').map { it.toInt() }.let { (it.first()..it.last()).toList() } }) {
+        val baseX = (region shr 8) shl 6
+        val baseZ = (region and 0xFF) shl 6
+        for (x in baseX until baseX + 64 step 8) for (z in baseZ until baseZ + 64 step 8) {
+            val chunk = w.chunks.get(Tile(x, z), createIfNeeded = true) ?: continue
+            for (obj in chunk.getEntities<GameObject>(EntityType.STATIC_OBJECT, EntityType.DYNAMIC_OBJECT)) {
+                val def = w.definitions.getNullable(ObjectDef::class.java, obj.id) ?: continue
+                def.options.forEachIndexed { i, option ->
+                    if (option?.lowercase() in moves && (i + 1) in w.plugins.boundObjectOptions(obj.id)) {
+                        rows += "${obj.id}\t${def.name}\t${i + 1}\t$option\t${obj.tile.x}\t${obj.tile.z}\t${obj.tile.height}\t${obj.type}\t${obj.rot}\t${def.getRotatedWidth(obj)}\t${def.getRotatedLength(obj)}"
+                    }
+                }
+            }
+        }
+    }
+    val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
+    val f = java.io.File(gg.rsmod.game.RspsPaths.root("bugs/ways-$stamp.tsv"))
+    f.parentFile.mkdirs()
+    f.writeText(rows.joinToString("\n") + "\n")
+    "WAYDUMP ${rows.size} rows -> $f"
+}

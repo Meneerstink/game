@@ -118,6 +118,10 @@ object DeadmanSuite : Conformance.Suite {
         scenario("untradeables") { with(UntradeableDeathScenario) { untradeableDeaths(run) } }
     }
 
+    /** What is left of [amount] x [id] after a PvP death: the killer gets 80 percent of a stack (owner 30-12-2026, DeathExecutor.spawnPvpLoot). */
+    private fun afterPvpDeath(run: Conformance.Run, id: Int, amount: Long): Long =
+        if (amount < 5 || !gg.rsmod.plugins.content.mechanics.death.DeathStorage.stackable(run.world.definitions, id)) amount else amount - amount * 20 / 100
+
     /** Hitsplat types [who] received since [from], in order. */
     private fun hitTypes(
         run: Conformance.Run,
@@ -310,7 +314,7 @@ object DeadmanSuite : Conformance.Suite {
             run.check(e, "$label: no ground loot beside the key", ground, "masterplan: never with ground loot" to emptyList<Pair<Int, Int>>())
             fun total(list: List<Pair<Int, Int>>) = list.groupBy({ it.first }, { it.second.toLong() }).mapValues { it.value.sum() }.toSortedMap()
             run.check(e, "$label: nothing duplicated or lost (kept + key + ground)", total(keptNow + keyItems + ground).toString(),
-                "items before the death" to total(before).toString())
+                "items before the death, a fifth of every stack gone (owner 30-12)" to total(before).mapValues { (id, n) -> afterPvpDeath(run, id, n) }.toString())
             run.expectTrue(e, "$label: respawn in a guarded zone", gg.rsmod.plugins.content.mechanics.pvp.GuardedZones.contains(b.zoneTile()), "tile=${b.zoneTile()}")
             run.expectTrue(e, "$label: full life points after respawn", b.getCurrentLifepoints() == b.getMaximumLifepoints(),
                 "${b.getCurrentLifepoints()}/${b.getMaximumLifepoints()}")
@@ -1444,7 +1448,7 @@ object DeadmanSuite : Conformance.Suite {
             run.world.chunks.get(t)?.getEntities<gg.rsmod.game.model.entity.GroundItem>(t, gg.rsmod.game.model.EntityType.GROUND_ITEM)
                 ?.filter { it.item == Items.COINS_995 }?.forEach { groundCoins += it.amount }
         }
-        run.check(e, "the killer's loot holds the carried coins and the board's value", keyCoins + groundCoins, "rule: carried + cash-out value" to carried + owed)
+        run.check(e, "the killer's loot holds the carried coins and the board's value", keyCoins + groundCoins, "rule: carried + cash-out value, a fifth of the stack gone" to afterPvpDeath(run, Items.COINS_995, 0L + carried + owed))
         run.check(e, "the victim kept no casino coins (inventory and bank)",
             b.inventory.getItemCount(Items.COINS_995).toLong() + b.bank.getItemCount(Items.COINS_995) - bankCoins, "rule" to 0L)
         reset(a, arena)

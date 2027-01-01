@@ -591,6 +591,23 @@ object BarrowsPets {
         return fights
     }
 
+    /** Whom his owner fought last, and when. */
+    private val OWNER_FIGHTS = AttributeKey<Pair<java.lang.ref.WeakReference<Pawn>, Int>>()
+
+    /** An owner who eats or steps aside and goes on with the same enemy within this many ticks has not chosen a new one. */
+    private const val PAUSE_TICKS = 10
+
+    /**
+     * Night run 1-1-2027: a guard of Graardor that hit first kept the pet busy for the whole fight, while his owner was on the general. The moment his
+     * owner takes on somebody else ([chosen], [before] until then) the pet leaves his [current] enemy; an enemy he was ordered to attack
+     * afterwards stays his.
+     */
+    fun turnsTo(
+        before: Pawn?,
+        chosen: Pawn?,
+        current: Pawn?,
+    ): Boolean = chosen != null && current != null && chosen !== before && chosen !== current
+
     /** Joins its owner's fight, as a familiar does ([FamiliarCombat.assist]); [retarget] is Call Follower. */
     fun assist(
         player: Player,
@@ -599,7 +616,12 @@ object BarrowsPets {
         val pet = Pets.current(player) ?: return
         if (!canFight(pet.id) || pet.isDead() || PetFilm.of(player) != null || PetFilm.onStage(player)) return
         val current = pet.getCombatTarget()
-        if (current != null && !retarget) return
+        val chosen = player.getCombatTarget()?.takeIf { it.isAlive() }
+        val now = player.world.currentCycle
+        val before = player.attr[OWNER_FIGHTS]?.takeIf { now - it.second <= PAUSE_TICKS }?.first?.get()
+        val changed = turnsTo(before, chosen, current)
+        if (chosen != null) player.attr[OWNER_FIGHTS] = java.lang.ref.WeakReference(chosen) to now
+        if (current != null && !retarget && !changed) return
         val target = FamiliarCombat.ownerAssistTarget(player, FamiliarAssistMode.ASSIST) ?: return
         if (target === current || !validTarget(player, target) || !nearOwner(player, target)) return
         if (!retarget && FamiliarCombat.leftBehind(player, pet, target)) return

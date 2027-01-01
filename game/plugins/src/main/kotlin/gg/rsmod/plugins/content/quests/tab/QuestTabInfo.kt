@@ -288,7 +288,7 @@ object QuestTabInfo {
                 Fact("Teleport while skulled", col(RED, "$gate s countdown")),
             ),
             text = "Being hit or doing anything else (eating, attacking back) cancels the countdown - start it again.<br>" +
-                "Entering the Abyss or wearing an Amulet of avarice also gives you a skull.",
+                "Entering the Abyss without an Abyssal bracelet or wearing an Amulet of avarice also gives you a skull.",
             bar = if (skulled) "Your skull: ${col(RED, QuestTab.clock(left))} left" else "You are not skulled",
         )
     }

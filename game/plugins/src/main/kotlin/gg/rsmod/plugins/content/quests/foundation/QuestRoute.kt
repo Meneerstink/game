@@ -10,6 +10,7 @@ import gg.rsmod.game.model.entity.GameObject
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.content.mechanics.ladders.GenericLadders
 import gg.rsmod.plugins.content.mechanics.objteleports.ObjectTeleports
+import java.io.File
 
 /**
  * QUESTHELPER-PIJL (owner 2026-12-31: "pijltje van questhelper niet goed zeker met trappen dungeons noem maar op"): the way from the
@@ -31,10 +32,27 @@ object QuestRoute {
     /** No way is known from here (a boat, a quest's own trip): the arrow must not pretend there is one. */
     object Unknown : Route()
 
-    private class Way(val loc: Tile, val landing: Tile)
+    internal class Way(val loc: Tile, val landing: Tile)
 
-    /** Ways that code moves a player through, which neither table knows: the tunnel behind the Jaldraocht Pyramid (fork3_tail). */
-    private val EXTRA = listOf(Way(Tile(3233, 2888, 0), Tile(3233, 9313, 0)))
+    /**
+     * Ways that code of their own moves a player through, which neither table knows: the tunnel behind the Jaldraocht Pyramid (fork3_tail), and
+     * data/cfg/quest_ways.tsv: the staircases and entrances bots climbed on the test server, each with where they came out (`waydump`).
+     */
+    private val EXTRA: List<Way>
+        get() = recorded ?: load(File("./data/cfg/quest_ways.tsv"))
+
+    @Volatile private var recorded: List<Way>? = null
+
+    internal fun load(file: File): List<Way> {
+        val rows = if (file.exists()) file.readLines().filter { it.isNotBlank() && !it.startsWith("#") } else emptyList()
+        val ways = rows.map { row -> row.split('\t').map { it.toInt() }.let { Way(Tile(it[0], it[1], it[2]), Tile(it[3], it[4], it[5])) } }
+        return (listOf(Way(Tile(3233, 2888, 0), Tile(3233, 9313, 0))) + ways).also {
+            recorded = it
+            byLoc = it.groupBy { way -> way.loc }
+        }
+    }
+
+    @Volatile private var byLoc: Map<Tile, List<Way>> = emptyMap()
 
     /** The surface of the map ends below this; dungeons and closed-off places lie north of it. */
     private const val SURFACE_Z = 4160
@@ -78,7 +96,7 @@ object QuestRoute {
             val from = queue.removeFirst()
             if (from in seen) continue
             pockets++
-            val pocket = pocket(world, from)
+            val pocket = if (from == goal) goalPocket(world, goal) else pocket(world, from)
             seen += pocket
             // A recorded way in is exact: the loc itself, also where the way back is another one.
             waysTo(pocket).minByOrNull { it.landing.getDistance(goal) }?.let { return Via(it.loc) }
@@ -117,11 +135,19 @@ object QuestRoute {
         return out?.let { Via(it) } ?: Unknown
     }
 
-    private fun beside(goal: Tile, pocket: Set<Tile>): Boolean = goal in pocket || Direction.NESW.any { goal.step(it) in pocket }
+    private fun beside(goal: Tile, pocket: Set<Tile>): Boolean = goal in pocket || around(goal).any { it in pocket }
+
+    private fun around(goal: Tile): List<Tile> = (-1..1).flatMap { x -> (-1..1).map { z -> Tile(goal.x + x, goal.z + z, goal.height) } } - goal
+
+    /** The floor of [goal]; somebody in a cage or behind a counter stands where nobody can walk, then it is the floor beside him. */
+    private fun goalPocket(world: World, goal: Tile): Set<Tile> =
+        pocket(world, goal).takeIf { it.size > SMALL } ?: around(goal).map { pocket(world, it) }.maxByOrNull { it.size }!!
+
+    private const val SMALL = 4
 
     /** Recorded ways from the surface that land on [pocket]. */
     private fun waysTo(pocket: Set<Tile>): List<Way> =
-        EXTRA.filter { it.landing in pocket } +
+        EXTRA.filter { onSurface(it.loc) && beside(it.landing, pocket) } +
             ObjectTeleports.all().mapNotNull { entry ->
                 val loc = entry.tile?.let { Tile(it.x, it.z, it.height) }?.takeIf { onSurface(it) } ?: return@mapNotNull null
                 val landing = ObjectTeleports.destination(entry, entry.from?.let { Tile(it.x, it.z, it.height) } ?: loc)
@@ -131,26 +157,42 @@ object QuestRoute {
     /** The loc beside [landing] on the surface that leads back onto [pocket]. */
     private fun entryNear(world: World, landing: Tile, pocket: Set<Tile>): Tile? {
         val near = (-NEAR..NEAR).flatMap { dx -> (-NEAR..NEAR).map { dz -> Tile(landing.x + dx, landing.z + dz, landing.height) } }
-        return near.flatMap { locs(world, it) }.mapNotNull { way(world, it, landing) }.filter { beside(it.landing, pocket) }.minByOrNull { it.loc.getDistance(landing) }?.loc
+        return near.flatMap { locs(world, it) }.flatMap { waysOf(world, it, landing) }.filter { beside(it.landing, pocket) }.minByOrNull { it.loc.getDistance(landing) }?.loc
     }
 
     private const val NEAR = 4
 
-    /** Every way off [pocket]: the climbing and entering locs that touch it. */
+    /** Every way off [pocket]: the climbing and entering locs that touch it, with any side: a staircase is often two tiles wide or more. */
     private fun ways(world: World, pocket: Set<Tile>): List<Way> {
-        val out = LinkedHashMap<Tile, Way>()
-        val looked = HashSet<Tile>()
-        val done = HashSet<Int>()
-        for (tile in pocket) {
-            for (near in listOf(tile) + Direction.NESW.map { tile.step(it) }) {
-                if (!looked.add(near)) continue
-                for (loc in locs(world, near)) {
-                    if (!done.add(System.identityHashCode(loc))) continue
-                    way(world, loc, tile)?.takeIf { it.landing !in pocket }?.let { out.putIfAbsent(it.loc, it) }
-                }
+        val out = LinkedHashMap<Pair<Tile, Tile>, Way>()
+        val height = pocket.first().height
+        // The corner of a loc lies up to [LARGEST] tiles south-west of the side somebody stands at.
+        val chunks = LinkedHashSet<Pair<Int, Int>>()
+        pocket.forEach { for (dx in intArrayOf(-LARGEST, 1)) for (dz in intArrayOf(-LARGEST, 1)) chunks += (it.x + dx shr 3) to (it.z + dz shr 3) }
+        for ((x, z) in chunks) {
+            val chunk = world.chunks.get(Tile(x shl 3, z shl 3), createIfNeeded = true) ?: continue
+            for (loc in chunk.getEntities<GameObject>(EntityType.STATIC_OBJECT, EntityType.DYNAMIC_OBJECT)) {
+                if (loc.tile.height != height) continue
+                val def = world.definitions.getNullable(ObjectDef::class.java, loc.id) ?: continue
+                if (def.options.all { it == null } && loc.tile !in byLoc) continue
+                val from = besideLoc(loc.tile, def.getRotatedWidth(loc), def.getRotatedLength(loc), pocket) ?: continue
+                waysOf(world, loc, from).filter { it.landing !in pocket }.forEach { out.putIfAbsent(it.loc to it.landing, it) }
             }
         }
         return out.values.toList()
+    }
+
+    private const val LARGEST = 7
+
+    /** A tile of [pocket] on or right beside a loc of [width] by [length] tiles, or null when the loc does not touch the pocket. */
+    private fun besideLoc(loc: Tile, width: Int, length: Int, pocket: Set<Tile>): Tile? {
+        for (x in -1..width) {
+            for (z in -1..length) {
+                val corner = (x == -1 || x == width) && (z == -1 || z == length)
+                if (!corner) Tile(loc.x + x, loc.z + z, loc.height).let { if (it in pocket) return it }
+            }
+        }
+        return null
     }
 
     private fun locs(world: World, tile: Tile): List<GameObject> =
@@ -158,11 +200,12 @@ object QuestRoute {
             ?.getEntities<GameObject>(tile, EntityType.STATIC_OBJECT, EntityType.DYNAMIC_OBJECT)
             .orEmpty()
 
-    /** Where [loc] takes somebody who stands on [from], when it is a way to another floor. */
-    private fun way(world: World, loc: GameObject, from: Tile): Way? {
-        val def = world.definitions.getNullable(ObjectDef::class.java, loc.id) ?: return null
-        EXTRA.firstOrNull { it.loc == loc.tile }?.let { return it }
-        for (option in def.options.filterNotNull()) {
+    /** Where [loc] takes somebody who stands on [from], when it is a way to another floor: a middle staircase goes both up and down. */
+    private fun waysOf(world: World, loc: GameObject, from: Tile): List<Way> {
+        val def = world.definitions.getNullable(ObjectDef::class.java, loc.id) ?: return emptyList()
+        if (recorded == null) EXTRA.size
+        byLoc[loc.tile]?.let { return it }
+        return def.options.filterNotNull().mapNotNull { option ->
             val entry = ObjectTeleports.find(loc.tile, listOf(loc.id), option, from)
             val landing =
                 if (entry != null) {
@@ -172,9 +215,8 @@ object QuestRoute {
                 } else {
                     null
                 }
-            if (landing != null && landing != from) return Way(loc.tile, landing)
+            landing?.takeIf { it != from }?.let { Way(loc.tile, it) }
         }
-        return null
     }
 
     /** The tiles that can be walked to from [start]; a shut door counts as open, a player opens it. */

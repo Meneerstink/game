@@ -1,8 +1,8 @@
 package gg.rsmod.plugins.content.items.store
 
 /**
- * STORE-ITEMS-2912 (owner 29-12): the ten items he picked for the 78 Store. Only their look exists (OsrsItemImportTool batch "store-items");
- * nothing gives or sells them, and what they do is decided later.
+ * STORE-ITEMS-2912 (owner 29-12): the ten items he picked for the 78 Store (OsrsItemImportTool batch "store-items"). What they do is
+ * STORE-INHOUD-2912: [StoreLamps], [StoreBoxes] and [StoreChests]. Nothing gives or sells them yet: only an admin gets one, with ::item.
  */
 object StoreItems {
     const val DEADMANS_POISON = 26500
@@ -16,7 +16,11 @@ object StoreItems {
     const val DEATH_CRATE = 26508
     const val DEAD_COLD_CHEST = 26509
 
-    /** Item -> its name and backpack options before Drop; the keys have none, they will belong to a chest. */
+    /** The chests of the two keys (StoreKeyChestTool). */
+    const val DEADMAN_CHEST = 74376
+    const val FORTUNE_CHEST = 74377
+
+    /** Item -> its name and backpack options before Drop; the keys have none, each opens its own chest. */
     val ALL: Map<Int, Pair<String, List<String>>> =
         linkedMapOf(
             DEADMANS_POISON to ("Deadman's Poison" to listOf("Drink")),
@@ -31,6 +35,7 @@ object StoreItems {
             DEAD_COLD_CHEST to ("Dead Cold Chest" to listOf("Open", "Rewards")),
         )
 
-    /** What an option that does nothing yet says. */
-    fun notYet(option: String): String = if (option == "Rewards") "You can't see the rewards yet." else "You can't use this yet."
+    val LAMPS = listOf(DEADMANS_POISON, DEADMANS_GOLD, DEADMANS_BLOOD, DEADMANS_DIARY, DEADMANS_BREW)
+    val KEYS = listOf(DEADMAN_KEY, DEADMANS_FORTUNE_KEY)
+    val BOXES = listOf(DEAD_RICH_CRATE, DEATH_CRATE, DEAD_COLD_CHEST)
 }
