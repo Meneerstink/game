@@ -9,9 +9,16 @@ object LegendaryLooks {
     const val FIRST_KIT = 652
     const val PARTS = 7
 
+    /** Looks 0-8 have the kits 652-777, [BareKits] has 778-783, the looks of 1-1-2027 start behind those. */
+    const val FIRST_BLOCK = 9
+    const val SECOND_KIT = 784
+
+    const val OWN_SKIN = -1
+
     /**
      * [skin] (INTRO-NIEUW/28, 11-12): de huidkleur (SkinColours-index) die bij de look hoort. Een helm die de kop vervangt (coif,
      * kap) heeft een eigen gezicht in de huidkleur van de speler; met deze kleur is dat gezicht Ankou-gekleurd i.p.v. mensenhuid.
+     * [OWN_SKIN]: a costume that shows the player's own skin (Witchdoctor, Chicken).
      */
     data class Look(val index: Int, val name: String, val candidate: Boolean, val skin: Int) {
         /** CHARCUST-SETS-1912: the name on the small 3x3 tile in the creator (the full name shows under the grid) */
@@ -30,6 +37,14 @@ object LegendaryLooks {
             Look(6, "Ghost", false, 19), // Ghost
             Look(7, "Ecto Ghost", false, 13), // Toxic Green
             Look(8, "Shadow Ghost", false, 21), // Midnight
+            // owner 1-1-2027: 'en meer special looks' - whole costumes of the game, and two of them in another colour
+            Look(9, "Skeleton", false, 27), // Shadow
+            Look(10, "Blood Skeleton", false, 27), // Shadow
+            Look(11, "Zombie", false, SkinColours.GOBLIN),
+            Look(12, "Crimson Ankou", false, 20), // Hellfire
+            Look(13, "Reaper", false, 27), // Shadow
+            Look(14, "Witch Doctor", false, OWN_SKIN),
+            Look(15, "Chicken", false, OWN_SKIN),
         )
 
     val LAST_KIT = kitId(LOOKS.size - 1, true, PARTS - 1)
@@ -38,12 +53,19 @@ object LegendaryLooks {
         look: Int,
         female: Boolean,
         part: Int,
-    ): Int = FIRST_KIT + (look * 2 + (if (female) 1 else 0)) * PARTS + part
+    ): Int =
+        (if (look < FIRST_BLOCK) FIRST_KIT + look * 2 * PARTS else SECOND_KIT + (look - FIRST_BLOCK) * 2 * PARTS) +
+            (if (female) PARTS else 0) + part
 
-    fun isLegendaryKit(kit: Int): Boolean = kit in FIRST_KIT..LAST_KIT
+    fun isLegendaryKit(kit: Int): Boolean = kit in FIRST_KIT until FIRST_KIT + FIRST_BLOCK * 2 * PARTS || kit in SECOND_KIT..LAST_KIT
 
     /** de look van een romp-kit (deel 2), of null als het geen Legendary-kit is */
-    fun lookOfKit(kit: Int): Look? = if (isLegendaryKit(kit)) LOOKS.getOrNull((kit - FIRST_KIT) / (PARTS * 2)) else null
+    fun lookOfKit(kit: Int): Look? =
+        when {
+            !isLegendaryKit(kit) -> null
+            kit >= SECOND_KIT -> LOOKS.getOrNull(FIRST_BLOCK + (kit - SECOND_KIT) / (PARTS * 2))
+            else -> LOOKS.getOrNull((kit - FIRST_KIT) / (PARTS * 2))
+        }
 
     /** de looks-array (7 delen) van een Legendary Look */
     fun looksFor(
