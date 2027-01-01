@@ -179,7 +179,7 @@ object LivingCrates {
             it.wait(2)
             say(it, crate, crate.greeting)
             val left = Try.values().filter { t -> t != Try.COIN || player.inventory.contains(Items.COINS_995) }.toMutableList()
-            repeat(refusals) {
+            for (round in 1..refusals) {
                 val chosen = it.optionText(left.map { t -> t.option }, title = "What do you do?") ?: return
                 val attempt = Try.values().first { t -> t.option == chosen }
                 left -= attempt
