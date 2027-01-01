@@ -12,6 +12,7 @@ import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter
 import gg.rsmod.plugins.content.areas.kourend.kourendData
 import gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaves
 import gg.rsmod.plugins.content.mechanics.photo.PhotoBosses
+import gg.rsmod.plugins.content.mechanics.pvp.DeadmanRaidLobby
 import java.io.File
 import kotlin.random.Random
 
@@ -69,13 +70,10 @@ object AdminBossPlaces {
         if (!isRaid(id, name)) return false
         val key = ROOMS[plain(name)]
         val room = COX[plain(name)]
-        // A raid that runs already may be past this room, or its leader may not open it again: a new one each time.
-        if (CoxRaids.raidAt(player.tile) != null) CoxRaids.leave(player)
-        val lobby = ToaLobby.of(player.world)
-        if (lobby.raid(player.uid) != null) lobby.leaveRaid(player)
-        val opened = if (key != null) PhotoBosses.teleport(player, key) else room != null && cox(player, room)
+        player.attr[DeadmanRaidLobby.STAFF_VISIT] = true
+        val opened = try { open(player, key, room) } finally { player.attr.remove(DeadmanRaidLobby.STAFF_VISIT) }
         if (!opened) {
-            AdminItems.tell(player, "The raid of ${name.replace(TAG, "")} could not be opened now: leave your raid party first.")
+            AdminItems.tell(player, "The raid of ${name.replace(TAG, "")} could not be opened: leave your raid party, or take your raid reward first.")
             return true
         }
         AdminItems.tell(player, "Teleported to ${name.replace(TAG, "")}, in a raid of your own.")
@@ -84,6 +82,14 @@ object AdminBossPlaces {
             if (player.isOnline && !player.isDead()) PhotoBosses.wake(player, key)
         }
         return true
+    }
+
+    private fun open(player: Player, key: String?, room: CoxRoom?): Boolean {
+        // A raid that runs already may be past this room, or its leader may not open it again: a new one each time.
+        if (CoxRaids.raidAt(player.tile) != null) CoxRaids.leave(player)
+        val lobby = ToaLobby.of(player.world)
+        if (lobby.raid(player.uid) != null) lobby.leaveRaid(player)
+        return if (key != null) PhotoBosses.teleport(player, key) else room != null && cox(player, room)
     }
 
     /** A raid whose layout has [room]. */
