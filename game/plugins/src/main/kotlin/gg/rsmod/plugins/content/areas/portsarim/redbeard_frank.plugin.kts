@@ -64,13 +64,11 @@ suspend fun beforeQuestDialogue(it: QueueTask) {
             "I'm in search of treasure.",
             "Arr!",
             "Do you have anything for trade?",
-            "About the Task System...",
         )
     ) {
         FIRST_OPTION -> startQuestDialogue(it)
         SECOND_OPTION -> arrDialogue(it, beforeQuest = true)
         THIRD_OPTION -> tradeDialogue(it)
-        FOURTH_OPTION -> taskDialogue(it)
     }
 }
 
@@ -79,12 +77,10 @@ suspend fun afterQuestDialogue(it: QueueTask) {
         it.options(
             "Arr!",
             "Do you have anything for trade?",
-            "About the Task System...",
         )
     ) {
         FIRST_OPTION -> arrDialogue(it)
         SECOND_OPTION -> tradeDialogue(it)
-        THIRD_OPTION -> taskDialogue(it)
     }
 }
 
@@ -189,11 +185,6 @@ suspend fun arrDialogue(
     } else {
         afterQuestDialogue(it)
     }
-}
-
-suspend fun taskDialogue(it: QueueTask) {
-    // TODO when implementing task system
-    it.chatNpc("I can't help ye' with tasks right now, ask me later.")
 }
 
 suspend fun startQuestDialogue(it: QueueTask) {

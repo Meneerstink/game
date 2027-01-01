@@ -14,7 +14,7 @@ val crierTips = listOf(
     "Did you know that at high levels of Runecrafting you get more than one rune per essence?",
     "Did you know that mithril equipment is very light?",
     "Did you know that you can wear a shield with a crossbow?",
-    "Did you know you burn food less often than the range in Lumbridge castle than other ranges?",
+    "Did you know you burn food less often on the range in Lumbridge castle than on other ranges?",
     "Did you know? Superheat Item means you never fail to smelt ore!",
     "Did you know? You burn food less often on a range than on a fire!",
     "Don't use your 78 password on other sites. Keep your account safe!",
@@ -24,9 +24,8 @@ val crierTips = listOf(
         "at your leisure!",
     "If you see someone breaking the rules, report them!",
     "If you think someone knows your password - change it!",
-    "If you're lost have no idea where to go, use the Home Teleport spell for free!",
+    "If you're lost and have no idea where to go, use the Home Teleport spell for free!",
     "Our staff will never email you asking for your log-in details.",
-    "Make your recovery questions and answers hard to guess but easy to remember.",
     "Melee armour actually gives you disadvantages when using magic attacks. It may be better to take off your armour" +
         " entirely!",
     "Never let anyone else use your account.",
@@ -114,7 +113,7 @@ suspend fun startedVampyreSlayer(it: QueueTask) {
 }
 
 suspend fun normalDialogue(it: QueueTask, tasksDialogueAdded: Boolean = false) {
-    it.chatNpc("Hear ye! Hear ye! Player Moderators massive help to 2011Sc-", facialExpression = FacialExpression
+    it.chatNpc("Hear ye! Hear ye! Player Moderators massive help to 78 Le-", facialExpression = FacialExpression
         .CALM_TALK, wrap = true)
     it.chatNpc("Oh, hello citizen. Are you here to find out about Player Moderators? Or perhaps would you like to " +
         "know about the laws of the land?", facialExpression = FacialExpression.CALM_TALK, wrap = true)
@@ -249,8 +248,7 @@ suspend fun somethingElseWithArdyTasks(it: QueueTask) {
     when (it.options(
         "Tell me about Player Moderators.",
         "Tell me about the Rules of 78",
-        "Can you give me a handy tip please?",
-        "About the Task System..."
+        "Can you give me a handy tip please?"
     )) {
         FIRST_OPTION -> {
             talkAboutPMods(it)
@@ -267,13 +265,6 @@ suspend fun somethingElseWithArdyTasks(it: QueueTask) {
             it.chatPlayer("Can you give me a handy tip please?")
             it.chatNpc(crierTips.random(), facialExpression = FacialExpression.NORMAL, wrap = true)
             anythingElsePMods(it, false)
-        }
-        FOURTH_OPTION -> {
-            // TODO Change once task system is implemented
-            it.chatNpc(
-                "There are no tasks for you to do right now. Check back again later.",
-                facialExpression = FacialExpression.NORMAL,
-                wrap = true)
         }
     }
 }

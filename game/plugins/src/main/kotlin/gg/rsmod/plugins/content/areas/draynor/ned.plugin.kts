@@ -9,24 +9,12 @@ import gg.rsmod.plugins.content.quests.startedQuest
 on_npc_option(Npcs.NED, "Talk-to") {
     player.queue {
         if (gg.rsmod.plugins.content.quests.foundation.FoundationQuests.talk(this, Npcs.NED)) return@queue
-        when (options(
-            "About the Task System...",
-            "Talk about something else."
-        )) {
-            FIRST_OPTION -> {
-                chatNpc("No tasks for you to do yet, are there? Come back later.",
-                    facialExpression = FacialExpression.LAUGHING,
-                    wrap = true)
-            }
-            SECOND_OPTION -> {
-                val lassLad = if (player.appearance.gender == Gender.MALE) "lad" else "lass"
-                chatNpc("Why, hello there $lassLad. Me friends call me Ned. I was a man of the sea, but it's past me " +
-                    "now. Could I be making or selling you some rope?",
-                    facialExpression = FacialExpression.NORMAL,
-                    wrap = true)
-                somethingElse(this)
-            }
-        }
+        val lassLad = if (player.appearance.gender == Gender.MALE) "lad" else "lass"
+        chatNpc("Why, hello there $lassLad. Me friends call me Ned. I was a man of the sea, but it's past me " +
+            "now. Could I be making or selling you some rope?",
+            facialExpression = FacialExpression.NORMAL,
+            wrap = true)
+        somethingElse(this)
     }
 }
 

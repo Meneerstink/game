@@ -11,7 +11,7 @@ import gg.rsmod.plugins.content.npcs.bankers.BankerDialogue
  * The ghosts of Port Phasmatys (run 1-1-2027): the ghostspeak amulet did nothing here. The villagers always answered "You cannot understand the
  * ghost.", also with the amulet on, and the others were understood without it. OSRS Wiki transcripts of each ghost: without the amulet or the
  * Morytania legs 2 a ghost only wails. Ghosts Ahoy counts as done for everyone on this server, so Velorina, Necrovarus, Gravingas and the guards say
- * their lines of after the quest; Velorina hands out the ectophial. The shopkeeper and the captain have their own plugins.
+ * their lines of after the quest; Velorina hands out the ectophial. The shopkeeper, the captain and the disciples (bonecrusher) have their own plugins.
  */
 val WAIL = "Woooo wooo wooooo woooo"
 
@@ -42,7 +42,7 @@ ghost(Npcs.GHOST_VILLAGER, Npcs.GHOST_FARMER, closed = { cannotUnderstand() }) {
 }
 
 /** These say what the wiki transcript has for them ([TranscriptDialogue]), once they are understood. */
-ghost(Npcs.GHOST_DISCIPLE, Npcs.GHOST_INNKEEPER, Npcs.GHOST_SAILOR, Npcs.GHOST_CAPTAIN_1705) {
+ghost(Npcs.GHOST_INNKEEPER, Npcs.GHOST_SAILOR, Npcs.GHOST_CAPTAIN_1705) {
     TranscriptDialogue.play(this, player.getInteractingNpc())
 }
 

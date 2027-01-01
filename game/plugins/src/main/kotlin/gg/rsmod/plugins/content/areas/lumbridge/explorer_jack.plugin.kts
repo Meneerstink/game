@@ -40,7 +40,7 @@ on_npc_option(Npcs.EXPLORER_JACK, option = "talk-to") { // handles the talk to o
         chatNpc(
             "Ah, well, it's a diary that helps you keep track of",
             "particular achievements you've made in the world of",
-            "Runescape. In Lumbridge and Draynor it can help you",
+            "Gielinor. In Lumbridge and Draynor it can help you",
             "discover some very useful things indeed.",
             facialExpression = FacialExpression.TALKING
         )
@@ -48,16 +48,11 @@ on_npc_option(Npcs.EXPLORER_JACK, option = "talk-to") { // handles the talk to o
             "Eventually, with enough exploration, you will be",
             "rewarded for your explorative efforts."
         )
+        // His old lines sent you to an icon that flashes; nothing flashes here. The diary is the green gem of the quest tab.
         chatNpc(
-            "You can find your Achievement Diary by clicking on",
-            "the green star icon.",
-            facialExpression = FacialExpression.TALKING
-        )
-        // The part where an arrow is supposed to appear.
-        chatNpc(
-            "You should see the icon flashing now. Go ahead and",
-            "click on it to find your Achievement Diary. If you have",
-            "any questions, feel free to speak to me again.",
+            "You can find your Achievement Diary in your quest tab,",
+            "behind the green gem. Come back to me to claim your",
+            "rewards, or if you have any questions.",
             facialExpression = FacialExpression.TALKING
         )
     }
