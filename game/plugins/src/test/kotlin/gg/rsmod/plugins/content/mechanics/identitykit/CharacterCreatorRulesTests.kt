@@ -42,7 +42,7 @@ class CharacterCreatorRulesTests {
 
     @Test
     fun `free crazy colours and the 12 normal skins are kept by everyone`() {
-        listOf(0, 7, 11, 28, 29).forEach {
+        listOf(0, 7, 11, 24, 28, 29).forEach {
             val r = CharacterCreatorRules.finalize(Choice(false, plain, colours(it)), free)
             assertEquals(it, r.colours[5])
             assertTrue(r.keptSkin)
@@ -136,7 +136,8 @@ class CharacterCreatorRulesTests {
 
     @Test
     fun `randomise only picks skins and looks the player may keep`() {
-        val free = (0 until 12).toList() + listOf(28, 29)
+        val free = (0 until 12).toList() + CharacterCreator.freeExtras
+        assertEquals(listOf(28, 29, 24), CharacterCreator.freeExtras)
         val none = CharacterCreatorRules.Rights(member = false, legendary = false, unlockedMask = 0)
         assertEquals(free, CharacterCreatorRules.randomSkins(free, none))
         assertEquals(emptyList<Int>(), CharacterCreatorRules.randomLooks(none))
@@ -157,8 +158,9 @@ class CharacterCreatorRulesTests {
     @Test
     fun `the Deadman unlocks counter follows the real unlocks`() {
         fun progress(mask: Int) = CharacterCreatorRules.unlockProgress(CharacterCreatorRules.Rights(member = true, legendary = true, unlockedMask = mask))
-        assertEquals("0/6", progress(0))
-        assertEquals("2/6", progress(0b010010))
-        assertEquals("6/6", progress(0b111111))
+        assertEquals("0/5", progress(0))
+        assertEquals("2/5", progress(0b010010))
+        assertEquals("0/5", progress(0b000100), "the bit of Goblin counts no more: it is free")
+        assertEquals("5/5", progress(0b111111))
     }
 }

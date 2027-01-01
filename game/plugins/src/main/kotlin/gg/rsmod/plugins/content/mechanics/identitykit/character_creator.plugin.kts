@@ -30,20 +30,8 @@ on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_COLOURS) { CharacterC
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_PART_PET) { CharacterCreator.selectPet(player) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_STORE) { CharacterCreator.openStore(player) }
 
-Ui.SKIN_FREE_CLICK.forEachIndexed { i, component ->
-    on_button(interfaceId = Ui.INTERFACE, component = component) {
-        CharacterCreator.freeSkins(player).getOrNull(i)?.let { CharacterCreator.selectSkin(player, it) }
-    }
-}
-Ui.SKIN_MEMBER_CLICK.forEachIndexed { i, component ->
-    on_button(interfaceId = Ui.INTERFACE, component = component) {
-        CharacterCreator.memberSkins.getOrNull(i)?.let { CharacterCreator.selectSkin(player, it) }
-    }
-}
-Ui.SKIN_UNLOCK_CLICK.forEachIndexed { i, component ->
-    on_button(interfaceId = Ui.INTERFACE, component = component) {
-        CharacterCreator.unlockSkins.getOrNull(i)?.let { CharacterCreator.selectSkin(player, it) }
-    }
+(Ui.SKIN_FREE_CLICK + Ui.SKIN_MEMBER_CLICK + Ui.SKIN_UNLOCK_CLICK).forEachIndexed { i, component ->
+    on_button(interfaceId = Ui.INTERFACE, component = component) { CharacterCreator.selectSkin(player, CharacterCreator.windowSkins(player)[i]) }
 }
 Ui.LOOK_CLICK.forEachIndexed { i, component ->
     on_button(interfaceId = Ui.INTERFACE, component = component) { CharacterCreator.selectLook(player, i) }
@@ -145,13 +133,13 @@ on_command("setlegendary", Privilege.ADMIN_POWER) {
     gg.rsmod.plugins.content.inter.bank.Bank.applySize(player)
     player.message("78 Legendary Member: ${if (on) "on" else "off"}")
 }
-// INTRO-NIEUW/36 (11-12): ::setunlockskins all|off|<mask> - test only: the 6 unlock-in-game skins (bit i = i-th unlock skin). No
+// INTRO-NIEUW/36 (11-12): ::setunlockskins all|off|<mask> - test only: the unlock-in-game skins (bit i = skin 22 + i). No
 // content grants them yet (how to earn them = owner), so without this the unlock row could never be tried on a real character.
 // INTRO-NIEUW/48 (eigenaar 11-12 14:5x 'geef me dat ik alles unlock op me anudd account'): ook op live, voor de beheerrang.
 on_command("setunlockskins", Privilege.ADMIN_POWER) {
     val arg = player.getCommandArgs().firstOrNull()
     val mask = when (arg) {
-        "all", null -> (1 shl CharacterCreator.unlockSkins.size) - 1
+        "all", null -> gg.rsmod.game.model.SkinColours.ALL_UNLOCKED
         "off" -> 0
         else -> arg.toIntOrNull() ?: return@on_command
     }
@@ -159,12 +147,12 @@ on_command("setunlockskins", Privilege.ADMIN_POWER) {
     player.message("Unlocked skins mask: $mask")
 }
 // INTRO-NIEUW (eigenaar 11-12 15:0x 'geef me 1 commando dat ik alles unlock'): ::unlockall [off] = 78 Member + 78 Legendary + alle
-// 6 unlock-huiden in een keer (beheerrang, ook live).
+// unlock-huiden in een keer (beheerrang, ook live).
 on_command("unlockall", Privilege.ADMIN_POWER) {
     val on = player.getCommandArgs().firstOrNull() != "off"
     player.attr[CharacterCreatorRules.MEMBER78] = on
     player.attr[CharacterCreatorRules.LEGENDARY78] = on
-    player.attr[CharacterCreatorRules.UNLOCKED_SKINS] = if (on) (1 shl CharacterCreator.unlockSkins.size) - 1 else 0
+    player.attr[CharacterCreatorRules.UNLOCKED_SKINS] = if (on) gg.rsmod.game.model.SkinColours.ALL_UNLOCKED else 0
     player.message(if (on) "Everything unlocked: 78 Member, 78 Legendary and all unlock skins." else "Unlock all: off.")
 }
 // Test setup (design screens 2-4): ::creatorpick top|legs|hair|beard|arms|hands <row> [colour] - same as clicking that part, row

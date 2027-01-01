@@ -12,11 +12,13 @@ class CharacterCreatorUiTests {
 
     @Test
     fun `skin rows match the skin tiers`() {
-        val crazyFree = SkinColours.indicesOf(SkinColours.Tier.FREE).count { it >= SkinColours.FIRST_EXTRA }
+        // Goblin became free on 1-1-2027 and stayed on its component among the six of 22-27
+        val crazyFree = CharacterCreator.freeExtras.count { it !in SkinColours.UNLOCK_BITS }
         assertEquals(12 + crazyFree, ui.SKIN_FREE_ON.size)
         assertEquals(ui.SKIN_FREE_ON.size, ui.SKIN_FREE_CLICK.size)
         assertEquals(SkinColours.indicesOf(SkinColours.Tier.MEMBER).size, ui.SKIN_MEMBER_CLICK.size)
-        assertEquals(SkinColours.indicesOf(SkinColours.Tier.UNLOCK).size, ui.SKIN_UNLOCK_CLICK.size)
+        assertEquals(SkinColours.UNLOCK_BITS.count(), ui.SKIN_UNLOCK_CLICK.size)
+        assertTrue(SkinColours.indicesOf(SkinColours.Tier.UNLOCK).all { it in SkinColours.UNLOCK_BITS })
     }
 
     @Test

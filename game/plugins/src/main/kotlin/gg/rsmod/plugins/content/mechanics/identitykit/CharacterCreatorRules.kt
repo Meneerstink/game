@@ -19,7 +19,7 @@ object CharacterCreatorRules {
     /** 78 Legendary Member without an end date (staff); the paid months are Membership.LEGENDARY_UNTIL */
     val LEGENDARY78 = AttributeKey<Boolean>(persistenceKey = "legendary78")
 
-    /** vrijgespeelde huidkleuren: bit (index - 22) voor de 6 'Unlock in game'-kleuren (index 22-27); hoe vrijspelen = later (eigenaar) */
+    /** vrijgespeelde huidkleuren: bit (index - 22), SkinColours.UNLOCK_BITS; bit 2 (Goblin) doet niets meer: gratis sinds 1-1-2027. Hoe vrijspelen = later (eigenaar) */
     val UNLOCKED_SKINS = AttributeKey<Int>(persistenceKey = "unlocked_skins")
 
     /**
@@ -38,8 +38,7 @@ object CharacterCreatorRules {
     const val FEET_COLOUR = 4
     const val SKIN_COLOUR = 5
 
-    fun unlockedSet(mask: Int): Set<Int> =
-        SkinColours.indicesOf(SkinColours.Tier.UNLOCK).filterIndexed { bit, _ -> (mask ushr bit) and 1 == 1 }.toSet()
+    fun unlockedSet(mask: Int): Set<Int> = SkinColours.unlockedIn(mask)
 
     data class Rights(val member: Boolean, val legendary: Boolean, val unlockedMask: Int) {
         val memberColours get() = member || legendary
@@ -81,7 +80,7 @@ object CharacterCreatorRules {
     /** The yellow button: only a new player enters the game with it, everybody else saves a look (owner 2026-12-26). */
     fun playText(firstLogin: Boolean): String = if (firstLogin) "Enter 78 Deadman" else "Save"
 
-    /** 'Deadman Unlocks' counter, from the real unlocks: '2/6'. */
+    /** The counter of the Deadman colours, from the real unlocks: '2/5'. */
     fun unlockProgress(rights: Rights): String =
         SkinColours.indicesOf(SkinColours.Tier.UNLOCK).let { all -> "${all.count { skinAllowed(it, rights) }}/${all.size}" }
 

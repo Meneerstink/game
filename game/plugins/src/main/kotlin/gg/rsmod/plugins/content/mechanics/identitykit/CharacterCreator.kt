@@ -188,11 +188,20 @@ object CharacterCreator {
 
     private fun enumDef(player: Player, id: Int) = player.world.definitions.get(EnumDef::class.java, id)
 
-    fun freeSkins(player: Player): IntArray {
-        val mage = enumDef(player, MAGE_SKIN_ENUM)
-        val crazy = SkinColours.indicesOf(SkinColours.Tier.FREE).filter { it >= SkinColours.FIRST_EXTRA }
-        return IntArray(12) { mage.getInt(it) } + crazy.toIntArray()
-    }
+    /** The twelve plain skins, Periwinkle, Bubblegum and Goblin. */
+    fun freeSkins(player: Player): IntArray = plainSkins(player) + freeExtras.toIntArray()
+
+    private fun plainSkins(player: Player): IntArray = enumDef(player, MAGE_SKIN_ENUM).let { mage -> IntArray(12) { mage.getInt(it) } }
+
+    val freeExtras: List<Int> =
+        SkinColours.indicesOf(SkinColours.Tier.FREE).filter { it >= SkinColours.FIRST_EXTRA }.sortedBy { it == SkinColours.GOBLIN }
+
+    /**
+     * The click areas of the window in the order of its components (the order the client counts in): twelve plain skins, Periwinkle and
+     * Bubblegum, the ten Special ones, then 22-27. Goblin stayed on its own component when it became free.
+     */
+    fun windowSkins(player: Player): List<Int> =
+        plainSkins(player).toList() + freeExtras.filter { it !in SkinColours.UNLOCK_BITS } + memberSkins + SkinColours.UNLOCK_BITS
 
     val memberSkins: List<Int> get() = SkinColours.indicesOf(SkinColours.Tier.MEMBER)
     val unlockSkins: List<Int> get() = SkinColours.indicesOf(SkinColours.Tier.UNLOCK)
@@ -469,9 +478,14 @@ object CharacterCreator {
         player.setComponentAnim(Ui.INTERFACE, Ui.DOLL, READY_ANIM)
     }
 
-    /** The button left of Save: back to the skin colours, or from the pet back to his own character. */
+    /** From the pet back to his own character; under Skin the other tab, Colours or Looks (owner 1-1-2027). */
     fun backToColours(player: Player) {
         val s = state(player) ?: return
+        if (!s.petMode && s.part == PART_SKIN) {
+            s.memberTab = !s.memberTab
+            refreshAll(player, s)
+            return
+        }
         if (s.petMode) showCharacter(player, s)
         selectPart(player, PART_SKIN)
     }
@@ -707,6 +721,7 @@ object CharacterCreator {
         s.legendaryLook = if (rnd.nextInt(5) == 0) looks.filter { it != oldLook }.randomOrNull() ?: -1 else -1
         // A random avatar replaces the whole draft. Show its skin or Ankou selection even if the previous part had no options for this gender.
         s.part = PART_SKIN
+        s.memberTab = s.legendaryLook >= 0
         s.random = true
         if (player.attr[STATE] === s && refresh) refreshAll(player, s)
     }
@@ -740,10 +755,26 @@ object CharacterCreator {
     ): String? {
         if (!result.keptLook) return "${LegendaryLooks.LOOKS[s.legendaryLook].name} is ${CharacterCreatorRules.lookBlockReason(s.legendaryLook, rights) ?: "for 78 Legendary Members"}"
         if (!result.keptSkin) return colourRefusal(player, s.colours[CharacterCreatorRules.SKIN_COLOUR])
-        val pet = s.pet?.takeIf { s.petTouched } ?: return null
-        val before = PetColours.choices(player, pet)
-        val part = PetColours.Part.values().firstOrNull { s.petColours[it.ordinal] != before[it.ordinal] && !PetColours.allowed(it, s.petColours[it.ordinal], rights) } ?: return null
-        return "${colourRefusal(player, s.petColours[part.ordinal])} (the ${part.label} of $pet)"
+        val part = refusedPetPart(player, s, rights) ?: return null
+        return "${colourRefusal(player, s.petColours[part.ordinal])} (the ${part.label} of ${s.pet})"
+    }
+
+    private fun isSpecial(colour: Int) = SkinColours.tierOf(colour) == SkinColours.Tier.MEMBER
+
+    /** The refused colour of his pet is one of the website, not one of the game. */
+    private fun petWantsSpecial(
+        player: Player,
+        s: State,
+        rights: CharacterCreatorRules.Rights,
+    ): Boolean = refusedPetPart(player, s, rights)?.let { isSpecial(s.petColours[it.ordinal]) } == true
+
+    private fun refusedPetPart(
+        player: Player,
+        s: State,
+        rights: CharacterCreatorRules.Rights,
+    ): PetColours.Part? {
+        val before = PetColours.choices(player, s.pet?.takeIf { s.petTouched } ?: return null)
+        return PetColours.Part.values().firstOrNull { s.petColours[it.ordinal] != before[it.ordinal] && !PetColours.allowed(it, s.petColours[it.ordinal], rights) }
     }
 
     private fun colourRefusal(
@@ -766,6 +797,9 @@ object CharacterCreator {
                 fallbackSkin(player, s, rights),
             )
         refusal(player, s, rights, result)?.let { why ->
+            if (!result.keptLook || !result.keptSkin && isSpecial(s.colours[CharacterCreatorRules.SKIN_COLOUR]) || result.keptSkin && petWantsSpecial(player, s, rights)) {
+                openStore(player) // the button said "Get it" (owner 1-1-2027)
+            }
             player.message("$why: choose something else and click '${CharacterCreatorRules.playText(s.firstLogin)}' again.")
             s.refused = true
             refreshAll(player, s)
@@ -842,7 +876,7 @@ object CharacterCreator {
         tellWindow(player, s)
         // parts
         Ui.PARTS.indices.forEach { i ->
-            val selected = i == s.part && !s.memberTab && !s.petMode
+            val selected = i == s.part && !s.petMode
             hide(player, Ui.PART_ON[i], !selected)
             hide(player, Ui.PART_OFF[i], selected)
             text(player, Ui.PART_TEXT[i], col(NORMAL_TEXT, Ui.PARTS[i]))
@@ -857,8 +891,8 @@ object CharacterCreator {
         hide(player, Ui.MEMBER_TAB_MARKER, !s.memberTab)
         hide(player, Ui.PANEL_SKIN, s.memberTab || !skinPanel)
         hide(player, Ui.PANEL_LIST, s.memberTab || skinPanel && !petHair)
-        // Under hair and beard of a pet the free colours are the sixteen hair colours, on the places of the free skins.
-        Ui.SKIN_FREE_CLICK.forEach { hide(player, it, petHair) }
+        // Under hair and beard of a pet the sixteen hair colours take the place of the twelve plain skins; the three others stay.
+        Ui.SKIN_FREE_CLICK.forEachIndexed { i, click -> hide(player, click, petHair && i < 12) }
         if (petHair) {
             Ui.LISTS.forEach { hide(player, it.layer, true) }
             Ui.COLOURS.forEach { (set, colours) -> hide(player, colours.layer, set != "hair") }
@@ -868,7 +902,7 @@ object CharacterCreator {
         hide(player, Ui.CLICK_GENDER_MALE, s.petMode)
         hide(player, Ui.CLICK_GENDER_FEMALE, s.petMode)
         hide(player, Ui.CLICK_BARE, !s.petMode && s.part != PART_TOP && s.part != PART_LEGS)
-        hide(player, Ui.CLICK_COLOURS, !s.petMode && s.part == PART_SKIN)
+        hide(player, Ui.CLICK_COLOURS, !s.petMode && s.part != PART_SKIN)
         hide(player, Ui.CLICK_PART_PET, s.pet == null)
         hide(player, Ui.PANEL_LOOKS, !s.memberTab)
         when {
@@ -882,7 +916,8 @@ object CharacterCreator {
 
     /**
      * What the components can not say: whether top or trousers are off, and the battle pet - its npc, whether the window shows it, the part, which parts it has
-     * (bits), the chosen colour as the client counts them (free 0-13, member, unlock, 100 + hair colour; -1 its own) and, apart, the colours on the model.
+     * (bits), the chosen colour as the client counts them ([windowSkins], 100 + hair colour; -1 its own) and, apart, the colours on the model. At the end his
+     * right to the Looks and the Look he tries on (-1 = none).
      */
     private fun tellWindow(
         player: Player,
@@ -892,15 +927,14 @@ object CharacterCreator {
         val npc = if (pet == null) null else Pets.current(player)
         val parts = pet?.let { PetColours.look(it)?.parts?.keys }.orEmpty().sumOf { 1 shl it.ordinal }
         val choice = s.petColours[s.petPart.ordinal]
-        val order = freeSkins(player).toList() + memberSkins + unlockSkins
-        val shown = if (choice >= PetColours.HAIR_FIRST) choice else order.indexOf(choice)
+        val shown = if (choice >= PetColours.HAIR_FIRST) choice else windowSkins(player).indexOf(choice)
         ClientHud.send(
             player,
             "creator|${if (!s.petMode && isBare(s, s.part)) 1 else 0}|${if (npc == null) "" else pet}|${npc?.id ?: -1}|${if (s.petMode) 1 else 0}|${s.petPart.ordinal}|$parts|$shown|" +
                 "${pet?.let { PetColours.look(it)?.parts?.get(s.petPart)?.words?.first() } ?: 0}|" +
                 PetColours.Part.values().joinToString("|") { part ->
                     pet?.let { PetColours.look(it)?.parts?.get(part) }?.let { it.words.joinToString(",") + if (it.below > 0) "@${it.below}" else "" }.orEmpty()
-                },
+                } + "|${if (CharacterCreatorRules.rights(player).legendary) 1 else 0}|${s.legendaryLook}",
         )
         if (npc != null) {
             // His face on the button too: what he wears, or what is being tried on.
@@ -935,16 +969,15 @@ object CharacterCreator {
     ) {
         val skin = s.colours[CharacterCreatorRules.SKIN_COLOUR]
         val selectedSkin = skin.takeIf { s.legendaryLook < 0 && !s.petMode }
-        val free = freeSkins(player)
-        free.forEachIndexed { i, idx ->
-            hide(player, Ui.SKIN_FREE_ON[i], idx != selectedSkin)
-            hide(player, Ui.SKIN_FREE_OFF[i], idx == selectedSkin)
+        val skins = windowSkins(player)
+        Ui.SKIN_FREE_ON.forEachIndexed { i, on ->
+            hide(player, on, skins[i] != selectedSkin)
+            hide(player, Ui.SKIN_FREE_OFF[i], skins[i] == selectedSkin)
         }
-        memberSkins.forEachIndexed { i, idx -> hide(player, Ui.SKIN_MEMBER_SEL[i], idx != selectedSkin) }
-        unlockSkins.forEachIndexed { i, idx -> hide(player, Ui.SKIN_UNLOCK_SEL[i], idx != selectedSkin) }
+        (Ui.SKIN_MEMBER_SEL + Ui.SKIN_UNLOCK_SEL).forEachIndexed { i, mark -> hide(player, mark, skins[Ui.SKIN_FREE_ON.size + i] != selectedSkin) }
         val rights = CharacterCreatorRules.rights(player)
         // The client draws a tick or a lock from these: the (empty) layer of each unlock skin is visible when it is his.
-        unlockSkins.forEach { hide(player, Ui.PODIUM_SKIN.getValue(it), !CharacterCreatorRules.skinAllowed(it, rights)) }
+        SkinColours.UNLOCK_BITS.forEach { hide(player, Ui.PODIUM_SKIN.getValue(it), !CharacterCreatorRules.skinAllowed(it, rights)) }
         hide(player, Ui.ICON_LOCK_MEMBER, rights.memberColours)
         text(player, Ui.UNLOCK_COUNT, CharacterCreatorRules.unlockProgress(rights))
         val name = skinName(player, skin)
