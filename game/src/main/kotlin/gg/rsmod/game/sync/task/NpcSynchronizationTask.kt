@@ -16,7 +16,8 @@ import gg.rsmod.util.Misc
 class NpcSynchronizationTask(
     private val worldNpcs: Array<Npc?>,
 ) : SynchronizationTask<Player> {
-    private val grid = NearbyGrid(worldNpcs, { it.tile.x }, { it.tile.z })
+    /** Made at the first player, not with the task: in between every npc takes its steps of this tick (NpcPreSynchronizationTask). */
+    private val grid by lazy { NearbyGrid(worldNpcs, { it.tile.x }, { it.tile.z }) }
 
     override fun run(pawn: Player) {
         val largeScene = pawn.hasLargeViewport()

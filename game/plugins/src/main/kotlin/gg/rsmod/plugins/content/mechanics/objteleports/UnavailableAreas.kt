@@ -42,6 +42,7 @@ object UnavailableAreas {
         69050 to "open", 69614 to "bind", 69616 to "bind", 69615 to "venerate",
         // 01-01-2027: the saw and the logs of the Sawmill training, the boards of Ver Sinhaza.
         46317 to "take-saw", 46297 to "take-log", 46297 to "take-logs(many)", 64064 to "read", 64319 to "read",
+        23096 to "excavate", // the statue east of Varrock, before its "enter" above
     )
 
     /**
