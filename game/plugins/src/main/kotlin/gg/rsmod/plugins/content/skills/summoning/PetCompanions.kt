@@ -305,6 +305,8 @@ object PetCompanions {
         val risen = graves(world.collision, target.tile, size).map { decoration(owner, id, it) }
         risen.forEach {
             it.smartPathfinding = true
+            // Npc.cycle drops the facing of whoever is more than a tile from the south-west corner: beside a big monster that was most of them.
+            it.attr[gg.rsmod.game.model.attr.HOLD_FACING_ATTR] = true
             world.spawn(it)
             it.facePawn(target)
             it.animate(PetShapes.motion("skeleton_rise") ?: -1, priority = true)
