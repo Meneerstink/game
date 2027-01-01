@@ -5,6 +5,8 @@ import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.mechanics.store.UsefulItems
 import gg.rsmod.plugins.content.quests.tab.CollectionLog
 import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.api.ext.message
@@ -97,6 +99,11 @@ object ClueCasketRewards {
         }
         if (tier.masterChance > 0 && random.nextInt(tier.masterChance) == 0) {
             if (master != null) mapped += Item(master) else ClueContainers.rewardId(player, ClueScrollTier.MASTER)
+        }
+        // HANDIG-0101 (owner 2027-01-01 "uit clue caskets, zoals 667"): now and then the Meerkats pouches (noted) with their scrolls.
+        if (random.nextInt(UsefulItems.MEERKATS_CASKET_ONE_IN) == 0) {
+            mapped += Item(Items.MEERKATS_POUCH_NOTED, UsefulItems.MEERKATS_POUCHES)
+            mapped += Item(Items.FETCH_CASKET_SCROLL, UsefulItems.FETCH_CASKET_SCROLLS)
         }
         val base = plan(tier, random, rolls, extra + mapped, catalogue) ?: return null
         return base.copy(bloodhound = tier == ClueScrollTier.MASTER && random.nextInt(1000) == 0)

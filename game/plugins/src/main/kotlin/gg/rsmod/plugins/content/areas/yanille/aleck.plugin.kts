@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.areas.yanille
 
 import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
+import gg.rsmod.plugins.content.mechanics.store.UsefulItems
 import gg.rsmod.plugins.content.quests.foundation.FoundationQuests
 
 /**
@@ -23,6 +24,8 @@ create_shop(
     items[7] = ShopItem(Items.UNLIT_TORCH, 20)
     items[8] = ShopItem(Items.RABBIT_SNARE, 10)
     items[9] = ShopItem(Items.GRENWALL_SPIKES, 1)
+    // HANDIG-0101 (owner 2027-01-01): at a Hunter shop for a high price (proposal, UsefulItems).
+    items[10] = ShopItem(Items.MAGIC_BUTTERFLY_NET, 5, sellPrice = UsefulItems.MAGIC_BUTTERFLY_NET)
 }
 
 on_npc_option(npc = Npcs.ALECK, option = "Trade") {

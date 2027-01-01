@@ -73,7 +73,7 @@ object AvasAssembler {
 
     // OSRS Wiki Ava's attractor / accumulator, checked 2026-10-31. Keep the existing
     // persistence key: all device menus control the same account preference.
-    val LEGACY_DEVICES = setOf(Items.AVAS_ATTRACTOR, Items.AVAS_ACCUMULATOR)
+    val LEGACY_DEVICES = setOf(Items.AVAS_ATTRACTOR, Items.AVAS_ACCUMULATOR, Items.AVAS_ALERTER)
     val GATHERING_DEVICES: Set<Int> get() = gg.rsmod.plugins.content.combat.strategy.ranged.AvasDevices.COMMUNE_DEVICES + LEGACY_DEVICES
     val ATTRACTOR_TABLE = listOf(
         Items.IRON_ARROW to 1975, Items.IRON_DART to 5, Items.IRON_KNIFE to 5,
@@ -108,7 +108,7 @@ object AvasAssembler {
         require(roll in 0 until TOTAL_WEIGHT)
         val table = when (device) {
             Items.AVAS_ATTRACTOR -> ATTRACTOR_TABLE
-            Items.AVAS_ACCUMULATOR, Items.ACCUMULATOR_MAX_CAPE -> ACCUMULATOR_TABLE
+            Items.AVAS_ACCUMULATOR, Items.AVAS_ALERTER, Items.ACCUMULATOR_MAX_CAPE -> ACCUMULATOR_TABLE
             else -> ATTRACTION
         }
         var left = roll

@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 class FamiliarDefinitionTests {
     @Test
     fun `roster keeps the corrected revision 667 familiar mappings`() {
-        assertEquals(78, SummoningPouchData.values.size)
+        assertEquals(79, SummoningPouchData.values.size)
         assertEquals(Npcs.SPIRIT_TZKIH, SummoningPouchData.SPIRIT_TZ_KIH.npc)
         assertEquals(Npcs.VOID_SHIFTER, SummoningPouchData.VOID_SHIFTER.npc)
         assertEquals(Npcs.VOID_SPINNER, SummoningPouchData.VOID_SPINNER.npc)

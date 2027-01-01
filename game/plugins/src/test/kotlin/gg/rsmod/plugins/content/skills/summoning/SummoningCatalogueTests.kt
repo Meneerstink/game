@@ -21,8 +21,8 @@ class SummoningCatalogueTests {
 
     @Test
     fun `every pouch has exactly one catalogue row`() {
-        assertEquals(78, SummoningPouchData.values.size)
-        assertEquals(78, SummoningCatalogue.byPouch.size)
+        assertEquals(79, SummoningPouchData.values.size)
+        assertEquals(79, SummoningCatalogue.byPouch.size)
         SummoningPouchData.values.forEach { pouch ->
             assertEquals(pouch, SummoningCatalogue[pouch].pouch)
         }

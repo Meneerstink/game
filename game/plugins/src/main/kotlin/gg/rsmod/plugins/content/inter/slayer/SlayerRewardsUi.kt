@@ -442,6 +442,23 @@ object SlayerRewardsUi {
                     return
                 }
                 if (item.singleOnly && option != 2) return
+                // HANDIG-0101: one of each; what is in the sack is kept on the player.
+                val sacks = gg.rsmod.plugins.content.mechanics.deadman.items.Sacks
+                val sanctifier = gg.rsmod.plugins.content.mechanics.deadman.items.DmmItems.ASH_SANCTIFIER
+                val same = when (item.item) {
+                    sacks.HERB_SACK -> setOf(sacks.HERB_SACK, sacks.HERB_SACK_OPEN)
+                    sanctifier -> setOf(sanctifier)
+                    else -> emptySet()
+                }
+                gg.rsmod.plugins.content.mechanics.ownership.Possessions.whereOwned(player, same)?.let {
+                    player.message("You already have one in $it.")
+                    return
+                }
+                val herblore = gg.rsmod.plugins.content.mechanics.store.UsefulItems.HERB_SACK_HERBLORE
+                if (item.item == sacks.HERB_SACK && player.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.HERBLORE) < herblore) {
+                    player.message("You need a Herblore level of $herblore to buy a herb sack.")
+                    return
+                }
                 val wanted = intArrayOf(1, 5, 10, 50)[option - 2]
                 var bought = 0
                 for (i in 0 until wanted) {

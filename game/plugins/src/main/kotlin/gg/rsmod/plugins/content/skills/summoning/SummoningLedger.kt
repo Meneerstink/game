@@ -41,7 +41,7 @@ object SummoningLedger {
     }
 
     /**
-     * Every one of the 78 familiars must resolve to a real idle animation from the cache
+     * Every one of the 79 familiars must resolve to a real idle animation from the cache
      * (owner requirement H13).
      *
      * This gate needs a loaded [World] and so is separate from [validate]. It walks the same chain
@@ -62,7 +62,7 @@ object SummoningLedger {
                 if (idle == -1) "${pouch.name} (npc ${pouch.npc}, bas $basId) has no idle animation" else null
             }
         check(unresolved.isEmpty()) {
-            "${unresolved.size} of 78 familiars have no resolvable idle animation, so the Follower " +
+            "${unresolved.size} of ${SummoningPouchData.values.size} familiars have no resolvable idle animation, so the Follower " +
                 "Details panel would fall back to the client's pet default for them: $unresolved"
         }
         validateCombatLevels(world)
@@ -77,7 +77,7 @@ object SummoningLedger {
      * [Familiar.summon], [Familiar.call] and [Familiar.restoreOnLogin] all play one of these two
      * ids, so a cache that dropped either would silently make every familiar of that footprint
      * class appear with no visual effect at all - the same class of fault [validateCombatVisuals]
-     * guards against, for the two ids every one of the 78 shares instead of a per-familiar table.
+     * guards against, for the two ids every one of the 79 shares instead of a per-familiar table.
      */
     private fun validateAppearanceGraphics(world: World) {
         val gfxExists = { id: Int -> world.definitions.getNullable(SpotAnimDef::class.java, id) != null }
@@ -97,7 +97,7 @@ object SummoningLedger {
      * An animation id that does not resolve is not a crash and not a log line. The server sends it,
      * the client looks it up, finds nothing, and renders nothing - so the familiar attacks in its
      * idle pose, or dies without a death animation, and the only symptom is a human saying "the
-     * animation is wrong" about one familiar out of 78. That is precisely the class of fault this
+     * animation is wrong" about one familiar out of 79. That is precisely the class of fault this
      * subsystem keeps producing, and it is the class an id-existence check catches cheaply.
      *
      * This gate deliberately proves only **existence**, which is the whole of what the server can
@@ -139,7 +139,7 @@ object SummoningLedger {
     }
 
     /**
-     * Owner requirement H16: following, pathing and collision must be correct for all 78.
+     * Owner requirement H16: following, pathing and collision must be correct for all 79.
      *
      * The movement code itself is generic - [Familiar.follow] chases the owner's end-of-cycle tile,
      * mirrors the owner's speed, routes with `BFSPathFindingStrategy` against real collision, and
@@ -155,10 +155,10 @@ object SummoningLedger {
      * Neither is something the movement code can check for itself, and both are exactly the kind of
      * data that used to be silently absent - `walk` was unreachable at all until the `basId` decode
      * was fixed on 2026-09-07. This gate makes a regression in either fail the boot rather than
-     * surface later as an unexplained visual fault in one familiar out of 78.
+     * surface later as an unexplained visual fault in one familiar out of 79.
      *
      * A familiar whose body-animation set genuinely carries no walk sequence is reported rather
-     * than tolerated, because as of 2026-09-07 all 78 resolve one
+     * than tolerated, because as of 2026-09-07 all 79 resolve one
      * (`C:\RSPS\summoning_refs\familiar_bastypes.txt`); the number may only go down by regression.
      */
     private fun validatePathingData(world: World) {
@@ -177,7 +177,7 @@ object SummoningLedger {
                 }
             }
         check(faults.isEmpty()) {
-            "${faults.size} of 78 familiars are missing the cache data their following and " +
+            "${faults.size} of ${SummoningPouchData.values.size} familiars are missing the cache data their following and " +
                 "collision depend on: $faults"
         }
     }
@@ -187,7 +187,7 @@ object SummoningLedger {
      *
      * ## Where the level actually lives
      *
-     * A probe of all 78 familiar npc definitions shows **every following-form familiar carries
+     * A probe of all 79 familiar npc definitions shows **every following-form familiar carries
      * `combatLevel = 0`**. The level is on the familiar's **combat form** instead - the id
      * [SummoningCombatDefinition.combatNpc] names:
      *

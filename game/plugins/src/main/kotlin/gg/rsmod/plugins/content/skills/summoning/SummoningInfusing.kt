@@ -60,7 +60,7 @@ object SummoningInfusing {
 
     /** How many pouches the materials in the backpack are good for. */
     fun max(player: Player, data: SummoningPouchData): Int =
-        minOf(
+        if (!data.craftable) 0 else minOf(
             player.inventory.getItemCount(data.charm),
             data.tertiaries.minOfOrNull { player.inventory.getItemCount(it) } ?: Int.MAX_VALUE,
             minOf(player.inventory.getItemCount(Items.SPIRIT_SHARDS) / data.shards, player.inventory.getItemCount(Items.POUCH)),

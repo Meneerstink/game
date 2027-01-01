@@ -73,6 +73,8 @@ object SlayerRewardsInterfaceImportTool {
     const val BUY_SCROLLBAR = 43
     const val BUY_FIRST = 44 // per item: graphic, price text
     const val BUY_SLOTS = 6
+    const val HERB_SACK_POINTS = 750
+    const val ASH_SANCTIFIER_POINTS = 500
     const val TASKS_LAYER = 56
     const val TASKS_TEXT = 57
     const val CONFIRM = 58
@@ -184,7 +186,7 @@ object SlayerRewardsInterfaceImportTool {
     /**
      * Buy tab (OSRS dbtable column / slayer_rewards_buy_init enum_840: Slayer ring (8) 75, broad bolts 35 and broad arrows 35 per 250,
      * herb sack 750, rune pouch 750, looting bag 10) with our items (Info texts: OSRS enum 843): Ring of slaying (8) is the 667 Slayer ring (8), Broad-tipped bolts
-     * the broad bolts; the herb sack does not exist here and the looting bag is out of the game (owner 2026-11-04). Menu as
+     * the broad bolts; the looting bag is out of the game (owner 2026-11-04). Menu as
      * slayer_rewards_buy_init: "Buy 1 / 5 / 10 / 50", "... set(s)" for a stack, only "Buy 1" for the rune pouch.
      */
     data class BuyItem(val item: Int, val name: String, val amount: Int, val points: Int, val singleOnly: Boolean, val info: String) {
@@ -203,7 +205,22 @@ object SlayerRewardsInterfaceImportTool {
             BuyItem(13280, "Broad-tipped bolts", 250, 35, singleOnly = false, info = "Crossbow bolts that can pierce the hides of creatures such as Turoth and Kurasks. Levels 55 Slayer and 61 Ranged required, and a runite crossbow or better."),
             BuyItem(4160, "Broad arrow", 250, 35, singleOnly = false, info = "Arrows that can pierce the hides of creatures such as Turoth and Kurasks. Levels 55 Slayer and 50 Ranged required, and a magic bow or better."),
             BuyItem(23746, "Rune pouch", 1, 750, singleOnly = true, info = "The rune pouch has the ability to store up to 16,000 runes of 3 types."),
+            // HANDIG-0101 (owner 2027-01-01): both at the Slayer masters. The Ash sanctifier is a diary reward in OSRS; its price is our proposal.
+            BuyItem(25472, "Herb sack", 1, HERB_SACK_POINTS, singleOnly = true, info = "The herb sack holds up to 30 of each kind of grimy herb. Level 58 Herblore required."),
+            BuyItem(25476, "Ash sanctifier", 1, ASH_SANCTIFIER_POINTS, singleOnly = true, info = "Scatters the demonic ashes your kills drop for you, for half the Prayer experience. Charge it with death runes."),
         )
+
+    /** The picture of Buy [slot] with the menu of [item] (none for an empty slot); [SlayerBuyMenuCacheTool] writes just these. */
+    fun buyPicture(
+        slot: Int,
+        item: BuyItem?,
+    ): DeathsOfficeInterfaceImportTool.Comp {
+        val column = SCROLL_WIDTH / 5
+        return DeathsOfficeInterfaceImportTool.Comp(
+            BUY_FIRST + slot * 2, 5, slot % 5 * column + (column - 36) / 2, slot / 5 * (32 + 35), 36, 32, BUY_SCROLL, hidden = true,
+            outline = 1, shadow = 0x333333, ops = item?.ops ?: emptyList(), opBase = item?.let { "<col=ff9040>${it.name}</col>" } ?: "",
+        )
+    }
 
     /** One placed box: its first component and its rectangle inside the scroll layer. */
     data class Box(val first: Int, val x: Int, val y: Int, val w: Int, val h: Int, val descHeight: Int)
@@ -337,9 +354,7 @@ object SlayerRewardsInterfaceImportTool {
         for (slot in 0 until BUY_SLOTS) {
             val x = slot % 5 * column
             val y = slot / 5 * (32 + 35)
-            val item = BUY.getOrNull(slot)
-            b.add(DeathsOfficeInterfaceImportTool.Comp(BUY_FIRST + slot * 2, 5, x + (column - 36) / 2, y, 36, 32, BUY_SCROLL, hidden = true,
-                outline = 1, shadow = 0x333333, ops = item?.ops ?: emptyList(), opBase = item?.let { "<col=ff9040>${it.name}</col>" } ?: ""))
+            b.add(buyPicture(slot, BUY.getOrNull(slot)))
             b.text(BUY_FIRST + slot * 2 + 1, x, y + 32, column, 15, BUY_SCROLL, fonts.p12, "", hidden = true)
         }
 

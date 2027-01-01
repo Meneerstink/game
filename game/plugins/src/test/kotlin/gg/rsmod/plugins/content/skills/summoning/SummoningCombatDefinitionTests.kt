@@ -9,7 +9,7 @@ class SummoningCombatDefinitionTests {
     @Test
     fun `combat ledger covers every familiar and every fighting row is executable`() {
         SummoningCombatDefinitions.validate()
-        assertEquals(78, SummoningCombatDefinitions.values.size)
+        assertEquals(79, SummoningCombatDefinitions.values.size)
         assertEquals(73, SummoningCombatDefinitions.combatValues.size)
         assertEquals(5, SummoningCombatDefinitions.values.count { !it.canFight })
         assertEquals(73, SummoningCombatDefinitions.executableCombatValues.size)
