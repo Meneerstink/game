@@ -130,6 +130,7 @@ class SigilEffectTests {
     @Test
     fun `resilience gives threefold regeneration and sustenance saves at 10 percent`() {
         val player = with(Sigil.RESILIENCE, Sigil.SUSTENANCE)
+        every { player.world.definitions.get(gg.rsmod.game.fs.def.VarbitDef::class.java, any()) } answers { gg.rsmod.game.fs.def.VarbitDef(secondArg()) }
         assertEquals(33, RestorationRates.lifeCycle(player))
         val plain = newPlayer()
         every { plain.world.definitions.get(gg.rsmod.game.fs.def.VarbitDef::class.java, any()) } answers { gg.rsmod.game.fs.def.VarbitDef(secondArg()) }

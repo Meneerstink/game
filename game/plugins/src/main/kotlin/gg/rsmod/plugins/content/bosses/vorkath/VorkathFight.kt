@@ -276,6 +276,7 @@ class VorkathFight(player: Player, map: InstancedMap) : BossFight(player, ARENA,
 
     private fun acid(npc: Npc) {
         animate(npc, ANIM_ACID)
+        later(VorkathRules.ACID_STILL_TICKS) { if (special == Special.ACID && stage == Stage.FIGHT && alive(npc)) npc.animate(-1) }
         sound(736, 20)
         val spots = VorkathRules.acidSpots(here()) { world.random(0..2) }.filter { spot ->
             val at = tile(spot.x, spot.z)

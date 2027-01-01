@@ -75,6 +75,12 @@ object VorkathRules {
 
     const val ACID_LAND_TICKS = 3
     const val RAPID_START_TICKS = 4
+
+    /**
+     * Owner 1-1-2027 ("ik zie zijn voeten lopen alsof die rent terwijl die in osrs gewoon stilstaat en draait"): from its 92nd of 225 frames on
+     * (12.3 ticks) sequence 7957 steps with the legs. She stops it just before, and stands and turns through the rest of the rapid fire.
+     */
+    const val ACID_STILL_TICKS = 11
     const val RAPID_SHOTS = 25
     const val ACID_END_TICKS = RAPID_START_TICKS + RAPID_SHOTS - 1
     val RAPID_DAMAGE = 25..41

@@ -517,6 +517,13 @@ object DropTableFactory {
     }
 
     /**
+     * Where loot or ammunition for [owner] lands: on [tile], or under the owner's feet when nobody can stand there (owner 1-1-2027: arrows
+     * "die in de water bleven" at the Kraken; the same for spinolyps, waterfiends, birds over the water and monsters on a rock).
+     */
+    fun landing(world: World, tile: Tile, owner: Pawn?): Tile =
+        if (owner is Player && world.collision.isClosedOff(tile)) Tile(owner.tile) else tile
+
+    /**
      * Creates a dropped item.
      *
      * @param item   The item to drop.
@@ -529,6 +536,8 @@ object DropTableFactory {
         tile: Tile,
         owner: Pawn,
     ) {
+        @Suppress("NAME_SHADOWING")
+        val tile = landing(world, tile, owner)
         val def = world.definitions.get(ItemDef::class.java, item.id)
         // PROJECT48 S21 Sigil of Devotion: dropped bones are buried, ashes scattered at once.
         if (owner is Player && gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.devotion(owner, item)) return

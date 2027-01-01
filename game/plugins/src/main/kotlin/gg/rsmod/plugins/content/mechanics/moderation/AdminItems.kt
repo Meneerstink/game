@@ -294,9 +294,12 @@ object AdminItems {
      * The list as hud payloads: `admitems|<category, 2 characters base 36><flags><section>|<id>,<step>,...` - ids in base 36 in the order the
      * window shows them, every id after the first as the step (also back) from the one before. Flags: 1 = only the search, 2 = OSRS.
      */
+    /** Owner 1-1-2027 "zorg dat potions en food zowel onder osrs als 667 terecht komen": these lists are the same under 667 and under OSRS. */
+    private val BOTH_GAMES = setOf(Category.FOOD, Category.POTIONS)
+
     internal fun lines(entries: List<Entry>): List<String> {
         val out = mutableListOf<String>()
-        entries.groupBy { it.category.ordinal.toString(36).padStart(2, '0') + ((if (it.searchOnly) 1 else 0) + (if (it.osrs) 2 else 0)) + it.section.key }.forEach { (group, items) ->
+        entries.groupBy { it.category.ordinal.toString(36).padStart(2, '0') + ((if (it.searchOnly) 1 else 0) + (if (it.osrs) 2 else 0) + (if (it.category in BOTH_GAMES) 4 else 0)) + it.section.key }.forEach { (group, items) ->
             out += steps("admitems|$group|", items.map { it.id })
         }
         return out

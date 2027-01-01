@@ -1074,6 +1074,24 @@ object RoyalHallLocTool {
     /** True when loc [id]'s definition carries opcode [opcode] (e.g. 73 = forcedecor). */
     fun hasOpcode(id: Int, def: ByteArray, opcode: Int): Boolean = opcodePosition(id, def, opcode) >= 0
 
+    /** The Varrock carpet in another colour: its gold tints (opcode 40) get [hue], [saturation] and [lightness], each as much lighter or darker as it was; the dark pattern stays. */
+    fun carpetColour(def: ByteArray, hue: Int, saturation: Int, lightness: Int): ByteArray {
+        val at = opcodePosition(15550, def, 40)
+        check(at >= 0) { "carpet has no recolour" }
+        val out = def.copyOf()
+        repeat(out[at + 1].toInt() and 0xFF) { i ->
+            val p = at + 2 + i * 4 + 2
+            val gold = ((out[p].toInt() and 0xFF) shl 8) or (out[p + 1].toInt() and 0xFF)
+            if ((gold shr 7) and 0x7 == 0) return@repeat
+            val tint = (hue shl 10) or (saturation shl 7) or (lightness + (gold and 0x7F) - GOLD_LIGHTNESS).coerceIn(6, 120)
+            out[p] = (tint shr 8).toByte()
+            out[p + 1] = tint.toByte()
+        }
+        return out
+    }
+
+    private const val GOLD_LIGHTNESS = 47
+
     private fun withForceDecor(def: ByteArray): ByteArray {
         check(opcodePosition(0, def, 73) < 0) { "already forcedecor" }
         check(def.last() == 0.toByte()) { "definition does not end with opcode 0" }
@@ -1138,7 +1156,13 @@ object RoyalHallLocTool {
             Variant(CASINO_SIGNS[3], SIGN, "Royal Hall casino sign 'Mines'") { named(it, "Mines") },
             // The carpet baked into the map file (RoyalHallDecorBakeTool, owner 2026-10-09): forcedecor, so the low preset (Ground
             // decoration off) still draws it like the dynamic carpet it replaces.
-            *gg.rsmod.game.model.decor.HomeDecorBake.FORCEDECOR_CARPETS.map { (source, id) -> Variant(id, source, "Royal Hall carpet $source with forcedecor, for the map file", ::withForceDecor) }.toTypedArray(),
+            *gg.rsmod.game.model.decor.HomeDecorBake.FORCEDECOR_CARPETS.map { (source, id) ->
+                val silver = source in gg.rsmod.game.model.decor.HomeDecorBake.FIRST_FLOOR_CARPETS // not the casino's rug
+                Variant(id, source, "Royal Hall carpet $source with forcedecor, for the map file" + if (silver) ", silver grey" else "") { if (silver) carpetColour(withForceDecor(it), 0, 0, 70) else withForceDecor(it) }
+            }.toTypedArray(),
+            *gg.rsmod.game.model.decor.HomeDecorBake.FIRST_FLOOR_CARPETS.map { (source, id) ->
+                Variant(id, source, "Royal Hall first-floor carpet $source with forcedecor, burgundy") { carpetColour(withForceDecor(it), 62, 5, 22) }
+            }.toTypedArray(),
         )
 
     /**

@@ -11,6 +11,9 @@ val bossFightTimer = TimerKey()
 // Vorkath's Zombified Spawn: OSRS Wiki infobox "freezeresistance = 100" (read 1-1-2027).
 BossIds.npc(8063)?.let { gg.rsmod.plugins.api.ext.FREEZE_RESISTANT_NPCS += it }
 
+// Bork: the same infobox value. All 94 Wiki pages with a freeze resistance were laid next to our monsters on 1-1-2027; he was the only one left.
+gg.rsmod.plugins.api.ext.FREEZE_RESISTANT_NPCS += Npcs.BORK
+
 on_world_init {
     world.timers[bossFightTimer] = 1
     world.plugins.bindCanAttack { attacker, target -> BossFights.canAttack(attacker, target) }

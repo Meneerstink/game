@@ -1919,6 +1919,24 @@ fun Player.switchSpellbook(book: Spellbook) {
     openInterface(spellbookInterfaceId(), InterfaceDestination.MAGIC_TAB)
 }
 
+/**
+ * SPELER-20270101-9 (owner: "de sigils die bonuses geven zijn niet te zien in het venster show equipment stats"): an attack or defence bonus
+ * as the combat formulas count it, so with the attuned sigils and Dizana's quiver.
+ */
+private fun Player.wornBonus(index: Int): Int {
+    val slot = BonusSlot.values().firstOrNull { it.id == index } ?: return equipmentBonuses[index]
+    val sigils = gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilCombat
+    val extra =
+        when (slot) {
+            BonusSlot.ATTACK_STAB -> -gg.rsmod.plugins.content.items.osrs.KerisOfAmascut.outsideToaStab(this)
+            BonusSlot.ATTACK_RANGED ->
+                gg.rsmod.plugins.content.items.osrs.DizanasQuiver.accuracyBonus(this) +
+                    gg.rsmod.plugins.content.combat.strategy.ranged.RangedAmmo.quiverBonusCorrection(this, slot)
+            else -> 0
+        }
+    return equipmentBonuses[index] + extra + sigils.attackBonus(this, slot) + sigils.defenceBonus(this, slot)
+}
+
 fun Player.refreshBonuses() {
     // EquipAction mutates the container before the next Player.cycle() marks the cached array
     // clean. Recalculate here as well so the equipment interface cannot display one cycle of
@@ -1947,8 +1965,8 @@ fun Player.refreshBonuses() {
             when (bonusIndex) {
                 BonusSlot.RANGED_STRENGTH_BONUS.id -> getRangedStrengthBonus()
                 BonusSlot.STRENGTH_BONUS.id -> getStrengthBonus()
-                BonusSlot.ATTACK_STAB.id -> equipmentBonuses[bonusIndex] - gg.rsmod.plugins.content.items.osrs.KerisOfAmascut.outsideToaStab(this)
-                else -> equipmentBonuses[bonusIndex]
+                BonusSlot.PRAYER_BONUS.id -> getPrayerBonus()
+                else -> wornBonus(bonusIndex)
             }
         // Slot 17 (magic damage) holds tenths of a percent: 5 -> "0.5", 150 -> "15".
         val value = if (bonusIndex == 17 && bonus % 10 != 0) String.format(java.util.Locale.ROOT, "%.1f", bonus / 10.0) else if (bonusIndex == 17) (bonus / 10).toString() else bonus.toString()
