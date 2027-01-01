@@ -157,7 +157,13 @@ object StoreBoxes {
         val found = give(player, drawn)
         box.sounds.forEachIndexed { i, sound -> player.playSound(sound, delay = i * SOUND_GAP) }
         val opened = if (box.item in StoreItems.KEYS) "unlock the chest with your ${box.name}" else "open the ${box.name}"
-        player.message("<col=00ff00>You $opened and find: $found!</col>")
+        if (box.item in StoreItems.KEYS) {
+            // SPELER-20270101-6 (owner 1-1-2027): the two Deadman chests have a line of their own, each in the colour of its key.
+            val fortune = box.item == StoreItems.DEADMANS_FORTUNE_KEY
+            player.message("<col=${if (fortune) "d08000" else "ef1020"}>${if (fortune) "Deadman's Fortune Chest" else "Deadman Chest"}:</col> <col=${DeadmanChestWorld.BROADCAST_COLOUR}>$found</col>")
+        } else {
+            player.message("<col=00ff00>You $opened and find: $found!</col>")
+        }
         if (drawn.prize.jackpot) {
             val name = gg.rsmod.util.Misc.formatForDisplay(player.username)
             player.world.players.forEach { it.message("<col=${DeadmanChestWorld.BROADCAST_COLOUR}>$name hit the jackpot of a ${box.name}: $found!</col>") }

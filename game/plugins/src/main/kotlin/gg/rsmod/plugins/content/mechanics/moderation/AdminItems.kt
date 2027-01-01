@@ -40,6 +40,7 @@ import gg.rsmod.plugins.content.items.osrs.Tonalztics
 import gg.rsmod.plugins.content.items.potion.Potion
 import gg.rsmod.plugins.content.items.potion.RemovedPotions
 import gg.rsmod.plugins.content.mechanics.deadman.DeadmanCosmetics
+import gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil
 import gg.rsmod.plugins.content.mechanics.moderation.AdminItemSorting.Category
 import gg.rsmod.plugins.content.mechanics.moderation.AdminItemSorting.Section
 import gg.rsmod.plugins.content.mechanics.photo.PhotoStudio
@@ -212,7 +213,10 @@ object AdminItems {
         return Entry(def.id, category, sectionOf(def, category), part || category.group == AdminItemSorting.Group.SEARCH_ONLY, def.id >= FIRST_OSRS_ID)
     }
 
-    private fun isListed(def: ItemDef): Boolean = spawnable(def) && !isBroken(def) && !isUnwearable(def) && !isDead(def)
+    private fun isListed(def: ItemDef): Boolean = spawnable(def) && !isBroken(def) && !isUnwearable(def) && !isDead(def) && !isSecondSigil(def)
+
+    /** SPELER-20270101-10: every sigil stood in the list twice, attuned and not; only the one you can attune stays, and none that is out of the game. */
+    fun isSecondSigil(def: ItemDef): Boolean = Sigil.ofAttuned(def.id) != null || Sigil.ofUnattuned(def.id)?.enabled == false
 
     /**
      * Owner 27-12 "dode items eruit halen": a nameless "Picture", worn things without a look on the body, and the [dead] list: old 667 things

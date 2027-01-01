@@ -112,8 +112,8 @@ object VorkathRules {
 
     // ------------------------------------------------------------------ loot
 
-    /** Beside her, tried nearest to the player first; offsets from her south-west tile. */
-    val LOOT_OFFSETS = listOf(-1 to -1, 3 to -1, 7 to -1, -1 to 3, 7 to 3, -1 to 7, 3 to 7, 7 to 7)
+    /** Clear of her wings and tail (SPELER-20270101-13: next to her 7x7 it lay under her), nearest to the player first; offsets from her south-west tile. */
+    val LOOT_OFFSETS = listOf(-4 to -4, 3 to -4, 10 to -4, -4 to 3, 10 to 3, -4 to 10, 3 to 10, 10 to 10)
     /** Wiki: her head always drops on the fiftieth kill. */
     const val HEAD_KILL = 50
 }
