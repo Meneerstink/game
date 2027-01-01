@@ -56,6 +56,17 @@ class PetAccuracyTests {
         }
     }
 
+    /** PET-XP-DUIDELIJK (owner 31-12): what a pet trains is told when it comes out. */
+    @Test
+    fun `every combat pet says which skills it trains`() {
+        assertEquals(" your Magic and Hitpoints.",
+            assertNotNull(BarrowsPets.experienceLine(BarrowsPets.Brother.AHRIM, locked = false)).substringAfter(" trains"))
+        for (pet in FightingPet.ALL) {
+            assertNotNull(BarrowsPets.experienceLine(pet, locked = false), pet.petName)
+            assertEquals(BarrowsPets.XP_LOCKED, BarrowsPets.experienceLine(pet, locked = true))
+        }
+    }
+
     @Test
     fun `pet combat formula matches the four approved defence rolls`() {
         // NPC fixtures emulate the four reference rolls without gear, prayers or PvP modifiers.

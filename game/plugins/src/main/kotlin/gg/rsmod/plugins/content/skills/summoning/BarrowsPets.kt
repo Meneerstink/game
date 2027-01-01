@@ -1793,6 +1793,21 @@ object BarrowsPets {
     const val XP_LOCKED = "Your combat pets no longer give you combat experience."
     const val XP_UNLOCKED = "Your combat pets give you combat experience again."
 
+    /** PET-XP-DUIDELIJK (owner 31-12): which skills [pet] trains, told when it comes out ([FamiliarCombat.creditExperience]). */
+    fun experienceLine(pet: FightingPet, locked: Boolean): String? {
+        val skills =
+            when (pet.focus) {
+                FamiliarSkillFocus.ATTACK -> "Attack"
+                FamiliarSkillFocus.STRENGTH -> "Strength"
+                FamiliarSkillFocus.DEFENCE -> "Defence"
+                FamiliarSkillFocus.CONTROLLED -> "Attack, Strength, Defence"
+                FamiliarSkillFocus.RANGED -> "Ranged"
+                FamiliarSkillFocus.MAGIC -> "Magic"
+                FamiliarSkillFocus.NONE -> return null
+            }
+        return if (locked) XP_LOCKED else "${pet.petName} trains your $skills and Hitpoints."
+    }
+
     /** Seconds the player's defeated pet still rests, 0 when any fighting pet may come out. */
     fun restSeconds(player: Player): Int {
         val left = (player.attr[RESTS_UNTIL] ?: return 0) - player.world.currentCycle

@@ -50,6 +50,20 @@ class PvpSkullTests {
         assertTrue(attacker.timers.exists(PvpSkull.SKULL_PAUSE_CHECK_TIMER), "pause-tracking driver must be armed")
     }
 
+    /** PET-TERUGSLAAN-SPELER-0101: a pet's hit counts as its owner's (dealHit), so hitting the owner back gives no skull. */
+    @Test
+    fun `hitting back after a pet's blow gives no skull`() {
+        val home = Tile(3140, 3640, 0)
+        val owner = newPlayer(tile = home, home = home)
+        val victim = newPlayer(tile = home, home = home)
+
+        PvpSkull.onHitRegistered(attacker = owner, victim = victim)
+        PvpSkull.onHitRegistered(attacker = victim, victim = owner)
+
+        assertTrue(PvpSkull.isSkulled(owner))
+        assertFalse(PvpSkull.isSkulled(victim))
+    }
+
     @Test
     fun `entering the Abyss skulls the player for 5 minutes and entering again starts the timer over`() {
         val home = Tile(3140, 3640, 0)
