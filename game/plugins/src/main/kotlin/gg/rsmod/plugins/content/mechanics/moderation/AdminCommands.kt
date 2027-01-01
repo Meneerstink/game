@@ -40,11 +40,13 @@ object AdminCommands {
         Button(Group.YOU, "God mode", "You take no damage", "god", on = { it.hitModifier != null }),
         Button(Group.YOU, "Endless prayer", "Your prayer points never go down", "infpray", on = { endless(it, InfiniteVarsType.PRAY) }),
         Button(Group.YOU, "Endless run energy", "Your run energy never goes down", "infrun", on = { endless(it, InfiniteVarsType.RUN) }),
+        Button(Group.YOU, "Endless special", "Your special attack energy stays at 100%", "infspec", on = { endless(it, InfiniteVarsType.SPEC) }),
         Button(Group.YOU, "Invisible", "Other players do not see you", "invisible", on = { it.invisible }),
         Button(Group.YOU, "Walk through walls", "Nothing blocks your way", "noclip", on = { it.attr[NO_CLIP_ATTR] == true }),
         Button(Group.YOU, "All skills 99", "Every skill to level 99", "master", confirm = true),
         Button(Group.YOU, "Skull", "The 5 minute player killer skull", "skullme"),
         Button(Group.YOU, "Kill nearest monster", "The nearest monster within 15 tiles dies the normal way, with its drops", run = ::killNearest),
+        Button(Group.YOU, "Max my house", "Every room in your own house with the best furniture; replaces what is built there now", confirm = true, run = ::maxHouse),
         Button(Group.YOU, "Teleport home", "To the home of the server", "home"),
 
         Button(Group.BOOKS, "Open bank", "Your bank, wherever you are", "bank"),
@@ -96,6 +98,12 @@ object AdminCommands {
             AdminItems.tell(player, "${button.label}: ${if (on) "on" else "off"}.")
         }
         sendState(player)
+    }
+
+    /** Only his own house; the button and its check are [AdminItems.panel]'s. */
+    private fun maxHouse(player: Player) {
+        val seen = gg.rsmod.plugins.content.areas.poh.PohMax.build(player)
+        AdminItems.tell(player, if (seen) "Your house has every room with the best furniture." else "Your house has every room with the best furniture. Go in to see it.")
     }
 
     private fun killNearest(player: Player) {

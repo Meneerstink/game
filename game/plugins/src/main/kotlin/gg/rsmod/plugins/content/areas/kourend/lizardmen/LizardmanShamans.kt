@@ -239,7 +239,7 @@ object LizardmanShamans : CombatScript() {
 
     /** The shamans of the caves are for players with a lizardman task (Wiki: Captain Cleive stops the others). */
     fun refusal(player: Player, npc: Npc): String? {
-        if (npc.id !in CAVES) return null
+        if (npc.id !in CAVES || gg.rsmod.plugins.content.skills.slayer.SlayerFreePass.has(player)) return null
         if (player.getSlayerAssignment() == SlayerAssignment.LIZARDMEN && SlayerTaskTable.matches(player, npc)) return null
         return "You can only kill lizardmen in this area if you're assigned to kill them."
     }

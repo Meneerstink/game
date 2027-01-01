@@ -15,4 +15,5 @@ enum class InfiniteVarsType(
     RUN(startBit = 0),
     PRAY(startBit = 1),
     HP(startBit = 2),
+    SPEC(startBit = 3),
 }

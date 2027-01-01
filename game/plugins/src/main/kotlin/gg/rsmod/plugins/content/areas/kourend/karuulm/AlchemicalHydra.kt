@@ -145,6 +145,7 @@ object AlchemicalHydra : CombatScript() {
     fun inChamber(source: Tile) = source.x >= 1356
 
     fun onTask(player: Player): Boolean {
+        if (gg.rsmod.plugins.content.skills.slayer.SlayerFreePass.has(player)) return true
         if ((player.attr[gg.rsmod.game.model.attr.SLAYER_AMOUNT] ?: 0) <= 0) return false
         return player.getSlayerAssignment() == SlayerAssignment.HYDRAS || player.getSlayerAssignment() == SlayerAssignment.ALCHEMICAL_HYDRA
     }
@@ -152,6 +153,7 @@ object AlchemicalHydra : CombatScript() {
     fun refusal(player: Player, npc: Npc): String? {
         val session = session(npc) ?: return null
         if (session.transforming) return "You cannot attack the Alchemical Hydra while it's transforming."
+        if (gg.rsmod.plugins.content.skills.slayer.SlayerFreePass.has(player)) return null
         if (!onTask(player) || !SlayerTaskTable.matches(player, npc)) return "You can only attack the Alchemical Hydra while on a Hydras slayer task."
         return null
     }

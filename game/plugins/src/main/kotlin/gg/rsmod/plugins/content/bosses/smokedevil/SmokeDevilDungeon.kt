@@ -81,7 +81,7 @@ object SmokeDevilDungeon {
     fun masked(player: Player) = SlayerEquipment.headProtection(player, "face mask")
 
     /** Breive only lets his devils be fought on a task for them; a Wilderness task is only for the Wilderness. */
-    fun onTask(player: Player): Boolean = (player.attr[SLAYER_AMOUNT] ?: 0) > 0 && player.attr[Krystilia.TASK] != true &&
+    fun onTask(player: Player): Boolean = gg.rsmod.plugins.content.skills.slayer.SlayerFreePass.has(player) || (player.attr[SLAYER_AMOUNT] ?: 0) > 0 && player.attr[Krystilia.TASK] != true &&
         player.getSlayerAssignment().let { it == SlayerAssignment.SMOKE_DEVILS || it == SlayerAssignment.THERMONUCLEAR_SMOKE_DEVIL }
 
     /** OSRS: the boss may be killed off-task until the Western Provinces diary has its kill. */

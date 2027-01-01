@@ -10,6 +10,7 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.item.ItemAttribute
 import gg.rsmod.game.service.game.ItemMetadataService
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.activity.cox.CoxRoom
 import gg.rsmod.plugins.content.items.food.Food
 import gg.rsmod.plugins.content.items.potion.Potion
 import gg.rsmod.plugins.content.items.potion.RemovedPotions
@@ -21,6 +22,7 @@ import gg.rsmod.plugins.content.skills.summoning.UniquePet
 import gg.rsmod.util.ServerProperties
 import io.mockk.every
 import io.mockk.mockk
+import java.io.File
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,8 +41,10 @@ class AdminItemsTests {
             .mapNotNull { Regex("^item (\\d+) ").find(it)?.groupValues?.get(1)?.toInt() }
         assertTrue(gear.size > 300)
         assertEquals(emptyList(), gear.filter { it !in ids && "(l)" !in name(it) && !RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) && !AdminItems.isBroken(definitions.get(ItemDef::class.java, it)) && !AdminItems.isDead(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
-        assertEquals(emptyList(), Food.values().map { it.item }.filter { it !in ids && AdminItems.spawnable(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
-        assertEquals(emptyList(), Potion.values().map { it.item }.filter { it !in ids && it !in RemovedPotions.itemIds && !unspawnable(it) }.map { name(it) })
+        // Owner 1-1 "er staan 2 buckets of water": a second Cabbage of a quest is hidden, the real one is there.
+        val listed = ids.mapTo(HashSet()) { name(it).substringAfter(" ").lowercase() }
+        assertEquals(emptyList(), Food.values().map { it.item }.filter { it !in ids && name(it).substringAfter(" ").lowercase() !in listed && AdminItems.spawnable(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
+        assertEquals(emptyList(), Potion.values().map { it.item }.filter { it !in ids && it !in RemovedPotions.itemIds && name(it).substringAfter(" ").lowercase() !in listed && !unspawnable(it) }.map { name(it) })
         assertTrue(ids.none { RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) || definitions.get(ItemDef::class.java, it).noted })
         assertFalse(Items.PERNIX_COWL in ids)
         val categories = AdminItems.entries(definitions).associate { it.id to it.category }
@@ -173,6 +177,21 @@ class AdminItemsTests {
     }
 
     @Test
+    fun `owner 1-1 every CoX and ToA boss is in the list and has its room, and quest bosses have a place`() {
+        fun npc(id: Int, name: String, level: Int) = NpcDef(id).apply { this.name = name; combatLevel = level; options[1] = "Attack" }
+        val raid = listOf(npc(15_253, "Tekton", -1), npc(15_279, "<col=00ffff>Guardian</col>", -1), npc(15_264, "Great Olm", 1043), npc(15_119, "Kephri", 341), npc(15_105, "Elidinis' Warden", 489))
+        val list = AdminMonsters.build(raid + npc(14_261, "Ice demon", 300) + npc(5_666, "Nobody", 10), combat = emptySet(), drops = emptySet(), slayer = { false })
+        assertEquals(raid.map { it.id }.toSet(), list.map { it.id }.toSet())
+        assertTrue(list.all { it.category == AdminMonsters.Category.BOSSES })
+        listOf(CoxRoom.TEKTON, CoxRoom.VASA_NISTIRIO, CoxRoom.VESPULA, CoxRoom.MUTTADILES, CoxRoom.VANGUARD, CoxRoom.ICE_DEMON, CoxRoom.DARK_ALTAR_ROOM, CoxRoom.GUARDIANS, CoxRoom.DEATHLY_ROOM)
+            .forEach { assertNotNull(AdminBossPlaces.layoutWith(it), "no raid with $it") }
+        val table = AdminBossPlaces.load(File("../../data/cfg/npcs/fight-places.tsv"))
+        val names = (0 until definitions.getCount(NpcDef::class.java)).mapNotNull { definitions.getNullable(NpcDef::class.java, it)?.name?.trim()?.lowercase() }.toSet()
+        assertEquals(emptySet(), table.keys - names, "names that no monster has")
+        assertTrue("hazeel" in table && "ice strykewyrm" in table && "dharok the wretched" in table)
+    }
+
+    @Test
     fun `the places of a monster are its groups, the largest first`() {
         val few = listOf(Tile(3000, 3000), Tile(3004, 3002))
         val many = listOf(Tile(2800, 9500), Tile(2810, 9500), Tile(2820, 9500), Tile(2835, 9500))
@@ -216,7 +235,7 @@ class AdminItemsTests {
         val entries = AdminItems.entries(definitions)
         val read = mutableListOf<Int>()
         for (line in AdminItems.lines(entries)) {
-            assertTrue(line.length <= 235, "${line.length}: $line")
+            assertTrue(line.length <= gg.rsmod.game.model.hud.ClientHud.MAX_PAYLOAD, "${line.length}: $line")
             var id = 0
             line.split('|')[2].split(',').forEach { id += it.toInt(36); read += id }
         }

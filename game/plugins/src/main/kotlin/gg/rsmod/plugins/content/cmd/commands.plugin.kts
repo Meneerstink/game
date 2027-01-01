@@ -921,6 +921,13 @@ on_command("infpray", Privilege.ADMIN_POWER) {
     )
 }
 
+on_command("infspec", Privilege.ADMIN_POWER) {
+    player.toggleStorageBit(INFINITE_VARS_STORAGE, InfiniteVarsType.SPEC)
+    val on = AttackTab.endless(player)
+    if (on) AttackTab.setEnergy(player, 100)
+    player.message("Infinite special attack: ${if (on) "<col=178000>enabled</col>" else "<col=42C66C>disabled</col>"}", type = ChatMessageType.CONSOLE)
+}
+
 on_command("infhp", Privilege.ADMIN_POWER) {
     player.toggleStorageBit(INFINITE_VARS_STORAGE, InfiniteVarsType.HP)
     player.message(

@@ -93,7 +93,7 @@ object AbyssalNexus {
     }
 
     /** The task the Sire can be fought on. A Wilderness task is only for the Wilderness. */
-    fun onTask(player: Player): Boolean = (player.attr[SLAYER_AMOUNT] ?: 0) > 0 && player.attr[Krystilia.TASK] != true &&
+    fun onTask(player: Player): Boolean = gg.rsmod.plugins.content.skills.slayer.SlayerFreePass.has(player) || (player.attr[SLAYER_AMOUNT] ?: 0) > 0 && player.attr[Krystilia.TASK] != true &&
         player.getSlayerAssignment().let { it == SlayerAssignment.ABYSSAL_DEMON || it == SlayerAssignment.ABYSSAL_SIRE }
 
     fun pass(player: Player, toNexus: Boolean) {
