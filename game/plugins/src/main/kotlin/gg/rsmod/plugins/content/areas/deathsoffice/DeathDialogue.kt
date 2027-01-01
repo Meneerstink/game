@@ -122,7 +122,12 @@ object DeathDialogue {
                 "a kind soul may even ${red}bless or repair$END it to make it last longer.",
             GRAVE_PICTURE,
         )
-        itemMessageBox("A gravestone does not last forever. After ${red}about 15 minutes$END, a gravestone will collapse. Anything in it will be sent here, to me.", GRAVE_PICTURE)
+        // Gravestone.expire (owner 06-12): what can be traded falls on the ground for everyone, the rest comes here.
+        itemMessageBox(
+            "A gravestone does not last forever. After ${red}about 15 minutes$END it collapses. Items that can't be traded are then sent here, to me. " +
+                "${red}All other items fall on the ground$END, where anyone can take them.",
+            GRAVE_PICTURE,
+        )
         death(
             "I will look after such items, ${red}without a time limit$END. However, I do charge more for my services. " +
                 "It would be cheaper to retrieve them from the gravestone directly, if you can reach it in time.",
@@ -192,8 +197,8 @@ object DeathDialogue {
                 3 -> {
                     me("How long do I have to return to my gravestone?")
                     itemMessageBox(
-                        "A gravestone lasts for ${red}at least 15 minutes$END before it collapses. However, that timer ${red}pauses if you become inactive$END, " +
-                            "in case you have lost your connection to the world.",
+                        "A gravestone lasts for ${red}at least 15 minutes$END before it collapses. That timer ${red}never stops$END, " +
+                            "not even while you are here or logged out.",
                         GRAVE_PICTURE,
                     )
                     doubleItemMessageBox("A timer ${red}on your head-up display$END shows the remaining time before your gravestone will collapse.", GRAVE_PICTURE, Items.WATCH)
@@ -212,7 +217,7 @@ object DeathDialogue {
                     if (flags(player) and ALL_TOPICS != ALL_TOPICS) {
                         death("I'm afraid we have more topics to cover before you leave. Speak to me when you are ready to continue.")
                     } else {
-                        death("Very well. Once you pass through my portal, you will have 15 minutes to reach your gravestone.")
+                        death("Very well. Pass through my portal and go to your gravestone. Its time is already running.")
                         set(player, TOPICS_DONE)
                     }
                     return
@@ -224,7 +229,7 @@ object DeathDialogue {
 
     /** "Attempting to leave before finishing the tutorial". */
     suspend fun QueueTask.notFinished() {
-        death("I haven't finished talking to you yet, ${player.username}. Please don't worry about your gravestone - it will wait until you leave this place.")
+        death("I haven't finished talking to you yet, ${player.username}. It won't take long.")
     }
 
     // ---- standard dialogue ----
@@ -244,8 +249,8 @@ object DeathDialogue {
                             "and your items can be retrieved there.",
                     )
                     death(
-                        "However, gravestones do not last for long. When your gravestone collapses, your items come here, to me. " +
-                            "I can return them to you - though I charge a fee for my services.",
+                        "However, gravestones do not last for long. When your gravestone collapses, the items that can't be traded come here, to me. " +
+                            "I can return them to you - though I charge a fee for my services. All other items fall on the ground for anyone to take.",
                     )
                     death(
                         "Aside from that, if you bring me your unwanted possessions, and sacrifice them into my Coffer here, " +

@@ -178,8 +178,7 @@ fun startGraveTimer(player: gg.rsmod.game.model.entity.Player) {
 }
 
 /*
- * One tick of the 15-minute gravestone timer. It stands still while the player is idle for more than 10 seconds, while the
- * gravestone window is open, and in Death's Office (the first-death tutorial holds it: "it will wait until you leave").
+ * One tick of the 15-minute gravestone timer. It never stands still.
  */
 on_timer(GRAVE_TIMER) {
     // DOOD-HOUDEN-WENS/14 (owner 06-12 klik 'Timer loopt altijd door'): no pause for idling, the gravestone window or Death's Office
