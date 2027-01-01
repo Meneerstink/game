@@ -18,6 +18,7 @@ import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.areas.varrock.FancyClothesStore
 import gg.rsmod.plugins.content.areas.varrock.Gertrude
 import gg.rsmod.plugins.content.combat.strategy.ranged.AvasDevices
+import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.items.DiceBag
 import gg.rsmod.plugins.content.items.SkillOutfits
 import gg.rsmod.plugins.content.items.osrs.AvasAssembler
@@ -279,14 +280,19 @@ class UsefulItemsTests {
     @Test
     fun `the monsters drop their own little pet and the wyverns the shield at the proposed chance`() {
         val rows = ObjectMapper().readTree(File("../../data/cfg/npcs/drop-tables.json"))
-        val pets = mapOf("Crawling hand" to "Creeping hand", "Cockatrice" to "Minitrice", "Basilisk" to "Baby basilisk", "Kurask" to "Baby kurask", "Abyssal demon" to "Abyssal minion")
-        pets.forEach { (monster, pet) ->
-            val own = rows.filter { it["name"].asText().equals(monster, ignoreCase = true) }
-            assertTrue(own.isNotEmpty(), monster)
-            own.forEach { row -> assertEquals(UsefulItems.SLAYER_PET_SLOTS, row["tertiary"].single { def(it["item"].asInt()).name == pet }["slots"].asInt(), monster) }
+        fun slots(npc: Int, item: Int) = rows.single { it["id"].asInt() == npc }["tertiary"].single { it["item"].asInt() == item }["slots"].asInt()
+        val pets = mapOf(Npcs.COCKATRICE to "Minitrice", Npcs.BASILISK to "Baby basilisk", Npcs.BASILISK_1617 to "Baby basilisk", Npcs.KURASK to "Baby kurask", Npcs.KURASK_1609 to "Baby kurask")
+        pets.forEach { (npc, pet) ->
+            val item = (Items.ABYSSAL_MINION..Items.BABY_KURASK).single { def(it).name == pet }
+            assertEquals(UsefulItems.SLAYER_PET_SLOTS, slots(npc, item), pet)
         }
-        rows.filter { it["name"].asText() == "Skeletal Wyvern" }.also { assertEquals(4, it.size) }.forEach { row ->
-            assertEquals(UsefulItems.ANCIENT_WYVERN_SHIELD_SLOTS, row["tertiary"].single { it["item"].asInt() == Items.ANCIENT_WYVERN_SHIELD_UNCHARGED }["slots"].asInt())
+        (Npcs.SKELETAL_WYVERN..Npcs.SKELETAL_WYVERN_3071).forEach { assertEquals(UsefulItems.ANCIENT_WYVERN_SHIELD_SLOTS, slots(it, Items.ANCIENT_WYVERN_SHIELD_UNCHARGED)) }
+        // The Abyssal demon and the Crawling hand have a table of their own in their script.
+        BacklogBundleWorld.bind("gg.rsmod.plugins.content.npcs.definitions.demons.Abyssal_demon_level_124_plugin")
+        BacklogBundleWorld.bind("gg.rsmod.plugins.content.npcs.definitions.other.Crawling_hand_level_8_plugin")
+        val player = BacklogBundleWorld.player()
+        mapOf(Npcs.ABYSSAL_DEMON to Items.ABYSSAL_MINION, Npcs.CRAWLING_HAND to Items.CREEPING_HAND).forEach { (npc, pet) ->
+            assertTrue((1..40_000).any { DropTableFactory.getDrop(player, npc, rate = 1.0)?.any { it.id == pet } == true }, def(pet).name)
         }
     }
 

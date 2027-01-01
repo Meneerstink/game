@@ -84,7 +84,8 @@ object UsefulItems {
     /** OSRS Wiki "Gertrude": a new kitten costs 100 coins. */
     const val PET_KITTEN = 100
 
-    // Slots of 100,000 in `data/cfg/npcs/drop-tables.json` (that file is what counts; the tests keep them the same).
+    // Slots of 100,000: in `data/cfg/npcs/drop-tables.json` (change it there too, a test compares them); the Abyssal demon and the Crawling hand
+    // have a table of their own in their script, which reads this one.
     const val SLAYER_PET_SLOTS = 50 // 1 in 2,000
     const val ANCIENT_WYVERN_SHIELD_SLOTS = 10 // 1 in 10,000, like the visage beside it
 
