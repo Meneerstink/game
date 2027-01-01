@@ -54,8 +54,12 @@ object PlayerTradedOnly : KLogging() {
             Items.DIVINE_SPIRIT_SHIELD, Items.DIVINE_SIGIL,
         ) + (Items.BATTLEMAGE_HELM..Items.VANGUARD_BOOTS) + (Items.BATTLEMAGE_HELM_21537..Items.VANGUARD_BOOTS_21566)
 
-    /** Akrisae's set comes from the Barrows chest, Hexcrest and Focus sight from the Slayer masters. */
-    private val EARNED: Set<Int> = (Items.AKRISAES_HOOD..AKRISAE_SET).toSet() + setOf(Items.HEXCREST, Items.FOCUS_SIGHT)
+    /**
+     * Akrisae's set comes from the Barrows chest, Hexcrest and Focus sight from the Slayer masters, the five little pets
+     * from their own monster (his "ja mag", 2027-01-02).
+     */
+    private val EARNED: Set<Int> = (Items.AKRISAES_HOOD..AKRISAE_SET).toSet() + setOf(Items.HEXCREST, Items.FOCUS_SIGHT) +
+        (Items.ABYSSAL_MINION..Items.BABY_KURASK_14660)
 
     /** "Niet in het spel": nobody gets these here, so the house does not make them either (what cannot be traded was never on the exchange). */
     val NOT_IN_GAME: Set<Int> =
