@@ -321265,7 +321265,7 @@
   equipment: null
 - id: 26507
   name: "Dead Rich Crate"
-  examine: "Its last owner had good taste."
+  examine: "It looks expensive. It knows."
   tradeable: false
   weight: 1.285
   equipment: null

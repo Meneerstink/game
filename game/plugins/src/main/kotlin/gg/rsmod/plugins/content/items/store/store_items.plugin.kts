@@ -7,9 +7,12 @@ StoreItems.LAMPS.forEach { lamp ->
 
 StoreItems.BOXES.forEach { box ->
     on_item_option(box, option = "open") {
-        StoreChests.report(player, StoreBoxes.open(player, player.getInteractingItemSlot()))
+        LivingCrates.open(player, player.getInteractingItemSlot())
     }
-    on_item_option(box, option = "rewards") { StoreOdds.open(player, box) }
+    on_item_option(box, option = "rewards") {
+        StoreOdds.open(player, box)
+        if (box == StoreItems.DEAD_RICH_CRATE) player.message("Look, but don't drool on me.")
+    }
 }
 
 // A cache without the chests (before StoreKeyChestTool ran) has nothing to bind.

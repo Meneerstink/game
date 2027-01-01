@@ -16,7 +16,7 @@ val wildernessManual =
                             "players. This land is known",
                             "as the Wilderness.",
                             "",
-                            "At the sourthern edge of the",
+                            "At the southern edge of the",
                             "Wilderness, you may only",
                             "fight players whose combat",
                             "level is close to your own. As",

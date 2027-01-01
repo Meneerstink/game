@@ -18,7 +18,7 @@ class SkinColoursTests {
         assertEquals("Periwinkle", SkinColours.byIndex(28)!!.name)
         assertEquals("Bubblegum", SkinColours.byIndex(29)!!.name)
         assertEquals("Swamp", SkinColours.byIndex(37)!!.name)
-        assertEquals(10, SkinColours.EXTRA.count { it.tier == SkinColours.Tier.MEMBER })
+        assertEquals(16, SkinColours.EXTRA.count { it.tier == SkinColours.Tier.MEMBER })
         assertEquals(5, SkinColours.EXTRA.count { it.tier == SkinColours.Tier.UNLOCK })
         assertEquals(15, SkinColours.indicesOf(SkinColours.Tier.FREE).size)
     }
@@ -46,15 +46,19 @@ class SkinColoursTests {
 
     @Test
     fun `member, legendary and unlocks`() {
-        (12..21).forEach { assertTrue(SkinColours.allowed(it, member = true, legendary = false, unlocked = emptySet())) }
-        (12..21).forEach { assertTrue(SkinColours.allowed(it, member = false, legendary = true, unlocked = emptySet())) }
+        val special = (12..21) + (31..36)
+        assertEquals(special, SkinColours.indicesOf(SkinColours.Tier.MEMBER))
+        assertEquals(listOf("Radioactive", "Cherry Bomb", "Pumpkin", "Ultraviolet", "Abyss", "Coral"), (31..36).map { SkinColours.byIndex(it)!!.name })
+        special.forEach { assertFalse(SkinColours.allowed(it, member = false, legendary = false, unlocked = (0..40).toSet())) }
+        special.forEach { assertTrue(SkinColours.allowed(it, member = true, legendary = false, unlocked = emptySet())) }
+        special.forEach { assertTrue(SkinColours.allowed(it, member = false, legendary = true, unlocked = emptySet())) }
         assertTrue(SkinColours.allowed(23, false, false, setOf(23)))
         assertFalse(SkinColours.allowed(25, true, true, setOf(23)))
     }
 
     @Test
     fun `candidates and out of range are never allowed`() {
-        (30..37).forEach { assertFalse(SkinColours.allowed(it, true, true, (0..40).toSet())) }
+        listOf(30, 37).forEach { assertFalse(SkinColours.allowed(it, true, true, (0..40).toSet())) }
         listOf(-1, 38, 127, 255).forEach { assertFalse(SkinColours.allowed(it, true, true, (0..300).toSet())) }
     }
 }

@@ -123,7 +123,7 @@ suspend fun whyNotExcitedDialogue(it: QueueTask) {
 
 suspend fun whatArtefactsDialogue(it: QueueTask) {
     it.chatNpc("As the blood and sweat of warriors is spilled on the ground, relics of the God Wars are drawn out " +
-        "from the dirt where they were once left forgotten. If you happen to come acoss any of these ancient items, " +
+        "from the dirt where they were once left forgotten. If you happen to come across any of these ancient items, " +
         "bring them", wrap = true)
     it.chatNpc("to me or my brother Mandrith in the Edgeville bank, and we will pay you a fair price for" +
         " them. We don't accept them in noted form, though, remember that. Also, we don't want to buy any weapons or armour."

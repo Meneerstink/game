@@ -142,10 +142,10 @@ class CharacterCreatorRulesTests {
         assertEquals(free, CharacterCreatorRules.randomSkins(free, none))
         assertEquals(emptyList<Int>(), CharacterCreatorRules.randomLooks(none))
         val some = CharacterCreatorRules.Rights(member = true, legendary = false, unlockedMask = 0b010010)
-        assertEquals(free + (12..21) + listOf(23, 26), CharacterCreatorRules.randomSkins(free, some))
+        assertEquals(free + (12..21) + (31..36) + listOf(23, 26), CharacterCreatorRules.randomSkins(free, some))
         assertEquals(emptyList<Int>(), CharacterCreatorRules.randomLooks(some))
         val legendary = CharacterCreatorRules.Rights(member = false, legendary = true, unlockedMask = 0)
-        assertEquals(free + (12..21), CharacterCreatorRules.randomSkins(free, legendary))
+        assertEquals(free + (12..21) + (31..36), CharacterCreatorRules.randomSkins(free, legendary))
         assertTrue(CharacterCreatorRules.randomLooks(legendary).isNotEmpty())
     }
 

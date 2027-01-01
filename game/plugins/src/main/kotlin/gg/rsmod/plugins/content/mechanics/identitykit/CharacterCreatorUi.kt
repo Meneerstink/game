@@ -271,13 +271,16 @@ object CharacterCreatorUi {
     val SKIN_FREE_CLICK = intArrayOf(1403, 1404, 1405, 1406, 1407, 1408, 1409, 1410, 1411, 1412, 1413, 1414, 1415, 1416)
     val SKIN_MEMBER_SEL = intArrayOf(168, 170, 172, 174, 176, 178, 180, 182, 184, 186)
     val SKIN_MEMBER_CLICK = intArrayOf(1417, 1418, 1419, 1420, 1421, 1422, 1423, 1424, 1425, 1426)
+    /** Radioactive to Coral (owner 1-1-2027), behind everything else of the window; the client is told which one is chosen (tellWindow). */
+    val SKIN_SPECIAL_CLICK = intArrayOf(1489, 1490, 1491, 1492, 1493, 1494)
     val SKIN_UNLOCK_SEL = intArrayOf(191, 193, 195, 197, 199, 201)
     val SKIN_UNLOCK_CLICK = intArrayOf(1427, 1428, 1429, 1430, 1431, 1432)
     // CHARCUST-SETS-1912: 3x3 Legendary looks; looks 4-8 reuse the hidden sprite pieces of the old Ankou tiles
     // (tools/character-creator-modal.py: figure, marker, label, click per tile from 1303-1319 and 1324-1339)
+    /** Looks 9-15 have no marker and no label of their own: the client draws them. */
     val LOOK_SEL = intArrayOf(1320, 1340, 1360, 1380, 1304, 1308, 1312, 1316, 1324)
     val LOOK_TEXT = intArrayOf(1321, 1341, 1361, 1381, 1305, 1309, 1313, 1317, 1325)
-    val LOOK_CLICK = intArrayOf(1481, 1482, 1483, 1484, 1306, 1310, 1314, 1318, 1326)
+    val LOOK_CLICK = intArrayOf(1481, 1482, 1483, 1484, 1306, 1310, 1314, 1318, 1326, 1495, 1496, 1497, 1498, 1499, 1500, 1501)
     val PODIUM_SKIN = mapOf(12 to 14, 13 to 15, 14 to 16, 15 to 17, 16 to 18, 17 to 19, 18 to 20, 19 to 21, 20 to 22, 21 to 23, 22 to 24, 23 to 25, 24 to 26, 25 to 27, 26 to 28, 27 to 29, 28 to 30, 29 to 31)
     val PODIUM_LOOK = intArrayOf(10, 11, 12, 13)
 

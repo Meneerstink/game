@@ -357,7 +357,14 @@ object CharacterCreatorInterfaceTool {
     val EXTRA_CLICKS =
         listOf("No top", "Skin colours", "Battle pet").mapIndexed { i, op ->
             Row(1486 + i, 2, "layer", 0, 0, 10, 10, hidden = true, extra = mapOf("ops" to op))
-        }
+        } +
+            // owner 1-1-2027: 'voeg er nog 6 speciale toe. en meer special looks' - in the layers of the skins and of the looks
+            listOf("Radioactive", "Cherry Bomb", "Pumpkin", "Ultraviolet", "Abyss", "Coral").mapIndexed { i, name ->
+                Row(1489 + i, 133, "layer", 0, 0, 10, 10, hidden = false, extra = mapOf("ops" to "Try on $name"))
+            } +
+            listOf("Skeleton", "Blood Skeleton", "Zombie", "Crimson Ankou", "Reaper", "Witch Doctor", "Chicken").mapIndexed { i, name ->
+                Row(1495 + i, 1298, "layer", 0, 0, 10, 10, hidden = false, extra = mapOf("ops" to "Try on $name"))
+            }
 
     /** `--extra-clicks`: only [EXTRA_CLICKS]; everything else of the window stays byte for byte. */
     private fun extraClicks(apply: Boolean) {

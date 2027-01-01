@@ -529,7 +529,10 @@ object Pets {
         // BARROWS-PETS-2512: a brother climbs out of his coffin, and goes back into it ([pickUp]).
         sound(player, brother?.outSound ?: DROP_SOUND, npc.tile)
         PetVoices.appear(player, npc)
-        brother?.let { BarrowsPetTalk.shout(npc, it, BarrowsPetTalk.Moment.APPEARS) }
+        brother?.let {
+            BarrowsPetTalk.shout(npc, it, BarrowsPetTalk.Moment.APPEARS)
+            BarrowsPets.experienceLine(it, locked = player.attr[BarrowsPets.XP_LOCK] == true)?.let { line -> player.message(line) }
+        }
         return true
     }
 

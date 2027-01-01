@@ -47,7 +47,7 @@ on_npc_option(Npcs.OLIVIA_2572, "Talk-to") {
                         " they'd want to part with them for any price to be honest.", wrap = true)
                 }
                 THIRD_OPTION -> {
-                    chatPlayer("About the recent bank reobbery...", "The robber attacked you, didn't he?",
+                    chatPlayer("About the recent bank robbery...", "The robber attacked you, didn't he?",
                         facialExpression = FacialExpression.CALM_TALK)
                     chatNpc("Something like that, yes. I was just minding my own business, trying to keep those pesky" +
                         " thieves off my stalls, when I heard a strange noise and a scream.", facialExpression =
