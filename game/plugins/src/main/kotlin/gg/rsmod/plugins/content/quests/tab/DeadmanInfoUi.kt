@@ -38,6 +38,7 @@ object DeadmanInfoUi {
 
     const val STARTING_OUT = 0
     const val MULTIPLIERS = 1
+    const val POINTS = 7
 
     /** Keeps the page and the place the client was on. */
     const val SAME_PAGE = -1

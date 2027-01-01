@@ -19,7 +19,7 @@ import gg.rsmod.game.tools.importer.ShopPageInterfaceImportTool as Ui
  *
  * A page is one ordinary [Shop]; a [Group] is the ordered list of their names. [open] shows page 1; the "Prev page" / "Next page"
  * row that `ShopPageInterfaceImportTool` appends to interface 620 switches to the previous/next shop of the group, clamped at both
- * ends like the 78 Store (`StoreUi.turnPage`). Turning a page re-opens the shop window through [openShop] (which closes the open
+ * ends like Pikkupstix's shop (`SummoningStoreUi.turnPage`). Turning a page re-opens the shop window through [openShop] (which closes the open
  * one first), so stock, samples, prices, the sell control and the inventory side panel are exactly those of a freshly traded shop.
  * The row is shown only while the open shop belongs to a group ([render], called by every [openShop]) and hidden otherwise.
  */
