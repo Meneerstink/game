@@ -25,11 +25,11 @@ class SummoningPouchOptionPlanTests {
     }
 
     @Test
-    fun `the plan includes all 78 executable pouches and every other cache pouch with Summon`() {
+    fun `the plan includes all 79 executable pouches and every other cache pouch with Summon`() {
         assertEquals(146, pouches.size)
         assertEquals(146, pouches.map { it.id }.toSet().size)
         assertEquals(SummoningPouchData.values().map { it.pouch }.toSet(), pouches.filter { it.supported }.map { it.id }.toSet())
-        assertEquals(78, pouches.count { it.supported })
+        assertEquals(79, pouches.count { it.supported })
         assertEquals(144, pouches.count { it.note != null })
         for (pouch in pouches) {
             val before = decode(pouch.id, pouch.raw)

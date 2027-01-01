@@ -39,7 +39,7 @@ class SummoningCompletenessTests {
      */
     @Test
     fun `every familiar has a complete capability record`() {
-        assertEquals(78, SummoningPouchData.values().size)
+        assertEquals(79, SummoningPouchData.values().size)
         SummoningPouchData.values().forEach { pouch ->
             val entry = SummoningCatalogue[pouch]
             assertEquals(pouch, entry.pouch)

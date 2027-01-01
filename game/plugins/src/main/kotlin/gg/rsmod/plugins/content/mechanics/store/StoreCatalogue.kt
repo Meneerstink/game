@@ -6,6 +6,10 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.attr.LOYALTY_POINTS
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.items.osrs.OsrsOrnamentKits
+import gg.rsmod.plugins.content.mechanics.deadman.items.DmmItems
+import gg.rsmod.plugins.content.mechanics.deadman.items.Sacks
+import gg.rsmod.plugins.content.mechanics.death.UntradeableDeathProtection.SALVE_AMULET_EI
+import gg.rsmod.plugins.content.mechanics.death.UntradeableDeathProtection.SALVE_AMULET_I
 
 /**
  * The single catalogue of the three monetization shops (owner night run 2026-09-19, batches 4 and 5). Every shop screen, purchase,
@@ -390,6 +394,18 @@ object StoreCatalogue {
         // Deadman Mode donator weapons (owner 2026-12-07 21:5x 'Allebei 500', DONATOR-WAPENS-CHECK/08): Thunder khopesh + The dogsword.
         listOf(Items.DMM2_THUNDER_KHOPESH_OSRS_33041, gg.rsmod.plugins.content.items.osrs.Dogsword.ITEM)
             .forEach { list += itemEntry(d, it, 500, "Weapons", tier = Tier.ELITE) }
+        // HANDIG-0101 (owner 2027-01-01): for 78 Tokens; prices are proposals ([UsefulItems]).
+        list += itemEntry(d, Items.INFERNO_ADZE, UsefulItems.INFERNO_ADZE, "Utility", tier = Tier.PREMIUM)
+        list += itemEntry(d, Items.DICE_BAG, UsefulItems.DICE_BAG, "Utility", tier = Tier.BASIC)
+        list += itemEntry(d, Items.COOKING_GAUNTLETS, UsefulItems.GAUNTLETS, "Utility", tier = Tier.BASIC)
+        list += itemEntry(d, Items.GOLDSMITH_GAUNTLETS, UsefulItems.GAUNTLETS, "Utility", tier = Tier.BASIC)
+        list += itemEntry(d, gg.rsmod.plugins.content.items.osrs.OsrsMeleeWeapons.SUNLIGHT_SPEAR, UsefulItems.SUNLIGHT_SPEAR, "Weapons", tier = Tier.PRESTIGE)
+        list += itemEntry(d, Items.COLOSSAL_BLADE, UsefulItems.COLOSSAL_BLADE, "Weapons", tier = Tier.ELITE)
+        list += itemEntry(d, Items.BARRELCHEST_ANCHOR, UsefulItems.BARRELCHEST_ANCHOR, "Weapons", tier = Tier.PREMIUM)
+        // One of each; Metamorphosis shows its other forms and colours (PetForms667).
+        listOf(Items.SARADOMIN_OWL_12505, Items.ZAMORAK_HAWK_12508, Items.GUTHIX_RAPTOR_12511)
+            .forEach { list += itemEntry(d, it, UsefulItems.GOD_BIRD, "Pets", tier = Tier.PREMIUM) }
+        list += itemEntry(d, Items.RUNE_GUARDIAN_15626, UsefulItems.RUNE_GUARDIAN, "Pets", tier = Tier.PREMIUM)
         // 3rd Age (OsrsItemImportTool; 23422/23426 have no generated constant yet: cloak, plateskirt; 19320 = the druidic robe, DuplicateItems).
         listOf(Items.THIRDAGE_AXE, Items.THIRDAGE_BOW, Items.THIRDAGE_LONGSWORD, Items.THIRDAGE_PICKAXE, Items.THIRDAGE_WAND, 23422, 19320, 23426)
             .forEach { list += itemEntry(d, it, 2_500, "3rd Age", tier = Tier.PRESTIGE) }
@@ -460,6 +476,7 @@ object StoreCatalogue {
             Items.BABY_GECKO to 7_500, Items.BABY_SQUIRREL to 7_500, Items.BABY_CHAMELEON to 7_500, Items.BABY_MONKEY to 7_500,
             Items.BABY_GIANT_CRAB_12500 to 7_500, Items.BABY_ICEFIEND to 10_000, Items.BABY_PLATYPUS to 7_500,
             Items.TERRIER_PUPPY_12512 to 5_000, Items.GREYHOUND_PUPPY_12514 to 5_000, Items.LABRADOR_PUPPY_12516 to 5_000,
+            Items.RAVEN to UsefulItems.RAVEN, Items.VULTURE_12499 to UsefulItems.VULTURE,
             Items.DALMATIAN_PUPPY_12518 to 5_000, Items.SHEEPDOG_PUPPY_12520 to 5_000, Items.BULLDOG_PUPPY_12522 to 5_000)
             .forEach { (item, price) -> list += itemEntry(l, item, price, "Pets") }
         // Active progression (owner page 2026-09-29): usable gear as a reward for active play, prices approved 2026-09-29.
@@ -471,6 +488,14 @@ object StoreCatalogue {
         listOf(Items.BERSERKER_RING to Items.BERSERKER_RING_I, Items.WARRIOR_RING to Items.WARRIOR_RING_I,
             Items.SEERS_RING to Items.SEERS_RING_I, Items.ARCHERS_RING to Items.ARCHERS_RING_I)
             .forEach { (base, imbued) -> list += upgradeEntry(l, base, imbued, 20_000, "Imbue services") }
+        // HANDIG-0101 (owner 2027-01-01): the imbued Salve amulets "net als de imbued rings"; prices are proposals ([UsefulItems]). Nothing here
+        // gives a Salve amulet (e), so the (ei) is made from the (i).
+        list += upgradeEntry(l, Items.SALVE_AMULET, SALVE_AMULET_I, UsefulItems.SALVE_AMULET_I, "Imbue services")
+        list += upgradeEntry(l, SALVE_AMULET_I, SALVE_AMULET_EI, UsefulItems.SALVE_AMULET_EI, "Imbue services")
+        listOf(DmmItems.ETERNAL_TELEPORT_CRYSTAL to UsefulItems.ETERNAL_TELEPORT_CRYSTAL, DmmItems.BOOK_OF_THE_DEAD to UsefulItems.BOOK_OF_THE_DEAD,
+            Sacks.SEED_BOX to UsefulItems.SEED_BOX)
+            .forEach { (item, price) -> list += itemEntry(l, item, price, "Utility") }
+        UsefulItems.GILDED_PICKAXES.forEach { (item, price) -> list += itemEntry(l, item, price, "Utility") }
         list += itemEntry(l, Items.BRIMSTONE_RING, 40_000, "Jewellery")
         // Moon sets: the tradeable (full) piece of each set; the same-named untradeable ids are the degraded state (EquipmentDegradation).
         listOf(Items.BLOOD_MOON_HELM, Items.BLOOD_MOON_CHESTPLATE, Items.BLOOD_MOON_TASSETS, Items.BLUE_MOON_HELM, Items.BLUE_MOON_CHESTPLATE,

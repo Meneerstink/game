@@ -30,6 +30,16 @@ enum class SummoningScrollData(
         3,
         Items.HOWL_SCROLL_GREYED,
     ),
+    FETCH_CASKET_SCROLL(
+        4,
+        Items.FETCH_CASKET_SCROLL,
+        arrayOf(Npcs.MEERKATS),
+        arrayOf(Items.MEERKATS_POUCH),
+        0.1,
+        0.1,
+        12,
+        0,
+    ),
     DREADFOWL_STRIKE_SCROLL(
         4,
         Items.DREADFOWL_STRIKE_SCROLL,
@@ -796,6 +806,9 @@ enum class SummoningScrollData(
         greyedScroll = Items.STEEL_OF_LEGENDS_SCROLL_GREYED,
     ),
     ;
+
+    /** False for the scroll of a familiar whose pouch nobody can make ([SummoningPouchData.craftable]). */
+    val craftable: Boolean get() = pouches.any { SummoningPouchData.getDataByPouchId(it)?.craftable == true }
 
     companion object {
         val values = enumValues<SummoningScrollData>()

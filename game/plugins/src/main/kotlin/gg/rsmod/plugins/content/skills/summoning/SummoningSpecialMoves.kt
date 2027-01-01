@@ -362,6 +362,7 @@ object SummoningSpecialMoves {
         FamiliarSpecialBinding(SummoningScrollData.CHEESE_FEAST_SCROLL, FamiliarSpecialTarget.INSTANT),
         FamiliarSpecialBinding(SummoningScrollData.VAMPIRE_TOUCH_SCROLL, FamiliarSpecialTarget.NPC),
         FamiliarSpecialBinding(SummoningScrollData.HERBCALL_SCROLL, FamiliarSpecialTarget.INSTANT),
+        FamiliarSpecialBinding(SummoningScrollData.FETCH_CASKET_SCROLL, FamiliarSpecialTarget.INSTANT),
         FamiliarSpecialBinding(SummoningScrollData.OPHIDIAN_INCUBATION_SCROLL, FamiliarSpecialTarget.INVENTORY_ITEM),
         FamiliarSpecialBinding(SummoningScrollData.EXPLODE_SCROLL, FamiliarSpecialTarget.INSTANT),
         FamiliarSpecialBinding(SummoningScrollData.IMMENSE_HEAT_SCROLL, FamiliarSpecialTarget.INSTANT),
@@ -930,6 +931,12 @@ object SummoningSpecialMoves {
                     player.message("Your albino rat produces $added cheese for you to retrieve.")
                     true
                 }
+            }
+            SummoningScrollData.FETCH_CASKET_SCROLL -> {
+                // Darkan 667 Scroll.FETCH_CASKET: familiar.sync(14314, 1412) and this line when there is nothing to dig for.
+                val fetched = gg.rsmod.plugins.content.scrolls.TreasureTrailMeerkats.fetch(player)
+                if (fetched) animateSelf(player, familiar, 14314, 1412) else player.message("The meerkats don't sense anything nearby.")
+                fetched
             }
             SummoningScrollData.HERBCALL_SCROLL -> {
                 // Wiki's published table is real Jagex-sourced weights out of 128, unchanged

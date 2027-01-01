@@ -22,6 +22,7 @@ All figures are this server's own, in hitpoints as you see them in the game (one
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | Spirit wolf | 1 | 1 | 15 | Melee | 3 | 1 | 6 |
 | Dreadfowl | 4 | 1 | 16 | Melee | 3 | 1 | 4 |
+| Meerkats (pouch from clue caskets) | 4 | 1 | - | Does not fight | - | - | 48 |
 | Spirit spider | 10 | 2 | 18 | Melee | 3 | 1 | 15 |
 | Thorny snail | 13 | 2 | 28 | Ranged | never attacks | never attacks | 16 |
 | Granite crab | 16 | 2 | 16 | Melee | 3 | 1 | 18 |
@@ -125,6 +126,7 @@ All figures are this server's own, in hitpoints as you see them in the game (one
 | --- | --- | ---: | --- |
 | Howl | Spirit wolf | 3 | Causes NPC foes to flee |
 | Dreadfowl Strike | Dreadfowl | 3 | Magic attack that inflicts up to 3 damage |
+| Fetch Casket | Meerkats | 12 | Digs up the spot of a map or coordinate clue scroll close to you; no guardian appears |
 | Egg Spawn | Spirit spider | 6 | Creates a random number of red spider eggs |
 | Slime Spray | Thorny snail | 3 | Attack that inflicts up to 4 damage |
 | Stony Shell | Granite crab | 12 | Gives you a +4 Defence boost |

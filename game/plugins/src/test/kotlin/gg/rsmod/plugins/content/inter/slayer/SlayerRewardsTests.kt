@@ -41,7 +41,10 @@ class SlayerRewardsTests {
     @Test
     fun `the component ids are contiguous and every box part fits its stride`() {
         assertEquals(T.BOX_FIRST + (T.UNLOCKS.size + T.EXTENDS.size) * T.BOX_STRIDE, T.BOXES_END)
-        assertEquals(T.BOXES_END + T.TASKS_COUNT, T.COMPONENT_COUNT)
+        assertEquals(T.BOXES_END + T.TASKS_COUNT + 2 * T.BUY_MORE, T.COMPONENT_COUNT)
+        // HANDIG-0101: the two new Buy places are the last parts of the window.
+        assertEquals((44..54 step 2) + listOf(T.COMPONENT_COUNT - 4, T.COMPONENT_COUNT - 2), (0 until T.BUY_SLOTS).map { T.buyComponent(it) })
+        (0 until T.BUY_SLOTS).forEach { assertEquals(listOf(it, it), listOf(T.buySlot(T.buyComponent(it)), T.buySlot(T.buyComponent(it) + 1))) }
         assertEquals(T.T_ROW_FIRST + T.BLOCK_ROWS * 5, T.TASKS_COUNT)
         assertTrue(T.PART_DISABLE_OP < T.BOX_STRIDE)
         assertTrue(T.CONFIRM_OPS_FIRST + T.CONFIRM_OPS.size <= T.BOX_FIRST)

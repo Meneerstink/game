@@ -752,7 +752,7 @@ object DropSources {
         val normal = Barrows.chances(potential, kills, 1.0)
         fun perChest(p: Double) = 1 - (1 - p).pow(rolls)
         val lines = ArrayList<Line>()
-        val pieces = Barrows.REWARD_ARMOUR.values.flatMap { it.toList() }
+        val pieces = Barrows.ALL_ARMOUR
         pieces.forEachIndexed { i, item ->
             lines += Line("arm$i", item, itemName(world, item), "1", perChest(your[0] / pieces.size), perChest(normal[0] / pieces.size))
         }

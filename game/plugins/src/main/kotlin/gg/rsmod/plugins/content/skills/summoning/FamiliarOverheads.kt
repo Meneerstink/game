@@ -10,6 +10,7 @@ object FamiliarOverheads {
         mapOf(
             SummoningPouchData.SPIRIT_WOLF to listOf("Grrrrr...", "Whuff-whuff!"),
             SummoningPouchData.DREADFOWL to listOf("Bwaaak!", "Bwuk bwuk!"),
+            SummoningPouchData.MEERKATS to listOf("Squeak squeak!", "Simples!"), // RuneScape Wiki "Meerkats"
             SummoningPouchData.VAMPYRE_BAT to listOf("Squeak!", "Squeak squeak!"),
             SummoningPouchData.SPIRIT_TERRORBIRD to listOf("Scree screee!", "Screee!"),
             SummoningPouchData.GRANITE_CRAB to listOf("Chitter!", "Click click!"),

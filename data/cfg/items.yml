@@ -244615,6 +244615,9 @@
   tradeable: true
   weight: 4.5
   equipment:
+    skill_reqs:
+    - skill: 4
+      level: 50
     attack_stab: 0
     attack_slash: 0
     attack_crush: 0
@@ -251769,39 +251772,201 @@
 - id: 20787
   name: "Golden mining gloves"
   examine: "These gloves give me a small boost to Mining XP."
-  tradeable: true
+  tradeable: false
   weight: 3.0
-  equipment: null
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 5267
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
 - id: 20788
   name: "Golden mining boots"
   examine: "These boots give me a small boost to Mining XP."
-  tradeable: true
+  tradeable: false
   weight: 5.0
-  equipment: null
+  equipment:
+    equip_slot: 10
+    equip_type: -1
+    appearance_id: 5268
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
 - id: 20789
   name: "Golden mining helmet"
   examine: "This helmet gives me a small boost to Mining XP."
-  tradeable: true
+  tradeable: false
   weight: 20.0
-  equipment: null
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 5269
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
 - id: 20790
   name: "Golden mining trousers"
   examine: "These trousers give me a small boost to Mining XP."
-  tradeable: true
+  tradeable: false
   weight: 10.0
-  equipment: null
+  equipment:
+    equip_slot: 7
+    equip_type: -1
+    appearance_id: 5270
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
 - id: 20791
   name: "Golden mining top"
   examine: "This top gives me a small boost to Mining XP."
-  tradeable: true
+  tradeable: false
   weight: 10.0
-  equipment: null
+  equipment:
+    equip_slot: 4
+    equip_type: -1
+    appearance_id: 5271
+    remove_head: false
+    remove_beard: false
+    remove_arms: true
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
 - id: 20792
   name: "Golden mining helmet"
   examine: "This helmet gives me a small boost to Mining XP."
-  tradeable: true
+  tradeable: false
   weight: 20.0
-  equipment: null
+  equipment:
+    equip_slot: 0
+    equip_type: -1
+    appearance_id: 5272
+    remove_head: true
+    remove_beard: true
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
 - id: 20793
   name: "Minecart"
   examine: "It's an Minecart"

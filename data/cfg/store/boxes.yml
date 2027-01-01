@@ -41,7 +41,7 @@ boxes:
     guarantee: 25
     sounds: [5515, 5074]
     prizes:
-      - { chance: 22, name: "Armadyl godsword or Dragon claws", list: pk_weapons }
+      - { chance: 22, name: "Armadyl godsword, Dragon claws or a Corrupted weapon", list: pk_weapons }
       - { chance: 15, name: "Vesta's, Statius's or Zuriel's gear", list: pvp_gear }
       - { chance: 12, name: "5 to 10 million coins", coins: [5000000, 10000000] }
       - { chance: 8, name: "A Deadman Key", item: 26505 }
@@ -96,14 +96,20 @@ pots:
 
 # The gear bands are the Grand Exchange values of 29-12-2026 as fixed lists, no live price filter.
 lists:
-  gear_10_17: [22351, 22341, 22346, 22404, 23892, 22915, 22372, 22714, 22670, 22638, 22955, 23000, 23008, 23005, 24938]
-  gear_25_45: [22356, 22636, 22376, 22876, 11335, 2577, 22913, 23426, 22672, 22685, 26019, 26022, 22680, 22634, 22953, 10340, 10330, 22411, 25648]
-  gear_50_90: [22878, 22380, 22364, 24936, 26049, 23019, 22734, 22382, 22948, 22880, 22969, 22374, 25471]
-  gear_95_305: [23890, 22962, 23030, 22917, 25651, 23616, 26070, 22413]
+  # HANDIG-0101 (owner 2027-01-01) put in, each where he said: gear_25_45 Magus ring, Staff of Balance, Nightmare staff, Avernic defender hilt and
+  # Etched araxyte fang; gear_50_90 Dragon kiteshield and Etched elder venator fang; gear_95_305 Nihil horn; gear_10_17 (Deadman Key only) Uncut
+  # zenyte, Venator shard, Basilisk jaw, Blood shard, Twinflame staff, Crystal armour seed, Staff of light and Eternal boots.
+  # He chose the box, the list is our proposal: Zanik's crossbow and Korasi's sword in gear_10_17; the Battle-mage, Trickster and Vanguard sets
+  # (five pieces together) and the Divine spirit shield in gear_95_305 (Dead Rich Crate only), so the shield is about 1 in 68 crates; the
+  # Corrupted weapons in pk_weapons, where the godsword and the claws count four times each so they stay half of the prize.
+  gear_10_17: [22368, 23021, 23938, 22757, 25494, 22743, 15486, 22911, 14684, 19784, 22351, 22341, 22346, 22404, 23892, 22915, 22372, 22714, 22670, 22638, 22955, 23000, 23008, 23005, 24938]
+  gear_25_45: [22333, 22359, 22946, 22950, 23081, 22356, 22636, 22376, 22876, 11335, 2577, 22913, 23426, 22672, 22685, 26019, 26022, 22680, 22634, 22953, 10340, 10330, 22411, 25648]
+  gear_50_90: [22960, 23677, 22878, 22380, 22364, 24936, 26049, 23019, 22734, 22382, 22948, 22880, 22969, 22374, 25471]
+  gear_95_305: [22423, [21462, 21463, 21464, 21465, 21466], [21467, 21468, 21469, 21470, 21471], [21472, 21473, 21474, 21475, 21476], 13740, 23890, 22962, 23030, 22917, 25651, 23616, 26070, 22413]
   jackpot_deadman_key: [24936, [22876, 22878, 22880]]
   jackpot_raids: [22326, 26043, 24659]
   jackpot_pvp_sets: [[13887, 13893, 13899], [13896, 13884, 13890, 13902], [13864, 13858, 13861, 13867]]
-  pk_weapons: [11694, 14484]
+  pk_weapons: [11694, 11694, 11694, 11694, 14484, 14484, 14484, 14484, 24958, 24960, 24962, 24964, 24967, 24970, 24976, 24978]
   pvp_gear: [13887, 13893, 13899, 13896, 13884, 13890, 13902, 13864, 13858, 13861, 13867]
   # Not in here: the Thunder khopesh (its attack is still off) and the Trinket of advanced weaponry (OSRS: from breach monsters only).
   deadman_gear: [25497, 25498, 25499, 25500, 26059, 26065, 26077, 26072, 26074, 26076, 26067, 26069, 26073, 26079, 26075, 26071, 25723, 26039]

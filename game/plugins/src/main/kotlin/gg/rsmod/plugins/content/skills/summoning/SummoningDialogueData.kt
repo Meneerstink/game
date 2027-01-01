@@ -101,6 +101,16 @@ object SummoningDialogueData {
                         "Clatter." to "(Nothing really.)",
                     ),
                 ),
+            // Darkan 667 Interactions.MEERKATS.
+            SummoningPouchData.MEERKATS to
+                listOf(
+                    conversation(
+                        "Chatter chatter." to "(We're pretty unlucky. Often, we hit a box when we try to burrow where you tell us. Very suspicious!)",
+                        "Chatter chatter chatter!" to "(Then the boxes must be removed!)",
+                        "Chatter!" to "(Agreed!)",
+                        "Chatter chatter chatter!" to "(Let's dig out those boxes!)",
+                    ),
+                ),
             SummoningPouchData.THORNY_SNAIL to
                 listOf(
                     conversation(

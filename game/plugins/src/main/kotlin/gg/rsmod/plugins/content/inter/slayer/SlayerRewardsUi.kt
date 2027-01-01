@@ -75,7 +75,7 @@ object SlayerRewardsUi {
         (T.UNLOCKS.indices).forEach { i -> enableBox(player, T.UNLOCK_FIRST_BOX + i * T.BOX_STRIDE) }
         (T.EXTENDS.indices).forEach { i -> enableBox(player, T.EXTEND_FIRST_BOX + i * T.BOX_STRIDE) }
         player.setInterfaceEvents(T.INTERFACE_ID, T.EXTEND_BAR, -1..-1, EVENTS_OP1)
-        BUY.indices.forEach { player.setInterfaceEvents(T.INTERFACE_ID, T.BUY_FIRST + it * 2, -1..-1, EVENTS_BUY) }
+        BUY.indices.forEach { player.setInterfaceEvents(T.INTERFACE_ID, T.buyComponent(it), -1..-1, EVENTS_BUY) }
         player.setInterfaceEvents(T.INTERFACE_ID, T.CONFIRM_BACK, -1..-1, EVENTS_OP1)
         T.CONFIRM_OPS.indices.forEach { player.setInterfaceEvents(T.INTERFACE_ID, T.CONFIRM_OPS_FIRST + it, -1..-1, EVENTS_OP1) }
         taskOverlays().forEach { player.setInterfaceEvents(T.INTERFACE_ID, it, -1..-1, EVENTS_OP1) }
@@ -309,11 +309,11 @@ object SlayerRewardsUi {
     private fun drawBuy(player: Player) {
         for (slot in 0 until T.BUY_SLOTS) {
             val item = BUY.getOrNull(slot)
-            player.setComponentHidden(T.INTERFACE_ID, T.BUY_FIRST + slot * 2, item == null)
-            player.setComponentHidden(T.INTERFACE_ID, T.BUY_FIRST + slot * 2 + 1, item == null)
+            player.setComponentHidden(T.INTERFACE_ID, T.buyComponent(slot), item == null)
+            player.setComponentHidden(T.INTERFACE_ID, T.buyComponent(slot) + 1, item == null)
             if (item == null) continue
-            player.setComponentItem(T.INTERFACE_ID, T.BUY_FIRST + slot * 2, item.item, item.amount)
-            player.setComponentText(T.INTERFACE_ID, T.BUY_FIRST + slot * 2 + 1, "%,d".format(java.util.Locale.ENGLISH, item.points))
+            player.setComponentItem(T.INTERFACE_ID, T.buyComponent(slot), item.item, item.amount)
+            player.setComponentText(T.INTERFACE_ID, T.buyComponent(slot) + 1, "%,d".format(java.util.Locale.ENGLISH, item.points))
         }
     }
 
@@ -339,7 +339,7 @@ object SlayerRewardsUi {
             component == gg.rsmod.game.tools.importer.DeathsOfficeInterfaceImportTool.CLOSE -> player.closeInterface(T.INTERFACE_ID)
             component in T.TAB_FIRST until T.TAB_FIRST + 2 * T.TAB_NAMES.size -> selectTab(player, (component - T.TAB_FIRST) / 2)
             component == T.EXTEND_BAR -> askExtendAll(player)
-            component in T.BUY_FIRST until T.BUY_FIRST + 2 * T.BUY_SLOTS -> buy(player, (component - T.BUY_FIRST) / 2, option)
+            T.buySlot(component) >= 0 -> buy(player, T.buySlot(component), option)
             component == T.CONFIRM_BACK -> back(player)
             component in T.CONFIRM_OPS_FIRST until T.CONFIRM_OPS_FIRST + T.CONFIRM_OPS.size -> confirm(player)
             component >= T.UNLOCK_FIRST_BOX && component < T.EXTEND_FIRST_BOX -> boxClick(player, (component - T.UNLOCK_FIRST_BOX) / T.BOX_STRIDE, extend = false)
@@ -442,6 +442,23 @@ object SlayerRewardsUi {
                     return
                 }
                 if (item.singleOnly && option != 2) return
+                // HANDIG-0101: one of each; what is in the sack is kept on the player.
+                val sacks = gg.rsmod.plugins.content.mechanics.deadman.items.Sacks
+                val sanctifier = gg.rsmod.plugins.content.mechanics.deadman.items.DmmItems.ASH_SANCTIFIER
+                val same = when (item.item) {
+                    sacks.HERB_SACK -> setOf(sacks.HERB_SACK, sacks.HERB_SACK_OPEN)
+                    sanctifier -> setOf(sanctifier)
+                    else -> emptySet()
+                }
+                gg.rsmod.plugins.content.mechanics.ownership.Possessions.whereOwned(player, same)?.let {
+                    player.message("You already have one in $it.")
+                    return
+                }
+                val herblore = gg.rsmod.plugins.content.mechanics.store.UsefulItems.HERB_SACK_HERBLORE
+                if (item.item == sacks.HERB_SACK && player.skills.getMaxLevel(gg.rsmod.plugins.api.Skills.HERBLORE) < herblore) {
+                    player.message("You need a Herblore level of $herblore to buy a herb sack.")
+                    return
+                }
                 val wanted = intArrayOf(1, 5, 10, 50)[option - 2]
                 var bought = 0
                 for (i in 0 until wanted) {

@@ -11,6 +11,7 @@ object SummoningFamiliarDefinitions {
     private val byPouch = mapOf(
         SummoningPouchData.SPIRIT_WOLF to SummoningFamiliarDefinition(1, 6),
         SummoningPouchData.DREADFOWL to SummoningFamiliarDefinition(1, 4),
+        SummoningPouchData.MEERKATS to SummoningFamiliarDefinition(1, 48),
         SummoningPouchData.SPIRIT_SPIDER to SummoningFamiliarDefinition(2, 15),
         SummoningPouchData.THORNY_SNAIL to SummoningFamiliarDefinition(2, 16),
         SummoningPouchData.GRANITE_CRAB to SummoningFamiliarDefinition(2, 18),

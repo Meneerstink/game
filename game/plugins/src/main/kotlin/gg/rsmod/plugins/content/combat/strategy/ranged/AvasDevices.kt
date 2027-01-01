@@ -30,9 +30,15 @@ object AvasDevices {
             gg.rsmod.plugins.api.cfg.Items.MASORI_ASSEMBLER_MAX_CAPE, gg.rsmod.plugins.api.cfg.Items.MASORI_ASSEMBLER_MAX_CAPE_L,
         )
 
-    /** Ava's accumulator and the Accumulator max cape (OSRS Wiki "Accumulator max cape": it keeps the accumulator's effect). */
+    /**
+     * Ava's accumulator, the Accumulator max cape (OSRS Wiki "Accumulator max cape": it keeps the accumulator's effect) and, since HANDIG-0101
+     * (owner 2027-01-01 "pijlen oprapen zoals de accumulator"), the 667 Ava's alerter.
+     */
     val ACCUMULATORS: Set<Int> =
-        setOf(gg.rsmod.plugins.api.cfg.Items.AVAS_ACCUMULATOR, gg.rsmod.plugins.api.cfg.Items.ACCUMULATOR_MAX_CAPE)
+        setOf(
+            gg.rsmod.plugins.api.cfg.Items.AVAS_ACCUMULATOR, gg.rsmod.plugins.api.cfg.Items.ACCUMULATOR_MAX_CAPE,
+            gg.rsmod.plugins.api.cfg.Items.AVAS_ALERTER,
+        )
 
     /**
      * Everything that saves ammunition like the accumulator: the [ACCUMULATORS], the Ranging cape (OSRS Wiki "Cape of Accomplishment":

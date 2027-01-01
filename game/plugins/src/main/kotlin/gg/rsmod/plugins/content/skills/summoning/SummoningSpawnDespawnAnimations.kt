@@ -12,7 +12,7 @@ package gg.rsmod.plugins.content.skills.summoning
  * three ticks later. The extracted fallback is saved at
  * `C:\RSPS\summoning_refs\darkan_spawn_despawn_anims.txt`; this table keeps only the canonical 78
  * Summoning familiars (that donor also carries unrelated custom npcs -
- * Meerkats, Ghast, the numbered Bloodrager/Stormbringer/Hoardstalker/Skinweaver/Worldbearer/
+ * Ghast, the numbered Bloodrager/Stormbringer/Hoardstalker/Skinweaver/Worldbearer/
  * Deathslinger/Clay pouch rows - which are not part of this roster and are excluded).
  *
  * Every id below was cross-checked two ways before being trusted: the donor's `npc=` column was
@@ -38,6 +38,7 @@ object SummoningSpawnDespawnAnimations {
         mapOf(
             SummoningPouchData.SPIRIT_WOLF to (8298 to 8532),
             SummoningPouchData.DREADFOWL to (7807 to 8555),
+            SummoningPouchData.MEERKATS to (14316 to 14317), // Darkan Pouch.MEERKATS
             SummoningPouchData.SPIRIT_SPIDER to (8163 to 8544),
             SummoningPouchData.THORNY_SNAIL to (8141 to 8561),
             SummoningPouchData.GRANITE_CRAB to (8108 to 8541),

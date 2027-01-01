@@ -161,6 +161,7 @@ object Pickpocketing {
         }
         player.addXp(Skills.THIEVING, targetInfo.xp, checkBrawlingGloves = true)
         gg.rsmod.plugins.content.skills.summoning.SkillingPets.pickpocket(player, targetInfo)
+        gg.rsmod.plugins.content.items.SkillOutfits.pickpocketed(player)
         gg.rsmod.plugins.content.diaries.Diaries.event(player, "pickpocket:${diaryName(targetInfo, visibleName(player, target))}")
         player.filterableMessage(messages[displayMultiplier]!!.replace("{npc}", pocketOwner(player, target)))
     }

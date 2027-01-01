@@ -607,7 +607,7 @@ class AnnihilationRatesTests {
 
     @Test
     fun `N100 Barrows chest - merged rewards keep the rare bracket chances per roll`() {
-        val armour = Barrows.REWARD_ARMOUR.values.flatMap { it.toList() }.toSet()
+        val armour = Barrows.ALL_ARMOUR.toSet()
         val loopTooth = setOf(gg.rsmod.plugins.api.cfg.Items.LOOP_HALF_OF_A_KEY, gg.rsmod.plugins.api.cfg.Items.TOOTH_HALF_OF_A_KEY)
         val helm = gg.rsmod.plugins.api.cfg.Items.DRAGON_MED_HELM
         // Six brothers + 1000 kill levels: potential 1012, seven rolls. Armour 1/(450-58*6) = 1/102 per roll, then the 1012-slot table:

@@ -309,6 +309,15 @@ object Barrows {
         Brother.VERAC to intArrayOf(Items.VERACS_HELM, Items.VERACS_BRASSARD, Items.VERACS_PLATESKIRT, Items.VERACS_FLAIL),
     )
 
+    /**
+     * HANDIG-0101 (owner 2027-01-01: "Akrisae's set: uit de Barrows-kist, zelfde plek als de andere broers"). Akrisae has no grave to open here, so
+     * his four pieces join the others once all six brothers are beaten; every piece has the same chance, the chance of a piece stays.
+     */
+    val AKRISAE: List<Int> = listOf(Items.AKRISAES_HOOD, Items.AKRISAES_ROBE_TOP, Items.AKRISAES_ROBE_SKIRT, Items.AKRISAES_WAR_MACE)
+
+    /** Every piece a chest with six brothers can give. */
+    val ALL_ARMOUR: List<Int> = REWARD_ARMOUR.values.flatMap { it.toList() } + AKRISAE
+
     fun onSurface(tile: Tile): Boolean = tile.height == 0 && tile.x in SURFACE_X && tile.z in SURFACE_Z
 
     fun underground(tile: Tile): Boolean = tile.x in UNDERGROUND_X && tile.z in UNDERGROUND_Z
@@ -707,6 +716,7 @@ object Barrows {
         // Notes: "it is not possible to receive multiple copies of the same item". So an equipment piece is drawn from the killed
         // brothers' pieces not chosen yet, and a table item rolled twice is one reward (amounts added), never two lines.
         val available = killed.flatMap { REWARD_ARMOUR.getValue(it).toList() }.toMutableList()
+        if (kills == Brother.values().size) available += AKRISAE
         fun armourPiece(): Item? = available.takeIf { it.isNotEmpty() }?.random()?.let { id -> available.remove(id); Item(id) }
         val moreRunes = hasDiaryRunes(player)
         repeat(rollCount(kills)) {
@@ -882,8 +892,8 @@ object Barrows {
 
     fun chestCountMessage(count: Int): String = "Your Barrows chest count is: <col=ff0000>$count</col>."
 
-    /** OSRS Wiki "Collection log": the Barrows Chests entry is the 24 brothers' equipment pieces and the Bolt rack. */
-    val COLLECTION_LOG_ITEMS: Set<Int> = REWARD_ARMOUR.values.flatMap { it.toList() }.toSet() + Items.BOLT_RACK
+    /** OSRS Wiki "Collection log": the Barrows Chests entry is the 24 brothers' equipment pieces and the Bolt rack; here Akrisae's too. */
+    val COLLECTION_LOG_ITEMS: Set<Int> = ALL_ARMOUR.toSet() + Items.BOLT_RACK
 
     /** Records [items] in the player's Barrows collection log and returns the ids that were new, in reward order. */
     fun newCollectionLogItems(player: Player, items: List<Item>): List<Int> {
