@@ -222,6 +222,7 @@ object AdminMonsters {
             "bryophyta" to gg.rsmod.plugins.content.bosses.giants.GiantLairs.BRYOPHYTA.arena.exit,
             "skotizo" to gg.rsmod.plugins.content.areas.kourend.catacombs.Skotizo.OUTSIDE,
             "sarachnis" to gg.rsmod.plugins.content.areas.kourend.forthos.Sarachnis.OUTSIDE,
+            "vorkath" to gg.rsmod.plugins.content.bosses.vorkath.VorkathFight.OUTSIDE,
             "nex" to gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.ENTRY_TILE,
         )
     }
@@ -242,7 +243,8 @@ object AdminMonsters {
         }
         SlayerFreePass.give(player)
         if (AdminBossPlaces.toRaid(player, id, def.name)) return
-        val places = places(homes(world, def))
+        // Vorkath sleeps in everybody's crater, but is fought in a room of one's own behind the ice chunks.
+        val places = if (def.name.trim().equals("vorkath", ignoreCase = true)) emptyList() else places(homes(world, def))
         if (places.isEmpty()) {
             (FIGHT_STARTS[def.name.trim().lowercase()] ?: AdminBossPlaces.DOORS[def.name.trim().lowercase()])?.let { start ->
                 AdminItems.teleport(player, start)
@@ -257,7 +259,9 @@ object AdminMonsters {
         val at = player.attr[PLACE]?.takeIf { it.first == id }?.let { (it.second + 1) % places.size } ?: 0
         player.attr[PLACE] = id to at
         val home = places[at]
-        val spot = around(home, 1).firstOrNull { TestLib.standable(world, it) } ?: home
+        // Night run 1-1-2027: beside the Abyssal Sire lies a strip of ground nobody can walk off, and he landed on it. First a tile with room around it.
+        val spots = around(home, 1).filter { TestLib.standable(world, it) }.toList()
+        val spot = spots.firstOrNull { gg.rsmod.game.model.collision.Landing.pocket(world.collision, it, ROOM).size >= ROOM } ?: spots.firstOrNull() ?: home
         AdminItems.teleport(player, spot)
         AdminItems.tell(player, "Teleported to ${def.name}${if (places.size > 1) ", place ${at + 1} of ${places.size}: choose it again for the next place" else ""}.")
         if (isWyrm(def)) AdminItems.tell(player, "Investigate the mound and the ${def.name} comes up.")
@@ -387,6 +391,9 @@ object AdminMonsters {
         }
         return groups.sortedByDescending { it.size }.map { group -> group.minByOrNull { a -> group.sumOf { b -> maxOf(kotlin.math.abs(a.x - b.x), kotlin.math.abs(a.z - b.z)) } }!! }
     }
+
+    /** A tile from where at least this many others can be walked to is not a dead corner. */
+    private const val ROOM = 60
 
     /** Monsters this near each other are one place. */
     private const val TOGETHER = 20
