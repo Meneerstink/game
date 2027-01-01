@@ -182,7 +182,7 @@ class CasinoDeathSettlementTests {
     @Test
     fun `the death resolution routes the settled coins like beast of burden cargo, and every coin entry is gated`() {
         val death = File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/death/death.plugin.kts").readText()
-        assertTrue(death.contains("converted += casinoCoins(victim)"), "PvP: killer loot")
+        assertTrue(death.contains("lost = droppedLostAmmo + cargo + casinoCoins(victim)"), "PvP: killer loot")
         // DOOD-HOUDEN-WENS/09+13 (owner 06-12): beast of burden cargo now drops on the ground; the settled casino coins still join the
         // gravestone with the pet (extraPvmItems).
         assertTrue(death.contains("casinoCoins(victim) + listOfNotNull(pet)"), "PvM: gravestone")
