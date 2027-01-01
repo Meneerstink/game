@@ -464,6 +464,7 @@ object PohConstruct {
         spot: PohRooms.Spot,
         deco: PohFurniture.Deco,
         cost: PohBuild.Piece? = null,
+        replaces: Int? = null,
     ) {
         val player = task.player
         val world = player.world
@@ -524,6 +525,8 @@ object PohConstruct {
             player.unlock()
             return
         }
+        // [replaces]: the built piece an upgrade takes the place of. Only now: a refusal above (no hammer, no materials) leaves it standing.
+        if (replaces != null) PohRooms.objectsAt(world, spot.pieceTile(world, replaces)).filter { it.id == replaces }.forEach { world.remove(it) }
         // Bigger pieces last: overlapping spots of one group share a tile slot (the oubliette's rocnar over its floor, turned).
         targets.sortedBy { (_, d) -> world.definitions.get(ObjectDef::class.java, d.objs.first()).let { it.width * it.length } }.forEach { (s, d) ->
             PohRooms.objectsAt(world, s.tile).filter { it.id == s.loc }.forEach { world.remove(it) }
@@ -586,19 +589,15 @@ object PohConstruct {
             task.messageBox("This can't be upgraded any further.")
             return
         }
-        // The old piece goes first, as a Remove would; the hotspot is then built with the next one.
-        val world = player.world
         val style = PlayerHouse.styleOf(player)
         val old = PohRooms.placedObj(PohRooms.furniture(player).getValue(spot.key(room)), style, PohHeraldry.crestIndex(player))
         val cost = PohMenagerie.UPGRADES[next.key] ?: PohDummies.UPGRADES[next.key] ?: PohNexusRoom.UPGRADES[next.key] ?: PohSuperiorGarden.UPGRADES[next.key] ?: PohGallery.upgradeCost(spot.hotspot.decos[index]!!, next) ?: spot.hotspot.decos[index]?.let { PohCostume.upgradeCost(it, next) }
-        val needed = cost ?: pieceOf(next)
-        val ok = player.skills.getCurrentLevel(Skills.CONSTRUCTION) >= needed.level && needed.materials.all { (item, qty) -> PohBuild.countOf(player, item) >= qty }
-        if (!ok) {
-            PohBuild.canBuild(task, needed)
-            return
-        }
-        if (old != null) PohRooms.objectsAt(world, spot.pieceTile(world, old)).filter { it.id == old }.forEach { world.remove(it) }
-        placePiece(task, room, spot, next, cost)
+        // SPELER-20270101-1 (owner 'geen interface als je de eerste hebt gebouwd'): an upgrade is picked in the Furniture Creation Menu too.
+        PohBuildUi.choosePiece(task, listOf(cost ?: pieceOf(next))) ?: return
+        // Read again after the menu: the piece may have changed meanwhile.
+        if (!PlayerHouse.ownsHouseAt(player) || !PohBuild.requireBuildMode(player)) return
+        if (PohRooms.furniture(player)[spot.key(room)]?.let { PohRooms.decoKey(it) } != key) return
+        placePiece(task, room, spot, next, cost, replaces = old)
     }
 
     internal suspend fun removeFurniture(
