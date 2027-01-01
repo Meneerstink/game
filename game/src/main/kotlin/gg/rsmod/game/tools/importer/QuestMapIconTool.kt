@@ -147,7 +147,7 @@ object QuestMapIconTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val mode = args.getOrNull(0) ?: "plan"
+        val mode = (args.getOrNull(0) ?: "plan").removePrefix("--")
         require(mode == "plan" || mode == "apply") { "Usage: plan|apply" }
         val mutations = ArrayList<CacheMutation>()
         val source = ModernCacheReader(java.io.File(OsrsItemImportTool.SOURCE_CACHE))
