@@ -74,6 +74,7 @@ fun confirmLamp(player: gg.rsmod.game.model.entity.Player, skill: Int) {
 
     player.closeInterface(dest = InterfaceDestination.MAIN_SCREEN)
     val lamp = player.attr[LampInterfaceState.RUBBED_LAMP] ?: return
+    if (gg.rsmod.plugins.content.items.store.StoreLamps.confirm(player, lamp, skill)) return
     val reward = ExperienceLamps.REWARDS[lamp] ?: return
     val experience = ExperienceLamps.experience(reward, player.skills.getMaxLevel(skill), player.skills.getCurrentXp(skill))
     if (experience == null) {
