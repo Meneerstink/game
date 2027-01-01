@@ -4,6 +4,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.entity.zoneTile
 import gg.rsmod.game.sync.block.UpdateBlockType
 import gg.rsmod.plugins.api.SkullIcon
+import gg.rsmod.plugins.api.ext.getWildernessLevel
 import gg.rsmod.plugins.api.ext.hasSkullIcon
 import gg.rsmod.plugins.api.ext.setSkullIcon
 import gg.rsmod.plugins.content.mechanics.death.DeathRules
@@ -142,5 +143,48 @@ import gg.rsmod.plugins.content.mechanics.death.ItemRiskValueProvider
         if (changed) {
             player.addBlock(UpdateBlockType.APPEARANCE)
         }
+    }
+
+    private val SEEN = gg.rsmod.game.model.attr.AttributeKey<Long>()
+    private val SEEN_CYCLE = gg.rsmod.game.model.attr.AttributeKey<Int>()
+
+    /** At the latest this many ticks after the last time the value is worked out again (a price that changed). */
+    const val RECHECK_TICKS = 10
+
+    /**
+     * [refresh] for the timer that runs every tick: only when something the icon depends on changed. Working out the value of everything a player carries,
+     * every tick and for every player, was the second cost of the server with 300 players online (run 1-1-2027).
+     */
+    fun refreshIfChanged(player: Player) {
+        val seen = signature(player)
+        val cycle = player.world.currentCycle
+        val last = player.attr[SEEN_CYCLE]
+        if (last != null && cycle - last in 0 until RECHECK_TICKS && player.attr[SEEN] == seen) return
+        player.attr[SEEN] = seen
+        player.attr[SEEN_CYCLE] = cycle
+        refresh(player)
+    }
+
+    /** What he carries and wears, where he stands and whether he is skulled. */
+    internal fun signature(player: Player): Long {
+        var sum = 17L
+        fun mix(value: Int) { sum = sum * 1_000_003L + value }
+        for (container in listOf(player.inventory, player.equipment)) {
+            for (item in container.rawItems) {
+                mix(item?.id ?: -1)
+                mix(item?.amount ?: 0)
+                if (item != null && item.attr.isNotEmpty()) mix(item.attr.hashCode())
+            }
+        }
+        mix(if (AreaState.isDangerous(player.zoneTile())) 1 else 0)
+        mix(if (DeathRules.deepWilderness(player.tile)) 1 else 0)
+        mix(if (player.tile.getWildernessLevel() > 0) 1 else 0)
+        mix(if (PvpSkull.isSkulled(player)) 1 else 0)
+        mix(player.attr[ADMIN_ICON] ?: -1)
+        mix(player.attr[ADMIN_KEYS] ?: -1)
+        mix(player.attr[FROZEN_TIER] ?: -1)
+        mix(player.skullIcon)
+        mix(player.lootKeyIcons)
+        return sum
     }
 }

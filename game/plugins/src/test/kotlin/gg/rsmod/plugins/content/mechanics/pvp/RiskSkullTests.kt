@@ -17,6 +17,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 /**
  * Coverage for [RiskSkull] (Deadman PvP guards plan, 2026-09-16, superseding the earlier
@@ -55,6 +56,23 @@ class RiskSkullTests {
         assertEquals(36L, RiskSkull.calculateRiskedValue(player, testValueProvider()))
         player.attr[gg.rsmod.game.model.attr.PROTECT_ITEM_ATTR] = true
         assertEquals(36L, RiskSkull.calculateRiskedValue(player, testValueProvider()))
+    }
+
+    @Test
+    fun `the signature changes with everything the value depends on and with nothing else`() {
+        val player = newPlayer()
+        player.inventory[0] = Item(1, 5)
+        val first = RiskSkull.signature(player)
+        assertEquals(first, RiskSkull.signature(player))
+        player.inventory[0] = Item(1, 6)
+        val more = RiskSkull.signature(player)
+        assertNotEquals(first, more)
+        player.inventory[0] = null
+        player.equipment[0] = Item(1, 6)
+        assertNotEquals(more, RiskSkull.signature(player))
+        player.equipment[0] = null
+        player.inventory[0] = Item(1, 5)
+        assertEquals(first, RiskSkull.signature(player))
     }
 
     @Test

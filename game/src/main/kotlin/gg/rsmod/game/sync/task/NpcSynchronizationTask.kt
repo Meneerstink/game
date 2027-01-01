@@ -16,6 +16,8 @@ import gg.rsmod.util.Misc
 class NpcSynchronizationTask(
     private val worldNpcs: Array<Npc?>,
 ) : SynchronizationTask<Player> {
+    private val grid = NearbyGrid(worldNpcs, { it.tile.x }, { it.tile.z })
+
     override fun run(pawn: Player) {
         val largeScene = pawn.hasLargeViewport()
 
@@ -97,12 +99,17 @@ class NpcSynchronizationTask(
 
         var added = 0
 
-        for (npc in worldNpcs) {
+        // The npcs he already has, by their place in the world's list.
+        val known = java.util.BitSet(worldNpcs.size)
+        localNpcs.forEach { if (it.index >= 0) known.set(it.index) }
+
+        for (index in grid.near(player.tile.x, player.tile.z, viewDistance(player))) {
+            val npc = worldNpcs[index]
             if (added >= MAX_NPC_ADDITIONS_PER_CYCLE || player.localNpcs.size >= MAX_LOCAL_NPCS) {
                 break
             }
 
-            if (npc == null || !shouldAdd(player, npc) || player.localNpcs.contains(npc)) {
+            if (npc == null || known.get(index) || !shouldAdd(player, npc)) {
                 continue
             }
 
@@ -122,7 +129,7 @@ class NpcSynchronizationTask(
             player.localNpcs.add(npc)
         }
 
-        if (gg.rsmod.game.model.BreachTrace.active()) traceViewer(player, segments)
+        if (gg.rsmod.game.model.BreachTrace.engineActive()) traceViewer(player, segments)
 
         return segments
     }
@@ -171,6 +178,9 @@ class NpcSynchronizationTask(
             isWithinView(player, npc.tile) &&
             (npc.owner == null || npc.owner == player || npc.publicOwner)
 
+    /** N462: 32 in the large viewport (ToA rooms) - well inside the client's 104-tile scene; the 8-bit delta allows 127. */
+    private fun viewDistance(player: Player): Int = if (player.hasLargeViewport()) LARGE_SCENE_RADIUS else Player.NORMAL_VIEW_DISTANCE
+
     /**
      * In view: within the view distance on the player's own floor or a floor below it. `Tile.isWithinRadius` also demands
      * the same height, so from an upper floor (the mansion's balconies) nobody on the ground was ever sent and the Grand
@@ -184,8 +194,7 @@ class NpcSynchronizationTask(
         tile.height <= player.tile.height &&
             Tile(tile.x, tile.z, player.tile.height).isWithinRadius(
                 player.tile,
-                // N462: 32 in the large viewport (ToA rooms) - well inside the client's 104-tile scene; the 8-bit delta allows 127.
-                if (player.hasLargeViewport()) LARGE_SCENE_RADIUS else Player.NORMAL_VIEW_DISTANCE,
+                viewDistance(player),
             ) &&
             (tile.height == player.tile.height || !underFloor(player, tile))
 
