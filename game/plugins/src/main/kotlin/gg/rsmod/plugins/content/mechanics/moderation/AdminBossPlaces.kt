@@ -8,6 +8,7 @@ import gg.rsmod.plugins.content.activity.cox.CoxMap
 import gg.rsmod.plugins.content.activity.cox.CoxRaids
 import gg.rsmod.plugins.content.activity.cox.CoxRoom
 import gg.rsmod.plugins.content.activity.toa.ToaLobby
+import gg.rsmod.plugins.content.activity.toa.ToaPath
 import gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter
 import gg.rsmod.plugins.content.areas.kourend.kourendData
 import gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaves
@@ -41,6 +42,8 @@ object AdminBossPlaces {
         "great olm" to "olm", "great olm (right claw)" to "olm", "great olm (left claw)" to "olm", "elidinis' warden" to "wardens", "tumeken's warden" to "wardens",
         "kephri" to "kephri", "akkha" to "akkha", "akkha's shadow" to "akkha", "ba-ba" to "baba", "zebak" to "zebak",
     )
+
+    private val ARENAS = mapOf("kephri" to ToaPath.SCABARAS, "akkha" to ToaPath.HET, "baba" to ToaPath.APMEKEN, "zebak" to ToaPath.CRONDIS)
 
     /** A raid boss has no drop table of its own (the chest pays), so the list would leave it out. */
     fun isRaid(id: Int, name: String): Boolean = id >= FIRST_RAID_ID && plain(name).let { it in COX || it in ROOMS }
@@ -79,7 +82,10 @@ object AdminBossPlaces {
         AdminItems.tell(player, "Teleported to ${name.replace(TAG, "")}, in a raid of your own.")
         if (key != null) player.world.queue {
             wait(WAKE_AFTER)
-            if (player.isOnline && !player.isDead()) PhotoBosses.wake(player, key)
+            if (!player.isOnline || player.isDead()) return@queue
+            PhotoBosses.wake(player, key)
+            // These four wait behind the crystal of their room: into the arena, and the fight starts.
+            ARENAS[key]?.let { path -> ToaLobby.of(player.world).raid(player.uid)?.crystal(player, path) }
         }
         return true
     }
