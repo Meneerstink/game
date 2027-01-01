@@ -243,6 +243,9 @@ class AdminItemsTests {
             line.split('|')[2].split(',').forEach { id += it.toInt(36); read += id }
         }
         assertEquals(entries.map { it.id }.sorted(), read.sorted())
+        // Owner 1-1-2027: food and potions stand under 667 and under OSRS.
+        val both = AdminItems.lines(entries).map { it.split('|')[1] }.filter { it[2].digitToInt() >= 4 }.map { it.take(2).toInt(36) }.toSet()
+        assertEquals(setOf(AdminItemSorting.Category.FOOD.ordinal, AdminItemSorting.Category.POTIONS.ordinal), both)
         assertEquals(entries.groupBy { listOf(it.category, it.searchOnly, it.osrs, it.section) }.values.flatten().map { it.id }, read, "in the order the window shows")
     }
 

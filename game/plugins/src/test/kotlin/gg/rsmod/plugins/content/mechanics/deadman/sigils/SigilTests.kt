@@ -759,7 +759,7 @@ class SigilTests {
     }
 
     @Test
-    fun `the window grows like OSRS applysize - 320 minimum, the frame minus 8 at most, free choices at most 160 (SIGIL-1OP1-OSRS)`() {
+    fun `the window grows like OSRS applysize - 320 minimum, the frame minus 8 at most`() {
         val a = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS
         val one = AttunedSigilsUi.Lines { _, _, _ -> 1 }
         val empty = listOf<Sigil?>(null, null, null)
@@ -770,34 +770,30 @@ class SigilTests {
         assertEquals(a.BOX_Y, plain.attunedY)
         assertEquals(a.WIN_H - 50, plain.attunedHeight)
         assertTrue(plain.slotContent <= plain.listHeight, "no scrollbar: ${plain.slotContent} in ${plain.listHeight}")
-        // The free choices on top: three rows (title 21 + effect 22), the window grows to the fixed frame minus 8.
+        // The free choices on top; the slots keep only their names.
         val offer = AttunedSigilsUi.layout(Sigils.START_CHOICES, empty, AttunedSigilsUi.FIXED_PARENT_H, one)
         assertEquals(listOf(28, 71, 114), offer.choices.map { it.y })
-        assertTrue(offer.choices.all { it.height == 43 && it.titleHeight == 21 && it.textHeight == 22 })
-        assertEquals(28 + 3 * 43 + 2, offer.offerBox)
-        assertEquals(AttunedSigilsUi.FIXED_PARENT_H - 8, offer.windowHeight)
+        assertTrue(offer.brief && offer.offerContent <= offer.offerBox - 4 && offer.slotContent <= offer.listHeight)
         assertEquals(a.BOX_Y + offer.offerBox + 3, offer.attunedY)
-        assertEquals(offer.windowHeight - 50 - offer.offerBox - 3, offer.attunedHeight)
-        // Resizable with room: the window takes what it needs, no scrolling.
-        val big = AttunedSigilsUi.layout(Sigils.START_CHOICES, empty, 1000, one)
-        assertEquals(offer.slotContent + 50 + offer.offerBox + 3 + 4, big.windowHeight)
-        assertTrue(big.slotContent <= big.listHeight)
-        // Long texts: the choice box stops at 160 and scrolls; a short choice row is at least 32 high.
-        val long = AttunedSigilsUi.layout(Sigils.START_CHOICES, empty, 1000, AttunedSigilsUi.Lines { _, _, _ -> 6 })
-        assertEquals(a.OFF_MAX, long.offerBox)
-        assertTrue(long.offerContent > long.offerBox)
-        assertTrue(long.windowHeight <= a.WIN_H_MAX)
-        val tiny = AttunedSigilsUi.layout(Sigils.START_CHOICES, empty, 1000, AttunedSigilsUi.Lines { _, _, _ -> 0 })
-        assertTrue(tiny.choices.all { it.height == a.CHOICE_H_MIN }, "${tiny.choices}")
-        // A fixed frame never gets a taller window, the slots scroll instead.
-        val tall = AttunedSigilsUi.layout(emptyList(), empty, AttunedSigilsUi.FIXED_PARENT_H, AttunedSigilsUi.Lines { _, _, _ -> 12 })
-        assertEquals(AttunedSigilsUi.FIXED_PARENT_H - 8, tall.windowHeight)
-        assertTrue(tall.slotContent > tall.listHeight && tall.slotHeight == tall.slotContent)
         // SPELER-20270101-8: a long effect text gets the short head lines and a smaller skull instead of a scrollbar.
         val rampage = listOf<Sigil?>(Sigil.RAMPAGE, null, null)
         val fits = AttunedSigilsUi.layout(emptyList(), rampage, AttunedSigilsUi.FIXED_PARENT_H, AttunedSigilsUi.Lines { _, t, _ -> if (t.startsWith("Type")) (if ("<br><br>" in t) 12 else 10) else 1 })
         assertTrue(fits.compact && fits.picture < a.PICTURE, "${fits.picture}")
         assertTrue(fits.slotContent <= fits.listHeight, "${fits.slotContent} in ${fits.listHeight}")
+    }
+
+    @Test
+    fun `the sigils window never scrolls, whatever is attuned or offered (owner 1-1-2027)`() {
+        val world = gg.rsmod.plugins.testutil.BacklogBundleWorld.world
+        val lines = AttunedSigilsUi.Lines { font, text, width -> AttunedSigilsUi.paraheight(text) { gg.rsmod.plugins.content.quests.tab.N108Ui.lines(world, font, it, width) } }
+        val problems = mutableListOf<String>()
+        for (sigil in Sigil.available) for (choices in listOf(emptyList(), Sigils.START_CHOICES)) {
+            val l = AttunedSigilsUi.layout(choices, listOf(sigil, null, null), AttunedSigilsUi.FIXED_PARENT_H, lines)
+            if (l.windowHeight > AttunedSigilsUi.FIXED_PARENT_H - 8 || l.slotContent > l.listHeight || (choices.isNotEmpty() && l.offerContent > l.offerBox - 4)) {
+                problems += "${sigil.label} choice=${choices.isNotEmpty()} window ${l.windowHeight} slots ${l.slotContent}/${l.listHeight} picture ${l.picture}"
+            }
+        }
+        assertEquals(emptyList(), problems)
     }
 
     @Test

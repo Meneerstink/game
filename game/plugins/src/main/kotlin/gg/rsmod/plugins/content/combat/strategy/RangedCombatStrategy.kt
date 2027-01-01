@@ -350,7 +350,7 @@ object RangedCombatStrategy : CombatStrategy {
                         if (dropAmmo && breakOnImpact == false) {
                             // In a duel it is kept at the shot itself: the hits in the air are cleared when the duel ends.
                             val duel = DuelArenaRules.fighting(pawn)
-                            if (duel != null) duel.keepAmmo(pawn, ammo.id, amount) else ammoDropAction = { world.spawn(GroundItem(ammo.id, amount, target.tile, pawn)) }
+                            if (duel != null) duel.keepAmmo(pawn, ammo.id, amount) else ammoDropAction = { world.spawn(GroundItem(ammo.id, amount, gg.rsmod.plugins.content.drops.DropTableFactory.landing(world, target.tile, pawn), pawn)) }
                         }
                     }
                 }
@@ -696,7 +696,7 @@ object RangedCombatStrategy : CombatStrategy {
         val outcome = AvasDevices.outcome(pawn, world.random(99), target)
         val dropAmmo = outcome == AvasDevices.AmmoOutcome.DROPPED
         if (outcome != AvasDevices.AmmoOutcome.RECOVERED) RangedAmmo.consume(pawn, fired, 1)
-        return if (dropAmmo) ({ world.spawn(GroundItem(arrowId, 1, target.tile, pawn)) }) else ({})
+        return if (dropAmmo) ({ world.spawn(GroundItem(arrowId, 1, gg.rsmod.plugins.content.drops.DropTableFactory.landing(world, target.tile, pawn), pawn)) }) else ({})
     }
 
     internal fun addCombatXp(
