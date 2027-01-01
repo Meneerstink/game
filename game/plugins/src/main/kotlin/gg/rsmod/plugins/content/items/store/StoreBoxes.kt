@@ -156,7 +156,8 @@ object StoreBoxes {
         setDry(player, box.item, if (drawn.prize.jackpot) 0 else dry + 1)
         val found = give(player, drawn)
         box.sounds.forEachIndexed { i, sound -> player.playSound(sound, delay = i * SOUND_GAP) }
-        player.message("<col=00ff00>You open the ${box.name} and find: $found!</col>")
+        val opened = if (box.item in StoreItems.KEYS) "unlock the chest with your ${box.name}" else "open the ${box.name}"
+        player.message("<col=00ff00>You $opened and find: $found!</col>")
         if (drawn.prize.jackpot) {
             val name = gg.rsmod.util.Misc.formatForDisplay(player.username)
             player.world.players.forEach { it.message("<col=${DeadmanChestWorld.BROADCAST_COLOUR}>$name hit the jackpot of a ${box.name}: $found!</col>") }
@@ -174,7 +175,7 @@ object StoreBoxes {
         val names = ArrayList<String>()
         drawn.pet?.let { pet ->
             Pets.award(player, pet, purchased = true)
-            names += pet
+            names += Pets.baseItem(pet)?.let { player.world.definitions.get(ItemDef::class.java, it).name } ?: pet
         }
         var banked = false
         drawn.items.forEach { item ->

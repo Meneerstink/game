@@ -96,7 +96,7 @@ object QuestRoute {
             val from = queue.removeFirst()
             if (from in seen) continue
             pockets++
-            val pocket = pocket(world, from)
+            val pocket = if (from == goal) goalPocket(world, goal) else pocket(world, from)
             seen += pocket
             // A recorded way in is exact: the loc itself, also where the way back is another one.
             waysTo(pocket).minByOrNull { it.landing.getDistance(goal) }?.let { return Via(it.loc) }
@@ -135,7 +135,15 @@ object QuestRoute {
         return out?.let { Via(it) } ?: Unknown
     }
 
-    private fun beside(goal: Tile, pocket: Set<Tile>): Boolean = goal in pocket || Direction.NESW.any { goal.step(it) in pocket }
+    private fun beside(goal: Tile, pocket: Set<Tile>): Boolean = goal in pocket || around(goal).any { it in pocket }
+
+    private fun around(goal: Tile): List<Tile> = (-1..1).flatMap { x -> (-1..1).map { z -> Tile(goal.x + x, goal.z + z, goal.height) } } - goal
+
+    /** The floor of [goal]; somebody in a cage or behind a counter stands where nobody can walk, then it is the floor beside him. */
+    private fun goalPocket(world: World, goal: Tile): Set<Tile> =
+        pocket(world, goal).takeIf { it.size > SMALL } ?: around(goal).map { pocket(world, it) }.maxByOrNull { it.size }!!
+
+    private const val SMALL = 4
 
     /** Recorded ways from the surface that land on [pocket]. */
     private fun waysTo(pocket: Set<Tile>): List<Way> =
@@ -154,21 +162,37 @@ object QuestRoute {
 
     private const val NEAR = 4
 
-    /** Every way off [pocket]: the climbing and entering locs that touch it. */
+    /** Every way off [pocket]: the climbing and entering locs that touch it, with any side: a staircase is often two tiles wide or more. */
     private fun ways(world: World, pocket: Set<Tile>): List<Way> {
         val out = LinkedHashMap<Pair<Tile, Tile>, Way>()
-        val looked = HashSet<Tile>()
-        val done = HashSet<Int>()
-        for (tile in pocket) {
-            for (near in listOf(tile) + Direction.NESW.map { tile.step(it) }) {
-                if (!looked.add(near)) continue
-                for (loc in locs(world, near)) {
-                    if (!done.add(System.identityHashCode(loc))) continue
-                    waysOf(world, loc, tile).filter { it.landing !in pocket }.forEach { out.putIfAbsent(it.loc to it.landing, it) }
-                }
+        val height = pocket.first().height
+        // The corner of a loc lies up to [LARGEST] tiles south-west of the side somebody stands at.
+        val chunks = LinkedHashSet<Pair<Int, Int>>()
+        pocket.forEach { for (dx in intArrayOf(-LARGEST, 1)) for (dz in intArrayOf(-LARGEST, 1)) chunks += (it.x + dx shr 3) to (it.z + dz shr 3) }
+        for ((x, z) in chunks) {
+            val chunk = world.chunks.get(Tile(x shl 3, z shl 3), createIfNeeded = true) ?: continue
+            for (loc in chunk.getEntities<GameObject>(EntityType.STATIC_OBJECT, EntityType.DYNAMIC_OBJECT)) {
+                if (loc.tile.height != height) continue
+                val def = world.definitions.getNullable(ObjectDef::class.java, loc.id) ?: continue
+                if (def.options.all { it == null } && loc.tile !in byLoc) continue
+                val from = besideLoc(loc.tile, def.getRotatedWidth(loc), def.getRotatedLength(loc), pocket) ?: continue
+                waysOf(world, loc, from).filter { it.landing !in pocket }.forEach { out.putIfAbsent(it.loc to it.landing, it) }
             }
         }
         return out.values.toList()
+    }
+
+    private const val LARGEST = 7
+
+    /** A tile of [pocket] on or right beside a loc of [width] by [length] tiles, or null when the loc does not touch the pocket. */
+    private fun besideLoc(loc: Tile, width: Int, length: Int, pocket: Set<Tile>): Tile? {
+        for (x in -1..width) {
+            for (z in -1..length) {
+                val corner = (x == -1 || x == width) && (z == -1 || z == length)
+                if (!corner) Tile(loc.x + x, loc.z + z, loc.height).let { if (it in pocket) return it }
+            }
+        }
+        return null
     }
 
     private fun locs(world: World, tile: Tile): List<GameObject> =
