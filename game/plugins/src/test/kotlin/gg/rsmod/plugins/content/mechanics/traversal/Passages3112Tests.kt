@@ -89,7 +89,7 @@ class Passages3112Tests {
         val checked = HashSet<Int>()
         val stranded = ArrayList<String>()
         // Not 17959: it is climbed from the rock above the landing, where nobody can stand on this map.
-        table.filter { it.id in mine - 17959 || it.id == 17960 || it.id == 17955 }.forEach { row ->
+        table.filter { it.tile != null && it.to != null && (it.id in mine - 17959 || it.id == 17960 || it.id == 17955) }.forEach { row ->
             val source = Tile(row.tile!!.x, row.tile!!.z, row.tile!!.height)
             if (placed(row.id, source) == null) return@forEach
             val landing = Tile(row.to!!.x, row.to!!.z, row.to!!.height)

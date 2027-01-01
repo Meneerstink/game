@@ -5,6 +5,9 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.entity.Npc
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import java.nio.file.Files
+import java.nio.file.Paths
 import kotlin.test.*
 
 /** NPC-DUBBEL-0101: the bankers of 41 banks stood there twice, once from the spawn file and once from the bank list. */
@@ -30,5 +33,20 @@ class DoubleNpcSpawnsTests {
         repo.npcSpawns += listOf(npc(494, 10, 10), npc(494, 10, 11), npc(494, 10, 10, height = 1), npc(495, 10, 10))
         assertEquals(0, repo.dropDoubleNpcSpawns())
         assertEquals(4, repo.npcSpawns.size)
+    }
+
+    @Test fun `a monster in a tree gets the free tile next to it as his post, every row of the table is a real move`() {
+        val table = Paths.get("../data/cfg/npcs/spawn-free-tiles.tsv")
+        val rows = Files.readAllLines(table).filter { !it.startsWith("#") }.map { it.split('\t') }
+        assertTrue(rows.size > 100 && rows.map { it.take(4) }.toSet().size == rows.size)
+        rows.forEach { r -> assertTrue(r[1] != r[4] || r[2] != r[5], r.toString()) }
+        val guard = npc(9, 3008, 3324)
+        val upstairs = npc(9, 3008, 3324, height = 1)
+        repo.npcSpawns += listOf(guard, upstairs)
+        assertEquals(1, repo.freeStuckNpcSpawns(table))
+        val to = rows.single { it[0] == "9" && it[1] == "3008" && it[2] == "3324" }.let { Tile(it[4].toInt(), it[5].toInt(), 0) }
+        verify { guard.tile = to }
+        verify { guard.spawnTile = to }
+        verify(exactly = 0) { upstairs.tile = any() }
     }
 }

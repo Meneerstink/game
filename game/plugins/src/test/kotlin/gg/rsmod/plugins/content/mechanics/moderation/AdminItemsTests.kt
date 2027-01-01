@@ -61,7 +61,10 @@ class AdminItemsTests {
         val left = imported.filter { it.id !in ids }
         println("ADMINTOOL imported ${imported.size}, in the list ${imported.count { it.id in ids }}, left out: ${left.map { name(it.id) }}")
         assertTrue(imported.size > 1_000, "only ${imported.size} imported items")
-        assertEquals(emptyList(), left.filter { !RemovedItems.blocksSpawn(it) && it.id !in RemovedPotions.itemIds && !AdminItems.isBroken(it) && !AdminItems.isUnwearable(it) && !AdminItems.isDead(it) && "(l)" !in it.name }.map { name(it.id) })
+        assertEquals(emptyList(), left.filter { !RemovedItems.blocksSpawn(it) && it.id !in RemovedPotions.itemIds && !AdminItems.isBroken(it) && !AdminItems.isUnwearable(it) && !AdminItems.isDead(it) && !AdminItems.isSecondSigil(it) && "(l)" !in it.name }.map { name(it.id) })
+        // SPELER-20270101-10: every sigil that is in the game stands there once, the one you can attune.
+        val sigils = gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.values()
+        assertEquals(sigils.filter { it.enabled }.map { it.unattunedId }.toSet(), ids.intersect(sigils.flatMap { listOf(it.attunedId, it.unattunedId) }.toSet()))
     }
 
     @Test

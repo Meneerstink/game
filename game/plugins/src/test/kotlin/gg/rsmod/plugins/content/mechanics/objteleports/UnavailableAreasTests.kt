@@ -40,7 +40,8 @@ class UnavailableAreasTests {
     fun `SWEEP-LOCS-LADDERS 13 - per tile, a routed tile of the same id stays a route`() {
         // the 12 667-only locs: listed tiles answer, the routed tiles of the same id do not
         assertTrue(UnavailableAreas.isUnavailable(setOf(287), 2663, 2675, 1))
-        assertTrue(!UnavailableAreas.isUnavailable(setOf(287), 3042, 3198, 1), "287 at Port Sarim has a route")
+        assertTrue(UnavailableAreas.isUnavailable(setOf(287), 3042, 3198, 1), "287 at Port Sarim: only water below deck")
+        assertTrue(!UnavailableAreas.isUnavailable(setOf(287), 3042, 3198, 0), "the same id on another floor is not in the list")
         assertTrue(UnavailableAreas.isUnavailable(setOf(20356), 3260, 2781, 0))
         assertTrue(!UnavailableAreas.isUnavailable(setOf(20356), 3308, 2803, 0), "20356 Sophanem has a route")
         assertTrue(!UnavailableAreas.isUnavailable(setOf(46936), 3809, 5276, 0), "46936 has a batch-6 route")

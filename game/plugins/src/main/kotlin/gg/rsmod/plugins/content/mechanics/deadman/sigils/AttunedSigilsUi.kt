@@ -32,6 +32,8 @@ object AttunedSigilsUi {
 
     /** OSRS, literally (also its "3 of sigils"). */
     const val EMPTY_TEXT = "<col=9f9f9f>You can attune 3 of sigils to give you various advantages.</col>"
+    private const val MIN_PICTURE = 56
+    private const val SHORT_GAP = 4
     const val TITLE_LINE = "First, choose a free sigil:"
 
     /** The game frame's height in fixed mode (OSRS applysize: 334 without a parent). */
@@ -62,7 +64,12 @@ object AttunedSigilsUi {
         val textHeights: List<Int>,
         /** The slots' content height (OSRS $int27); it scrolls when it is more than [listHeight]. */
         val slotContent: Int,
+        /** SPELER-20270101-8: a long effect text gets the short head lines and a smaller skull, so the slots do not scroll. */
+        val compact: Boolean = false,
+        val picture: Int = AS.PICTURE,
     ) {
+        val nameY: Int get() = AS.PICTURE_Y + picture + 8
+
         val listHeight: Int get() = attunedHeight - 4
         val slotHeight: Int get() = maxOf(listHeight, slotContent)
     }
@@ -85,9 +92,14 @@ object AttunedSigilsUi {
     fun title(sigil: Sigil): String = "${kindName(sigil)}: <col=ffb83f>${sigil.label}</col>"
 
     /** The text under a filled slot's name (OSRS buildslot). */
-    fun slotText(sigil: Sigil?): String =
+    fun slotText(
+        sigil: Sigil?,
+        compact: Boolean = false,
+    ): String =
         if (sigil == null) {
             EMPTY_TEXT
+        } else if (compact) {
+            "Type: <col=ffb83f>${kindName(sigil)}</col>  Tier: <col=ffb83f>${sigil.tier}</col><br>${SigilTexts.of(sigil)}"
         } else {
             "Type: <col=ffb83f>${kindName(sigil)}</col><br>Tier: <col=ffb83f>${sigil.tier}</col><br><br>${SigilTexts.of(sigil)}"
         }
@@ -148,6 +160,13 @@ object AttunedSigilsUi {
         val content = textH.maxOf { AS.NAME_Y + nameH + 12 + it + 5 }
         val wanted = maxOf(AS.WIN_H, content + 50 + y + 4)
         val height = minOf(minOf(AS.WIN_H_MAX, parentHeight - 8), wanted).coerceAtLeast(AS.WIN_H)
+        val room = height - 50 - y - 4
+        if (choices.isEmpty() && content > room) {
+            val short = slots.map { 4 + 12 * lines.of(P12, slotText(it, compact = true), AS.SLOT_TEXT_W) }
+            val needed = short.maxOf { AS.NAME_Y + nameH + SHORT_GAP + it + 5 }
+            val picture = (AS.PICTURE - maxOf(0, needed - room)).coerceAtLeast(MIN_PICTURE)
+            return Layout(offerBox, offerContent, rows, height, AS.BOX_Y + y, height - 50 - y, nameH, short, needed - (AS.PICTURE - picture), true, picture)
+        }
         return Layout(offerBox, offerContent, rows, height, AS.BOX_Y + y, height - 50 - y, nameH, textH, content)
     }
 
@@ -254,18 +273,20 @@ object AttunedSigilsUi {
             (0 until 4).forEach { N108Ui.size(player, p, s + AS.S_LINE + it, 1, h) }
             if (sigil == null) {
                 player.setComponentSprite(p, s + AS.S_PICTURE, AttunedSigilsInterfaceImportTool.spriteId("cross"))
-                N108Ui.size(player, p, s + AS.S_PICTURE, AS.CROSS, AS.CROSS)
-                N108Ui.pos(player, p, s + AS.S_PICTURE, (AS.SLOT_W - AS.CROSS) / 2, AS.PICTURE_Y + (AS.PICTURE - AS.CROSS) / 2)
+                val cross = minOf(AS.CROSS, l.picture)
+                N108Ui.size(player, p, s + AS.S_PICTURE, cross, cross)
+                N108Ui.pos(player, p, s + AS.S_PICTURE, (AS.SLOT_W - cross) / 2, AS.PICTURE_Y + (l.picture - cross) / 2)
             } else {
                 player.setComponentSprite(p, s + AS.S_PICTURE, AttunedSigilsInterfaceImportTool.sigil(sigil.number))
-                N108Ui.size(player, p, s + AS.S_PICTURE, AS.PICTURE, AS.PICTURE)
-                N108Ui.pos(player, p, s + AS.S_PICTURE, (AS.SLOT_W - AS.PICTURE) / 2, AS.PICTURE_Y)
+                N108Ui.size(player, p, s + AS.S_PICTURE, l.picture, l.picture)
+                N108Ui.pos(player, p, s + AS.S_PICTURE, (AS.SLOT_W - l.picture) / 2, AS.PICTURE_Y)
             }
             N108Ui.size(player, p, s + AS.S_NAME, AS.SLOT_TEXT_W, l.nameHeight)
             N108Ui.text(player, p, s + AS.S_NAME, slotName(sigil))
-            N108Ui.pos(player, p, s + AS.S_TEXT, 5, AS.NAME_Y + l.nameHeight + 12)
+            N108Ui.pos(player, p, s + AS.S_NAME, 5, l.nameY)
+            N108Ui.pos(player, p, s + AS.S_TEXT, 5, l.nameY + l.nameHeight + if (l.compact) SHORT_GAP else 12)
             N108Ui.size(player, p, s + AS.S_TEXT, AS.SLOT_TEXT_W, l.textHeights[i])
-            N108Ui.text(player, p, s + AS.S_TEXT, slotText(sigil))
+            N108Ui.text(player, p, s + AS.S_TEXT, slotText(sigil, l.compact))
         }
         N108Ui.scroll(player, p, AS.ATT_LIST, AS.ATT_BAR, maxOf(l.listHeight, l.slotContent))
     }

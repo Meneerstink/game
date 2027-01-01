@@ -2582,22 +2582,6 @@
    }
   },
   {
-   "id": 287,
-   "name": "287",
-   "option": "Climb-down",
-   "tile": {
-    "x": 3042,
-    "z": 3198,
-    "height": 1
-   },
-   "source": "area/asgarnia/port_sarim/port_sarim.teles.toml",
-   "delta": {
-    "x": 0,
-    "z": 0,
-    "height": -1
-   }
-  },
-  {
    "id": 14304,
    "name": "port_sarim_void_outpost_gangplank_enter",
    "option": "Cross",

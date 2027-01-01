@@ -793,6 +793,11 @@ class SigilTests {
         val tall = AttunedSigilsUi.layout(emptyList(), empty, AttunedSigilsUi.FIXED_PARENT_H, AttunedSigilsUi.Lines { _, _, _ -> 12 })
         assertEquals(AttunedSigilsUi.FIXED_PARENT_H - 8, tall.windowHeight)
         assertTrue(tall.slotContent > tall.listHeight && tall.slotHeight == tall.slotContent)
+        // SPELER-20270101-8: a long effect text gets the short head lines and a smaller skull instead of a scrollbar.
+        val rampage = listOf<Sigil?>(Sigil.RAMPAGE, null, null)
+        val fits = AttunedSigilsUi.layout(emptyList(), rampage, AttunedSigilsUi.FIXED_PARENT_H, AttunedSigilsUi.Lines { _, t, _ -> if (t.startsWith("Type")) (if ("<br><br>" in t) 12 else 10) else 1 })
+        assertTrue(fits.compact && fits.picture < a.PICTURE, "${fits.picture}")
+        assertTrue(fits.slotContent <= fits.listHeight, "${fits.slotContent} in ${fits.listHeight}")
     }
 
     @Test
