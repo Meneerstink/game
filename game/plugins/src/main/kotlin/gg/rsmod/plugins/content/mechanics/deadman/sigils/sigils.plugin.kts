@@ -197,6 +197,7 @@ on_button(interfaceId = SigilWornSlot.INTERFACE_ID, component = SigilWornSlot.LA
 
 on_button(interfaceId = AttunedSigilsUi.INTERFACE_ID, component = gg.rsmod.game.tools.importer.AttunedSigilsInterfaceImportTool.AS.CLOSE) {
     AttunedSigilsUi.close(player)
+    gg.rsmod.plugins.content.quests.tab.DeadmanInfoUi.back(player)
 }
 // SIGIL-1OP1-OSRS (owner 18-12): like OSRS the window only offers the free sigil (choice0..2 "Select"); attuning and unattuning is the
 // item's own option, never a button in the window.

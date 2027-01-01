@@ -5,7 +5,6 @@ import gg.rsmod.game.model.interf.DisplayMode
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool as N
 import gg.rsmod.plugins.api.ext.PaneMountHooks
-import gg.rsmod.plugins.content.quests.tab.QuestTabInfo.Subject
 
 /*
  * The quest tab with four tabs, the Drop Viewer, the Collection Log and the Deadman Tasks window (night job 2026-10-24, N108 / N104 /
@@ -44,18 +43,9 @@ for (r in 0 until N.QP.ROWS) {
 on_button(interfaceId = N.QUESTS, component = N.QP.FILTER) { QuestTab.questFilter(player) }
 
 // ---- 2 Deadman
-// DMM-TAB (owner design 2026-11-20): every button links through.
-on_button(interfaceId = N.DEADMAN, component = N.DP.POINTS_HIT) { QuestTab.pointsInfo(player, show = true) }
-on_button(interfaceId = N.DEADMAN, component = N.DP.BACK_HIT) { QuestTab.pointsInfo(player, show = false) }
-on_button(interfaceId = N.DEADMAN, component = N.DP.BRACKET_HIT) { QuestTab.bracketInfo(player) }
-on_button(interfaceId = N.DEADMAN, component = N.DP.SIGILS_HIT) { QuestTab.sigilsInfo(player) }
-Subject.values().forEachIndexed { i, subject ->
-    on_button(interfaceId = QuestTab.INFO, component = N.I.subject(i) + 3) { QuestTab.showSubject(player, subject) }
-}
-on_button(interfaceId = QuestTab.INFO, component = N.I.CLOSE) {
-    if (player.interfaces.isVisible(QuestTab.INFO)) player.closeInterface(QuestTab.INFO)
-}
-on_button(interfaceId = QuestTab.INFO, component = N.I.MAP) { QuestTab.infoMap(player) }
+on_button(interfaceId = N.DEADMAN, component = N.DP.BRACKET_HIT) { QuestTab.deadmanInfo(player) }
+on_button(interfaceId = DeadmanInfoUi.INTERFACE, component = DeadmanInfoUi.CLOSE) { DeadmanInfoUi.close(player) }
+on_button(interfaceId = DeadmanInfoUi.INTERFACE, component = DeadmanInfoUi.PICTURE) { DeadmanInfoUi.click(player, player.getInteractingSlot()) }
 
 // ---- 3 Deadman Tasks
 for (t in 0 until 4) {
