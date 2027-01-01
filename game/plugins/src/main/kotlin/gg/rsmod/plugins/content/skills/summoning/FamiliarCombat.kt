@@ -513,7 +513,7 @@ object FamiliarCombat {
     }
 
     internal fun ownerAssistTarget(player: Player, mode: FamiliarAssistMode): Pawn? {
-        if (mode == FamiliarAssistMode.NONE) return null
+        if (mode == FamiliarAssistMode.NONE || player.isDead()) return null
         // Novite Familiar.processNPC checks the owner's attacked-by delay; Void also assists
         // from npcCombatStart. A last-hit reference alone can survive long after combat ends.
         val attacker = player.getLastHitBy()?.takeIf { player.isBeingAttacked() && it.isAlive() }

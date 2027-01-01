@@ -749,7 +749,7 @@ object Combat {
             if (publicFamiliar && fightsFor != null && (fightingPet || !photoStudio.isPhotoFamiliar(target)) &&
                 !gg.rsmod.plugins.content.skills.summoning.BarrowsPets.mayBeAttackedBy(target, fightsFor)
             ) {
-                if (pawn is Player && pawn.world.plugins.notifyAttackRefusal) {
+                if (pawn is Player && pawn.world.plugins.notifyAttackRefusal && target.owner?.isDead() != true) {
                     say(pawn, if (fightingPet && target.owner === pawn) gg.rsmod.plugins.content.skills.summoning.PetMessages.OWN_PET else "You can't attack this npc.")
                 }
                 return false

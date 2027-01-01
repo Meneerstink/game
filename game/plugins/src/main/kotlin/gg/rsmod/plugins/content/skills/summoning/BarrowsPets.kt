@@ -628,10 +628,11 @@ object BarrowsPets {
         command(player, target, silent = true)
     }
 
+    /** With his owner down the fight is over for him too: he kept hitting the killer, who then hit back at a pet he can't attack. */
     private fun live(
         owner: Player,
         pet: Npc,
-    ): Boolean = Pets.current(owner) === pet && !pet.isDead()
+    ): Boolean = Pets.current(owner) === pet && !pet.isDead() && !owner.isDead()
 
     suspend fun handleCombat(task: QueueTask) {
         val pet = task.npc
