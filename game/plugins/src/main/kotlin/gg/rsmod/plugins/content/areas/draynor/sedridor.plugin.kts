@@ -217,7 +217,7 @@ suspend fun downHereDialogue(it: QueueTask) {
     it.chatNpc(
         "we sought to show the world of our dedication to",
         "learning the mysteries of Magic. I am here searching",
-        "through these fragements for knowledge from",
+        "through these fragments for knowledge from",
         "the artefacts of our past.",
     )
     it.chatPlayer("And have you found anything useful?")

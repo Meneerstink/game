@@ -10,8 +10,8 @@ import gg.rsmod.plugins.content.drops.global.Seeds
 
 /**
  * Demonic and tortured gorillas in the Crash Site Cavern (DONOR-2312-BAZEN-KLEIN). Fight and prayer: [DemonicGorillas]. Stats and drops:
- * OSRS Wiki "Demonic gorilla" / "Tortured gorilla" (hitpoints here are real HP x10, the DSL rule). OSRS asks for Monkey Madness II;
- * that quest is not here, so the cavern is open to everyone.
+ * OSRS Wiki "Demonic gorilla" / "Tortured gorilla" (hitpoints here are real HP x10, the DSL rule). The cavern asks for Monkey Madness II,
+ * as in OSRS ([DemonicGorillas.mayEnter]).
  */
 
 // ------------------------------------------------------------------ stats

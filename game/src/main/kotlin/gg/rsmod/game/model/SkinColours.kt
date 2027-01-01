@@ -61,6 +61,7 @@ object SkinColours {
                     GOBLIN - FIRST_EXTRA -> Tier.FREE // owner 1-1-2027: 'Goblin ook een gratis kleur maken'
                     in 10..15 -> Tier.UNLOCK
                     in 16..17 -> Tier.FREE
+                    in 19..24 -> Tier.MEMBER // owner 1-1-2027: 'voeg er nog 6 speciale toe' - Radioactive to Coral
                     else -> Tier.CANDIDATE
                 }
             Skin(FIRST_EXTRA + i, name, tier, hsl)

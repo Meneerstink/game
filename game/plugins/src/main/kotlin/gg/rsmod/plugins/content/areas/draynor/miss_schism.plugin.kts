@@ -78,7 +78,7 @@ suspend fun whoAreYouDialogue(it: QueueTask) {
     }
     else {
         it.chatPlayer("Well now that I've cleared the vampire out of the manor, I guess you won't have too much " +
-            "trouble turning it into a mueseum.", wrap = true)
+            "trouble turning it into a museum.", wrap = true)
         it.chatNpc("That's all very well dear, but no vampire was ever going to stop me making it a museum.",
             facialExpression = FacialExpression.ANNOYED, wrap = true)
     }

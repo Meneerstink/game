@@ -102,7 +102,7 @@ suspend fun mainChat(
         chatPlayer("So can I pass through that barrier now?")
         chatNpc(
             "Ah, ${player.username}. For all the assistance you have given",
-            "both myself and Misthalin in your acounts, I cannot let",
+            "both myself and Misthalin in your accounts, I cannot let",
             "you pass without warning you.",
             npc = 1049,
         )
@@ -563,7 +563,7 @@ suspend fun findingDrezelDialogue(
                             "ones that somehow",
                         )
                         chatNpc(
-                            "survived the battle here all those years agom and is by",
+                            "survived the battle here all those years ago and is by",
                             "now quite, quite, mad. It has been trapped on this side",
                             "of the river for centuries,",
                         )
@@ -652,7 +652,7 @@ suspend fun findingDrezelDialogue(
                             "ones that somehow",
                         )
                         chatNpc(
-                            "survived the battle here all those years agom and is by",
+                            "survived the battle here all those years ago and is by",
                             "now quite, quite, mad. It has been trapped on this side",
                             "of the river for centuries,",
                         )

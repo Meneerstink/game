@@ -6,7 +6,8 @@ package gg.rsmod.game.model
  */
 object BareKits {
     const val COUNT = 6
-    val FIRST = LegendaryLooks.LAST_KIT + 1
+    /** In the saves of players: this number never moves, later looks come behind these six ([LegendaryLooks.SECOND_KIT]). */
+    const val FIRST = 778
 
     fun top(female: Boolean): Int = FIRST + if (female) 3 else 0
 

@@ -198,10 +198,11 @@ object CharacterCreator {
 
     /**
      * The click areas of the window in the order of its components (the order the client counts in): twelve plain skins, Periwinkle and
-     * Bubblegum, the ten Special ones, then 22-27. Goblin stayed on its own component when it became free.
+     * Bubblegum, ten Special ones, 22-27 (Goblin stayed on its own component when it became free), then the six Special ones of 1-1-2027.
      */
     fun windowSkins(player: Player): List<Int> =
-        plainSkins(player).toList() + freeExtras.filter { it !in SkinColours.UNLOCK_BITS } + memberSkins + SkinColours.UNLOCK_BITS
+        plainSkins(player).toList() + freeExtras.filter { it !in SkinColours.UNLOCK_BITS } + memberSkins.take(Ui.SKIN_MEMBER_CLICK.size) +
+            SkinColours.UNLOCK_BITS + memberSkins.drop(Ui.SKIN_MEMBER_CLICK.size)
 
     val memberSkins: List<Int> get() = SkinColours.indicesOf(SkinColours.Tier.MEMBER)
     val unlockSkins: List<Int> get() = SkinColours.indicesOf(SkinColours.Tier.UNLOCK)
@@ -917,7 +918,7 @@ object CharacterCreator {
     /**
      * What the components can not say: whether top or trousers are off, and the battle pet - its npc, whether the window shows it, the part, which parts it has
      * (bits), the chosen colour as the client counts them ([windowSkins], 100 + hair colour; -1 its own) and, apart, the colours on the model. At the end his
-     * right to the Looks and the Look he tries on (-1 = none).
+     * right to the Looks, the Look he tries on (-1 = none) and the chosen skin, counted like the colour of the pet.
      */
     private fun tellWindow(
         player: Player,
@@ -934,7 +935,7 @@ object CharacterCreator {
                 "${pet?.let { PetColours.look(it)?.parts?.get(s.petPart)?.words?.first() } ?: 0}|" +
                 PetColours.Part.values().joinToString("|") { part ->
                     pet?.let { PetColours.look(it)?.parts?.get(part) }?.let { it.words.joinToString(",") + if (it.below > 0) "@${it.below}" else "" }.orEmpty()
-                } + "|${if (CharacterCreatorRules.rights(player).legendary) 1 else 0}|${s.legendaryLook}",
+                } + "|${if (CharacterCreatorRules.rights(player).legendary) 1 else 0}|${s.legendaryLook}|${windowSkins(player).indexOf(s.colours[CharacterCreatorRules.SKIN_COLOUR])}",
         )
         if (npc != null) {
             // His face on the button too: what he wears, or what is being tried on.
@@ -1004,8 +1005,8 @@ object CharacterCreator {
     ) {
         val index = s.legendaryLook
         Ui.LOOK_SEL.forEachIndexed { i, comp -> hide(player, comp, i != index) }
-        LegendaryLooks.LOOKS.forEachIndexed { i, look ->
-            text(player, Ui.LOOK_TEXT[i], col(if (i == index) SELECTED_TEXT else NORMAL_TEXT, look.tile))
+        Ui.LOOK_TEXT.forEachIndexed { i, label ->
+            text(player, label, col(if (i == index) SELECTED_TEXT else NORMAL_TEXT, LegendaryLooks.LOOKS[i].tile))
         }
         if (index < 0) {
             text(player, Ui.LOOKS_SEL_1, "Choose a Legendary look")

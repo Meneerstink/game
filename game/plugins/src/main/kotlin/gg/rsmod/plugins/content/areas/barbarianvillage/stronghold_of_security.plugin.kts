@@ -167,7 +167,7 @@ enum class SecurityQuestion(
         2,
         listOf(
             "You should logout in case you are attacked or receive a random event. Leaving your character logged in can also allow someone to steal your items or entire account!",
-            "This is the safest, both in terms of security and and keeping your items! Leaving you character logged in can also allow someone to steal your items or entire account!",
+            "This is the safest, both in terms of security and keeping your items! Leaving your character logged in can also allow someone to steal your items or entire account!",
             "You should logout in case you are attacked or receive a random event. Leaving your character logged in can also allow someone to steal your items or entire account!",
         ),
     ),

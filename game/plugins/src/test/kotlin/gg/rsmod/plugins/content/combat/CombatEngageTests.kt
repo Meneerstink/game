@@ -265,6 +265,30 @@ class CombatEngageTests {
         assertTrue(Combat.canEngage(cave, player), "19 tiles: a Fight Caves monster hunts on")
     }
 
+    /** PET-TERUGSLAAN-SPELER-0101 (owner 1-1-2027 "DE SPELER"). */
+    @Test
+    fun `a player hits back at the owner of a combat pet and at a familiar itself`() {
+        val home = Tile(3140, 3640, 0)
+        val owner = newPlayer(tile = home, combatLevel = 100, home = home)
+        val victim = newPlayer(tile = home, combatLevel = 100, home = home)
+        every { victim.world.getMultiCombatChunks() } returns setOf(home.chunkCoords.hashCode())
+        val pet = publicFamiliar(owner, victim.world, home)
+        every { pet.id } returns 4242
+        val pets = gg.rsmod.plugins.content.skills.summoning.Pets
+        io.mockk.mockkObject(pets)
+        try {
+            every { pets.isPetNpc(4242) } returns false
+            assertTrue(Combat.retaliationTarget(victim, pet) === pet, "a familiar is answered itself")
+            every { pets.isPetNpc(4242) } returns true
+            assertTrue(Combat.retaliationTarget(victim, pet) === owner)
+            assertTrue(Combat.retaliationTarget(victim, owner) === owner)
+            every { owner.isDead() } returns true
+            assertTrue(Combat.retaliationTarget(victim, pet) === pet, "an owner who cannot be attacked")
+        } finally {
+            io.mockk.unmockkObject(pets)
+        }
+    }
+
     private fun newPlayer(
         tile: Tile,
         combatLevel: Int,

@@ -25,7 +25,7 @@ import java.time.ZoneOffset
  * TIERS-2612 (owner 2026-12-26, chosen question by question): the two tiers and the Starter Pack.
  *  - 78 Member: once, for good ([CharacterCreatorRules.MEMBER78]). The 10 member skins, Pet goblin + Pet sheep, all five burden
  *    trinkets, 800 bank spaces and the white crown.
- *  - 78 Legendary: per month ([LEGENDARY_UNTIL]). Everything of a Member, the six Barrows pets, the nine looks and
+ *  - 78 Legendary: per month ([LEGENDARY_UNTIL]). Everything of a Member, the six Barrows pets, the sixteen looks and
  *    [LEGENDARY_TOKENS] tokens for every month paid. [CharacterCreatorRules.LEGENDARY78] stays the staff switch without an end date.
  *  - Starter Pack: once per account, [STARTER_TOKENS] tokens (its outfit is chosen later).
  *
