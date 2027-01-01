@@ -5,12 +5,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * N255 (owner 2026-10-23: "Aleck op de 2e verdieping ... moet toch ook een quest icoon hebben net als King Narnode"): every short
- * quest's start npc carries the hall quest icon (QuestMapIconTool writes it into the npc definitions), not only the first three.
+ * QUEST-NPCS-STARTPLEK (owner 2027-01-01: "de minimap iconen verwijderen van de quest npcs op de minimap"): QuestMapIconTool takes the quest icon
+ * off every npc that carried it, so the list has to hold every start npc of the old short quests.
  */
 class FoundationQuestIconTests {
     @Test
-    fun `every old short quest's npc carries the quest icon`() {
+    fun `every old short quest's npc loses the quest icon`() {
         assertEquals(FoundationQuests.OLD_SHORT.map(FoundationQuests::iconNpc).toSet(), QuestMapIconTool.QUEST_NPCS.toSet())
     }
 }

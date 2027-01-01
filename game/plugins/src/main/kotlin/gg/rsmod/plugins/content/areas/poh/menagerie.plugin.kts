@@ -42,6 +42,11 @@ on_button(PohMenagerie.SIDE, PohMenagerie.SIDE_GRID) p@{
     PohMenagerie.store(player, slot)
 }
 
+// PET-HOUSE-GEBRUIK: a pet used on the pet house is stored, as with "Store".
+PohMenagerie.HOUSE_IDS.forEach { house ->
+    on_any_item_on_obj(house) { PohMenagerie.use(player, player.getInteractingItemSlot()) }
+}
+
 // INTERFACES-OSRS-GROOTTE 02: the ported OSRS window 211 - Take (op1) / Examine (op10) on a pet, Toggle on "Allow pets to roam".
 PohMenagerie.PORTED?.let { ported ->
     on_button(ported, PohMenagerie.PORTED_CLOSE) { PohMenagerie.close(player) }

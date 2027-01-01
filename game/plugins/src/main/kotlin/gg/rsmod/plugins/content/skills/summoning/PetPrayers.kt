@@ -249,7 +249,8 @@ object PetPrayers {
         npc.world.queue {
             wait(length.coerceAtLeast(1))
             if (npc.isDead() || !npc.world.npcs.contains(npc) || npc.getCombatTarget() != null) return@queue
-            curse.activationAnimation?.let { npc.animate(it) }
+            // DEATH-PET-BERSERKER (owner 1-1: "death doet de berserker animatie welpaars maar niet goed dat die zn handen omhoog doet"): only the light.
+            if (pet != UniquePet.DEATH) curse.activationAnimation?.let { npc.animate(it) }
             curse.activationGraphic?.let { npc.graphic(PetArrows.onPet(it)) }
             npc.owner?.let { FamiliarAudio.play(it, BERSERKER_SOUND, at = npc.tile) }
         }

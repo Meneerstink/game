@@ -1442,7 +1442,7 @@ object FoundationQuests {
     internal fun canStartAt(quest: ShortQuest, tile: Tile): Boolean =
         quest !in worldStartPosts || quest.startLocation?.isWithinRadius(tile, 8) == true
 
-    /** The npc that carries the quest icon on the minimap (QuestMapIconTool). */
+    /** The npc that carried the quest icon on the minimap (QuestMapIconTool takes it off). */
     internal fun iconNpc(quest: ShortQuest): Int =
         if (quest == LunarDiplomacy) Npcs.ONEIROMANCER else quest.startNpc
 

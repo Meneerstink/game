@@ -44,7 +44,7 @@ object PohMenagerie {
     val KEY = ContainerKey("menagerie", capacity = COLUMNS * ROWS, stackType = ContainerStackType.NO_STACK)
 
     val PET_HOUSES = setOf("OAK_PET_HOUSE", "TEAK_PET_HOUSE", "MAHOGANY_PET_HOUSE", "CONSECRATED_PET_HOUSE", "DESECRATED_PET_HOUSE", "NATURAL_PET_HOUSE")
-    private val HOUSE_IDS = PET_HOUSES.mapNotNull { PohFurniture.DECOS[it]?.objs?.first() }.toSet()
+    val HOUSE_IDS = PET_HOUSES.mapNotNull { PohFurniture.DECOS[it]?.objs?.first() }.toSet()
     private val FEEDER_IDS = listOf("OAK_PET_FEEDER", "TEAK_PET_FEEDER", "MAHOGANY_PET_FEEDER").mapNotNull { PohFurniture.DECOS[it]?.objs?.first() }.toSet()
 
     /** OSRS Wiki "(Upgrade)" rows: the next pet house built on the old one. */
@@ -182,6 +182,26 @@ object PohMenagerie {
         slot: Int,
     ) {
         if (!isOpen(player) || !PlayerHouse.ownsHouseAt(player)) return
+        put(player, slot)
+        refresh(player)
+    }
+
+    /** PET-HOUSE-GEBRUIK (owner 1-1: "als je een pet normale of upgraded doet op je pet house nothing interest happes"): a pet used on the house goes in. */
+    fun use(
+        player: Player,
+        slot: Int,
+    ) {
+        if (!PlayerHouse.ownsHouseAt(player)) {
+            player.message("This isn't your pet house.")
+            return
+        }
+        put(player, slot)
+    }
+
+    private fun put(
+        player: Player,
+        slot: Int,
+    ) {
         val item = player.inventory[slot] ?: return
         if (!Pets.isPetItem(item.id)) {
             player.message("Only pets can live in your pet house.")
@@ -196,7 +216,6 @@ object PohMenagerie {
             house.add(item.id, 1)
             refreshPets(player)
         }
-        refresh(player)
     }
 
     /** "Withdraw" on a house slot: the pet back into the inventory. */

@@ -419,6 +419,26 @@ object Pets {
         return npc
     }
 
+    /** FOTOBOTS-PETS: a photo bot's battle pet of npc [npcId], without an item or a tier; null when that npc is no battle pet. */
+    internal fun comeWith(
+        bot: Player,
+        npcId: Int,
+    ): Npc? {
+        val variant = variantOfNpc(npcId)?.takeIf { FightingPet.of(it) != null } ?: return null
+        clear(bot)
+        return spawn(bot, variant)
+    }
+
+    /** [comeWith] the other way round: false when [npc] did not come out that way. */
+    internal fun leave(
+        bot: Player,
+        npc: Npc,
+    ): Boolean {
+        if (current(bot) !== npc) return false
+        clear(bot)
+        return true
+    }
+
     /** Ticks; a movement that holds its last frame for minutes ends here. */
     private const val LONGEST_FAREWELL = 8
 

@@ -50,6 +50,9 @@ object QuestMapIconTool {
      * Every short quest's start npc (FoundationQuests.SHORT startNpc; FoundationQuestIconTests keeps the two lists equal): Archaeologist,
      * Oneiromancer, Azzanadra, and since N255 (owner 2026-10-23: "Aleck ... moet toch ook een quest icoon hebben net als King Narnode")
      * Gossip, Aleck, Edmond and King Narnode Shareen.
+     *
+     * QUEST-NPCS-STARTPLEK (owner 2027-01-01: "de minimap iconen verwijderen van de quest npcs op de minimap"): they stand at their own start
+     * places now, and this tool takes the icon off them again.
      */
     val QUEST_NPCS = listOf(1918, 4511, 1971, 813, 5110, 714, 670, 5268) // 5268 Jamila: N462 Beneath Cursed Sands
 
@@ -187,11 +190,11 @@ object QuestMapIconTool {
                 val file = npc and 0x7F
                 val current = library.data(CasinoMinimapIconTool.INDEX_NPC, group, file) ?: error("npc $npc missing")
                 val before = CasinoMinimapIconTool.appendedMapElement(current)
-                if (before == HALL_QUEST_ELEMENT) return@forEach
-                check(before == -1) { "npc $npc already carries mapElement $before; refusing" }
-                val updated = CasinoMinimapIconTool.patched(current, HALL_QUEST_ELEMENT)
-                check(CasinoMinimapIconTool.appendedMapElement(updated) == HALL_QUEST_ELEMENT)
-                mutations += CacheMutation(CasinoMinimapIconTool.INDEX_NPC, group, file, updated, "N226 npc $npc quest minimap icon", CacheItemProbeTool.sha1(current))
+                if (before == -1) return@forEach
+                check(before == HALL_QUEST_ELEMENT) { "npc $npc carries mapElement $before, not the quest icon; refusing" }
+                val updated = current.copyOfRange(0, current.size - 4) + byteArrayOf(0)
+                check(CasinoMinimapIconTool.appendedMapElement(updated) == -1)
+                mutations += CacheMutation(CasinoMinimapIconTool.INDEX_NPC, group, file, updated, "QUEST-NPCS-STARTPLEK npc $npc without the quest minimap icon", CacheItemProbeTool.sha1(current))
             }
         } finally {
             libraries.forEach { it.close() }
