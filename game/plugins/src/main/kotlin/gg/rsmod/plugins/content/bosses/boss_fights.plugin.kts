@@ -8,6 +8,9 @@ import gg.rsmod.plugins.content.areas.kourend.karuulm.AlchemicalHydra
 /** The shared clock, attack rule and ways out of every private boss room (DONOR-2312-BAZEN-KLEIN, see [BossFights]). */
 val bossFightTimer = TimerKey()
 
+// Vorkath's Zombified Spawn: OSRS Wiki infobox "freezeresistance = 100" (read 1-1-2027).
+BossIds.npc(8063)?.let { gg.rsmod.plugins.api.ext.FREEZE_RESISTANT_NPCS += it }
+
 on_world_init {
     world.timers[bossFightTimer] = 1
     world.plugins.bindCanAttack { attacker, target -> BossFights.canAttack(attacker, target) }
