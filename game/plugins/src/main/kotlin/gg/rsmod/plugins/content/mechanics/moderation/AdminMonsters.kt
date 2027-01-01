@@ -204,6 +204,9 @@ object AdminMonsters {
             "dawn" to gg.rsmod.plugins.content.bosses.guardians.GuardiansFight.TOWER,
             "tztok-jad" to gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaves.OUTSIDE,
             "alchemical hydra" to gg.rsmod.plugins.content.areas.kourend.karuulm.AlchemicalHydra.OUTSIDE,
+            "obor" to gg.rsmod.plugins.content.bosses.giants.GiantLairs.OBOR.arena.exit,
+            "bryophyta" to gg.rsmod.plugins.content.bosses.giants.GiantLairs.BRYOPHYTA.arena.exit,
+            "skotizo" to gg.rsmod.plugins.content.areas.kourend.catacombs.Skotizo.OUTSIDE,
         )
     }
 
