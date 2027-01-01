@@ -36,4 +36,11 @@ class HydraShieldTests {
         session.shielded = false
         assertEquals(40, damage(pet))
     }
+
+    @Test fun `a hydra that came back knows its own room again`() {
+        val other = AlchemicalHydra.Session(player, mockk(relaxed = true)).also { it.hydra = mockk(relaxed = true) }
+        assertEquals(session, AlchemicalHydra.remembered(session.hydra, listOf(other, session)))
+        session.finished = true
+        assertEquals(null, AlchemicalHydra.remembered(session.hydra, listOf(other, session)), "a room that is gone")
+    }
 }
