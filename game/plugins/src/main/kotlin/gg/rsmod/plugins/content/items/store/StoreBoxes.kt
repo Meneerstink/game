@@ -154,7 +154,8 @@ object StoreBoxes {
         val drawn = draw(config, box, dry, random, OwnedBy(player))
         if (!player.inventory.remove(box.item, 1, assureFullRemoval = true, beginSlot = slot).hasSucceeded()) return Result.NO_BOX
         setDry(player, box.item, if (drawn.prize.jackpot) 0 else dry + 1)
-        val found = give(player, drawn)
+        val given = give(player, drawn)
+        val found = given.first
         box.sounds.forEachIndexed { i, sound -> player.playSound(sound, delay = i * SOUND_GAP) }
         val opened = if (box.item in StoreItems.KEYS) "unlock the chest with your ${box.name}" else "open the ${box.name}"
         if (box.item in StoreItems.KEYS) {
@@ -170,22 +171,30 @@ object StoreBoxes {
         }
         Trace.log(Trace.Cat.ITEM) { "store: ${player.username} opened a ${box.name} (dry $dry): $found ${drawn.items.map { it.id }}" }
         player.persistNow()
+        StoreChestWindow.show(player, box.item, given.second)
         return Result.OPENED
     }
 
-    /** Backpack first, then the bank; returns what he got in words. */
+    /** Backpack first, then the bank; returns what he got in words and for the window of the chests. */
     private fun give(
         player: Player,
         drawn: Drawn,
-    ): String {
+    ): Pair<String, StoreChestWindow.Found> {
         val names = ArrayList<String>()
+        val itemNames = ArrayList<String>()
+        var award: Pets.Award? = null
+        var petItem: Pair<Int, String>? = null
         drawn.pet?.let { pet ->
-            Pets.award(player, pet, purchased = true)
-            names += Pets.baseItem(pet)?.let { player.world.definitions.get(ItemDef::class.java, it).name } ?: pet
+            award = Pets.award(player, pet, purchased = true)
+            val item = Pets.baseItem(pet)
+            val name = item?.let { player.world.definitions.get(ItemDef::class.java, it).name } ?: pet
+            petItem = item?.let { it to name }
+            names += name
         }
         var banked = false
         drawn.items.forEach { item ->
             val name = player.world.definitions.get(ItemDef::class.java, item.id).name
+            itemNames += name
             names += if (item.amount > 1) "${String.format(java.util.Locale.US, "%,d", item.amount)} ${name.lowercase()}" else name
             if (player.inventory.add(item.id, item.amount, assureFullInsertion = true).hasSucceeded()) return@forEach
             if (player.bank.add(item.id, item.amount, assureFullInsertion = true).hasSucceeded()) {
@@ -196,7 +205,7 @@ object StoreBoxes {
             }
         }
         if (banked) player.message("Your backpack is full, so it was sent to your bank.")
-        return names.joinToString(", ")
+        return names.joinToString(", ") to StoreChestWindow.Found(drawn.prize.jackpot, drawn.items, itemNames, banked, petItem, award)
     }
 
     /** The odds as he can read them in the game: the same numbers as the config, so the same as the website. */
