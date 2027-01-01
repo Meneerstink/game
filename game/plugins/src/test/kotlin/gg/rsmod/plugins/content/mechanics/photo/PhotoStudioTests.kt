@@ -331,4 +331,25 @@ class PhotoStudioTests {
         assertEquals("off", now["skull"])
         assertNull(now["pray"], "the scene's own overhead stays when he chose none")
     }
+
+    /** Owner 1-1-2027: one save button and a name; what stood in the old numbered slots stays. */
+    @Test
+    fun `saves go by name and the old slots stay in the list`() {
+        val before = PhotoStudio.savesDir
+        val dir = java.nio.file.Files.createTempDirectory("photosaves").toFile()
+        try {
+            PhotoStudio.savesDir = dir
+            val bot = (0..10).joinToString("|") { "" } + "|Zezima|1,1,1\n"
+            for (name in listOf("jan_d-set-My team 2", "jan_d-set-ape", "jan_d-1", "jan_d-bot10", "jan_d-scene-corp", "piet-set-Other")) java.io.File(dir, "$name.txt").writeText(bot)
+            val saves = PhotoStudio.saves("Jan D")
+            assertEquals(listOf("ape", "My team 2", "Old slot 1", "Zezima (old bot slot 10)"), saves.map { it.label })
+            assertTrue(saves.none { ' ' in it.key || ':' in it.label })
+            assertEquals("set-My+team+2", saves[1].key)
+        } finally {
+            PhotoStudio.savesDir = before
+            dir.deleteRecursively()
+        }
+        assertEquals("My team-2", PhotoStudio.saveName("  ../My   team-2|: "))
+        assertEquals("", PhotoStudio.saveName("../"))
+    }
 }

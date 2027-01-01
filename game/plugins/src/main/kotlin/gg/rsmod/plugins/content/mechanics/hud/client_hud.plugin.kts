@@ -96,7 +96,8 @@ on_command("hud") {
     when (args.getOrNull(0)) {
         // What this client can read that an older one can not (RspsOwnPet).
         "can" -> if (args.getOrNull(1) == "petcolours") player.readNpcColours()
-        "photo" -> if (args.size > 1) PhotoStudio.panel(player, args.drop(1)) else PhotoStudio.open(player)
+        // The name of saved bots keeps its capitals.
+        "photo" -> if (args.size > 1) PhotoStudio.panel(player, if (args[1] == "save") listOf("save") + raw.drop(2) else args.drop(1)) else PhotoStudio.open(player)
         // ADMINTOOL-2512: the Item Tool window and "Teleport here" on the world map.
         "admin" -> gg.rsmod.plugins.content.mechanics.moderation.AdminItems.panel(player, args.drop(1))
         null, "open" -> {

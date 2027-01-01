@@ -61,6 +61,7 @@ import gg.rsmod.plugins.content.inter.emotes.Emote
 import gg.rsmod.plugins.content.items.food.Food
 import gg.rsmod.plugins.content.items.food.Foods
 import gg.rsmod.plugins.content.items.osrs.PoweredStaves
+import gg.rsmod.plugins.content.mechanics.moderation.AdminMonsters
 import gg.rsmod.plugins.content.mechanics.moderation.GearPresets
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurse
 import gg.rsmod.plugins.content.mechanics.prayer.AncientCurses
@@ -118,9 +119,8 @@ object PhotoStudio {
         "green" to SkullIcon.DMM_MEDIUM_RISK_SKULLED, "blue" to SkullIcon.DMM_HIGH_RISK_SKULLED,
         "red" to SkullIcon.DMM_VERY_HIGH_RISK_SKULLED,
     )
-    const val SAVE_SLOTS = 5
-    /** FOTOTOOL-GEAR-1812 (owner 'een knop om 1 speler helemaal te gearen en dan de speler saven in zijn toestand'): saved single bots. */
-    const val BOT_SLOTS = 10
+    private const val MAX_SAVES = 100
+    private const val MAX_SAVE_NAME = 30
     /** FOTOBOTS 05-12 (owner 'Live, alleen voor mij'): on the live world only the owner's own accounts may direct photo bots. */
     private val LIVE_DIRECTORS = setOf("anudd", "anudd2", "anudd22")
     private val names = PhotoCrowd.NAMES
@@ -1490,8 +1490,6 @@ object PhotoStudio {
                 player.message("Every photo bot has new random gear, a look, a follower and an overhead.")
                 pushRoster(scene)
             }
-            "loadbot" -> args.getOrNull(1)?.toIntOrNull()?.let { loadBot(player, scene, it) }
-            "botslots" -> pushSlots(player)
             "autofight" -> {
                 scene.autoFight = args.getOrNull(1) != "off"
                 if (scene.autoFight) scene.actors.forEach { it.attr.remove(HOLD) }
@@ -1533,6 +1531,11 @@ object PhotoStudio {
             "boss" -> {
                 val key = args.getOrNull(1) ?: return
                 if (!PhotoBosses.teleport(player, key)) { player.message("That boss room could not be opened."); return }
+                if (args.getOrNull(2) == "bring" && scene.actors.isNotEmpty()) player.world.queue { wait(2); bring(player, scene) }
+            }
+            // Owner 1-1-2027 "onder Photo alle monsters kunnen kiezen waar ik naar toe kan teleporteren": the Item Tool's list, "goto <npc> [bring]".
+            "goto" -> {
+                AdminMonsters.teleport(player, args.getOrNull(1)?.toIntOrNull() ?: return)
                 if (args.getOrNull(2) == "bring" && scene.actors.isNotEmpty()) player.world.queue { wait(2); bring(player, scene) }
             }
             // FOTOTOOL4-2512 (owner 25-12): formations, a team fight, monsters, spells and specials.
@@ -1639,7 +1642,7 @@ object PhotoStudio {
                 scene.ready?.let { if (scene.keepGear) keepScene(player, scene) else PhotoWardrobe.forget(player, it.key) }
             }
             "clear" -> { scene.teamFight = false; strike(scene) }
-            "roster" -> { sendMe(player); PhotoDirector.sendScenes(player); pushSpells(player); pushRoster(scene); pushSlots(player) }
+            "roster" -> { sendMe(player); PhotoDirector.sendScenes(player); pushSpells(player); pushRoster(scene); pushSaves(player) }
             "me" -> me(player, args.getOrNull(1), args.getOrNull(2))
             "deaths" -> {
                 scene.despawnOnDeath = args.getOrNull(1) != "off"
@@ -1668,8 +1671,10 @@ object PhotoStudio {
                 player.message("Every photo bot has full Hitpoints and Prayer again.")
                 pushRoster(scene)
             }
-            "save" -> args.getOrNull(1)?.toIntOrNull()?.let { save(player, scene, it) }
-            "load" -> args.getOrNull(1)?.toIntOrNull()?.let { load(player, scene, it) }
+            // Owner 1-1-2027 "heb je bots gespawnd save knop geef je em een naam en dat is t": every bot under one name.
+            "save" -> save(player, scene, args.drop(1).joinToString(" "))
+            "load" -> args.getOrNull(1)?.let { load(player, scene, it) }
+            "forget" -> args.getOrNull(1)?.let { forget(player, it) }
             "bot" -> {
                 val actor = botArg(scene, args.getOrNull(1)) ?: return
                 val rest = args.drop(2)
@@ -1687,7 +1692,6 @@ object PhotoStudio {
                     "skin" -> rest.getOrNull(1)?.toIntOrNull()?.let { setSkin(actor, it) }
                     "look" -> setLegendaryLook(actor, rest.getOrNull(1)?.toIntOrNull() ?: -1)
                     "sex" -> setGender(actor, rest.getOrNull(1) == "female")
-                    "savebot" -> rest.getOrNull(1)?.toIntOrNull()?.let { saveBot(player, actor, it) }
                     "copy" -> {
                         slots.forEach { slot -> actor.equipment[slot.id] = player.equipment[slot.id]?.let(::Item) }
                         refreshGear(actor)
@@ -2467,99 +2471,94 @@ object PhotoStudio {
         }
     }
 
-    private fun botFile(player: Player, slot: Int) =
-        java.io.File("data/photostudio", "${player.username.lowercase().replace(Regex("[^a-z0-9_]"), "_")}-bot$slot.txt")
-
-    /** FOTOTOOL-GEAR-1812: one bot in its whole state (name, levels, look, gear, overhead, skull, keys, follower, eat, god). */
-    private fun saveBot(player: Player, actor: Client, slot: Int) {
-        if (slot !in 1..BOT_SLOTS) return
-        val file = botFile(player, slot)
-        try {
-            file.parentFile.mkdirs()
-            file.writeText(savedLine(player, actor) + "\n")
-            player.message("${actor.username} saved in bot slot $slot (gear, levels, look, overhead, skull, keys and follower).")
-        } catch (e: java.io.IOException) {
-            player.message("Bot slot $slot could not be saved.")
-        }
-        pushSlots(player)
-    }
-
-    private fun loadBot(player: Player, scene: Scene, slot: Int) {
-        if (slot !in 1..BOT_SLOTS) return
-        val line = botFile(player, slot).takeIf { it.exists() }?.let { runCatching { it.readLines().firstOrNull { l -> l.isNotBlank() } }.getOrNull() }
-        if (line == null) {
-            player.message("Bot slot $slot is empty: select a bot and press Save bot first.")
-            return
-        }
-        if (scene.remaining <= 0) {
-            player.message("The scene already has $MAX_ACTORS photo bots.")
-            return
-        }
-        val actor = spawn(player, scene, 1, dress = false, fixedName = line.split('|').getOrNull(11)?.takeIf { it.isNotBlank() }).firstOrNull() ?: return
-        runCatching { applySaved(player, actor, line, keepPlace = false) }
-        pushRoster(scene)
-        player.message("${actor.username} spawned from bot slot $slot.")
-    }
-
-    /** Panel: `photoslot|<slot>:<label>` per bot slot ("" = empty). */
-    private fun pushSlots(player: Player) {
-        for (slot in 1..BOT_SLOTS) {
-            val f = botFile(player, slot).takeIf { it.exists() }?.let { runCatching { it.readLines().firstOrNull() }.getOrNull() }?.split('|')
-            val label = if (f == null) "" else {
-                val name = f.getOrNull(11)?.takeIf { it.isNotBlank() } ?: "Bot"
-                val tier = f.getOrNull(9)?.split(':')?.let { t -> PhotoCrowd.tier(t.getOrNull(0))?.label?.let { it + " " + (PhotoCrowd.budget(t.getOrNull(1))?.label ?: "") } } ?: ""
-                "$name $tier".replace(Regex("[:|]"), " ").trim().take(50)
-            }
-            ClientHud.send(player, "photoslot|$slot:$label")
-        }
-    }
-
     // ---- saving a scene (owner 05-12 'en saven van de instellingen') --------------------------------------------------------
-    // One file per director and slot: data/photostudio/<name>-<slot>.txt, a line per bot:
-    // dx|dz|gear (id x amount per slot, '-' empty)|overhead|skull|keys|eatBelow|follower npc|god.
-    // Positions are relative to the director, so a saved scene can be loaded anywhere.
+    // One file per director and name: data/photostudio/<director>-set-<name>.txt, a line per bot, see [savedLine].
+    // Positions are relative to the director, so saved bots can be loaded anywhere.
+    // Until 1-1-2027 there were numbered slots: <director>-<1..5>.txt (all bots) and <director>-bot<1..10>.txt (one bot). Those stay in the list.
 
-    private fun sceneFile(player: Player, slot: Int) =
-        java.io.File("data/photostudio", "${player.username.lowercase().replace(Regex("[^a-z0-9_]"), "_")}-$slot.txt")
+    internal class Saved(val key: String, val label: String, val file: java.io.File)
 
-    private fun save(player: Player, scene: Scene, slot: Int) {
-        if (slot !in 1..SAVE_SLOTS) return
+    internal var savesDir = java.io.File("data/photostudio")
+
+    private val OLD_SLOT = Regex("bot\\d{1,2}|\\d")
+
+    private fun saveOwner(username: String) = username.lowercase().replace(Regex("[^a-z0-9_]"), "_")
+
+    /** Letters, digits, spaces, - and _; what is left is also a safe file name. */
+    internal fun saveName(typed: String): String = typed.replace(Regex("[^A-Za-z0-9 _-]"), "").replace(Regex(" +"), " ").trim().take(MAX_SAVE_NAME).trim()
+
+    /** What this director can load: the names first, then what is left of the old slots. The key has no spaces. */
+    internal fun saves(username: String): List<Saved> {
+        val before = saveOwner(username) + "-"
+        val own = savesDir.listFiles().orEmpty().filter { it.isFile && it.name.startsWith(before) && it.name.endsWith(".txt") }
+            .map { it.name.removePrefix(before).removeSuffix(".txt") to it }
+        val named = own.filter { it.first.startsWith("set-") }.map { (key, file) -> Saved(key.replace(' ', '+'), key.removePrefix("set-"), file) }
+        val old = own.filter { OLD_SLOT.matches(it.first) }.map { (key, file) ->
+            val name = if (key.startsWith("bot")) runCatching { file.useLines { it.firstOrNull() } }.getOrNull()?.split('|')?.getOrNull(11)?.let(::saveName).orEmpty() else ""
+            Saved(key, if (key.startsWith("bot")) "${name.ifEmpty { "Bot" }} (old bot slot ${key.drop(3)})" else "Old slot $key", file)
+        }
+        return named.sortedBy { it.label.lowercase() } + old.sortedBy { it.key.length * 100 + it.key.last().code }
+    }
+
+    /** Panel: `photosave|start`, `photosave|<key>:<name>` per saved group of bots, `photosave|end`. */
+    private fun pushSaves(player: Player) {
+        ClientHud.send(player, "photosave|start")
+        saves(player.username).take(MAX_SAVES).forEach { ClientHud.send(player, "photosave|${it.key}:${it.label}") }
+        ClientHud.send(player, "photosave|end")
+    }
+
+    private fun save(player: Player, scene: Scene, typed: String) {
+        val name = saveName(typed)
+        if (name.isEmpty()) {
+            player.message("Give your bots a name to save them.")
+            return
+        }
         if (scene.actors.isEmpty()) {
             player.message("There are no photo bots to save.")
             return
         }
-        val lines = scene.actors.map { savedLine(player, it) }
-        val file = sceneFile(player, slot)
-        try {
-            file.parentFile.mkdirs()
-            file.writeText(lines.joinToString("\n") + "\n")
-            player.message("Save slot $slot: ${lines.size} photo bot(s) saved with their names, gear, overheads, skulls, keys, followers and places.")
-        } catch (e: java.io.IOException) {
-            player.message("Save slot $slot could not be saved.")
-        }
-    }
-
-    private fun load(player: Player, scene: Scene, slot: Int) {
-        if (slot !in 1..SAVE_SLOTS) return
-        val file = sceneFile(player, slot)
-        val lines = try {
-            if (file.exists()) file.readLines().filter { it.isNotBlank() }.take(MAX_ACTORS) else emptyList()
-        } catch (e: java.io.IOException) {
-            emptyList()
-        }
-        if (lines.isEmpty()) {
-            player.message("Save slot $slot is empty: press Save bots there first.")
+        val saves = saves(player.username)
+        // The same name again is the same file, whatever the capitals.
+        val file = saves.firstOrNull { it.key.startsWith("set-") && it.label.equals(name, ignoreCase = true) }?.file
+            ?: java.io.File(savesDir, "${saveOwner(player.username)}-set-$name.txt")
+        if (!file.exists() && saves.size >= MAX_SAVES) {
+            player.message("You already have $MAX_SAVES saves. Delete one first.")
             return
         }
-        scene.actors.toList().forEach { remove(scene, it) }
-        spawn(player, scene, lines.size, dress = false)
-        scene.actors.forEach { it.attr.remove(TIER) }
-        scene.actors.zip(lines).forEach { (actor, line) ->
-            runCatching { applySaved(player, actor, line) }
+        try {
+            savesDir.mkdirs()
+            file.writeText(scene.actors.joinToString("\n") { savedLine(player, it) } + "\n")
+            player.message("Saved ${scene.actors.size} photo bot${if (scene.actors.size == 1) "" else "s"} as $name.")
+        } catch (e: java.io.IOException) {
+            player.message("$name could not be saved.")
+        }
+        pushSaves(player)
+    }
+
+    private fun load(player: Player, scene: Scene, key: String) {
+        val saved = saves(player.username).firstOrNull { it.key.equals(key, ignoreCase = true) }
+        val lines = saved?.let { runCatching { it.file.readLines().filter { l -> l.isNotBlank() }.take(MAX_ACTORS) }.getOrNull() }.orEmpty()
+        if (saved == null || lines.isEmpty()) {
+            player.message("There is nothing saved there.")
+            return
+        }
+        // One bot out of an old bot slot comes next to the others, as it always did.
+        val single = key.startsWith("bot")
+        if (!single) scene.actors.toList().forEach { remove(scene, it) }
+        val loaded = spawn(player, scene, minOf(lines.size, scene.remaining), dress = false)
+        loaded.forEach { it.attr.remove(TIER) }
+        loaded.zip(lines).forEach { (actor, line) ->
+            runCatching { applySaved(player, actor, line, keepPlace = !single) }
             line.split('|').getOrNull(11)?.takeIf { it.isNotBlank() }?.let { rename(player, actor, it, quiet = true) }
         }
         pushRoster(scene)
-        player.message("Save slot $slot loaded: ${scene.actors.size} photo bot(s).")
+        player.message(if (loaded.isEmpty()) "The scene already has $MAX_ACTORS photo bots." else "${saved.label}: ${loaded.size} photo bot${if (loaded.size == 1) "" else "s"}.")
+    }
+
+    private fun forget(player: Player, key: String) {
+        val saved = saves(player.username).firstOrNull { it.key.equals(key, ignoreCase = true) } ?: return
+        player.message(if (saved.file.delete()) "${saved.label} is deleted." else "${saved.label} could not be deleted.")
+        pushSaves(player)
     }
 
     /**
