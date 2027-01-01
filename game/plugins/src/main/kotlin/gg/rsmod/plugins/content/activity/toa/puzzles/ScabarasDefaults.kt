@@ -27,7 +27,7 @@ object ScabarasDefaults {
         initial = e({ _, _ -> ScabarasReferences.Initial((0..4).shuffled(), LIGHT_STATES.random(), (20..45).random(),
             (1..9).shuffled(), (1..9).shuffled(), setOf(1, 3, 5, 7)) },
             "ONZEKER T02 distributions: Wiki120 obelisk permutations,9 lights examples,20..45 target,9 matching symbols; LlemonDuck MatchingPuzzleSolver55-60 pins solo pre-solved line/crook/hand/bird=1/3/5/7"),
-        memoryOrder = e({ _ -> (0..8).shuffled().take(5) }, "ONZEKER T02: Wiki image1 nine diamond plates; RuneLite observer174-180 exactly5 flashes, distinctness/distribution inferred"),
+        memoryOrder = e({ _ -> (0..8).shuffled().take(3) }, "TOA-COX-PUZZELHULP (owner 1-1, easier puzzles): 3 plates, OSRS 5. ONZEKER T02: Wiki image1 nine diamond plates; RuneLite observer174-180 exactly5 flashes, distinctness/distribution inferred"),
         memoryResetOnWrong = e(true, "ONZEKER T02: Wiki incorrect step damage; restart cursor for retry, exact partial-reset rule unprovided"),
         obelisksResetOnWrong = e(true, "ONZEKER T02: LlemonDuck ObeliskPuzzleSolver.onNpcChanged resets active count to0 when an obelisk reverts from HIT to unlit; infer wrong-strike reset from that observed reversion"),
         flashCycles = e(1, "ONZEKER T01: cache9496 glow idle3clientcycles; one600ms server tick per visible flash, not a claimed cache-derived server interval"),

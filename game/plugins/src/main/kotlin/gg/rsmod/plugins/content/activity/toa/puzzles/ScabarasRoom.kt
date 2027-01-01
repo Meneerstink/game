@@ -14,9 +14,10 @@ import gg.rsmod.plugins.content.combat.setCombatTarget
 import gg.rsmod.plugins.content.combat.combatRaycast
 import gg.rsmod.plugins.content.combat.formula.ElementalWeakness
 import gg.rsmod.plugins.api.cfg.Anims
+import gg.rsmod.plugins.content.mechanics.hud.PuzzleHelp
 
 /** Five puzzle kinds sharing a generation, branched gates and a scope; inferred layout details are labelled in the profile. */
-class ScabarasRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
+class ScabarasRoom(raid: ToaRaid) : ToaPuzzleRoom(raid), PuzzleHelp.Guide {
     private var reference: ScabarasReferences.Profile? = null
     private lateinit var layout: ScabarasReferences.Layout
     private lateinit var initial: ScabarasReferences.Initial
@@ -101,6 +102,41 @@ class ScabarasRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
         // a wrong strike = any obelisk that is not the next one in the order (the cursor may already be past [correct])
         if (wrong) layout.obelisks.indices.firstOrNull { obelisks.cursor >= order.size || it != order[obelisks.cursor] }?.let { strike(player, it) }
         return "obelisks order=$order cursor=${obelisks.cursor} complete=${obelisks.complete}"
+    }
+
+    override fun help(player: Player): List<PuzzleHelp.Mark> {
+        if (!::matching.isInitialized) return emptyList()
+        fun open(kind: Kind) = kind !in finished && kind !in skipped
+        fun mark(tile: Tile, kind: PuzzleHelp.Kind = PuzzleHelp.Kind.NOW, label: String = "") = PuzzleHelp.Mark(instance(tile), kind, label)
+        val marks = mutableListOf<PuzzleHelp.Mark>()
+        if (open(Kind.MEMORY)) {
+            val next = memory.next
+            if (next != null) marks += mark(layout.memoryTiles[next])
+            else if (memory.generation == 0) marks += mark(layout.memoryButton, label = "Start")
+        }
+        if (open(Kind.LIGHTS)) lights.solution().forEach { marks += mark(layout.lights[it]) }
+        if (open(Kind.OBELISKS)) obelisks.next?.let { marks += mark(layout.obelisks[it], label = "Hit") }
+        if (open(Kind.ADDITION) && progression.canReadNumber) additionWalk(player).forEachIndexed { i, cell ->
+            marks += mark(layout.additionTiles[cell], if (i == 0) PuzzleHelp.Kind.NOW else PuzzleHelp.Kind.NEXT, "${i + 1}")
+        }
+        if (progression.canMatch && open(Kind.MATCHING)) matching.next().forEach { (board, cell) -> marks += mark(layout.matchingButtons[board][cell]) }
+        return marks
+    }
+
+    private class Walk(val from: Int?, val selected: Set<Int>, val tiles: List<Int>)
+    private val walks = java.util.WeakHashMap<Player, Walk>()
+
+    /** The walk over the number board; it only changes when the player steps on another number or the board does. */
+    private fun additionWalk(player: Player): List<Int> {
+        val at = source(player.tile) ?: return emptyList()
+        val from = layout.additionTiles.indexOf(at).takeIf { it >= 0 }
+        val selected = addition.selectedCells
+        walks[player]?.takeIf { it.from == from && it.selected == selected }?.let { return it.tiles }
+        val starts = if (from != null) listOf(from) else (0..24).filter { it / 5 in listOf(0, 4) || it % 5 in listOf(0, 4) }
+            .sortedBy { layout.additionTiles[it].getDistance(at) }
+        val tiles = addition.walk(starts).orEmpty().let { if (from != null) it.drop(1) else it }
+        walks[player] = Walk(from, selected, tiles)
+        return tiles
     }
 
     /** Last memory sequence shown (test server '::toastate' only). */

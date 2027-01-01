@@ -12,6 +12,7 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.activity.cox.CoxIds
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxRaid
+import gg.rsmod.plugins.content.mechanics.hud.PuzzleHelp
 import gg.rsmod.plugins.content.combat.Combat
 import gg.rsmod.plugins.content.combat.creditedPlayer
 import gg.rsmod.plugins.content.combat.formula.ElementalWeakness
@@ -30,7 +31,7 @@ import gg.rsmod.plugins.content.combat.formula.MagicCombatFormula
  * ONZEKER (tsps): attack bases 30/25, prayer letting 1/2 (boulder) / 1/3 (burst) through.
  * HERCONTROLE-COX/23 (13-12): frozen it carries the blue storm bar (OSRS healthbar 7, CoxIceBarTool); its lifepoints mirror the storm.
  */
-class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, floor, laid) {
+class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, floor, laid), PuzzleHelp.Guide {
     private enum class Stage { FROZEN, THAWING, FIGHTING, DEAD }
     private var stage = Stage.FROZEN
     private var demon: Npc? = null
@@ -106,7 +107,7 @@ class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
                 animatePlayer(p, 3687); areaSound(obj.tile, 2066, radius = 6)
                 wait(1)
                 val level = p.skills.getCurrentLevel(Skills.FIREMAKING).coerceIn(1, 99)
-                if (world.randomDouble() < 0.08 + (level - 1) * 0.7 / 98) {
+                if (world.randomDouble() < lightChance(level)) {
                     val have = minOf(28, p.inventory.getItemCount(kindling))
                     if (have <= 0) break
                     p.inventory.remove(kindling, have)
@@ -121,6 +122,15 @@ class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
             }
             p.animate(-1)
         }
+    }
+
+    override fun help(player: Player): List<PuzzleHelp.Mark> {
+        if (stage != Stage.FROZEN) return emptyList()
+        val kindling = CoxIds.item(20799) ?: return emptyList()
+        if (!player.inventory.contains(kindling)) return roomLocs(29763).map { PuzzleHelp.Mark(it.tile, label = "Chop") }
+        val dark = BRAZIERS[variant].indices.filter { it !in braziers }
+        val marks = dark.ifEmpty { listOfNotNull(braziers.minByOrNull { it.value.kindling }?.key) }
+        return marks.map { i -> BRAZIERS[variant][i].let { PuzzleHelp.Mark(tile(it.x, it.z), label = if (dark.isEmpty()) "Fuel" else "Light") } }
     }
 
     /** Op 'Fuel' on a lit brazier: all kindling held goes in (tsps). */
@@ -255,6 +265,9 @@ class IceDemonRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
 
     companion object {
         /** The storm (0-10000) as lifepoints of the frozen demon: never 0, that would kill it. */
+        /** Wiki: 8% at Firemaking 1 to 78% at 99; at least 40% (TOA-COX-PUZZELHULP, owner 1-1, easier puzzles). */
+        internal fun lightChance(level: Int): Double = maxOf(0.4, 0.08 + (level - 1) * 0.7 / 98)
+
         internal fun stormLifepoints(storm: Int, max: Int): Int = (max.toLong() * storm.coerceIn(0, 10000) / 10000).toInt().coerceAtLeast(1)
 
         /** Demonbane weapons (tsps list = OSRS Silverlight, Darklight, Arclight, Burning claws, Emberlight, Scorching bow; our item ids). */

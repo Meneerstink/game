@@ -12,7 +12,7 @@ class NpcFixedHeightToolTests {
     @Test
     fun `only the fixed height goes, and only once`() {
         val out = NpcFixedHeightTool.withoutFixedHeight(elemental)
-        assertContentEquals(elemental.copyOfRange(0, 17) + elemental.copyOfRange(20, elemental.size), out)
+        assertContentEquals(elemental.copyOfRange(0, 16) + elemental.copyOfRange(19, elemental.size), out)
         assertContentEquals(out, NpcFixedHeightTool.withoutFixedHeight(out))
     }
 }

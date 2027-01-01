@@ -82,6 +82,7 @@ object ClientHudSync {
         ItemChargeHud.reset(player) // RUNELITE-PLUGINS-12/24
         BuffTimers.reset(player) // RUNELITE-GELIJK-1212/13
         BoostPotions.reset(player)
+        PuzzleHelp.reset(player)
     }
 
     /** The crown on the line the player types on (owner 2026-12-26: "voor de naam ook kroontje"), at login and when his tier changes. */
@@ -159,6 +160,8 @@ object ClientHudSync {
         BuffTimers.sync(player)
         // BOOST-SUPERCOMBAT-ICOON: which potions the boosts come from (Boosts Information).
         BoostPotions.sync(player)
+        // TOA-COX-PUZZELHULP: the next step of a raid puzzle.
+        PuzzleHelp.sync(player)
     }
 
     /**

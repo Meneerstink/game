@@ -9,6 +9,7 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.activity.cox.CoxIds
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxRaid
+import gg.rsmod.plugins.content.mechanics.hud.PuzzleHelp
 
 /**
  * The Thieving room (CREATURE_KEEPER). Wiki (Chest (Chambers of Xeric); Corrupted scavenger; Gaining points; Strategies, Thieving): opening
@@ -23,7 +24,7 @@ import gg.rsmod.plugins.content.activity.cox.CoxRaid
  * ONZEKER (tsps): the scavenger's tiles + bed, eating min(5, grubs/6) at once, poison chests (gfx 184, relock 10), the bats' chest 29743,
  * XP 40/60/73 by grubs. LATER: the clearing batch of supplies (tsps 'not from a source' - not built), the keeper's journal.
  */
-class ThievingRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, floor, laid) {
+class ThievingRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, floor, laid), PuzzleHelp.Guide {
     private class Opened(var obj: GameObject?, val relockAt: Int?)
     private val chests = HashMap<Pair<Int, Int>, Opened>()
     private var batChest: Pair<Int, Int>? = null
@@ -33,10 +34,11 @@ class ThievingRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
     private var troughLoc: GameObject? = null
     private var eaten = 0
     private var hunger = 0
-    private var needed = 30
+    private var needed = SOLO_GRUBS
     private var fed = false
     private var grubPoints = 0
     private var grubCap = 4500
+    private var grubWorth = 115
 
     override fun load() {
         val all = roomLocs(29742).shuffled()
@@ -46,7 +48,8 @@ class ThievingRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
         scavenger = spawn(7602, tile(at.x, at.z, 2))
         scavenger?.let { s -> for (dx in 0 until s.getSize()) for (dz in 0 until s.getSize()) blockTile(s.tile.transform(dx, dz), true) }
         val n = scaling().size
-        needed = if (n == 1) 30 else 16 * n
+        needed = if (n == 1) SOLO_GRUBS else 16 * n
+        grubWorth = if (n == 1) 115 * 30 / SOLO_GRUBS else 115
         val members = world.players.entries.filterNotNull().filter { raid.map.area.contains(it.tile) }
         grubCap = maxOf(4500, members.sumOf { it.skills.getMaxLevel(Skills.THIEVING) } / 6 * 150)
     }
@@ -74,6 +77,15 @@ class ThievingRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
         }
         hunger += 3
         if (hunger >= 100 && eaten > 0) eaten--
+    }
+
+    override fun help(player: Player): List<PuzzleHelp.Mark> {
+        if (fed) return emptyList()
+        val held = CoxIds.item(20885)?.let { player.inventory.getItemCount(it) } ?: 0
+        if (held >= 28 || held > 0 && eaten + trough + held >= needed) return roomLocs(29746, 29874).map { PuzzleHelp.Mark(it.tile, label = "Deposit") }
+        if (eaten + trough >= needed) return emptyList()
+        return roomLocs(29742).filter { chest -> (chest.tile.x to chest.tile.z).let { it != batChest && it !in poison } }
+            .sortedBy { it.tile.getDistance(player.tile) }.take(CHESTS_SHOWN).map { PuzzleHelp.Mark(it.tile, label = "Grubs") }
     }
 
     private fun swap(obj: GameObject?, osrs: Int): GameObject? {
@@ -111,7 +123,7 @@ class ThievingRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
         trough += amount
         if (troughLoc == null) troughLoc = obj
         later(1) { if (trough > 0 && troughLoc?.id != CoxIds.loc(29874)) troughLoc = swap(troughLoc, 29874) }
-        val points = maxOf(0, minOf(grubCap - grubPoints, amount * 115))
+        val points = maxOf(0, minOf(grubCap - grubPoints, amount * grubWorth))
         grubPoints += points
         raid.addPoints(p.username, points)
     }
@@ -162,6 +174,10 @@ class ThievingRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid,
     }
 
     companion object {
+        /** OSRS 30 (TOA-COX-PUZZELHULP, owner 1-1, easier puzzles); a grub is worth more, so the room pays the same raid points. */
+        const val SOLO_GRUBS = 20
+        private const val CHESTS_SHOWN = 4
+
         /** By version: where the scavenger stands by the room's turn (0-3), then where it sleeps (tsps). */
         val SCAVENGER = listOf(
             listOf(Tile(3271, 5390), Tile(3272, 5390), Tile(3272, 5391), Tile(3271, 5391), Tile(3271, 5394)),

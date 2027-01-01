@@ -10,6 +10,7 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.activity.toa.*
+import gg.rsmod.plugins.content.mechanics.hud.PuzzleHelp
 import gg.rsmod.plugins.content.skills.mining.PickaxeType
 
 /**
@@ -17,7 +18,7 @@ import gg.rsmod.plugins.content.skills.mining.PickaxeType
  * ([HetBoard]), the scenery it places (through the room scope, removed with it) and the seal.
  * Strategies 1072: "If the team wipes during this room, the statue progress is reset, along with a new puzzle being drafted".
  */
-class HetRoom(private val raid: ToaRaid) : ToaRoom {
+class HetRoom(private val raid: ToaRaid) : ToaRoom, PuzzleHelp.Guide {
     var board: HetBoard? = null
         private set
     private var run: ToaRoomRun? = null
@@ -84,6 +85,25 @@ class HetRoom(private val raid: ToaRaid) : ToaRoom {
         // OSRS npc 11706/11707 param 510 = "Het's Seal" (the npc name says "(protected)" / "(weakened)").
         return gg.rsmod.plugins.content.mechanics.hud.BossHpHud.Bar(s, sealHp, HetSeal.hp(raid.roster.size.coerceIn(1, 8)),
             gg.rsmod.plugins.content.mechanics.hud.BossHpHud.Style.SHIELD, "Het's Seal")
+    }
+
+    /** The board the last solution was for; solving it again every tick is not needed. */
+    private var solvedFor: List<Any>? = null
+    private var solution: List<HetSolver.Step> = emptyList()
+
+    override fun help(player: Player): List<PuzzleHelp.Mark> {
+        val b = board ?: return emptyList()
+        if (weakened) return listOf(PuzzleHelp.Mark(tile(b.layout.seal.sw), label = "Mine", size = b.layout.seal.size))
+        val now = listOf(b.mirrors.map { listOf(it.pos, it.rotation, it.dirty) }, b.worn.toSet())
+        if (now != solvedFor) { solvedFor = now; solution = HetSolver.solve(b).orEmpty() }
+        return solution.map { step ->
+            PuzzleHelp.Mark(tile(step.pos), label = when (step.action) {
+                HetSolver.Action.ROTATE -> when (step.turns) { 1 -> "Clockwise"; 3 -> "Anticlockwise"; else -> "Clockwise x2" }
+                HetSolver.Action.PLACE -> "Mirror"
+                HetSolver.Action.CLEAN -> "Clean"
+                HetSolver.Action.BREAK -> "Break"
+            })
+        }
     }
 
     /** Test server only ('::toastate'). */

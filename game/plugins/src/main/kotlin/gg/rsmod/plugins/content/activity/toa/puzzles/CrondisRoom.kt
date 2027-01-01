@@ -15,13 +15,14 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.activity.toa.*
 import gg.rsmod.plugins.content.combat.formula.ElementalWeakness
 import gg.rsmod.plugins.content.combat.Combat
+import gg.rsmod.plugins.content.mechanics.hud.PuzzleHelp
 import gg.rsmod.plugins.content.skills.farming.logic.handler.WaterHandler
 
 /**
  * Crondis room adapter. Published rules are in CrondisPuzzle; unknown server schedules are supplied separately
  * by the evidence-labelled ToaPuzzleReferences.Crondis profile (N462 T18).
  */
-class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
+class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid), PuzzleHelp.Guide {
     val puzzle = CrondisPuzzle<PlayerUID>(raid.roster.size)
     private var reference: ToaPuzzleReferences.Crondis? = null
     private var palm: Npc? = null
@@ -73,6 +74,15 @@ class CrondisRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
         return gg.rsmod.plugins.content.mechanics.hud.BossHpHud.Bar(tree, puzzle.growth.toInt(), puzzle.requiredWater,
             gg.rsmod.plugins.content.mechanics.hud.BossHpHud.Style.SHIELD, "Palm of Resourcefulness")
     }
+    override fun help(player: Player): List<PuzzleHelp.Mark> {
+        if (puzzle.closed || puzzle.complete) return emptyList()
+        val container = ToaIds.item(CONTAINER) ?: return emptyList()
+        if (!player.inventory.contains(container))
+            return items.filter { it.isSpawned(raid.world) }.map { PuzzleHelp.Mark(it.tile, label = "Take") }
+        if (puzzle.water(player.uid) > 0.0) return listOf(PuzzleHelp.Mark(instance(PALM_TILE), label = "Water", size = 5))
+        return WATERFALLS.indices.filter { puzzle.waterfallAvailable(it, tick) }.map { PuzzleHelp.Mark(instance(WATERFALLS[it]), label = "Fill") }
+    }
+
     override fun debugState(player: Player) = "crondis tick=$tick growth=${"%.1f".format(puzzle.growth)}/${puzzle.requiredWater} " +
         "stage=${puzzle.palmStage} water=${"%.1f".format(puzzle.water(player.uid))} crocs=${crocodiles.keys.count { it.isSpawned() && !it.isDead() }}"
 
