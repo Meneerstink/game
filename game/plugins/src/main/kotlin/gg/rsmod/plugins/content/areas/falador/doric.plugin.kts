@@ -109,7 +109,7 @@ suspend fun preQuestDialogue(it: QueueTask) {
         }
         5 -> {
             it.chatPlayer("What do you make here?")
-            it.chatNpc("I make pickaxes. I am the best maker of pickaxes in the", "whole of RuneScape.")
+            it.chatNpc("I make pickaxes. I am the best maker of pickaxes in the", "whole of 78.")
             it.chatPlayer("Do you have any to sell?")
             it.chatNpc("Sorry, but I've got a running order with Nurmof.")
             when (it.options("Who's Nurmof?", "Ah, fair enough.")) {

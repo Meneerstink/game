@@ -305,8 +305,7 @@ suspend fun guideMoneyAdvice(it: QueueTask): Boolean {
 suspend fun guideMoreInformation(it: QueueTask): Boolean {
     it.chatPlayer("Where can I find more information?")
     it.chatNpc(
-        "What you'll want is the OSRS Wiki! There's information and guides on almost everything, all " +
-            "easily searched and it's even written and maintained by players.",
+        "What you'll want is the 78 Wiki! There's information and guides on almost everything, all easily searched.",
     )
     return guideAnythingElse(it)
 }

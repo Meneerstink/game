@@ -231,7 +231,7 @@ object TheGeneralsShadow : ShortQuest(
 
     /** Ghosts can only be understood with a ghostspeak amulet (OSRS); without it they only moan. */
     private suspend fun QueueTask.understood(): Boolean {
-        if (player.equipment.contains(Items.GHOSTSPEAK_AMULET) || player.equipment.contains(Items.GHOSTSPEAK_AMULET_4250)) return true
+        if (gg.rsmod.plugins.content.diaries.DiaryItems.ghostspeak(player)) return true
         chatNpc("Wooo wooo wooooo.", facialExpression = FacialExpression.CALM_TALK)
         player.message("You need to wear a ghostspeak amulet to understand the ghost.")
         return false

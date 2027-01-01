@@ -73,7 +73,7 @@ object QuestTabInfo {
     const val PLAYTIME_LOYALTY = 50
     const val PLAYTIME_MINUTES = 30
 
-    private const val STORES = "upstairs in the mansion at the Grand Exchange"
+    private const val STORES = "on the ground floor of the mansion at the Grand Exchange"
     private const val GREEN = "56e156"
     private const val RED = "ff5252"
     private const val GOLD = "ffcf4a"

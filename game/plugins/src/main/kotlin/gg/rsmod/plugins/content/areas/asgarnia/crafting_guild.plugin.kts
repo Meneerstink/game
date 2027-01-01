@@ -20,7 +20,8 @@ on_obj_option(obj = Objs.STAIRCASE_9584, option = "climb-down") {
 
 on_obj_option(obj = Objs.GUILD_DOOR_2647, option = "open") {
     val obj = player.getInteractingGameObj()
-    if (player.skills.getMaxLevel(Skills.CRAFTING) < 40) {
+    // The guild lies south of the door; the level and the apron are only asked on the way in.
+    if (player.tile.z >= obj.tile.z && player.skills.getMaxLevel(Skills.CRAFTING) < 40) {
         player.queue {
             messageBox("You need a Crafting level of 40 to enter this guild.")
         }
@@ -42,7 +43,7 @@ fun handleGuildDoor(
     val doorOpen = DynamicObject(id = obj.id, type = 0, rot = 2, tile = Tile(x = obj.tile.x, z = obj.tile.z))
     val isNorth = player.tile.z >= obj.tile.z
     // OSRS Wiki "Crafting cape": access to the Crafting Guild without a brown apron - every max cape too (SkillcapePerks).
-    if (player.hasEquipped(slot = EquipmentType.CHEST, Items.BROWN_APRON) ||
+    if (!isNorth || player.hasEquipped(slot = EquipmentType.CHEST, Items.BROWN_APRON) ||
         gg.rsmod.plugins.content.skills.SkillcapePerks.worn(player, gg.rsmod.plugins.content.skills.SkillcapePerks.VariantPerk.CRAFTING_GUILD)
     ) {
         player.lockingQueue(lockState = LockState.DELAY_ACTIONS) {

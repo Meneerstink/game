@@ -22,11 +22,15 @@ import gg.rsmod.plugins.content.magic.teleport
  * Days are UTC days (OSRS resets at 00:00 UTC).
  */
 object DiaryItems {
+    /** The ghostspeak amulet and the enchanted one of Ghosts Ahoy. */
+    val AMULETS = setOf(gg.rsmod.plugins.api.cfg.Items.GHOSTSPEAK_AMULET, gg.rsmod.plugins.api.cfg.Items.GHOSTSPEAK_AMULET_4250)
+
     /**
      * OSRS Wiki "Morytania legs 2/3/4": "When worn: Acts as a ghostspeak amulet". Every ghost that needs the amulet asks this.
      */
     fun ghostspeak(player: Player): Boolean {
-        if (player.equipment[gg.rsmod.plugins.api.EquipmentType.AMULET.id]?.id == gg.rsmod.plugins.api.cfg.Items.GHOSTSPEAK_AMULET) return true
+        val amulet = player.equipment[gg.rsmod.plugins.api.EquipmentType.AMULET.id]?.id
+        if (amulet != null && amulet in AMULETS) return true
         val legs = player.equipment[gg.rsmod.plugins.api.EquipmentType.LEGS.id]?.id ?: return false
         return DiaryRewards.items(player.world, Diary.MORYTANIA).drop(1).contains(legs)
     }

@@ -41,8 +41,7 @@ suspend fun flyerChat(it: QueueTask) {
 }
 
 suspend fun chat(it: QueueTask) {
-    // TODO toggle check if player has completed the Monkey Madness quest
-    val completedMonkeyMadness = false // it.player.finishedQuest(MonkeyMadness)
+    val completedMonkeyMadness = gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(it.player, "Monkey Madness")
     val male = it.player.appearance.gender == Gender.MALE
     it.chatNpc(
         "A thousand greetings, ${if (male) "sir" else "madam"}.",

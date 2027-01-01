@@ -27,10 +27,9 @@ questItems.forEach {
 
 val dragonSqShields = arrayOf(Items.DRAGON_SQ_SHIELD, Items.DRAGON_SQ_SHIELD_SP, Items.DRAGON_SQUARE_SHIELD_OR)
 dragonSqShields.forEach {
-    // TODO: Once Legends Quest is released, make this require Legends Quest instead
     can_equip_item(item = it) {
-        if (!player.completedAllQuests()) {
-            player.message("You need to complete all of the available Quests before you can wear this.")
+        if (!gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Legends' Quest")) {
+            player.message("You need to complete Legends' Quest before you can wear this.")
             false
         } else {
             true

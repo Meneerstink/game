@@ -10,7 +10,8 @@ import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.player
 
 on_obj_option(obj = Objs.DOOR_15653, option = "open") {
-    if (getCombinedLevels(player) < 130) {
+    // x 2876 and lower is inside: walking out is always allowed.
+    if (player.tile.x >= 2877 && !gg.rsmod.plugins.content.areas.guilds.GuildDoors.warriors(player)) {
         player.message("Your attack and strength must total 130 together or higher for you to enter.")
     } else {
         handleMainDoor(player)
@@ -180,12 +181,6 @@ on_npc_killed { killer, npc ->
         val name = world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, defender).name
         killer.message("<col=ef1020>The cyclops dropped a $name!")
     }
-}
-
-fun getCombinedLevels(player: Player): Int {
-    val strengthLevel = player.skills.getCurrentLevel(Skills.STRENGTH)
-    val attackLevel = player.skills.getCurrentLevel(Skills.ATTACK)
-    return strengthLevel + attackLevel
 }
 
 fun handleMainDoor(player: Player) {

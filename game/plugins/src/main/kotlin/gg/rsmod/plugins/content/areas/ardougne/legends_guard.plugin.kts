@@ -96,11 +96,6 @@ suspend fun canIGoOnQuestDialogue(it: QueueTask) {
         "quest. They don't call it the Legends' Guild for nothing, you know!",
         facialExpression = FacialExpression.HAPPY_TALKING,
         wrap = true)
-    // TODO: Change this once the Legend's Quest is released
-    it.chatNpc("You can however, still temporarily enter the Legends Guild for now if you have " +
-        "completed all available quests.",
-        facialExpression = FacialExpression.HAPPY_TALKING,
-        wrap = true)
 }
 
 suspend fun speakToSomeoneInChargeDialogue(it: QueueTask) {

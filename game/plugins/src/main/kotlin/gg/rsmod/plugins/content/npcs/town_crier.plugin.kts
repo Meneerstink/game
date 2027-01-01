@@ -17,7 +17,7 @@ val crierTips = listOf(
     "Did you know you burn food less often than the range in Lumbridge castle than other ranges?",
     "Did you know? Superheat Item means you never fail to smelt ore!",
     "Did you know? You burn food less often on a range than on a fire!",
-    "Don't use your RuneScape password on other sites. Keep your account safe!",
+    "Don't use your 78 password on other sites. Keep your account safe!",
     "Feeling harassed? Don't forget your ignore list can be especially useful if a player seems to be picking on you!",
     "If a player isn't sure of the rules, send them to me! I'll be happy to remind them!",
     "If the chat window is moving too quickly to report a player accurately, run to a quiet spot and review the chat " +
@@ -25,7 +25,7 @@ val crierTips = listOf(
     "If you see someone breaking the rules, report them!",
     "If you think someone knows your password - change it!",
     "If you're lost have no idea where to go, use the Home Teleport spell for free!",
-    "Jagex will never email you asking for your log-in details.",
+    "Our staff will never email you asking for your log-in details.",
     "Make your recovery questions and answers hard to guess but easy to remember.",
     "Melee armour actually gives you disadvantages when using magic attacks. It may be better to take off your armour" +
         " entirely!",
@@ -169,7 +169,7 @@ suspend fun talkAboutPMods(it: QueueTask, showInitialDialogue: Boolean = true) {
                 wrap = true)
             it.chatNpc("Player Moderators are normal players of the game, just like you. However since they " +
                 "have shown themselves to be trustworthy and active reporters, they have been invited by " +
-                "Jagex", facialExpression = FacialExpression.NORMAL, wrap = true)
+                "78 Legacy", facialExpression = FacialExpression.NORMAL, wrap = true)
             it.chatNpc("to monitor the game and take appropriate action when they see rule breaking. You can " +
                 "spot a Player Moderator in game by looking at the chat screen - when a Player Moderator speaks,",
                 facialExpression = FacialExpression.NORMAL, wrap = true)
@@ -180,7 +180,7 @@ suspend fun talkAboutPMods(it: QueueTask, showInitialDialogue: Boolean = true) {
         }
         SECOND_OPTION -> {
             it.chatPlayer("What can Player Moderators do?", facialExpression = FacialExpression.CONFUSED, wrap = true)
-            it.chatNpc("Player Moderators, or 'P-mods', have the ability to mute rule breakers and Jagex view their " +
+            it.chatNpc("Player Moderators, or 'P-mods', have the ability to mute rule breakers and the staff view their " +
                 "reports as a priority so that action is taken as quickly as possible. P-Mods also have access to the" +
                 " Player Moderator Centre.", facialExpression = FacialExpression.NORMAL, wrap = true)
             it.chatNpc("Within the Centre are tools to help them Moderate 78. These tools include dedicated " +
@@ -190,7 +190,7 @@ suspend fun talkAboutPMods(it: QueueTask, showInitialDialogue: Boolean = true) {
         }
         THIRD_OPTION -> {
             it.chatPlayer("How do I become a Player Moderator?", facialExpression = FacialExpression.CONFUSED, wrap = true)
-            it.chatNpc("Jagex picks players who spend their time and effort to help better the 78 community. " +
+            it.chatNpc("The staff picks players who spend their time and effort to help better the 78 community. " +
                 "To increase your chances of becoming a Player Moderator:", facialExpression = FacialExpression
                     .NORMAL, wrap = true)
             it.chatNpc("Keep your account secure! This is very important, as a player with poor security will never " +
@@ -198,7 +198,7 @@ suspend fun talkAboutPMods(it: QueueTask, showInitialDialogue: Boolean = true) {
                     .NORMAL, wrap = true)
             it.chatNpc("Play by the rules! The rules of 78 are enforced for a reason, to make the game a fair " +
                 "and enjoyable environment for all.", facialExpression = FacialExpression.NORMAL, wrap = true)
-            it.chatNpc("Report accurately! When Jagex consider an account for review they look for quality, not " +
+            it.chatNpc("Report accurately! When the staff consider an account for review they look for quality, not " +
                 "quantity. Ensure your reports are of a high quality by following the report guidelines.",
                 facialExpression = FacialExpression.NORMAL, wrap = true)
             it.chatNpc("Be excellent to each other! Treat others as you would want to be treated yourself. Respect " +
@@ -209,15 +209,15 @@ suspend fun talkAboutPMods(it: QueueTask, showInitialDialogue: Boolean = true) {
         FOURTH_OPTION -> {
             it.chatPlayer("What can Player Moderators not do?", facialExpression = FacialExpression.CONFUSED, wrap =
                 true)
-            it.chatNpc("P-Mods cannot ban your account - the can only report offences. Jagex then take action based " +
+            it.chatNpc("P-Mods cannot ban your account - they can only report offences. The staff then take action based " +
                 "on the evidence received. If you lose your password or get scammed by another player, P-Mods cannot " +
                 "help", facialExpression = FacialExpression.NORMAL, wrap = true)
             it.chatNpc("you get your account back. All they can do is recommend you to go to Player Support. They " +
                 "cannot retrieve any items you may have lost and they certainly do not receive any free items from " +
-                "Jagex for moderating the game.", facialExpression = FacialExpression.NORMAL,
+                "us for moderating the game.", facialExpression = FacialExpression.NORMAL,
                 wrap = true)
             it.chatNpc("They are players who give their all to help the community, out of the goodness of their " +
-                "hearts! P-mods do not work for Jagex and so cannot make you a Moderator, or recommend other accounts" +
+                "hearts! P-mods do not work for 78 Legacy and so cannot make you a Moderator, or recommend other accounts" +
                 " to become Moderators.", facialExpression = FacialExpression.NORMAL, wrap = true)
             it.chatNpc("If you wish to become a Moderator, feel free to ask me!")
             anythingElsePMods(it)

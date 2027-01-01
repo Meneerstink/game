@@ -228,7 +228,7 @@ object AfkArea {
     fun capLines(skillName: String, cap: Int): List<String> =
         listOf(
             "Well done! Your $skillName has reached level $cap, the highest level I can help you reach down here.",
-            "From now on, you'll have to train $skillName out in the world, the normal RuneScape way.",
+            "From now on, you'll have to train $skillName out in the world, the normal way.",
             "Any of your other skills that are still below level $cap can be trained here, though.",
         )
 

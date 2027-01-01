@@ -267,7 +267,7 @@ object NatureSpirit : ShortQuest(
         }
     }
 
-    private fun hasAmulet(player: Player) = player.equipment.contains(Items.GHOSTSPEAK_AMULET)
+    private fun hasAmulet(player: Player) = gg.rsmod.plugins.content.diaries.DiaryItems.ghostspeak(player)
 
     private suspend fun QueueTask.talkToFilliman(current: Progress) {
         if (!hasAmulet(player)) {
