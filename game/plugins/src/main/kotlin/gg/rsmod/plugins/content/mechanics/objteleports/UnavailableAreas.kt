@@ -19,13 +19,18 @@ object UnavailableAreas {
         Objs.LADDER_20226 to "climb-down",
         Objs.STAIRS_26017 to "climb-down",
         Objs.SHIPS_LADDER_11309 to "climb-down",
-    )
+        // 01-01-2027: entrances clicked by bots, nothing happened; no OSRS or donor route on any tile. 52849-52863 are the
+        // resource dungeons of Dungeoneering, the others belong to quests we do not have.
+        Objs.CAVE_ENTRANCE_41900 to "enter", 39204 to "enter", Objs.HATCHWAY to "enter", 44203 to "enter", 61575 to "enter", 61578 to "enter",
+        Objs.ENTRANCE_57050 to "enter", 52639 to "climb-into", 30062 to "climb-down", Objs.HOLE_27186 to "enter", Objs.TRAPDOOR_52309 to "enter",
+        Objs.CRACK to "enter", Objs.CRACK_5794 to "enter", Objs.CRACK_5795 to "enter", Objs.CRACK_5796 to "enter", Objs.CRACK_5797 to "enter",
+        Objs.CRACK_5798 to "enter", Objs.CRACK_21800 to "enter",
+    ) + (Objs.MYSTERIOUS_ENTRANCE_52849..Objs.MYSTERIOUS_ENTRANCE_52863).associateWith { "enter" }
 
     /** Scenery of a minigame that is not open, as [UnavailableNpcs]: All Fired Up. */
     val MINIGAME_LOCS: Map<Int, String> = linkedMapOf(
         Objs.UNLIT_BEACON to "add-logs", Objs.UNLIT_BEACON_38433 to "add-logs", Objs.UNLIT_BEACON_38437 to "add-logs",
-        Objs.CHEST_55348 to "open",
-    )
+    ) + (Objs.CHEST_55344..Objs.CHEST_55357).associateWith { "open" } // one next to every beacon
 
     /** Scenery of something else we do not have: the seed vault of the Farming Guild, the altars of Arceuus. */
     val OTHER_LOCS: Map<Int, String> = linkedMapOf(
