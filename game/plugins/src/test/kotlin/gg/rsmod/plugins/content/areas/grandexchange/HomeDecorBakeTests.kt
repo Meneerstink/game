@@ -94,7 +94,9 @@ class HomeDecorBakeTests {
     fun `home_decor txt adds nothing beyond the bake - no decor loc is sent one by one`() {
         val design = HomeDecorFile.load(DATA.resolve("cfg").resolve("home_decor.txt"))
         val diff = HomeDecorBake.diff(design, manifest)
-        assertEquals(emptyList(), diff.extra, "lines spawned dynamically - bake again (RoyalHallDecorBakeTool)")
+        // The two Store chests (74376, 74377; 1-1-2027) stand on bridge tiles, which the map bake refuses: they are spawned on purpose.
+        val chests = setOf(74376, 74377)
+        assertEquals(emptyList(), diff.extra.filterNot { it.id in chests }, "lines spawned dynamically - bake again (RoyalHallDecorBakeTool)")
         assertEquals(emptyList(), diff.missing, "baked locs the file dropped - bake again (RoyalHallDecorBakeTool)")
     }
 
