@@ -437,6 +437,19 @@ object Familiar {
         return size > 1 && !bodyOpen(player, tile, size)
     }
 
+    private fun npcOn(
+        player: Player,
+        tile: Tile,
+        size: Int,
+    ): Boolean {
+        val own = player.attr[FAMILIAR_ATTR]?.get()
+        return player.world.npcs.any { npc ->
+            npc !== own && npc.tile.height == tile.height &&
+                npc.tile.x < tile.x + size && tile.x < npc.tile.x + npc.getSize() &&
+                npc.tile.z < tile.z + size && tile.z < npc.tile.z + npc.getSize()
+        }
+    }
+
     internal fun placementTile(
         player: Player,
         npcId: Int,
@@ -446,15 +459,13 @@ object Familiar {
         PetFilm.markOf(player)?.takeIf { it.isWithinRadius(player.tile, 3) && bodyOpen(player, it, size) }?.let { return it }
         val sides = mutableListOf(-size to 0, ownerSize to 0, 0 to -size, 0 to ownerSize)
         sides.shuffle()
-        for ((x, z) in sides) {
-            val candidate = player.tile.transform(x, z)
-            if (bodyOpen(player, candidate, size) &&
-                gg.rsmod.game.model.path.MeleeReach.bordersWithoutWall(player.world.collision, candidate, size, size, player.tile, ownerSize, ownerSize)
-            ) {
-                return candidate
+        val free =
+            sides.map { (x, z) -> player.tile.transform(x, z) }.filter { candidate ->
+                bodyOpen(player, candidate, size) &&
+                    gg.rsmod.game.model.path.MeleeReach.bordersWithoutWall(player.world.collision, candidate, size, size, player.tile, ownerSize, ownerSize)
             }
-        }
-        return player.tile
+        // Npcs don't block here, but a new player's pet arrived inside Nigel (run 2027-01-01): a side without one comes first.
+        return free.firstOrNull { !npcOn(player, it, size) } ?: free.firstOrNull() ?: player.tile
     }
 
     /**

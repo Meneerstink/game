@@ -360,11 +360,11 @@ class FamiliarPathingTests {
 
     /**
      * E18, donor rule (Void `Follow.tick`, Novite 667 `Familiar.processNPC`/`sendFollow`): a follower its owner can not be reached
-     * from - here a wall longer than the 20-tile search - is never teleported while it is within 15 tiles (RS: "Call Follower"),
-     * and it does not wander off along the wall either: it waits at the wall, as close to its owner as it can get.
+     * from - here a wall longer than the 20-tile search - does not wander off along the wall: it waits at the wall, as close to its
+     * owner as it can get. PET-GEBOUW-IN (owner 2026-12-31): after [Familiar.SHUT_OUT_TICKS] ticks there it comes to its owner's side.
      */
     @Test
-    fun `a familiar walled off within 15 tiles waits at the wall and never teleports`() {
+    fun `a familiar walled off within 15 tiles waits at the wall and then comes to its owner once`() {
         for (familiar in listOf(SMALL_FAMILIAR, LARGE_FAMILIAR)) {
             val world = newWorld()
             // A wall between z=3202 and z=3203 from x=3170 to x=3230: beyond the search's 20 tiles either way.
@@ -384,16 +384,23 @@ class FamiliarPathingTests {
             val startGap = Familiar.footprintGap(npc.tile, npc.getSize(), owner, 1)
             var teleports = 0
             var worstGap = startGap
-            repeat(30) {
+            var waited = 0
+            var waitedAt = npc.tile
+            for (tick in 1..30) {
+                val before = Tile(npc.tile)
                 Familiar.follow(player, npc, runs = true) { _, _ -> teleports++ }
+                if (teleports > 0) break
                 npc.movementQueue.cycle()
+                if (npc.tile == before) waited++ else waited = 0
+                waitedAt = Tile(npc.tile)
                 worstGap = maxOf(worstGap, Familiar.footprintGap(npc.tile, npc.getSize(), owner, 1))
             }
             val size = sizeOf(familiar)
-            assertEquals(0, teleports, "size-$size: no teleport within 15 tiles")
-            assertEquals(startGap, worstGap, "size-$size: never further from its owner than it started (${npc.tile})")
-            assertEquals(3203, npc.tile.z, "size-$size: waits right at the wall (${npc.tile})")
-            assertEquals(3, Familiar.footprintGap(npc.tile, npc.getSize(), owner, 1), "size-$size: as close as the wall allows (${npc.tile})")
+            assertEquals(1, teleports, "size-$size: comes to its owner")
+            assertTrue(waited >= Familiar.SHUT_OUT_TICKS - 1, "size-$size: waited $waited ticks at the wall first")
+            assertEquals(startGap, worstGap, "size-$size: never further from its owner than it started ($waitedAt)")
+            assertEquals(3203, waitedAt.z, "size-$size: waits right at the wall ($waitedAt)")
+            assertEquals(3, Familiar.footprintGap(waitedAt, npc.getSize(), owner, 1), "size-$size: as close as the wall allows ($waitedAt)")
         }
     }
 

@@ -120,6 +120,10 @@ object DeathsDelegate {
      */
     val WELCOME_LOCK = LockState.FULL_WITH_LOGOUT
 
+    /** High and from the south (pitch 128 flat to 383 steep, yaw 2048 to the circle). */
+    const val CAMERA_PITCH = 300
+    const val CAMERA_YAW = 0
+
     /** The Delegate standing in the office (one shared npc; he turns to whoever he is welcoming). */
     fun npcIn(player: Player): Npc? =
         player.world.npcs.firstOrNull { it.id == NPC && DeathsOfficeArea.inOffice(it.tile) && it.tile.height == player.tile.height }
@@ -147,6 +151,8 @@ object DeathsDelegate {
         if (player.attr[CharacterCreatorRules.CREATOR_PENDING] == true) return@with
         player.lock = WELCOME_LOCK
         facePlayerToHim(player)
+        // A new client starts with the camera down at the floor: the office wall hid the player and the Delegate for the whole talk.
+        player.forceCameraAngle(CAMERA_PITCH, CAMERA_YAW)
         chatNpc("Greetings, mortal.", npc = NPC)
         chatPlayer("Who are you? And where am I?")
         chatNpc(INTRO, npc = NPC)

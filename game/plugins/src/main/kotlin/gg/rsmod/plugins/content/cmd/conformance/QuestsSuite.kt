@@ -372,6 +372,9 @@ object QuestsSuite : Conformance.Suite {
             return when {
                 title == "Quests" && quest != null -> index("${quest.name}.")
                 title.startsWith("Start ") -> 1
+                // Lokar's own transcript (Lunar Diplomacy) asks for his story before he offers the quest.
+                "Why did you leave?" in options -> index("Why did you leave?")
+                "You've been away from these parts a while?" in options -> index("You've been away from these parts a while?")
                 title == "Travel" -> {
                     val yes = options.indexOfFirst { QuestsSuite.isTravelYes(it) }
                     val no = options.indexOfFirst { it.contains("own way") }
@@ -1075,7 +1078,7 @@ object QuestsSuite : Conformance.Suite {
                         tile != null && m != null && tile.height != bot.tile.height && run.world.chunks.get(Tile(m.groupValues[1].toInt(), m.groupValues[2].toInt(), bot.tile.height))
                             ?.getEntities<gg.rsmod.game.model.entity.GameObject>(Tile(m.groupValues[1].toInt(), m.groupValues[2].toInt(), bot.tile.height), gg.rsmod.game.model.EntityType.STATIC_OBJECT, gg.rsmod.game.model.EntityType.DYNAMIC_OBJECT)
                             ?.any { o -> run.world.definitions.getNullable(gg.rsmod.game.fs.def.ObjectDef::class.java, o.id)?.options?.any { it != null && it.lowercase().startsWith("climb") } == true } == true
-                    onPlace || onClimb
+                    onPlace || onClimb || (tile != null && m != null && onWay(bot, tile, Tile(m.groupValues[1].toInt(), m.groupValues[2].toInt(), bot.tile.height)))
                 }
                 else -> {
                     val type = Regex("""type=(\d+)""").find(text)?.groupValues?.get(1)?.toInt()
@@ -1087,7 +1090,7 @@ object QuestsSuite : Conformance.Suite {
                     }
                 }
             }
-        run.expectTrue(entry, "$where arrow on the open step (npc ${ids.first()} or ${tile?.x},${tile?.z})", ok, "last arrow: $text", rule = "QuestHelper: npc/foe of the step when near, else the step's place; on another floor a staircase/ladder on the player's floor")
+        run.expectTrue(entry, "$where arrow on the open step (npc ${ids.first()} or ${tile?.x},${tile?.z})", ok, "last arrow: $text", rule = "QuestHelper: npc/foe of the step when near, else the step's place; on another floor or through a dungeon the next staircase, ladder or entrance (QuestRoute)")
         // The step panel in the game view (client RspsQuestHelper.overlay): the last qho..qhoe carries the quest and this step's words.
         val hud = hudPayloads(run, bot)
         val from = hud.indexOfLast { it.startsWith("qho|") }
@@ -1097,6 +1100,11 @@ object QuestsSuite : Conformance.Suite {
         run.expectTrue(entry, "$where step panel shows the quest and the step", panel.firstOrNull() == "qho|${QuestHelperPanel.clean(quest.name)}" && journalText in panelText, "panel ${panel.firstOrNull()} '${panelText.take(120)}'")
         sidePanel(run, entry, bot, quest, stage)
     }
+
+    /** [at] is the next staircase, ladder or entrance on the bot's way to [goal], and a loc really stands there. */
+    private fun onWay(bot: Client, goal: Tile, at: Tile): Boolean =
+        (gg.rsmod.plugins.content.quests.foundation.QuestRoute.next(bot, goal) as? gg.rsmod.plugins.content.quests.foundation.QuestRoute.Via)?.loc?.let { it.x == at.x && it.z == at.z } == true &&
+            bot.world.chunks.get(at)?.getEntities<gg.rsmod.game.model.entity.GameObject>(at, gg.rsmod.game.model.EntityType.STATIC_OBJECT, gg.rsmod.game.model.EntityType.DYNAMIC_OBJECT)?.isNotEmpty() == true
 
     private fun hudPayloads(run: Conformance.Run, bot: Client): List<String> =
         run.recording.of(bot.username, "msg").mapNotNull { e ->
@@ -1147,7 +1155,8 @@ object QuestsSuite : Conformance.Suite {
         val target = payloads.lastOrNull { it == "qht" || it.startsWith("qht|") }?.split("|")
         val npcOk = target != null && target.size == 5 && target[4].toInt() == wantNpc
         val near = target != null && target.size == 5 && (step.fight?.tile ?: step.location)?.let { Tile(target[1].toInt(), target[2].toInt(), it.height).isWithinRadius(it, 40) } ?: true // any floor of the place (GE hall npcs stand on its first floor)
-        run.expectTrue(entry, "step $stage: Quest Helper map/minimap target is the step's npc, at its place", npcOk && near, "qht $target (npc $wantNpc at ${step.fight?.tile ?: step.location})")
+        val way = (step.fight?.tile ?: step.location)?.let { goal -> target != null && target.size == 5 && onWay(bot, goal, Tile(target[1].toInt(), target[2].toInt(), bot.tile.height)) } == true
+        run.expectTrue(entry, "step $stage: Quest Helper map/minimap target is the step's npc, at its place", npcOk && (near || way), "qht $target (npc $wantNpc at ${step.fight?.tile ?: step.location})")
         // Decoded as the client does: the last qhd starts the list, the qhda messages after it continue it.
         val start = payloads.indexOfLast { it == "qhd" || it.startsWith("qhd|") }
         val hints =
