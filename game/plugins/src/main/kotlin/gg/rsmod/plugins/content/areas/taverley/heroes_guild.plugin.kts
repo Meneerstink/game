@@ -68,7 +68,8 @@ fun getChargedId(itemId: Int): Int {
 listOf(Objs.DOOR_2624, Objs.DOOR_2625).forEach {
     on_obj_option(obj = it, option = "open") {
         val obj = player.getInteractingGameObj()
-        if (player.tile.z <= obj.tile.z && !gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Heroes' Quest")) {
+        // The guild lies west of the doors (x 2901 and lower); walking out is always allowed.
+        if (player.tile.x >= obj.tile.x && !gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Heroes' Quest")) {
             player.queue {
                 messageBox("You need to complete Heroes' Quest before you can enter the Heroes' Guild.")
             }

@@ -1247,7 +1247,12 @@ gg.rsmod.game.CommandServerCommands.handlers["botfresh"] = { w, a ->
     else if (bot == null || cohort !in listOf("choice", "armageddon")) "usage: botfresh <bot> [choice|armageddon] (a bot made with botlogin)"
     else {
         gg.rsmod.plugins.content.cmd.conformance.QuestsSuite.freshAccount(bot)
-        if (cohort == "armageddon") bot.attr[qc.COHORT] = qc.ARMAGEDDON
+        if (cohort == "armageddon") {
+            bot.attr[qc.COHORT] = qc.ARMAGEDDON
+            // A bot logs in as level 126, which already recorded the highest bracket and mirrored every quest of the photo as done.
+            bot.attr.remove(gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.REACHED)
+            bot.setVarp(gg.rsmod.plugins.api.cfg.Varps.HEROES_QUEST_PROGRESS, 0)
+        }
         gg.rsmod.plugins.content.quests.QuestStatus.sync(bot)
         "bot ${bot.username} fresh account, cohort ${bot.attr[qc.COHORT]}"
     }
