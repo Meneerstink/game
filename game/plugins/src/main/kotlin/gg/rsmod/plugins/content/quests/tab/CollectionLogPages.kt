@@ -228,7 +228,7 @@ object CollectionLogPages {
                 // N297/04: OSRS enum 2110 (osrs-dumps) = a head row Karil/Ahrim/Dharok/Guthan/Torag/Verac, then the body, legs and
                 // weapon rows in that brother order, the bolt rack last; drawn with 6 columns so every set stands in one column.
                 val order = listOf(Barrows.Brother.KARIL, Barrows.Brother.AHRIM, Barrows.Brother.DHAROK, Barrows.Brother.GUTHAN, Barrows.Brother.TORAG, Barrows.Brother.VERAC)
-                val items = (0 until 4).flatMap { piece -> order.mapNotNull { Barrows.REWARD_ARMOUR[it]?.getOrNull(piece) } } + Items.BOLT_RACK
+                val items = (0 until 4).flatMap { piece -> order.mapNotNull { Barrows.REWARD_ARMOUR[it]?.getOrNull(piece) } } + Barrows.AKRISAE + Items.BOLT_RACK
                 pages += Page("barrows", Category.BOSSES, "Barrows Chests", listOf("barrows"), items.filter { it in Barrows.COLLECTION_LOG_ITEMS }, "Barrows Chests opened")
                 continue
             }

@@ -261,7 +261,7 @@ object PetCompanions {
     internal const val SKELETON_SWINGS = 12
 
     /** An enemy who keeps running is never beside them: after this many ticks they give up. */
-    internal const val SKELETON_STAYS = 50
+    internal const val SKELETON_STAYS = 51
 
     /** Further away than this from their enemy they have lost him. */
     internal const val SKELETON_LOST = 10

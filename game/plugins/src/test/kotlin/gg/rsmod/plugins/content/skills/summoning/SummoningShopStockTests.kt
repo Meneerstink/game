@@ -19,8 +19,8 @@ class SummoningShopStockTests {
 
     @Test
     fun `every pouch and every scroll of the summoning data is stocked exactly once`() {
-        val pouches = SummoningPouchData.values.map { it.pouch }.toSet()
-        val scrolls = SummoningScrollData.values.map { it.scroll }.toSet()
+        val pouches = SummoningPouchData.values.filter { it.craftable }.map { it.pouch }.toSet()
+        val scrolls = SummoningScrollData.values.filter { it.craftable }.map { it.scroll }.toSet()
         assertEquals(pouches + scrolls, stocked.toSet(), "pouch/scroll set")
         assertEquals(stocked.size, stocked.distinct().size, "an item is stocked twice")
         println("SummoningShopStockTests: ${pouches.size} pouches, ${scrolls.size} scrolls in " + SummoningShopStock.pages.map { "${it.title}=${it.stock.size}" })
@@ -29,7 +29,7 @@ class SummoningShopStockTests {
     @Test
     fun `every summonable pouch in the 667 cache is stocked`() {
         // Independent of our data: every cache item named "... pouch" with a Summon option. Known non-familiar pouches excluded:
-        // Wolf Whistle's quest pouch, the Daemonheim-only Dungeoneering pouches, and the two familiars this server has no data for.
+        // Wolf Whistle's quest pouch, the Daemonheim-only Dungeoneering pouches, the Meerkats (clue caskets only) and the Ghast (no familiar here).
         val notFamiliars = setOf(12526, 19622, 21444) + (17935..17994)
         val missing =
             (0 until DEFINITIONS.getCount(ItemDef::class.java)).mapNotNull { DEFINITIONS.getNullable(ItemDef::class.java, it) }

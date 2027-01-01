@@ -303,7 +303,9 @@ object Combat {
             if (target.getVarp(AttackTab.DISABLE_AUTO_RETALIATE_VARP) == 0) {
                 target.interruptQueues()
                 target.closeComponent(parent = 752, child = 13)
-                if (gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.retaliate(target, pawn) && autoRetaliationAllowed(target, pawn)) {
+                // A combat pet's blow is answered when it lands ([postDamage]): only then does the owner count as the one who attacked first.
+                if (combatPetOwner(pawn) == null && gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.retaliate(target, pawn) &&
+                    autoRetaliationAllowed(target, pawn)) {
                     target.attack(pawn, notifyRefusal = false) // auto-retaliate (never skulls: PvpSkull.isRetaliation)
                 }
             }
@@ -353,7 +355,7 @@ object Combat {
                     target.getCombatTarget() == null &&
                     !target.hasMoveDestination() &&
                     gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.retaliate(target, pawn) &&
-                    autoRetaliationAllowed(target, pawn)
+                    autoRetaliationAllowed(target, retaliationTarget(target, pawn))
                 ) {
                     // OSRS Wiki "Auto Retaliate": "When a player is attacked, their attack delay is set to their current weapon's
                     // attack speed divided by two, rounded up, regardless of what it was prior." The retaliation used to swing on
@@ -362,10 +364,23 @@ object Combat {
                     // d + 1 ticks after the hit; ceil(speed / 2) - 1 lands the swing ceil(speed / 2) ticks after it (whip: 2).
                     val retaliationTicks = (CombatConfigs.getAttackDelay(target) + 1) / 2
                     if (retaliationTicks > 1) target.timers[ATTACK_DELAY] = retaliationTicks - 1 else target.timers.remove(ATTACK_DELAY)
-                    target.attack(pawn, notifyRefusal = false) // auto-retaliate (never skulls: PvpSkull.isRetaliation)
+                    target.attack(retaliationTarget(target, pawn), notifyRefusal = false) // auto-retaliate (never skulls: PvpSkull.isRetaliation)
                 }
             }
         }
+    }
+
+    /** The player whose combat pet [pawn] is; null for a familiar, a thrall and every other npc. */
+    private fun combatPetOwner(pawn: Pawn): Player? =
+        (pawn as? Npc)?.takeIf { gg.rsmod.plugins.content.skills.summoning.Pets.isPetNpc(it.id) }?.owner
+
+    /**
+     * Whom [player] hits back by itself. PET-TERUGSLAAN-SPELER-0101 (owner 1-1-2027 "DE SPELER"): another player's combat pet is answered by
+     * attacking that player. The pet itself stays the target when its owner cannot be attacked (out of the level range, another fight in singles).
+     */
+    internal fun retaliationTarget(player: Player, attacker: Pawn): Pawn {
+        val owner = combatPetOwner(attacker) ?: return attacker
+        return if (owner !== player && canEngageQuietly(player, owner)) owner else attacker
     }
 
     private fun autoRetaliationAllowed(player: Player, target: Pawn): Boolean {

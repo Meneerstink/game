@@ -17,7 +17,7 @@ import gg.rsmod.plugins.content.quests.*
  */
 object VampyreSlayer : Quest(
     name = "Vampyre Slayer",
-    startPoint = "Speak to Moran in Draynor Village",
+    startPoint = "Speak to Morgan in Draynor Village",
     requirements = emptyList(),
     requiredItems = "Beer (or 2 Coins to purchase one).",
     combat = "Count Draynor (Level 34).",

@@ -27,7 +27,7 @@ on_npc_option(npc = Npcs.BOB_BARTER_HERBS, option = "info-herbs") {
 
 on_npc_option(npc = Npcs.BOB_BARTER_HERBS, "talk-to") {
     player.queue {
-        chatNpc("Hello, chum, fancy buyin' some designer jewellry? They've come all the way from Ardougne! Most pukka!", wrap = true)
+        chatNpc("Hello, chum, fancy buyin' some designer jewellery? They've come all the way from Ardougne! Most pukka!", wrap = true)
         chatPlayer("Erm, no. I'm all set, thanks.")
         chatNpc("Okay, chum, would you like to show you the very latest potion prices?", wrap = true)
         when(options("Who are you?", "Can you show me the prices for potions?", "I'll leave you to it.", title = "Select an Option")) {

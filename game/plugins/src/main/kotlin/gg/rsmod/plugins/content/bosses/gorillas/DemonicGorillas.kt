@@ -280,10 +280,19 @@ object DemonicGorillas {
 
     const val ENTER_TEXT = "You enter the cavern beneath the crash site."
 
+    /** BAAS-QUEST-EISEN-0101 (owner 1-1-2027 "ja"): the quest OSRS asks. */
+    const val QUEST_TEXT = "You need to complete Monkey Madness II to enter the cavern."
+
+    fun mayEnter(player: Player): Boolean = gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Monkey Madness II")
+
     fun enter(player: Player) {
         if (!ready()) {
             println("PROBLEM BOSS gorillas: the import is not complete, the cavern stays closed")
             player.message("The cavern is blocked at the moment.")
+            return
+        }
+        if (!mayEnter(player)) {
+            player.message(QUEST_TEXT)
             return
         }
         player.moveTo(CAVERN)

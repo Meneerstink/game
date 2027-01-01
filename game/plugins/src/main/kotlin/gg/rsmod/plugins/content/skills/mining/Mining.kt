@@ -227,6 +227,7 @@ object Mining {
         player.addXp(Skills.MINING, (product?.experience ?: rock.experience) + capeBonusXp, checkBrawlingGloves = true)
         gg.rsmod.plugins.content.skills.summoning.SkillingPets.mining(player, rock)
         gg.rsmod.plugins.content.scrolls.ClueSkilling.mining(player, rock)
+        gg.rsmod.plugins.content.items.SkillOutfits.mined(player)
         player.filterableMessage(if (rock == RockType.GEM) "You just mined $oreName!" else "You manage to mine some $oreName.")
     }
 

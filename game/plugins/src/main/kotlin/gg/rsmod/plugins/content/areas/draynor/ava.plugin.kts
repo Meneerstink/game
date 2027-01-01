@@ -8,6 +8,7 @@ import gg.rsmod.plugins.content.items.osrs.LocatorOrb
 import gg.rsmod.plugins.content.mechanics.exchange.CrystalShardPrice
 import gg.rsmod.plugins.content.mechanics.exchange.OsrsGuidePrices
 import gg.rsmod.plugins.content.mechanics.shops.CoinCurrency
+import gg.rsmod.plugins.content.mechanics.store.UsefulItems
 import gg.rsmod.plugins.content.unlocks.UnlockNpcRewards
 
 /**
@@ -71,6 +72,14 @@ create_shop(
                         },
                         materials = listOf(Items.STEEL_ARROW to 75),
                     ),
+                // HANDIG-0101 (owner 2027-01-01): as in 667, 999 coins and 75 steel arrows.
+                Items.AVAS_ALERTER to
+                    gg.rsmod.plugins.content.mechanics.shops.PurchaseRule(
+                        check = { p ->
+                            if (p.skills.getCurrentLevel(Skills.RANGED) < 50) "You need a Ranged level of 50 to use the alerter." else null
+                        },
+                        materials = listOf(Items.STEEL_ARROW to UsefulItems.AVAS_ALERTER_STEEL_ARROWS),
+                    ),
                 LocatorOrb.ACTIVE to
                     gg.rsmod.plugins.content.mechanics.shops.PurchaseRule(
                         check = { p -> gg.rsmod.plugins.content.mechanics.ownership.Possessions.whereOwned(p, LocatorOrb.IDS)?.let { "You already have a locator orb in $it." } },
@@ -101,6 +110,7 @@ create_shop(
     // is Buy device): the Locator orb (one per player, rule above) and Sunfire splinters at the OSRS Wiki GE guide 379 (2026-10-30).
     items[4] = ShopItem(LocatorOrb.ACTIVE, 10, sellPrice = LOCATOR_ORB_COINS)
     items[5] = ShopItem(Items.SUNFIRE_SPLINTERS, 1_000_000, sellPrice = SUNFIRE_SPLINTER_COINS)
+    items[6] = ShopItem(Items.AVAS_ALERTER, 10, sellPrice = UsefulItems.AVAS_ALERTER)
 }
 
 on_npc_option(npc = Npcs.AVA, option = "talk-to") {

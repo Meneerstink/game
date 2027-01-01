@@ -43,7 +43,7 @@ class SummoningCombatLevelTests {
     }
 
     @Test
-    fun `exactly the five foragers show no combat level, and every other familiar shows one`() {
+    fun `exactly the five foragers and the Meerkats show no combat level, and every other familiar shows one`() {
         /*
          * The 78/78 statement of requirement G9. The Knowledge Base gives a level for 67 of the
          * 78; the six cockatrice variants derive theirs from their combat-identical twin; the
@@ -56,7 +56,7 @@ class SummoningCombatLevelTests {
         val uncovered = SummoningPouchData.values().filter { SummoningCombatLevels.levels[it] == null }.map { it.name }.toSet()
         assertEquals(
             "the set of familiars showing no combat level has changed",
-            setOf("BEAVER", "FRUIT_BAT", "IBIS", "MACAW", "MAGPIE"),
+            setOf("BEAVER", "FRUIT_BAT", "IBIS", "MACAW", "MAGPIE", "MEERKATS"),
             uncovered,
         )
         assertEquals(73, SummoningCombatLevels.levels.size)

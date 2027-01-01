@@ -4,6 +4,7 @@ import gg.rsmod.game.model.combat.SlayerAssignment
 import gg.rsmod.game.model.combat.StyleType
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Gems
+import gg.rsmod.plugins.content.mechanics.store.UsefulItems
 
 val ids =
     intArrayOf(
@@ -50,6 +51,12 @@ val crawlinghand =
 
             // Gem drop table 2/128 (talismans + mega-rare table)
             table(Gems.gemTable, slots = 2)
+        }
+        table("Creeping hand") {
+            // HANDIG-0101 (owner 2027-01-01): this monster's own little pet, a proposed 1 in 2,000.
+            total(100_000)
+            obj(Items.CREEPING_HAND, slots = UsefulItems.SLAYER_PET_SLOTS)
+            nothing(slots = 100_000 - UsefulItems.SLAYER_PET_SLOTS)
         }
         table("Crawling hand (item)") {
             total(500)

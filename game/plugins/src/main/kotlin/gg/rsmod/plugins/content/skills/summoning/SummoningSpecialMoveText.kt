@@ -28,9 +28,6 @@ package gg.rsmod.plugins.content.skills.summoning
  * NERF-2612 (owner 2026-12-26 "overal rekening mee houden, tooltips en veel meer"): the descriptions of the moves that hurt or heal
  * state what the move does here, with the real figures read from [SummoningSpecialMoves.MAX_HITS]. The 2011 ones were in life points
  * (ten times this server's hitpoints) and named effects these moves do not have.
- *
- * Not covered: Fetch Casket (Meerkats), which has no [SummoningScrollData] entry because the
- * familiar is not implemented. It is omitted rather than invented.
  */
 data class SpecialMoveText(val move: String, val description: String)
 
@@ -97,6 +94,8 @@ object SummoningSpecialMoveText {
             SpecialMoveText("Fish Rain", "Produces fish up to bass"),
         SummoningScrollData.FRUITFALL_SCROLL to
             SpecialMoveText("Fruitfall", "Produces random fruit nearby"),
+        SummoningScrollData.FETCH_CASKET_SCROLL to
+            SpecialMoveText("Fetch Casket", "Digs up the spot of a map or coordinate clue scroll close to you; no guardian appears"),
         SummoningScrollData.GENERATE_COMPOST_SCROLL to
             SpecialMoveText("Generate Compost", "Fills a nearby compost bin with compost, with a small chance of producing supercompost"),
         SummoningScrollData.GOAD_SCROLL to

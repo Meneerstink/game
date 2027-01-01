@@ -1,6 +1,6 @@
 package gg.rsmod.plugins.content.skills.summoning
 
-/** Production combat ledger for the 78 revision-667 familiars.
+/** Production combat ledger for the 79 revision-667 familiars.
  * Target pouch/base NPC data comes from the local revision-667 cache-backed roster.
  * Combat candidates were cross-checked against the preserved January-2011 revision-634 data.
  *
@@ -181,6 +181,12 @@ object SummoningCombatDefinitions {
             32, 36, 36, FamiliarAttackStyle.MELEE,
             FamiliarAssistMode.ASSIST, 1, FAMILIAR_ATTACK_SPEED, 40, 20,
             7896, 7900, 7897, -1, -1,
+        ),
+        SummoningCombatDefinition(
+            SummoningPouchData.MEERKATS, null, 0, 0, 0,
+            0, 0, 0, FamiliarAttackStyle.NONE,
+            FamiliarAssistMode.NONE, 0, 0, 0, 0,
+            -1, -1, -1, -1, -1,
         ),
         SummoningCombatDefinition(
             SummoningPouchData.MACAW, null, 0, 0, 0,
@@ -535,8 +541,8 @@ object SummoningCombatDefinitions {
     fun get(pouch: SummoningPouchData): SummoningCombatDefinition = byBaseNpc.getValue(pouch.npc)
 
     fun validate() {
-        check(definitions.size == 78) { "Expected 78 familiar combat ledger rows, found ${definitions.size}." }
-        check(byBaseNpc.size == 78) { "Duplicate base familiar NPC in combat ledger." }
+        check(definitions.size == 79) { "Expected 79 familiar combat ledger rows, found ${definitions.size}." }
+        check(byBaseNpc.size == 79) { "Duplicate base familiar NPC in combat ledger." }
         check(combatValues.size == 73) { "Expected 73 fighting familiars, found ${combatValues.size}." }
         check(executableCombatValues.size == 73) { "Expected 73 fully sourced executable combat rows, found ${executableCombatValues.size}." }
         check(blockedCombatValues.isEmpty()) { "${blockedCombatValues.map { it.pouch.name }} fight without an attack or death animation." }

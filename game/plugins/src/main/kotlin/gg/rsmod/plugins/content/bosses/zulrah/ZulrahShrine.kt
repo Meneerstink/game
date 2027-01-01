@@ -14,7 +14,7 @@ import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 
 /**
  * Zul-Andra: who may be Zulrah's sacrifice, the boat, and what the two priestesses say. Text: the OSRS transcripts (Wiki); the order of
- * the stages: TSPS-241 `Access.Zulrah.js`, recorded in OSRS. OSRS also asks Regicide up to Port Tyras; that quest does not exist here.
+ * the stages: TSPS-241 `Access.Zulrah.js`, recorded in OSRS. The boat asks for Regicide ([mayTravel]).
  */
 object ZulrahShrine {
     const val TOLD = 1
@@ -29,6 +29,11 @@ object ZulrahShrine {
     fun holdsItems(player: Player): Boolean = BossRetrieval.holds(player, ZulrahFight.PRIESTESS)
 
     fun stage(player: Player): Int = if (kills(player) > 0 || holdsItems(player)) SACRIFICED else player.attr[STAGE] ?: 0
+
+    /** BAAS-QUEST-EISEN-0101 (owner 1-1-2027 "ja"): the quest OSRS asks. Items left at the shrine are always given back. */
+    const val QUEST_TEXT = "You need to complete Regicide to fight Zulrah."
+
+    fun mayTravel(player: Player): Boolean = gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Regicide")
 
     private fun advance(player: Player, stage: Int) { if (stage > stage(player)) player.attr[STAGE] = stage }
 
@@ -45,6 +50,10 @@ object ZulrahShrine {
     }
 
     fun sail(player: Player) {
+        if (!mayTravel(player)) {
+            player.message(QUEST_TEXT)
+            return
+        }
         if (!ZulrahFight.ready()) {
             player.message("The boat is not going anywhere at the moment.")
             println("PROBLEM BOSS zulrah: the import is not complete, the boat stays at the pier")
@@ -96,7 +105,7 @@ object ZulrahShrine {
         if (it.options("Yes, let's go.", "No, I've changed my mind.") == 1) {
             it.chatPlayer("Yes, let's go.")
             say(it, "I shall now transport you to Zulrah's shrine and offer your life on behalf of our tribe.")
-            if (!ZulrahFight.ready()) return sail(it.player)
+            if (!ZulrahFight.ready() || !mayTravel(it.player)) return sail(it.player)
             advance(it.player, SACRIFICED)
             sail(it.player)
         } else it.chatPlayer("No, I've changed my mind.")

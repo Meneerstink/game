@@ -117,6 +117,7 @@ class GrandExchangeService(
     private fun baseHouseQuote(itemId: Int): GeHouseQuote? {
         // Owner 2026-12-07: the house quotes priced items. Store-only items remain player-traded; sigils are not on the exchange at all.
         if (Sigils.isSigilItem(itemId) || itemId in StoreCatalogue.HOUSE_EXCLUDED || itemId in GeRepackRoutes.NOT_DEALT ||
+            itemId in PlayerTradedOnly ||
             GrandExchangeInterface.isOrnamentKitOrKitted(itemId)
         ) return null
         if (!GeSystemLiquidity.ALL_ITEMS_AT_GUIDE_PRICE) {

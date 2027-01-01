@@ -16,7 +16,7 @@ import kotlin.test.assertNotNull
 class SummoningSpawnDespawnAnimationTests {
     @Test
     fun `every familiar has a spawn and despawn animation entry`() {
-        assertEquals(78, SummoningPouchData.values.size)
+        assertEquals(79, SummoningPouchData.values.size)
         SummoningPouchData.values.forEach { pouch ->
             // Accessing both is the completeness check: a pouch missing from the backing map
             // throws NoSuchElementException here and names the offending entry via the assertion

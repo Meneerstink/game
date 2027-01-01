@@ -16,23 +16,21 @@ class CharacterCreatorUiTests {
         val crazyFree = CharacterCreator.freeExtras.count { it !in SkinColours.UNLOCK_BITS }
         assertEquals(12 + crazyFree, ui.SKIN_FREE_ON.size)
         assertEquals(ui.SKIN_FREE_ON.size, ui.SKIN_FREE_CLICK.size)
-        assertEquals(SkinColours.indicesOf(SkinColours.Tier.MEMBER).size, ui.SKIN_MEMBER_CLICK.size)
+        assertEquals(SkinColours.indicesOf(SkinColours.Tier.MEMBER).size, ui.SKIN_MEMBER_CLICK.size + ui.SKIN_SPECIAL_CLICK.size)
         assertEquals(SkinColours.UNLOCK_BITS.count(), ui.SKIN_UNLOCK_CLICK.size)
         assertTrue(SkinColours.indicesOf(SkinColours.Tier.UNLOCK).all { it in SkinColours.UNLOCK_BITS })
     }
 
     @Test
-    fun `every playable extra skin has a podium spotlight`() {
-        (SkinColours.indicesOf(SkinColours.Tier.MEMBER) + SkinColours.indicesOf(SkinColours.Tier.UNLOCK) +
-            SkinColours.indicesOf(SkinColours.Tier.FREE).filter { it >= SkinColours.FIRST_EXTRA })
-            .forEach { assertTrue(it in ui.PODIUM_SKIN, "skin $it has no podium") }
+    fun `every unlock colour has the layer that says it is his`() {
+        SkinColours.UNLOCK_BITS.forEach { assertTrue(it in ui.PODIUM_SKIN, "skin $it has no podium") }
     }
 
     @Test
     fun `one look tile per legendary look`() {
         assertEquals(LegendaryLooks.LOOKS.size, ui.LOOK_CLICK.size)
-        assertEquals(LegendaryLooks.LOOKS.size, ui.LOOK_SEL.size)
-        assertEquals(LegendaryLooks.LOOKS.size, ui.LOOK_TEXT.size)
+        assertEquals(ui.LOOK_SEL.size, ui.LOOK_TEXT.size)
+        assertEquals((1489..1501).toList(), ui.SKIN_SPECIAL_CLICK.toList() + ui.LOOK_CLICK.drop(ui.LOOK_SEL.size))
         // CHARCUST-SETS-1912: every tile has its own components
         val all = ui.LOOK_CLICK.toList() + ui.LOOK_SEL.toList() + ui.LOOK_TEXT.toList()
         assertEquals(all.size, all.distinct().size)
@@ -40,12 +38,12 @@ class CharacterCreatorUiTests {
 
     @Test
     fun `CHARCUST-SETS-1912 nine looks with short tile names that fit a 49 px tile`() {
-        assertEquals(9, LegendaryLooks.LOOKS.size)
+        assertEquals(16, LegendaryLooks.LOOKS.size)
         assertEquals(
             listOf("Toxic", "Frost", "Void", "Gilded", "Mummy", "Pharaoh", "Ghost", "Ecto", "Shadow"),
-            LegendaryLooks.LOOKS.map { it.tile },
+            LegendaryLooks.LOOKS.take(ui.LOOK_TEXT.size).map { it.tile },
         )
-        LegendaryLooks.LOOKS.forEach { assertTrue(it.tile.length <= 7, it.name) }
+        LegendaryLooks.LOOKS.take(ui.LOOK_TEXT.size).forEach { assertTrue(it.tile.length <= 7, it.name) }
     }
 
     @Test

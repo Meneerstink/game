@@ -5,6 +5,7 @@ import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
+import gg.rsmod.game.tools.importer.PetForms667
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.playSound
@@ -286,6 +287,25 @@ object Pets {
             Variant("${c[0]} ($item)", c[0], item, c[2].trim().toInt(), classic = true)
         }
 
+    /**
+     * HANDIG-0101: the 667 pets of one [PetForms667] round are one pet, so Metamorphosis, its burden trinket, its pack and "one of each pet" work
+     * as they do for an OSRS pet. The round keeps the name of its sold form, which is the name a saved trinket already has.
+     */
+    fun inRounds(
+        classic: List<Variant>,
+        rounds: List<List<PetForms667.Form>>,
+    ): List<Variant> {
+        val byItem = classic.associateBy { it.item }
+        val round = HashMap<Int, List<Variant>>()
+        rounds.forEach { forms ->
+            val variants = forms.mapNotNull { byItem[it.item] }
+            val pet = variants.firstOrNull()?.pet ?: return@forEach
+            val one = variants.map { it.copy(pet = pet) }
+            variants.forEach { round[it.item] = one }
+        }
+        return classic.flatMap { round[it.item] ?: listOf(it) }.distinctBy { it.item }
+    }
+
     fun parseTiers(lines: List<String>): List<PetInfo> =
         lines.filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
             val c = line.split('\t')
@@ -331,7 +351,7 @@ object Pets {
         val osrsNpcs = osrs.map { it.npc }.toSet()
         // An item or npc both tables name stays the OSRS pet's.
         val old = if (classic.exists()) parseClassicTable(classic.readLines()).filter { it.item !in osrsItems && it.npc !in osrsNpcs } else emptyList()
-        install(osrs + old, if (tiers.exists()) parseTiers(tiers.readLines()) else emptyList())
+        install(osrs + inRounds(old, PetForms667.load(File(table.parentFile, File(PetForms667.PATH).name))), if (tiers.exists()) parseTiers(tiers.readLines()) else emptyList())
         val upgrades = File(table.parentFile, File(UPGRADES_TABLE_PATH).name)
         installUpgrades(if (upgrades.exists()) parseUpgrades(upgrades.readLines()) else emptyMap())
         val itemUpgrades = File(table.parentFile, File(ITEM_UPGRADES_TABLE_PATH).name)
@@ -529,7 +549,10 @@ object Pets {
         // BARROWS-PETS-2512: a brother climbs out of his coffin, and goes back into it ([pickUp]).
         sound(player, brother?.outSound ?: DROP_SOUND, npc.tile)
         PetVoices.appear(player, npc)
-        brother?.let { BarrowsPetTalk.shout(npc, it, BarrowsPetTalk.Moment.APPEARS) }
+        brother?.let {
+            BarrowsPetTalk.shout(npc, it, BarrowsPetTalk.Moment.APPEARS)
+            BarrowsPets.experienceLine(it, locked = player.attr[BarrowsPets.XP_LOCK] == true)?.let { line -> player.message(line) }
+        }
         return true
     }
 
@@ -742,8 +765,9 @@ object Pets {
      */
     fun sameAnimal(pet: String): List<Variant> {
         val own = variantsOf(pet)
-        val classic = own.firstOrNull()?.takeIf { it.classic } ?: return own
-        return variants.filter { it.classic && it.name == classic.name }
+        if (own.firstOrNull()?.classic != true) return own
+        val names = own.map { it.name }.toSet()
+        return variants.filter { it.classic && it.name in names }
     }
 
     /** The pets [player] has ever had, as their [baseItem]s (N414: Perdu gives a lost pet back for free, one of each pet). */

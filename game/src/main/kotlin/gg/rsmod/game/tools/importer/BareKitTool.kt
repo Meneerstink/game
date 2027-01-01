@@ -100,7 +100,7 @@ object BareKitTool {
         val original = CacheLibrary(System.getenv("RSPS_667_CACHE") ?: AnkouLookKitTool.ORIGINAL_667)
         try {
             val kits = requireNotNull(library.index(AnkouLookKitTool.INDEX_CONFIG).archive(AnkouLookKitTool.GROUP_IDK)).fileIds().toList()
-            check(kits.none { it >= BareKits.FIRST + BareKits.COUNT }) { "kits above ours: ${kits.maxOrNull()}" }
+            check(kits.none { it >= BareKits.FIRST + BareKits.COUNT && !gg.rsmod.game.model.LegendaryLooks.isLegendaryKit(it) }) { "kits above ours: ${kits.maxOrNull()}" }
             CUTS.forEach { cut ->
                 val source = TexturedMesh667.decode(requireNotNull(ModelArchive.read(library, cut.source)) { "model ${cut.source} missing" })
                 check(source.version >= 13) { "model ${cut.source} has the coarse vertices of version ${source.version}" }

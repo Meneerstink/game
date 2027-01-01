@@ -66,7 +66,7 @@ object FogReggie {
     private suspend fun QueueTask.gettingTokens() {
         chatNpc("We run a little business here, together with Fiara. You see, this is a holy site of Guthix and there is a great power emanating from that cave over there. We're not quite sure what it is yet, but it has to do with Guthix itself. We try to store as much as we can, so that we're ready to use it once we know what it's for.", npc = NPC, facialExpression = FacialExpression.CALM_TALK)
         chatPlayer("And what does that have to do with the tokens?", facialExpression = FacialExpression.CONFUSED)
-        chatNpc("Oh, yes, the tokens. Everyone is frere to enter the contest we're running here, and the winners are rewarded with tokens which you can then trade in for my goods. If you want to know more, you should speak to Fiara.", npc = NPC, facialExpression = FacialExpression.CALM_TALK)
+        chatNpc("Oh, yes, the tokens. Everyone is free to enter the contest we're running here, and the winners are rewarded with tokens which you can then trade in for my goods. If you want to know more, you should speak to Fiara.", npc = NPC, facialExpression = FacialExpression.CALM_TALK)
         choice {
             say("I want to see what you're trading first.", FacialExpression.THINKING) {
                 FogRewards.open(player)
