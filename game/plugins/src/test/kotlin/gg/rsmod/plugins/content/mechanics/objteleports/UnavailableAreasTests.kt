@@ -36,7 +36,7 @@ class UnavailableAreasTests {
         assertTrue(!UnavailableAreas.isUnavailable(setOf(46936), 3809, 5276, 0), "46936 has a batch-6 route")
         assertTrue(UnavailableAreas.isUnavailable(setOf(31221), 2436, 5145, 0))
         assertTrue(UnavailableAreas.isUnavailable(setOf(99999, 64375), 3682, 3231, 0), "transform or base id both count")
-        assertEquals(10, UnavailableAreas.TILES.map { it.id }.toSet().size, "point 11 (log 17-12): 10 per-tile ids + 31221 on all unrouted tiles")
+        assertEquals(26, UnavailableAreas.TILES.map { it.id }.toSet().size, "point 11 (log 17-12) and 01-01-2027: 26 per-tile ids + 31221 on all unrouted tiles")
     }
 
     @Test
