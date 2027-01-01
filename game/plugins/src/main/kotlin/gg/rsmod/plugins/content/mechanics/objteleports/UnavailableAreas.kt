@@ -27,6 +27,11 @@ object UnavailableAreas {
         Objs.CHEST_55348 to "open",
     )
 
+    /** Scenery of something else we do not have: the seed vault of the Farming Guild, the altars of Arceuus. */
+    val OTHER_LOCS: Map<Int, String> = linkedMapOf(
+        69050 to "open", 69614 to "bind", 69616 to "bind", 69615 to "venerate",
+    )
+
     /**
      * SWEEP-LOCS-LADDERS 11/13 (same owner choice 09-12 'Nette melding geven'; praat-chat 17-12: apply it per TILE): 667-only
      * stairs and ladders that do not exist in OSRS (probe work/claude-scripts/probes/ladder_osrs_plek.py, OSRS cache 2686: no

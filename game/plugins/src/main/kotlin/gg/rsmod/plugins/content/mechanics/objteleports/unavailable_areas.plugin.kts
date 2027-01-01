@@ -15,3 +15,9 @@ UnavailableAreas.MINIGAME_LOCS.forEach { (id, option) ->
         player.message(UnavailableNpcs.MINIGAME)
     }
 }
+
+UnavailableAreas.OTHER_LOCS.forEach { (id, option) ->
+    on_obj_option(obj = id, option = option) {
+        player.message(UnavailableNpcs.OTHER)
+    }
+}

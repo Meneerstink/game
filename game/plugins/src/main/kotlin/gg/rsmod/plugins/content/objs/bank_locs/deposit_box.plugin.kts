@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.objs.bank_locs
 
 import gg.rsmod.game.fs.def.ObjectDef
+import gg.rsmod.plugins.content.inter.bank.Bank
 import gg.rsmod.plugins.content.inter.bank.openDepositBox
 
 /**
@@ -18,13 +19,13 @@ import gg.rsmod.plugins.content.inter.bank.openDepositBox
  * returns log piles, smelters, the Coin Collector, a food chute and the Trade wagon, none of which
  * are banking objects.
  *
- * Not bound here: object 39830's second option, `Deposit-all`. It is the only deposit box with one,
- * and it means "deposit the whole inventory without opening the screen", which is separate content.
+ * Object 39830 (Taverley Dungeon) is the only one with a second option, `Deposit-all`: the whole inventory goes to the bank without
+ * the screen. A `Deposit chest` is the same box in another coat.
  */
 
 world.definitions.getAllKeys(ObjectDef::class.java).forEach { obj ->
     val def = world.definitions.get(ObjectDef::class.java, obj)
-    if (!def.name.contains("deposit box", ignoreCase = true)) {
+    if (!def.name.contains("deposit box", ignoreCase = true) && !def.name.equals("deposit chest", ignoreCase = true)) {
         return@forEach
     }
     if (def.options.none { it.equals("Deposit", ignoreCase = true) }) {
@@ -32,5 +33,10 @@ world.definitions.getAllKeys(ObjectDef::class.java).forEach { obj ->
     }
     on_obj_option(obj = obj, option = "Deposit") {
         player.openDepositBox()
+    }
+    if (def.options.any { it.equals("Deposit-all", ignoreCase = true) }) {
+        on_obj_option(obj = obj, option = "Deposit-all") {
+            if (Bank.mayDeposit(player)) Bank.depositInventory(player)
+        }
     }
 }

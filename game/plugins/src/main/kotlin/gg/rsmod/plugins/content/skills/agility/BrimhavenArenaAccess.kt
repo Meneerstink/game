@@ -6,6 +6,9 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 
 object BrimhavenArenaAccess {
+    /** The owner left the arena out (23-12-2026): none of its obstacles or ticket dispensers work, so nobody pays 200 coins to get in. */
+    const val OPEN = false
+
     val entrance = Tile(2809, 3194, 0)
     val exit = Tile(2805, 9590, 3)
     private val paid = AttributeKey<Boolean>(persistenceKey = "brimhaven_arena_entry_paid")
