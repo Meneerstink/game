@@ -70,7 +70,9 @@ class PohObjectRouteTests {
             listOf(PlayerHouse.JEWELLERY_BOX, PlayerHouse.NEXUS).flatMap { base ->
                 DEFINITIONS.get(ObjectDef::class.java, base).transforms.orEmpty().filter { it >= 0 }.map { it to base }
             }.toMap()
-        shown.forEach { id ->
+        // 13199 stood only in the fixed chapel, which no house has since HUIS-LEEG-3112; the altars a player builds are 13179..13197.
+        assertEquals(setOf(PlayerHouse.Room.GARDEN), PlayerHouse.fixedCells(null).keys)
+        shown.filter { it != PlayerHouse.ALTAR }.forEach { id ->
             val def = DEFINITIONS.get(ObjectDef::class.java, id)
             def.options.forEachIndexed { slot, option ->
                 if (option.isNullOrBlank() || option.lowercase() == "examine") return@forEachIndexed
