@@ -16,6 +16,7 @@ import gg.rsmod.plugins.content.cmd.TestSpawnRegistry
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.mechanics.photo.PhotoBosses
 import gg.rsmod.plugins.content.quests.tab.DropSources
+import gg.rsmod.plugins.content.skills.slayer.SlayerSuperiors
 
 /**
  * ITEMTOOL-2712 (owner 27-12 "zorg er ook voor dat ik monsters kan spawnen in de item tool"): the Monsters tab of the Item Tool. Every monster
@@ -211,6 +212,8 @@ object AdminMonsters {
             "obor" to gg.rsmod.plugins.content.bosses.giants.GiantLairs.OBOR.arena.exit,
             "bryophyta" to gg.rsmod.plugins.content.bosses.giants.GiantLairs.BRYOPHYTA.arena.exit,
             "skotizo" to gg.rsmod.plugins.content.areas.kourend.catacombs.Skotizo.OUTSIDE,
+            "sarachnis" to gg.rsmod.plugins.content.areas.kourend.forthos.Sarachnis.OUTSIDE,
+            "nex" to gg.rsmod.plugins.content.areas.godwars.nex.NexEncounter.ENTRY_TILE,
         )
     }
 
@@ -248,9 +251,14 @@ object AdminMonsters {
         AdminItems.teleport(player, spot)
         AdminItems.tell(player, "Teleported to ${def.name}${if (places.size > 1) ", place ${at + 1} of ${places.size}: choose it again for the next place" else ""}.")
         if (isWyrm(def)) AdminItems.tell(player, "Investigate the mound and the ${def.name} comes up.")
+        if (comesFrom(def).isNotEmpty()) AdminItems.tell(player, "${def.name} only comes up now and then when these monsters are killed.")
     }
 
     private fun isWyrm(def: NpcDef) = def.id == Npcs.WILDYWYRM
+
+    /** The monsters a boss comes up from: a superior Slayer monster (Night beast: Dark beast) and the Revenant maledictus. */
+    private fun comesFrom(def: NpcDef): Collection<String> =
+        SlayerSuperiors.BY_ID[def.id]?.inferiors ?: if (def.name.trim().equals("revenant maledictus", ignoreCase = true)) listOf("revenant dragon") else emptyList()
 
     /**
      * Owner 1-1-2027 "mage arena 2 bosses kan ik ook niet komen": Porazdir, Derwen and Justiciar Zachariah only come for a player's own enchanted
@@ -293,7 +301,13 @@ object AdminMonsters {
         fun level(npc: Npc) = defs.get(NpcDef::class.java, npc.id).combatLevel
         return named.filter { it.id == def.id }.ifEmpty { named.filter { level(it) == def.combatLevel } }.ifEmpty { named }
             // Owner 1-1-2027 "wildy wyrm": it sleeps under the mounds.
-            .ifEmpty { if (isWyrm(def)) world.npcs.entries.filterNotNull().filter { it.id == Npcs.MOUND && it !in spawned } else emptyList() }.map { it.spawnTile }
+            .ifEmpty { if (isWyrm(def)) world.npcs.entries.filterNotNull().filter { it.id == Npcs.MOUND && it !in spawned } else emptyList() }
+            .ifEmpty {
+                val from = comesFrom(def)
+                if (from.isEmpty()) emptyList() else world.npcs.entries.filterNotNull().filter { npc ->
+                    npc.owner == null && npc !in spawned && defs.getNullable(NpcDef::class.java, npc.id)?.name?.trim()?.lowercase() in from && world.instanceAllocator.getMap(npc.spawnTile) == null
+                }
+            }.map { it.spawnTile }
     }
 
     /** One tile per group of [homes] that belong together, the largest group first: the one with the others closest around it. */
