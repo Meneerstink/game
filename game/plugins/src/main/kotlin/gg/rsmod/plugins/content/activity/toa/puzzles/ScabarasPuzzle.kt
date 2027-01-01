@@ -29,6 +29,9 @@ object ScabarasPuzzle {
         var closed = false
             private set
 
+        /** The plate to step on now, null while there is nothing to step on. */
+        val next: Int? get() = if (ready && !complete && !closed) order[cursor] else null
+
         fun show(sequence: List<Int>): Int? {
             if (closed || complete) return null
             require(sequence.isNotEmpty() && sequence.all { it in 0 until tiles })
@@ -60,6 +63,7 @@ object ScabarasPuzzle {
         var closed = false
             private set
         val complete: Boolean get() = cursor == order.size
+        val next: Int? get() = if (closed || complete) null else order[cursor]
         fun strike(obelisk: Int): Result {
             if (closed || complete || obelisk !in 0..4) return Result.IGNORED
             if (order[cursor] != obelisk) {
@@ -140,6 +144,29 @@ object ScabarasPuzzle {
             }
             return paths[target]
         }
+
+        /**
+         * TOA-COX-PUZZELHULP: the tiles to walk over to get exactly to [target], each next to the one before, from one of [starts] (the player's
+         * own tile when he is on the board). Null when no such walk is found.
+         */
+        fun walk(starts: List<Int>): List<Int>? {
+            if (closed || complete || total >= target) return null
+            fun worth(cell: Int) = if (cell in selected) 0 else values[cell]
+            fun search(cell: Int, left: Int, path: List<Int>, limit: Int, budget: IntArray): List<Int>? {
+                if (left == 0) return path
+                if (path.size >= limit || --budget[0] < 0) return null
+                return ((cell / 5 - 1)..(cell / 5 + 1)).flatMap { r -> ((cell % 5 - 1)..(cell % 5 + 1)).map { c -> r to c } }
+                    .filter { (r, c) -> r in 0..4 && c in 0..4 }.map { (r, c) -> r * 5 + c }
+                    .filter { it != cell && it !in path && worth(it) <= left }.sortedByDescending(::worth)
+                    .firstNotNullOfOrNull { search(it, left - worth(it), path + it, limit, budget) }
+            }
+            val left = target - total
+            for (limit in 1..12) for (start in starts) {
+                if (worth(start) > left) continue
+                search(start, left - worth(start), listOf(start), limit, intArrayOf(2000))?.let { return it }
+            }
+            return null
+        }
         fun close() { closed = true; selected.clear() }
     }
 
@@ -157,6 +184,16 @@ object ScabarasPuzzle {
         }
         val complete: Boolean get() = solved.size == 9
         fun matched(symbol: Int): Boolean = symbol in solved
+
+        /** The (board, cell) buttons to step on now: the partner of the chosen one, or both of a pair that is left. */
+        fun next(): List<Pair<Int, Int>> {
+            if (closed || complete) return emptyList()
+            for (board in 0..1) selected[board]?.let { cell ->
+                if (selected[1 - board] == null) return listOf(1 - board to boards[1 - board].indexOf(boards[board][cell]))
+            }
+            val symbol = boards[0].first { it !in solved }
+            return listOf(0 to boards[0].indexOf(symbol), 1 to boards[1].indexOf(symbol))
+        }
         fun activate(board: Int, cell: Int): Result {
             if (closed || complete || board !in 0..1 || cell !in 0..8) return Result.IGNORED
             val symbol = boards[board][cell]

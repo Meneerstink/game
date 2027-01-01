@@ -35,7 +35,7 @@ import kotlin.test.assertTrue
  * DOOD-HOUDEN-WENS A3 (nachtrun 06-12, owner: 'alleen live als ALLE dood- en dupe-tests groen'): the dupe ledger of a death over BOTH
  * players. Every item the victim carried, counted per id before the death, is afterwards found exactly once: with the victim
  * (inventory, equipment, bank), in his gravestone or Death's Office, or on the ground (the killer's loot / the grave's tile). Nothing
- * is created, nothing is kept twice, and a second execute of the same death changes nothing. Runs through the real resolver (the
+ * is created, nothing is kept twice, and a second execute of the same death changes nothing. Only the fifth of a PvP stack vanishes. Runs through the real resolver (the
  * owner's keep rules: pets, trinkets, kits, the Deadman's skull always kept; sigils lost) and the real executor.
  */
 class DeathDupeLedgerTests {
@@ -99,7 +99,11 @@ class DeathDupeLedgerTests {
             if (id in destroyed) {
                 assertTrue(now <= amount, "$context: item $id never grows ($amount -> $now)")
             } else {
-                assertEquals(amount, now, "$context skulled=$skulled: item $id exactly once after the death (ledger both players)")
+                // PVP-STAPELS-80-3012 (owner 30-12): one fifth of a stack lost to a player is gone, rounded down; one of a thing stays one.
+                val lost = amount - victim.inventory.getItemCount(id)
+                val gone = if (context == DeathContext.WILDERNESS_PVP && id == Items.COINS_995) lost * 20 / 100 else 0L
+                if (gone > 0) assertEquals(10_000L, gone, "the 50,000 coins of a skulled victim are all lost")
+                assertEquals(amount - gone, now, "$context skulled=$skulled: item $id exactly once after the death (ledger both players)")
             }
         }
         assertTrue(after.keys.all { it in before.keys || it == Items.COINS_995 }, "$context: no new items appear: ${after.keys - before.keys}")

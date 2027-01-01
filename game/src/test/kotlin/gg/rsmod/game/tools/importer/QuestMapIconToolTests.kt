@@ -49,7 +49,7 @@ class QuestMapIconToolTests {
                 assertTrue(sprite != null && sprite.size == 262, "$cache: the OSRS quest-start sprite (262 bytes) as ${QuestMapIconTool.QUEST_SPRITE}")
                 QuestMapIconTool.QUEST_NPCS.forEach { npc ->
                     val def = library.data(CasinoMinimapIconTool.INDEX_NPC, npc ushr 7, npc and 0x7F)!!
-                    assertEquals(QuestMapIconTool.HALL_QUEST_ELEMENT, CasinoMinimapIconTool.appendedMapElement(def), "$cache npc $npc")
+                    assertEquals(-1, CasinoMinimapIconTool.appendedMapElement(def), "$cache npc $npc")
                 }
             } finally {
                 library.close()

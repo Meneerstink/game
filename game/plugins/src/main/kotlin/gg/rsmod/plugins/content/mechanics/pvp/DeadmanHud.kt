@@ -11,6 +11,7 @@ import gg.rsmod.plugins.api.ext.isMulti
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.removeOption
 import gg.rsmod.plugins.api.ext.sendOption
+import gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaves
 
 /**
  * Deadman HUD - server side of the owner's reference screenshots ("deadmanmode vervijning",
@@ -77,6 +78,8 @@ object DeadmanHud {
     fun stateOf(player: Player): State =
         when {
             !AreaState.isDangerous(player.zoneTile()) -> State.GUARDED
+            // JAD-DMM-HUD (owner 1-1: "hij liet dangerous zien terwijl t daar safe is"): alone in the Fight Caves, a death there costs nothing.
+            FightCaves.inCave(player) -> State.GUARDED
             player.zoneTile().getWildernessLevel() > 0 -> State.WILDERNESS
             else -> State.DANGEROUS
         }

@@ -15,11 +15,12 @@ import gg.rsmod.plugins.content.activity.toa.*
 import gg.rsmod.plugins.content.combat.isEnvenomed
 import gg.rsmod.plugins.content.combat.isPoisoned
 import gg.rsmod.plugins.content.combat.venom
+import gg.rsmod.plugins.content.mechanics.hud.PuzzleHelp
 import gg.rsmod.plugins.content.combat.combatRaycast
 import gg.rsmod.plugins.content.activity.toa.puzzles.ApmekenPuzzle.Baboon
 
 /** Eight-wave room with owned actors/tasks and evidence-labelled defaults for the remaining T22 observations. */
-class ApmekenRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
+class ApmekenRoom(raid: ToaRaid) : ToaPuzzleRoom(raid), PuzzleHelp.Guide {
     val puzzle = ApmekenPuzzle<PlayerUID>(raid.roster.size)
     private var reference: ApmekenReferences.Profile? = null
     private data class Actor(val npc: Npc, val type: Baboon, var nextAttack: Int, val parent: Npc? = null,
@@ -39,6 +40,18 @@ class ApmekenRoom(raid: ToaRaid) : ToaPuzzleRoom(raid) {
         players.forEach { puzzle.enter(it.uid); viewers += it }
         drawSight()
         return true
+    }
+
+    override fun help(player: Player): List<PuzzleHelp.Mark> {
+        val task = puzzle.task ?: return emptyList()
+        val sites = task.remainingSites.filterValues { it > 0 }.keys
+        return when (task.type) {
+            ApmekenPuzzle.Action.PILLAR -> sites.map { PuzzleHelp.Mark(instance(PILLAR_FRONTS[it]), label = "Repair") }
+            ApmekenPuzzle.Action.VENT -> sites.map { PuzzleHelp.Mark(instance(VENTS[it]), label = "Pour") }
+            ApmekenPuzzle.Action.CORRUPTION ->
+                if (player.uid != puzzle.sight) emptyList()
+                else players.filter { it.uid in task.corrupted }.map { PuzzleHelp.Mark(it.tile, label = "Cleanse") }
+        }
     }
 
     override fun debugState(player: Player) = "apmeken tick=$tick wave=${puzzle.wave} alive=${puzzle.remaining} " +

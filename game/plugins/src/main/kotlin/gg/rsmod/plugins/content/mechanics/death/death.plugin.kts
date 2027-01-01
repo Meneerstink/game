@@ -147,12 +147,13 @@ fun resolveDeath(victim: Player) {
                 }
                 val droppedProtectedAmmo = QuiverDeathRules.stripProtected(victim, result)
                 converted += PvpDeathBreakables.stripProtectedEther(victim, result)
-                converted += droppedLostAmmo + droppedProtectedAmmo
+                converted += droppedProtectedAmmo
                 // Audit X-01: a beast of burden's cargo is unprotected PvP loot, not a free Death's Domain batch (taken above).
-                converted += cargo
-                converted += casinoCoins(victim)
-                converted += revenantFeeCoins
-                converted
+                DeathExecutor.ExtraPvpLoot.of(
+                    lost = droppedLostAmmo + cargo + casinoCoins(victim),
+                    converted = converted,
+                    fees = revenantFeeCoins,
+                )
             },
             // Owner 2026-09-26: on a PvM death the beast of burden's cargo goes to the gravestone with everything else - taken
             // here, before the gravestone is filled, not afterwards by the familiar's despawn. N503 D17: an upgraded pet keeps what

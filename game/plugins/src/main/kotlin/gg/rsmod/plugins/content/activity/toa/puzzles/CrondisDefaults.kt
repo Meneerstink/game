@@ -12,8 +12,8 @@ object CrondisDefaults {
     fun reference(): ToaPuzzleReferences.Crondis = ToaPuzzleReferences.Crondis(
         containerTiles = evidence(listOf(Tile(3941, 5284), Tile(3941, 5276)),
             "ONZEKER T18: Strategies791 northern container;40-loc15698 palm/bush-free NE/SE approach, exact ground spawn needs client comparison"),
-        refillCycles = evidence(listOf(12, 10, 8, 6, 5, 4, 3, 2),
-            "ONZEKER T18: Waterfall8Sep2022 change and Strategies787 team-size-dependent refill; provisional decreasing1..8-player table"),
+        refillCycles = evidence(listOf(7, 6, 5, 4, 4, 3, 3, 2),
+            "TOA-COX-PUZZELHULP (owner 1-1, easier puzzles): solo 4 seconds instead of 7. ONZEKER T18: Waterfall8Sep2022 change and Strategies787 team-size-dependent refill; provisional decreasing1..8-player table"),
         fillSequence = evidence(832, "ONZEKER T18: RuneLite HUMAN_PICKUPTABLE832, nearest existing reach animation for filling"),
         pourSequence = evidence(2293, "ONZEKER T18: RuneLite FARMING_WATERING2293, same watering action; container-specific sequence unproven"),
         showWaterPercent = evidence({ player, percent -> player.message("$percent%") },

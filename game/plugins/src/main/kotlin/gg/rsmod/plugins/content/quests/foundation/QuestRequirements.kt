@@ -21,8 +21,9 @@ class QuestRequirements(
     val questPoints: Int = 0,
     val extra: List<String> = emptyList(),
     val boostable: Set<Int> = emptySet(),
+    val rfdAwowogei: Boolean = false,
 ) {
-    val isEmpty: Boolean get() = skills.isEmpty() && quests.isEmpty() && questPoints <= 0 && extra.isEmpty()
+    val isEmpty: Boolean get() = skills.isEmpty() && quests.isEmpty() && questPoints <= 0 && extra.isEmpty() && !rfdAwowogei
 
     /** One requirement as the player reads it: the [text] and whether [met]. */
     class Line(val text: String, val met: Boolean, val blocking: Boolean = true)
@@ -44,6 +45,8 @@ class QuestRequirements(
                 else QuestStatus.state(player, entry.slot) == QuestStatus.State.COMPLETED
             out += Line(name, met)
         }
+        // In 78legacy the Awowogei part is the seventh indexed RFD subquest.
+        if (rfdAwowogei) out += Line("Recipe for Disaster (Freeing King Awowogei)", QuestBrackets.rfdSubquests(player) >= 7)
         if (questPoints > 0) out += Line("$questPoints Quest points", QuestStatus.points(player) >= questPoints)
         extra.forEach { out += Line(it, true, blocking = false) }
         return out
@@ -70,6 +73,7 @@ class QuestRequirements(
         val parts = mutableListOf<String>()
         skills.forEach { (skill, level) -> parts += "$level ${Skills.getSkillName(world, skill)}" }
         parts += quests
+        if (rfdAwowogei) parts += "Recipe for Disaster (Freeing King Awowogei)"
         if (questPoints > 0) parts += "$questPoints QP"
         return if (parts.isEmpty()) "No requirements" else parts.joinToString(", ")
     }

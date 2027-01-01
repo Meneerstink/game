@@ -313,7 +313,10 @@ object DropViewer {
 
     private fun size(player: Player, npc: Int) = player.world.definitions.getNullable(gg.rsmod.game.fs.def.NpcDef::class.java, npc)?.size ?: 1
 
-    fun headZoom(player: Player, npc: Int): Int = HEAD_BASE + HEAD_PER * (size(player, npc) - 1)
+    /** VORKATH-DROPFOTO (owner 1-1): from further away the client draws nothing (its far plane), and a 7 x 7 npc came out at 8100. */
+    private const val HEAD_MAX = 5000
+
+    fun headZoom(player: Player, npc: Int): Int = minOf(HEAD_MAX, HEAD_BASE + HEAD_PER * (size(player, npc) - 1))
 
     // ------------------------------------------------------------------ the entry page
 

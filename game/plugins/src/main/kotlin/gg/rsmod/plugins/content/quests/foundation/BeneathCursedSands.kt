@@ -37,6 +37,12 @@ object BeneathCursedSands : ShortQuest(
     startPlace = "her stall in Sophanem",
     startLocation = SOPHANEM_STALL,
 ) {
+    // OSRS Wiki: Beneath Cursed Sands requirements.
+    override val needs = QuestRequirements(
+        skills = listOf(Skills.AGILITY to 62, Skills.CRAFTING to 55, Skills.FIREMAKING to 55),
+        quests = listOf("Contact!"),
+    )
+
     /** OSRS Wiki infobox: Recommended 85 Combat. */
     override val recommendation = Recommendation.combat(85)
 

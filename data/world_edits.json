@@ -9002,6 +9002,7 @@
     {"op": "npc_remove", "id": 4511, "x": 3158, "z": 3488, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2026-12-31): Oneiromancer stands only at the original start place", "group": 766},
     {"op": "npc_remove", "id": 1918, "x": 3156, "z": 3490, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2026-12-31): Archaeologist stands only at the original start place", "group": 767},
     {"op": "npc_remove", "id": 670, "x": 3166, "z": 3497, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2026-12-31): King Narnode stands only at the original start place", "group": 768},
-    {"op": "npc_remove", "id": 5110, "x": 3163, "z": 3497, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2026-12-31): Aleck stands only at the original start place", "group": 769}
+    {"op": "npc_remove", "id": 5110, "x": 3163, "z": 3497, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2026-12-31): Aleck stands only at the original start place", "group": 769},
+    {"op": "npc_remove", "id": 5198, "x": 3163, "z": 3486, "level": 1, "type": 10, "rot": 0, "note": "QUEST-NPCS-STARTPLEK (owner 2027-01-01): Ava stands only in Draynor Manor", "group": 770}
   ]
 }

@@ -86,6 +86,7 @@ import gg.rsmod.plugins.content.skills.summoning.FAMILIAR_LIFETIME_TIMER
 import gg.rsmod.plugins.content.skills.summoning.Familiar
 import gg.rsmod.plugins.content.skills.summoning.FamiliarAssistMode
 import gg.rsmod.plugins.content.skills.summoning.FamiliarCapabilityTable
+import gg.rsmod.plugins.content.skills.summoning.FightingPet
 import gg.rsmod.plugins.content.skills.summoning.PetFilm
 import gg.rsmod.plugins.content.skills.summoning.Pets
 import gg.rsmod.plugins.content.skills.summoning.SummoningCombatDefinitions
@@ -151,7 +152,7 @@ object PhotoStudio {
     private const val CAST_RADIUS = 9
 
     /** Per-bot orders of the panel that a ready-made scene remembers. */
-    private val KEPT_ORDERS = setOf("skull", "keys", "overhead", "spell", "specials", "nofollower", "follower", "tier", "random", "copy", "preset", "unequip")
+    private val KEPT_ORDERS = setOf("skull", "keys", "overhead", "spell", "specials", "nofollower", "follower", "battlepet", "tier", "random", "copy", "preset", "unequip")
     /** A staged fight goes on: it never dies, and below a quarter it gets this many Hitpoints back (not God mode: the hits still show). */
     private val STAGED = AttributeKey<Int>()
     /** Strolls this far around its spot, also when the "Walk around" switch is off. */
@@ -516,6 +517,14 @@ object PhotoStudio {
     internal fun setFollower(actor: Player, npcId: Int) {
         clearFollower(actor)
         if (npcId < 0 || actor.world.definitions.getNullable(NpcDef::class.java, npcId) == null) return
+        // FOTOBOTS-PETS (owner 1-1): a battle pet comes out as a player's does, so it fights along with its bot.
+        Pets.comeWith(actor, npcId)?.let { pet ->
+            pet.attr[PHOTO_ACTOR_ATTR] = true
+            pet.attr[DAMAGE_CREDIT_ATTR] = WeakReference(actor)
+            pet.hitModifier = actor.hitModifier
+            actor.attr[FOLLOWER] = pet
+            return
+        }
         val npc = Npc(actor, npcId, Familiar.placementTile(actor, npcId), actor.world)
         npc.publicOwner = true
         npc.ignoresEntityCollision = true
@@ -543,6 +552,14 @@ object PhotoStudio {
         }
     }
 
+    /** FOTOBOTS-PETS: the battle pet called [key] ("random" = one of them) for [actor]; false when there is none. */
+    internal fun setBattlePet(actor: Player, key: String): Boolean {
+        val pets = FightingPet.ALL.filter { it.variant != null }
+        val pet = if (key == "random") pets.randomOrNull() else pets.firstOrNull { it.key.equals(key, ignoreCase = true) }
+        setFollower(actor, pet?.variant?.npc ?: return false)
+        return true
+    }
+
     internal fun setFamiliarFights(actor: Player, on: Boolean) {
         if (on) actor.attr.remove(PEACEFUL_FAMILIAR) else actor.attr[PEACEFUL_FAMILIAR] = true
         actor.attr[FOLLOWER]?.takeIf { actor.world.npcs.contains(it) }?.let { wakeFamiliar(actor, it) }
@@ -556,6 +573,7 @@ object PhotoStudio {
         actor.attr.remove(FOLLOWER)
         actor.attr.remove(FAMILIAR_ATTR)
         actor.timers.remove(FAMILIAR_LIFETIME_TIMER)
+        if (Pets.leave(actor, npc)) return
         if (actor.world.npcs.contains(npc)) actor.world.remove(npc)
     }
 
@@ -593,7 +611,7 @@ object PhotoStudio {
         }
         // A fighting familiar is followed up by the engine itself (Familiar.tick).
         actor.attr[FOLLOWER]?.let { npc ->
-            if (actor.world.npcs.contains(npc) && actor.isAlive() && actor.attr[FAMILIAR_ATTR]?.get() !== npc) Familiar.follow(actor, npc)
+            if (actor.world.npcs.contains(npc) && actor.isAlive() && actor.attr[FAMILIAR_ATTR]?.get() !== npc && Pets.current(actor) !== npc) Familiar.follow(actor, npc)
         }
         // The energy is full again for every attack; an instant special (no target) only goes off with the button.
         if (actor.attr[SPEC_ALWAYS] == true && actor.getCombatTarget() != null && hasSpecial(actor) &&
@@ -1459,13 +1477,13 @@ object PhotoStudio {
             "spawn" -> {
                 val want = (args.getOrNull(1)?.toIntOrNull() ?: 1).coerceIn(1, MAX_ACTORS)
                 // FOTOSTUDIO-DMM-DRUKTE: "spawn <n> <tier|mix> <budget|mix>"; without a tier the old gear presets.
-                spawn(player, scene, minOf(want, scene.remaining), args.getOrNull(2), args.getOrNull(3))
+                spawn(player, scene, minOf(want, scene.remaining), args.getOrNull(2), args.getOrNull(3), battlePet = args.getOrNull(4))
             }
             "crowd" -> crowdUp(player, scene)
             // FOTOTOOL-BOTVARIATIE-1812: "random <n> [tier] [budget]" = n bots, each its own gear, look, follower and overhead (no keys since FOTOTOOL2-1812).
             "random" -> {
                 val want = (args.getOrNull(1)?.toIntOrNull() ?: 5).coerceIn(1, MAX_ACTORS)
-                spawn(player, scene, minOf(want, scene.remaining), args.getOrNull(2) ?: "mix", args.getOrNull(3) ?: "mix", spread = true)
+                spawn(player, scene, minOf(want, scene.remaining), args.getOrNull(2) ?: "mix", args.getOrNull(3) ?: "mix", spread = true, battlePet = args.getOrNull(4))
             }
             "randomall" -> {
                 scene.actors.forEach { randomize(it, args.getOrNull(1), args.getOrNull(2)) }
@@ -1706,6 +1724,7 @@ object PhotoStudio {
                         if (npcId != null) setFollower(actor, npcId) else { player.closeModalInterface(); player.queue { followerMenu(player, actor) } }
                     }
                     "attackbot" -> botArg(scene, rest.getOrNull(1))?.takeIf { it !== actor }?.let { startAttack(player, scene, actor, it) }
+                    "battlepet" -> rest.getOrNull(1)?.let { setBattlePet(actor, it) }
                     "nofollower" -> clearFollower(actor)
                     // FOTOTOOL4-2512 (owner 'per bot instellen welke spell z casten'): "spell <NAME|off>", "special" once, "specials on|off".
                     "spell" -> setSpell(actor, rest.getOrNull(1))
@@ -1913,7 +1932,7 @@ object PhotoStudio {
      * [dress] false = a bare bot for a saved scene/bot that dresses it itself.
      */
     private fun spawn(player: Player, scene: Scene, pick: Int, tierKey: String? = null, budgetKey: String? = null, spread: Boolean = false,
-        dress: Boolean = true, fixedName: String? = null): List<Client> {
+        dress: Boolean = true, fixedName: String? = null, battlePet: String? = null): List<Client> {
         if (pick <= 0) {
             player.message("The scene already has $MAX_ACTORS photo bots.")
             return emptyList()
@@ -1948,6 +1967,7 @@ object PhotoStudio {
             actor.teleportTo(tile)
             actor.attr[ANCHOR] = tile
             actor.faceTile(player.tile)
+            battlePet?.let { setBattlePet(actor, it) }
         }
         pushRoster(scene)
         if (dress) player.message("${made.size} photo bot(s) ready.")

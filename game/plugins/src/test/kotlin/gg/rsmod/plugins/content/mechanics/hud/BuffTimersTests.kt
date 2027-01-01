@@ -132,7 +132,8 @@ class BuffTimersTests {
 
     @Test
     fun `every buff running at once fits one message`() {
-        val payload = BuffTimers.payload(IntArray(BuffTimers.Buff.values().size) { 3000 })
+        // A cannon stands or is broken, never both.
+        val payload = BuffTimers.payload(IntArray(BuffTimers.Buff.values().size) { if (BuffTimers.Buff.values()[it] == BuffTimers.Buff.CANNON_REPAIR) 0 else 3000 })
         assertTrue(payload.length <= 235, "${payload.length} characters")
     }
 

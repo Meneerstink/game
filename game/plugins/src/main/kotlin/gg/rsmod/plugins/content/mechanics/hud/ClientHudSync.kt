@@ -81,6 +81,7 @@ object ClientHudSync {
         gg.rsmod.plugins.content.mechanics.prayer.ProtectItemDisabled.resetSent(player) // DOOD-HOUDEN-WENS/06
         ItemChargeHud.reset(player) // RUNELITE-PLUGINS-12/24
         BuffTimers.reset(player) // RUNELITE-GELIJK-1212/13
+        PuzzleHelp.reset(player)
     }
 
     /** The crown on the line the player types on (owner 2026-12-26: "voor de naam ook kroontje"), at login and when his tier changes. */
@@ -156,6 +157,8 @@ object ClientHudSync {
         ItemChargeHud.sync(player)
         // RUNELITE-GELIJK-1212/13: the other Timers & Buffs (potions, spells, raid supplies, Fight Caves ...).
         BuffTimers.sync(player)
+        // TOA-COX-PUZZELHULP: the next step of a raid puzzle.
+        PuzzleHelp.sync(player)
     }
 
     /**

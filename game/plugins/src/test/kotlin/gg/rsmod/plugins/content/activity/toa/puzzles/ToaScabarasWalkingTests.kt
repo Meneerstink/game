@@ -101,7 +101,7 @@ class ToaScabarasWalkingTests {
                                     if (shown != null && shown != previous) observed += layout.memoryTiles.indexOf(shown)
                                     previous = shown
                                 }
-                                assertEquals(5, observed.size, "a player must actually see all five flashes")
+                                assertEquals(3, observed.size, "a player must actually see all three flashes")
                                 for (cell in observed) walking.walk(player, layout.memoryTiles[cell], layout.memoryTiles.toSet())
                             }
                             Kind.LIGHTS -> {

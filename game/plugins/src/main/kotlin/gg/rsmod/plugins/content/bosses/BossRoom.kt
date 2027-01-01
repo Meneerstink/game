@@ -36,13 +36,16 @@ class BossRoom(
         val inside = players(world)
         val running = fight
         if (running != null) {
-            if (inside.isEmpty()) {
+            // CERBERUS-QUICKPASS (owner 1-1: "ik deed quick pass bij cerberus om wegg tegaan maar hij bleef me attacken"): OSRS Wiki "If no players
+            // are in her chamber, she will return to her idle stance, fully restoring all lost hitpoints". Who is back where a fight does not
+            // start ([starts]) has left the chamber.
+            if (inside.none { starts(it.tile) }) {
                 empty()
                 settling = true
                 rest(world)
                 return
             }
-            if (running.handsOver && inside.none { it === running.player }) running.player = inside.first()
+            if (running.handsOver && inside.none { it === running.player && starts(it.tile) }) running.player = inside.first { starts(it.tile) }
             running.cycle()
             return
         }

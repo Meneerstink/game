@@ -217,12 +217,15 @@ object PetCompanions {
         return beside(collision, target, size).take(SKELETONS).ifEmpty { listOf(target) }
     }
 
-    /** The free tiles round [target], the corners too. */
+    /**
+     * The free tiles round [target], the corners too. Of a big enemy the middle of each side (PET-SKELETTEN, owner 1-1, at the King Black Dragon: "soms
+     * kijkt 1 ander kant op"): at its south-west corner they looked past it, each another way.
+     */
     private fun around(
         collision: CollisionManager,
         target: Tile,
         size: Int,
-    ): List<Tile> = AROUND.map { (x, z) -> target.transform(if (x > 0) size else x, if (z > 0) size else z) }.filter { !collision.isClipped(it) }
+    ): List<Tile> = AROUND.map { (x, z) -> target.transform(if (x > 0) size else if (x == 0) (size - 1) / 2 else x, if (z > 0) size else if (z == 0) (size - 1) / 2 else z) }.filter { !collision.isClipped(it) }
 
     /** Every tile beside [target] to hit him from, or where there is none every free one near him. */
     private fun beside(
@@ -250,12 +253,15 @@ object PetCompanions {
         }
     }
 
-    /** PETWENS-2912: every so many ticks they all swing, and this many times; then they fall apart. */
+    /**
+     * PETWENS-2912: every so many ticks they all swing, and this many times; then they fall apart. PET-SKELETTEN (owner 1-1: "ze verdwijnen te snel"):
+     * they fight for half a minute; the swings that can hurt stay the same three ([raise]).
+     */
     internal const val SKELETON_SPEED = 4
-    internal const val SKELETON_SWINGS = 4
+    internal const val SKELETON_SWINGS = 12
 
     /** An enemy who keeps running is never beside them: after this many ticks they give up. */
-    internal const val SKELETON_STAYS = 30
+    internal const val SKELETON_STAYS = 50
 
     /** Further away than this from their enemy they have lost him. */
     internal const val SKELETON_LOST = 10
@@ -299,6 +305,8 @@ object PetCompanions {
         val risen = graves(world.collision, target.tile, size).map { decoration(owner, id, it) }
         risen.forEach {
             it.smartPathfinding = true
+            // Npc.cycle drops the facing of whoever is more than a tile from the south-west corner: beside a big monster that was most of them.
+            it.attr[gg.rsmod.game.model.attr.HOLD_FACING_ATTR] = true
             world.spawn(it)
             it.facePawn(target)
             it.animate(PetShapes.motion("skeleton_rise") ?: -1, priority = true)

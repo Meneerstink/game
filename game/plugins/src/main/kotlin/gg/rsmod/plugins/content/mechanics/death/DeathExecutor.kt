@@ -8,6 +8,7 @@ import gg.rsmod.game.model.entity.GroundItem
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.service.log.LoggerService
+import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.getWildernessLevel
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.refreshBonuses
@@ -25,6 +26,20 @@ import gg.rsmod.plugins.api.ext.refreshBonuses
  * inventory is never partially mutated before the full result is known.
  */
 object DeathExecutor {
+    /**
+     * What a PvP death hands out beside the lost slots. [lost] are the victim's own stacks and lose the same fifth ([afterLoss]);
+     * [compensation] are coins the server pays for a broken or lost item or a fee, no stack of the victim, so they stay whole.
+     */
+    data class ExtraPvpLoot(val lost: List<Item> = emptyList(), val compensation: List<Item> = emptyList()) {
+        companion object {
+            /** [converted] mixes both: its coins are payments, the rest came out of an item (pouch runes, darts, scales, ether, scrolls). */
+            fun of(lost: List<Item>, converted: List<Item>, fees: List<Item> = emptyList()): ExtraPvpLoot {
+                val (coins, stacks) = converted.partition { it.id == Items.COINS_995 }
+                return ExtraPvpLoot(lost = lost + stacks, compensation = coins + fees)
+            }
+        }
+    }
+
     /**
      * @return
      * `true` if this call actually performed the loot/recovery transfer,
@@ -45,7 +60,7 @@ object DeathExecutor {
         world: World,
         result: DeathResolutionResult,
         logger: LoggerService? = null,
-        extraPvpLoot: () -> List<Item> = { emptyList() },
+        extraPvpLoot: () -> ExtraPvpLoot = { ExtraPvpLoot() },
         graveTile: Tile = result.victim.tile,
         extraPvmItems: () -> List<Item> = { emptyList() },
     ): Boolean {
@@ -70,6 +85,7 @@ object DeathExecutor {
                 DeathContext.PVM_SAFE -> result.itemRisk.lost
             }
 
+        val removed = mutableListOf<DeathSlotItem>()
         var removedEquipment = false
         // Deadman emblems actually taken from the victim by this death (only these may reach the killer - no dupes).
         val removedEmblemTiers = mutableListOf<Int>()
@@ -86,6 +102,8 @@ object DeathExecutor {
             // lost AMOUNT and leave the kept remainder in place rather than clearing the slot.
             val current = container[slotItem.slot]
             if (current?.id == slotItem.item.id) {
+                val amount = minOf(current.amount, slotItem.item.amount)
+                removed += slotItem.copy(item = Item(current, amount))
                 container[slotItem.slot] =
                     if (current.amount > slotItem.item.amount) Item(current, current.amount - slotItem.item.amount) else null
                 if (slotItem.source == DeathContainerSource.EQUIPMENT) {
@@ -120,12 +138,14 @@ object DeathExecutor {
             // plan in ONE call, so a kill produces a loot key or ground loot - never both, unless the
             // killer already holds the maximum number of keys.
             DeathContext.WILDERNESS_PVP -> {
-                val converted = extraPvpLoot().filterNot { DeathRules.destroyInWilderness(victim, it.id) }
+                val extra = extraPvpLoot()
+                val extraLost = extra.lost.filterNot { DeathRules.destroyInWilderness(victim, it.id) }
+                val compensation = extra.compensation.filterNot { DeathRules.destroyInWilderness(victim, it.id) }
                 // Deadman emblems never become loot-key or ground loot: DeadmanEmblem hands them to the killer. Without a player
                 // killer (a guard, a monster in a dangerous zone) the Archaic emblem is destroyed too (N359), never ground loot.
                 if (result.killer == null) destroyEmblems(victim, toRemove.filter { DeathRules.isEmblem(it.item.id) && !gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem.isEmblem(it.item.id) })
                 val loot =
-                    toRemove.filterNot {
+                    removed.filterNot {
                         gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem.isEmblem(it.item.id) || (result.killer == null && DeathRules.isEmblem(it.item.id)) ||
                             DeathRules.destroyInWilderness(victim, it.item.id)
                     }
@@ -134,9 +154,9 @@ object DeathExecutor {
                 // the victim's lost keys. Read before the key plan clears them.
                 val keyLoot = loot.filter { keys.isKey(it.item.id) }.flatMap { keys.slotItems(victim, keys.keyIndex(it.item.id)) }
                 val stacks = loot.filterNot { keys.isKey(it.item.id) }.map { it.item }
-                val risk = gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem.riskValue(world, stacks + converted + keyLoot)
+                val risk = gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem.riskValue(world, stacks + extraLost + compensation + keyLoot)
                 gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem.onPvpDeath(world, victim, result.killer, removedEmblemTiers, risk)
-                spawnPvpLoot(world, result, loot, converted, logger)
+                spawnPvpLoot(world, result, loot.map { it.item } + extraLost, compensation, logger)
             }
             DeathContext.PVM_SAFE -> {
                 gg.rsmod.plugins.content.mechanics.pvp.LootKeys.removeKeys(victim, lostKeys.map { it.item.id })
@@ -204,15 +224,30 @@ object DeathExecutor {
         }
     }
 
+    /**
+     * Owner 30-12: "de killer krijgt 80 procent, 20 procent verdwijnt". One fifth of a lost stack, rounded down, is gone for good (1 to
+     * 4 pieces go to the killer whole). Emblems, loot keys, blood money and items that do not stack are left as they are.
+     */
+    internal fun afterLoss(world: World, item: Item): Item =
+        if (item.amount < 5 || DeathRules.isEmblem(item.id) ||
+            gg.rsmod.plugins.content.mechanics.pvp.LootKeys.isKey(item.id) ||
+            item.id == Items.DMM2_BLOOD_MONEY_OSRS_13307 || !DeathStorage.stackable(world.definitions, item.id)
+        ) {
+            item
+        } else {
+            Item(item, item.amount - (item.amount.toLong() * 20 / 100).toInt())
+        }
+
     private fun spawnPvpLoot(
         world: World,
         result: DeathResolutionResult,
-        lost: List<DeathSlotItem>,
-        converted: List<Item>,
+        lost: List<Item>,
+        compensation: List<Item>,
         logger: LoggerService?,
     ) {
         val victim = result.victim
-        val lostItems = lost.map { it.item } + converted
+        val loot = if (result.killer == null) lost else lost.map { afterLoss(world, it) }
+        val lostItems = loot + compensation
         if (lostItems.isEmpty()) return
         // No gravestone and no GP printing for Wilderness/PvP deaths - the
         // ground loot itself is the entire PK reward, unless loot keys take it (RCV-012 decision 3b).

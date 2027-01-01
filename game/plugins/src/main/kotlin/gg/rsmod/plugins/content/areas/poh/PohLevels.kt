@@ -271,14 +271,32 @@ object PohLevels {
         player: Player,
         door: GameObject,
     ) {
-        val across =
-            when (door.rot and 3) {
-                0 -> door.tile.transform(-1, 0)
-                1 -> door.tile.transform(0, 1)
-                2 -> door.tile.transform(1, 0)
-                else -> door.tile.transform(0, -1)
-            }
         player.playSound(Sfx.DOOR_OPEN)
-        player.moveTo(if (player.tile == door.tile) across else door.tile)
+        player.moveTo(throughDoor(player.tile, door.tile, door.rot))
+    }
+
+    /**
+     * The tile on the other side of a door on the edge of [door] ([rot] 0 west, 1 north, 2 east, 3 south) for someone at [from], also when he
+     * clicked it from beside that tile (POH-DUNGEON-NAKIJKEN 1-1: the first click only put him in front of the door).
+     */
+    internal fun throughDoor(
+        from: Tile,
+        door: Tile,
+        rot: Int,
+    ): Tile {
+        val inside =
+            when (rot and 3) {
+                0 -> from.x >= door.x
+                1 -> from.z <= door.z
+                2 -> from.x <= door.x
+                else -> from.z >= door.z
+            }
+        if (!inside) return door
+        return when (rot and 3) {
+            0 -> door.transform(-1, 0)
+            1 -> door.transform(0, 1)
+            2 -> door.transform(1, 0)
+            else -> door.transform(0, -1)
+        }
     }
 }

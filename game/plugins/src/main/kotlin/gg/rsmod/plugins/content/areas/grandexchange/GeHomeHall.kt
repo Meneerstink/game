@@ -13,7 +13,7 @@ import gg.rsmod.plugins.api.cfg.Npcs
  * Owner 2026-09-27 ("richt hem professioneel in"): the ground floor holds the services, one theme per marble corner -
  * south-east "death and repair" (Death's Domain, Bob, a deposit box), south-west "skills" (the Skilling Basement, Max,
  * Kuradal, the Wise Old Man, Pikkupstix), north-west "PvP" (Skully, the Quartermaster, Perdu, the Breach Trader,
- * Mandrith), north-east "stores" (Loyalty, Donator and Deadman Store, Ava, Aleck).
+ * Mandrith), north-east "stores" (Loyalty, Donator and Deadman Store).
  * The quest npcs (Archaeologist, Oneiromancer, Azzanadra, Aleck, King Narnode) left on 2026-12-31 for their own places in the world. The arms of the carpet cross stay free. The first upper
  * floor (level 1) is the lounge with the thrones and King Narnode. The second upper floor (level 2, owner 2026-09-27: "bouw
  * een extra verdieping") has three rooms: the casino in the big middle room (four card tables, each with its dealer and a
@@ -54,7 +54,7 @@ object GeHomeHall {
             Npcs.BOB to 1,
             Npcs.MAX to 1, Npcs.KURADAL_9085 to 1, Npcs.WISE_OLD_MAN to 1, Npcs.PIKKUPSTIX to 1,
             QUARTERMASTER to 1, Npcs.PERDU to 1, Npcs.MANDRITH to 1,
-            DONATOR_STORE to 1, DEADMAN_STORE to 1, Npcs.AVA to 1,
+            DONATOR_STORE to 1, DEADMAN_STORE to 1,
         ) + CASINO_DEALERS.associateWith { 1 }
 
     /** Npcs that left the hall for good (owner: claim-only npcs, the penguins, Sir Tiffy and the Tool Leprechaun). */
@@ -66,7 +66,7 @@ object GeHomeHall {
             // DMM2 (live 2026-11-18): the Breach Trader is retired (world_edits.json npc_remove 14478) - Nigel + Deadman Points replace him.
             BREACH_TRADER,
             // Owner 2026-12-31 (QUEST-NPCS-STARTPLEK): every quest npc stands at its original start place, never in the hall.
-            Npcs.ARCHAEOLOGIST, Npcs.ONEIROMANCER, Npcs.AZZANADRA, Npcs.ALECK, Npcs.KING_NARNODE_SHAREEN,
+            Npcs.ARCHAEOLOGIST, Npcs.ONEIROMANCER, Npcs.AZZANADRA, Npcs.ALECK, Npcs.KING_NARNODE_SHAREEN, Npcs.AVA,
         )
 
     /**

@@ -14,6 +14,7 @@ import gg.rsmod.plugins.content.activity.cox.CoxPotions
 import gg.rsmod.plugins.content.activity.toa.ToaConsumables
 import gg.rsmod.plugins.content.areas.godwars.GodWars
 import gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaves
+import gg.rsmod.plugins.content.items.cannon.DwarfMultiCannon
 import gg.rsmod.plugins.content.items.osrs.Burns
 import gg.rsmod.plugins.content.items.osrs.DragonfireBlast
 import gg.rsmod.plugins.content.items.osrs.StaffOfTheDead
@@ -29,7 +30,7 @@ import gg.rsmod.plugins.content.mechanics.deadman.items.DmmItems
  * icon, the text and the setting of each [Buff.key].
  *
  * RuneLite timers without a state here, so without a setting either: Abyssal Sire, Fortis Colosseum, Moons of Peril, Scurrius,
- * tormented demon buffs and moonlight potion (content this server does not have), dwarf cannon, Farmer's affinity (Puro-Puro), the
+ * tormented demon buffs and moonlight potion (content this server does not have), Farmer's affinity (Puro-Puro), the
  * Arceuus spells, Heal Group (no cooldown here) and the divine potions (removed by the owner, RemovedPotions).
  */
 object BuffTimers {
@@ -49,6 +50,9 @@ object BuffTimers {
         STAMINA("sta", value = { left(it, StaminaPotions.STAMINA_TIMER) }),
         ANTIFIRE("af", value = { left(it, ANTIFIRE_TIMER) }),
         SUPER_ANTIFIRE("saf", value = { left(it, SUPER_ANTIFIRE_TIMER) }),
+        // RuneLite starts the first at every part that is added and at a repair, the second when the cannon breaks.
+        CANNON("can", value = { DwarfMultiCannon.ticksToBreak(it) }),
+        CANNON_REPAIR("canr", value = { DwarfMultiCannon.ticksToDecay(it) }),
         MAGIC_IMBUE("imb", value = { left(it, BuffTimers.MAGIC_IMBUE) }),
         IMBUED_HEART("heart", value = { left(it, DmmItems.HEART_COOLDOWN) }),
         OVERLOAD("ovl", value = { CoxPotions.overloadTicks(it) }),

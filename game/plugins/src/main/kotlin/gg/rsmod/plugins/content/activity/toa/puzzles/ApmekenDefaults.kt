@@ -11,6 +11,8 @@ import kotlin.math.ceil
 /** Wiki/cache facts with explicit ONZEKER profiles for T01/T02/T22 (Claude07Nov01:5x: supply playable values, never an empty room). */
 object ApmekenDefaults {
     private fun <T> e(value: T, source: String) = ToaPuzzleReferences.Evidence(value, source)
+    /** TOA-COX-PUZZELHULP (owner 1-1, easier puzzles): 12 seconds for a task instead of 8. */
+    private const val TASK_CYCLES = 20
     private val sight = hashMapOf<Player, gg.rsmod.game.model.PlayerUID?>()
     private val corrupted = hashMapOf<Player, Set<Player>>()
     /** The six baboon spawn points: LlemonDuck ApmekenWaveOverlay SPAWN_POINTS (region x/y 24/32/40 x 40/24, read from the real OSRS
@@ -31,8 +33,8 @@ object ApmekenDefaults {
         chooseSight = e({ players -> players.random() }, "ONZEKER T22: Strategies1296 random Sight transfer; uniform among active entrants"),
         chooseTarget = e({ npc, players, type -> if (type == Baboon.VOLATILE) players.random() else players.minBy { npc.tile.getDistance(it.tile) } },
             "ONZEKER T02: Strategies1279 random volatile target; nearest live entrant for other combat baboons"),
-        wrongActionDamage = e(8, "ONZEKER T22: Strategies1296 publishes damage but not its amount; use nearest published same-room hazard maximum8 (Cursed pools,1285) for a wrong pillar/vent"),
-        missedActionDamage = e({ _, missed -> 8 * missed }, "ONZEKER T22: Strategies1296 scales with missed actions; use same-room published pool maximum8 per missing action until measured"),
+        wrongActionDamage = e(4, "TOA-COX-PUZZELHULP (owner 1-1, easier puzzles): 4 instead of 8. ONZEKER T22: Strategies1296 publishes damage but not its amount; use nearest published same-room hazard maximum8 (Cursed pools,1285) for a wrong pillar/vent"),
+        missedActionDamage = e({ _, missed -> 4 * missed }, "TOA-COX-PUZZELHULP (owner 1-1, easier puzzles): 4 instead of 8. ONZEKER T22: Strategies1296 scales with missed actions; use same-room published pool maximum8 per missing action until measured"),
         thrallCap = e(4, "ONZEKER T22: Strategies1267 says4 or5; choose published lower bound4"),
         summonCycles = e(8, "ONZEKER T22: use same shaman's published attack speed8 for its summon action"),
         thrallTile = e({ npc ->
@@ -54,7 +56,7 @@ object ApmekenDefaults {
     )
 
     private fun task(cycle: Int, type: ApmekenPuzzle.Action): ApmekenReferences.TaskEvent = ApmekenReferences.TaskEvent(
-        cycle, 13, type, (1..8).map { size -> (0 until size).groupingBy { it % 4 }.eachCount() },
+        cycle, TASK_CYCLES, type, (1..8).map { size -> (0 until size).groupingBy { it % 4 }.eachCount() },
         (1..8).map { size -> if (type == ApmekenPuzzle.Action.CORRUPTION) maxOf(1, size - 1) else size })
 
     private fun plan(size: Int, wave: Int): List<ApmekenReferences.Spawn> {

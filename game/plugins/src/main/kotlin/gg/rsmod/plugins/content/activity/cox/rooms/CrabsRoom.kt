@@ -11,6 +11,7 @@ import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.activity.cox.CoxIds
 import gg.rsmod.plugins.content.activity.cox.CoxLaidRoom
 import gg.rsmod.plugins.content.activity.cox.CoxRaid
+import gg.rsmod.plugins.content.mechanics.hud.PuzzleHelp
 
 /**
  * The Crab puzzle (CRAB_PUZZLE). Wiki (Jewelled Crab; Strategies, Crab puzzle; Gaining points): an energy focus travels the room, turning at
@@ -24,7 +25,7 @@ import gg.rsmod.plugins.content.activity.cox.CoxRaid
  * ONZEKER (tsps): tiles, orb every 5 ticks turning clockwise at each crab (two at once fizzle it), a player in its way takes 25% of their
  * hitpoints (and anyone beside), which crystal needs which colour, bites up to 10.
  */
-class CrabsRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, floor, laid) {
+class CrabsRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, floor, laid), PuzzleHelp.Guide {
     private val crabs = mutableListOf<Npc>()
     private val colourUntil = HashMap<Npc, Int>()
     private val colourOf = HashMap<Npc, Int>()
@@ -160,6 +161,34 @@ class CrabsRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, fl
         }
     }
 
+    private val routes = HashMap<Int, List<CrabRoute.Spot>?>()
+
+    /** The crab tiles that send the orb to crystal [index]. */
+    private fun route(index: Int): List<CrabRoute.Spot>? = routes.getOrPut(index) {
+        val start = FOCUS[variant].let { tile(it.x, it.z) }
+        fun spot(t: Tile) = CrabRoute.Spot(t.x, t.z)
+        CrabRoute.find(spot(start), (START_DIRECTION[variant] + laid.rotation) and 3, TURN[variant], spot(crystalTiles[index]), crystalTiles.map(::spot).toSet()) { a, b ->
+            val from = Tile(a.x, a.z, start.height); val to = Tile(b.x, b.z, start.height)
+            val way = gg.rsmod.game.model.Direction.between(from, to)
+            world.collision.canTraverse(from, way, projectile = false, water = false) &&
+                world.collision.canTraverse(to, way.getOpposite(), projectile = false, water = false)
+        }
+    }
+
+    override fun help(player: Player): List<PuzzleHelp.Mark> {
+        val index = lit.indices.filter { !lit[it] && route(it) != null }.minByOrNull { route(it)!!.size } ?: return emptyList()
+        val (kind, style) = when (NEEDS[index]) {
+            7581 -> PuzzleHelp.Kind.RED to "melee"
+            7582 -> PuzzleHelp.Kind.GREEN to "ranged"
+            7583 -> PuzzleHelp.Kind.BLUE to "magic"
+            else -> PuzzleHelp.Kind.WHITE to ""
+        }
+        val crystal = crystalTiles[index]
+        return listOf(PuzzleHelp.Mark(crystal, kind)) + route(index)!!.mapIndexed { i, s ->
+            PuzzleHelp.Mark(Tile(s.x, s.z, crystal.height), kind, if (i == 0 && style.isNotEmpty()) "Crab ($style)" else "Crab")
+        }
+    }
+
     private fun reachCrystal(index: Int) {
         if (lit[index] || focusColour != NEEDS[index]) { endFocus("bolt"); return }
         lit[index] = true
@@ -249,8 +278,8 @@ class CrabsRoom(raid: CoxRaid, floor: Int, laid: CoxLaidRoom) : CoxRoom(raid, fl
         const val GREEN_CRAB = 7578
         const val BLUE_CRAB = 7579
         const val WHITE_FOCUS = 7580
-        /** How long a struck crab keeps its colour (tsps rsprox ~12 ticks; Wiki 'roughly five seconds'). */
-        const val COLOUR_TICKS = 12
+        /** How long a struck crab keeps its colour: 12 seconds (TOA-COX-PUZZELHULP, owner 1-1, easier puzzles; OSRS ~12 ticks). */
+        const val COLOUR_TICKS = 20
         /** The orb each small crystal (by index) needs (tsps): white, blue, green, red. */
         val NEEDS = listOf(7580, 7583, 7582, 7581)
         /**
