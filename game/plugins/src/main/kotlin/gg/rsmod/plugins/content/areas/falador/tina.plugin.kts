@@ -40,7 +40,7 @@ suspend fun chat(it: QueueTask) {
                     ) {
                         1 -> {
                             it.chatPlayer("One Asgarnian Ale, please. Thanks, Tina.")
-                            it.chatNpc("Here's a Asgarnian Ale on the house!")
+                            it.chatNpc("Here's an Asgarnian Ale on the house!")
                             giveOrDrop(it.player, Item(Items.ASGARNIAN_ALE))
                         }
 
