@@ -17,8 +17,8 @@ object StoreItems {
     const val DEAD_COLD_CHEST = 26509
 
     /** The chests of the two keys (StoreKeyChestTool). */
-    const val DEADMAN_CHEST = 74316
-    const val FORTUNE_CHEST = 74317
+    const val DEADMAN_CHEST = 74376
+    const val FORTUNE_CHEST = 74377
 
     /** Item -> its name and backpack options before Drop; the keys have none, each opens its own chest. */
     val ALL: Map<Int, Pair<String, List<String>>> =

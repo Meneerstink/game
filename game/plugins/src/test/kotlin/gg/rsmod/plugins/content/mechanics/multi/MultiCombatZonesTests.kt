@@ -83,6 +83,9 @@ class MultiCombatZonesTests {
 
         assertTrue(Tile(3220, 9887).isMulti(world), "Varrock Sewers")
         assertTrue(Tile(3181, 4634).isMulti(world), "Tarn's Lair")
+        assertTrue(Tile(2714, 9095).isMulti(world), "Ape Atoll Dungeon")
+        assertTrue(Tile(3588, 9768).isMulti(world), "Meiyerditch Laboratories")
+        assertFalse(Tile(3139, 9886).isMulti(world), "Edgeville Dungeon stays single")
         assertTrue(Tile(2638, 9906).isMulti(world), "Temple of Ikov")
         assertTrue(Tile(2918, 4441).isMulti(world), "Dagannoth Kings arena, region 11589")
         assertTrue(Tile(2986, 4383, 2).isMulti(world), "Corporeal Beast's lair")

@@ -1129,5 +1129,5 @@ obj 9145 3166 3497 2 4 1
 
 # ---- STORE-INHOUD-2912 (owner 29-12 'geef de chest gaan op een vaste plek bij home'): the chests of the Deadman Key and the Deadman's Fortune Key,
 # right of the south entrance, opposite Skully and his Loot Chest; the front looks south. Locs: StoreKeyChestTool.
-obj 74316 3169 3481 0 10 0
-obj 74317 3172 3481 0 10 0
+obj 74376 3169 3481 0 10 0
+obj 74377 3172 3481 0 10 0

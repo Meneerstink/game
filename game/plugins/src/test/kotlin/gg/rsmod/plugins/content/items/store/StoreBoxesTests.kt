@@ -133,7 +133,8 @@ class StoreBoxesTests {
             p.inventory[5] = Item(StoreItems.DEAD_RICH_CRATE)
             assertEquals(Result.OPENED, StoreBoxes.open(p, 5, random, config))
             assertEquals(0, p.inventory.getItemCount(StoreItems.DEAD_RICH_CRATE))
-            assertTrue(p.inventory.rawItems.any { it != null }, "nothing came out")
+            // A pet walks along at once when nothing else does.
+            assertTrue(p.inventory.rawItems.any { it != null } || Pets.hasFollower(p), "nothing came out")
             val now = StoreBoxes.dry(p, StoreItems.DEAD_RICH_CRATE)
             assertTrue(now == 0 || now == dry + 1)
             assertTrue(now <= 25)

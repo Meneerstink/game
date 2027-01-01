@@ -32,7 +32,7 @@ object QuestRoute {
     /** No way is known from here (a boat, a quest's own trip): the arrow must not pretend there is one. */
     object Unknown : Route()
 
-    private class Way(val loc: Tile, val landing: Tile)
+    internal class Way(val loc: Tile, val landing: Tile)
 
     /**
      * Ways that code of their own moves a player through, which neither table knows: the tunnel behind the Jaldraocht Pyramid (fork3_tail), and
