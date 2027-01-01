@@ -203,6 +203,7 @@ object AdminMonsters {
             "dusk" to gg.rsmod.plugins.content.bosses.guardians.GuardiansFight.TOWER,
             "dawn" to gg.rsmod.plugins.content.bosses.guardians.GuardiansFight.TOWER,
             "tztok-jad" to gg.rsmod.plugins.content.areas.tzhaar.fightcaves.FightCaves.OUTSIDE,
+            "alchemical hydra" to gg.rsmod.plugins.content.areas.kourend.karuulm.AlchemicalHydra.OUTSIDE,
         )
     }
 
