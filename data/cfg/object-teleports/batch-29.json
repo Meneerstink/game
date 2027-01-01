@@ -418,6 +418,262 @@
    "source": "667 map: the entrance 5857 is reached from the west here (OSRS: 2808,3703, solid on this map)"
   },
   {
+   "id": 13967,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3306,
+    "z": 3451,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13967,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3310,
+    "z": 3454,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13967,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3315,
+    "z": 3451,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13969,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3315,
+    "z": 3452,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13971,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3307,
+    "z": 3451,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13971,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3311,
+    "z": 3454,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13971,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3314,
+    "z": 3451,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13974,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3311,
+    "z": 3451,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13974,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3313,
+    "z": 3452,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13975,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3309,
+    "z": 3451,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13975,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3314,
+    "z": 3452,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13976,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3310,
+    "z": 3451,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13978,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3311,
+    "z": 3453,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13978,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3312,
+    "z": 3451,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13978,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3312,
+    "z": 3452,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
+   "id": 13978,
+   "name": "tolnas_rift",
+   "option": "Enter",
+   "tile": {
+    "x": 3313,
+    "z": 3451,
+    "height": 0
+   },
+   "to": {
+    "x": 3297,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "Another piece of the same rift (01-01-2027: clicked by a bot, nothing happened)"
+  },
+  {
    "id": 13978,
    "name": "tolnas_rift",
    "option": "Enter",

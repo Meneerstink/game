@@ -11,7 +11,7 @@ import gg.rsmod.game.fs.def.ObjectDef
  * small gap (2191 / 2194). [openForm] follows that order and only accepts a loc of the same kind and size that can be searched or shut.
  */
 object ContainerLocs {
-    private val KINDS = listOf("chest", "cupboard", "wardrobe", "drawers", "closet", "locker")
+    private val KINDS = listOf("chest", "cupboard", "wardrobe", "drawers", "closet", "locker", "coffin")
     private val SEARCHED =
         KINDS + listOf("crate", "crates", "box", "boxes", "sack", "sacks", "barrel", "barrels", "bookcase", "bookshelf", "bookshelves", "shelf",
             "shelves", "dresser", "basket", "trunk", "table", "desk", "bed", "bedside table")

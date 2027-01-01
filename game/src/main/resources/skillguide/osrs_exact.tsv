@@ -2381,9 +2381,7 @@
 20	1	Monsters	56	11751	Warped tortoise	
 20	1	Monsters	57	7420	Mutated Zygomites	
 20	1	Monsters	58	8900	Cave Horrors	
-20	1	Monsters	59	11779	Wild jade vine<br>Requires: <col=000080>Back to My Roots</col>	
 20	1	Monsters	60	4144	Aberrant Spectres	
-20	1	Monsters	61	12501	'Rum'-pumped crab	
 20	1	Monsters	62	26459	Wyrms	
 20	1	Monsters	63	26464	Spiritual rangers	
 20	1	Monsters	65	4145	Dust devils	
@@ -3158,32 +3156,15 @@
 23	12	Other	50	22640	Sunlight hunters' crossbow<br>Ammo: Antler bolts<br>Requires: <col=000080>Level 66 Ranged</col>	
 23	12	Other	52	10039	Kyatt fur clothing	
 23	12	Other	54	10075	Gloves of Silence	
-23	12	Other	54	15513	Spirit impling	
 23	12	Other	57	9951	Adept Hunters' Rumours	
 23	12	Other	60	24783	Chambers of Xeric - Kryket bat	
 23	12	Other	66	10071	Spottier capes	
-23	12	Other	70	19965	Marasamaw plants (herblore habitat)	
-23	12	Other	70	19951	Common jadinko (using marasamaw plants)<br>Preferred bait: Withered vines	
-23	12	Other	70	20046	Witchdoctor clothing	
 23	12	Other	71	9952	Imps<br>Habitat: Worldwide<br>Preferred bait: Magical beads	
-23	12	Other	71	19954	Shadow jadinko (herblore habitat)	
 23	12	Other	72	9951	Expert Hunters' Rumours	
-23	12	Other	72	19808	Charm sprites (south of the Tree Gnome Stronghold)<br>Use Hunter skill to catch charm sprites and gain Summoning charms	
-23	12	Other	74	19957	Igneous jadinko (using marasamaw plants)<br>Preferred bait: Withered vines	
 23	12	Other	75	24785	Chambers of Xeric - Murng bat	
-23	12	Other	75	19960	Cannibal jadinko (using marasamaw plants)<br>Preferred bait: Withered vines	
 23	12	Other	76	13337	Pirate impling<br>Requires: <col=000080>Rocking Out</col>	
-23	12	Other	76	19953	Aquatic jadinko (using marasamaw plants)<br>Preferred bait: Withered vines	
-23	12	Other	77	19952	Amphibious jadinko (using marasamaw plants)<br>Preferred bait: Withered vines	
-23	12	Other	78	19958	Diseased jadinko (herblore habitat)	
-23	12	Other	78	19959	Carrion jadinko (using marasamaw plants)<br>Preferred bait: Withered vines	
-23	12	Other	79	19955	Camouflaged jadinko (herblore habitat)	
-23	12	Other	80	19956	Draconic jadinko (using marasamaw plants)<br>Preferred bait: Withered vines	
-23	12	Other	81	19961	Saradomin, Guthix and Zamorak jadinko (using marasamaw plants)<br>Preferred bait: Withered vines	
-23	12	Other	87	15515	Zombie impling	
 23	12	Other	90	24787	Chambers of Xeric - Psykk bat	
 23	12	Other	91	9951	Master Hunters' Rumours	
-23	12	Other	91	15517	Kingly impling	
 23	12	Other	99	24787	Chambers of Xeric - Barehanded bat-catching	
 23	12	Other	99	9948	Skillcape<br>See the Hunting Expert in the Feldip Hills	
 23	12	Other	99	20767	Max cape<br>Requires: <col=000080>Level 99 in every skill</col>	
