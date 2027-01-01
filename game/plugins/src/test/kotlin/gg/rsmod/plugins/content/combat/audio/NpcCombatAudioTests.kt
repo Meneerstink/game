@@ -441,6 +441,19 @@ class NpcCombatAudioTests {
         assertEquals(513, NpcCombatAudio.rowFor(1)!!.defend, "Man is untouched")
     }
 
+    @Test
+    fun `STILLE-MONSTERS-0101 - the monsters of the Catacombs sound as the same kind does elsewhere`() {
+        NpcCombatAudio.load(File("../../data/cfg/npcs/combat-sounds.json"))
+        NpcCombatAudio.loadGaps(File("../../data/cfg/npcs/combat-sound-gaps.json"))
+        fun attack(id: Int) = NpcCombatAudio.rowFor(id)!!.attack.map { it.id }
+        listOf(15438, 15439, 15440).forEach { assertEquals(attack(83), attack(it), "greater demon $it") }
+        listOf(15444, 15445).forEach { assertEquals(attack(110), attack(it), "fire giant $it") }
+        assertEquals(attack(49), attack(15449), "hellhound")
+        assertEquals(attack(1604), attack(15472), "spectre")
+        assertEquals(NpcCombatAudio.rowFor(116)!!.death, NpcCombatAudio.rowFor(15463)!!.death, "cyclops")
+        assertEquals(NpcCombatAudio.rowFor(53)!!.death, NpcCombatAudio.rowFor(15467)!!.death, "red dragon")
+    }
+
     companion object {
         private const val SYNTH_SOUNDS_INDEX = 4
         private val definitions = DefinitionSet()

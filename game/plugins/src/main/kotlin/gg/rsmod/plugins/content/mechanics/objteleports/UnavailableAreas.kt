@@ -53,6 +53,7 @@ object UnavailableAreas {
      */
     val TILES: Set<Placed> = setOf(
         Placed(287, 2663, 2675, 1), // ship ladder, OSRS: nothing climbable there
+        Placed(287, 3042, 3198, 1), // ship in Port Sarim: below deck is only water, you stood stuck in it
         Placed(20356, 3260, 2781, 0), Placed(20356, 3260, 2788, 0), // Sophanem, OSRS: no ladder at these two
         Placed(28444, 3432, 9259, 1), Placed(28444, 3434, 9264, 1), // OSRS: no locs in this spot
         Placed(39191, 3241, 9990, 1), // OSRS: no locs; the plane-0 39191 keeps its batch-17 route

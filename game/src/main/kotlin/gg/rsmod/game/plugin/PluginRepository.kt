@@ -717,9 +717,31 @@ class PluginRepository(
      */
     private fun spawnEntities() {
         dropDoubleNpcSpawns()
+        freeStuckNpcSpawns(Paths.get("data/cfg/npcs/spawn-free-tiles.tsv").takeIf { Files.exists(it) })
         npcSpawns.forEach { npc -> world.spawn(npc) }
         objSpawns.forEach { obj -> world.spawn(obj) }
         itemSpawns.forEach { item -> world.spawn(item) }
+    }
+
+    /**
+     * MONSTER-IN-MUUR-0101: a hundred monsters had their spawn inside a tree, a rock or a wall and never took a step. [table] (npc, x, z, height, to x, to z)
+     * gives each the nearest free tile, his post from then on.
+     */
+    internal fun freeStuckNpcSpawns(table: Path?): Int {
+        if (table == null) return 0
+        val moves = Files.readAllLines(table).filter { it.isNotBlank() && !it.startsWith("#") }.associate { line ->
+            val (npc, x, z, height, toX) = line.split('\t').take(5).map { it.toInt() }
+            (npc to Tile(x, z, height)) to Tile(toX, line.split('\t')[5].toInt(), height)
+        }
+        var moved = 0
+        npcSpawns.forEach { npc ->
+            val free = moves[npc.id to npc.tile] ?: return@forEach
+            npc.tile = free
+            npc.spawnTile = Tile(free)
+            moved++
+        }
+        if (moves.isNotEmpty()) logger.info("Npc spawns: {} of {} stuck monsters put on a free tile.", moved, moves.size)
+        return moved
     }
 
     /**
