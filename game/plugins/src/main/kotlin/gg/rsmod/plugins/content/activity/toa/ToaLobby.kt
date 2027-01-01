@@ -234,7 +234,7 @@ class ToaLobby private constructor() {
             worlds.values.any { lobby -> lobby.raids.values.any { !it.closed && it.map.area.contains(tile) } }
 
         /** OSRS: the Tombs of Amascut need Beneath Cursed Sands (N462 short quest; owner E2: old completions kept by BeneathCursedSands.migrate). */
-        fun canEnter(player: Player): Boolean = isOpenFor(player) && BeneathCursedSands.isFinished(player)
+        fun canEnter(player: Player): Boolean = player.attr[DeadmanRaidLobby.STAFF_VISIT] == true || isOpenFor(player) && BeneathCursedSands.isFinished(player)
 
         /**
          * Release gate (owner 07-11 14:5x interim release A: closed on live except admins). OPENED for everyone 12-11 (owner 11-11

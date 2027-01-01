@@ -1,7 +1,10 @@
 package gg.rsmod.plugins.content.inter.attack
 
+import gg.rsmod.game.model.bits.INFINITE_VARS_STORAGE
+import gg.rsmod.game.model.bits.InfiniteVarsType
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.ext.getVarp
+import gg.rsmod.plugins.api.ext.hasStorageBit
 import gg.rsmod.plugins.api.ext.setVarp
 import gg.rsmod.plugins.api.ext.toggleVarp
 
@@ -20,8 +23,11 @@ object AttackTab {
         amount: Int,
     ) {
         check(amount in 0..100)
-        p.setVarp(SPECIAL_ATTACK_ENERGY_VARP, amount * 10)
+        p.setVarp(SPECIAL_ATTACK_ENERGY_VARP, if (endless(p)) 1000 else amount * 10)
     }
+
+    /** `::infspec`, the Item Tool's "Endless special" (owner 1-1-2027): a special costs nothing and the bar stays full. */
+    fun endless(p: Player): Boolean = p.hasStorageBit(INFINITE_VARS_STORAGE, InfiniteVarsType.SPEC)
 
     fun getEnergy(p: Player): Int = p.getVarp(SPECIAL_ATTACK_ENERGY_VARP) / 10
 
@@ -36,6 +42,10 @@ object AttackTab {
 
     fun spendSpecial(p: Player, percent: Int) {
         gg.rsmod.plugins.content.activity.toa.ToaRaidStats.of(p)?.specialAttack(p, percent) // N462 Raid Summary title The Specialist
+        if (endless(p)) {
+            p.setVarp(SPECIAL_ATTACK_ENERGY_VARP, 1000)
+            return
+        }
         p.setVarp(SPECIAL_ATTACK_ENERGY_VARP, (p.getVarp(SPECIAL_ATTACK_ENERGY_VARP) - specialCostTenths(p, percent)).coerceAtLeast(0))
     }
 

@@ -441,6 +441,11 @@
   usage: "::infrun"
   description: "Toggle unlimited run energy for yourself."
   example: "::infrun"
+- name: infspec
+  rank: admin
+  usage: "::infspec"
+  description: "Toggle unlimited special attack energy for yourself."
+  example: "::infspec"
 - name: instanceregion
   rank: admin
   usage: "::instanceregion"

@@ -3,6 +3,7 @@ package gg.rsmod.plugins.content.mechanics.pvp
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Direction
 import gg.rsmod.game.model.Tile
+import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.cfg.Items
@@ -21,7 +22,10 @@ object DeadmanRaidLobby {
     val TOA_EXIT = Tile(3356, 2712)
     private val COX_FALLBACK = Tile(1295, 3494)
 
-    fun canEnter(player: Player): Boolean =
+    /** Owner 1-1-2027 "ook elke toa boss elke cox boss": only while the Item Tool opens a raid for staff; never set for longer than that call. */
+    val STAFF_VISIT = AttributeKey<Boolean>()
+
+    fun canEnter(player: Player): Boolean = player.attr[STAFF_VISIT] == true ||
         !BeginnerProtection.isProtected(player) && alchemyRisk(player) >= MIN_RISK
 
     fun alchemyRisk(player: Player): Long {

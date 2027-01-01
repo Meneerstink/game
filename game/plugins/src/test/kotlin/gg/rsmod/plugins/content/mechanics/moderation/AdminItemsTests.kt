@@ -10,6 +10,7 @@ import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.item.ItemAttribute
 import gg.rsmod.game.service.game.ItemMetadataService
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.activity.cox.CoxRoom
 import gg.rsmod.plugins.content.items.food.Food
 import gg.rsmod.plugins.content.items.potion.Potion
 import gg.rsmod.plugins.content.items.potion.RemovedPotions
@@ -21,6 +22,7 @@ import gg.rsmod.plugins.content.skills.summoning.UniquePet
 import gg.rsmod.util.ServerProperties
 import io.mockk.every
 import io.mockk.mockk
+import java.io.File
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -172,6 +174,21 @@ class AdminItemsTests {
         val places = AdminMonsters.around(from, 3).toList()
         assertTrue(places.none { from.x in it.x..it.x + 2 && from.z in it.z..it.z + 2 })
         assertTrue(places.take(12).all { from.x in it.x - 1..it.x + 3 && from.z in it.z - 1..it.z + 3 })
+    }
+
+    @Test
+    fun `owner 1-1 every CoX and ToA boss is in the list and has its room, and quest bosses have a place`() {
+        fun npc(id: Int, name: String, level: Int) = NpcDef(id).apply { this.name = name; combatLevel = level; options[1] = "Attack" }
+        val raid = listOf(npc(15_253, "Tekton", -1), npc(15_279, "<col=00ffff>Guardian</col>", -1), npc(15_264, "Great Olm", 1043), npc(15_119, "Kephri", 341), npc(15_105, "Elidinis' Warden", 489))
+        val list = AdminMonsters.build(raid + npc(14_261, "Ice demon", 300) + npc(5_666, "Nobody", 10), combat = emptySet(), drops = emptySet(), slayer = { false })
+        assertEquals(raid.map { it.id }.toSet(), list.map { it.id }.toSet())
+        assertTrue(list.all { it.category == AdminMonsters.Category.BOSSES })
+        listOf(CoxRoom.TEKTON, CoxRoom.VASA_NISTIRIO, CoxRoom.VESPULA, CoxRoom.MUTTADILES, CoxRoom.VANGUARD, CoxRoom.ICE_DEMON, CoxRoom.DARK_ALTAR_ROOM, CoxRoom.GUARDIANS, CoxRoom.DEATHLY_ROOM)
+            .forEach { assertNotNull(AdminBossPlaces.layoutWith(it), "no raid with $it") }
+        val table = AdminBossPlaces.load(File("../../data/cfg/npcs/fight-places.tsv"))
+        val names = (0 until definitions.getCount(NpcDef::class.java)).mapNotNull { definitions.getNullable(NpcDef::class.java, it)?.name?.trim()?.lowercase() }.toSet()
+        assertEquals(emptySet(), table.keys - names, "names that no monster has")
+        assertTrue("hazeel" in table && "ice strykewyrm" in table && "dharok the wretched" in table)
     }
 
     @Test

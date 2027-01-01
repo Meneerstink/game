@@ -87,6 +87,7 @@ object KaruulmArea {
     fun refusal(player: Player, npc: Npc): String? {
         AlchemicalHydra.refusal(player, npc)?.let { return it }
         val task = requiredTask(npc.id, npc.spawnTile) ?: return null
+        if (gg.rsmod.plugins.content.skills.slayer.SlayerFreePass.has(player)) return null
         if (player.getSlayerAssignment() == task && SlayerTaskTable.matches(player, npc)) return null
         val name = task.identifier.lowercase()
         return "You can only kill $name in this area if you're assigned to kill them."
