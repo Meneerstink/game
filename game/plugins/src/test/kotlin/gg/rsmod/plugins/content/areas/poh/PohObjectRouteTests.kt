@@ -51,6 +51,9 @@ class PohObjectRouteTests {
         ) + PlayerHouse.GardenTheme.values().associate { it.theme to mapOf("remove" to "poh_build.plugin.kts") } + PlayerHouse.OCCULT_ALTAR_VARIANTS.associateWith { OCCULT } +
             PohBuild.DINING_TABLES.associate { it.obj to mapOf("remove" to "poh_build.plugin.kts") }
 
+    private val OCCULT_CHILDREN
+        get() = DEFINITIONS.get(ObjectDef::class.java, PlayerHouse.OCCULT_ALTAR).transforms.orEmpty().filter { it >= 0 }.toSet()
+
     /** The Altar of the Occult variants: Venerate and the two other spellbooks. */
     private val OCCULT
         get() = listOf("venerate", "standard", "ancient", "lunar").associateWith { "poh_furniture.plugin.kts" }
@@ -72,7 +75,11 @@ class PohObjectRouteTests {
             def.options.forEachIndexed { slot, option ->
                 if (option.isNullOrBlank() || option.lowercase() == "examine") return@forEachIndexed
                 // HUIS-LEEG-3112: Remove on a piece a player can build is [PohConstruct.override]'s.
-                if (option.equals("remove", true) && id in PohFurniture.PIECE_IDS) return@forEachIndexed
+                // A lit altar or burner and a directed portal are pieces too; a multiloc child is removed as its base, on the same slot.
+                val piece = baseOf[id] ?: if (id in OCCULT_CHILDREN) PlayerHouse.OCCULT_ALTAR else id
+                val sameSlot = DEFINITIONS.get(ObjectDef::class.java, piece).options.getOrNull(slot).equals("remove", true)
+                val removable = piece in PohFurniture.PIECE_IDS || piece in PohFurnitureUse.PORTALS || piece in PohRoomExtras.LIT_PIECES
+                if (option.equals("remove", true) && sameSlot && removable) return@forEachIndexed
                 val routed =
                     if (id in baseOf) {
                         val base = baseOf.getValue(id)
