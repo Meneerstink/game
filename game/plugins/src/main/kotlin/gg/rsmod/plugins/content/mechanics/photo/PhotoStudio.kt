@@ -2536,7 +2536,7 @@ object PhotoStudio {
     }
 
     private fun load(player: Player, scene: Scene, key: String) {
-        val saved = saves(player.username).firstOrNull { it.key == key }
+        val saved = saves(player.username).firstOrNull { it.key.equals(key, ignoreCase = true) }
         val lines = saved?.let { runCatching { it.file.readLines().filter { l -> l.isNotBlank() }.take(MAX_ACTORS) }.getOrNull() }.orEmpty()
         if (saved == null || lines.isEmpty()) {
             player.message("There is nothing saved there.")
@@ -2556,7 +2556,7 @@ object PhotoStudio {
     }
 
     private fun forget(player: Player, key: String) {
-        val saved = saves(player.username).firstOrNull { it.key == key } ?: return
+        val saved = saves(player.username).firstOrNull { it.key.equals(key, ignoreCase = true) } ?: return
         player.message(if (saved.file.delete()) "${saved.label} is deleted." else "${saved.label} could not be deleted.")
         pushSaves(player)
     }
