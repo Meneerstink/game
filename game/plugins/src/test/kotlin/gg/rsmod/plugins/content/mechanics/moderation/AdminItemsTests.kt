@@ -39,8 +39,10 @@ class AdminItemsTests {
             .mapNotNull { Regex("^item (\\d+) ").find(it)?.groupValues?.get(1)?.toInt() }
         assertTrue(gear.size > 300)
         assertEquals(emptyList(), gear.filter { it !in ids && "(l)" !in name(it) && !RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) && !AdminItems.isBroken(definitions.get(ItemDef::class.java, it)) && !AdminItems.isDead(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
-        assertEquals(emptyList(), Food.values().map { it.item }.filter { it !in ids && AdminItems.spawnable(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
-        assertEquals(emptyList(), Potion.values().map { it.item }.filter { it !in ids && it !in RemovedPotions.itemIds && !unspawnable(it) }.map { name(it) })
+        // Owner 1-1 "er staan 2 buckets of water": a second Cabbage of a quest is hidden, the real one is there.
+        val listed = ids.mapTo(HashSet()) { name(it).substringAfter(" ").lowercase() }
+        assertEquals(emptyList(), Food.values().map { it.item }.filter { it !in ids && name(it).substringAfter(" ").lowercase() !in listed && AdminItems.spawnable(definitions.get(ItemDef::class.java, it)) }.map { name(it) })
+        assertEquals(emptyList(), Potion.values().map { it.item }.filter { it !in ids && it !in RemovedPotions.itemIds && name(it).substringAfter(" ").lowercase() !in listed && !unspawnable(it) }.map { name(it) })
         assertTrue(ids.none { RemovedItems.blocksSpawn(definitions.get(ItemDef::class.java, it)) || definitions.get(ItemDef::class.java, it).noted })
         assertFalse(Items.PERNIX_COWL in ids)
         val categories = AdminItems.entries(definitions).associate { it.id to it.category }
