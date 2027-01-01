@@ -170,7 +170,8 @@ class QuestTabTests {
     @Test
     fun `the Deadman panel has one button and its box and bar stay in the frame`() {
         // VENSTERS-667-STIJL-0101: the client draws the background in the place of this sprite (RspsInfoWindow.TAB_SPRITE).
-        assertEquals(8763, N108Ui.sprite(QuestTab.BACKGROUND))
+        val names = Regex("\"([a-z0-9_]+)\":\\s*\\[").findAll(File("../../data/cfg/n108_sprites.json").readText()).map { it.groupValues[1] }.toList().sorted()
+        assertEquals(8763, N108Ui.SPRITE_BASE + names.indexOf(QuestTab.BACKGROUND))
         val dp = gg.rsmod.game.tools.importer.N108InterfaceImportTool.DP
         val comps = gg.rsmod.game.tools.importer.N108InterfaceImportTool.deadman(gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool.Fonts(0, 0, 0, 0))
         fun y(id: Int) = comps.single { it.id == id }.y
@@ -570,7 +571,7 @@ class QuestTabTests {
         same(500, gg.rsmod.plugins.content.mechanics.pvp.PvpSkull.SKULL_DURATION_CYCLES, "a skull of 5 minutes")
         same(5, gg.rsmod.plugins.content.mechanics.pvp.LootKeys.MAX_KEYS, "loot keys at a time")
         val kill = gg.rsmod.plugins.content.mechanics.pvp.ValidPkKill
-        same(listOf(1_000_000L, 3_600_000L, 15), listOf<Any>(kill.MIN_RISK, kill.REPEAT_VICTIM_COOLDOWN_MS, kill.DAILY_VALID_KILL_CAP), "a player kill that counts")
+        same(listOf(1_000_000L, 3_600_000L, 15L), listOf(kill.MIN_RISK, kill.REPEAT_VICTIM_COOLDOWN_MS, kill.DAILY_VALID_KILL_CAP.toLong()), "a player kill that counts")
         same(10, gg.rsmod.plugins.content.mechanics.pvp.Killstreaks.DEADMAN_POINTS_PER_KILL, "points per player kill")
         val chest = gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestConfig
         same(

@@ -134,8 +134,8 @@ object DeadmanInfoUi {
                 "${DeadmanBrackets.of(player).ordinal}",
                 listOf(Currency.DEADMAN, Currency.DONATOR, Currency.LOYALTY).joinToString(",") { "${DeadmanTabValues.balance(player, it)}" },
                 stories(player),
-                breach?.sites?.joinToString(", ") { place(it.name) }.orEmpty(),
-                chest?.let { place(it.name) }.orEmpty(),
+                breach?.sites?.joinToString(", ") { place(player, it.name) }.orEmpty(),
+                chest?.let { place(player, it.name) }.orEmpty(),
             ),
             listOf(
                 if (BeginnerProtection.isProtected(player)) ticks(NEW_PLAYER_PROTECTION_TIMER) else -1,
@@ -149,7 +149,13 @@ object DeadmanInfoUi {
 
     private fun seconds(ticks: Int) = ticks * 6 / 10
 
-    private fun place(name: String) = name.replace('|', ' ').replaceFirstChar { it.titlecase() }
+    /** What the line beside "Show on map" holds after "Breach open: ", in the small letters. */
+    private const val PLACE_ROOM = 200
+
+    private fun place(
+        player: Player,
+        name: String,
+    ) = QuestTab.placeLabel(player.world, name.replace('|', ' ').replace(", ", " ").replaceFirstChar { it.titlecase() }, PLACE_ROOM)
 
     /** Per storyline: Y = his, C = to choose now, N = the other one was chosen (Nigel sells it), L = the bracket is not reached. */
     internal fun stories(player: Player): String {
