@@ -7,6 +7,10 @@ import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.cfg.Npcs
+import gg.rsmod.plugins.content.areas.wilderness.MageArenaII
+import gg.rsmod.plugins.content.areas.wilderness.MageArenaIIEncounter
+import gg.rsmod.plugins.content.areas.wilderness.MageArenaIITracking
 import gg.rsmod.plugins.content.cmd.TestLib
 import gg.rsmod.plugins.content.cmd.TestSpawnRegistry
 import gg.rsmod.plugins.content.drops.DropTableFactory
@@ -231,6 +235,7 @@ object AdminMonsters {
                 AdminItems.tell(player, "Teleported to where the fight with ${def.name} starts.")
                 return
             }
+            if (toFollower(player, def.name)) return
             // Raid bosses only exist in a raid: the Photo Studio opens one of his own.
             val raid = PhotoBosses.ALL.firstOrNull { it.tile == null && it.label.substringAfter(": ").equals(def.name.trim(), ignoreCase = true) }
             if (raid == null || !PhotoBosses.teleport(player, raid.key)) AdminItems.tell(player, "${def.name} has no place in the world: it only comes in a quest, a raid or a fight of its own. You can spawn it.")
@@ -242,6 +247,40 @@ object AdminMonsters {
         val spot = around(home, 1).firstOrNull { TestLib.standable(world, it) } ?: home
         AdminItems.teleport(player, spot)
         AdminItems.tell(player, "Teleported to ${def.name}${if (places.size > 1) ", place ${at + 1} of ${places.size}: choose it again for the next place" else ""}.")
+        if (isWyrm(def)) AdminItems.tell(player, "Investigate the mound and the ${def.name} comes up.")
+    }
+
+    private fun isWyrm(def: NpcDef) = def.id == Npcs.WILDYWYRM
+
+    /**
+     * Owner 1-1-2027 "mage arena 2 bosses kan ik ook niet komen": Porazdir, Derwen and Justiciar Zachariah only come for a player's own enchanted
+     * symbol. The tool takes him to one of their places in the Wilderness and brings the follower up there, as the symbol does.
+     */
+    private fun toFollower(player: Player, name: String): Boolean {
+        val god = when (name.trim().lowercase()) {
+            "justiciar zachariah" -> MageArenaII.God.SARADOMIN
+            "derwen" -> MageArenaII.God.GUTHIX
+            "porazdir" -> MageArenaII.God.ZAMORAK
+            else -> return false
+        }
+        val world = player.world
+        fun beside(tile: Tile) = around(tile, 1).firstOrNull { to ->
+            TestLib.standable(world, to) && (to.x !in tile.x until tile.x + MageArenaIITracking.FOLLOWER_SIZE || to.z !in tile.z until tile.z + MageArenaIITracking.FOLLOWER_SIZE)
+        }
+        MageArenaIIEncounter.active(player, god)?.let { up ->
+            AdminItems.teleport(player, beside(up.tile) ?: up.tile)
+            AdminItems.tell(player, "Teleported to $name.")
+            return true
+        }
+        for (point in MageArenaIITracking.POINTS.indices.shuffled()) {
+            val tile = MageArenaIITracking.spawnTile(player, MageArenaIITracking.POINTS[point])
+            val to = beside(tile) ?: continue
+            if (MageArenaIIEncounter.summon(player, god, MageArenaIITracking.Location(point, tile)) == null) continue
+            AdminItems.teleport(player, to)
+            AdminItems.tell(player, "Teleported to $name, it comes up now.")
+            return true
+        }
+        return false
     }
 
     /** Where the world itself put the monsters with this name and level; not what somebody spawned, a pet, or a room that exists for a moment. */
@@ -252,7 +291,9 @@ object AdminMonsters {
                 world.instanceAllocator.getMap(npc.spawnTile) == null
         }
         fun level(npc: Npc) = defs.get(NpcDef::class.java, npc.id).combatLevel
-        return named.filter { it.id == def.id }.ifEmpty { named.filter { level(it) == def.combatLevel } }.ifEmpty { named }.map { it.spawnTile }
+        return named.filter { it.id == def.id }.ifEmpty { named.filter { level(it) == def.combatLevel } }.ifEmpty { named }
+            // Owner 1-1-2027 "wildy wyrm": it sleeps under the mounds.
+            .ifEmpty { if (isWyrm(def)) world.npcs.entries.filterNotNull().filter { it.id == Npcs.MOUND && it !in spawned } else emptyList() }.map { it.spawnTile }
     }
 
     /** One tile per group of [homes] that belong together, the largest group first: the one with the others closest around it. */
