@@ -166,6 +166,12 @@ object DwarfMultiCannon {
 
     fun of(player: Player): Cannon? = cannons[player.username.lowercase()]
 
+    /** RuneLite's "Cannon" timer (25 minutes): until it breaks; 0 = no cannon, or a broken one. */
+    fun ticksToBreak(player: Player): Int = of(player)?.let { (BREAK_TICKS - it.age).coerceAtLeast(0) } ?: 0
+
+    /** RuneLite's "Broken Cannon" timer (10 minutes): until a broken one decays. */
+    fun ticksToDecay(player: Player): Int = of(player)?.takeIf { it.broken }?.let { (DECAY_TICKS - it.age).coerceAtLeast(0) } ?: 0
+
     fun ownerOf(obj: GameObject): Cannon? = cannons.values.firstOrNull { it.obj === obj || it.obj.tile == obj.tile && it.obj.id == obj.id }
 
     /** Why the cannon can't go here, or null when it can. */

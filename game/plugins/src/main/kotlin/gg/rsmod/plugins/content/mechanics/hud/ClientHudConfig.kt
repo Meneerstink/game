@@ -256,6 +256,7 @@ object ClientHudConfig {
             bool("timers.showTeleblock", true),
             bool("timers.showFreezes", true),
             bool("timers.showBurnDamageAccumulated", true),
+            bool("timers.showCannon", true),
             bool("timers.showDfsSpecial", true),
             bool("timers.showPickpocketStun", true),
             bool("timers.showStaffOfTheDead", true),

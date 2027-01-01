@@ -39,11 +39,9 @@ object Potions {
         // the effect are traced - the next live sip shows whether the boost is applied and something undoes it, or it never applies.
         val combat = intArrayOf(0, 1, 2, 4, 6)
         val before = combat.map { player.skills.getCurrentLevel(it) }
-        val levels = gg.rsmod.plugins.content.mechanics.hud.BoostPotions.levels(player)
         try {
             potion.potionType.apply(player)
             SkillPotions.shareMix(player, potion.potionType)
-            gg.rsmod.plugins.content.mechanics.hud.BoostPotions.drank(player, potion.item, levels)
         } finally {
             // Audit C-01: the dose is already consumed, so the delays must hold even when an effect throws;
             // otherwise a failing effect allowed several drinks in the same tick.
