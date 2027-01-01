@@ -13,12 +13,17 @@ class LegendaryLooksTests {
     fun `kit ids start after the 652 cache kits and do not overlap`() {
         assertEquals(652, LegendaryLooks.kitId(0, false, 0))
         assertEquals(659, LegendaryLooks.kitId(0, true, 0))
-        assertEquals(777, LegendaryLooks.LAST_KIT)  // CHARCUST-SETS-1912: 9 looks x 2 x 7 parts = 652..777
+        // 9 looks x 2 x 7 parts = 652..777, then the bare bodies, then the seven looks of 1-1-2027
+        assertEquals(777, LegendaryLooks.kitId(8, true, 6))
+        assertEquals((778..783).toList(), listOf(false, true).flatMap { listOf(BareKits.top(it), BareKits.arms(it), BareKits.legs(it)) })
+        assertEquals(784, LegendaryLooks.kitId(9, false, 0))
+        assertEquals(881, LegendaryLooks.LAST_KIT)
         val all = LegendaryLooks.LOOKS.flatMap { l -> listOf(false, true).flatMap { f -> LegendaryLooks.looksFor(l.index, f).toList() } }
         assertEquals(all.size, all.toSet().size)
         assertTrue(all.all(LegendaryLooks::isLegendaryKit))
         assertFalse(LegendaryLooks.isLegendaryKit(651))
-        assertFalse(LegendaryLooks.isLegendaryKit(778))
+        (778..783).forEach { assertFalse(LegendaryLooks.isLegendaryKit(it)) }
+        assertFalse(LegendaryLooks.isLegendaryKit(882))
     }
 
     @Test
@@ -57,9 +62,14 @@ class LegendaryLooksTests {
     @Test
     fun `every look has a skin colour of its own hue and every kit maps back to its look`() {
         LegendaryLooks.LOOKS.forEach { l ->
-            val skin = SkinColours.byIndex(l.skin)!!
-            val hue = Math.round(AnkouLookKitTool.LOOKS[l.index].hue * 64).toInt()
-            assertTrue(kotlin.math.abs(skin.hsl.first - hue) <= 3, "${l.name}: skin ${skin.name} hue ${skin.hsl.first} vs $hue")
+            if (l.index < LegendaryLooks.FIRST_BLOCK) {
+                val skin = SkinColours.byIndex(l.skin)!!
+                val hue = Math.round(AnkouLookKitTool.LOOKS[l.index].hue * 64).toInt()
+                assertTrue(kotlin.math.abs(skin.hsl.first - hue) <= 3, "${l.name}: skin ${skin.name} hue ${skin.hsl.first} vs $hue")
+            } else {
+                assertTrue(l.skin == LegendaryLooks.OWN_SKIN || SkinColours.byIndex(l.skin) != null, l.name)
+            }
+            assertEquals(l.name, AnkouLookKitTool.LOOKS[l.index].name)
             listOf(false, true).forEach { female ->
                 (0 until LegendaryLooks.PARTS).forEach { part ->
                     assertEquals(l, LegendaryLooks.lookOfKit(LegendaryLooks.kitId(l.index, female, part)))

@@ -301,7 +301,7 @@ class PlayerUpdateBlockSegment(
                 // the client reads 10 colours = colors[1..10] (hair, top, legs, feet, skin, ...); colors[0] is not a colour
                 // INTRO-NIEUW/28: met een Legendary Look krijgt de huid de kleur van de look, zodat het eigen gezicht van een coif/kap
                 // (die de kop vervangt) geen mensenhuid onder de Ankou toont. Alleen wat verstuurd wordt; de save houdt de eigen huid.
-                val legendarySkin = gg.rsmod.game.model.LegendaryLooks.lookOfKit(app.looks.getOrElse(2) { -1 })?.skin
+                val legendarySkin = gg.rsmod.game.model.LegendaryLooks.lookOfKit(app.looks.getOrElse(2) { -1 })?.skin?.takeIf { it >= 0 }
                 for (i in 1..10) {
                     val color = if (i == SKIN_COLOUR_SLOT && legendarySkin != null) legendarySkin else max(0, app.colors.getOrElse(i) { 0 })
                     appBuf.put(DataType.BYTE, color)

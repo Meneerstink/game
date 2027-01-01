@@ -30,7 +30,7 @@ on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_COLOURS) { CharacterC
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_PART_PET) { CharacterCreator.selectPet(player) }
 on_button(interfaceId = Ui.INTERFACE, component = Ui.CLICK_STORE) { CharacterCreator.openStore(player) }
 
-(Ui.SKIN_FREE_CLICK + Ui.SKIN_MEMBER_CLICK + Ui.SKIN_UNLOCK_CLICK).forEachIndexed { i, component ->
+(Ui.SKIN_FREE_CLICK + Ui.SKIN_MEMBER_CLICK + Ui.SKIN_UNLOCK_CLICK + Ui.SKIN_SPECIAL_CLICK).forEachIndexed { i, component ->
     on_button(interfaceId = Ui.INTERFACE, component = component) { CharacterCreator.selectSkin(player, CharacterCreator.windowSkins(player)[i]) }
 }
 Ui.LOOK_CLICK.forEachIndexed { i, component ->
@@ -171,7 +171,7 @@ on_command("creatorpick", Privilege.ADMIN_POWER) {
     }
     a.getOrNull(2)?.toIntOrNull()?.let { CharacterCreator.selectColour(player, CharacterCreator.colourSet(part)!!, it) }
 }
-// CHARCUST-SETS-1912: ::legendlook <0-8|-1> - wear a Legendary look for real (staff; photos of the new Mummy/Ghost sets, -1 = back)
+// CHARCUST-SETS-1912: ::legendlook <0-15|-1> - wear a Legendary look for real (staff; photos of the new Mummy/Ghost sets, -1 = back)
 on_command("legendlook", Privilege.ADMIN_POWER) {
     val look = player.getCommandArgs().firstOrNull()?.toIntOrNull() ?: -1
     gg.rsmod.plugins.content.mechanics.photo.PhotoStudio.setLegendaryLook(player, look)
