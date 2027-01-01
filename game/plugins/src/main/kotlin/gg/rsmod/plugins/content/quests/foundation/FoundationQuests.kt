@@ -103,6 +103,21 @@ object DesertTreasure : ShortQuest(
     startPlace = "Bedabin Camp",
     startLocation = BEDABIN_CAMP,
 ) {
+    // OSRS Wiki: DesertTreasure requirements.
+    override val needs = QuestRequirements(
+        skills = listOf(Skills.MAGIC to 50, Skills.THIEVING to 53, Skills.FIREMAKING to 50),
+        quests = listOf(
+            "The Dig Site",
+            "Temple of Ikov",
+            "The Tourist Trap",
+            "Troll Stronghold",
+            "Priest in Peril",
+            "Waterfall Quest",
+        ),
+        extra = listOf("10 Slayer or the gas mask from Plague City", "Access to Morytania Graveyard"),
+        boostable = setOf(Skills.FIREMAKING),
+    )
+
     // Owner 2026-10-10: the wiki's recommended level - OSRS Wiki "Desert Treasure I": Recommended 70 Combat level.
     override val recommendation = Recommendation.combat(70)
 
@@ -286,6 +301,13 @@ object TempleAtSenntisten : ShortQuest(
     startPlace = "the Jaldraocht Pyramid",
     startLocation = PYRAMID,
 ) {
+    // The RuneScape Wiki: The Temple at Senntisten (2009 release).
+    override val needs = QuestRequirements(
+        skills = listOf(Skills.PRAYER to 50),
+        quests = listOf("Desert Treasure", "Devious Minds", "The Curse of Arrav"),
+        extra = listOf("125 Varrock Museum Kudos (RuneScape requirement)"),
+    )
+
     // No recommendation (owner 2026-10-10): neither the OSRS nor the RuneScape Wiki gives one for this quest.
 
     override val reward =
@@ -451,6 +473,12 @@ object KingsRansom : ShortQuest(
     startPlace = "Sinclair Mansion, north of Seers' Village",
     startLocation = SINCLAIR_MANSION,
 ) {
+    // OSRS Wiki: KingsRansom requirements.
+    override val needs = QuestRequirements(
+        skills = listOf(Skills.MAGIC to 45, Skills.DEFENCE to 65),
+        quests = listOf("Black Knights' Fortress", "Holy Grail", "Murder Mystery", "One Small Favour"),
+    )
+
     // Owner 2026-10-10: the wiki's recommended level - the wikis give the quest none; OSRS Wiki "Knight Waves Training Ground": "With at least 65 Attack, Strength and Defence, the activity can be completed relatively easily".
     override val recommendation = Recommendation.skills(65, "Attack, Strength and Defence", Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)
 
@@ -656,6 +684,20 @@ object DesertTreasureII : ShortQuest(
     startPlace = "Bedabin Camp",
     startLocation = BEDABIN_CAMP,
 ) {
+    // OSRS Wiki: DesertTreasureII requirements.
+    override val needs = QuestRequirements(
+        skills = listOf(
+            Skills.FIREMAKING to 75,
+            Skills.MAGIC to 75,
+            Skills.THIEVING to 70,
+            Skills.HERBLORE to 62,
+            Skills.RUNECRAFTING to 60,
+            Skills.CONSTRUCTION to 60,
+        ),
+        quests = listOf("Desert Treasure", "Secrets of the North", "Enakhra's Lament", "His Faithful Servants"),
+        extra = listOf("Temple of the Eye (unavailable)", "The Garden of Death (unavailable)", "Below Ice Mountain (unavailable)"),
+    )
+
     // Owner 2026-10-10: the wiki's recommended level - OSRS Wiki "Desert Treasure II - The Fallen Empire": Recommended 100 Combat level.
     override val recommendation = Recommendation.combat(100)
 
@@ -840,6 +882,30 @@ object DragonSlayerII : ShortQuest(
     startPlace = "Aleck's Hunter Emporium in Yanille",
     startLocation = ALECKS_SHOP,
 ) {
+    // OSRS Wiki: DragonSlayerII requirements.
+    override val needs = QuestRequirements(
+        skills = listOf(
+            Skills.MAGIC to 75,
+            Skills.SMITHING to 70,
+            Skills.MINING to 68,
+            Skills.CRAFTING to 62,
+            Skills.AGILITY to 60,
+            Skills.THIEVING to 60,
+            Skills.CONSTRUCTION to 50,
+            Skills.CONSTITUTION to 50,
+        ),
+        quests = listOf(
+            "Legends' Quest",
+            "Dream Mentor",
+            "A Tail of Two Cats",
+            "Animal Magnetism",
+            "Ghosts Ahoy",
+            "Bone Voyage",
+        ),
+        extra = listOf("Client of Kourend (unavailable)"),
+        questPoints = 200,
+    )
+
     // Owner 2026-10-10: the wiki's recommended level - OSRS Wiki "Dragon Slayer II": Recommended 100 Combat level.
     override val recommendation = Recommendation.combat(100)
 
@@ -1008,6 +1074,21 @@ object SongOfTheElves : ShortQuest(
     startPlace = "Edmond's house in East Ardougne",
     startLocation = EAST_ARDOUGNE,
 ) {
+    // OSRS Wiki: SongOfTheElves requirements.
+    override val needs = QuestRequirements(
+        skills = listOf(
+            Skills.AGILITY to 70,
+            Skills.CONSTRUCTION to 70,
+            Skills.FARMING to 70,
+            Skills.HERBLORE to 70,
+            Skills.HUNTER to 70,
+            Skills.MINING to 70,
+            Skills.SMITHING to 70,
+            Skills.WOODCUTTING to 70,
+        ),
+        quests = listOf("Mourning's Ends Part II", "Making History", "Druidic Ritual"),
+    )
+
     // Owner 2026-10-10: the wiki's recommended level - OSRS Wiki "Song of the Elves": Recommended 95 Combat level.
     override val recommendation = Recommendation.combat(95)
 
@@ -1145,6 +1226,21 @@ object MonkeyMadnessII : ShortQuest(
     startPlace = "the Grand Tree",
     startLocation = NARNODE_POST,
 ) {
+    // OSRS Wiki: MonkeyMadnessII requirements.
+    override val needs = QuestRequirements(
+        skills = listOf(
+            Skills.SLAYER to 69,
+            Skills.CRAFTING to 70,
+            Skills.HUNTER to 60,
+            Skills.AGILITY to 55,
+            Skills.THIEVING to 55,
+            Skills.FIREMAKING to 60,
+        ),
+        quests = listOf("Enlightened Journey", "The Eyes of Glouphrie", "Troll Stronghold", "Watchtower"),
+        extra = listOf("Balloon route to the Gnome Stronghold"),
+        rfdAwowogei = true,
+    )
+
     // Owner 2026-10-10: the wiki's recommended level - OSRS Wiki "Monkey Madness II": Recommended 90 Combat level.
     override val recommendation = Recommendation.combat(90)
 
@@ -1502,7 +1598,7 @@ object FoundationQuests {
 
     private suspend fun runStart(task: QueueTask, quest: ShortQuest) {
         // PROJECT48 F2: the requirements are hard - the start npc says exactly what is missing and the quest does not start.
-        val missing = quest.needs.missing(task.player)
+        val missing = quest.missingToStart(task.player)
         if (missing.isNotEmpty()) {
             with(quest) { task.refuseStart(missing) }
             return

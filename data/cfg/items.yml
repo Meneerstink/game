@@ -312484,7 +312484,7 @@
     remove_beard: false
     remove_arms: false
     weapon_type: 6
-    attack_speed: 4
+    attack_speed: 5
     attack_stab: 20
     attack_slash: 29
     attack_crush: -2
@@ -323497,4 +323497,223 @@
   examine: "Her next attack is what you press."
   tradeable: false
   weight: 1.0
+  equipment: null
+- id: 26688
+  name: "Ancestral robes set"
+  examine: "A set containing an Ancestral hat, robe top and robe bottom."
+  tradeable: true
+  weight: 0.05
+  equipment: null
+- id: 26689
+  name: "Ancestral robes set"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26690
+  name: "Justiciar armour set"
+  examine: "A set containing a Justiciar faceguard, Justiciar chestguard and Justiciar legguards."
+  tradeable: true
+  weight: 0.05
+  equipment: null
+- id: 26691
+  name: "Justiciar armour set"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26692
+  name: "Abyssal bracelet(5)"
+  examine: "Makes using the Abyss just slightly safer."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7439
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26693
+  name: "Abyssal bracelet(5)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26694
+  name: "Abyssal bracelet(4)"
+  examine: "Makes using the Abyss just slightly safer."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7440
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26695
+  name: "Abyssal bracelet(4)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26696
+  name: "Abyssal bracelet(3)"
+  examine: "Makes using the Abyss just slightly safer."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7441
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26697
+  name: "Abyssal bracelet(3)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26698
+  name: "Abyssal bracelet(2)"
+  examine: "Makes using the Abyss just slightly safer."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7442
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26699
+  name: "Abyssal bracelet(2)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
+  equipment: null
+- id: 26700
+  name: "Abyssal bracelet(1)"
+  examine: "Makes using the Abyss just slightly safer."
+  tradeable: true
+  weight: 0.25
+  equipment:
+    equip_slot: 9
+    equip_type: -1
+    appearance_id: 7443
+    remove_head: false
+    remove_beard: false
+    remove_arms: false
+    weapon_type: -1
+    attack_speed: 4
+    attack_stab: 0
+    attack_slash: 0
+    attack_crush: 0
+    attack_magic: 0
+    attack_ranged: 0
+    defence_stab: 0
+    defence_slash: 0
+    defence_crush: 0
+    defence_magic: 0
+    defence_ranged: 0
+    summoning: 0
+    melee_strength: 0
+    prayer: 0
+    ranged_strength: 0
+    magic_damage: 0.0
+    attack_audio: -1
+    absorb_melee: 0
+    absorb_magic: 0
+    absorb_ranged: 0
+- id: 26701
+  name: "Abyssal bracelet(1)"
+  examine: "Swap this note at any bank for the equivalent item."
+  tradeable: true
+  weight: 0.0
   equipment: null

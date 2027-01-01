@@ -1,7 +1,5 @@
 package gg.rsmod.plugins.content.inter.ge
 
-import gg.rsmod.plugins.content.mechanics.exchange.GrandExchangeSounds
-
 /*
  * Grand Exchange item sets (645 + side 644). Messages, the component-space rule and the GE_TRADE_OK / GE_TRADE_ERROR
  * sounds are 2009scape `GrandExchangeInterface` (sets branch).
@@ -30,47 +28,6 @@ fun setComponents(p: Player, set: GeItemSet?) {
     } else {
         p.message("This isn't a set item.")
     }
-}
-
-fun unpackSet(player: Player, set: GeItemSet?) {
-    if (set == null) {
-        player.message("This isn't a set item.")
-        return
-    }
-    if (!player.inventory.contains(set.id)) {
-        return
-    }
-    // The set itself frees one slot.
-    if (player.inventory.freeSlotCount < set.items.size - 1) {
-        player.playSound(GrandExchangeSounds.TRADE_ERROR)
-        player.message("You don't have enough inventory space for the component parts.")
-        return
-    }
-    if (player.inventory.remove(set.id, 1).hasFailed()) {
-        return
-    }
-    set.items.forEach { itemId ->
-        player.inventory.add(itemId, 1)
-    }
-    player.playSound(GrandExchangeSounds.TRADE_OK)
-    player.message("You successfully traded your set for its component items!")
-}
-
-fun packSet(player: Player, set: GeItemSet?) {
-    if (set == null) {
-        return
-    }
-    if (set.items.any { !player.inventory.contains(it) }) {
-        player.playSound(GrandExchangeSounds.TRADE_ERROR)
-        player.message("You don't have the parts that make up this set.")
-        return
-    }
-    set.items.forEach { itemId ->
-        player.inventory.remove(itemId, 1)
-    }
-    player.inventory.add(set.id, 1)
-    player.playSound(GrandExchangeSounds.TRADE_OK)
-    player.message("You successfully traded your item components for a set!")
 }
 
 fun handleButton(player: Player, interfaceId: Int) {

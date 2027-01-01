@@ -29,6 +29,7 @@ import gg.rsmod.plugins.content.quests.foundation.bracket.ErnestTheChicken
 import gg.rsmod.plugins.content.quests.foundation.bracket.GoblinDiplomacy
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.verify
 import org.junit.BeforeClass
 import java.nio.file.Paths
@@ -121,6 +122,53 @@ class P48FrameworkTests {
         assertFalse("You need level 49 Farming." in needs.missing(account.player))
         // extra lines never block
         assertTrue(QuestRequirements(extra = listOf("Ability to defend from a level 22 Skeleton.")).met(account.player))
+    }
+
+    @Test
+    fun `the nine choice quest starts enforce attainable requirements and let a started quest continue`() {
+        val quests = listOf(
+            DesertTreasure, TempleAtSenntisten, KingsRansom, DesertTreasureII, DragonSlayerII,
+            SongOfTheElves, MonkeyMadnessII, LunarDiplomacy, BeneathCursedSands,
+        )
+        for (quest in quests) {
+            val player = Account(QuestChoices.ARMAGEDDON).player
+            val needs = quest.needs
+            assertTrue(needs.skills.isNotEmpty(), quest.name)
+            assertTrue(needs.quests.isNotEmpty(), quest.name)
+            val prerequisiteSlots = needs.quests.map { name -> QuestList.ENTRIES.single { it.name == name }.slot }
+            mockkObject(QuestStatus) {
+                var missingSlot: Int? = null
+                var points = needs.questPoints
+                every { QuestStatus.state(player, any<Int>()) } answers {
+                    if (secondArg<Int>() == missingSlot) State.NOT_STARTED else State.COMPLETED
+                }
+                every { QuestStatus.points(player) } answers { points }
+
+                needs.skills.forEach { (skill, level) ->
+                    player.skills.setBaseLevel(skill, level)
+                    player.skills.setCurrentLevel(skill, level)
+                }
+                assertTrue(quest.missingToStart(player).isEmpty(), quest.name)
+                for ((skill, level) in needs.skills) {
+                    player.skills.setBaseLevel(skill, level - 1)
+                    player.skills.setCurrentLevel(skill, level - 1)
+                    assertEquals(1, quest.missingToStart(player).size, quest.name)
+                    player.skills.setBaseLevel(skill, level)
+                    player.skills.setCurrentLevel(skill, level)
+                }
+                if (needs.questPoints > 0) {
+                    points--
+                    assertEquals(listOf("You need 200 Quest points."), quest.missingToStart(player))
+                    points++
+                }
+                for ((index, slot) in prerequisiteSlots.withIndex()) {
+                    missingSlot = slot
+                    assertEquals(listOf("You need to complete ${needs.quests[index]}."), quest.missingToStart(player))
+                }
+                quest.setStage(player, 1)
+                assertTrue(quest.missingToStart(player).isEmpty(), quest.name)
+            }
+        }
     }
 
     @Test

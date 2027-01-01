@@ -45,6 +45,20 @@ object LunarDiplomacy : ShortQuest(
     startPlace = "Rellekka's western dock",
     startLocation = Tile(2620, 3687, 0),
 ) {
+    // OSRS Wiki: Lunar Diplomacy requirements.
+    override val needs = QuestRequirements(
+        skills = listOf(
+            Skills.HERBLORE to 5,
+            Skills.CRAFTING to 61,
+            Skills.DEFENCE to 40,
+            Skills.FIREMAKING to 49,
+            Skills.MAGIC to 65,
+            Skills.MINING to 60,
+            Skills.WOODCUTTING to 55,
+        ),
+        quests = listOf("The Fremennik Trials", "Lost City", "Rune Mysteries", "Shilo Village"),
+    )
+
     // Owner 2026-10-10: the wiki's recommended level - OSRS Wiki "Lunar Diplomacy": Recommended 50 Combat level.
     override val recommendation = Recommendation.combat(50)
 
