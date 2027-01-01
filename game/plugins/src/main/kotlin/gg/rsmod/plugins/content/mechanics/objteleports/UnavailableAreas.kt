@@ -21,6 +21,12 @@ object UnavailableAreas {
         Objs.SHIPS_LADDER_11309 to "climb-down",
     )
 
+    /** Scenery of a minigame that is not open, as [UnavailableNpcs]: All Fired Up. */
+    val MINIGAME_LOCS: Map<Int, String> = linkedMapOf(
+        Objs.UNLIT_BEACON to "add-logs", Objs.UNLIT_BEACON_38433 to "add-logs", Objs.UNLIT_BEACON_38437 to "add-logs",
+        Objs.CHEST_55348 to "open",
+    )
+
     /**
      * SWEEP-LOCS-LADDERS 11/13 (same owner choice 09-12 'Nette melding geven'; praat-chat 17-12: apply it per TILE): 667-only
      * stairs and ladders that do not exist in OSRS (probe work/claude-scripts/probes/ladder_osrs_plek.py, OSRS cache 2686: no

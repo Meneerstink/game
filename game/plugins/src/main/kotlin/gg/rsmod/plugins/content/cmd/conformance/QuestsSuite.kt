@@ -786,6 +786,11 @@ object QuestsSuite : Conformance.Suite {
         goTo(run, bot, startNpc, start)
         val c0 = run.world.currentCycle
         val conv = talkTo(run, bot, startNpc, entry, "start (${quest.startNpcName})", Policy(quest, travel = nearDest))
+        // Lunar Diplomacy counts its stages in OSRS values of its own (LunarTalk) and is played by LunarDiplomacyTests; here only its start.
+        if (quest === LunarDiplomacy) {
+            run.expectTrue(entry, "start: ${quest.startNpcName} starts the quest", quest.stage(bot) > 0, "stage ${quest.stage(bot)}; ${conv.brief()}")
+            return
+        }
         run.expectTrue(
             entry, "start: ${quest.startNpcName} starts the quest (stage 1)", quest.stage(bot) == 1,
             "stage ${quest.stage(bot)}; ${conv.brief()}; unexpected ${conv.unexpected}",

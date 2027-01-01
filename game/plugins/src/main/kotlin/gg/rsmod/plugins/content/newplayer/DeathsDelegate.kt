@@ -121,7 +121,7 @@ object DeathsDelegate {
     val WELCOME_LOCK = LockState.FULL_WITH_LOGOUT
 
     /** High and from the south (pitch 128 flat to 383 steep, yaw 2048 to the circle). */
-    const val CAMERA_PITCH = 300
+    const val CAMERA_PITCH = 345
     const val CAMERA_YAW = 0
 
     /** The Delegate standing in the office (one shared npc; he turns to whoever he is welcoming). */

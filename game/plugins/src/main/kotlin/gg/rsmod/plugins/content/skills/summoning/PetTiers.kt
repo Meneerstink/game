@@ -104,6 +104,17 @@ object PetTiers {
     /** The highest hit of a tier on a monster and on a player; Death has less, he attacks twice as often ([UniquePet.DEATH]). */
     val HITS: Map<Int, Pair<Int, Int>> = mapOf(1 to (3 to 2), 2 to (4 to 3), 3 to (5 to 4), 4 to (6 to 4), 5 to (7 to 5))
 
+    /**
+     * Run 1-1-2027 (owner: "battlepets beter maken je hebt toestemming voor alles ook battlepets combat acurraxy"): against the big bosses the formula left
+     * a pet 12 to 29 hits in a hundred. On a monster he lands at least this share of his attacks; on a player nothing changes.
+     */
+    fun leastChance(tier: Int): Double = when (tier) {
+        1, 2, 3 -> 0.25
+        4 -> 0.30
+        5 -> 0.35
+        else -> error("Invalid battle pet tier: $tier")
+    }
+
     /** A heavy weapon: a hit that lands does at least 1, so what he loses in accuracy he wins back ("zware wapens rake klap minstens 1"). */
     val HEAVY: Set<FightingPet> by lazy {
         setOf(

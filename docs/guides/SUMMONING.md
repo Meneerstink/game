@@ -238,7 +238,7 @@ You can feed a wounded battle pet in a safe zone or while you or your pet fight 
 
 ### Battle pet combat stats
 
-Accuracy is the bonus for the pet’s own attack style. Defence bonuses show how well the pet defends against each attack type. The upgraded version has the same combat stats.
+Accuracy is the bonus for the pet’s own attack style. However strong a monster is, a pet lands at least 1 in 4 of his attacks on it: from combat level 136 at least 3 in 10, the three strongest 7 in 20. Defence bonuses show how well the pet defends against each attack type. The upgraded version has the same combat stats.
 
 | Pet | Attack skill | Level | Accuracy | Defence | Stab | Slash | Crush | Magic | Ranged |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
