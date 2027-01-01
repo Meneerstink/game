@@ -47,6 +47,18 @@ class PetRefinementTests {
     private fun reach(anim: Int) = assertNotNull(SummoningTestCache.definitions.getNullable(AnimDef::class.java, anim), "animation $anim").widestFrameSound
 
     @Test
+    fun `a pet on a guard turns to the boss when his owner attacks it and keeps to an order after that`() {
+        val guard = mockk<Npc>()
+        val boss = mockk<Npc>()
+        assertTrue(BarrowsPets.turnsTo(before = null, chosen = boss, current = guard))
+        assertTrue(BarrowsPets.turnsTo(before = guard, chosen = boss, current = guard))
+        assertFalse(BarrowsPets.turnsTo(before = boss, chosen = boss, current = guard), "ordered onto the guard while his owner stays on the boss")
+        assertFalse(BarrowsPets.turnsTo(before = guard, chosen = boss, current = boss))
+        assertFalse(BarrowsPets.turnsTo(before = boss, chosen = null, current = guard))
+        assertFalse(BarrowsPets.turnsTo(before = null, chosen = boss, current = null), "a pet without an enemy joins as before")
+    }
+
+    @Test
     fun `every attack and every special of every fighting pet is heard`() {
         for (pet in FightingPet.ALL) {
             for (anim in pet.attackAnimations) {
