@@ -6,6 +6,7 @@ import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.global.Gems
 import gg.rsmod.plugins.content.drops.global.Herbs
 import gg.rsmod.plugins.content.drops.global.Rare
+import gg.rsmod.plugins.content.mechanics.store.UsefulItems
 
 val ids = intArrayOf(Npcs.ABYSSAL_DEMON, Npcs.ABYSSAL_DEMON_4230, Npcs.ABYSSAL_DEMON_9086)
 
@@ -70,6 +71,12 @@ val abyssalDemon =
             total(1200)
             obj(Items.CLUE_SCROLL_ELITE, quantity = 1, slots = 1)
             nothing(slots = 1199)
+        }
+        table("Abyssal minion") {
+            // HANDIG-0101 (owner 2027-01-01): this monster's own little pet, a proposed 1 in 2,000.
+            total(100_000)
+            obj(Items.ABYSSAL_MINION, slots = UsefulItems.SLAYER_PET_SLOTS)
+            nothing(slots = 100_000 - UsefulItems.SLAYER_PET_SLOTS)
         }
         table("Abyssal head") {
             total(6000)

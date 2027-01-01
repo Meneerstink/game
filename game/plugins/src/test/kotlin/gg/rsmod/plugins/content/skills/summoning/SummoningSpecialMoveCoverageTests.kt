@@ -91,7 +91,7 @@ class SummoningSpecialMoveCoverageTests {
             "the set of familiars without a special move changed; see this test's documentation for " +
                 "why each of the five is blocked, and update it deliberately",
         )
-        assertEquals(78, roster.size - withoutSpecial.size, "special-move coverage changed")
+        assertEquals(79, roster.size - withoutSpecial.size, "special-move coverage changed")
     }
 
     /**

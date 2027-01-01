@@ -103,13 +103,14 @@ class DeadmanChestTests {
     }
 
     @Test
-    fun `N115 - the house neither sells nor buys what the 78 Store sells, except the Donator gear that also drops in PvM`() {
+    fun `N115 - the house neither sells nor buys what the 78 Store sells or its boxes hold`() {
         val service = geService()
         val failures = StoreCatalogue.HOUSE_EXCLUDED.filter { service.houseQuote(it) != null }
         assertEquals(emptyList(), failures, "the house still deals in these store items")
         assertNull(service.houseQuote(Items.BERSERKER_RING_I), "VRAGEN 53: ~10,000 coins in the house")
-        assertNotNull(service.houseQuote(Items.AMULET_OF_TORTURE), "Donator gear that also drops in PvM stays in the house")
-        assertNotNull(service.houseQuote(Items.MASORI_BODY))
+        // HANDIG-0101 (owner 2027-01-01): what is in the keys and boxes left the house as well, PvM drop or not.
+        assertNull(service.houseQuote(Items.AMULET_OF_TORTURE), "in the Deadman Key")
+        assertNull(service.houseQuote(Items.MASORI_BODY), "in the Dead Rich Crate")
     }
 
     @Test

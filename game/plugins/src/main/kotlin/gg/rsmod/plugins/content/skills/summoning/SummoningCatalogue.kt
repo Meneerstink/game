@@ -71,13 +71,13 @@ data class SummoningCatalogueEntry(
 }
 
 /**
- * The classification half of the 78-familiar ledger. The numeric half lives in
+ * The classification half of the 79-familiar ledger. The numeric half lives in
  * [SummoningPouchData] (ids, level, experience), [SummoningFamiliarDefinitions] (point cost and
  * duration), [SummoningCombatDefinitions] (combat stats and animations) and [SummoningScrollData]
  * (scrolls); [SummoningLedger] joins all of them and asserts they agree.
  *
- * Every row here comes from one revision-667-era knowledge base familiars-table row. The knowledge
- * base also lists Meerkats, which this revision's pouch table does not carry, so it has no row.
+ * Every row here comes from one revision-667-era knowledge base familiars-table row. The
+ * Meerkats (HANDIG-0101) cannot fight or carry; they only have their special move.
  * The seven -atrice familiars share a single knowledge base row and therefore share their data.
  */
 object SummoningCatalogue {
@@ -106,6 +106,12 @@ object SummoningCatalogue {
             combatLevel = 26,
             categories = setOf(FamiliarCategory.COMBAT, FamiliarCategory.BOOSTER),
             abilities = listOf("Farming boost (1)"),
+        ),
+        entry(
+            SummoningPouchData.MEERKATS,
+            FamiliarSkillFocus.NONE,
+            combatLevel = null,
+            categories = setOf(FamiliarCategory.SKILLING_UTILITY),
         ),
         entry(
             SummoningPouchData.SPIRIT_SPIDER,

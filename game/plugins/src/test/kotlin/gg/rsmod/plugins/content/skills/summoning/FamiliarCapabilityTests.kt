@@ -24,8 +24,8 @@ class FamiliarCapabilityTests {
     private val roster = SummoningPouchData.values().toList()
 
     @Test
-    fun `the canonical roster is exactly 78 familiars with distinct npc ids`() {
-        assertEquals("the canonical 2011 Summoning roster is 78 familiars", 78, roster.size)
+    fun `the canonical roster is exactly 79 familiars with distinct npc ids`() {
+        assertEquals("the 78 familiars of the 2011 roster and the Meerkats (HANDIG-0101)", 79, roster.size)
         val npcIds = roster.map { it.npc }
         assertEquals("two pouches share one familiar npc id", npcIds.size, npcIds.distinct().size)
         val pouchIds = roster.map { it.pouch }
@@ -34,7 +34,7 @@ class FamiliarCapabilityTests {
 
     @Test
     fun `every familiar has exactly one capability record`() {
-        assertEquals(78, FamiliarCapabilityTable.all.size)
+        assertEquals(79, FamiliarCapabilityTable.all.size)
         roster.forEach { pouch ->
             assertNotNull("${pouch.name} has no capability record", FamiliarCapabilityTable.forNpc(pouch.npc))
         }

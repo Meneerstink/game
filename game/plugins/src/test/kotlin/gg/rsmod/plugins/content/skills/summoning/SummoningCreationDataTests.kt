@@ -6,6 +6,7 @@ import gg.rsmod.game.fs.def.ItemDef
 import org.junit.BeforeClass
 import java.nio.file.Paths
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
@@ -24,6 +25,15 @@ import kotlin.test.assertTrue
  */
 class SummoningCreationDataTests {
     private val roster = SummoningPouchData.values().toList()
+
+    /** Without the Meerkats: their pouch only comes from clue caskets (HANDIG-0101). */
+    private val made = roster.filter { it.craftable }
+
+    @Test
+    fun `only the Meerkats pouch cannot be made`() {
+        assertEquals(listOf(SummoningPouchData.MEERKATS), roster - made.toSet())
+        assertEquals(listOf(SummoningScrollData.FETCH_CASKET_SCROLL), SummoningScrollData.values().filterNot { it.craftable })
+    }
 
     private fun name(itemId: Int): String = DEFINITIONS.get(ItemDef::class.java, itemId).name.orEmpty()
 
@@ -49,7 +59,7 @@ class SummoningCreationDataTests {
     /** Spirit shards are consumed by every pouch; a count of zero would make one free. */
     @Test
     fun `every pouch costs spirit shards, all 78`() {
-        val faults = roster.filter { it.shards <= 0 }.map { "${it.name} costs ${it.shards} shards" }
+        val faults = made.filter { it.shards <= 0 }.map { "${it.name} costs ${it.shards} shards" }
         assertTrue(faults.isEmpty(), "${faults.size} pouches cost no shards: $faults")
     }
 
@@ -87,7 +97,7 @@ class SummoningCreationDataTests {
     @Test
     fun `every pouch awards experience for both creating and summoning it, all 78`() {
         val faults =
-            roster.mapNotNull { pouch ->
+            made.mapNotNull { pouch ->
                 when {
                     pouch.creationExperience <= 0.0 -> "${pouch.name} awards no creation experience"
                     pouch.summonExperience <= 0.0 -> "${pouch.name} awards no summon experience"

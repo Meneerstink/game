@@ -21,8 +21,8 @@ class SummoningCatalogueTests {
 
     @Test
     fun `every pouch has exactly one catalogue row`() {
-        assertEquals(78, SummoningPouchData.values.size)
-        assertEquals(78, SummoningCatalogue.byPouch.size)
+        assertEquals(79, SummoningPouchData.values.size)
+        assertEquals(79, SummoningCatalogue.byPouch.size)
         SummoningPouchData.values.forEach { pouch ->
             assertEquals(pouch, SummoningCatalogue[pouch].pouch)
         }
@@ -33,10 +33,11 @@ class SummoningCatalogueTests {
      * "Fights" line, so they are the only ones that credit no combat skill.
      */
     @Test
-    fun `only the five pure foragers cannot fight`() {
+    fun `only the five pure foragers and the Meerkats cannot fight`() {
         val peaceful = SummoningCatalogue.byPouch.values.filterNot { it.canFight }.map { it.pouch }.toSet()
         assertEquals(
             setOf(
+                SummoningPouchData.MEERKATS,
                 SummoningPouchData.BEAVER,
                 SummoningPouchData.MACAW,
                 SummoningPouchData.MAGPIE,

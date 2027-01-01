@@ -94,7 +94,8 @@ class FamiliarChatheadTests {
     fun `Void chathead selector and cache enum route covers all mapped familiars`() {
         val mapped = SummoningPouchData.values.filter { SummoningChatheadAnimations.selector(it) != null }
         assertEquals(77, mapped.size)
-        assertEquals(listOf(SummoningPouchData.PHOENIX), SummoningPouchData.values.toList() - mapped.toSet())
+        // The Meerkats (HANDIG-0101) are not in Void's map either.
+        assertEquals(setOf(SummoningPouchData.PHOENIX, SummoningPouchData.MEERKATS), SummoningPouchData.values.toSet() - mapped.toSet())
 
         val selectorLedger =
             mapped.sortedBy { it.name }.joinToString("|") {

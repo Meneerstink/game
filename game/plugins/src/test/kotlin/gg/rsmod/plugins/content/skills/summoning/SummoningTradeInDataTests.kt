@@ -16,7 +16,8 @@ import kotlin.test.assertTrue
  * naming offenders, as internal-consistency rules rather than invented quantities.
  */
 class SummoningTradeInDataTests {
-    private val roster = SummoningPouchData.values().toList()
+    /** Without the Meerkats: nobody can make that pouch or scroll, so Bogrog gives nothing for it and it stays with the player (HANDIG-0101). */
+    private val roster = SummoningPouchData.values().filter { it.craftable }
 
     /** Trading a pouch back must return something, or the option is a way to destroy pouches. */
     @Test
@@ -52,7 +53,7 @@ class SummoningTradeInDataTests {
     fun `every scroll returns shards when traded in`() {
         val faults =
             SummoningScrollData.values()
-                .filter { it.numSwapShards <= 0 }
+                .filter { it.craftable && it.numSwapShards <= 0 }
                 .map { "${it.name} returns ${it.numSwapShards} shards" }
         assertTrue(faults.isEmpty(), "${faults.size} scrolls return no shards on trade-in: $faults")
     }
@@ -76,7 +77,7 @@ class SummoningTradeInDataTests {
      */
     @Test
     fun `every scroll's trade-in row is reachable from a real pouch`() {
-        val pouchItems = roster.map { it.pouch }.toSet()
+        val pouchItems = SummoningPouchData.values().map { it.pouch }.toSet()
         val faults =
             SummoningScrollData.values()
                 .filter { scroll -> scroll.pouches.none { it in pouchItems } }

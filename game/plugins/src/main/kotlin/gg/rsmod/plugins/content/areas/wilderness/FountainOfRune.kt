@@ -96,5 +96,9 @@ object FountainOfRune {
                 .forEach { put(it, COMBAT_6 to Kind.SKILLS_OR_COMBAT) }
             listOf(Items.RING_OF_WEALTH, Items.RING_OF_WEALTH_1, Items.RING_OF_WEALTH_2, Items.RING_OF_WEALTH_3, Items.RING_OF_WEALTH_4)
                 .forEach { put(it, WEALTH_5 to Kind.WEALTH) }
+            // HANDIG-0101: Nigel sells the imbued ring; the fountain fills it again, as in OSRS.
+            val imbued = gg.rsmod.plugins.content.mechanics.deadman.items.DmmItems.RING_OF_WEALTH_I_CHARGED
+            (imbued.drop(1) + gg.rsmod.plugins.content.mechanics.deadman.items.DmmItems.RING_OF_WEALTH_I)
+                .forEach { put(it, imbued.first() to Kind.WEALTH) }
         }
 }

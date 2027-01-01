@@ -10,7 +10,8 @@ import gg.rsmod.plugins.api.ext.calculateAndSetCombatLevel
 
 // Nachtrun 27-11 (CONSTRUCTION-99 C7): the carpenter's outfit (OSRS: up to 2.5 % on every Construction gain) on top of the tier rate.
 XpRates.factor = { player, skill ->
-    AnnihilationTier.xpRate(player, skill) * gg.rsmod.plugins.content.skills.construction.mahogany.MahoganyHomes.outfitBonus(player, skill)
+    AnnihilationTier.xpRate(player, skill) * gg.rsmod.plugins.content.skills.construction.mahogany.MahoganyHomes.outfitBonus(player, skill) *
+        gg.rsmod.plugins.content.items.SkillOutfits.miningBonus(player, skill)
 }
 
 on_login {

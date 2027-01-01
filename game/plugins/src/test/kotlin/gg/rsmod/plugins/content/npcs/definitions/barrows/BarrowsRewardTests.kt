@@ -72,7 +72,7 @@ class BarrowsRewardTests {
         val items = Barrows.reward(player)
 
         assertEquals(7, items.size)
-        items.forEach { item -> assertTrue(Barrows.REWARD_ARMOUR.values.any { item.id in it }) }
+        items.forEach { item -> assertTrue(item.id in Barrows.ALL_ARMOUR) }
         assertEquals(7, items.map { it.id }.toSet().size, "seven different pieces")
     }
 

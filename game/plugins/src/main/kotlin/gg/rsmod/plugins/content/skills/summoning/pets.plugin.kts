@@ -309,7 +309,7 @@ on_command("petheads", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
 // inventory and spawns block <block> (1-based, 28 pet items each) of every pet item - the OSRS pets first, then the 667 pets.
 // N404 (owner 2026-10-24: "je kunt 2 van dezelfde pet hebben"): one item per pet - its first form, the one a boss drops or a shop
 // sells - so a test inventory never holds two forms of one OSRS pet; the other forms come from Metamorphosis, as in OSRS. The 667
-// pets have no Metamorphosis: every colour stays its own item.
+// pets are listed form by form.
 // N407 (2026-10-31): a real pet reward as from a boss kill (Pets.award: follower / backpack / bank, "Getting pet", the purple
 // world broadcast, the Collection Log) - to test what a player and everyone online sees. Admin only.
 on_command("petdrop", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {

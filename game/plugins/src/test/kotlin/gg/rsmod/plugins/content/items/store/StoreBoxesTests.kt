@@ -150,7 +150,7 @@ class StoreBoxesTests {
         for (i in 0 until slots) p.inventory[i] = Item(Items.BRONZE_DAGGER)
         p.inventory[0] = Item(StoreItems.DEATH_CRATE)
         val sets = StoreBoxes.roomNeeded(config)
-        assertEquals(4, sets, "Statius and Zuriel with their weapon")
+        assertEquals(5, sets, "Battle-mage, Trickster and Vanguard (HANDIG-0101)")
         p.attr[StoreBoxes.DRY] = "${StoreItems.DEATH_CRATE}=25"
         assertEquals(Result.OPENED, StoreBoxes.open(p, 0, Random(1), config))
         assertTrue(p.bank.rawItems.count { it != null } >= 2, "one piece in the backpack, the rest of the set in the bank")

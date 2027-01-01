@@ -507,6 +507,7 @@ class SummoningSpecialResourceTests {
          */
         private val CONDITIONAL_ON_UNPROVIDED_STATE =
             setOf(
+                "MEERKATS (FETCH_CASKET_SCROLL)", // a clue scroll whose spot is close by
                 "SPIRIT_TZ_KIH (FIREBALL_ASSAULT_SCROLL)",
                 "SPIRIT_KALPHITE (SANDSTORM_SCROLL)",
                 "GIANT_CHINCHOMPA (EXPLODE_SCROLL)",

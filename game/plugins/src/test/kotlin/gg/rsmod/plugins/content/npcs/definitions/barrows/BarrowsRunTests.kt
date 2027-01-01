@@ -206,7 +206,7 @@ class BarrowsRunTests {
     @Test
     fun `chest count and collection log messages`() {
         assertEquals("Your Barrows chest count is: <col=ff0000>7</col>.", Barrows.chestCountMessage(7))
-        assertEquals(25, Barrows.COLLECTION_LOG_ITEMS.size, "24 equipment pieces + bolt rack (OSRS collection log)")
+        assertEquals(29, Barrows.COLLECTION_LOG_ITEMS.size, "24 equipment pieces + bolt rack (OSRS collection log) + Akrisae's four (owner 2027-01-01)")
         val player = player()
         val first = Barrows.newCollectionLogItems(player, listOf(Item(Items.DHAROKS_HELM), Item(Items.COINS_995, 50), Item(Items.BOLT_RACK, 35)))
         assertEquals(listOf(Items.DHAROKS_HELM, Items.BOLT_RACK), first)

@@ -46,6 +46,24 @@ enum class SummoningPouchData(
         6,
         Items.DREADFOWL_POUCH_GREYED,
     ),
+
+    /**
+     * HANDIG-0101 (owner 2027-01-01: "familiar bouwen, pouch uit clue caskets, zoals 667"): the 79th familiar. Nobody can infuse its pouch
+     * (no shards, [craftable]), so Pikkupstix and Bogrog do not deal in it either. Numbers: Darkan 667 `Pouch.MEERKATS`, RuneScape Wiki "Meerkats".
+     */
+    MEERKATS(
+        emptyArray(),
+        Items.GOLD_CHARM,
+        0,
+        0.1,
+        0.0,
+        Items.MEERKATS_POUCH,
+        4,
+        Npcs.MEERKATS,
+        0,
+        0,
+        0,
+    ),
     SPIRIT_SPIDER(
         arrayOf(Items.SPIDER_CARCASS),
         Items.GOLD_CHARM,
@@ -1051,6 +1069,9 @@ enum class SummoningPouchData(
         Items.STEEL_TITAN_POUCH_GREYED,
     ),
     ;
+
+    /** False for a pouch that only comes as a reward. */
+    val craftable: Boolean get() = shards > 0
 
     companion object {
         val values = enumValues<SummoningPouchData>()

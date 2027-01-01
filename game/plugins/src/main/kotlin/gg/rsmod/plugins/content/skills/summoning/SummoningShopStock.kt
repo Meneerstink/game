@@ -16,7 +16,7 @@ import gg.rsmod.plugins.content.mechanics.shops.ShopPageGroups
  * [PAGE_GROUP] directly on page 1 (the supplies shop) and the shop window's Prev page / Next page buttons walk through the supplies,
  * pouch and scroll pages ([gg.rsmod.plugins.content.mechanics.shops.ShopPageGroups]).
  *
- * Not stocked: pouches the 667 cache has but this server has no familiar for (Meerkats 19622, Ghast 21444), the Wolf Whistle
+ * Not stocked: the Meerkats pouch and its scroll (clue caskets only), the Ghast pouch 21444 (no familiar here), the Wolf Whistle
  * quest's own Spirit wolf pouch 12526 and the Daemonheim-only Dungeoneering pouches 17935..17994.
  *
  * Price: [OsrsGuidePrices.seed] (pouches and scrolls are not OSRS items, so the 667 cache value), raised to the high-alchemy
@@ -37,12 +37,12 @@ object SummoningShopStock {
 
     /** Every summonable pouch, lowest level first. */
     val pouches: List<Pair<Int, Int>> by lazy {
-        SummoningPouchData.values.sortedWith(compareBy({ it.level }, { it.pouch })).map { it.pouch }.distinct().map { it to levelOfPouch(it) }
+        SummoningPouchData.values.filter { it.craftable }.sortedWith(compareBy({ it.level }, { it.pouch })).map { it.pouch }.distinct().map { it to levelOfPouch(it) }
     }
 
     /** Every special-move scroll, lowest level first. */
     val scrolls: List<Pair<Int, Int>> by lazy {
-        SummoningScrollData.values.sortedWith(compareBy({ it.level }, { it.scroll })).map { it.scroll }.distinct().map { it to levelOfScroll(it) }
+        SummoningScrollData.values.filter { it.craftable }.sortedWith(compareBy({ it.level }, { it.scroll })).map { it.scroll }.distinct().map { it to levelOfScroll(it) }
     }
 
     private fun levelOfPouch(pouch: Int) = SummoningPouchData.values.filter { it.pouch == pouch }.minOf { it.level }
