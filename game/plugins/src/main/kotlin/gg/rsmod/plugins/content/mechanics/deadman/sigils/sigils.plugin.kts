@@ -171,10 +171,10 @@ fun confirmStart(
 // Owner 05-12 'geef me ook alle sigils om te spawnen': admin only, every unattuned sigil (1 each) into the bank.
 on_command("allsigils", gg.rsmod.game.model.priv.Privilege.ADMIN_POWER) {
     var added = 0
-    Sigil.values().forEach { sigil ->
+    Sigil.available.forEach { sigil ->
         if (player.bank.add(gg.rsmod.game.model.item.Item(sigil.unattunedId)).hasSucceeded()) added++
     }
-    player.message("$added of ${Sigil.values().size} sigils added to your bank.")
+    player.message("$added of ${Sigil.available.size} sigils added to your bank.")
 }
 
 // DOOD-HOUDEN-WENS/06 test aid (admin): '::attunesigil <number>' puts that unattuned sigil in the first free slot and attunes it as at a bank.

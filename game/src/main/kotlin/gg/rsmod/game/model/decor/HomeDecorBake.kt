@@ -32,9 +32,16 @@ object HomeDecorBake {
      */
     val FORCEDECOR_CARPETS = linkedMapOf(15548 to 62911, 15549 to 62912, 15550 to 62913, 13594 to 62916, 13595 to 62917, 13596 to 62918)
 
+    /**
+     * The gold carpet of the first floor: a copy of its own, so each floor has its colour (owner 2027-01-01 "beneden zilvergrijs en eerste
+     * verdieping bordeaux"; the colours are in RoyalHallLocTool).
+     */
+    val FIRST_FLOOR_CARPETS = linkedMapOf(15548 to 74378, 15549 to 74379, 15550 to 74380)
+
     /** [placement] as it stands in the map file: a carpet piece as its forcedecor copy. */
     fun baked(placement: HomeDecorFile.Placement): HomeDecorFile.Placement =
-        FORCEDECOR_CARPETS[placement.id]?.takeIf { placement.type == 22 }?.let { placement.copy(id = it) } ?: placement
+        (FIRST_FLOOR_CARPETS[placement.id]?.takeIf { placement.tile.height == 1 } ?: FORCEDECOR_CARPETS[placement.id])
+            ?.takeIf { placement.type == 22 }?.let { placement.copy(id = it) } ?: placement
 
     fun inRegion(tile: Tile) = tile.x in REGION_X && tile.z in REGION_Z
 

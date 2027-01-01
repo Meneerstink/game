@@ -40,8 +40,9 @@ object RestorationRates {
     // cape carries it too) - the same doubling as Rapid Heal, not on top of it.
     fun lifePointRate(player: Player): Int =
         when {
-            Sigils.effective(player, Sigil.RESILIENCE) -> SigilBalance.RESILIENCE_RATE
+            // Rapid Renewal is faster than the sigil: attuning Resilience must never slow it down.
             Prayers.isActive(player, Prayer.RAPID_RENEWAL) -> 5
+            Sigils.effective(player, Sigil.RESILIENCE) -> SigilBalance.RESILIENCE_RATE
             // N463 Rejuvenation: "Hitpoints regenerate 3x faster."
             gg.rsmod.plugins.content.mechanics.prayer.RuinousPowers.rejuvenation(player) -> 3
             Prayers.isActive(player, Prayer.RAPID_HEAL) -> 2

@@ -17,7 +17,7 @@ import gg.rsmod.plugins.content.quests.tab.N108Ui
  * [proc,deadman_sigils_draw|buildoffer|buildslot|applysize] (import-source/donors/github-2811/Joshua-F_osrs-dumps, rev 243).
  *
  * Top, only while the free sigil can be claimed ([Sigils.mayClaimStart]): "First, choose a free sigil:" with the three
- * [Sigils.START_CHOICES], each with a stone "Select" button (at most 160 high, then it scrolls). Bottom: "Slot 1/2/3" - the sigil's
+ * [Sigils.START_CHOICES], each with a stone "Select" button. Owner 1-1-2027 "kunnen we de scroll eruit halen in elke modus": nothing scrolls, where OSRS does; while a choice is open the slots only show their names. Bottom: "Slot 1/2/3" - the sigil's
  * skull with its icon, its name and "Type / Tier / effect", or the red cross, "Empty slot" and the grey line of an empty slot. Like
  * OSRS the window itself never attunes or unattunes: that is the sigil item's own option (in a bank). Layout ids and pixels:
  * [AttunedSigilsInterfaceImportTool.AS]; the server places and sizes what OSRS creates with cc_create.
@@ -32,7 +32,7 @@ object AttunedSigilsUi {
 
     /** OSRS, literally (also its "3 of sigils"). */
     const val EMPTY_TEXT = "<col=9f9f9f>You can attune 3 of sigils to give you various advantages.</col>"
-    private const val MIN_PICTURE = 56
+    private const val MIN_PICTURE = 24
     private const val SHORT_GAP = 4
     const val TITLE_LINE = "First, choose a free sigil:"
 
@@ -67,8 +67,10 @@ object AttunedSigilsUi {
         /** SPELER-20270101-8: a long effect text gets the short head lines and a smaller skull, so the slots do not scroll. */
         val compact: Boolean = false,
         val picture: Int = AS.PICTURE,
+        /** While the free choice is open there is only room for the slots' names. */
+        val brief: Boolean = false,
     ) {
-        val nameY: Int get() = AS.PICTURE_Y + picture + 8
+        val nameY: Int get() = if (brief) AS.HEAD_Y else AS.PICTURE_Y + picture + 8
 
         val listHeight: Int get() = attunedHeight - 4
         val slotHeight: Int get() = maxOf(listHeight, slotContent)
@@ -139,9 +141,16 @@ object AttunedSigilsUi {
         val rows = mutableListOf<ChoiceRow>()
         if (choices.isNotEmpty()) {
             y = 3 + 25
-            for (sigil in choices) {
-                val titleH = 9 + 12 * lines.of(P12, title(sigil), AS.TEXT_W)
-                var textH = 12 + 10 * lines.of(P11, SigilTexts.of(sigil), AS.TEXT_W)
+            val names = 4 + 12 * slots.maxOf { lines.of(P12, slotName(it), AS.SLOT_TEXT_W) }
+            val slotBox = AS.HEAD_Y + names + 3 + 4
+            val titles = choices.map { 9 + 12 * lines.of(P12, title(it), AS.TEXT_W) }
+            val texts = choices.map { 10 * lines.of(P11, SigilTexts.of(it), AS.TEXT_W) }
+            val limit = minOf(AS.WIN_H_MAX, parentHeight - 8)
+            val spare = limit - (50 + y + titles.sum() + texts.sum() + 2 + 4 + 3 + slotBox)
+            val gap = (spare / choices.size).coerceIn(2, 12)
+            for ((i, sigil) in choices.withIndex()) {
+                val titleH = titles[i]
+                var textH = gap + texts[i]
                 var h = titleH + textH
                 if (h < AS.CHOICE_H_MIN) {
                     textH += AS.CHOICE_H_MIN - h
@@ -152,8 +161,10 @@ object AttunedSigilsUi {
             }
             y += 2
             offerContent = y
-            offerBox = minOf(y, AS.OFF_MAX)
+            offerBox = y + 4
             y = offerBox + 3
+            val height = maxOf(AS.WIN_H, 50 + y + slotBox)
+            return Layout(offerBox, offerContent, rows, height, AS.BOX_Y + y, height - 50 - y, names, slots.map { 0 }, slotBox - 4, true, 0, true)
         }
         val nameH = 4 + 12 * slots.maxOf { lines.of(P12, slotName(it), AS.SLOT_TEXT_W) }
         val textH = slots.map { 4 + 12 * lines.of(P12, slotText(it), AS.SLOT_TEXT_W) }
@@ -161,7 +172,7 @@ object AttunedSigilsUi {
         val wanted = maxOf(AS.WIN_H, content + 50 + y + 4)
         val height = minOf(minOf(AS.WIN_H_MAX, parentHeight - 8), wanted).coerceAtLeast(AS.WIN_H)
         val room = height - 50 - y - 4
-        if (choices.isEmpty() && content > room) {
+        if (content > room) {
             val short = slots.map { 4 + 12 * lines.of(P12, slotText(it, compact = true), AS.SLOT_TEXT_W) }
             val needed = short.maxOf { AS.NAME_Y + nameH + SHORT_GAP + it + 5 }
             val picture = (AS.PICTURE - maxOf(0, needed - room)).coerceAtLeast(MIN_PICTURE)
@@ -248,6 +259,7 @@ object AttunedSigilsUi {
             N108Ui.text(player, p, c + AS.C_TEXT, SigilTexts.of(sigil))
             N108Ui.pos(player, p, c + AS.C_BUTTON, AS.BTN_X, (row.height - AS.BTN_H) / 2)
         }
+        N108Ui.hidden(player, p, AS.OFF_BAR, l.offerContent <= box - 4)
         N108Ui.scroll(player, p, AS.OFF_LIST, AS.OFF_BAR, maxOf(box - 4, l.offerContent))
     }
 
@@ -271,6 +283,9 @@ object AttunedSigilsUi {
             N108Ui.size(player, p, s + AS.S_FILL, AS.SLOT_W - 2, h - 2)
             N108Ui.colour(player, p, s + AS.S_FILL, fill(sigil))
             (0 until 4).forEach { N108Ui.size(player, p, s + AS.S_LINE + it, 1, h) }
+            N108Ui.hidden(player, p, s + AS.S_HEAD, l.brief)
+            N108Ui.hidden(player, p, s + AS.S_PICTURE, l.brief)
+            N108Ui.hidden(player, p, s + AS.S_TEXT, l.brief)
             if (sigil == null) {
                 player.setComponentSprite(p, s + AS.S_PICTURE, AttunedSigilsInterfaceImportTool.spriteId("cross"))
                 val cross = minOf(AS.CROSS, l.picture)
@@ -288,6 +303,7 @@ object AttunedSigilsUi {
             N108Ui.size(player, p, s + AS.S_TEXT, AS.SLOT_TEXT_W, l.textHeights[i])
             N108Ui.text(player, p, s + AS.S_TEXT, slotText(sigil, l.compact))
         }
+        N108Ui.hidden(player, p, AS.ATT_BAR, l.slotContent <= l.listHeight)
         N108Ui.scroll(player, p, AS.ATT_LIST, AS.ATT_BAR, maxOf(l.listHeight, l.slotContent))
     }
 

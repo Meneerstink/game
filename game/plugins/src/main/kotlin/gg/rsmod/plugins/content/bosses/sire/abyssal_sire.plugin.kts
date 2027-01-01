@@ -157,7 +157,8 @@ val sireDrops =
             obj(Items.GRIMY_DWARF_WEED_NOTED, quantity = 25, slots = 20)
             obj(Items.GRIMY_CADANTINE_NOTED, quantity = 25, slots = 20)
             obj(Items.GRIMY_LANTADYME_NOTED, quantity = 25, slots = 15)
-            table(Seeds.treeHerbSeedTable, slots = 5 * S)
+            // OSRS Wiki: what the seed table and the rare drop table give is doubled, the talisman is not.
+            table(Seeds.treeHerbSeedTable, slots = 5 * S, quantity = 2)
             // materials
             obj(Items.EARTH_ORB_NOTED, quantityRange = 47..53, slots = 5 * S)
             obj(Items.PURE_ESSENCE_NOTED, quantity = 600, slots = 5 * S)
@@ -177,7 +178,7 @@ val sireDrops =
             obj(Items.JUG_OF_WATER_NOTED, quantityRange = 250..350, slots = 2 * S)
             // OSRS: the talisman table (3 slots)
             table(talismans, slots = 3 * S)
-            table(Rare.rareTable, slots = 3 * S)
+            table(Rare.rareTable, slots = 3 * S, quantity = 2)
         }
         tertiary("unsired", 100) { osrs(AbyssalNexus.ITEM_UNSIRED, slots = 1) }
         tertiary("elite_clue", 180) { obj(Items.CLUE_SCROLL_ELITE, slots = 1) }
