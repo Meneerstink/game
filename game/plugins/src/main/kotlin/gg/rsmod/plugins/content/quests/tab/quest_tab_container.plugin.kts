@@ -200,6 +200,13 @@ on_timer(QuestTab.REFRESH_TIMER) {
 
 val TASK_MINUTE = TimerKey()
 
+on_world_init {
+    world.queue {
+        wait(2)
+        runCatching { DropSources.buildAtStart(world) }.onFailure { gg.rsmod.game.model.Trace.crash("drop viewer at start", it) }
+    }
+}
+
 on_login {
     player.timers[TASK_MINUTE] = 100
     player.timers[TASKS_TAB_TIMER] = 3
