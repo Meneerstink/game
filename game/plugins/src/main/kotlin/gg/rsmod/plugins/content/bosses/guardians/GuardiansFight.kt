@@ -553,7 +553,7 @@ class GuardiansFight(player: Player, map: InstancedMap) : BossFight(player, AREN
         fun ready(): Boolean = BossIds.ready(npcs = listOf(NPC_DUSK, NPC_DAWN, 7853, 7882, 7883, 7884, 7887, 7888), regions = ARENA.regions,
             locs = listOf(LOC_ENTRANCE, LOC_EXIT, LOC_BELL, LOC_DUSK, LOC_DAWN))
 
-        fun onTask(player: Player): Boolean = (player.attr[SLAYER_AMOUNT] ?: 0) > 0 && player.attr[Krystilia.TASK] != true &&
+        fun onTask(player: Player): Boolean = gg.rsmod.plugins.content.skills.slayer.SlayerFreePass.has(player) || (player.attr[SLAYER_AMOUNT] ?: 0) > 0 && player.attr[Krystilia.TASK] != true &&
             player.getSlayerAssignment().let { it == SlayerAssignment.GARGOYLE || it == SlayerAssignment.GROTESQUE_GUARDIANS }
 
         /** The Roof Entrance: the Brittle key opens it once and for all; after that it wants a gargoyle task. */

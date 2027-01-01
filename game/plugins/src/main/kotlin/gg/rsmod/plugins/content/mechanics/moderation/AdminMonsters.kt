@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.moderation
 
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.Trace
@@ -11,11 +12,15 @@ import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.content.areas.wilderness.MageArenaII
 import gg.rsmod.plugins.content.areas.wilderness.MageArenaIIEncounter
 import gg.rsmod.plugins.content.areas.wilderness.MageArenaIITracking
+import gg.rsmod.plugins.content.areas.kourend.KourendItems
+import gg.rsmod.plugins.content.bosses.giants.GiantLairs
+import gg.rsmod.plugins.content.bosses.guardians.GuardiansFight
 import gg.rsmod.plugins.content.cmd.TestLib
 import gg.rsmod.plugins.content.cmd.TestSpawnRegistry
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.mechanics.photo.PhotoBosses
 import gg.rsmod.plugins.content.quests.tab.DropSources
+import gg.rsmod.plugins.content.skills.slayer.SlayerFreePass
 import gg.rsmod.plugins.content.skills.slayer.SlayerSuperiors
 
 /**
@@ -231,11 +236,13 @@ object AdminMonsters {
             AdminItems.tell(player, "That monster is not in the list.")
             return
         }
+        SlayerFreePass.give(player)
         val places = places(homes(world, def))
         if (places.isEmpty()) {
             FIGHT_STARTS[def.name.trim().lowercase()]?.let { start ->
                 AdminItems.teleport(player, start)
                 AdminItems.tell(player, "Teleported to where the fight with ${def.name} starts.")
+                openDoor(player, def.name.trim().lowercase())
                 return
             }
             if (toFollower(player, def.name)) return
@@ -252,6 +259,18 @@ object AdminMonsters {
         AdminItems.tell(player, "Teleported to ${def.name}${if (places.size > 1) ", place ${at + 1} of ${places.size}: choose it again for the next place" else ""}.")
         if (isWyrm(def)) AdminItems.tell(player, "Investigate the mound and the ${def.name} comes up.")
         if (comesFrom(def).isNotEmpty()) AdminItems.tell(player, "${def.name} only comes up now and then when these monsters are killed.")
+    }
+
+    /** What the door of this fight asks for: the locks of Obor, Bryophyta and the Slayer Tower roof are open, and the key or totem is in the backpack. */
+    private fun openDoor(player: Player, name: String) {
+        val lair = GiantLairs.byBoss(name)
+        if (lair != null) player.attr[lair.unlocked] = true
+        if (name == "dusk" || name == "dawn") player.attr[GuardiansFight.UNLOCKED] = true
+        val item = lair?.keyItem ?: if (name == "skotizo") KourendItems.DARK_TOTEM else return
+        if (player.inventory.contains(item)) return
+        val given = player.inventory.add(item).hasSucceeded()
+        val what = player.world.definitions.get(ItemDef::class.java, item).name
+        AdminItems.tell(player, if (given) "You got a $what: you need it here." else "You need a $what here, but your backpack is full.")
     }
 
     private fun isWyrm(def: NpcDef) = def.id == Npcs.WILDYWYRM

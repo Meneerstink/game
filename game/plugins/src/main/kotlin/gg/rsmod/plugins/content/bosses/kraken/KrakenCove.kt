@@ -73,7 +73,7 @@ object KrakenCove {
     /** Lieve only lets her krakens be fought on a task for them; a Wilderness task is only for the Wilderness. */
     fun onTask(player: Player): Boolean = hasTask(player, SlayerAssignment.CAVE_KRAKEN, SlayerAssignment.KRAKEN)
     fun onWaterfiendTask(player: Player): Boolean = hasTask(player, SlayerAssignment.WATERFIENDS)
-    private fun hasTask(player: Player, vararg any: SlayerAssignment) = (player.attr[SLAYER_AMOUNT] ?: 0) > 0 &&
+    private fun hasTask(player: Player, vararg any: SlayerAssignment) = gg.rsmod.plugins.content.skills.slayer.SlayerFreePass.has(player) || (player.attr[SLAYER_AMOUNT] ?: 0) > 0 &&
         player.attr[Krystilia.TASK] != true && player.getSlayerAssignment() in any
 
     fun refuse(player: Player, words: String) {
