@@ -18,9 +18,9 @@ legendsGuildGates.forEach {
 
     on_obj_option(it, "Open") {
         if (player.getInteractingGameObj().tile.z != 3349) return@on_obj_option
-        if (!player.completedAllQuests()) {
+        if (!gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Legends' Quest")) {
             player.queue {
-                messageBox("You must complete all quests before you can access the Legends Guild.")
+                messageBox("You need to complete Legends' Quest before you can enter the Legends' Guild.")
             }
             return@on_obj_option
         }

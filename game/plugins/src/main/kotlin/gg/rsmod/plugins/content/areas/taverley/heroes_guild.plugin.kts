@@ -68,9 +68,9 @@ fun getChargedId(itemId: Int): Int {
 listOf(Objs.DOOR_2624, Objs.DOOR_2625).forEach {
     on_obj_option(obj = it, option = "open") {
         val obj = player.getInteractingGameObj()
-        if (player.tile.z <= obj.tile.z && !player.completedAllQuests()) {
+        if (player.tile.z <= obj.tile.z && !gg.rsmod.plugins.content.quests.QuestStatus.isCompleted(player, "Heroes' Quest")) {
             player.queue {
-                messageBox("You must complete all quests before you can access the Heroes' Guild.")
+                messageBox("You need to complete Heroes' Quest before you can enter the Heroes' Guild.")
             }
             return@on_obj_option
         }
