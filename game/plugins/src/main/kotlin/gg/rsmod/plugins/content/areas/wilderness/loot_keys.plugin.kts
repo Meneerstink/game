@@ -108,7 +108,6 @@ suspend fun skullyChangeKeys(it: QueueTask) {
     it.chatPlayer("Can I change how these loot keys work?", wrap = true)
     it.chatNpc("Well, I can turn the enchantment that creates the loot keys on and off for you. Won't cost you anything to turn it back on again, either.", wrap = true)
     it.chatNpc("If you'd like it so stuff like food and potions stay out of the keys so you can use them yourself, I can do that too.", wrap = true)
-    it.chatNpc("And if you like the feeling of picking up valuables, I can make it so that anything above a certain value hits the floor as well.", wrap = true)
     skullySettings(it)
 }
 
@@ -133,7 +132,7 @@ suspend fun skullySettings(it: QueueTask) {
                     wrap = true,
                 )
             } else {
-                it.chatNpc("Ok, you'll now get loot keys when you kill another person in the Wilderness.", wrap = true)
+                it.chatNpc("Ok, you'll now get loot keys when you kill another person.", wrap = true)
             }
             skullySettings(it)
         }

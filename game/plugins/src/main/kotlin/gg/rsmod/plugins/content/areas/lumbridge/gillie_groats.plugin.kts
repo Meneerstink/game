@@ -84,7 +84,7 @@ suspend fun milkTutorial(
         task.chatNpc(
             "You can buy empty buckets from the general store",
             "in Lumbridge, south-west of here, or from general",
-            "stores in RuneScape. You can also buy them from",
+            "stores in 78. You can also buy them from",
             "the Grand Exchange in Varrock.",
         )
         if (!player.inventory.hasItems(intArrayOf(Items.BUCKET))) {

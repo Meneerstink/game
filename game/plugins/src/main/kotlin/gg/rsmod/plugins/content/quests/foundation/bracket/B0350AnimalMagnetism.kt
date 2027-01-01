@@ -272,7 +272,7 @@ object AnimalMagnetism : ShortQuest(
     }
 
     private suspend fun QueueTask.talkToCrone(current: Progress) {
-        if (!player.equipment.contains(Items.GHOSTSPEAK_AMULET) && !player.inventory.contains(Items.GHOSTSPEAK_AMULET)) {
+        if (!gg.rsmod.plugins.content.diaries.DiaryItems.ghostspeak(player) && gg.rsmod.plugins.content.diaries.DiaryItems.AMULETS.none { player.inventory.contains(it) }) {
             chatNpc("Bring a ghostspeak amulet so I can see how yours was made.")
             return
         }
@@ -287,7 +287,7 @@ object AnimalMagnetism : ShortQuest(
     }
 
     private suspend fun QueueTask.talkToMalcolm(current: Progress) {
-        if (!player.equipment.contains(Items.GHOSTSPEAK_AMULET)) {
+        if (!gg.rsmod.plugins.content.diaries.DiaryItems.ghostspeak(player)) {
             chatNpc("Woo... woo...", "Wear an amulet of ghostspeak to understand him.")
             return
         }
@@ -319,7 +319,7 @@ object AnimalMagnetism : ShortQuest(
     }
 
     private suspend fun QueueTask.buyChickens(amount: Int = 2): Boolean {
-        if (!player.equipment.contains(Items.GHOSTSPEAK_AMULET)) {
+        if (!gg.rsmod.plugins.content.diaries.DiaryItems.ghostspeak(player)) {
             chatNpc("Woo... woo...", "Wear an amulet of ghostspeak to understand him.")
             return false
         }

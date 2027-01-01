@@ -54,7 +54,7 @@ suspend fun bartenderDialogue(it: QueueTask) {
                 }
                 2 -> {
                     it.chatPlayer("Game? What are you talking about?")
-                    it.chatNpc("This would around us... is an online game...", "called RuneScape.")
+                    it.chatNpc("This would around us... is an online game...", "called 78.")
                     it.chatPlayer(
                         "Nope, still don't understand what you are talking about. What does 'online' mean?",
                         wrap = true,

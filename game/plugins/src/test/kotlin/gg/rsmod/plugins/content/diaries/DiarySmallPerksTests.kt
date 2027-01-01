@@ -70,6 +70,20 @@ class DiarySmallPerksTests {
     }
 
     @Test
+    fun `both ghostspeak amulets let you understand a ghost when worn, another amulet does not`() {
+        val worn = ItemContainer(definitions, gg.rsmod.game.model.container.key.EQUIPMENT_KEY)
+        every { player.equipment } returns worn
+        val slot = gg.rsmod.plugins.api.EquipmentType.AMULET.id
+        assertFalse(DiaryItems.ghostspeak(player))
+        for (amulet in listOf(Items.GHOSTSPEAK_AMULET, Items.GHOSTSPEAK_AMULET_4250)) {
+            worn[slot] = gg.rsmod.game.model.item.Item(amulet)
+            assertTrue(DiaryItems.ghostspeak(player), "$amulet")
+        }
+        worn[slot] = gg.rsmod.game.model.item.Item(Items.AMULET_OF_STRENGTH)
+        assertFalse(DiaryItems.ghostspeak(player))
+    }
+
+    @Test
     fun `the cave asks for the resurrection only while the attempt runs`() {
         val source = File("src/main/kotlin/gg/rsmod/plugins/content/areas/tzhaar/fightcaves/FightCaves.kt").readText()
         assertTrue(source.contains("player.preventDeath = { inCave(player) && FightCaveResurrection.use(player) }"))

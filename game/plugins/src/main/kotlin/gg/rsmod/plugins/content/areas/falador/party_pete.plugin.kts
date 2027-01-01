@@ -56,7 +56,7 @@ on_npc_option(npc = Npcs.PARTY_PETE, option = "talk-to") {
             1 -> {
                 chatPlayer("So what's this room for?")
                 chatNpc("This room is for partying the night away!")
-                chatPlayer("How do you have a party in RuneScape?")
+                chatPlayer("How do you have a party in 78?")
                 chatNpc("Get a few mates round, get the beers in and have fun!")
                 chatNpc("Some players organise parties so keep an eye open!")
                 chatPlayer("Woop! Thanks Pete!")
