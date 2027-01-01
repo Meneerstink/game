@@ -545,7 +545,7 @@ object OsrsDecalLiftTool {
     }
 
     /** [m] with [extra] more vertices (zeroed), every other field copied. */
-    private fun copy(
+    internal fun copy(
         m: ModelData,
         extra: Int,
     ): ModelData {
