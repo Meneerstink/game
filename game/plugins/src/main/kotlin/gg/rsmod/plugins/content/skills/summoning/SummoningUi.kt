@@ -788,9 +788,18 @@ object SummoningUi {
      * selection. See [SPECIAL_IS_INSTANT_VARC].
      */
     fun refreshSpecialMode(player: Player) {
-        val instant = SummoningSpecialMoves.resolveBinding(player)?.target == FamiliarSpecialTarget.INSTANT
-        player.setVarc(SPECIAL_IS_INSTANT_VARC, if (instant) 1 else 0)
+        val pet = if (Familiar.current(player) == null) Pets.current(player)?.let { BarrowsPets.fighter(it.id) } else null
+        player.setVarc(SPECIAL_IS_INSTANT_VARC, if (firesOnClick(SummoningSpecialMoves.resolveBinding(player)?.target, pet)) 1 else 0)
     }
+
+    /**
+     * Without this the client gives the button no click at all. A battle pet has no familiar binding, so his special never had one
+     * (owner 2027-01-02: 'de special knop werkt nu niet voor de sum tab battle pets'); [BarrowsPets.useSpecial] takes the click.
+     */
+    internal fun firesOnClick(
+        target: FamiliarSpecialTarget?,
+        pet: FightingPet?,
+    ): Boolean = target == FamiliarSpecialTarget.INSTANT || pet != null && pet.special != FightingPet.Special.NONE
 
     private fun hasSpecial(player: Player): Boolean = SummoningSpecialMoves.resolveBinding(player) != null
 }
