@@ -1,33 +1,6 @@
 package gg.rsmod.plugins.content.areas.spawns
 
 spawn_npc(
-    npc = Npcs.DOORSUPPORT,
-    x = 2545,
-    z = 10141,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Door-support
-spawn_npc(
-    npc = Npcs.DOORSUPPORT_2443,
-    x = 2543,
-    z = 10143,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Door-support
-spawn_npc(
-    npc = Npcs.DOORSUPPORT_2446,
-    x = 2545,
-    z = 10145,
-    height = 0,
-    walkRadius = 5,
-    direction = Direction.NORTH,
-    static = false,
-) // Door-support
-spawn_npc(
     npc = Npcs.BOULDER_2453,
     x = 2517,
     z = 10164,

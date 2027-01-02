@@ -28,9 +28,11 @@ class BankEntryGuardTests {
         val depositOpen = source.substringAfter("fun openDepositBox(player: Player)")
 
         assertTrue("BankSecurity.denyBank(player)" in bankOpen)
-        assertTrue("BankSecurity.denyBank(player)" in depositOpen)
+        val mayDeposit = source.substringAfter("fun mayDeposit(player: Player)").substringBefore("fun openDepositBox")
+        assertTrue("BankSecurity.denyBank(player)" in mayDeposit)
+        assertTrue("BankSecurity.denyRemoteBanking(player" in mayDeposit, "SPELER-20270102-32: no deposit box in a Dangerous area")
         assertTrue(bankOpen.indexOf("denyBank(player)") < bankOpen.indexOf("openInterface(BANK_INTERFACE_ID"))
-        assertTrue(depositOpen.indexOf("denyBank(player)") < depositOpen.indexOf("openInterface(DEPOSIT_BOX_INTERFACE_ID"))
+        assertTrue(depositOpen.indexOf("mayDeposit(player)") in 0 until depositOpen.indexOf("openInterface(DEPOSIT_BOX_INTERFACE_ID"))
     }
 
     @Test

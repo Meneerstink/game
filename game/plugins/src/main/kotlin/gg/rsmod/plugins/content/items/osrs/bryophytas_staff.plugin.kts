@@ -24,7 +24,7 @@ on_item_on_npc(item = BryophytasStaff.ESSENCE, npc = Npcs.ZAFF) {
             return@queue
         }
         if (!player.inventory.contains(BryophytasStaff.ESSENCE)) return@queue
-        if (!player.inventory.remove(Items.COINS_995, BryophytasStaff.ZAFF_PRICE, assureFullRemoval = true).hasSucceeded()) return@queue
+        if (!player.takeCoins(BryophytasStaff.ZAFF_PRICE, assureFullRemoval = true).hasSucceeded()) return@queue
         player.inventory.remove(BryophytasStaff.ESSENCE)
         player.inventory.add(BryophytasStaff.UNCHARGED)
         chatNpc("There you go. Charge it with nature runes and it will do the rest.", npc = Npcs.ZAFF)

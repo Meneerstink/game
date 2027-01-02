@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.items.armor
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.cfg.Sfx
 import gg.rsmod.game.fs.def.ItemDef
@@ -54,7 +55,7 @@ object BarrowsRepair {
             task.chatNpc("You don't have enough coins for that.")
             return
         }
-        player.inventory.remove(Items.COINS_995, total)
+        player.takeCoins(total)
         damaged.forEach { (item, _) ->
             val fixed = Item(CombatPoints.chainFor(item.id)!!.unused, item.amount)
             if (player.inventory.remove(item).hasSucceeded()) {

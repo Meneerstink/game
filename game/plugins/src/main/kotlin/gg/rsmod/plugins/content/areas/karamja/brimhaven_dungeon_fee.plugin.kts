@@ -74,7 +74,7 @@ on_obj_option(obj = ENTRANCE, option = "enter") {
 
 suspend fun pay(task: QueueTask) {
     val player = task.player
-    if (!player.inventory.remove(Items.COINS_995, ENTRY_FEE, assureFullRemoval = true).hasSucceeded()) return
+    if (!player.takeCoins(ENTRY_FEE, assureFullRemoval = true).hasSucceeded()) return
     player.attr[PAID] = true
     task.messageBox("You pay Saniboch 875 coins.")
     task.chatNpc("Many thanks. You may now pass the door. May your death be a glorious one!", npc = Npcs.SANIBOCH, facialExpression = FacialExpression.CALM_TALK)

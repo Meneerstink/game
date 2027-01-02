@@ -166,7 +166,7 @@ fun flourExchange(flourexchange: QueueTask) {
 
 on_item_on_npc(Items.COINS_995, Npcs.BEEFY_BILL) {
     player.queue {
-        player.inventory.remove(item = Item(Items.COINS_995, amount = 1))
+        player.takeCoins(1)
         chatNpc("Thanks!")
     }
 }

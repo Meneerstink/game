@@ -60,7 +60,7 @@ shortcut(6969, "Board ( Pay 10 )") {
     }
     // Deadman: the 7-second timer first; the fare is taken only when the boat leaves.
     DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
-        if (player.inventory.remove(Items.COINS_995, 10, assureFullRemoval = true).hasSucceeded()) player.moveTo(Tile(3500, 3380))
+        if (player.takeCoins(10, assureFullRemoval = true).hasSucceeded()) player.moveTo(Tile(3500, 3380))
     }
 }
 

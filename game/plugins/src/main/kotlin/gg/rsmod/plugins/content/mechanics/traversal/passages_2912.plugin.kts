@@ -135,6 +135,9 @@ for (id in 2673..2674) {
     }
 }
 
+// SPELER-20270102-45 (owner 2027-01-02: "zet standaard ropes bij kalpite hives"): both ropes hang there for everybody from the start.
+on_login { KALPHITE_ROPES.values.forEach { if (player.getVarbit(it) != 1) player.setVarbit(it, 1) } }
+
 // The way into the Kalphite Lair and down to its Queen: a tunnel without a rope until the player ties one, once and for good, as in OSRS and
 // in Darkan (Desert.kt 48802 / 48803 with a rope, varbits 7262 / 7263). Climbing down is in object-teleports/batch-29.json.
 for ((tunnel, varbit) in KALPHITE_ROPES) {

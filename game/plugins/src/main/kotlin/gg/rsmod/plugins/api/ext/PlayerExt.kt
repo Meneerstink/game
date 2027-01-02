@@ -750,6 +750,19 @@ fun Player.sendRunEnergy(energy: Int) {
     write(UpdateRunEnergyMessage(energy))
 }
 
+/**
+ * [amount] coins out of the backpack for a service, with the sound of every shop purchase. SPELER-20270102-35 (owner: "pay saniboch geen
+ * geluid zijne r meer npcs met zelfde issue"): some eighty npcs, boats, gates and quest payments took their coins in silence.
+ */
+fun Player.takeCoins(
+    amount: Int,
+    assureFullRemoval: Boolean = false,
+): gg.rsmod.game.model.container.ItemTransaction {
+    val paid = inventory.remove(gg.rsmod.plugins.api.cfg.Items.COINS_995, amount, assureFullRemoval)
+    if (paid.hasSucceeded() && paid.completed > 0) playSound(gg.rsmod.plugins.api.cfg.Sfx.COINS_JINGLE_1)
+    return paid
+}
+
 fun Player.playSound(
     id: Int,
     volume: Int = 255,

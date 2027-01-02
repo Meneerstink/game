@@ -294,7 +294,7 @@ object FightArena : ShortQuest(
                     task.messageBox("You don't have enough coins...")
                 } else if (p.inventory.freeSlotCount < 1 && p.inventory.getItemCount(Items.COINS_995) != 5) {
                     p.message("You don't have enough inventory space.")
-                } else if (p.inventory.remove(Items.COINS_995, 5, assureFullRemoval = true).hasSucceeded()) {
+                } else if (p.takeCoins(5, assureFullRemoval = true).hasSucceeded()) {
                     p.inventory.add(drink, 1)
                     task.chatPlayer("Okiedokie.", facialExpression = FacialExpression.HAPPY)
                     task.messageBox("He passes you a $name.")

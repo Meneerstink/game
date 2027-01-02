@@ -31,7 +31,7 @@ fun ride(player: Player, at: Tile) {
         }
         // Deadman: non-teleport transport opens the 7-second timer first; the fare is taken only when the ride starts.
         DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
-            if (player.inventory.remove(Items.COINS_995, MinecartNetwork.FARE, assureFullRemoval = true).hasSucceeded()) {
+            if (player.takeCoins(MinecartNetwork.FARE, assureFullRemoval = true).hasSucceeded()) {
                 travel(player, CityGuards.nearestWalkable(world, to.cart, radius = 2) ?: to.cart, "You travel on the minecart to ${to.label}.")
             }
         }

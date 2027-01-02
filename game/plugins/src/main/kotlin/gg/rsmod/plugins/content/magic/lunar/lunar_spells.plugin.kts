@@ -443,7 +443,7 @@ on_spell_on_item(430, SpellbookData.PLANK_MAKE.component) {
             }
             if (!player.castLunar(metadata, xp = 90.0, animation = 6298, graphic = 1063, height = 120, sound = 3617, repeatCast = repeatCast)) break
             repeatCast = true
-            player.inventory.remove(Items.COINS_995, fee)
+            player.takeCoins(fee)
             if (player.inventory.remove(log).hasSucceeded()) {
                 player.inventory.add(plank)
             }

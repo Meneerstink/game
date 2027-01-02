@@ -56,7 +56,7 @@ on_npc_option(npc = Npcs.DAGA, option = "talk-to") {
                         FIRST_OPTION -> {
                             chatPlayer("Yes, please.")
                             if (player.inventory.hasFreeSpace()) {
-                                if (player.inventory.remove(Items.COINS_995, 100000, assureFullRemoval = true).hasSucceeded()) {
+                                if (player.takeCoins(100000, assureFullRemoval = true).hasSucceeded()) {
                                     player.inventory.add(Items.DRAGON_SCIMITAR)
                                     itemMessageBox(
                                         "Player receives a dragon scimitar for 100,000 coins.",

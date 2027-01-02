@@ -8,7 +8,7 @@ spawn_item(item = Items.BONES, amount = 1, x = 3116, z = 9950, respawnCycles = 1
 spawn_item(item = Items.BONES, amount = 1, x = 3103, z = 9953, respawnCycles = 100)
 spawn_item(item = Items.BONES, amount = 1, x = 3127, z = 9957, respawnCycles = 100)
 spawn_item(item = Items.BONES, amount = 1, x = 3104, z = 9950, respawnCycles = 100)
-spawn_item(item = Items.BONES, amount = 1, x = 3112, z = 9956, respawnCycles = 100)
+spawn_item(item = Items.BONES, amount = 1, x = 3111, z = 9956, respawnCycles = 100)
 spawn_item(item = Items.BONES, amount = 1, x = 3110, z = 9958, respawnCycles = 100)
 spawn_item(item = Items.BONES, amount = 1, x = 3110, z = 9952, respawnCycles = 100)
 spawn_item(item = Items.BONES, amount = 1, x = 3111, z = 9959, respawnCycles = 100)

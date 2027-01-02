@@ -11,7 +11,7 @@ spawn_item(item = Items.BANANA, amount = 1, x = 3009, z = 3207, respawnCycles = 
 spawn_item(item = Items.AHABS_BEER, amount = 1, x = 3049, z = 3257, respawnCycles = 90)
 spawn_item(item = Items.BRONZE_BOLTS, amount = 1, x = 3016, z = 3244, height = 1, respawnCycles = 100)
 spawn_item(item = Items.BRONZE_BOLTS, amount = 1, x = 3028, z = 3259, height = 1, respawnCycles = 100)
-spawn_item(item = Items.CHEESE, amount = 1, x = 3018, z = 3232, respawnCycles = 100)
+spawn_item(item = Items.CHEESE, amount = 1, x = 3018, z = 3231, respawnCycles = 100)
 spawn_item(item = Items.WHITE_APRON_7957, amount = 1, x = 3016, z = 3229, respawnCycles = 100)
 
 spawn_npc(npc = Npcs.MAN, x = 3017, z = 3239, walkRadius = 5, direction = Direction.NORTH_EAST)

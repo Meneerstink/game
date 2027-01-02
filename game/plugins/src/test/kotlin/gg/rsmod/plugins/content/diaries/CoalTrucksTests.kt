@@ -31,6 +31,7 @@ class CoalTrucksTests {
         every { p.inventory } returns inv
         every { p.bank } returns bank
         every { p.username } returns "coaltest"
+        every { p.tile } returns gg.rsmod.game.model.Tile(3165, 3487, 0) // a safe zone: no banking from afar in a Dangerous area
         every { world.definitions } returns definitions
         every { definitions.get(ItemDef::class.java, any()) } answers { ItemDef(secondArg()) }
     }

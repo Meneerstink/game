@@ -189,7 +189,7 @@ object ShieldOfArrav : ShortQuest(
     private suspend fun QueueTask.payBaraek() {
         chatNpc("I'll tell you about the Phoenix Gang for 20 coins.")
         if (options("Pay 20 coins.", "Keep my coins.") != 1) return
-        if (!player.inventory.remove(Items.COINS_995, 20, assureFullRemoval = true).hasSucceeded()) {
+        if (!player.takeCoins(20, assureFullRemoval = true).hasSucceeded()) {
             chatNpc("Come back with 20 coins.")
             return
         }

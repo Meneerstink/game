@@ -237,7 +237,7 @@ object PohGames {
             return
         }
         val coins = minOf(room, player.inventory.getItemCount(Items.COINS_995))
-        if (coins <= 0 || !player.inventory.remove(Items.COINS_995, coins).hasSucceeded()) return
+        if (coins <= 0 || !player.takeCoins(coins).hasSucceeded()) return
         player.attr[PRIZE_ATTR] = prize(player) + coins
         player.message("You put ${amount(coins)} coins into the prize chest.")
     }

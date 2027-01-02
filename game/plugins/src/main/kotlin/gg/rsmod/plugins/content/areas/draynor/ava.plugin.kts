@@ -167,7 +167,7 @@ on_item_on_npc(item = Items.VORKATHS_HEAD, npc = Npcs.AVA) {
     }
     player.inventory.remove(Items.VORKATHS_HEAD)
     player.inventory.remove(Items.MITHRIL_ARROW, 75)
-    if (hasAccumulator) player.inventory.remove(Items.AVAS_ACCUMULATOR) else player.inventory.remove(Items.COINS_995, ASSEMBLER_COINS)
+    if (hasAccumulator) player.inventory.remove(Items.AVAS_ACCUMULATOR) else player.takeCoins(ASSEMBLER_COINS)
     player.inventory.add(Items.AVAS_ASSEMBLER)
     player.message("Ava upgrades your device into an Ava's assembler.")
 }

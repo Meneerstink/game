@@ -143,7 +143,7 @@ object FremennikTasks {
         if (options("Buy a keg (250 coins).", "No thanks.") != 1) return
         when {
             player.inventory.getItemCount(Items.COINS_995) < 250 -> chatPlayer("I don't have enough coins.", facialExpression = FacialExpression.SAD)
-            FremennikCouncil.give(player, Items.LOW_ALCOHOL_KEG) -> player.inventory.remove(Items.COINS_995, 250)
+            FremennikCouncil.give(player, Items.LOW_ALCOHOL_KEG) -> player.takeCoins(250)
         }
     }
 
@@ -234,7 +234,7 @@ object FremennikTasks {
                 chatNpc("Human lose golden wool? Lalli sell more. One thousand coins.", npc = npc, facialExpression = FacialExpression.THINKING)
                 if (options("Pay 1,000 coins.", "No thanks.") != 1) return
                 if (player.inventory.getItemCount(Items.COINS_995) < 1_000) chatPlayer("I don't have enough coins.", facialExpression = FacialExpression.SAD)
-                else if (FremennikCouncil.give(player, Items.GOLDEN_FLEECE)) player.inventory.remove(Items.COINS_995, 1_000)
+                else if (FremennikCouncil.give(player, Items.GOLDEN_FLEECE)) player.takeCoins(1_000)
             }
             STEW.keys.all { FremennikCouncil.has(player, "STEW_$it") } -> {
                 chatNpc("Mmm! Stone soup best soup Lalli ever taste! Human take golden fleece.", npc = npc, facialExpression = FacialExpression.HAPPY)

@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.deathsoffice
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.game.model.attr.DEATH_TUTORIAL_ATTR
 import gg.rsmod.game.model.attr.GRAVESTONE_ANGEL_ATTR
 import gg.rsmod.game.model.entity.Player
@@ -397,7 +398,7 @@ object DeathDialogue {
         val coffer = DeathPayment.coffer(player).toLong()
         if (carried + coffer < cost) return false
         val fromInventory = minOf(carried, cost).toInt()
-        if (fromInventory > 0) player.inventory.remove(Item(Items.COINS_995, fromInventory), assureFullRemoval = true)
+        if (fromInventory > 0) player.takeCoins(fromInventory, assureFullRemoval = true)
         val fromCoffer = cost - fromInventory
         if (fromCoffer > 0) player.attr[DEATH_COFFER_ATTR] = (coffer - fromCoffer).toInt()
         return true

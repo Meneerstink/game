@@ -174,8 +174,7 @@ suspend fun purchaseDragonfireShield(it: QueueTask) {
         return
     }
     if (!it.player.inventory.contains(Items.ANTIDRAGON_SHIELD)) return // before the coins are taken
-    if (it.player.inventory
-            .remove(Item(Items.COINS_995, 1250000))
+    if (it.player.takeCoins(1250000)
             .hasSucceeded() &&
         it.player.inventory
             .remove(Item(Items.ANTIDRAGON_SHIELD))

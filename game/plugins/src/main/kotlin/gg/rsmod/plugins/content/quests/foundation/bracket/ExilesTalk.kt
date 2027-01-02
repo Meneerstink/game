@@ -437,7 +437,7 @@ object ExilesTalk : QuestTranscript.Hooks {
         if (stage(player) !in COMPONENTS until MARKET) return
         if (player.inventory.getItemCount(Items.COINS_995) < SHIELD_PRICE) return player.message("You don't have 150,000 coins.")
         if (!give(player, Items.FREMENNIK_SHIELD, "shield")) return
-        player.inventory.remove(Items.COINS_995, SHIELD_PRICE)
+        player.takeCoins(SHIELD_PRICE)
         flag(player, Flag.BARDUR_GAVE, true)
     }
 

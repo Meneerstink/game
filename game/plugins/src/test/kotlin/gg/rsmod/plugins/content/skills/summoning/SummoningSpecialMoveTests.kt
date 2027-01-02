@@ -193,6 +193,11 @@ class SummoningSpecialMoveTests {
         player.inventory[0] = Item(Items.WINTER_STORAGE_SCROLL)
         player.inventory[5] = Item(Items.COINS_995, 10)
 
+        // SPELER-20270102-40: nothing goes to the bank from a Dangerous area, and the scroll stays.
+        assertFalse(SummoningSpecialMoves.castOnInventoryItem(player, 5))
+        assertEquals(1, player.inventory.getItemCount(Items.WINTER_STORAGE_SCROLL))
+
+        every { player.tile } returns Tile(3165, 3487, 0)
         assertTrue(SummoningSpecialMoves.castOnInventoryItem(player, 5))
         assertEquals(9, player.inventory.getItemCount(Items.COINS_995))
         assertEquals(1, player.bank.getItemCount(Items.COINS_995))

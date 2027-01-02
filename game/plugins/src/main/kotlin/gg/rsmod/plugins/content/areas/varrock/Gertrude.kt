@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.varrock
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.api.ext.persistNow
@@ -25,7 +26,7 @@ object Gertrude {
         if (Pets.whereOwned(player, pet) != null) return Result.OWNED
         if (player.inventory.getItemCount(Items.COINS_995) < UsefulItems.PET_KITTEN) return Result.NO_COINS
         if (Pets.awardOutcome(false, Pets.hasFollower(player), player.inventory.hasSpace, player.bank.hasSpace) == Pets.Award.LOST) return Result.NO_SPACE
-        if (!player.inventory.remove(Items.COINS_995, UsefulItems.PET_KITTEN, assureFullRemoval = true).hasSucceeded()) return Result.NO_COINS
+        if (!player.takeCoins(UsefulItems.PET_KITTEN, assureFullRemoval = true).hasSucceeded()) return Result.NO_COINS
         Pets.awardItem(player, kitten, purchased = true)
         player.persistNow()
         return Result.OK

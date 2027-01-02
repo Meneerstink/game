@@ -106,7 +106,7 @@ object FremennikCouncil {
 
     fun exchange(player: Player, trade: Trade): Boolean {
         if (!tradeOpen(player, trade)) return false
-        val paid = if (trade.want == -1) player.inventory.remove(Items.COINS_995, 5_000, assureFullRemoval = true) else player.inventory.remove(trade.want, 1, assureFullRemoval = true)
+        val paid = if (trade.want == -1) player.takeCoins(5_000, assureFullRemoval = true) else player.inventory.remove(trade.want, 1, assureFullRemoval = true)
         if (!paid.hasSucceeded()) return false
         giveOrDrop(player, Item(trade.give))
         return true

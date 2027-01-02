@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.trouver
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.plugins.api.cfg.Items
@@ -73,7 +74,7 @@ object Trouver {
 
         player.inventory.remove(item.id, amount, assureFullRemoval = true)
         player.inventory.remove(Items.TROUVER_PARCHMENT, 1, assureFullRemoval = true)
-        player.inventory.remove(Items.COINS_995, LOCK_FEE, assureFullRemoval = true)
+        player.takeCoins(LOCK_FEE, assureFullRemoval = true)
         player.inventory.add(lockable.lockedItemId, amount, assureFullInsertion = true)
         // Locking is a state change on the same item (e.g. a Dizana's quiver's charges and stored
         // ammo), not a fresh one - carry [item]'s attributes onto whichever slot the fresh add landed in.

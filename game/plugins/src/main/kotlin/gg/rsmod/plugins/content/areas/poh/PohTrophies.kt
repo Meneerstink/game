@@ -108,7 +108,7 @@ object PohTrophies {
     ): Boolean {
         val slot = player.inventory.rawItems.indexOfFirst { it?.id == trophy.raw }
         if (slot < 0 || player.inventory.getItemCount(Items.COINS_995) < trophy.price) return false
-        if (!player.inventory.remove(Items.COINS_995, trophy.price).hasSucceeded()) return false
+        if (!player.takeCoins(trophy.price).hasSucceeded()) return false
         player.inventory[slot] = gg.rsmod.game.model.item.Item(trophy.stuffed)
         return true
     }

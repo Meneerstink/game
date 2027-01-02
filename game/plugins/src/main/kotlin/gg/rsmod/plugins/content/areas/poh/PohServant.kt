@@ -526,7 +526,7 @@ object PohServant {
                     return
                 }
                 if (player.inventory.remove(item, take).completed != take) return
-                player.inventory.remove(Items.COINS_995, take * fee)
+                player.takeCoins(take * fee)
                 begin(player, Trip(kind, plank, take))
             }
             Kind.DEPOSIT -> {

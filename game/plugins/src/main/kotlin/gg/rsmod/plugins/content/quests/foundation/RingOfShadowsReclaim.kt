@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.quests.foundation
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
@@ -68,7 +69,7 @@ object RingOfShadowsReclaim {
             task.chatNpc("You will need some space to hold it first.", npc = npc)
             return
         }
-        if (!player.inventory.remove(Items.COINS_995, PRICE, assureFullRemoval = true).hasSucceeded()) return
+        if (!player.takeCoins(PRICE, assureFullRemoval = true).hasSucceeded()) return
         player.inventory.add(Items.RING_OF_SHADOWS_UNCHARGED)
         task.itemMessageBox("The archaeologist hands you a Ring of Shadows.", Items.RING_OF_SHADOWS_UNCHARGED)
         task.chatNpc("Take good care of that. It's very poweful.", npc = npc)

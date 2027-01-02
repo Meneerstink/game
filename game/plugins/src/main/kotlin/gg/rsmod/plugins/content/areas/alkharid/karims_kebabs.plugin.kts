@@ -7,7 +7,7 @@ on_npc_option(Npcs.KARIM, option = "talk-to") {
             1 -> chatPlayer("I think I'll give it a miss.")
             2 -> {
                 chatPlayer("Yes please.")
-                if (player.inventory.remove(Items.COINS_995, amount = 1, assureFullRemoval = true).hasSucceeded()) {
+                if (player.takeCoins(amount = 1, assureFullRemoval = true).hasSucceeded()) {
                     val addKebab = player.inventory.add(Items.KEBAB)
                     if (addKebab.hasFailed()) {
                         val kebab = GroundItem(Items.KEBAB, amount = 1, tile = player.tile, owner = player)

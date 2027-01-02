@@ -516,7 +516,7 @@ object FremennikIslesTasks {
                     chatPlayer("I'll be back with the coins and the tax bag.")
                     return
                 }
-                if (player.inventory.remove(Items.COINS_995, amount, assureFullRemoval = true).hasSucceeded() && collect(player, flag)) {
+                if (player.takeCoins(amount, assureFullRemoval = true).hasSucceeded() && collect(player, flag)) {
                     chatNpc("You would do that for me? Thank you!", facialExpression = FacialExpression.HAPPY)
                 }
                 return

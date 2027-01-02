@@ -54,7 +54,7 @@ suspend fun buySilk(
     price: Int,
 ) {
     val player = it.player
-    if (player.inventory.remove(Items.COINS_995, amount = price, assureFullRemoval = true).hasSucceeded()) {
+    if (player.takeCoins(amount = price, assureFullRemoval = true).hasSucceeded()) {
         val addSilk = player.inventory.add(Items.SILK)
         if (addSilk.hasFailed()) {
             val silk = GroundItem(Items.SILK, amount = 1, tile = it.player.tile, owner = it.player)

@@ -46,7 +46,7 @@ on_npc_option(npc = Npcs.SERAVEL, option = "Talk-to") {
                     chatNpc("Sorry Bwana, you don't have enough money. Come back when you have 25 coins.", npc = Npcs.SERAVEL)
                     return@queue
                 }
-                if (player.inventory.remove(Items.COINS_995, SERAVEL_PRICE, assureFullRemoval = true).hasSucceeded()) {
+                if (player.takeCoins(SERAVEL_PRICE, assureFullRemoval = true).hasSucceeded()) {
                     giveOrDrop(player, Item(Items.SHIP_TICKET, 1))
                 }
                 chatNpc("Great, nice doing business with you.", npc = Npcs.SERAVEL)
@@ -82,7 +82,7 @@ on_npc_option(npc = Npcs.CAPTAIN_SHANKS, option = "Talk-to") {
                 1 -> {
                     chatPlayer("Yes, I'll buy a ticket for the ship.")
                     if (player.inventory.getItemCount(Items.COINS_995) < price ||
-                        !player.inventory.remove(Items.COINS_995, price, assureFullRemoval = true).hasSucceeded()
+                        !player.takeCoins(price, assureFullRemoval = true).hasSucceeded()
                     ) {
                         chatNpc(
                             "Sorry me old shipmate, but you seem to be financially challenged at the moment. Come back when your coffers are full!",

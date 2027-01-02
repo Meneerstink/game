@@ -331,7 +331,8 @@ enum class UniquePet(
     // others of tier 5. The Witch's skeletons, Ice Barrage and Ice Blitz; she comes out with a shot and then prays Berserker (only the look).
     DEATH(
         "Death", HUMAN, StyleType.RANGED, FamiliarSkillFocus.RANGED, 178, 4, 3, 6, 17899, 424, 836, 11093,
-        Sfx.FOOT_TRAMP_1, Sfx.AMBIENT_BELL_1, Effect.NONE, Special.RAISE, scale = 80, props = listOf(Items.INFINITY_HAT, Items.CROSSBOW),
+        // SPELER-20270102-39 (owner: "death combat pet maakt irritant geluid bij spawn"): her voice was a tolling bell (AMBIENT_BELL_1).
+        Sfx.FOOT_TRAMP_1, Sfx.GRIM_REAPER_APPEAR, Effect.NONE, Special.RAISE, scale = 80, props = listOf(Items.INFINITY_HAT, Items.CROSSBOW),
         projectile = 3518, projectileType = ProjectileType.BOLT, defendSound = Sfx.FEMALE_HIT1, deathSound = Sfx.FEMALE_DEATH,
         ice = listOf(CombatSpell.ICE_BARRAGE, CombatSpell.ICE_BLITZ), afterRise = AncientCurse.BERSERKER,
     ),
