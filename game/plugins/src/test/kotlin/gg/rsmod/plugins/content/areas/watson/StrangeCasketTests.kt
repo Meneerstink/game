@@ -31,6 +31,7 @@ class StrangeCasketTests {
         val encounter = File("src/main/kotlin/gg/rsmod/plugins/content/areas/watson/mimic_encounter.plugin.kts").readText()
         assertTrue("on_item_option(Items.MIMIC, \"open\")" in encounter)
         assertTrue("player.message(StrangeCasket.OPEN_BEFORE_FIGHT)" in encounter)
+        assertTrue("Teleport to the Strange Casket?" in encounter && "canTeleport(TeleportType.MODERN)" in encounter)
         assertEquals(23729, gg.rsmod.plugins.api.cfg.Items.MIMIC)
         assertEquals("Visit the Strange Casket, upstairs in Watson's house in Hosidius, to attempt the Mimic's challenge.", StrangeCasket.OPEN_BEFORE_FIGHT)
         // Line-ending agnostic: the checkout may carry CRLF (git autocrlf), the entry is what is asserted.
