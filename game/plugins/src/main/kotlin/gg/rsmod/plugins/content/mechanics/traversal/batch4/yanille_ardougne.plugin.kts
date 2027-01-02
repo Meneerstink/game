@@ -79,7 +79,8 @@ on_world_init {
         }
     }
 
-    shortcut(ARDOUGNE_LOG_MIDDLE, "Walk-across") {
+    // 2-1-2027: over the water, so never an adjacent tile: the click said "I can't reach that!" or walked down the river bank.
+    shortcut(ARDOUGNE_LOG_MIDDLE, "Walk-across", lineOfSightDistance = 3) {
         if (!player.hasAgility(33)) return@shortcut
         obstacle { target ->
             val direction = if (player.tile.x < target.tile.x) Direction.EAST else Direction.WEST

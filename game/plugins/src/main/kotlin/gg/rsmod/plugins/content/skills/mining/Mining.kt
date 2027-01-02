@@ -200,7 +200,7 @@ object Mining {
                 val depletedOre = DynamicObject(obj, depletedRockId)
                 world.remove(obj)
                 world.spawn(depletedOre)
-                wait(rock.respawnDelay)
+                wait(rock.respawnDelay.coerceAtLeast(1)) // a wait of 0 stops this queue and the rock stays empty for good
                 world.remove(depletedOre)
                 world.spawn(DynamicObject(obj))
             }

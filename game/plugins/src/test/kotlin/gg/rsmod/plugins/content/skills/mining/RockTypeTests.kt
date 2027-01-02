@@ -17,6 +17,9 @@ class RockTypeTests {
         val file = listOf("../../data/cfg/objs.yml", "data/cfg/objs.yml").map(::File).first { it.exists() }
         val empties = Regex("- id: (\\d+)\\r?\\n(?:  (?!depleted).*\\r?\\n)*  depleted: (\\d+)").findAll(file.readText()).associate { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
         val forever = RockType.values.filter { it.respawnDelay == -1 }.flatMap { it.objectIds.toList() }
+        // 2-1-2027: sandstone and granite had an empty form but no time, so a mined rock was gone until the next restart.
+        assertEquals(emptyList(), RockType.values.filter { rock -> rock.respawnDelay < 1 && rock.objectIds.any { it in empties } })
+        assertEquals(listOf(9, 9), listOf(RockType.SANDSTONE, RockType.GRANITE).map { it.respawnDelay })
         val ores = RockType.values.filter { it != RockType.CONCENTRATED_COAL && it != RockType.CONCENTRATED_GOLD }.flatMap { it.objectIds.toList() }
         assertEquals(emptyList(), (ores - forever.toSet()).filter { it !in empties })
         assertTrue(empties.filterKeys { it in RockType.objects }.values.none { it in RockType.objects }, "an empty rock gives nothing")

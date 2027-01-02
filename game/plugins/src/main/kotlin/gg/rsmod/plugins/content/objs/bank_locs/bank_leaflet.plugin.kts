@@ -16,6 +16,9 @@ leaflets.forEach {
     }
 }
 
+// On a desk in the Lumbridge Castle bank that no side touches: from the next tile is close enough.
+world.plugins.setObjApproachDistance(Objs.LEAFLETS_45504, 1)
+
 on_item_option(item = Items.LEAFLET, option = "read") {
     player.message("You read the leaflet.")
     player.openInterface(Bank.BANK_HELP_INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
