@@ -567,7 +567,7 @@ object AncientCurses {
         // Trailblazer 'unlock power') and says so in red, at every route (Azzanadra, altars, house altar, command).
         // GELUID-PRAYERBOOK-1812 (owner 18-12 'prayer book switch sound verkeerd haal de juiste uit de donors'): the OSRS book-change
         // sound LUNAR_CHANGE_SPELLBOOK 3613 (reference/runelite/gameval/SoundEffectID.java:3619) instead of the Trailblazer unlock.
-        player.playSound(gg.rsmod.plugins.api.cfg.Sfx.LUNAR_CHANGE_SPELLBOOK)
+        gg.rsmod.plugins.content.magic.Spellbooks.playSwitchSound(player)
         player.message("<col=ef1020>Your prayer book is now the ${bookTitle(book)}.</col>")
     }
 

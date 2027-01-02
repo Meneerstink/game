@@ -17,7 +17,6 @@ import gg.rsmod.util.Misc.formatWithIndefiniteArticle
 
 object Fishing {
     private const val waitTime = 2
-    private const val DRAGON_HARPOON_ANIM = Anims.FISH_HARPOON
 
     /** LIJST 24-12 point 4: the OSRS tiles of the anglerfish spots (Port Piscarilius) and the sacred eel spots (Zul-Andra). */
     val ANGLERFISH_SPOTS = listOf(Triple(1826, 3770, 0), Triple(1827, 3770, 0), Triple(1833, 3769, 0))
@@ -99,7 +98,7 @@ object Fishing {
         while (canFish(player, tool, fishingSpot)) {
             gg.rsmod.plugins.content.skills.summoning.FamiliarUpkeep.fishing(player)
             val harpoon = betterHarpoon(player, tool)
-            player.animate(if (harpoon != null) DRAGON_HARPOON_ANIM else tool.animation)
+            player.animate(swing(player, tool, harpoon))
             val lure = if (tool.fish.any(SharkLure::isShark)) SharkLure.of(player) else null
             task.wait(waitTime)
             // Audit 25-12: the spot can have moved and the bait or tool can be gone since the cast; no catch then.
@@ -193,6 +192,13 @@ object Fishing {
 
     /** The better harpoon a harpoon option is fished with ([Harpoons]: dragon from 61, crystal from 71, infernal from 75), or null. */
     fun betterHarpoon(player: Player, tool: FishingTool): Harpoons.Kind? = if (tool.option == "harpoon") Harpoons.best(player) else null
+
+    /** SPELER-20270102-33: a better harpoon, and the barb-tail one without an ordinary harpoon, is the harpoon in hand. */
+    private fun swing(player: Player, tool: FishingTool, harpoon: Harpoons.Kind?): Int {
+        val barbTail = harpoon == null && barbTailHarpoon(player, tool) && !player.inventory.contains(gg.rsmod.plugins.api.cfg.Items.HARPOON)
+        val item = harpoon?.item ?: gg.rsmod.plugins.api.cfg.Items.BARBTAIL_HARPOON.takeIf { barbTail }
+        return item?.let { gg.rsmod.plugins.content.skills.ToolSwings.harpoon(it) } ?: tool.animation
+    }
 
     /** Dragon harpoon or better (OSRS Wiki): held or carried, it replaces the harpoon. */
     fun dragonHarpoon(player: Player, tool: FishingTool): Boolean = betterHarpoon(player, tool) != null

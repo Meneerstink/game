@@ -27,6 +27,7 @@ object UnavailableAreas {
         Objs.CRACK_5798 to "enter", Objs.CRACK_21800 to "enter",
         12771 to "enter", 12772 to "enter", 30561 to "enter", 48496 to "climb-down", 12031 to "enter", 20979 to "enter", 23096 to "enter",
         61137 to "squeeze-through", 12944 to "push",
+        43014 to "enter", // SPELER-20270102-29: the Uzer Mastaba, the pyramid of Missing My Mummy
     ) + (Objs.MYSTERIOUS_ENTRANCE_52849..Objs.MYSTERIOUS_ENTRANCE_52863).associateWith { "enter" }
 
     /** Scenery of a minigame that is not open, as [UnavailableNpcs]: All Fired Up. */

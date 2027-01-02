@@ -81,7 +81,7 @@ class SpellbookSwitchSoundTests {
         // GELUID-PRAYERBOOK-1812 (owner 18-12): AncientCurses.switchBook is the one route for every prayer book change.
         val source = File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/prayer/AncientCurses.kt").readText()
         val body = source.substringAfter("fun switchBook(").substringBefore("internal fun setPhotoBook")
-        assertTrue("Sfx.LUNAR_CHANGE_SPELLBOOK)" in body, "switchBook must play LUNAR_CHANGE_SPELLBOOK")
+        assertTrue("Spellbooks.playSwitchSound(player)" in body, "switchBook must play the book-change sound")
         assertFalse("TRAILBLAZER_UNLOCK_POWER" in body, "switchBook must not play the Trailblazer unlock any more")
     }
 

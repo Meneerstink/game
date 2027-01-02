@@ -22,18 +22,20 @@ import kotlin.test.assertTrue
 
 /**
  * Owner 2026-09-27 (final check): every Quest Tutor and short-quest move to a Dangerous place asks first with the owner's
- * text, even when the general warning is switched off; Safe places never ask. And no route opens Ancient Magicks or the
+ * text, even when the general warning is switched off; Safe places never ask, and since 2-1-2027 (SPELER-20270102-44) neither
+ * does a move that starts in a Dangerous place. And no route opens Ancient Magicks or the
  * Lunar book without its quest.
  */
 class QuestTravelWarningTests {
     private val asked = mutableListOf<String>()
     private var answer = false
 
-    private fun task(): QueueTask {
+    private fun task(from: Tile = Tile(3164, 3491, 0)): QueueTask {
         val world = mockk<World>(relaxed = true)
         val player = mockk<Player>(relaxed = true)
         val attributes = AttributeMap()
         every { player.attr } returns attributes
+        every { player.tile } returns from
         every { player.world } returns world
         val task = mockk<QueueTask>(relaxed = true)
         every { task.ctx } returns player
@@ -58,6 +60,16 @@ class QuestTravelWarningTests {
         assertEquals(2, asked.size)
         val plain = asked.first().replace(Regex("<[^>]+>"), "")
         assertEquals("This destination is in a Dangerous area. Other players can attack you and you can lose your items. Continue?", plain)
+    }
+
+    @Test
+    fun `no question from one dangerous place to another, nor after Don't ask again`() {
+        val lunarDock = Tile(2142, 3900, 0)
+        assertTrue(runBlocking { DangerWarning.confirmQuestTravel(task(from = lunarDock), lunarDock) })
+        val off = task()
+        DangerWarning.setQuestActive(off.ctx as Player, false)
+        assertTrue(runBlocking { DangerWarning.confirmQuestTravel(off, lunarDock) })
+        assertTrue(asked.isEmpty())
     }
 
     @Test

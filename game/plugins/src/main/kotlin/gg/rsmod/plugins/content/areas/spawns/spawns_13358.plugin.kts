@@ -8,18 +8,18 @@ spawn_npc(npc = 1881, x = 3357, z = 3001, height = 0, walkRadius = 5, direction 
 spawn_npc(npc = 1881, x = 3350, z = 2987, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
 spawn_npc(npc = 1881, x = 3357, z = 2984, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
 spawn_npc(npc = 1881, x = 3367, z = 2986, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Bandit
-spawn_npc(npc = 1887, x = 3361, z = 2950, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1887, x = 3365, z = 2973, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1887, x = 3355, z = 2978, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1891, x = 3349, z = 2950, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1891, x = 3347, z = 2965, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1891, x = 3361, z = 2969, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1891, x = 3367, z = 2964, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1895, x = 3350, z = 2953, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1895, x = 3366, z = 2971, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1895, x = 3357, z = 2980, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1895, x = 3366, z = 2983, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
-spawn_npc(npc = 1895, x = 3362, z = 2987, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1890, x = 3361, z = 2950, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1890, x = 3365, z = 2973, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1890, x = 3355, z = 2978, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1894, x = 3349, z = 2950, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1894, x = 3347, z = 2965, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1894, x = 3361, z = 2969, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1894, x = 3367, z = 2964, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1898, x = 3350, z = 2953, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1898, x = 3366, z = 2971, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1898, x = 3357, z = 2980, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1898, x = 3366, z = 2983, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
+spawn_npc(npc = 1898, x = 3362, z = 2987, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Villager
 spawn_npc(npc = 1899, x = 3334, z = 2956, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Leader
 spawn_npc(npc = 1905, x = 3334, z = 2951, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug
 spawn_npc(npc = 1905, x = 3339, z = 2954, height = 0, walkRadius = 5, direction = Direction.NORTH, static = false) // Menaphite Thug

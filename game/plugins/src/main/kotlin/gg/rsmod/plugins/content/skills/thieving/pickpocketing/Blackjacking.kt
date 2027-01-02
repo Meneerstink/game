@@ -39,6 +39,10 @@ object Blackjacking {
             Npcs.BANDIT_6388 to PickpocketTarget.BeardedPollnivnianBandit,
             Npcs.BANDIT_1881 to PickpocketTarget.PollnivnianBandit,
             Npcs.MENAPHITE_THUG_1905 to PickpocketTarget.MenaphiteThug,
+            // SPELER-20270102 (owner 2-1-2027: "zijn er meer dingen die niet werken"): the villagers stood there in the form without it too.
+            Npcs.VILLAGER_1890 to PickpocketTarget.PollnivnianVillager,
+            Npcs.VILLAGER_1894 to PickpocketTarget.PollnivnianVillager,
+            Npcs.VILLAGER_1898 to PickpocketTarget.PollnivnianVillager,
         )
 
     /** Long enough for two pickpockets of two ticks each. */
