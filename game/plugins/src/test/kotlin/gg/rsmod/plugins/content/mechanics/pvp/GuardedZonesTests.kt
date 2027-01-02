@@ -198,7 +198,7 @@ class GuardedZonesTests {
     @Test
     fun `the Tutorial Island zone follows its coast, not the open sea`() {
         val zone = GuardedZones.ZONES.single { it.name == "Tutorial Island" }
-        listOf(3094 to 3107, 3056 to 3098, 3164 to 3080, 3139 to 3133, 3100 to 3053).forEach { (x, z) -> assertTrue(zone.contains(x, z), "$x,$z") }
-        listOf(3105 to 3010, 3090 to 3045, 3150 to 3134, 3145 to 3064).forEach { (x, z) -> assertFalse(zone.contains(x, z), "$x,$z") }
+        listOf(3094 to 3107, 3056 to 3098, 3164 to 3080, 3139 to 3133, 3100 to 3053).forEach { (x, z) -> assertTrue(zone.contains(Tile(x, z, 0)), "$x,$z") }
+        listOf(3105 to 3010, 3090 to 3045, 3150 to 3134, 3145 to 3064).forEach { (x, z) -> assertFalse(zone.contains(Tile(x, z, 0)), "$x,$z") }
     }
 }
