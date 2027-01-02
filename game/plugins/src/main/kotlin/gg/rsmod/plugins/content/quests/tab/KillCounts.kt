@@ -54,12 +54,15 @@ object KillCounts {
         val source = DropSources.forNpc(player, rewardId) ?: return
         if (source.group != DropSources.Group.BOSSES) return
         // DMM-ARMAGEDDON D4: Deadman Points per boss kill (first kill 10x, half after 100 kills).
-        runCatching { gg.rsmod.plugins.content.mechanics.deadman.BossDeadmanPoints.onBossKill(player, source.name, get(player, source.key)) }
+        runCatching { gg.rsmod.plugins.content.mechanics.deadman.BossDeadmanPoints.onBossKill(player, killName(source), get(player, source.key)) }
             .onFailure { gg.rsmod.game.model.Trace.crash("boss deadman points", it) }
         if (CollectionLogPages.pagesFor(player, source.key).isEmpty()) return
         if (player.attr[FILTER_BOSS_KC] == true) return
-        player.message(bossMessage(source.name, get(player, source.key)))
+        player.message(bossMessage(killName(source), get(player, source.key)))
     }
+
+    /** Elite and master caskets have a drop table each, but it is one Mimic with one kill count: the kill message names no casket. */
+    fun killName(source: DropSources.Source): String = if (source.kind == DropSources.Kind.MIMIC) "The Mimic" else source.name
 
     /** OSRS sentence; red count, comma grouping (2009scape BossKillCounter supplies the colour). */
     // CLUE/03: OSRS drops a leading "The" ("Your Nightmare kill count is", "Your Leviathan kill count is"), never "Your The ...".
