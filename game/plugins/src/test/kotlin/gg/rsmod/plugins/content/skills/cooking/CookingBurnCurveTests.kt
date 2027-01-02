@@ -44,6 +44,13 @@ class CookingBurnCurveTests {
         assertEquals(38 to 332, CookingAction.burnCurve(CookingData.LOBSTER, false, Objs.COOKING_RANGE, false))
     }
 
+    @Test
+    fun `giant carp cooks at level 10 on its own chart and gives no experience`() {
+        assertEquals(98 to 452, CookingAction.burnCurve(CookingData.GIANT_CARP, true, 0, false))
+        assertEquals(108 to 472, CookingAction.burnCurve(CookingData.GIANT_CARP, false, Objs.COOKING_RANGE, false))
+        assertEquals(10 to 0.0, CookingData.GIANT_CARP.levelRequirement to CookingData.GIANT_CARP.experience)
+    }
+
     /** Night run 31-12: every OSRS Wiki success chart next to our table; these were off. */
     @Test
     fun `curry, nettle tea, poison karambwan and ugthanki follow their own charts`() {
