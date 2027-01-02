@@ -16,13 +16,13 @@ class LumbridgeCatacombsAggressionTests {
 
     @Test
     fun `the Skoblins and the Vyrewatch guard attack by themselves`() {
-        val ids = setOf(9607, 9608, 9609, 14100)
+        val ids = setOf(9611, 14100)
         assertEquals(ids.associateWith { true }, aggressive(ids))
     }
 
     @Test
     fun `the warped animals and the corpses of the Lumbridge Catacombs wait until they are attacked`() {
-        val ids = (7913..7920).toSet() + 7922 + (7923..7928)
+        val ids = (7913..7920).toSet() + 7922 + (7923..7928) + (9607..9609) + (9612..9621)
         assertEquals(ids.associateWith { false }, aggressive(ids))
     }
 }
