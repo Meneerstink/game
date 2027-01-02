@@ -60,8 +60,6 @@ object HandRecipes {
             Recipe(9019, uses = listOf(9017, 227), skill = Skills.HERBLORE, level = 57), // magic essence, unfinished
             Recipe(9022, uses = listOf(9018, 9019), skill = Skills.HERBLORE, level = 57, xp = 130.0),
             Recipe(23334, uses = listOf(24736, 109), skill = Skills.HERBLORE, level = 88, xp = 200.0), // Menaphite remedy
-            Recipe(23942, uses = listOf(7418, 23943)), // mole skin: the Baby Mole again
-            Recipe(23943, uses = listOf(7416, 23942)), // mole claw: the Baby Mole-rat
             // Nettle tea is a bowl of tea: the bowl comes back when it is poured, the bucket when milk goes in.
             Recipe(4242, uses = listOf(4239, 1980), back = 1923, skill = Skills.COOKING, level = 20, xp = 52.0),
             Recipe(4243, uses = listOf(4240, 1980), back = 1923),
