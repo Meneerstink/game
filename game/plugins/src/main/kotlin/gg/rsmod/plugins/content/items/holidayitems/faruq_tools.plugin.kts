@@ -130,6 +130,22 @@ on_item_option(Items.FIREWORK_20720, option = "Light") {
     if (player.inventory.remove(Items.FIREWORK_20720, 1, beginSlot = player.getInteractingItemSlot()).hasSucceeded()) player.graphic(Gfx.LEVEL_UP_FIREWORKS)
 }
 
+/*
+ * Ring of seeking (RuneScape Wiki "Ring of seeking (hide)/(seek)/(both)"): a worn seeking ring speaks every 15 ticks. ADAPTED: no source
+ * says what the worn option "Operate" does; here it gives the same answer at once.
+ */
+val SEEK_TIMER = gg.rsmod.game.model.timer.TimerKey()
+FaruqTools.SEEKING.forEach { ring ->
+    on_item_equip(ring) { player.timers[SEEK_TIMER] = FaruqTools.SEEK_TICKS }
+    on_equipment_option(ring, option = "Operate") { FaruqTools.seek(player) }
+}
+on_login { if (FaruqTools.wearsRing(player, FaruqTools.SEEKING)) player.timers[SEEK_TIMER] = FaruqTools.SEEK_TICKS }
+on_timer(SEEK_TIMER) {
+    if (!FaruqTools.wearsRing(player, FaruqTools.SEEKING)) return@on_timer
+    FaruqTools.seek(player)
+    player.timers[SEEK_TIMER] = FaruqTools.SEEK_TICKS
+}
+
 on_equipment_option(Items.BUBBLE_MAKER, option = "Blow-bubbles") { player.itemEmote(10940, ticks = 5, 721) }
 /*
  * RuneScape Wiki "Firecracker" (07-11-2011): "When thrown, it leaves a small smoke cloud"; it goes off one space ahead, or on your own
@@ -200,3 +216,10 @@ on_equipment_option(Items.INOCULATION_BRACE, option = "Check") { player.message(
 // OSRS Wiki "Master scroll book" and "Gnomish firelighter": both come empty out of a casket.
 on_item_option(25373, option = "Open") { player.message("The master scroll book is empty.") }
 on_item_option(25361, option = "Check") { player.message("The gnomish firelighter has no charges.") }
+
+// Donor 2009scape GoblinDiplomacyPlugin.java: "Wear" on goblin mail of any colour. OSRS Wiki: "cannot be equipped by players as it is too small".
+(listOf(Items.ORANGE_GOBLIN_MAIL, Items.BLUE_GOBLIN_MAIL, Items.GOBLIN_MAIL) + (9054..9059)).forEach { mail ->
+    if (world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, mail).inventoryMenu.any { it == "Wear" }) {
+        on_item_option(mail, option = "Wear") { player.message("That armour is too small for a human.") }
+    }
+}

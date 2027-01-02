@@ -1,6 +1,7 @@
 package gg.rsmod.plugins.content.items.holidayitems
 
 import gg.rsmod.game.model.Direction
+import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Npc
@@ -13,6 +14,7 @@ import gg.rsmod.plugins.api.cfg.Npcs
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.items.books.Book
 import gg.rsmod.plugins.content.mechanics.pvp.AreaState
+import kotlin.math.abs
 
 /**
  * Audit 30-12-2026: Faruq's Tools for Games in Al Kharid sold twelve tools of which every button was dead. Behaviour from the RuneScape
@@ -55,6 +57,25 @@ object FaruqTools {
 
     fun swap(player: Player, slot: Int, from: Int, to: Int) {
         if (player.inventory[slot]?.id == from) player.inventory[slot] = Item(to)
+    }
+
+    // ---- Ring of seeking (hide 15078, seek 15080, both 15082)
+    /** Wiki: "Every 15 ticks" a seeking ring tells whether a hiding one is within "a 21x21 tile area centred on the seeker". */
+    const val SEEK_TICKS = 15
+    private const val SEEK_RADIUS = 10
+    val SEEKING = intArrayOf(Items.RING_OF_SEEKING_SEEK, Items.RING_OF_SEEKING_BOTH)
+    val HIDING = intArrayOf(Items.RING_OF_SEEKING_HIDE, Items.RING_OF_SEEKING_BOTH)
+
+    fun wearsRing(player: Player, rings: IntArray): Boolean = player.equipment[EquipmentType.RING.id]?.id in rings.toList()
+
+    fun inReach(seeker: Tile, hider: Tile): Boolean =
+        seeker.height == hider.height && maxOf(abs(seeker.x - hider.x), abs(seeker.z - hider.z)) <= SEEK_RADIUS
+
+    /** Only members of the seeker's own friends chat are found. */
+    fun seek(player: Player) {
+        val near = player.world.friendsChat.channelOf(player)?.members().orEmpty()
+            .any { it !== player && wearsRing(it, HIDING) && inReach(player.tile, it.tile) }
+        player.message(if (near) "The ring of seeking shakes gently." else "The ring of seeking remains still and silent.")
     }
 
     // ---- Empty bag caller
