@@ -229,7 +229,9 @@ object CollectionLogPages {
                 // weapon rows in that brother order, the bolt rack last; drawn with 6 columns so every set stands in one column.
                 val order = listOf(Barrows.Brother.KARIL, Barrows.Brother.AHRIM, Barrows.Brother.DHAROK, Barrows.Brother.GUTHAN, Barrows.Brother.TORAG, Barrows.Brother.VERAC)
                 val items = (0 until 4).flatMap { piece -> order.mapNotNull { Barrows.REWARD_ARMOUR[it]?.getOrNull(piece) } } + Barrows.AKRISAE + Items.BOLT_RACK
-                pages += Page("barrows", Category.BOSSES, "Barrows Chests", listOf("barrows"), items.filter { it in Barrows.COLLECTION_LOG_ITEMS }, "Barrows Chests opened")
+                // The brothers' battle pets first, as on every boss page with a pet (owner 2027-01-02).
+                val pets = order.mapNotNull { gg.rsmod.plugins.content.npcs.definitions.barrows.BarrowsChestPets.PETS[it]?.item }
+                pages += Page("barrows", Category.BOSSES, "Barrows Chests", listOf("barrows"), pets + items.filter { it in Barrows.COLLECTION_LOG_ITEMS }, "Barrows Chests opened")
                 continue
             }
             val items = bossItems(player, boss, OSRS[boss.name.lowercase()], ::name)

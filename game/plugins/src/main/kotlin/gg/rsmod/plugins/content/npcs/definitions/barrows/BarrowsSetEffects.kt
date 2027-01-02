@@ -24,7 +24,9 @@ object BarrowsSetEffects {
     const val TORAG = "torag_the_corrupted"
     const val VERAC = "verac_the_defiled"
 
-    val COMBAT_DEFS = setOf(AHRIM, DHAROK, GUTHAN, KARIL, TORAG, VERAC)
+    const val AKRISAE = "akrisae_the_doomed"
+
+    val COMBAT_DEFS = setOf(AHRIM, DHAROK, GUTHAN, KARIL, TORAG, VERAC, AKRISAE)
 
     const val SET_EFFECT_CHANCE_PERCENT = 25
     const val AHRIM_CHANCE_PERCENT = 20
@@ -36,6 +38,11 @@ object BarrowsSetEffects {
         currentHitpoints: Int,
         maxHitpoints: Int,
     ): Double = baseMaxHit * (1.0 + (maxHitpoints - currentHitpoints).coerceAtLeast(0) / 100.0)
+
+    /** Wiki "Doom": "drains the prayer of an opponent by 1/3 of the damage hit and boosts your prayer by 1/5". */
+    fun doomDrain(damage: Int): Int = damage / 3
+
+    fun doomRestore(damage: Int): Int = damage / 5
 
     fun toragEnergyAfter(energy: Double): Double = energy - energy * 0.2
 

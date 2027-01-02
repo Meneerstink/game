@@ -9,12 +9,12 @@ import kotlin.test.assertTrue
 /** Q-040: every Barrows brother has its OSRS Wiki npc set effect on the shared attack model. */
 class BarrowsSetEffectsTests {
     @Test
-    fun `the roster is the six brother combat definitions and each registers one hook`() {
+    fun `the roster is the seven brother combat definitions and each registers one hook`() {
         val rows = ObjectMapper().readTree(File("../../data/cfg/npcs/npc-attacks.json"))
-        val defs = (2025..2030).map { id -> rows.first { it["id"].asInt() == id }["combat_def"].asText() }.toSet()
+        val defs = ((2025..2030) + AkrisaeFight.NPC).map { id -> rows.first { it["id"].asInt() == id }["combat_def"].asText() }.toSet()
         assertEquals(defs, BarrowsSetEffects.COMBAT_DEFS)
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/npcs/definitions/barrows/barrows_set_effects.plugin.kts").readText()
-        mapOf("DHAROK" to "onHitRoll", "VERAC" to "onHitRoll", "GUTHAN" to "onHitDealt", "TORAG" to "onHitDealt", "KARIL" to "onHitDealt", "AHRIM" to "onHitDealt")
+        mapOf("DHAROK" to "onHitRoll", "VERAC" to "onHitRoll", "GUTHAN" to "onHitDealt", "TORAG" to "onHitDealt", "KARIL" to "onHitDealt", "AHRIM" to "onHitDealt", "AKRISAE" to "onHitDealt")
             .forEach { (brother, hook) ->
                 assertEquals(1, Regex("""NpcAttacks\.\w+\(BarrowsSetEffects\.$brother\)""").findAll(plugin).count(), brother)
                 assertTrue("NpcAttacks.$hook(BarrowsSetEffects.$brother)" in plugin, brother)
@@ -29,6 +29,8 @@ class BarrowsSetEffectsTests {
         assertEquals(29.0, BarrowsSetEffects.dharokMaxHit(29.0, 100, 100))
         assertEquals(40.0, BarrowsSetEffects.toragEnergyAfter(50.0))
         assertEquals(19, BarrowsSetEffects.karilAgilityDrain(99))
+        assertEquals(10, BarrowsSetEffects.doomDrain(30))
+        assertEquals(6, BarrowsSetEffects.doomRestore(30))
         assertEquals(25, BarrowsSetEffects.SET_EFFECT_CHANCE_PERCENT)
         assertEquals(20, BarrowsSetEffects.AHRIM_CHANCE_PERCENT)
         assertEquals(15.0, BarrowsSetEffects.VERAC_PROTECTED_MAX_HIT)

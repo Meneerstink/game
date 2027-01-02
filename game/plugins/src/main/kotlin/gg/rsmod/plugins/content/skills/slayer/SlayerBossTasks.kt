@@ -30,7 +30,7 @@ object SlayerBossTasks {
         task(SlayerAssignment.KALPHITE_QUEEN, "Kalphite Queen"),
         task(SlayerAssignment.DAGANNOTH_KINGS, "Dagannoth Rex", "Dagannoth Prime", "Dagannoth Supreme"),
         task(SlayerAssignment.GIANT_MOLE, "Giant Mole"),
-        task(SlayerAssignment.BARROWS_BROTHERS, "Ahrim the Blighted", "Dharok the Wretched", "Guthan the Infested", "Karil the Tainted", "Torag the Corrupted", "Verac the Defiled", quest = "Priest in Peril"),
+        task(SlayerAssignment.BARROWS_BROTHERS, "Ahrim the Blighted", "Dharok the Wretched", "Guthan the Infested", "Karil the Tainted", "Torag the Corrupted", "Verac the Defiled", "Akrisae the Doomed", quest = "Priest in Peril"),
         task(SlayerAssignment.COMMANDER_ZILYANA, "Commander Zilyana", quest = "Death Plateau", skill = Skills.AGILITY, level = 70, godWars = true),
         task(SlayerAssignment.GENERAL_GRAARDOR, "General Graardor", quest = "Death Plateau", skill = Skills.STRENGTH, level = 70, godWars = true),
         task(SlayerAssignment.KRIL_TSUTSAROTH, "K'ril Tsutsaroth", quest = "Death Plateau", skill = Skills.CONSTITUTION, level = 70, godWars = true),

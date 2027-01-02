@@ -180,7 +180,7 @@ object BossNpcs {
                 Npcs.NEX, Npcs.NEX_13448,
                 Npcs.CORPOREAL_BEAST,
                 Npcs.AHRIM_THE_BLIGHTED, Npcs.DHAROK_THE_WRETCHED, Npcs.GUTHAN_THE_INFESTED,
-                Npcs.KARIL_THE_TAINTED, Npcs.TORAG_THE_CORRUPTED, Npcs.VERAC_THE_DEFILED,
+                Npcs.KARIL_THE_TAINTED, Npcs.TORAG_THE_CORRUPTED, Npcs.VERAC_THE_DEFILED, Npcs.AKRISAE_THE_DOOMED_14297,
                 Npcs.BORK, Npcs.BORK_7134,
                 Npcs.BARRELCHEST, Npcs.BARRELCHEST_6696,
                 Npcs.AVATAR_OF_DESTRUCTION, Npcs.AVATAR_OF_DESTRUCTION_8615,
@@ -198,7 +198,7 @@ object BossNpcs {
             "dagannoth supreme", "giant mole", "tztok-jad", "general graardor", "kree'arra",
             "commander zilyana", "k'ril tsutsaroth", "nex", "corporeal beast", "tormented demon", "glacor",
             "bork", "ahrim the blighted", "dharok the wretched", "guthan the infested", "karil the tainted",
-            "torag the corrupted", "verac the defiled", "barrelchest", "avatar of destruction",
+            "torag the corrupted", "verac the defiled", "akrisae the doomed", "barrelchest", "avatar of destruction",
             "avatar of creation", "decaying avatar", "balance elemental", "mimic", "the mimic",
         )
 

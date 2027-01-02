@@ -22,12 +22,12 @@ import kotlin.test.assertTrue
 class BarrowsMapBindingTests {
     private data class Placement(val id: Int, val name: String, val tile: String, val type: Int, val rot: Int)
 
-    private fun placements(cache: String, xtea: String, plane: Int): List<Placement> {
+    private fun placements(cache: String, xtea: String, plane: Int, x: Int = 3551, z: Int = 9695): List<Placement> {
         val buffer = ByteArrayOutputStream()
         val original = System.out
         System.setOut(PrintStream(buffer))
         try {
-            ObjectPlacementProbeTool.main(arrayOf(cache, xtea, "tile", "3551", "9695", plane.toString(), "32"))
+            ObjectPlacementProbeTool.main(arrayOf(cache, xtea, "tile", x.toString(), z.toString(), plane.toString(), "32"))
         } finally {
             System.setOut(original)
         }
@@ -63,6 +63,14 @@ class BarrowsMapBindingTests {
                     report.append("plane $plane id=$id '${d?.name}' x${list.size} opts=${d?.options?.filterNotNull()?.filter { it.isNotBlank() }} " +
                         "varbit=${d?.varbit} varp=${d?.varp} solid=${d?.solid} type=${list.first().type} tiles=${list.take(3).map { it.tile }} children=[$children]\n")
                 }
+        }
+        // Verac's and Akrisae's double crypt (owner 2027-01-02): both graves and the staircase, each at the place the code expects.
+        val double = placements(cache, xtea!!.path, 0, 4072, 5716)
+        reachable += double.map { it.id }
+        fun at(id: Int) = double.single { it.id == id }.tile.split(",").map { it.toInt() }.let { (x, z, h) -> gg.rsmod.game.model.Tile(x, z, h) }
+        listOf(Barrows.Brother.VERAC, Barrows.Brother.AKRISAE).forEach { b ->
+            assertTrue(Barrows.inDoubleCrypt(at(b.sarcophagus)) && Barrows.inDoubleCrypt(b.spawn) && Barrows.inDoubleCrypt(b.crypt), b.key)
+            assertTrue(at(b.sarcophagus).isWithinRadius(b.spawn, 4), "${b.key} wakes beside his own grave")
         }
         println("BarrowsMapBindingTests (xtea=${xtea?.path})\n$report")
 

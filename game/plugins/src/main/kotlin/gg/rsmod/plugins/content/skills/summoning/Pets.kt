@@ -496,7 +496,9 @@ object Pets {
     private fun keptIn(
         player: Player,
         variant: Variant,
-    ): PetAccess? = FightingPet.of(variant)?.let { PetAccess.of(it) }?.takeIf { !it.mayBringOut(player) }
+    ): PetAccess? = FightingPet.of(variant)?.let { PetAccess.of(it) }?.takeIf {
+        !it.mayBringOut(player) && !gg.rsmod.plugins.content.npcs.definitions.barrows.BarrowsChestPets.won(player, variant.pet)
+    }
 
     /** Drop on a pet item: the follower comes out. Returns true when the item was used (the engine must then not drop it). */
     fun drop(
