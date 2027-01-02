@@ -197,9 +197,18 @@ object Familiar {
         return true
     }
 
+    /**
+     * What the blue bar over the Summoning tab shows, 0..60: with a battle pet out how far his own special is, otherwise the familiar's points.
+     * It always showed the familiar's, so it stood full beside a pet (owner 2027-01-02: 'check waarom de blauwe special balk niet werkt').
+     */
+    internal fun specialBar(player: Player): Int {
+        val pet = if (current(player) == null) Pets.current(player)?.let { BarrowsPets.fighter(it.id) } else null
+        return if (pet != null && pet.special != FightingPet.Special.NONE) BarrowsPets.specialPoints(player) else currentSpecialPoints(player)
+    }
+
     private fun setSpecialPoints(player: Player, value: Int) {
         player.attr[FAMILIAR_SPECIAL_POINTS_ATTR] = value.coerceIn(0, MAX_SPECIAL_POINTS)
-        player.setVarp(SPECIAL_POINTS_VARP, currentSpecialPoints(player))
+        player.setVarp(SPECIAL_POINTS_VARP, specialBar(player))
     }
 
     /** Restores Summoning points without touching the familiar timer or special-move energy. */
@@ -366,7 +375,7 @@ object Familiar {
         val (minutes, halfMinute) = remainingTimeVarbits(player)
         setVarbitIfChanged(player, TIME_MINUTES_VARBIT, minutes)
         setVarbitIfChanged(player, TIME_HALF_MINUTE_VARBIT, halfMinute)
-        setVarpIfChanged(player, SPECIAL_POINTS_VARP, currentSpecialPoints(player))
+        setVarpIfChanged(player, SPECIAL_POINTS_VARP, specialBar(player))
         // The orb's special-move button has to offer the target types this familiar's own special
         // uses - see SummoningSpecialMoves.refreshOrbButton for why nothing targeted worked before.
         SummoningSpecialMoves.refreshOrbButton(player)
