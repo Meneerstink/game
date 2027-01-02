@@ -137,3 +137,8 @@ on_obj_option(obj = Objs.WALL_SAFE, option = "crack") {
         }
     }
 }
+
+// OSRS Wiki "Clothes stall" (Keldagrim Palace): the one stall there that cannot be robbed.
+on_obj_option(obj = Objs.CLOTHES_STALL, option = "steal-from") {
+    player.message("You don't really see anything you'd want to steal from this stall.")
+}

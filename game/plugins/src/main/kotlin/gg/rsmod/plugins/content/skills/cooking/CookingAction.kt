@@ -75,6 +75,42 @@ object CookingAction {
     }
 
     /**
+     * OSRS Wiki "Raw oomlie": level 50, always burns, "even with a cooking cape", and gives no experience; only the wrapped one can be cooked.
+     */
+    suspend fun burnOomlie(
+        task: QueueTask,
+        amount: Int,
+    ) {
+        val player = task.player
+        if (player.skills.getCurrentLevel(Skills.COOKING) < OOMLIE_LEVEL) {
+            task.messageBox("You need a Cooking level of $OOMLIE_LEVEL to cook an oomlie.")
+            return
+        }
+        val range = player.getInteractingGameObj()
+        val fire = player.world.definitions.get(ObjectDef::class.java, range.id).name.contains("Fire")
+        var burnt = 0
+        while (burnt < amount && player.world.isSpawned(range) && player.inventory.contains(Items.RAW_OOMLIE)) {
+            player.animate(if (fire) Anims.COOK_FIRE else Anims.COOK_RANGE)
+            player.playSound(Sfx.FRY)
+            player.filterableMessage("You cook the Oomlie Meat on the fire...")
+            task.wait(2)
+            if (!player.inventory.remove(Items.RAW_OOMLIE, assureFullRemoval = true).hasSucceeded()) break
+            player.inventory.add(Items.BURNT_OOMLIE)
+            burnt++
+            task.wait(2)
+        }
+        player.animate(Anims.RESET)
+        if (burnt > 0) {
+            task.itemMessageBox(
+                "The meat is far too delicate to cook like this. Perhaps you should wrap it up to protect it from the heat.",
+                Items.BURNT_OOMLIE,
+            )
+        }
+    }
+
+    const val OOMLIE_LEVEL = 50
+
+    /**
      * Lumbridge Castle range (Cook's Assistant): what it adds to the low and the high end of the curve, for the foods on the OSRS Wiki page
      * "Cooking range (Lumbridge Castle)" (31-12-2026, the burn chart of each food). Everything else cooks there as on any range.
      */
@@ -82,7 +118,7 @@ object CookingAction {
         listOf(
             CookingData.BREAD, CookingData.BEEF, CookingData.BEAR, CookingData.RAT, CookingData.BOAR_MEAT, CookingData.CHICKEN, CookingData.SHRIMPS,
             CookingData.ANCHOVIES, CookingData.CRAYFISH, CookingData.SARDINE, CookingData.HERRING, CookingData.MACKEREL, CookingData.THIN_SNAIL,
-            CookingData.TROUT, CookingData.LEAN_SNAIL, CookingData.PIKE, CookingData.MEAT_PIE, CookingData.FAT_SNAIL, CookingData.STEW,
+            CookingData.TROUT, CookingData.GIANT_CARP, CookingData.LEAN_SNAIL, CookingData.PIKE, CookingData.MEAT_PIE, CookingData.FAT_SNAIL, CookingData.STEW,
         ).associateWith { 10 to 20 } +
             mapOf(CookingData.REDBERRY_PIE to (10 to 10), CookingData.SALMON to (10 to 10), CookingData.COD to (5 to 10))
 

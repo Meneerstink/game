@@ -162,3 +162,33 @@ suspend fun handleDoor(
         world.spawn(door)
     }
 }
+
+/**
+ * The candle stand in the church (OSRS Wiki "Candles"): level 20 Thieving, 20 experience, no respawn; a miss stuns for a few seconds,
+ * deals 1 damage and puts the player one tile south-west. The Wiki has no success chart: 25 to 160 of 256 is the Void donor's (Entrana.kt).
+ */
+on_obj_option(obj = Objs.CANDLES_19127, option = "steal") {
+    if (player.skills.getCurrentLevel(Skills.THIEVING) < 20) {
+        player.message("You need a Thieving level of 20 to do that.")
+        return@on_obj_option
+    }
+    if (!player.inventory.hasSpace) {
+        player.message("You don't have enough inventory space to do that.")
+        return@on_obj_option
+    }
+    player.queue {
+        player.animate(Anims.REACH_OUT_GRAB)
+        wait(2)
+        if (interpolate(25, 160, player.skills.getCurrentLevel(Skills.THIEVING)) > world.random(255)) {
+            if (!player.inventory.add(Items.CANDLE).hasSucceeded()) return@queue
+            player.playSound(Sfx.PICK2)
+            player.addXp(Skills.THIEVING, 20.0)
+            player.filterableMessage("You steal a candle.")
+        } else {
+            player.message("A higher power smites you.")
+            if (world.collision.canStep(player.tile, Direction.SOUTH_WEST)) player.moveTo(player.tile.step(Direction.SOUTH_WEST))
+            player.hit(1)
+            player.stun(8)
+        }
+    }
+}

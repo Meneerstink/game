@@ -145,6 +145,11 @@ enum class CookingData(
         gauntletLowChance = 55,
         gauntletHighChance = 368,
     ),
+    /** OSRS Wiki "Giant carp" (Fishing Contest): level 10, no experience, 98/452 on a fire or a range. */
+    GIANT_CARP(
+        raw = Items.RAW_GIANT_CARP, cooked = Items.GIANT_CARP, burnt = Items.BURNT_FISH_343,
+        levelRequirement = 10, experience = 0.0, lowChance = 98, highChance = 452,
+    ),
     BASS(
         raw = Items.RAW_BASS,
         cooked = Items.BASS,

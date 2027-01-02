@@ -174,6 +174,25 @@ rawIds.forEach {
     }
 }
 
+on_item_on_obj(cookingObjects, item = Items.RAW_OOMLIE) {
+    if (player.getInteractingGameObj().id == 114 && !player.finishedQuest(CooksAssistant)) {
+        player.message("You need to ask the Cook his permission to use this stove.")
+        return@on_item_on_obj
+    }
+    player.queue {
+        if (player.inventory.getItemCount(Items.RAW_OOMLIE) == 1) {
+            CookingAction.burnOomlie(this, 1)
+        } else {
+            produceItemBox(
+                Items.RAW_OOMLIE,
+                option = SkillDialogueOption.COOK,
+                title = "Choose how many you wish to cook,<br>then click on the item to begin.",
+                logic = { _, amount -> player.queue { CookingAction.burnOomlie(this, amount) } },
+            )
+        }
+    }
+}
+
 fun cookItem(
     player: Player,
     chosenItem: Int,
