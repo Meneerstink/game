@@ -9,7 +9,7 @@ import gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction
 /*
  * SPELER-20270102-18 (owner 2027-01-02): Pirate Pete only had the talk of somebody who may not start Rum Deal, so nobody could reach
  * Braindeath Island. This game has no Rum Deal: everyone gets the standard dialogue of OSRS (Transcript:Pirate Pete, every line), which ends
- * in the trip. Tiles from Darkan (667): Pete 2826 at 2163,5113,1 on the jetty of the island, arrivals 2163,5112,1 and 3680,3536,0.
+ * in the trip. Pete 2826 already stood on the jetty of the island (2162,5115,1). Arrivals from Darkan (667): 2163,5112,1 and 3680,3536,0.
  */
 val PETE_PORT = Npcs.PIRATE_PETE
 val PETE_ISLAND = Npcs.PIRATE_PETE_2826
@@ -17,7 +17,6 @@ val TO_BRAINDEATH = Tile(2163, 5112, 1)
 val TO_PHASMATYS = Tile(3680, 3536, 0)
 val FADE_INTERFACE = 170
 
-spawn_npc(npc = PETE_ISLAND, x = 2163, z = 5113, height = 1, walkRadius = 0, direction = Direction.SOUTH)
 
 listOf(PETE_PORT to TO_BRAINDEATH, PETE_ISLAND to TO_PHASMATYS).forEach { (pete, destination) ->
     on_npc_option(npc = pete, option = "talk-to") {
