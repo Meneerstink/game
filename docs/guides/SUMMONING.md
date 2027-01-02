@@ -215,13 +215,13 @@ If your familiar or pet held more than this before the change, everything is sti
 
 A trinket makes a pet carry as much as the familiar it is named after.
 
-| Trinket | Slots |
-| --- | ---: |
-| Kalphite | 6 |
-| Bull ant | 7 |
-| Terrorbird | 10 |
-| Tortoise | 14 |
-| Pack yak | 20 |
+| Trinket | Summoning level to bind it | Slots |
+| --- | ---: | ---: |
+| Kalphite | 25 | 6 |
+| Bull ant | 40 | 7 |
+| Terrorbird | 52 | 10 |
+| Tortoise | 67 | 14 |
+| Pack yak | 80 | 20 |
 
 ## Barrows pets
 
@@ -239,6 +239,18 @@ The Barrows pets come with 78 Legendary. You can also win one from the Barrows c
 | Karil the Silent | 6 | 4 | 157 | 290 | 1 hit in 8 lowers Ranged by 1. | Lowers Ranged by 2. |
 | Tank Torag | 6 | 4 | 159 | 320 | 1 hit in 8 lowers Defence by 1. | Lowers Defence by 2 and takes 5% run energy from a player. |
 | Verac the Merciless | 6 | 4 | 161 | 300 | 1 attack in 6 hits through armour. | Always hits, through armour and protection prayers. |
+
+### Summoning level of a battle pet
+
+You need this Summoning level to bring the pet out.
+
+| Level | Battle pets |
+| ---: | --- |
+| 1 | Knockout Bob, Lil' Chicken, Scrap |
+| 20 | Bank Robber, Broke Billy, Cow1337, Drive-By Nana, Headless Billy, Holy Pecker, Hopeless creature, Hot Wing, Lil' Dick, Slippery Steve, Sushi Chef, Tweet of Guthix, You're Fired |
+| 40 | Backstabber, Battlemage Guthix, Battlemage Sara, Battlemage Zammy, Deadman, Durial321, Fear reaper, Haunted Queen, I DSCIM YOU, Small Mark |
+| 50 | 1 HP Dharok, Amlodd, Annihilation, Blighted Ahrim, Cadarn, Crazy Gnome, Crwys, Enraged Perdu, Holy Smoke, Iorwerth, Jack the Rusher, Karil the Silent, Loose Cannon, Meilyr, Slow Death, Tank Torag, Trahaearn, Vampire Guthan, Verac the Merciless |
+| 60 | Cold Blooded, Death, Witch |
 
 ### Battle pet combat stats
 

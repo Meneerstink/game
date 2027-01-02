@@ -34,11 +34,11 @@ object SkillGuideSummoningTool {
     /** One line of the guide holds about 40 letters. The slots are those of BurdenTrinkets.Tier (SkillGuideTrinketRowsTests in plugins compares them). */
     val TRINKETS =
         listOf(
-            Entry(24232, "Kalphite burden trinket", "Bind it to your pet: it carries 6 items"),
-            Entry(24233, "Bull ant burden trinket", "Bind it to your pet: it carries 7 items"),
-            Entry(24234, "Terrorbird burden trinket", "Bind it to your pet: it carries 10 items"),
-            Entry(24235, "Tortoise burden trinket", "Bind it to your pet: it carries 14 items"),
-            Entry(24236, "Pack yak burden trinket", "Bind it to your pet: it carries 20 items"),
+            Entry(24232, "Kalphite burden trinket", "Bind it to your pet: it carries 6 items", 25),
+            Entry(24233, "Bull ant burden trinket", "Bind it to your pet: it carries 7 items", 40),
+            Entry(24234, "Terrorbird burden trinket", "Bind it to your pet: it carries 10 items", 52),
+            Entry(24235, "Tortoise burden trinket", "Bind it to your pet: it carries 14 items", 67),
+            Entry(24236, "Pack yak burden trinket", "Bind it to your pet: it carries 20 items", 80),
         )
 
     /** The pets of 78 Member (Membership.MEMBER_PETS). */
@@ -49,10 +49,10 @@ object SkillGuideSummoningTool {
 
     private fun items(root: File) = rows(root, "pets_667.tsv").associate { it[0] to it[1].toInt() }
 
-    /** The fighting pets of pet_access.tsv in that order, with their item of pets_667.tsv. */
+    /** The fighting pets of pet_levels.tsv (lowest Summoning level first), with their item of pets_667.tsv. */
     fun battlePets(root: File = File(RspsPaths.data("cfg/pets"))): List<Entry> {
         val items = items(root)
-        return rows(root, "pet_access.tsv").map { Entry(items.getValue(it[0]), it[0]) }
+        return rows(root, "pet_levels.tsv").map { Entry(items.getValue(it[0]), it[0], level = it[1].toInt()) }
     }
 
     /** The two pets of 78 Member, first in 'Pets'. */

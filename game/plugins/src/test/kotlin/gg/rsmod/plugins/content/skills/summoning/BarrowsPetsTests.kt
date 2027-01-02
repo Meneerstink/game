@@ -7,6 +7,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.plugins.content.combat.strategy.magic.CombatSpell
 import gg.rsmod.plugins.api.NpcSkills
+import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.content.mechanics.pvp.AreaState
 import io.mockk.every
 import io.mockk.mockk
@@ -45,6 +46,18 @@ class BarrowsPetsTests {
     }
 
     private fun npc(world: World): Npc = mockk<Npc>(relaxed = true).also { every { it.world } returns world }
+
+    @Test
+    fun `a battle pet needs its Summoning level, an ordinary pet none`() {
+        val player = mockk<Player>(relaxed = true)
+        val dharok = assertNotNull(BarrowsPets.Brother.DHAROK.variant)
+        val beef = Pets.variantsOf("Beef").first()
+        every { player.skills.getMaxLevel(Skills.SUMMONING) } returns 49
+        assertEquals(50, Pets.levelMissing(player, dharok))
+        assertEquals(null, Pets.levelMissing(player, beef))
+        every { player.skills.getMaxLevel(Skills.SUMMONING) } returns 50
+        assertEquals(null, Pets.levelMissing(player, dharok))
+    }
 
     @Test
     fun `all six fight, carrying or not, every other pet does not`() {

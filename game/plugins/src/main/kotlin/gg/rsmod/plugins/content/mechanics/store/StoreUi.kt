@@ -513,6 +513,7 @@ object StoreUi : KLogging() {
         val requirement =
             when {
                 kitSetDescription(kitsPerPurchase(player.world, entry)) != null -> kitSetDescription(kitsPerPurchase(player.world, entry))!!
+                trinket != null -> "Needs level ${trinket.summoningLevel} Summoning"
                 base == null -> "No base item needed"
                 entry.kind == Kind.UPGRADE -> "Trade in: ${name(player, base)}"
                 else -> "Needs: ${name(player, base)}"

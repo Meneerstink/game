@@ -36,7 +36,7 @@ object MemberBenefits {
             Reward("Member: two pets", "Pet goblin and Pet sheep follow you wherever you go. Get them from Perdu at the Grand Exchange."),
             Reward(
                 "Member: burden trinkets",
-                "All five burden trinkets. Bind one to a pet and it carries ${gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets.Tier.values().map { it.slots }.let { "${it.dropLast(1).joinToString(", ")} or ${it.last()}" }} items for you. Get them from Perdu at the Grand Exchange.",
+                "All five burden trinkets. Bind one to a pet and it carries ${gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets.Tier.values().map { it.slots }.let { "${it.dropLast(1).joinToString(", ")} or ${it.last()}" }} items for you. Binding one takes level ${gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets.Tier.values().map { it.summoningLevel }.let { "${it.dropLast(1).joinToString(", ")} or ${it.last()}" }} Summoning. Get them from Perdu at the Grand Exchange.",
             ),
             Reward(
                 "Member: crown and bank",

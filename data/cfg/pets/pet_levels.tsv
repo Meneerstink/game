@@ -1,0 +1,51 @@
+# The Summoning level a player needs to bring out each battle pet (owner 2027-01-02: 1, 20, 40, 50 and 60 by tier). The same as PetTiers.kt
+# (SkillGuideTrinketRowsTests checks it); the Summoning guide shows it (SkillGuideSummoningTool).
+# name	level
+Knockout Bob	1
+Lil' Chicken	1
+Scrap	1
+Bank Robber	20
+Broke Billy	20
+Cow1337	20
+Drive-By Nana	20
+Headless Billy	20
+Holy Pecker	20
+Hopeless creature	20
+Hot Wing	20
+Lil' Dick	20
+Slippery Steve	20
+Sushi Chef	20
+Tweet of Guthix	20
+You're Fired	20
+Backstabber	40
+Battlemage Guthix	40
+Battlemage Sara	40
+Battlemage Zammy	40
+Deadman	40
+Durial321	40
+Fear reaper	40
+Haunted Queen	40
+I DSCIM YOU	40
+Small Mark	40
+1 HP Dharok	50
+Amlodd	50
+Annihilation	50
+Blighted Ahrim	50
+Cadarn	50
+Crazy Gnome	50
+Crwys	50
+Enraged Perdu	50
+Holy Smoke	50
+Iorwerth	50
+Jack the Rusher	50
+Karil the Silent	50
+Loose Cannon	50
+Meilyr	50
+Slow Death	50
+Tank Torag	50
+Trahaearn	50
+Vampire Guthan	50
+Verac the Merciless	50
+Cold Blooded	60
+Death	60
+Witch	60

@@ -6,6 +6,7 @@ import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.tools.importer.PetForms667
+import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.options
 import gg.rsmod.plugins.api.ext.playSound
@@ -500,6 +501,12 @@ object Pets {
         !it.mayBringOut(player) && !gg.rsmod.plugins.content.npcs.definitions.barrows.BarrowsChestPets.won(player, variant.pet)
     }
 
+    /** The Summoning level [player] still misses for a battle pet; null when he may come out. */
+    internal fun levelMissing(
+        player: Player,
+        variant: Variant,
+    ): Int? = FightingPet.of(variant)?.stats?.summoningLevel?.takeIf { player.skills.getMaxLevel(Skills.SUMMONING) < it }
+
     /** Drop on a pet item: the follower comes out. Returns true when the item was used (the engine must then not drop it). */
     fun drop(
         player: Player,
@@ -519,6 +526,10 @@ object Pets {
                     else -> "${variant.name} is not available yet."
                 },
             )
+            return true
+        }
+        levelMissing(player, variant)?.let { level ->
+            player.message("You need a Summoning level of $level to bring out ${variant.name}.")
             return true
         }
         if (FightingPet.of(variant) != null) {
@@ -892,7 +903,8 @@ object Pets {
         if (item < 0 || variantOfItem(item)?.pet != pet) return null
         gg.rsmod.game.model.Trace.log(gg.rsmod.game.model.Trace.Cat.ITEM) { "pet roll hit: $pet for ${player.username}" }
         // A Barrows pet given back to someone without 78 Legendary goes to the backpack instead of following him.
-        val cannotFollow = hasFollower(player) || keptIn(player, byItem.getValue(item)) != null
+        val given = byItem.getValue(item)
+        val cannotFollow = hasFollower(player) || keptIn(player, given) != null || levelMissing(player, given) != null
         val outcome = awardOutcome(owns(player, pet), cannotFollow, player.inventory.hasSpace, player.bank.hasSpace)
         // The variant received counts as unlocked (a rift guardian in its altar's colour); a duplicate gives nothing (OSRS Wiki Pet).
         // N414: a pet with no room anywhere is owned all the same - Perdu gives it back for free (OSRS: it goes to Probita).
@@ -1065,7 +1077,7 @@ object Pets {
             return
         }
         val rests = FightingPet.of(variant) != null && BarrowsPets.restSeconds(player) > 0
-        if (Familiar.current(player) != null || keptIn(player, variant) != null || rests) {
+        if (Familiar.current(player) != null || keptIn(player, variant) != null || levelMissing(player, variant) != null || rests) {
             // Two followers can never be out together, a fighting pet needs its tier ([PetAccess]) and a defeated one his rest: the pet goes back
             // into the backpack (bank when full), keeping its items (D17).
             BeastOfBurden.stowPetCargo(player, item)

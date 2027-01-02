@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.skills.summoning
 
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.plugins.api.Skills
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.content.combat.isAttacking
@@ -38,12 +39,14 @@ object BurdenTrinkets {
          * this many items ([BeastOfBurden]).
          */
         val packSize: Int,
+        /** The Summoning level to bind it (owner 2027-01-02): that of its familiar, the Pack yak 80 as it carries 20 and not 30. */
+        val summoningLevel: Int,
     ) {
-        KALPHITE(24232, "Kalphite burden trinket", 6, "Spirit kalphite", "kalphite", 3185, 6),
-        BULL_ANT(24233, "Bull ant burden trinket", 7, "Bull ant", "bull ant", 1517, 9),
-        TERRORBIRD(24234, "Terrorbird burden trinket", 10, "Spirit terrorbird", "terrorbird", 3186, 12),
-        TORTOISE(24235, "Tortoise burden trinket", 14, "War tortoise", "war tortoise", 3187, 18),
-        PACK_YAK(24236, "Pack yak burden trinket", 20, "Pack yak", "pack yak", 3188, 30),
+        KALPHITE(24232, "Kalphite burden trinket", 6, "Spirit kalphite", "kalphite", 3185, 6, 25),
+        BULL_ANT(24233, "Bull ant burden trinket", 7, "Bull ant", "bull ant", 1517, 9, 40),
+        TERRORBIRD(24234, "Terrorbird burden trinket", 10, "Spirit terrorbird", "terrorbird", 3186, 12, 52),
+        TORTOISE(24235, "Tortoise burden trinket", 14, "War tortoise", "war tortoise", 3187, 18, 67),
+        PACK_YAK(24236, "Pack yak burden trinket", 20, "Pack yak", "pack yak", 3188, 30, 80),
     }
 
     private val byItem = Tier.values().associateBy { it.item }
@@ -206,6 +209,9 @@ object BurdenTrinkets {
         val item = Pets.itemOf(player)
         val variant = item?.let { Pets.variantOfItem(it) }
         if (Pets.current(player) == null || variant == null) return BindCheck.Refused("A burden trinket can only be bound to the pet that is following you.")
+        if (player.skills.getMaxLevel(Skills.SUMMONING) < tier.summoningLevel) {
+            return BindCheck.Refused("You need a Summoning level of ${tier.summoningLevel} to bind a ${tier.trinketName}.")
+        }
         val pet = variant.pet
         val now = upgradeOf(player, pet)
         val name = followerName(player, variant)

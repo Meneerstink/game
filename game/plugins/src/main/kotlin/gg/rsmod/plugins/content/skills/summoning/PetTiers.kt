@@ -21,6 +21,16 @@ class PetStats(
         else -> error("Invalid battle pet tier: $tier")
     }
 
+    /** The Summoning level to bring him out (owner 2027-01-02: 1, 20, 40, 50 and 60); data/cfg/pets/pet_levels.tsv says the same for the skill guide. */
+    val summoningLevel: Int = when (tier) {
+        1 -> 1
+        2 -> 20
+        3 -> 40
+        4 -> 50
+        5 -> 60
+        else -> error("Invalid battle pet tier: $tier")
+    }
+
     val defenceStab = defence + armour.stab
     val defenceSlash = defence + armour.slash
     val defenceCrush = defence + armour.crush
