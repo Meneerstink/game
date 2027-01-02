@@ -21,7 +21,7 @@ class SkillGuideTrinketRowsTests {
     @Test
     fun `the guide shows every fighting pet and the two of 78 Member`() {
         val folder = listOf(File("data/cfg/pets"), File("../data/cfg/pets"), File("../../data/cfg/pets")).first { it.exists() }
-        val shown = SkillGuideSummoningTool.ownPets(folder).map { it.name }
+        val shown = (SkillGuideSummoningTool.battlePets(folder) + SkillGuideSummoningTool.memberPets(folder)).map { it.name }
         assertEquals((BarrowsPets.Brother.values().map { it.petName } + UniquePet.values().map { it.petName }).toSet() + Membership.MEMBER_PETS, shown.toSet())
         assertEquals(shown.size, shown.toSet().size)
     }

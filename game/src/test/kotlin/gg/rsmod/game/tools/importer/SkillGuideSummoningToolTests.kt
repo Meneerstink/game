@@ -27,15 +27,24 @@ class SkillGuideSummoningToolTests {
     @Test
     fun `Other with the effigies is gone, Trinkets says what each one does`() {
         val names = SkillGuideOverviewTool.tabNames(read, SkillGuideSummoningTool.SUMMONING)
-        assertEquals(listOf("Familiars", "Summoning Scrolls", "Pets", "Equipment", "Trinkets", "Milestones"), names)
+        assertEquals(listOf("Familiars", "Battle Pets", "Summoning Scrolls", "Pets", "Equipment", "Trinkets", "Milestones"), names)
         assertEquals(SkillGuideSummoningTool.TRINKETS.map { it.item to it.text }, rows("Trinkets").map { it.second to it.third })
         for (tab in names) assertFalse(rows(tab).any { "effig" in it.third }, tab)
     }
 
     @Test
-    fun `our own pets open the Pets tab, every other pet stays`() {
+    fun `the battle pets have their own tab, with only their name`() {
+        val rows = rows("Battle Pets")
+        assertEquals(SkillGuideSummoningTool.battlePets().map { it.name }, rows.map { it.third })
+        assertTrue(rows.size > 40)
+        val items = rows.map { it.second }.toSet()
+        assertTrue(rows("Pets").none { it.second in items })
+    }
+
+    @Test
+    fun `the pets of 78 Member open the Pets tab, every other pet stays`() {
         val rows = rows("Pets")
-        val own = SkillGuideSummoningTool.ownPets()
+        val own = SkillGuideSummoningTool.memberPets()
         assertEquals(own.map { it.text }, rows.take(own.size).map { it.third })
         assertTrue(listOf("Wisp", "Bulldog", "TzRek Jad").all { name -> rows.any { it.third == name } })
         assertEquals(rows.size, rows.map { it.third }.toSet().size, "no double rows")
