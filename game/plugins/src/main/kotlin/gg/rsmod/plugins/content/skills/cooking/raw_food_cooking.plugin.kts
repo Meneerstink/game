@@ -108,6 +108,16 @@ val cookingObjects =
         Objs.FIREPLACE_36815,
         Objs.FIREPLACE_36816,
         Objs.RANGE_52576,
+        // 2-1-2027, every placed range, fire and fireplace tried with a bot; RuneScape Wiki "Range" (January 2012) names the first six.
+        21302, // Neitiznot clay oven
+        40110, // Port Sarim, south of Grum's Gold Exchange
+        47633, // Draynor Manor
+        24313, // Varrock Castle kitchen
+        49035, // Fishing Guild
+        9374, // the sulphur vents of the TzHaar City
+        18170, 41264, 42345, 42476, // a clay oven, two ranges and a stove
+        46416, // the fires at Edgeville Monastery and in Lumbridge Swamp
+        23963, 40195, 42350, 47573, 60108, 62632, // fireplaces and a hearth ("Fireplaces can also be utilised to cook food")
     )
 
 rawIds.forEach {
