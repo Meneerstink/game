@@ -191,6 +191,19 @@ CommandServerCommands.handlers["npchp"] = { w, a ->
     }
 }
 
+// `petspec <name>` (2-1-2027): the special bar of his pet is full at once (photos for the Store, pet rounds). Only on the test server.
+CommandServerCommands.handlers["petspec"] = { w, a ->
+    val p = a.getOrNull(0)?.let { w.getPlayerForName(it) }
+    if (!gg.rsmod.util.io.SharedDataFiles.testServer()) {
+        "petspec: only on the test server"
+    } else if (p == null) {
+        "usage: petspec <name>"
+    } else {
+        gg.rsmod.plugins.content.skills.summoning.BarrowsPets.fillSpecial(p)
+        "petspec ${p.username}: full"
+    }
+}
+
 // `krystask <name> <ASSIGNMENT> <amount>` (N522-10, 01-12): gives a player a Krystilia (wilderness) task through Krystilia.assign, so a
 // bot can prove Larran's key / Slayer's enchantment on task kills without rolling her random task list. Only on the test server.
 CommandServerCommands.handlers["krystask"] = { w, a ->

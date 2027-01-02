@@ -62,5 +62,12 @@ class PluginBootTests {
         }
         println("PLUGINBOOT ${scripts.size} scripts, ${duplicates.size} duplicate bindings, $otherFailures other failures")
         assertTrue(duplicates.isEmpty(), "the server boot would crash on:\n" + duplicates.joinToString("\n"))
+        // SPELER-20270102-12: every item OSRS combines by hand also does something here (file: product, materials, item pairs).
+        val missing = File("src/test/resources/osrs-item-combinations.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.filter { line ->
+            line.split('\t')[2].split(' ').none { pair -> pair.split(':').let { (a, b) -> world.plugins.hasItemOnItem(a.toInt(), b.toInt()) } }
+        }
+        println("COMBI ${missing.size} missing")
+        missing.forEach { println("COMBI $it") }
+        assertTrue(missing.isEmpty(), "${missing.size} OSRS item combinations do nothing:\n" + missing.joinToString("\n"))
     }
 }

@@ -893,6 +893,11 @@ object BarrowsPets {
         PetMessages.note(player, brother, PetMessages.SPECIAL_READY)
     }
 
+    /** Test server only: the special of the pet that is out is ready now. */
+    fun fillSpecial(player: Player) {
+        player.attr[SPECIAL_AT] = player.world.currentCycle
+    }
+
     /** The special-move points of the Follower Details bar, 0..[Familiar.MAX_SPECIAL_POINTS]: full when the next special is ready. */
     fun specialPoints(player: Player): Int {
         val left = ((player.attr[SPECIAL_AT] ?: return 0) - player.world.currentCycle).coerceIn(0, SPECIAL_CYCLES)

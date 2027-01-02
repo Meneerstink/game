@@ -1,0 +1,791 @@
+# OSRS recipes without a workplace whose product exists here: product, materials, the item pairs that can make it (one of them must do something)
+opal bolts	bronze bolts+opal bolt tips	45:877
+barbed bolts	bronze bolts+barb bolttips	47:877
+bronze javelin	bronze javelin tips+javelin shaft	22550:22555
+bronze crossbow (u)	wooden stock+bronze limbs	2347:9420 2347:9421 2347:9440 2347:9441 9420:9440 9420:9441 9421:9440 9421:9441
+pearl bolts	iron bolts+pearl bolt tips	46:9140
+steel crossbow (u)	teak stock+steel limbs	2347:9425 2347:9426 2347:9446 2347:9447 9425:9446 9425:9447 9426:9446 9426:9447
+steel javelin	steel javelin tips+javelin shaft	22550:22565
+steel dart	steel dart tip+feather	314:821 821:17796
+steel dart	steel dart tip+yellow feather	821:10090
+steel dart	steel dart tip+orange feather	821:10091
+steel dart	steel dart tip+red feather	821:10088
+steel dart	steel dart tip+blue feather	821:10089
+steel dart	steel dart tip+stripy feather	821:10087
+steel brutal	flighted ogre arrow+steel nails	1539:2347 1539:2865 2347:2865
+bronze bolts	bronze bolts (unf)+feather	314:9375 9375:17796
+bronze bolts	bronze bolts (unf)+yellow feather	9375:10090
+bronze bolts	bronze bolts (unf)+orange feather	9375:10091
+bronze bolts	bronze bolts (unf)+red feather	9375:10088
+bronze bolts	bronze bolts (unf)+blue feather	9375:10089
+bronze bolts	bronze bolts (unf)+stripy feather	9375:10087
+steel bolts	steel bolts (unf)+feather	314:9378 9378:17796
+steel bolts	steel bolts (unf)+yellow feather	9378:10090
+steel bolts	steel bolts (unf)+orange feather	9378:10091
+steel bolts	steel bolts (unf)+red feather	9378:10088
+steel bolts	steel bolts (unf)+blue feather	9378:10089
+steel bolts	steel bolts (unf)+stripy feather	9378:10087
+iron crossbow (u)	willow stock+iron limbs	2347:9423 2347:9424 2347:9444 2347:9445 9423:9444 9423:9445 9424:9444 9424:9445
+iron bolts	iron bolts (unf)+feather	314:9377 9377:17796
+iron bolts	iron bolts (unf)+yellow feather	9377:10090
+iron bolts	iron bolts (unf)+orange feather	9377:10091
+iron bolts	iron bolts (unf)+red feather	9377:10088
+iron bolts	iron bolts (unf)+blue feather	9377:10089
+iron bolts	iron bolts (unf)+stripy feather	9377:10087
+arrow shaft	logs	946:1511 946:1512 946:2511 946:11760
+arrow shaft	oak logs	946:1521 946:1522
+arrow shaft	willow logs	946:1519 946:1520 946:20894
+arrow shaft	maple logs	946:1517 946:1518 946:20900
+arrow shaft	yew logs	946:1515 946:1516
+arrow shaft	magic logs	946:1513 946:1514
+arrow shaft	redwood logs	946:26363 946:26364
+bread dough	pot of flour+bucket of water	1929:1933 1929:1934 1929:2516 1929:2517 1930:1933 1930:1934 1930:2516 1930:2517 1933:2953 1933:2954 1934:2953 1934:2954 2516:2953 2516:2954 2517:2953 2517:2954
+bread dough	pot of flour+bowl of water	1921:1933 1921:1934 1921:2516 1921:2517 1922:1933 1922:1934 1922:2516 1922:2517
+bread dough	pot of flour+jug of water	1933:1937 1933:1938 1934:1937 1934:1938 1937:2516 1937:2517 1938:2516 1938:2517
+antipoison(3)	marrentill potion (unf)+unicorn horn dust	93:235 93:236 94:235 94:236
+adamant crossbow (u)	mahogany stock+adamantite limbs	2347:9429 2347:9430 2347:9450 2347:9451 9429:9450 9429:9451 9430:9450 9430:9451
+alco-chunks	pineapple chunks+brandy	2021:2116 2021:2117 2022:2116 2022:2117
+alco-chunks	pineapple chunks+gin	2019:2116 2019:2117 2020:2116 2020:2117
+alco-chunks	pineapple chunks+vodka	2015:2116 2015:2117 2016:2116 2016:2117
+alco-chunks	pineapple chunks+whisky	2017:2116 2017:2117 2018:2116 2018:2117
+anchovy pizza	plain pizza+anchovies	319:2289 319:2290 320:2289 320:2290
+asgoldian ale	asgarnian ale+coins	617:1905 617:1906 617:7744 617:7745 995:1905 995:1906 995:7744 995:7745 1905:6964 1905:8890 1906:6964 1906:8890 6964:7744 6964:7745 7744:8890 7745:8890
+adamant arrow	headless arrow+adamant arrowtips	43:53 43:17747
+adamant dart	adamant dart tip+feather	314:823 823:17796
+adamant dart	adamant dart tip+yellow feather	823:10090
+adamant dart	adamant dart tip+orange feather	823:10091
+adamant dart	adamant dart tip+red feather	823:10088
+adamant dart	adamant dart tip+blue feather	823:10089
+adamant dart	adamant dart tip+stripy feather	823:10087
+adamant javelin	adamant javelin tips+javelin shaft	22550:22575
+air battlestaff	air orb+battlestaff	573:1391 573:1392 574:1391 574:1392
+amulet of fury	onyx amulet+enchant onyx	6566:8021 6579:8021 6580:8021 6581:8021
+amulet of power	diamond amulet+enchant diamond	1681:8019 1682:8019 1690:8019 1700:8019
+ava's accumulator	coins+steel arrow	617:886 886:995 886:6964 886:8890
+ava's accumulator	ava's attractor+steel arrow	886:10498
+bronze arrow	headless arrow+bronze arrowtips	39:53 39:17747
+bronze dart	bronze dart tip+feather	314:819 819:17796
+bronze dart	bronze dart tip+yellow feather	819:10090
+bronze dart	bronze dart tip+orange feather	819:10091
+bronze dart	bronze dart tip+red feather	819:10088
+bronze dart	bronze dart tip+blue feather	819:10089
+bronze dart	bronze dart tip+stripy feather	819:10087
+iron arrow	headless arrow+iron arrowtips	40:53 40:17747
+iron dart	iron dart tip+feather	314:820 820:17796
+iron dart	iron dart tip+yellow feather	820:10090
+iron dart	iron dart tip+orange feather	820:10091
+iron dart	iron dart tip+red feather	820:10088
+iron dart	iron dart tip+blue feather	820:10089
+iron dart	iron dart tip+stripy feather	820:10087
+iron javelin	iron javelin tips+javelin shaft	22550:22560
+mithril arrow	headless arrow+mithril arrowtips	42:53 42:17747
+mithril bolts	mithril bolts (unf)+feather	314:9379 9379:17796
+mithril bolts	mithril bolts (unf)+yellow feather	9379:10090
+mithril bolts	mithril bolts (unf)+orange feather	9379:10091
+mithril bolts	mithril bolts (unf)+red feather	9379:10088
+mithril bolts	mithril bolts (unf)+blue feather	9379:10089
+mithril bolts	mithril bolts (unf)+stripy feather	9379:10087
+mithril javelin	mithril javelin tips+javelin shaft	22550:22570
+rune arrow	headless arrow+rune arrowtips	44:53 44:17747
+rune dart	rune dart tip+feather	314:824 824:17796
+rune dart	rune dart tip+yellow feather	824:10090
+rune dart	rune dart tip+orange feather	824:10091
+rune dart	rune dart tip+red feather	824:10088
+rune dart	rune dart tip+blue feather	824:10089
+rune dart	rune dart tip+stripy feather	824:10087
+rune javelin	rune javelin tips+javelin shaft	22550:22580
+steel arrow	headless arrow+steel arrowtips	41:53 41:17747
+beads of the dead	bone beads+bronze wire	618:1794 618:1795 618:5602
+berserker necklace	onyx necklace+enchant onyx	6565:8021 6577:8021 6578:8021
+blue d'hide body	blue dragon leather+thread	1733:1734 1733:2505 1733:2506 1733:3719 1733:17447 1734:2505 1734:2506 2505:3719 2505:17447 2506:3719 2506:17447
+blue spiky vambraces	kebbit claws+blue d'hide vambraces	2487:10113 2487:10114 2488:10113 2488:10114 10113:13498 10114:13498
+blurite bolts	blurite bolts (unf)+feather	314:9376 9376:17796
+blurite bolts	blurite bolts (unf)+yellow feather	9376:10090
+blurite bolts	blurite bolts (unf)+orange feather	9376:10091
+blurite bolts	blurite bolts (unf)+red feather	9376:10088
+blurite bolts	blurite bolts (unf)+blue feather	9376:10089
+blurite bolts	blurite bolts (unf)+stripy feather	9376:10087
+broken bark snelm	blamish bark shell	1755:3353 1755:3354
+coif	leather+thread	1733:1734 1733:1741 1733:1742 1733:3719 1733:17447 1734:1741 1734:1742 1741:3719 1741:17447 1742:3719 1742:17447
+comp ogre bow	unstrung comp bow+bow string	1777:4825 1777:4826 1778:4825 1778:4826 4825:17752 4825:17753 4826:17752 4826:17753
+crab claw	fresh crab claw	1755:7536
+crab helmet	fresh crab shell	1755:7538
+diamond bolts	adamant bolts+diamond bolt tips	9143:9192
+dragon arrow	headless arrow+dragon arrowtips	53:11237 11237:17747
+dragon dart	dragon dart tip+feather	314:11232 11232:17796
+dragon dart	dragon dart tip+yellow feather	10090:11232
+dragon dart	dragon dart tip+orange feather	10091:11232
+dragon dart	dragon dart tip+red feather	10088:11232
+dragon dart	dragon dart tip+blue feather	10089:11232
+dragon dart	dragon dart tip+stripy feather	10087:11232
+dramen staff	dramen branch	771:946
+earth battlestaff	earth orb+battlestaff	575:1391 575:1392 576:1391 576:1392
+emerald bolts	mithril bolts+emerald bolt tips	9142:9190
+fire battlestaff	fire orb+battlestaff	569:1391 569:1392 570:1391 570:1392
+green d'hide body	green dragon leather+thread	1733:1734 1733:1745 1733:1746 1733:3719 1733:17447 1734:1745 1734:1746 1745:3719 1745:17447 1746:3719 1746:17447
+guam tar	swamp tar+ground guam	233:1939 233:6681 233:6682 233:13588 1939:6681 1939:6682 1939:13588
+jade bolts	blurite bolts+jade bolt tips	9139:9187
+kebbit bolts	kebbit spike	1755:10105 1755:10106
+long kebbit bolts	long kebbit spike	1755:10107 1755:10108
+lunar legs	suqah leather+thread	1733:1734 1733:3719 1733:9081 1733:17447 1734:9081 3719:9081 9081:17447
+magic shortbow	magic shortbow (u)+bow string	72:1777 72:1778 72:17752 72:17753 73:1777 73:1778 73:17752 73:17753
+maple longbow	maple longbow (u)+bow string	62:1777 62:1778 62:17752 62:17753 63:1777 63:1778 63:17752 63:17753
+maple shortbow	maple shortbow (u)+bow string	64:1777 64:1778 64:17752 64:17753 65:1777 65:1778 65:17752 65:17753
+oak longbow	oak longbow (u)+bow string	56:1777 56:1778 56:17752 56:17753 57:1777 57:1778 57:17752 57:17753
+red d'hide body	red dragon leather+thread	1733:1734 1733:2507 1733:2508 1733:3719 1733:17447 1734:2507 1734:2508 2507:3719 2507:17447 2508:3719 2508:17447
+regen bracelet	onyx bracelet+enchant onyx	8021:11130 8021:11131
+ruby bolts	adamant bolts+ruby bolt tips	9143:9191
+runite bolts	runite bolts (unf)+feather	314:9381 9381:17796
+runite bolts	runite bolts (unf)+yellow feather	9381:10090
+runite bolts	runite bolts (unf)+orange feather	9381:10091
+runite bolts	runite bolts (unf)+red feather	9381:10088
+runite bolts	runite bolts (unf)+blue feather	9381:10089
+runite bolts	runite bolts (unf)+stripy feather	9381:10087
+sapphire bolts	mithril bolts+sapphire bolt tips	9142:9189
+shortbow	shortbow (u)+bow string	50:1777 50:1778 50:17752 50:17753 51:1777 51:1778 51:17752 51:17753
+skull sceptre	strange skull+runed sceptre	9009:9012
+snakeskin body	snakeskin+thread	1733:1734 1733:3719 1733:6289 1733:6290 1733:17447 1734:6289 1734:6290 3719:6289 3719:6290 6289:17447 6290:17447
+splitbark boots	bark+fine cloth+thread	1733:1734 1733:3239 1733:3240 1733:3470 1733:3471 1733:3719 1733:17447 1734:3239 1734:3240 1734:3470 1734:3471 3239:3470 3239:3471 3239:3719 3239:17447 3240:3470 3240:3471 3240:3719 3240:17447 3470:3719 3470:17447 3471:3719 3471:17447
+splitbark boots	bark+fine cloth	3239:3470 3239:3471 3240:3470 3240:3471
+willow shortbow	willow shortbow (u)+bow string	60:1777 60:1778 60:17752 60:17753 61:1777 61:1778 61:17752 61:17753
+yak-hide armour (legs)	cured yak-hide+thread	1733:1734 1733:3719 1733:10820 1733:10821 1733:17447 1734:10820 1734:10821 3719:10820 3719:10821 10820:17447 10821:17447
+beer glass	molten glass	1775:1785
+studded chaps	leather chaps+steel studs	1095:2370 1095:2371 1096:2370 1096:2371
+sapphire	uncut sapphire	1623:1755 1624:1755
+emerald	uncut emerald	1621:1755 1622:1755
+diamond	uncut diamond	1617:1755 1618:1755
+ruby	uncut ruby	1619:1755 1620:1755 1755:20913
+headless arrow	arrow shaft+feather	52:314 52:17796 314:17742 17742:17796
+headless arrow	arrow shaft+yellow feather	52:10090 10090:17742
+headless arrow	arrow shaft+orange feather	52:10091 10091:17742
+headless arrow	arrow shaft+red feather	52:10088 10088:17742
+headless arrow	arrow shaft+blue feather	52:10089 10089:17742
+headless arrow	arrow shaft+stripy feather	52:10087 10087:17742
+dark bow (green)	dark bow+green dark bow paint	11235:23795 11235:23796 11236:23795 11236:23796 13405:23795 13405:23796 15701:23795 15701:23796
+dark bow (blue)	dark bow+blue dark bow paint	11235:23793 11235:23794 11236:23793 11236:23794 13405:23793 13405:23794 15701:23793 15701:23794
+dark bow (yellow)	dark bow+yellow dark bow paint	11235:23797 11235:23798 11236:23797 11236:23798 13405:23797 13405:23798 15701:23797 15701:23798
+dark bow (white)	dark bow+white dark bow paint	11235:23799 11235:23800 11236:23799 11236:23800 13405:23799 13405:23800 15701:23799 15701:23800
+unicorn horn dust	unicorn horn	233:237 233:238 233:1487
+serum 207 (3)	tarromin potion (unf)+ashes	95:592 95:593 95:17680 95:17681 96:592 96:593 96:17680 96:17681
+chocolate dust	chocolate bar	233:1973 233:1974
+chocolate dust	chocolate bar	946:1973 946:1974
+soft clay	clay+bucket of water	434:1929 434:1930 434:2953 434:2954 435:1929 435:1930 435:2953 435:2954
+soft clay	clay+bowl of water	434:1921 434:1922 435:1921 435:1922
+soft clay	clay+jug of water	434:1937 434:1938 435:1937 435:1938
+soft clay	clay+vial of water	227:434 227:435 228:434 228:435 434:9086 434:17492 435:9086 435:17492
+salve amulet	salve shard+ball of wool	1759:4082 1760:4082
+mithril dart	mithril dart tip+feather	314:822 822:17796
+mithril dart	mithril dart tip+yellow feather	822:10090
+mithril dart	mithril dart tip+orange feather	822:10091
+mithril dart	mithril dart tip+red feather	822:10088
+mithril dart	mithril dart tip+blue feather	822:10089
+mithril dart	mithril dart tip+stripy feather	822:10087
+onyx	uncut onyx	1755:6571 1755:6572
+yew shortbow	yew shortbow (u)+bow string	68:1777 68:1778 68:17752 68:17753 69:1777 69:1778 69:17752 69:17753
+longbow	longbow (u)+bow string	48:1777 48:1778 48:17752 48:17753 49:1777 49:1778 49:17752 49:17753
+oak shortbow	oak shortbow (u)+bow string	54:1777 54:1778 54:17752 54:17753 55:1777 55:1778 55:17752 55:17753
+magic longbow	magic longbow (u)+bow string	70:1777 70:1778 70:17752 70:17753 71:1777 71:1778 71:17752 71:17753
+lyre	unstrung lyre+golden wool	3688:3694
+tuna potato	tuna and corn+potato with butter	6703:7068 6703:7069 6704:7068 6704:7069
+fruit blast	mixed blast+lemon slices+cocktail glass	2026:2106 2026:2107 2026:9568 2027:2106 2027:2107 2027:9568 2106:9568 2107:9568
+fishbowl (seaweed)	fishbowl+seaweed	401:6667 401:6668 401:6669 401:6670 402:6667 402:6668 402:6669 402:6670 6667:14830 6667:20911 6668:14830 6668:20911 6669:14830 6669:20911 6670:14830 6670:20911
+orange dye	red dye+yellow dye	1763:1765 1763:1766 1764:1765 1764:1766
+willow longbow	willow longbow (u)+bow string	58:1777 58:1778 58:17752 58:17753 59:1777 59:1778 59:17752 59:17753
+crushed gem	uncut opal	1625:1755 1626:1755
+crushed gem	uncut jade	1627:1755 1628:1755
+crushed gem	uncut red topaz	1629:1755 1630:1755
+studded body	leather body+steel studs	1129:2370 1129:2371 1130:2370 1130:2371
+green dye	blue dye+yellow dye	1765:1767 1765:1768 1766:1767 1766:1768
+purple dye	blue dye+red dye	1763:1767 1763:1768 1764:1767 1764:1768
+black d'hide vambraces	black dragon leather+thread	1733:1734 1733:2509 1733:2510 1733:3719 1733:17447 1734:2509 1734:2510 2509:3719 2509:17447 2510:3719 2510:17447
+pineapple pizza	plain pizza+pineapple ring	2118:2289 2118:2290 2119:2289 2119:2290
+pineapple pizza	plain pizza+pineapple chunks	2116:2289 2116:2290 2117:2289 2117:2290
+ring of life	diamond ring+enchant diamond	1643:8019 1644:8019 1652:8019
+oil lantern	oil lantern frame+oil lamp	4522:4540 4522:4541 4523:4540 4523:4541 4524:4540 4524:4541 4525:4540 4525:4541
+phoenix necklace	diamond necklace+enchant diamond	1662:8019 1663:8019 1671:8019
+pineapple punch	mixed punch+lime chunks+pineapple chunks+orange slices+cocktail glass	2026:2112 2026:2113 2026:2116 2026:2117 2026:2122 2026:2123 2026:9569 2027:2112 2027:2113 2027:2116 2027:2117 2027:2122 2027:2123 2027:9569 2112:2116 2112:2117 2112:2122 2112:2123 2112:9569 2113:2116 2113:2117 2113:2122 2113:2123 2113:9569 2116:2122 2116:2123 2116:9569 2117:2122 2117:2123 2117:9569 2122:9569 2123:9569
+bar magnet	selected iron	2347:10488
+supercompost	compost+saltpetre	6032:24920 6033:24920
+ground cod	raw cod	233:341 233:342 233:20896
+jug of wine	grapes+jug of water	1937:1987 1937:1988 1938:1987 1938:1988
+opal bolt tips	opal	1609:1755 1610:1755
+antipoison potion (4)	water-filled gourd vial+noxifer+cicely	24757:24800 24757:24822 24800:24822
+uncooked berry pie	redberries+pie shell	1951:2315 1951:2316 1952:2315 1952:2316
+pie shell	pastry dough+pie dish	1953:2313 1953:2314 1954:2313 1954:2314
+silver bolts	silver bolts (unf)+feather	314:9382 9382:17796
+silver bolts	silver bolts (unf)+yellow feather	9382:10090
+silver bolts	silver bolts (unf)+orange feather	9382:10091
+silver bolts	silver bolts (unf)+red feather	9382:10088
+silver bolts	silver bolts (unf)+blue feather	9382:10089
+silver bolts	silver bolts (unf)+stripy feather	9382:10087
+bullseye lantern	emerald lantern+lantern lens	4542:9064 4542:9065 4543:9064 4543:9065
+bullseye lantern	sapphire lantern+lantern lens	4542:4700 4542:4701 4542:4702 4543:4700 4543:4701 4543:4702
+ground bat bones	bat bones	233:530 233:531 233:17672 233:17673
+pineapple chunks	pineapple	946:2114 946:2115
+pineapple chunks	tenti pineapple	946:1851
+potato with cheese	potato with butter+cheese	1985:6703 1985:6704 1986:6703 1986:6704
+yew longbow	yew longbow (u)+bow string	66:1777 66:1778 66:17752 66:17753 67:1777 67:1778 67:17752 67:17753
+magic potion(3)	lantadyme potion (unf)+potato cactus	2483:3138 2483:3139 2484:3138 2484:3139
+diamond bolt tips	diamond	1601:1755 1602:1755
+pearl bolt tips	oyster pearl	411:1755 412:1755
+pearl bolt tips	oyster pearls	413:1755 414:1755
+dragonstone	uncut dragonstone	1631:1755 1632:1755
+sandbag	empty sack+bucket of sand	1783:5418 1783:5419 1783:10486 1784:5418 1784:5419 1784:10486
+sapphire lantern	bullseye lantern+sapphire	1607:4544 1607:4545 1607:4546 1607:4547 1608:4544 1608:4545 1608:4546 1608:4547 4544:20910 4545:20910 4546:20910 4547:20910
+sapphire lantern	emerald lantern+sapphire	1607:9064 1607:9065 1608:9064 1608:9065 9064:20910 9065:20910
+ring of stone	onyx ring+enchant onyx	6564:8021 6575:8021 6576:8021
+unblessed symbol	unstrung symbol+ball of wool	1714:1759 1714:1760 1715:1759 1715:1760
+hardleather body	hard leather+thread	1733:1734 1733:1743 1733:1744 1733:3719 1733:17447 1734:1743 1734:1744 1743:3719 1743:17447 1744:3719 1744:17447
+oily fishing rod	fishing rod+blamish oil	307:1582 308:1582
+slashed book	battered book	946:2886
+black spiky vambraces	kebbit claws+black d'hide vambraces	2491:10113 2491:10114 2492:10113 2492:10114 10113:13500 10114:13500
+roe	leaping trout	946:11328 946:11329
+roe	leaping salmon	946:11330 946:11331
+unstrung lyre	branch	946:3692 946:7773
+teak stock	teak logs	946:6333 946:6334
+onyx bolt tips	onyx	1755:6573 1755:6574
+onyx bolts	runite bolts+onyx bolt tips	9144:9194
+defence potion(3)	ranarr potion (unf)+white berries	99:239 99:240 100:239 100:240
+chemical compound	nitroglycerin+ammonium nitrate+ground charcoal+arcenia root	701:703 701:704 701:708 703:704 703:708 704:708
+ground charcoal	charcoal	233:973 233:974 233:13578
+sliced banana	banana	946:1963 946:1964 946:18199 946:18200
+topaz bolt tips	red topaz	1613:1755 1614:1755
+topaz bolts	steel bolts+topaz bolt tips	9141:9188
+blue cape	red cape+blue dye	1767:14641 1767:15432 1767:15434 1768:14641 1768:15432 1768:15434
+karambwan paste	raw karambwan	233:3142 233:3143
+karambwan paste	poison karambwan	233:3146
+karambwan paste	cooked karambwan	233:3144 233:3145 233:3147
+meat pizza	plain pizza+cooked meat	2142:2289 2142:2290 2143:2289 2143:2290 2289:4293 2289:4294 2290:4293 2290:4294
+meat pizza	plain pizza+cooked chicken	2140:2289 2140:2290 2141:2289 2141:2290 2289:4291 2289:4292 2290:4291 2290:4292
+blamish oil	blamish snail slime+harralander potion (unf)	97:1581 98:1581
+observatory lens	molten glass+lens mould	602:1775 602:1776
+chocolatey milk	chocolate dust+bucket of milk	1927:1975 1927:1976 1928:1975 1928:1976 1975:13571 1976:13571
+sapphire bolt tips	sapphire	1607:1755 1608:1755 1755:20910
+water battlestaff	water orb+battlestaff	571:1391 571:1392 572:1391 572:1392
+abyssal bracelet(5)	diamond bracelet+enchant diamond	8019:11092 8019:11093
+anchovy paste	anchovies	233:319 233:320
+weapon poison	kwuarm potion (unf)+dragon scale dust	105:241 105:242 106:241 106:242
+limestone brick	limestone	1755:3211 1755:3212
+chocolate cake	cake+chocolate bar	1891:1973 1891:1974 1892:1973 1892:1974
+chocolate cake	cake+chocolate dust	1891:1975 1891:1976 1892:1975 1892:1976
+calquat keg	calquat fruit	946:5980 946:5981
+rake	rake head+rake handle	5347:5348
+dirty blast	fruit blast+ashes	592:2084 592:2085 592:9514 592:9515 593:2084 593:2085 593:9514 593:9515 2084:17680 2084:17681 2085:17680 2085:17681 9514:17680 9514:17681 9515:17680 9515:17681
+fish offcuts	leaping sturgeon	946:11332 946:11333
+fish offcuts	raw shrimps	317:946 318:946 946:2514 946:2515
+fish offcuts	raw anchovies	321:946 322:946
+fish offcuts	raw trout	335:946 336:946
+fish offcuts	raw salmon	331:946 332:946
+fish offcuts	raw lobster	377:946 378:946 946:20908
+fish offcuts	raw cod	341:946 342:946 946:20896
+fish offcuts	raw pike	349:946 350:946
+fish offcuts	raw mackerel	353:946 354:946
+fish offcuts	raw bass	363:946 364:946 946:20906
+fish offcuts	raw herring	345:946 346:946
+fish offcuts	raw monkfish	946:7944 946:7945
+fish offcuts	raw sardine	327:946 328:946 946:20895
+fish offcuts	raw swordfish	371:946 372:946
+fish offcuts	raw tuna	359:946 360:946
+dragon scale dust	blue dragon scale	233:243 233:244
+blurite crossbow (u)	oak stock+blurite limbs	2347:9422 2347:9442 2347:9443 9422:9442 9422:9443
+nettle-water	nettles+bowl of water	1921:4241 1922:4241
+hangover cure	snape grass+chocolatey milk	231:1977 232:1977
+penguin bongos	mahogany plank+leather	1741:8782 1741:8783 1742:8782 1742:8783
+raw stuffed snake	snake corpse+sliced red banana+tchiki nut paste	7574:7575 7574:7576 7575:7576
+sliced red banana	red banana	946:7572
+tchiki nut paste	tchiki monkey nuts	233:7573
+pink dye	redberry juice+white berries	239:6954 240:6954
+redberry juice	bottled water+redberries	1951:6953 1952:6953
+rose-tinted lens	pink dye+lantern lens	4542:6955 4543:6955
+stone head (cavity)	granite (5kg)	1755:6983 1755:6984
+armadyl godsword	godsword blade+armadyl hilt	11690:11702 11690:11703 11691:11702 11691:11703
+bandos godsword	godsword blade+bandos hilt	11690:11704 11690:11705 11691:11704 11691:11705
+saradomin godsword	godsword blade+saradomin hilt	11690:11706 11690:11707 11691:11706 11691:11707
+zamorak godsword	godsword blade+zamorak hilt	11690:11708 11690:11709 11691:11708 11691:11709
+naphtha mix (sulphur)	ground sulphur+barrel of naphtha	3215:3221
+naphtha mix (quicklime)	pot of quicklime+barrel of naphtha	3214:3221
+strung rabbit foot	ball of wool+rabbit foot	1759:10134 1759:10135 1760:10134 1760:10135
+strange skull	left skull half+right skull half	9007:9008
+giant pen	logs+giant nib	1511:3897 1512:3897 2511:3897 3897:11760
+long pulley beam	beam+pulley beam	7969:7973
+longer pulley beam	long pulley beam+beam	7970:7973
+origami balloon	balloon structure+candle	36:9933 37:9933
+plant cure (garden of tranquillity)	plant cure+rune dust	6036:6467 6037:6467 6467:6468
+cap and goggles	bomber cap+gnome goggles	9472:9945 9473:9945
+magic glue	bucket of sap+ground mud runes	4687:9594
+ugthanki kebab	kebab mix+pitta bread	1865:1881 1865:1882 1866:1881 1866:1882
+wizard blizzard	mixed blizzard+pineapple chunks+lime slices+cocktail glass	2026:2116 2026:2117 2026:2124 2026:2125 2026:9566 2027:2116 2027:2117 2027:2124 2027:2125 2027:9566 2116:2124 2116:2125 2116:9566 2117:2124 2117:2125 2117:9566 2124:9566 2125:9566
+short green guy	mixed sgg+lime slices+equa leaves+cocktail glass	2026:2124 2026:2125 2026:2128 2026:2129 2026:9567 2027:2124 2027:2125 2027:2128 2027:2129 2027:9567 2124:2128 2124:2129 2124:9567 2125:2128 2125:2129 2125:9567 2128:9567 2129:9567
+lime slices	lime	946:2120 946:2121
+mixed blast	pineapple+lemon+orange	2102:2108 2102:2109 2102:2114 2102:2115 2103:2108 2103:2109 2103:2114 2103:2115 2108:2114 2108:2115 2109:2114 2109:2115
+mixed blizzard	vodka+gin+lime+lemon+orange	2015:2019 2015:2020 2015:2102 2015:2103 2015:2108 2015:2109 2015:2120 2015:2121 2016:2019 2016:2020 2016:2102 2016:2103 2016:2108 2016:2109 2016:2120 2016:2121 2019:2102 2019:2103 2019:2108 2019:2109 2019:2120 2019:2121 2020:2102 2020:2103 2020:2108 2020:2109 2020:2120 2020:2121 2102:2108 2102:2109 2102:2120 2102:2121 2103:2108 2103:2109 2103:2120 2103:2121 2108:2120 2108:2121 2109:2120 2109:2121
+mixed sgg	vodka+lime	2015:2120 2015:2121 2016:2120 2016:2121
+mixed saturday (shaker)	whisky+chocolate bar+equa leaves+bucket of milk	1927:1973 1927:1974 1927:2017 1927:2018 1927:2128 1927:2129 1928:1973 1928:1974 1928:2017 1928:2018 1928:2128 1928:2129 1973:2017 1973:2018 1973:2128 1973:2129 1973:13571 1974:2017 1974:2018 1974:2128 1974:2129 1974:13571 2017:2128 2017:2129 2017:13571 2018:2128 2018:2129 2018:13571 2128:13571 2129:13571
+ground kelp	kelp	233:7516
+uncooked pizza	incomplete pizza+cheese	1985:2285 1985:2286 1986:2285 1986:2286
+potato with butter	baked potato+pat of butter	6697:6701 6697:6702 6698:6701 6698:6702
+orange slices	orange	946:2108 946:2109
+lemon slices	lemon	946:2102 946:2103
+unpowered symbol	unstrung emblem+ball of wool	1720:1759 1720:1760 1721:1759 1721:1760
+jade bolt tips	jade	1611:1755 1612:1755
+raw batta	batta tin+gianne dough	2164:2171 2164:2172 2171:9522 2171:9523 2171:9524 2172:9522 2172:9523 2172:9524
+raw gnomebowl	gianne dough+gnomebowl mould	2166:2171 2166:2172 2171:9587 2172:9587
+a container	a pattern+hard leather+polished buttons	1743:10494 1743:10496 1744:10494 1744:10496 10494:10496
+raw crunchies	crunchy tray+gianne dough	2165:2171 2165:2172 2171:9586 2172:9586
+runed sceptre	top of sceptre+bottom of sceptre	9010:9011
+watermelon slice	watermelon	946:5982 946:5983
+ground tooth	suqah tooth	233:9079
+bow-sword	bow string+slender blade	1777:6817 1778:6817 6817:17752 6817:17753
+weapon poison(++)	weapon poison++ (unf)+poison ivy berries	187:6018 187:6019 188:6018 188:6019 1465:6018 1465:6019 5939:6018 6018:17596 6019:17596
+red spiky vambraces	kebbit claws+red d'hide vambraces	2489:10113 2489:10114 2490:10113 2490:10114 10113:13499 10114:13499
+cup of tea (nettle)	nettle tea+empty cup	1980:4239 1980:4240 1981:4239 1981:4240 4239:7728 4239:7729 4240:7728 4240:7729
+ground astral rune	astral rune shards	233:11156
+dream vial (herb)	goutweed+dream vial (water)	3261:11152 4182:11152
+shrink-me-quick	tarromin potion (unf)+shrunk ogleroot	95:11205 96:11205
+blue toad	swamp toad+blue dye bellows	2150:6086 2151:6086
+green toad	swamp toad+green dye bellows	2150:6088 2151:6088
+mourner top	bloody mourner top+tegid's soap+bucket of water	1929:6064 1929:6072 1930:6064 1930:6072 2953:6064 2953:6072 2954:6064 2954:6072 6064:6072
+naphtha apple mix	barrel of naphtha+apple barrel	3221:6094
+red toad	swamp toad+red dye bellows	2150:6085 2151:6085
+yellow toad	swamp toad+yellow dye bellows	2150:6087 2151:6087
+waking sleep vial	ground tooth+guam-marr vial	9082:9090
+milky mixture	pot of cream+bucket of milk	1927:2130 1927:2131 1928:2130 1928:2131 2130:13571 2131:13571
+cornflour mixture	milky mixture+pot of cornflour	7468:7471
+brulee (vanilla)	cornflour mixture+vanilla pod	7465:7470
+cinnamon	dramen branch	233:771
+imp repellent	anchovy oil+black flowers	233:2476 233:2477 233:11264 233:11265 2476:11264 2476:11265 2477:11264 2477:11265
+cleaning cloth	silk+karamjan rum	431:950 431:951 950:3164 950:3165 951:3164 951:3165
+burnt jogre bones	jogre bones	590:3125 590:3126
+karambwanji paste	raw karambwanji	233:3150
+karambwanji paste	karambwanji	233:3151
+emerald bolt tips	emerald	1605:1755 1606:1755 1755:6896 1755:20919
+emerald lantern	bullseye lantern+emerald lens	4544:9066 4545:9066 4546:9066 4547:9066
+emerald lantern	sapphire lantern+emerald lens	4700:9066 4701:9066 4702:9066
+mushroom potato	mushroom & onion+potato with butter	6703:7066 6704:7066
+mushroom & onion	fried mushrooms+fried onions	7082:7084 7082:7085 7083:7084 7083:7085
+chopped onion	bowl+onion	946:1923 946:1924 946:1957 946:1958 946:13570 946:15248 1923:1957 1923:1958 1924:1957 1924:1958 1957:13570 1957:15248 1958:13570 1958:15248
+kebab mix	onion & tomato+ugthanki meat	946:1861 946:1862 946:1875 1861:1875 1862:1875
+kebab mix	ugthanki & onion+tomato	946:1877 946:1982 946:1983 1877:1982 1877:1983
+kebab mix	ugthanki & tomato+onion	946:1879 946:1957 946:1958 1879:1957 1879:1958
+onion & tomato	chopped onion+tomato	946:1871 946:1872 946:1982 946:1983 1871:1982 1871:1983 1872:1982 1872:1983
+onion & tomato	chopped tomato+onion	946:1869 946:1870 946:1957 946:1958 1869:1957 1869:1958 1870:1957 1870:1958
+egg potato	egg and tomato+potato with butter	6703:7064 6703:7065 6704:7064 6704:7065
+egg and tomato	scrambled egg+tomato	1982:7078 1982:7079 1983:7078 1983:7079
+uncooked egg	egg+bowl	1923:1944 1923:1945 1924:1944 1924:1945 1944:13570 1944:15248 1945:13570 1945:15248
+chilli potato	chilli con carne+potato with butter	6703:7062 6703:7063 6704:7062 6704:7063
+chilli con carne	spicy sauce+cooked meat	946:2142 946:2143 946:4293 946:4294 946:7072 946:7073 2142:7072 2142:7073 2143:7072 2143:7073 4293:7072 4293:7073 4294:7072 4294:7073
+chilli con carne	spicy sauce+minced meat	7070:7072 7070:7073 7071:7072 7071:7073
+spicy sauce	chopped garlic+gnome spice	2169:7074 2169:7075 2170:7074 2170:7075
+light orb	empty light orb+cave goblin wire	10980:10981 10980:10982
+part mud pie (compost)	pie shell+compost	2315:6032 2315:6033 2316:6032 2316:6033
+wax	bucket of wax+swamp tar+cake tin	30:1887 30:1888 30:1939 1887:1939 1888:1939
+winter sq'irkjuice	winter sq'irk+beer glass	233:1919 233:1920 233:6123 233:7742 233:10847 1919:10847 1920:10847 6123:10847 7742:10847
+autumn sq'irkjuice	autumn sq'irk+beer glass	233:1919 233:1920 233:6123 233:7742 233:10846 1919:10846 1920:10846 6123:10846 7742:10846
+summer sq'irkjuice	summer sq'irk+beer glass	233:1919 233:1920 233:6123 233:7742 233:10845 1919:10845 1920:10845 6123:10845 7742:10845
+spring sq'irkjuice	spring sq'irk+beer glass	233:1919 233:1920 233:6123 233:7742 233:10844 1919:10844 1920:10844 6123:10844 7742:10844
+blue logs	logs+blue firelighter	1511:7331 1512:7331 2511:7331 7331:11760
+green logs	logs+green firelighter	1511:7330 1512:7330 2511:7330 7330:11760
+purple logs	logs+purple firelighter	1511:10326 1512:10326 2511:10326 10326:11760
+red logs	logs+red firelighter	1511:7329 1512:7329 2511:7329 7329:11760
+white logs	logs+white firelighter	1511:10327 1512:10327 2511:10327 10327:11760
+scrapey bark	scrapey tree logs	946:8934 946:8935
+mahogany stock	mahogany logs	946:6332 946:8836
+abyssal tentacle	abyssal whip+kraken tentacle	4151:24120 4151:24121 4152:24120 4152:24121 4178:24120 4178:24121 13444:24120 13444:24121
+extended antifire mix(2)	extended antifire(2)+caviar	11326:23705 11326:23706 11327:23705 11327:23706
+green spiky vambraces	kebbit claws+green d'hide vambraces	1065:10113 1065:10114 1066:10113 1066:10114 10113:13497 10114:13497
+kebbit teeth dust	kebbit teeth	233:10109 233:10110
+troll potion	ranarr potion (unf)+ground thistle	99:3264 100:3264
+ground thistle	dried thistle	233:3263
+prototype dart	prototype dart tip+feather	314:1853 1853:17796
+prototype dart	prototype dart tip+yellow feather	1853:10090
+prototype dart	prototype dart tip+orange feather	1853:10091
+prototype dart	prototype dart tip+red feather	1853:10088
+prototype dart	prototype dart tip+blue feather	1853:10089
+prototype dart	prototype dart tip+stripy feather	1853:10087
+flighted ogre arrow	ogre arrow shaft+feather	314:2864 2864:17796
+flighted ogre arrow	ogre arrow shaft+yellow feather	2864:10090
+flighted ogre arrow	ogre arrow shaft+orange feather	2864:10091
+flighted ogre arrow	ogre arrow shaft+red feather	2864:10088
+flighted ogre arrow	ogre arrow shaft+blue feather	2864:10089
+flighted ogre arrow	ogre arrow shaft+stripy feather	2864:10087
+gorak claw powder	gorak claws	233:9016
+super kebab	kebab+red hot sauce	1971:4610 1972:4610
+super kebab	ugthanki kebab+red hot sauce	1883:4610 1884:4610 1885:4610 1886:4610
+rune shards	rune essence	1436:2347 1437:2347 2347:15482 2347:17776
+rune shards	pure essence	2347:7936 2347:7937
+rune dust	rune shards	233:6466
+baby mole	baby mole-rat+mole skin	7418:23943 7419:23943
+baby mole-rat	baby mole+mole claw	7416:23942 7417:23942
+breadcrumbs	bread	946:2309 946:2310
+raw guide cake	cake tin+enchanted egg+enchanted flour+enchanted milk	1887:7544 1887:7545 1887:7546 1888:7544 1888:7545 1888:7546 7544:7545 7544:7546 7545:7546
+mith grapple (unf)	mith grapple tip+mithril bolts	9142:9416 9142:9417
+ogre arrow shaft	achey tree logs	946:2862 946:2863
+certificate (shield of arrav)	half certificate+half certificate	11173:11173 11173:11174 11174:11174
+cup of hot water	bowl of hot water+empty cup	1980:4456 1980:4457 1981:4456 1981:4457 4456:7728 4456:7729 4457:7728 4457:7729
+wrapped oomlie	raw oomlie+palm leaf	2337:2339 2337:2340 2338:2339 2338:2340
+blank mind rune	rune essence	1436:1755 1437:1755 1755:15482 1755:17776
+blank mind rune	pure essence	1755:7936 1755:7937
+uncooked apple pie	cooking apple+pie shell	1955:2315 1955:2316 1956:2315 1956:2316
+uncooked meat pie	cooked meat+pie shell	2142:2315 2142:2316 2143:2315 2143:2316 2315:4293 2315:4294 2316:4293 2316:4294
+uncooked meat pie	cooked chicken+pie shell	2140:2315 2140:2316 2141:2315 2141:2316 2315:4291 2315:4292 2316:4291 2316:4292
+part admiral pie (salmon)	salmon+pie shell	329:2315 329:2316 330:2315 330:2316
+part fish pie (trout)	pie shell+trout	333:2315 333:2316 334:2315 334:2316
+part garden pie (tomato)	pie shell+tomato	1982:2315 1982:2316 1983:2315 1983:2316
+part summer pie (strawberry)	strawberry+pie shell	2315:5504 2315:5505 2316:5504 2316:5505
+part wild pie (raw bear meat)	raw bear meat+pie shell	2136:2315 2136:2316 2137:2315 2137:2316
+cup of tea (ghosts ahoy)	nettle tea+porcelain cup	4239:4244 4239:7732 4239:7735 4240:4244 4240:7732 4240:7735
+scarecrow	hay sack+bronze spear+watermelon	1237:5982 1237:5983 1237:6057 1237:6058 1238:5982 1238:5983 1238:6057 1238:6058 5982:6057 5982:6058 5983:6057 5983:6058
+soggy bread	bread+jug of water	1937:2309 1937:2310 1938:2309 1938:2310
+dyed orange	purple dye+orange slices	1773:2112 1773:2113 1774:2112 1774:2113
+dyed orange	blue dye+orange slices	1767:2112 1767:2113 1768:2112 1768:2113
+dyed orange	green dye+orange slices	1771:2112 1771:2113 1772:2112 1772:2113
+tuna and corn	cooked sweetcorn+chopped tuna	5988:7086 5988:7087 5989:7086 5989:7087
+sweetcorn (bowl)	cooked sweetcorn+bowl	1923:5988 1923:5989 1924:5988 1924:5989 5988:13570 5988:15248 5989:13570 5989:15248
+smouldering pot	pot of weeds	590:6771
+ogre arrow	flighted ogre arrow+wolfbone arrowtips	2861:2865
+blamish snail slime	sample bottle+thin snail	233:3363 233:3364 233:3377 233:3378 3363:3377 3363:3378 3364:3377 3364:3378
+odd stuffed snake	snake corpse+red banana+tchiki monkey nuts	7572:7573 7572:7576 7573:7576
+ground ashes	ashes	233:592 233:593 233:17680 233:17681
+family crest (item)	crest part+crest part+crest part	779:779 779:780 779:781 780:780 780:781 781:781
+seaweed sandwich	monkey skin+seaweed	401:3167 402:3167 3167:14830 3167:20911
+stuffed monkey	monkey corpse+seaweed	401:3166 402:3166 3166:14830 3166:20911
+raw swamp paste	pot of flour+swamp tar	1933:1939 1934:1939 1939:2516 1939:2517
+balloon structure	papyrus+ball of wool	970:1759 970:1760 971:1759 971:1760 972:1759 972:1760 1759:13577 1760:13577
+wolfbone arrowtips	wolf bones	1755:2859 1755:2860
+dragon full helm (g)	dragon full helm+dragon full helm ornament kit	11335:23654 11335:23655 11336:23654 11336:23655 13449:23654 13449:23655
+dragon chainbody (g)	dragon chainbody+dragon chainbody ornament kit	2513:23650 2513:23651 3140:23650 3140:23651 3141:23650 3141:23651 13481:23650 13481:23651
+dragon platelegs (g)	dragon platelegs+dragon legs/skirt ornament kit	4087:23652 4087:23653 4088:23652 4088:23653 4180:23652 4180:23653 13488:23652 13488:23653
+dragon plateskirt (g)	dragon plateskirt+dragon legs/skirt ornament kit	4585:23652 4585:23653 4586:23652 4586:23653 13490:23652 13490:23653
+dragon sq shield (g)	dragon sq shield+dragon sq shield ornament kit	1187:23656 1187:23657 1188:23656 1188:23657 13506:23656 13506:23657
+amulet of fury (or)	amulet of fury+fury ornament kit	6585:19333 6585:19334 6586:19333 6586:19334 13442:19333 13442:19334
+stamina mix(2)	stamina potion(2)+caviar	11326:23275 11326:23276 11327:23275 11327:23276
+ruby bolt tips	ruby	1603:1755 1604:1755 1755:20918
+magic essence (unf)	vial of water+star flower	227:9017 228:9017 9017:9086 9017:17492
+ground seaweed	seaweed	233:401 233:402 233:14830 233:20911
+magic shortbow (i)	magic shortbow+magic shortbow scroll	861:22754 861:22755 862:22754 862:22755 13528:22754 13528:22755
+steam battlestaff (or)	steam battlestaff+steam staff upgrade kit	11736:23789 11736:23790 11737:23789 11737:23790
+dragon pickaxe (upgraded)	dragon pickaxe+dragon pickaxe upgrade kit	15259:23805 15259:23806 15260:23805 15260:23806 15261:23805 15261:23806 23805:23807 23806:23807
+odium ward (or)	odium ward+ward upgrade kit	22888:22902 22889:22902 22902:22904
+malediction ward (or)	malediction ward+ward upgrade kit	22886:22902 22887:22902 22902:22903
+spiky vambraces	kebbit claws+leather vambraces	1063:10113 1063:10114 1064:10113 1064:10114
+mystic steam staff (or)	mystic steam staff+steam staff upgrade kit	11738:23789 11738:23790 11739:23789 11739:23790
+blessed spirit shield	spirit shield+holy elixir	13734:13754 13734:13755 13735:13754 13735:13755
+granite maul (ornate handle)	granite maul+ornate maul handle	4153:22721 4153:22722 4154:22721 4154:22722 13445:22721 13445:22722 22720:22721 22720:22722
+weapon poison(+)	weapon poison+ (unf)+red spiders' eggs	187:223 187:224 188:223 188:224 223:1465 223:5936 223:17596 224:1465 224:17596
+weapon poison++ (unf)	coconut milk+cave nightshade	2398:5935 2398:6124
+weapon poison+ (unf)	coconut milk+cactus spine	5935:6016 5935:6017 6016:6124 6017:6124
+toxic blowpipe (empty)	tanzanite fang	1755:22626 1755:22627
+serpentine helm (uncharged)	serpentine visage	1755:23936 1755:23937
+toxic staff (uncharged)	staff of the dead+magic fang	1755:22705 1755:22706 1755:22759 1755:22760 22705:22759 22705:22760 22706:22759 22706:22760
+uncharged toxic trident	uncharged trident+magic fang	1755:22700 1755:22701 1755:22705 1755:22706 22700:22705 22700:22706 22701:22705 22701:22706
+zulrah's scales	sacred eel	946:26339
+anti-venom+(4)	anti-venom(4)+torstol potion (unf)	111:23247 111:23248 112:23247 112:23248
+anchovy oil	vial+anchovy paste	229:11266 230:11266 2389:11266 2390:11266
+weird gloop	bucket of sap+rune dust	4687:6467
+orange goblin mail	goblin mail+orange dye	288:1769 288:1770 289:1769 289:1770
+blue goblin mail	goblin mail+blue dye	288:1767 288:1768 289:1767 289:1768
+dry sticks	broken glass+damp sticks	1467:1469
+uncooked curry	curry leaf+uncooked stew	2001:5970 2001:5971 2002:5970 2002:5971
+uncooked curry	spice+uncooked stew	2001:2007 2001:2008 2002:2007 2002:2008
+nettle tea (milky)	nettle tea+bucket of milk	1927:4239 1927:4240 1928:4239 1928:4240 4239:13571 4240:13571
+karamjan rum (banana)	karamjan rum+banana	431:1963 431:1964 431:18199 431:18200 1963:3164 1963:3165 1964:3164 1964:3165 3164:18199 3164:18200 3165:18199 3165:18200
+gnomish firelighter	red firelighter+gnomish firelighter	7329:25361 7329:25362
+gnomish firelighter	green firelighter+gnomish firelighter	7330:25361 7330:25362
+gnomish firelighter	blue firelighter+gnomish firelighter	7331:25361 7331:25362
+gnomish firelighter	purple firelighter+gnomish firelighter	10326:25361 10326:25362
+gnomish firelighter	white firelighter+gnomish firelighter	10327:25361 10327:25362
+eternal boots	infinity boots+eternal crystal	6920:22905 6920:22906 6921:22905 6921:22906
+pegasian boots	ranger boots+pegasian crystal	2577:22907 2577:22908 2578:22907 2578:22908 10696:22907 10696:22908 13556:22907 13556:22908
+primordial boots	dragon boots+primordial crystal	11732:22909 11732:22910 11733:22909 11733:22910 13462:22909 13462:22910
+yellow dye bellows	ogre bellows+yellow dye	1765:2871 1766:2871
+red dye bellows	ogre bellows+red dye	1763:2871 1764:2871
+green dye bellows	ogre bellows+green dye	1771:2871 1772:2871
+blue dye bellows	ogre bellows+blue dye	1767:2871 1768:2871
+vial (jangerberries and guam leaf)	guam potion (unf)+jangerberries	91:247 91:248 92:247 92:248
+vial (jangerberries)	vial of water+jangerberries	227:247 227:248 228:247 228:248 247:9086 247:17492 248:9086 248:17492
+abyssal bludgeon	bludgeon axon+bludgeon claw+bludgeon spine	26262:26263 26262:26264 26263:26264
+incomplete pizza	pizza base+tomato	1982:2283 1982:2284 1983:2283 1983:2284
+red cape	blue cape+red dye	1763:14642 1763:14645 1763:15433 1763:15435 1764:14642 1764:14645 1764:15433 1764:15435
+saradomin max hood	saradomin cape+max hood+max cape	2412:20747 2412:20751 2412:20767 2412:20768 20747:20751 20747:20768 20751:20767 20767:20768
+fire max cape	fire cape+max hood+max cape	6570:20747 6570:20751 6570:20767 6570:20768 10566:20747 10566:20751 10566:20767 10566:20768 10637:20747 10637:20751 10637:20767 10637:20768 20747:20751 20747:20768 20751:20767 20767:20768
+accumulator max cape	ava's accumulator+max hood+max cape	10499:20747 10499:20751 10499:20767 10499:20768 20747:20751 20747:20768 20751:20767 20767:20768
+zamorak max cape	zamorak cape+max hood+max cape	2414:20747 2414:20751 2414:20767 2414:20768 20747:20751 20747:20768 20751:20767 20767:20768
+guthix max cape	guthix cape+max hood+max cape	2413:20747 2413:20751 2413:20767 2413:20768 10720:20747 10720:20751 10720:20767 10720:20768 20747:20751 20747:20768 20751:20767 20767:20768
+xerician hat	xerician fabric+thread	1733:1734 1733:3719 1733:17447 1733:26375 1733:26376 1734:26375 1734:26376 3719:26375 3719:26376 17447:26375 17447:26376
+uncooked cake	cake tin+egg+pot of flour+bucket of milk	1887:1927 1887:1928 1887:1933 1887:1934 1887:1944 1887:1945 1887:2516 1887:2517 1887:13571 1888:1927 1888:1928 1888:1933 1888:1934 1888:1944 1888:1945 1888:2516 1888:2517 1888:13571 1927:1933 1927:1934 1927:1944 1927:1945 1927:2516 1927:2517 1928:1933 1928:1934 1928:1944 1928:1945 1928:2516 1928:2517 1933:1944 1933:1945 1933:13571 1934:1944 1934:1945 1934:13571 1944:2516 1944:2517 1944:13571 1945:2516 1945:2517 1945:13571 2516:13571 2517:13571
+ugthanki & onion	chopped ugthanki+onion	946:1873 946:1874 946:1957 946:1958 1873:1957 1873:1958 1874:1957 1874:1958
+garlic powder	garlic	233:1550 233:1551
+dragon javelin	dragon javelin tips+javelin shaft	22550:22585
+heavy ballista	unstrung heavy ballista+monkey tail	22544:23733 22544:23734 22545:23733 22545:23734
+light ballista	unstrung light ballista+monkey tail	22544:25846 22544:25847 22545:25846 22545:25847
+incomplete heavy ballista	heavy frame+ballista limbs	22538:22540 22538:22541 22539:22540 22539:22541
+incomplete light ballista	light frame+ballista limbs	22540:25842 22540:25843 22541:25842 22541:25843
+zenyte	uncut zenyte	1755:22368 1755:22369
+unstrung heavy ballista	incomplete heavy ballista+ballista spring	22542:23731 22542:23732 22543:23731 22543:23732
+unstrung light ballista	incomplete light ballista+ballista spring	22542:25844 22542:25845 22543:25844 22543:25845
+black slayer helmet	slayer helmet+kbd heads	7980:13263 8265:13263
+green slayer helmet	slayer helmet+kq head	7981:13263 8266:13263
+red slayer helmet	slayer helmet+abyssal head	7979:13263 8264:13263
+black slayer helmet (i)	slayer helmet (i)+kbd heads	7980:25484 8265:25484
+green slayer helmet (i)	slayer helmet (i)+kq head	7981:25484 8266:25484
+red slayer helmet (i)	slayer helmet (i)+abyssal head	7979:25484 8264:25484
+pink goblin mail	goblin mail+pink dye	288:6955 289:6955
+dark totem	dark totem top+dark totem middle+dark totem base	26208:26209 26208:26210 26209:26210
+dragon scimitar (or)	dragon scimitar+dragon scimitar ornament kit	4587:23664 4587:23665 4588:23664 4588:23665 13477:23664 13477:23665
+dragon defender (t)	dragon defender+dragon defender ornament kit	20072:23662 20072:23663
+occult necklace (or)	occult necklace+occult ornament kit	22328:22331 22328:22332 22329:22331 22329:22332
+amulet of torture (or)	amulet of torture+torture ornament kit	22346:22348 22346:22349 22347:22348 22347:22349
+armadyl godsword (or)	armadyl godsword+armadyl godsword ornament kit	11694:23642 11694:23643 11695:23642 11695:23643 13450:23642 13450:23643
+bandos godsword (or)	bandos godsword+bandos godsword ornament kit	11696:23644 11696:23645 11697:23644 11697:23645 13451:23644 13451:23645
+saradomin godsword (or)	saradomin godsword+saradomin godsword ornament kit	11698:23646 11698:23647 11699:23646 11699:23647 13452:23646 13452:23647
+zamorak godsword (or)	zamorak godsword+zamorak godsword ornament kit	11700:23648 11700:23649 11701:23648 11701:23649 13453:23648 13453:23649
+karamjan rum (sliced banana)	karamjan rum+sliced banana	431:3162 431:3163 3162:3164 3162:3165 3163:3164 3163:3165
+ardougne max hood	ardougne cloak 4+max hood+max cape	19748:20747 19748:20751 19748:20767 19748:20768 20747:20751 20747:20768 20751:20767 20767:20768
+kodai wand	master wand+kodai insignia	6914:22927 6914:22928 6915:22927 6915:22928
+infernal harpoon	dragon harpoon+smouldering stone	26206:26235 26206:26236 26207:26235 26207:26236
+elder (-)(4)	water-filled gourd vial+golpar+stinkhorn mushroom	24757:24807 24757:24820 24807:24820
+revitalisation (-)(4)	water-filled gourd vial+buchu leaf+stinkhorn mushroom	24757:24814 24757:24820 24814:24820
+dragon crossbow	dragon crossbow (u)+crossbow string	9438:22417 9438:22418 9439:22417 9439:22418
+topaz amulet	topaz amulet (u)+ball of wool	1759:25871 1759:25872 1760:25871 1760:25872
+opal amulet	opal amulet (u)+ball of wool	1759:25867 1759:25868 1760:25867 1760:25868
+jade amulet	jade amulet (u)+ball of wool	1759:25869 1759:25870 1760:25869 1760:25870
+lava battlestaff (or)	lava battlestaff+lava staff upgrade kit	3053:23786 3053:23787 3055:23786 3055:23787
+mystic lava staff (or)	mystic lava staff+lava staff upgrade kit	3054:23786 3054:23787 3056:23786 3056:23787
+half made crunchy (toad)	half baked crunchy+toad's legs	2152:2201 2153:2201
+half made crunchy (spicy)	half baked crunchy+equa leaves	2128:2201 2129:2201
+half made crunchy (chocchip)	half baked crunchy+chocolate bar	1973:2201 1974:2201
+half made batta (fruit)	half baked batta+equa leaves+lime chunks+orange chunks+pineapple chunks	2110:2116 2110:2117 2110:2122 2110:2123 2110:2128 2110:2129 2110:2249 2111:2116 2111:2117 2111:2122 2111:2123 2111:2128 2111:2129 2111:2249 2116:2122 2116:2123 2116:2128 2116:2129 2116:2249 2117:2122 2117:2123 2117:2128 2117:2129 2117:2249 2122:2128 2122:2129 2122:2249 2123:2128 2123:2129 2123:2249 2128:2249 2129:2249
+half made batta (worm)	half baked batta+king worm+cheese	1985:2162 1985:2163 1985:2249 1986:2162 1986:2163 1986:2249 2162:2249 2163:2249
+half made batta (vegetable)	half baked batta+tomato+cheese+dwellberries+onion+cabbage	1957:1965 1957:1966 1957:1967 1957:1968 1957:1982 1957:1983 1957:1985 1957:1986 1957:2126 1957:2127 1957:2249 1958:1965 1958:1966 1958:1967 1958:1968 1958:1982 1958:1983 1958:1985 1958:1986 1958:2126 1958:2127 1958:2249 1965:1982 1965:1983 1965:1985 1965:1986 1965:2126 1965:2127 1965:2249 1966:1982 1966:1983 1966:1985 1966:1986 1966:2126 1966:2127 1966:2249 1967:1982 1967:1983 1967:1985 1967:1986 1967:2126 1967:2127 1967:2249 1968:1982 1968:1983 1968:1985 1968:1986 1968:2126 1968:2127 1968:2249 1982:1985 1982:1986 1982:2126 1982:2127 1982:2249 1983:1985 1983:1986 1983:2126 1983:2127 1983:2249 1985:2126 1985:2127 1985:2249 1986:2126 1986:2127 1986:2249 2126:2249 2127:2249
+half made bowl (worm hole)	half baked bowl+king worm+onion	1957:2162 1957:2163 1957:2177 1958:2162 1958:2163 1958:2177 2162:2177 2163:2177
+half made bowl (veg ball)	half baked bowl+potato+onion	1942:1957 1942:1958 1942:2177 1943:1957 1943:1958 1943:2177 1957:2177 1958:2177
+half made bowl (tangled toad's legs)	half baked bowl+toad's legs+cheese+dwellberries+equa leaves	1985:2126 1985:2127 1985:2128 1985:2129 1985:2152 1985:2153 1985:2177 1986:2126 1986:2127 1986:2128 1986:2129 1986:2152 1986:2153 1986:2177 2126:2128 2126:2129 2126:2152 2126:2153 2126:2177 2127:2128 2127:2129 2127:2152 2127:2153 2127:2177 2128:2152 2128:2153 2128:2177 2129:2152 2129:2153 2129:2177 2152:2177 2153:2177
+half made bowl (chocolate bomb)	half baked bowl+chocolate bar+equa leaves	1973:2128 1973:2129 1973:2177 1974:2128 1974:2129 1974:2177 2128:2177 2129:2177
+slayer's staff (e)	slayer's staff+slayer's enchantment	4170:24639 4171:24639
+red goblin mail	goblin mail+red dye	288:1763 288:1764 289:1763 289:1764
+purple slayer helmet (i)	slayer helmet (i)+dark claw	25484:26212
+purple slayer helmet	slayer helmet+dark claw	13263:26212
+infernal max cape	infernal cape+max hood+max cape	20747:20751 20747:20768 20747:22386 20751:20767 20751:22386 20767:20768 20767:22386 20768:22386
+amethyst fire arrow	amethyst arrow+oily cloth	15279:22773
+amethyst javelin	amethyst javelin tips+javelin shaft	22550:22590
+guardian boots	bandos boots+black tourmaline core	11728:26252 11728:26253 11729:26252 11729:26253 13460:26252 13460:26253
+revenant ether	ancient statuette	1755:14876 1755:14893
+imbued saradomin max hood	imbued saradomin cape+max hood+max cape	20747:20751 20747:20768 20747:22389 20751:20767 20751:22389 20767:20768 20767:22389 20768:22389
+imbued guthix max hood	imbued guthix cape+max hood+max cape	20747:20751 20747:20768 20747:22390 20751:20767 20751:22390 20767:20768 20767:22390 20768:22390
+imbued zamorak max hood	imbued zamorak cape+max hood+max cape	20747:20751 20747:20768 20747:22391 20751:20767 20751:22391 20767:20768 20767:22391 20768:22391
+dragon bolts	dragon bolts (unf)+feather	314:22435 17796:22435
+dragon bolts	dragon bolts (unf)+yellow feather	10090:22435
+dragon bolts	dragon bolts (unf)+orange feather	10091:22435
+dragon bolts	dragon bolts (unf)+red feather	10088:22435
+dragon bolts	dragon bolts (unf)+blue feather	10089:22435
+dragon bolts	dragon bolts (unf)+stripy feather	10087:22435
+opal dragon bolts	dragon bolts+opal bolt tips	45:9341 45:22430
+jade dragon bolts	dragon bolts+jade bolt tips	9187:9341 9187:22430
+pearl dragon bolts	dragon bolts+pearl bolt tips	46:9341 46:22430
+topaz dragon bolts	dragon bolts+topaz bolt tips	9188:9341 9188:22430
+sapphire dragon bolts	dragon bolts+sapphire bolt tips	9189:9341 9189:22430
+emerald dragon bolts	dragon bolts+emerald bolt tips	9190:9341 9190:22430
+ruby dragon bolts	dragon bolts+ruby bolt tips	9191:9341 9191:22430
+diamond dragon bolts	dragon bolts+diamond bolt tips	9192:9341 9192:22430
+onyx dragon bolts	dragon bolts+onyx bolt tips	9194:9341 9194:22430
+turquoise slayer helmet	slayer helmet+vorkath's head	13263:22659
+turquoise slayer helmet (i)	slayer helmet (i)+vorkath's head	22659:25484
+ava's assembler	coins+vorkath's head+mithril arrow	617:888 617:7552 617:7553 617:22659 888:995 888:6964 888:8890 888:22659 995:7552 995:7553 995:22659 6964:7552 6964:7553 6964:22659 7552:8890 7552:22659 7553:8890 7553:22659 8890:22659
+ava's assembler	ava's accumulator+vorkath's head+mithril arrow	888:10499 888:22659 7552:10499 7552:22659 7553:10499 7553:22659 10499:22659
+assembler max cape	ava's assembler+max hood+max cape	20747:20751 20747:20768 20747:22656 20751:20767 20751:22656 20767:20768 20767:22656 20768:22656
+dragon crossbow (u)	magic stock+dragon limbs	2347:22419 2347:22420 2347:22421 2347:22422 22419:22421 22419:22422 22420:22421 22420:22422
+dragon platebody (g)	dragon platebody+dragon platebody ornament kit	14479:23660 14479:23661 14480:23660 14480:23661 14481:23660 14481:23661
+dragon kiteshield (g)	dragon kiteshield+dragon kiteshield ornament kit	23658:23677 23658:23678 23659:23677 23659:23678
+dragon boots (g)	dragon boots+dragon boots ornament kit	11732:23759 11732:23760 11733:23759 11733:23760 13462:23759 13462:23760
+extended super antifire mix(2)	extended super antifire(2)+caviar	11326:23721 11326:23722 11327:23721 11327:23722
+necklace of anguish (or)	necklace of anguish+anguish ornament kit	22341:22343 22341:22344 22342:22343 22342:22344
+uncharged toxic trident (e)	uncharged trident (e)+magic fang	1755:22705 1755:22706 1755:22708 1755:22709 22705:22708 22705:22709 22706:22708 22706:22709
+yellow goblin mail	goblin mail+yellow dye	288:1765 288:1766 289:1765 289:1766
+green goblin mail	goblin mail+green dye	288:1771 288:1772 289:1771 289:1772
+purple goblin mail	goblin mail+purple dye	288:1773 288:1774 289:1773 289:1774
+avernic defender	dragon defender+avernic defender hilt	20072:22333 20072:22334
+bryophyta's staff (uncharged)	battlestaff+bryophyta's essence	1391:26286 1391:26287 1392:26286 1392:26287
+boots of brimstone	boots of stone+drake's claw	25997:26191 25997:26192
+devout boots	holy sandals+drake's tooth	25264:26189 25264:26190 25265:26189 25265:26190
+brimstone ring	hydra's eye+hydra's fang+hydra's heart	26193:26194 26193:26195 26194:26195
+bonecrusher necklace	bonecrusher+dragonbone necklace+hydra tail	18337:26196 18337:26197 18337:26203 18337:26204 26196:26203 26196:26204 26196:26388 26197:26203 26197:26204 26197:26388 26203:26388 26204:26388
+dragon hunter lance	hydra's claw+zamorakian hasta	26059:26198 26059:26199
+hydra slayer helmet	slayer helmet+alchemical hydra heads	13263:26200
+hydra slayer helmet (i)	slayer helmet (i)+alchemical hydra heads	25484:26200
+tormented bracelet (or)	tormented bracelet+tormented ornament kit	22351:22353 22351:22354 22352:22353 22352:22354
+rune scimitar (guthix)	rune scimitar+rune scimitar ornament kit (guthix)	1333:23771 1333:23772 1334:23771 1334:23772 13476:23771 13476:23772
+berserker necklace (or)	berserker necklace+berserker necklace ornament kit	11128:23762 11128:23763 11129:23762 11129:23763
+rune scimitar (saradomin)	rune scimitar+rune scimitar ornament kit (saradomin)	1333:23773 1333:23774 1334:23773 1334:23774 13476:23773 13476:23774
+rune scimitar (zamorak)	rune scimitar+rune scimitar ornament kit (zamorak)	1333:23775 1333:23776 1334:23775 1334:23776 13476:23775 13476:23776
+tzhaar-ket-om (t)	tzhaar-ket-om+tzhaar-ket-om ornament kit	6528:23768 6528:23769 6540:23768 6540:23769
+rune defender (t)	rune defender+rune defender ornament kit	8850:23765 8850:23766
+spider on stick (raw)	skewer stick+spider carcass	6291:6305 6292:6305
+spider on shaft (raw)	arrow shaft+spider carcass	52:6291 52:6292 6291:17742 6292:17742
+dragon pickaxe (or)	dragon pickaxe+zalcano shard	15259:23808 15259:23809 15260:23808 15260:23809 15261:23808 15261:23809 23807:23808 23807:23809
+neitiznot faceguard	helm of neitiznot+basilisk jaw	10828:23938 10828:23939 10843:23938 10843:23939
+eldritch nightmare staff	nightmare staff+eldritch orb	23081:23090 23081:23091 23082:23090 23082:23091
+harmonised nightmare staff	nightmare staff+harmonised orb	23081:23086 23081:23087 23082:23086 23082:23087
+volatile nightmare staff	nightmare staff+volatile orb	23081:23088 23081:23089 23082:23088 23082:23089
+amulet of blood fury	amulet of fury+blood shard	6585:22757 6585:22758 6586:22757 6586:22758 13442:22757 13442:22758
+mythical max cape	mythical cape+max hood+max cape	20747:20751 20747:20768 20747:26017 20751:20767 20751:26017 20767:20768 20767:26017 20768:26017
+twisted ancestral hat	ancestral hat+twisted ancestral colour kit	22876:22882 22877:22882
+twisted ancestral robe top	ancestral robe top+twisted ancestral colour kit	22878:22882 22879:22882
+twisted ancestral robe bottom	ancestral robe bottom+twisted ancestral colour kit	22880:22882 22881:22882
+blade of saeldor (c) (iorwerth)	blade of saeldor (c)+crystal of iorwerth	25780:26050 25780:26051 25780:26052 25780:26053
+blade of saeldor (c) (trahaearn)	blade of saeldor (c)+crystal of trahaearn	25781:26050 25781:26051 25781:26052 25781:26053
+blade of saeldor (c) (cadarn)	blade of saeldor (c)+crystal of cadarn	25782:26050 25782:26051 25782:26052 25782:26053
+blade of saeldor (c) (crwys)	blade of saeldor (c)+crystal of crwys	25783:26050 25783:26051 25783:26052 25783:26053
+blade of saeldor (c) (meilyr)	blade of saeldor (c)+crystal of meilyr	25784:26050 25784:26051 25784:26052 25784:26053
+blade of saeldor (c) (amlodd)	blade of saeldor (c)+crystal of amlodd	25786:26050 25786:26051 25786:26052 25786:26053
+blade of saeldor (c) (ithell)	blade of saeldor (c)+crystal of ithell	25779:26050 25779:26051 25779:26052 25779:26053
+bow of faerdhinen (c) (iorwerth)	bow of faerdhinen (c)+crystal of iorwerth	22736:25780 25001:25780 25780:25787 25780:25788
+bow of faerdhinen (c) (trahaearn)	bow of faerdhinen (c)+crystal of trahaearn	22736:25781 25001:25781 25781:25787 25781:25788
+bow of faerdhinen (c) (cadarn)	bow of faerdhinen (c)+crystal of cadarn	22736:25782 25001:25782 25782:25787 25782:25788
+bow of faerdhinen (c) (crwys)	bow of faerdhinen (c)+crystal of crwys	22736:25783 25001:25783 25783:25787 25783:25788
+bow of faerdhinen (c) (meilyr)	bow of faerdhinen (c)+crystal of meilyr	22736:25784 25001:25784 25784:25787 25784:25788
+bow of faerdhinen (c) (amlodd)	bow of faerdhinen (c)+crystal of amlodd	22736:25786 25001:25786 25786:25787 25786:25788
+bow of faerdhinen (c) (ithell)	bow of faerdhinen (c)+crystal of ithell	22736:25779 25001:25779 25779:25787 25779:25788
+dragon hunter crossbow (b)	dragon hunter crossbow+kbd heads	7980:22634 7980:22635 8265:22634 8265:22635
+dragon hunter crossbow (t)	dragon hunter crossbow+vorkath's head	22634:22659 22635:22659
+keris partisan of breaching	keris partisan+breach of the scarab	24649:24654
+ancient godsword	godsword blade+ancient hilt	11690:22687 11690:22688 11691:22687 11691:22688
+frozen key (the frozen door)	frozen key piece (bandos)+frozen key piece (saradomin)+frozen key piece (zamorak)+frozen key piece (armadyl)	20121:20122 20121:20123 20121:20124 20122:20123 20122:20124 20123:20124
+zaryte crossbow	armadyl crossbow+nihil horn+nihil shard	22411:22423 22411:22424 22411:22425 22412:22423 22412:22424 22412:22425 22423:22425 22424:22425
+ancient mix(2)	ancient brew(2)+caviar	11326:23308 11326:23309 11327:23308 11327:23309
+void knight top (or)	void knight top+shattered relics void ornament kit	8839:26082 8839:26083 10611:26082 10611:26083
+void knight robe (or)	void knight robe+shattered relics void ornament kit	8840:26082 8840:26083
+void knight gloves (or)	void knight gloves+shattered relics void ornament kit	8842:26082 8842:26083
+void mage helm (or)	void mage helm+shattered relics void ornament kit	11663:26082 11663:26083 11674:26082 11674:26083
+void ranger helm (or)	void ranger helm+shattered relics void ornament kit	11664:26082 11664:26083 11675:26082 11675:26083
+void melee helm (or)	void melee helm+shattered relics void ornament kit	11665:26082 11665:26083 11676:26082 11676:26083
+abyssal whip (or)	abyssal whip+shattered relics variety ornament kit	4151:26080 4151:26081 4152:26080 4152:26081 4178:26080 4178:26081 13444:26080 13444:26081
+abyssal tentacle (or)	abyssal tentacle+shattered relics variety ornament kit	22325:26080 22325:26081
+rune crossbow (or)	rune crossbow+shattered relics variety ornament kit	9185:26080 9185:26081 9186:26080 9186:26081 13530:26080 13530:26081
+book of balance (or)	book of balance+shattered relics variety ornament kit	3844:26080 3844:26081
+book of darkness (or)	book of darkness+shattered relics variety ornament kit	23846:26080 23846:26081
+holy book (or)	holy book+shattered relics variety ornament kit	3840:26080 3840:26081
+unholy book (or)	unholy book+shattered relics variety ornament kit	3842:26080 3842:26081
+mystic hat (or)	mystic hat+shattered relics mystic ornament kit	4089:26084 4089:26085 4090:26084 4090:26085 10601:26084 10601:26085 10602:26084 10602:26085
+mystic robe top (or)	mystic robe top+shattered relics mystic ornament kit	4091:26084 4091:26085 4092:26084 4092:26085 13509:26084 13509:26085 13514:26084 13514:26085
+mystic robe bottom (or)	mystic robe bottom+shattered relics mystic ornament kit	4093:26084 4093:26085 4094:26084 4094:26085 13510:26084 13510:26085 13515:26084 13515:26085
+mystic gloves (or)	mystic gloves+shattered relics mystic ornament kit	4095:26084 4095:26085 4096:26084 4096:26085 13511:26084 13511:26085 13516:26084 13516:26085
+mystic boots (or)	mystic boots+shattered relics mystic ornament kit	4097:26084 4097:26085 4098:26084 4098:26085 13512:26084 13512:26085 13517:26084 13517:26085
+heavy ballista (or)	heavy ballista+heavy ballista ornament kit	22536:23033 22537:23033
+elder chaos hood (or)	elder chaos hood+elder chaos robes ornament kit	22866:22868 22867:22868
+elder chaos robe (or)	elder chaos robe+elder chaos robes ornament kit	22864:22868 22865:22868
+elder chaos top (or)	elder chaos top+elder chaos robes ornament kit	22862:22868 22863:22868
+elder maul (or)	elder maul+elder maul ornament kit	24936:26090 24937:26090
+armadylean plate	armadyl helmet	1755:11718 1755:11719 1755:13455
+armadylean plate	armadyl chestplate	1755:11720 1755:11721 1755:13456
+armadylean plate	armadyl chainskirt	1755:11722 1755:11723 1755:13457
+masori mask (f)	masori mask+armadylean plate	2347:22372 2347:22373 2347:22384 2347:22385 22372:22384 22372:22385 22373:22384 22373:22385
+masori body (f)	masori body+armadylean plate	2347:22374 2347:22375 2347:22384 2347:22385 22374:22384 22374:22385 22375:22384 22375:22385
+masori chaps (f)	masori chaps+armadylean plate	2347:22376 2347:22377 2347:22384 2347:22385 22376:22384 22376:22385 22377:22384 22377:22385
+keris partisan of corruption	keris partisan+eye of the corruptor	24649:24655
+keris partisan of the sun	keris partisan+jewel of the sun	24649:24656
+menaphite remedy(3)	dwarf weed potion (unf)+lily of the sands	109:24736 109:24737 110:24736 110:24737
+divine rune pouch	rune pouch+thread of elidinis	1733:23746 1733:23748 23746:23748
+divine rune pouch	rune pouch+thread of elidinis	23746:23748
+elidinis' ward (or)	elidinis' ward (f)+menaphite ornament kit	22935:22937
+osmumten's fang (or)	osmumten's fang+cursed phalanx	22670:24662 22671:24662
+masori assembler	ava's assembler+masori crafting kit	1733:22656 1733:23067 22656:23067
+masori assembler	ava's assembler+masori crafting kit	22656:23067
+masori assembler max cape	max hood+max cape+masori assembler	1733:20747 1733:20751 1733:20767 1733:20768 1733:23068 20747:20751 20747:20768 20747:23068 20751:20767 20751:23068 20767:20768 20767:23068 20768:23068
+masori assembler max cape	assembler max hood+assembler max cape+masori crafting kit	1733:23063 1733:23064 1733:23067 23063:23064 23063:23067 23064:23067
+accursed sceptre (u)	thammaron's sceptre (u)+skull of vet'ion	23922:23934 23922:23935 23923:23934 23923:23935
+dynamite(p)	dynamite+cave nightshade	2398:24922
+ursine chainmace (u)	viggora's chainmace (u)+claws of callisto	23916:23932 23916:23933 23917:23932 23917:23933
+webweaver bow (u)	craw's bow (u)+fangs of venenatis	23005:23011 23005:23012 23006:23011 23006:23012
+saturated heart	imbued heart+ancient essence	23026:25477
+ancient essence	ancient icon	233:22973
+ancient essence	venator shard	233:23021
+forgotten brew(1)	ancient brew(1)+ancient essence	23026:23310 23026:23311
+forgotten brew(2)	ancient brew(2)+ancient essence	23026:23308 23026:23309
+forgotten brew(3)	ancient brew(3)+ancient essence	23026:23306 23026:23307
+forgotten brew(4)	ancient brew(4)+ancient essence	23026:23304 23026:23305
+crystal body (amlodd)	crystal body+crystal of amlodd	22739:25786 25002:25786 25786:25794 25786:25800
+crystal helm (amlodd)	crystal helm+crystal of amlodd	22737:25786 25006:25786 25786:25798 25786:25804
+crystal legs (amlodd)	crystal legs+crystal of amlodd	22741:25786 25004:25786 25786:25796 25786:25802
+crystal helm (cadarn)	crystal helm+crystal of cadarn	22737:25782 25006:25782 25782:25798 25782:25804
+crystal body (cadarn)	crystal body+crystal of cadarn	22739:25782 25002:25782 25782:25794 25782:25800
+crystal legs (cadarn)	crystal legs+crystal of cadarn	22741:25782 25004:25782 25782:25796 25782:25802
+crystal helm (crwys)	crystal helm+crystal of crwys	22737:25783 25006:25783 25783:25798 25783:25804
+crystal body (crwys)	crystal body+crystal of crwys	22739:25783 25002:25783 25783:25794 25783:25800
+crystal legs (crwys)	crystal legs+crystal of crwys	22741:25783 25004:25783 25783:25796 25783:25802
+crystal helm (hefin)	crystal helm+crystal of hefin	22737:25785 25006:25785 25785:25798 25785:25804
+crystal legs (iorwerth)	crystal legs+crystal of iorwerth	22741:25780 25004:25780 25780:25796 25780:25802
+crystal legs (hefin)	crystal legs+crystal of hefin	22741:25785 25004:25785 25785:25796 25785:25802
+crystal body (hefin)	crystal body+crystal of hefin	22739:25785 25002:25785 25785:25794 25785:25800
+crystal helm (iorwerth)	crystal helm+crystal of iorwerth	22737:25780 25006:25780 25780:25798 25780:25804
+crystal body (iorwerth)	crystal body+crystal of iorwerth	22739:25780 25002:25780 25780:25794 25780:25800
+crystal body (ithell)	crystal body+crystal of ithell	22739:25779 25002:25779 25779:25794 25779:25800
+crystal helm (ithell)	crystal helm+crystal of ithell	22737:25779 25006:25779 25779:25798 25779:25804
+crystal legs (ithell)	crystal legs+crystal of ithell	22741:25779 25004:25779 25779:25796 25779:25802
+crystal legs (trahaearn)	crystal legs+crystal of trahaearn	22741:25781 25004:25781 25781:25796 25781:25802
+crystal helm (trahaearn)	crystal helm+crystal of trahaearn	22737:25781 25006:25781 25781:25798 25781:25804
+crystal body (trahaearn)	crystal body+crystal of trahaearn	22739:25781 25002:25781 25781:25794 25781:25800
+blood ancient sceptre	ancient sceptre+blood quartz	22971:22982
+ice ancient sceptre	ancient sceptre+ice quartz	22971:22983
+smoke ancient sceptre	ancient sceptre+smoke quartz	22971:22985
+shadow ancient sceptre	ancient sceptre+shadow quartz	22971:22984
+dragon 2h sword (cr)	dragon 2h sword+bounty hunter ornament kit	7158:26091 7407:26091 13430:26091
+dragon battleaxe (cr)	dragon battleaxe+bounty hunter ornament kit	1377:26091 1378:26091 13472:26091
+dragon boots (cr)	dragon boots+bounty hunter ornament kit	11732:26091 11733:26091 13462:26091
+dragon chainbody (cr)	dragon chainbody+bounty hunter ornament kit	2513:26091 3140:26091 3141:26091 13481:26091
+dragon claws (cr)	dragon claws+bounty hunter ornament kit	14484:26091 14485:26091 14486:26091
+dragon crossbow (cr)	dragon crossbow+bounty hunter ornament kit	22415:26091 22416:26091
+dragon dagger (cr)	dragon dagger+bounty hunter ornament kit	1215:26091 1216:26091 13465:26091
+dragon halberd (cr)	dragon halberd+bounty hunter ornament kit	3204:26091 3205:26091 13478:26091
+dragon longsword (cr)	dragon longsword+bounty hunter ornament kit	1305:26091 1306:26091 13475:26091
+dragon mace (cr)	dragon mace+bounty hunter ornament kit	1434:26091 1435:26091 13479:26091
+dragon med helm (cr)	dragon med helm+bounty hunter ornament kit	1149:26091 1150:26091 6967:26091 13495:26091
+dragon platelegs (cr)	dragon platelegs+bounty hunter ornament kit	4087:26091 4088:26091 4180:26091 13488:26091
+dragon plateskirt (cr)	dragon plateskirt+bounty hunter ornament kit	4585:26091 4586:26091 13490:26091
+dragon scimitar (cr)	dragon scimitar+bounty hunter ornament kit	4587:26091 4588:26091 13477:26091
+dragon spear (cr)	dragon spear+bounty hunter ornament kit	1249:26091 1250:26091 13770:26091
+dragon sq shield (cr)	dragon sq shield+bounty hunter ornament kit	1187:26091 1188:26091 13506:26091
+dragon warhammer (cr)	dragon warhammer+bounty hunter ornament kit	22638:26091 22639:26091
+fighter torso (or)	fighter torso+bounty hunter ornament kit	10551:26091
+fighter torso (l)(or)	fighter torso (l)+bounty hunter ornament kit	24158:26091
+helm of neitiznot (or)	helm of neitiznot+bounty hunter ornament kit	10828:26091 10843:26091
+blazing blowpipe (empty)	toxic blowpipe (empty)+trailblazer reloaded blowpipe ornament kit	22624:23037 22624:23038 22625:23037 22625:23038
+dizana's max hood	blessed dizana's quiver+max hood+max cape	20747:20751 20747:20768 20747:22664 20751:20767 20751:22664 20767:20768 20767:22664 20768:22664
+scorching bow	tormented synapse+magic longbow (u)	70:23028 70:23029 71:23028 71:23029
+noxious halberd	noxious point+noxious blade+noxious pommel	22682:22683 22682:22684 22683:22684
+amulet of rancour	amulet of torture+etched araxyte fang	22346:22359 22346:22360 22347:22359 22347:22360
+confliction gauntlets	tormented bracelet+mokhaiotl cloth+demon tear	22351:22926 22351:22968 22352:22926 22352:22968 22926:22968
+keris partisan of amascut	keris partisan+jewel of amascut	24649:24657
+avernic treads (max)	avernic treads (pr)(pe)+eternal boots+demon tear	22911:22922 22911:22926 22912:22922 22912:22926 22922:22926
+avernic treads (max)	avernic treads (pr)(et)+pegasian boots+demon tear	22913:22923 22913:22926 22914:22923 22914:22926 22923:22926
+avernic treads (max)	avernic treads (pe)(et)+primordial boots+demon tear	22915:22924 22915:22926 22916:22924 22916:22926 22924:22926
+avernic treads (pr)	avernic treads+primordial boots+demon tear	22915:22917 22915:22918 22915:22926 22916:22917 22916:22918 22916:22926 22917:22926 22918:22926
+avernic treads (pe)	avernic treads+pegasian boots+demon tear	22913:22917 22913:22918 22913:22926 22914:22917 22914:22918 22914:22926 22917:22926 22918:22926
+avernic treads (et)	avernic treads+eternal boots+demon tear	22911:22917 22911:22918 22911:22926 22912:22917 22912:22918 22912:22926 22917:22926 22918:22926
+avernic treads (pr)(pe)	avernic treads (pr)+pegasian boots+demon tear	22913:22919 22913:22926 22914:22919 22914:22926 22919:22926
+avernic treads (pr)(pe)	avernic treads (pe)+primordial boots+demon tear	22915:22920 22915:22926 22916:22920 22916:22926 22920:22926
+avernic treads (pr)(et)	avernic treads (pr)+eternal boots+demon tear	22911:22919 22911:22926 22912:22919 22912:22926 22919:22926
+avernic treads (pr)(et)	avernic treads (et)+primordial boots+demon tear	22915:22921 22915:22926 22916:22921 22916:22926 22921:22926
+avernic treads (pe)(et)	avernic treads (pe)+eternal boots+demon tear	22911:22920 22911:22926 22912:22920 22912:22926 22920:22926
+avernic treads (pe)(et)	avernic treads (et)+pegasian boots+demon tear	22913:22921 22913:22926 22914:22921 22914:22926 22921:22926
+hooded slayer helmet	slayer helmet+slayer hood	9788:13263
+hooded slayer helmet (i)	slayer helmet (i)+slayer hood	9788:25484
+necklace of rupture	necklace of anguish+etched elder venator fang	22341:22960 22341:22961 22342:22960 22342:22961
+iban's staff (o)	iban's staff+demonic staff ornament kit	1409:26092 1409:26093 1410:26092 1410:26093
+trident of the swamp (o)	trident of the swamp+demonic trident ornament kit	22702:26094 22702:26095
+trident of the swamp (e) (o)	trident of the swamp (e)+demonic trident ornament kit	22710:26094 22710:26095
+trident of the seas (o)	trident of the seas+demonic trident ornament kit	22697:26094 22697:26095
+trident of the seas (e) (o)	trident of the seas (e)+demonic trident ornament kit	22707:26094 22707:26095
+blisterwood stake	blisterwood logs	946:21600
+ascension bolts	ascension shards	1755:25678
+diamond ascension bolts	ascension bolts+diamond bolt tips	9192:25657
+onyx ascension bolts	ascension bolts+onyx bolt tips	9194:25657
+imbued ancient cape	imbued saradomin cape+ancient fabric	22389:24752
+imbued ancient cape	imbued zamorak cape+ancient fabric	22391:24752
+imbued ancient cape	imbued guthix cape+ancient fabric	22390:24752
+imbued ancient max cape	imbued ancient cape+max hood+max cape	20747:20751 20747:20768 20747:24749 20751:20767 20751:24749 20767:20768 20767:24749 20768:24749
+imbued ancient max cape	ancient fabric+imbued saradomin max hood+imbued saradomin max cape	23048:23049 23048:24752 23049:24752
+imbued ancient max cape	ancient fabric+imbued zamorak max hood+imbued zamorak max cape	23050:23051 23050:24752 23051:24752
+imbued ancient max cape	ancient fabric+imbued guthix max hood+imbued guthix max cape	23052:23053 23052:24752 23053:24752
+imbued ancient cape (deadman)	imbued saradomin cape (deadman)+ancient fabric	24752:24986
+imbued ancient cape (deadman)	imbued zamorak cape (deadman)+ancient fabric	24752:24984
+imbued ancient cape (deadman)	imbued guthix cape (deadman)+ancient fabric	24752:24985

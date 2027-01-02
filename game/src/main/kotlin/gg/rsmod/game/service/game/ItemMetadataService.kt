@@ -82,6 +82,7 @@ class ItemMetadataService : Service {
 
         for (i in 0 until itemCount) {
             val def = definitions.get(ItemDef::class.java, i)
+            OsrsItemValues.VALUES[def.id]?.let { def.cost = it }
             val data = items[def.id] ?: continue
 
             if (def.id == 995) {
