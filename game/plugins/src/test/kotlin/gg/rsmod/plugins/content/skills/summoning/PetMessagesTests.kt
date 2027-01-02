@@ -134,14 +134,16 @@ class PetMessagesTests {
 
     @Test
     fun `defeated is red, rested green`() {
-        PetMessages.lost(owner, BarrowsPets.Brother.DHAROK, inBackpack = true)
-        PetMessages.lost(owner, BarrowsPets.Brother.DHAROK, inBackpack = false)
+        PetMessages.lost(owner, BarrowsPets.Brother.DHAROK, Pets.Award.BANK)
+        PetMessages.lost(owner, BarrowsPets.Brother.DHAROK, Pets.Award.BACKPACK)
+        PetMessages.lost(owner, BarrowsPets.Brother.DHAROK, Pets.Award.LOST)
         PetMessages.recovered(owner, "1 HP Dharok")
         PetMessages.note(owner, BarrowsPets.Brother.DHAROK, PetMessages.SPECIAL_WAIT, 45)
         assertEquals(
             listOf(
-                "<col=ff5a4a><shad=000000>1 HP Dharok is DEFEATED! Back in your backpack.",
-                "<col=ff5a4a><shad=000000>1 HP Dharok is DEFEATED! Your backpack is full: Perdu at the Grand Exchange has your pet.",
+                "<col=ff5a4a><shad=000000>1 HP Dharok is DEFEATED! Your pet is in your bank.",
+                "<col=ff5a4a><shad=000000>1 HP Dharok is DEFEATED! Your bank is full: back in your backpack.",
+                "<col=ff5a4a><shad=000000>1 HP Dharok is DEFEATED! Your bank and backpack are full: Perdu at the Grand Exchange has your pet.",
                 "<col=5ae650><shad=000000>1 HP Dharok is READY to fight again!",
                 "<col=5ae650><shad=000000>1 HP Dharok's special is ready in 45 seconds.",
             ),

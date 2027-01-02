@@ -904,6 +904,8 @@ object SummoningSpecialMoves {
                 if (total <= 0) {
                     player.message("Your titan has no pure essence to ship.")
                     false
+                } else if (gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.denyRemoteBanking(player)) {
+                    false
                 } else {
                     val banked = player.bank.add(Items.PURE_ESSENCE, total, assureFullInsertion = false).completed
                     if (banked <= 0) {
@@ -1366,6 +1368,7 @@ object SummoningSpecialMoves {
     }
 
     private fun executeWinterStorage(player: Player, familiar: Npc, scroll: SummoningScrollData, slot: Int, selected: Item): Boolean {
+        if (gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.denyRemoteBanking(player)) return false
         val bankProbe = ItemContainer(player.bank)
         if (!bankProbe.addPreservingAttr(Item(selected, 1), assureFullInsertion = true).hasSucceeded()) {
             player.message("Your bank is too full to store that item.")

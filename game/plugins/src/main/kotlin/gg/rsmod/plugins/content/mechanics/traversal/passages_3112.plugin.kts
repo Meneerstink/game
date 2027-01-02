@@ -78,7 +78,7 @@ for ((cart, price) in listOf(7029 to 150, 7030 to 100)) {
             if (options("Buy.", "Don't buy.") != 1) return@queue chatPlayer("No thanks, I changed my mind.")
             if (player.inventory.getItemCount(Items.COINS_995) < price) return@queue chatPlayer("I'm sorry, I've run out of money.")
             DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
-                if (player.inventory.remove(Items.COINS_995, price, assureFullRemoval = true).hasSucceeded()) player.moveTo(KELDAGRIM_STATION)
+                if (player.takeCoins(price, assureFullRemoval = true).hasSucceeded()) player.moveTo(KELDAGRIM_STATION)
             }
         }
     }

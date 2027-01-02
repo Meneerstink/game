@@ -48,6 +48,8 @@ class ObjectTeleportsTests {
         assertEquals(Tile(3048, 3207, 0), ObjectTeleports.landing(to, from) { it != to })
         assertEquals(Tile(3050, 3208, 0), ObjectTeleports.landing(to, from) { it == Tile(3050, 3208, 0) })
         assertEquals(to, ObjectTeleports.landing(to, from) { false }, "nothing free: unchanged")
+        // The Tall tree at 2770,3683: across on the same floor, never the tile he stands on.
+        assertEquals(Tile(2773, 3683, 0), ObjectTeleports.landing(Tile(2772, 3683, 0), Tile(2769, 3683, 0)) { it == Tile(2769, 3683, 0) || it == Tile(2773, 3683, 0) })
     }
 
     @Test

@@ -813,7 +813,8 @@ object Combat {
                 // fires instead of the generic "can't attack players here" one when the range is
                 // the actual reason. Superseded the old per-tile Wilderness-level-scaled formula.
                 if (!PracticePvp.areMatched(pawn, target) && !gg.rsmod.plugins.content.activity.fist_of_guthix.FistOfGuthix.areOpponents(pawn, target) &&
-                    !gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.areOpponents(pawn, target)
+                    !gg.rsmod.plugins.content.activity.deadman_finale.DeadmanFinale.areOpponents(pawn, target) &&
+                    !gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules.areOpponents(pawn, target)
                 ) {
                     // Deadman (owner 2026-09-17): inside a guarded city the guards' message wins over
                     // every other reason - the zone is what forbids the attack there.

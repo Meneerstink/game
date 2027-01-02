@@ -261,7 +261,8 @@ object ObjectTeleports {
         val near =
             (-radius..radius).flatMap { dx -> (-radius..radius).map { dz -> to.transform(dx, dz) } }
                 .sortedWith(compareBy({ maxOf(Math.abs(it.x - to.x), Math.abs(it.z - to.z)) }, { Math.abs(it.x - from.x) + Math.abs(it.z - from.z) }))
-        val inside = under.takeIf { maxOf(Math.abs(it.x - to.x), Math.abs(it.z - to.z)) <= radius && free(it) }
+        // On the same floor that tile is where he stands already: he went nowhere (the Tall tree at 2770,3683).
+        val inside = under.takeIf { from.height != to.height && maxOf(Math.abs(it.x - to.x), Math.abs(it.z - to.z)) <= radius && free(it) }
         return inside ?: near.firstOrNull(free) ?: to
     }
 

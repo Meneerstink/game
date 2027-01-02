@@ -17,6 +17,7 @@ import gg.rsmod.plugins.api.ext.playSound
 import gg.rsmod.plugins.api.ext.player
 import gg.rsmod.plugins.api.ext.sendRunEnergy
 import gg.rsmod.plugins.content.bosses.BossIds
+import gg.rsmod.plugins.content.skills.ToolSwings
 import gg.rsmod.plugins.content.skills.fishing.Harpoons
 import kotlin.random.Random
 
@@ -143,7 +144,7 @@ class TemporossStations(private val fight: TemporossFight) {
         return Tempoross.toolOf(player) ?: null.also { player.message("You need a harpoon to fish here.") }
     }
 
-    private fun harpoonAnimation(tool: Tempoross.Tool, start: Boolean): Int = if (!tool.bareHanded) HARPOONING else if (start) BARE_START else BARE_LOOP
+    private fun harpoonAnimation(tool: Tempoross.Tool, start: Boolean): Int = if (!tool.bareHanded) tool.kind?.let { ToolSwings.harpoon(it.item) } ?: HARPOONING else if (start) BARE_START else BARE_LOOP
 
     fun fish(player: Player, npc: Npc) {
         untether(cove.sailors[player] ?: return)

@@ -19,7 +19,7 @@ on_spell_on_item(fromInterface = 192, fromComponent = 38) {
         if (MagicSpells.castProblem(player, data.lvl, data.runes) != null && player.skills.getCurrentLevel(Skills.MAGIC) >= data.lvl &&
             gg.rsmod.plugins.content.diaries.DiaryItems.explorerAlchCovers(player, high = false)
         ) {
-            if (!confirmValuableAlchemy(this, player)) return@queue
+            if (!confirmValuableAlchemy(this, player, highAlchemy = false)) return@queue
             if (performAlchemy(player, highAlchemy = false, grantXp = false)) {
                 gg.rsmod.plugins.content.diaries.DiaryItems.useExplorerAlch(player)
                 player.message("Your ring has ${gg.rsmod.plugins.content.diaries.DiaryItems.explorerAlchLeft(player)} free alchemy casts left today.")
@@ -27,7 +27,7 @@ on_spell_on_item(fromInterface = 192, fromComponent = 38) {
             return@queue
         }
         if (MagicSpells.canCast(player, data.lvl, data.runes)) {
-            if (!confirmValuableAlchemy(this, player)) return@queue
+            if (!confirmValuableAlchemy(this, player, highAlchemy = false)) return@queue
             if (performAlchemy(player, highAlchemy = false)) {
                 MagicSpells.removeRunes(player, data.runes, data.sprite)
             }
@@ -45,7 +45,7 @@ on_spell_on_item(fromInterface = 192, fromComponent = 59) {
         if (MagicSpells.castProblem(player, data.lvl, data.runes) != null && player.skills.getCurrentLevel(Skills.MAGIC) >= data.lvl &&
             gg.rsmod.plugins.content.diaries.DiaryItems.explorerAlchCovers(player, high = true)
         ) {
-            if (!confirmValuableAlchemy(this, player)) return@queue
+            if (!confirmValuableAlchemy(this, player, highAlchemy = true)) return@queue
             if (performAlchemy(player, highAlchemy = true, grantXp = false)) {
                 gg.rsmod.plugins.content.diaries.DiaryItems.useExplorerAlch(player)
                 player.message("Your ring has ${gg.rsmod.plugins.content.diaries.DiaryItems.explorerAlchLeft(player)} free alchemy casts left today.")
@@ -53,7 +53,7 @@ on_spell_on_item(fromInterface = 192, fromComponent = 59) {
             return@queue
         }
         if (MagicSpells.canCast(player, data.lvl, data.runes)) {
-            if (!confirmValuableAlchemy(this, player)) return@queue
+            if (!confirmValuableAlchemy(this, player, highAlchemy = true)) return@queue
             if (performAlchemy(player, highAlchemy = true)) {
                 MagicSpells.removeRunes(player, data.runes, data.sprite)
             }
@@ -64,13 +64,14 @@ on_spell_on_item(fromInterface = 192, fromComponent = 59) {
 /** Owner 2026-09-18: alching any item whose Grand Exchange guide price is above the threshold asks for confirmation first;
  *  the threshold (default 50,000) is All Settings 66 since 11-12 (AllSettings.alchWarningValue). */
 
-/** Shows the OSRS-style chatbox warning for a valuable item; true when the cast may proceed. */
-suspend fun confirmValuableAlchemy(task: QueueTask, player: Player): Boolean {
+/** Shows the OSRS-style chatbox warning for a valuable item; true when the cast may proceed. SPELER-20270102-23 (owner: "laat de
+ *  verkeerde value zien"): it named the Grand Exchange price alone, which reads as what the spell pays; now it says both. */
+suspend fun confirmValuableAlchemy(task: QueueTask, player: Player, highAlchemy: Boolean): Boolean {
     val unnoted = player.getInteractingItem().toUnnoted(world.definitions)
     val value = gg.rsmod.plugins.content.mechanics.death.GuidePriceValueProvider(world).getValue(unnoted.id)
     if (value <= gg.rsmod.plugins.content.inter.gameframe.AllSettings.alchWarningValue(player)) return true
     val name = world.definitions.get(ItemDef::class.java, unnoted.id).name
-    return task.confirmWarning("Really alch $name? (${"%,d".format(value)} gp)")
+    return task.confirmWarning(Alchemy.warning(name, calculateCoinAmount(unnoted, highAlchemy), value))
 }
 
 /**

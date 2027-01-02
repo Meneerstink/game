@@ -15,7 +15,7 @@ class UnavailableNpcsTests {
 
     @Test
     fun `no npc stands in two groups and none has an empty list`() {
-        assertEquals(39, UnavailableNpcs.OPTIONS.size)
+        assertEquals(75, UnavailableNpcs.OPTIONS.size)
         UnavailableNpcs.OPTIONS.forEach { (npc, options) -> assertTrue(options.isNotEmpty() && options.distinct().size == options.size, "npc $npc") }
     }
 }

@@ -562,9 +562,10 @@ class Bank {
             open(player)
         }
 
-        /** Whether [player] may put something in his bank here and now; he is told why not. */
+        /** Whether [player] may use a deposit box here and now; he is told why not. */
         fun mayDeposit(player: Player): Boolean {
             if (gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.denyBank(player)) return false
+            if (gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.denyRemoteBanking(player, gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.DEPOSIT_BOX_MESSAGE)) return false
             if (gg.rsmod.plugins.content.mechanics.practicepvp.PracticePvp.isHoldingTempGear(player)) {
                 player.message("You can't access your bank while in a Practice PvP match.")
                 return false

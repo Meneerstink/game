@@ -179,7 +179,7 @@ suspend fun yesRope(it: QueueTask) {
                 it.messageBox("You don't have enough coins to buy any rope!")
             }
             else {
-                it.player.inventory.remove(Items.COINS_995, 15)
+                it.player.takeCoins(15)
                 val added = it.player.inventory.add(Items.ROPE)
                 if (added.hasFailed()) {
                     world.spawn(GroundItem(Items.ROPE, 1, it.player.tile))

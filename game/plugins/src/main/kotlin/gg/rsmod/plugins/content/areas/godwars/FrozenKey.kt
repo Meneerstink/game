@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.godwars
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.model.item.ItemAttribute
@@ -67,7 +68,7 @@ object FrozenKey {
             task.chatNpc("You don't have enough coins for that.")
             return
         }
-        player.inventory.remove(Items.COINS_995, cost)
+        player.takeCoins(cost)
         player.inventory[slot] = withCharges(player.inventory[slot]!!, MAX_CHARGES)
         task.chatNpc("There you go - good as new!")
     }

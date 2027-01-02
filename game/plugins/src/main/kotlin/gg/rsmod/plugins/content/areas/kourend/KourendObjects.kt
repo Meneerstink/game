@@ -82,7 +82,7 @@ object KourendFerries {
             return
         }
         DeadmanTimerGate.requestRoute(player, SevenSecondAction.Kind.TRANSPORT) {
-            if (ferry.fare == 0 || player.inventory.remove(Items.COINS_995, ferry.fare, assureFullRemoval = true).hasSucceeded()) {
+            if (ferry.fare == 0 || player.takeCoins(ferry.fare, assureFullRemoval = true).hasSucceeded()) {
                 travel(player, CityGuards.nearestWalkable(player.world, ferry.at, radius = 4) ?: ferry.at, "You sail to ${ferry.to}.")
             }
         }

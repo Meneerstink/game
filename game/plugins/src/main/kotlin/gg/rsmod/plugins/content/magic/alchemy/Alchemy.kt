@@ -29,6 +29,10 @@ object Alchemy {
         return true
     }
 
+    /** The question before a valuable item is alched: what the spell pays, next to what the item is worth. */
+    fun warning(name: String, pays: Int, gePrice: Long): String =
+        "Alch $name for ${"%,d".format(java.util.Locale.US, pays)} gp? (GE price ${"%,d".format(java.util.Locale.US, gePrice)} gp)"
+
     fun coins(
         def: ItemDef,
         highAlchemy: Boolean,

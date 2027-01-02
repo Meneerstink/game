@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.skills.mining
 
 import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.skills.ToolSwings
 
 /**
  * @author Tom <rspsmods@gmail.com>
@@ -62,17 +63,17 @@ enum class PickaxeType(
     ),
 
     // OSRS import batch kits2: both Dragon pickaxe (or) variants are cosmetic ("The shard gives no additional bonuses") - dragon pickaxe
-    // values; the OSRS (or) mining animations are not imported (ADAPTED: 667 dragon pickaxe animation).
+    // values, and the 667 dragon pickaxe swing with the pickaxe itself in hand (ToolSwings).
     DRAGON_OR_UPGRADED(
         item = Items.DRAGON_PICKAXE_OR_UPGRADED,
         level = 61,
-        animation = Anims.MINE_DRAGON_PICKAXE,
+        animation = ToolSwings.MINE_DRAGON_OR_UPGRADED,
         ticksBetweenRolls = 3,
     ),
     DRAGON_OR(
         item = Items.DRAGON_PICKAXE_OR,
         level = 61,
-        animation = Anims.MINE_DRAGON_PICKAXE,
+        animation = ToolSwings.MINE_DRAGON_OR,
         ticksBetweenRolls = 3,
     ),
     GILDED_BRONZE(
@@ -119,17 +120,17 @@ enum class PickaxeType(
     ),
     // OSRS-IMPORT casket-weapons-tools (OSRS Wiki): the OSRS Gilded pickaxe "is a cosmetic variant of the rune pickaxe" (a different item
     // from the 667 gilded pickaxes above); the 3rd Age pickaxe "shares the same mining speed and special attack as a dragon pickaxe" (61
-    // Mining). ADAPTED: the 667 rune / dragon pickaxe animations.
+    // Mining). They swing like the 667 rune / dragon pickaxe, with the pickaxe itself in hand.
     OSRS_GILDED(
         item = Items.GILDED_PICKAXE,
         level = 41,
-        animation = Anims.MINE_RUNE_PICKAXE,
+        animation = ToolSwings.MINE_GILDED,
         ticksBetweenRolls = 3,
     ),
     THIRD_AGE(
         item = Items.THIRDAGE_PICKAXE,
         level = 61,
-        animation = Anims.MINE_DRAGON_PICKAXE,
+        animation = ToolSwings.MINE_THIRD_AGE,
         ticksBetweenRolls = 3,
     ),
     ;

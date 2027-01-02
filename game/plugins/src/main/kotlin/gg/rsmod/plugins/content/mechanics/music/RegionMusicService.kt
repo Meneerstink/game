@@ -25,7 +25,9 @@ class RegionMusicService : Service {
 
     fun playHouseMusic(player: Player) {
         player.unlockSong(houseTrackIndex)
-        if (player.getVarbit(Varbits.TOGGLE_PLAYLIST) == 1) return
+        // The player's own playlist or shuffle plays on in the house too; an empty playlist decides nothing (Playlist).
+        if (player.getVarbit(Varbits.TOGGLE_PLAYLIST_SHUFFLE) == 1) return
+        if (Playlist.active(player.getVarbit(Varbits.TOGGLE_PLAYLIST) == 1, (7081..7092).map { player.getVarbit(it) })) return
         val group = player.world.definitions.get(EnumDef::class.java, 1351).getInt(houseTrackIndex)
         val name = player.world.definitions.get(EnumDef::class.java, 1345).getString(houseTrackIndex)
         player.playSong(group, name)

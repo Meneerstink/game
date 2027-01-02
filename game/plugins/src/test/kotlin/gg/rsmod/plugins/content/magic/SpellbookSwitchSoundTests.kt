@@ -41,8 +41,8 @@ import kotlin.test.assertTrue
  * and OSRS seq 7303 (occult loc animation) have no frame sounds, so the server must send it.
  *
  * GELUID-SPELLBOOK-1812 (owner 18-12): the sound is now OSRS LUNAR_CHANGE_SPELLBOOK 3613 instead of 2674.
- * Class: every successful switch to every book (from every other book, and the altar's toggle back) sends that sound exactly
- * once; a refused switch (quest gate, Magic level) stays silent; no route switches the book outside [Spellbooks.select]
+ * Class: every successful switch to every book (from every other book, and the altar's toggle back) sends that sound
+ * ([Spellbooks.SWITCH_SOUND_COPIES] at once, one of it cannot be heard); a refused switch (quest gate, Magic level) stays silent; no route switches the book outside [Spellbooks.select]
  * except the Spellbook Swap spell (own Void route), the scripted intro npcs and test-only setup (conformance, sweeps).
  */
 class SpellbookSwitchSoundTests {
@@ -81,7 +81,7 @@ class SpellbookSwitchSoundTests {
         // GELUID-PRAYERBOOK-1812 (owner 18-12): AncientCurses.switchBook is the one route for every prayer book change.
         val source = File("src/main/kotlin/gg/rsmod/plugins/content/mechanics/prayer/AncientCurses.kt").readText()
         val body = source.substringAfter("fun switchBook(").substringBefore("internal fun setPhotoBook")
-        assertTrue("Sfx.LUNAR_CHANGE_SPELLBOOK)" in body, "switchBook must play LUNAR_CHANGE_SPELLBOOK")
+        assertTrue("Spellbooks.playSwitchSound(player)" in body, "switchBook must play the book-change sound")
         assertFalse("TRAILBLAZER_UNLOCK_POWER" in body, "switchBook must not play the Trailblazer unlock any more")
     }
 
@@ -94,7 +94,7 @@ class SpellbookSwitchSoundTests {
                 account.player.setSpellbook(from)
                 assertTrue(Spellbooks.select(account.player, to), "$from -> $to")
                 assertEquals(to, account.player.getSpellbook(), "$from -> $to")
-                assertEquals(listOf(Spellbooks.SWITCH_SOUND), account.sounds, "$from -> $to must sound once")
+                assertEquals(ONE_SWITCH, account.sounds, "$from -> $to must sound once")
             }
         }
     }
@@ -107,7 +107,7 @@ class SpellbookSwitchSoundTests {
             assertEquals(book, account.player.getSpellbook())
             Spellbooks.toggle(account.player, book)
             assertEquals(Spellbook.STANDARD, account.player.getSpellbook())
-            assertEquals(listOf(Spellbooks.SWITCH_SOUND, Spellbooks.SWITCH_SOUND), account.sounds, "$book altar there and back")
+            assertEquals(ONE_SWITCH + ONE_SWITCH, account.sounds, "$book altar there and back")
         }
     }
 
@@ -144,6 +144,9 @@ class SpellbookSwitchSoundTests {
 
     companion object {
         private const val MAX_VARP = 8000
+
+        /** SPELER-20270102-25: one change is the sound a few times at once, so that it can be heard. */
+        private val ONE_SWITCH = List(Spellbooks.SWITCH_SOUND_COPIES) { Spellbooks.SWITCH_SOUND }
         private val CACHE_PATH = Paths.get("..", "..", "data", "cache").toFile().toString()
         private val DEFINITIONS = DefinitionSet()
 

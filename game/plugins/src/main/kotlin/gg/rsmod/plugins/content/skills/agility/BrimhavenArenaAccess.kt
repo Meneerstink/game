@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.skills.agility
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
@@ -16,7 +17,7 @@ object BrimhavenArenaAccess {
     // The OSRS fee buys one entry. 2009scape supplies the original 667 ladder landings.
     fun pay(player: Player): String {
         if (hasPaid(player)) return "Avast there, ye've already paid!"
-        if (!player.inventory.remove(Items.COINS_995, 200, assureFullRemoval = true).hasSucceeded()) {
+        if (!player.takeCoins(200, assureFullRemoval = true).hasSucceeded()) {
             return "You don't have the 200 coin entrance fee."
         }
         player.attr[paid] = true

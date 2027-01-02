@@ -1834,8 +1834,7 @@ object BarrowsPets {
         BarrowsPetTalk.shout(npc, brother, BarrowsPetTalk.Moment.DEFEATED)
         // Owner 2026-12-26: what a defeated pet carries falls where he fell, as a familiar's does.
         if (Pets.isUpgradedNpc(npc.id)) BeastOfBurden.dropAtFamiliar(owner, npc.tile, brother.petName)
-        val inBackpack = Pets.defeated(owner)
-        PetMessages.lost(owner, brother, inBackpack)
+        PetMessages.lost(owner, brother, Pets.defeated(owner))
     }
 
     // ---- from Perdu ----------------------------------------------------------------------------------------------------

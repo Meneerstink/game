@@ -1,0 +1,1883 @@
+{
+ "provenance": "SPELER-20270102-37 (owner 2027-01-02: \"zijn er meer ropes die dit hebben door de hele game\"): every passage of the map whose option did nothing and that OSRS has at the same place",
+ "teleports": [
+  {
+   "id": 2919,
+   "name": "boulder",
+   "option": "Smash-to-bits",
+   "tile": {
+    "x": 2809,
+    "z": 9327,
+    "height": 0
+   },
+   "from": {
+    "x": 2809,
+    "z": 9326,
+    "height": 0
+   },
+   "to": {
+    "x": 2809,
+    "z": 9329,
+    "height": 0
+   },
+   "skill": 14,
+   "level": 52,
+   "source": "Shortest Path transports.tsv (OSRS) 2919 [52 Mining PICKAXE=1]"
+  },
+  {
+   "id": 2919,
+   "name": "boulder",
+   "option": "Smash-to-bits",
+   "tile": {
+    "x": 2809,
+    "z": 9327,
+    "height": 0
+   },
+   "from": {
+    "x": 2809,
+    "z": 9329,
+    "height": 0
+   },
+   "to": {
+    "x": 2809,
+    "z": 9326,
+    "height": 0
+   },
+   "skill": 14,
+   "level": 52,
+   "source": "Shortest Path transports.tsv (OSRS) 2919 [52 Mining PICKAXE=1]"
+  },
+  {
+   "id": 2920,
+   "name": "boulder",
+   "option": "Smash-to-bits",
+   "tile": {
+    "x": 2809,
+    "z": 9323,
+    "height": 0
+   },
+   "from": {
+    "x": 2809,
+    "z": 9322,
+    "height": 0
+   },
+   "to": {
+    "x": 2809,
+    "z": 9325,
+    "height": 0
+   },
+   "skill": 14,
+   "level": 52,
+   "source": "Shortest Path transports.tsv (OSRS) 2920 [52 Mining PICKAXE=1]"
+  },
+  {
+   "id": 2920,
+   "name": "boulder",
+   "option": "Smash-to-bits",
+   "tile": {
+    "x": 2809,
+    "z": 9323,
+    "height": 0
+   },
+   "from": {
+    "x": 2809,
+    "z": 9325,
+    "height": 0
+   },
+   "to": {
+    "x": 2809,
+    "z": 9322,
+    "height": 0
+   },
+   "skill": 14,
+   "level": 52,
+   "source": "Shortest Path transports.tsv (OSRS) 2920 [52 Mining PICKAXE=1]"
+  },
+  {
+   "id": 2921,
+   "name": "boulder",
+   "option": "Smash-to-bits",
+   "tile": {
+    "x": 2809,
+    "z": 9319,
+    "height": 0
+   },
+   "from": {
+    "x": 2809,
+    "z": 9318,
+    "height": 0
+   },
+   "to": {
+    "x": 2809,
+    "z": 9321,
+    "height": 0
+   },
+   "skill": 14,
+   "level": 52,
+   "source": "Shortest Path transports.tsv (OSRS) 2921 [52 Mining PICKAXE=1]"
+  },
+  {
+   "id": 2921,
+   "name": "boulder",
+   "option": "Smash-to-bits",
+   "tile": {
+    "x": 2809,
+    "z": 9319,
+    "height": 0
+   },
+   "from": {
+    "x": 2809,
+    "z": 9321,
+    "height": 0
+   },
+   "to": {
+    "x": 2809,
+    "z": 9318,
+    "height": 0
+   },
+   "skill": 14,
+   "level": 52,
+   "source": "Shortest Path transports.tsv (OSRS) 2921 [52 Mining PICKAXE=1]"
+  },
+  {
+   "id": 2958,
+   "name": "climbing_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2377,
+    "z": 4711,
+    "height": 0
+   },
+   "to": {
+    "x": 2764,
+    "z": 9330,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2958"
+  },
+  {
+   "id": 2959,
+   "name": "rocky_ledge",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2377,
+    "z": 4717,
+    "height": 0
+   },
+   "from": {
+    "x": 2378,
+    "z": 4717,
+    "height": 0
+   },
+   "to": {
+    "x": 2376,
+    "z": 4717,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2959"
+  },
+  {
+   "id": 2959,
+   "name": "rocky_ledge",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2377,
+    "z": 4717,
+    "height": 0
+   },
+   "from": {
+    "x": 2376,
+    "z": 4717,
+    "height": 0
+   },
+   "to": {
+    "x": 2378,
+    "z": 4717,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2959"
+  },
+  {
+   "id": 2960,
+   "name": "rocky_ledge",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2377,
+    "z": 4728,
+    "height": 0
+   },
+   "from": {
+    "x": 2377,
+    "z": 4727,
+    "height": 0
+   },
+   "to": {
+    "x": 2378,
+    "z": 4728,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2960"
+  },
+  {
+   "id": 2960,
+   "name": "rocky_ledge",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2377,
+    "z": 4728,
+    "height": 0
+   },
+   "from": {
+    "x": 2378,
+    "z": 4728,
+    "height": 0
+   },
+   "to": {
+    "x": 2377,
+    "z": 4727,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2960"
+  },
+  {
+   "id": 2961,
+   "name": "rocky_ledge",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2382,
+    "z": 4729,
+    "height": 0
+   },
+   "from": {
+    "x": 2382,
+    "z": 4730,
+    "height": 0
+   },
+   "to": {
+    "x": 2382,
+    "z": 4728,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2961"
+  },
+  {
+   "id": 2961,
+   "name": "rocky_ledge",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2382,
+    "z": 4729,
+    "height": 0
+   },
+   "from": {
+    "x": 2382,
+    "z": 4728,
+    "height": 0
+   },
+   "to": {
+    "x": 2382,
+    "z": 4730,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2961"
+  },
+  {
+   "id": 2962,
+   "name": "rocks",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2387,
+    "z": 4728,
+    "height": 0
+   },
+   "from": {
+    "x": 2387,
+    "z": 4727,
+    "height": 0
+   },
+   "to": {
+    "x": 2388,
+    "z": 4728,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2962"
+  },
+  {
+   "id": 2962,
+   "name": "rocks",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2387,
+    "z": 4728,
+    "height": 0
+   },
+   "from": {
+    "x": 2388,
+    "z": 4728,
+    "height": 0
+   },
+   "to": {
+    "x": 2387,
+    "z": 4727,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2962"
+  },
+  {
+   "id": 2963,
+   "name": "rocks",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2390,
+    "z": 4724,
+    "height": 0
+   },
+   "from": {
+    "x": 2390,
+    "z": 4725,
+    "height": 0
+   },
+   "to": {
+    "x": 2390,
+    "z": 4723,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2963"
+  },
+  {
+   "id": 2963,
+   "name": "rocks",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2390,
+    "z": 4724,
+    "height": 0
+   },
+   "from": {
+    "x": 2390,
+    "z": 4723,
+    "height": 0
+   },
+   "to": {
+    "x": 2390,
+    "z": 4725,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2963"
+  },
+  {
+   "id": 2964,
+   "name": "rocks",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2390,
+    "z": 4718,
+    "height": 0
+   },
+   "from": {
+    "x": 2390,
+    "z": 4719,
+    "height": 0
+   },
+   "to": {
+    "x": 2390,
+    "z": 4717,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2964"
+  },
+  {
+   "id": 2964,
+   "name": "rocks",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2390,
+    "z": 4718,
+    "height": 0
+   },
+   "from": {
+    "x": 2390,
+    "z": 4717,
+    "height": 0
+   },
+   "to": {
+    "x": 2390,
+    "z": 4719,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 2964"
+  },
+  {
+   "id": 4869,
+   "name": "teleportation_device",
+   "option": "Operate",
+   "tile": {
+    "x": 2397,
+    "z": 9871,
+    "height": 0
+   },
+   "to": {
+    "x": 2393,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 4869"
+  },
+  {
+   "id": 4869,
+   "name": "teleportation_device",
+   "option": "Operate",
+   "tile": {
+    "x": 2398,
+    "z": 9870,
+    "height": 0
+   },
+   "to": {
+    "x": 2393,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 4869"
+  },
+  {
+   "id": 4869,
+   "name": "teleportation_device",
+   "option": "Operate",
+   "tile": {
+    "x": 2399,
+    "z": 9871,
+    "height": 0
+   },
+   "to": {
+    "x": 2393,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 4869"
+  },
+  {
+   "id": 4869,
+   "name": "teleportation_device",
+   "option": "Operate",
+   "tile": {
+    "x": 2653,
+    "z": 4495,
+    "height": 0
+   },
+   "to": {
+    "x": 2393,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 4869"
+  },
+  {
+   "id": 4869,
+   "name": "teleportation_device",
+   "option": "Operate",
+   "tile": {
+    "x": 2654,
+    "z": 4494,
+    "height": 0
+   },
+   "to": {
+    "x": 2393,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 4869"
+  },
+  {
+   "id": 4869,
+   "name": "teleportation_device",
+   "option": "Operate",
+   "tile": {
+    "x": 2655,
+    "z": 4495,
+    "height": 0
+   },
+   "to": {
+    "x": 2393,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 4869"
+  },
+  {
+   "id": 4870,
+   "name": "teleportation_device",
+   "option": "Operate",
+   "tile": {
+    "x": 2397,
+    "z": 9870,
+    "height": 0
+   },
+   "to": {
+    "x": 2393,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 4870"
+  },
+  {
+   "id": 4870,
+   "name": "teleportation_device",
+   "option": "Operate",
+   "tile": {
+    "x": 2399,
+    "z": 9870,
+    "height": 0
+   },
+   "to": {
+    "x": 2393,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 4870"
+  },
+  {
+   "id": 4870,
+   "name": "teleportation_device",
+   "option": "Operate",
+   "tile": {
+    "x": 2653,
+    "z": 4494,
+    "height": 0
+   },
+   "to": {
+    "x": 2393,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 4870"
+  },
+  {
+   "id": 4870,
+   "name": "teleportation_device",
+   "option": "Operate",
+   "tile": {
+    "x": 2655,
+    "z": 4494,
+    "height": 0
+   },
+   "to": {
+    "x": 2393,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 4870"
+  },
+  {
+   "id": 4940,
+   "name": "lift",
+   "option": "Go-down",
+   "tile": {
+    "x": 2808,
+    "z": 4493,
+    "height": 0
+   },
+   "to": {
+    "x": 2725,
+    "z": 4452,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 4940"
+  },
+  {
+   "id": 5046,
+   "name": "cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 3467,
+    "z": 9820,
+    "height": 0
+   },
+   "to": {
+    "x": 3481,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 5046"
+  },
+  {
+   "id": 5046,
+   "name": "cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 3476,
+    "z": 9806,
+    "height": 0
+   },
+   "to": {
+    "x": 3488,
+    "z": 9815,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 5046"
+  },
+  {
+   "id": 5046,
+   "name": "cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 3478,
+    "z": 9799,
+    "height": 0
+   },
+   "to": {
+    "x": 3492,
+    "z": 9809,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 5046"
+  },
+  {
+   "id": 5046,
+   "name": "cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 3480,
+    "z": 9824,
+    "height": 0
+   },
+   "to": {
+    "x": 3466,
+    "z": 9820,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 5046"
+  },
+  {
+   "id": 5046,
+   "name": "cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 3488,
+    "z": 9814,
+    "height": 0
+   },
+   "to": {
+    "x": 3475,
+    "z": 9806,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 5046"
+  },
+  {
+   "id": 5046,
+   "name": "cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 3492,
+    "z": 9808,
+    "height": 0
+   },
+   "to": {
+    "x": 3477,
+    "z": 9799,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 5046"
+  },
+  {
+   "id": 5046,
+   "name": "cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 3492,
+    "z": 9823,
+    "height": 0
+   },
+   "to": {
+    "x": 3505,
+    "z": 9832,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 5046"
+  },
+  {
+   "id": 5046,
+   "name": "cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 3505,
+    "z": 9831,
+    "height": 0
+   },
+   "to": {
+    "x": 3492,
+    "z": 9824,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 5046"
+  },
+  {
+   "id": 5848,
+   "name": "tall_tree",
+   "option": "Climb",
+   "tile": {
+    "x": 2770,
+    "z": 3683,
+    "height": 0
+   },
+   "to": {
+    "x": 2772,
+    "z": 3683,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 5848"
+  },
+  {
+   "id": 5998,
+   "name": "entrance",
+   "option": "Go-through",
+   "tile": {
+    "x": 2838,
+    "z": 10123,
+    "height": 0
+   },
+   "to": {
+    "x": 2778,
+    "z": 10161,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 5998"
+  },
+  {
+   "id": 6310,
+   "name": "door",
+   "option": "Enter",
+   "tile": {
+    "x": 2720,
+    "z": 4912,
+    "height": 0
+   },
+   "to": {
+    "x": 2720,
+    "z": 4884,
+    "height": 2
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 6364"
+  },
+  {
+   "id": 6461,
+   "name": "ice_gate",
+   "option": "Go-through",
+   "tile": {
+    "x": 2853,
+    "z": 3808,
+    "height": 1
+   },
+   "to": {
+    "x": 2852,
+    "z": 3809,
+    "height": 2
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 6461"
+  },
+  {
+   "id": 6462,
+   "name": "ice_gate",
+   "option": "Go-through",
+   "tile": {
+    "x": 2853,
+    "z": 3810,
+    "height": 1
+   },
+   "to": {
+    "x": 2852,
+    "z": 3809,
+    "height": 2
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 6462"
+  },
+  {
+   "id": 6614,
+   "name": "door",
+   "option": "Touch",
+   "tile": {
+    "x": 3294,
+    "z": 2778,
+    "height": 0
+   },
+   "to": {
+    "x": 3277,
+    "z": 9170,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 6614"
+  },
+  {
+   "id": 8930,
+   "name": "cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 2542,
+    "z": 3740,
+    "height": 0
+   },
+   "to": {
+    "x": 2545,
+    "z": 10143,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 8930"
+  },
+  {
+   "id": 10319,
+   "name": "trellis_top",
+   "option": "Climb-down",
+   "tile": {
+    "x": 2844,
+    "z": 5104,
+    "height": 1
+   },
+   "to": {
+    "x": 2846,
+    "z": 5111,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 10319"
+  },
+  {
+   "id": 10319,
+   "name": "trellis_top",
+   "option": "Climb-down",
+   "tile": {
+    "x": 2851,
+    "z": 5104,
+    "height": 1
+   },
+   "to": {
+    "x": 2851,
+    "z": 5105,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 10319"
+  },
+  {
+   "id": 10323,
+   "name": "trellis",
+   "option": "Climb-up",
+   "tile": {
+    "x": 2844,
+    "z": 5105,
+    "height": 0
+   },
+   "to": {
+    "x": 2844,
+    "z": 5104,
+    "height": 1
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 10323"
+  },
+  {
+   "id": 10323,
+   "name": "trellis",
+   "option": "Climb-up",
+   "tile": {
+    "x": 2851,
+    "z": 5105,
+    "height": 0
+   },
+   "to": {
+    "x": 2851,
+    "z": 5104,
+    "height": 1
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 10323"
+  },
+  {
+   "id": 10721,
+   "name": "doorway",
+   "option": "Enter",
+   "tile": {
+    "x": 3363,
+    "z": 3299,
+    "height": 0
+   },
+   "from": {
+    "x": 3363,
+    "z": 3300,
+    "height": 0
+   },
+   "to": {
+    "x": 3363,
+    "z": 3298,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 10721"
+  },
+  {
+   "id": 10721,
+   "name": "doorway",
+   "option": "Enter",
+   "tile": {
+    "x": 3363,
+    "z": 3299,
+    "height": 0
+   },
+   "from": {
+    "x": 3363,
+    "z": 3298,
+    "height": 0
+   },
+   "to": {
+    "x": 3363,
+    "z": 3300,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 10721"
+  },
+  {
+   "id": 12475,
+   "name": "anchor",
+   "option": "Climb",
+   "tile": {
+    "x": 2963,
+    "z": 9477,
+    "height": 1
+   },
+   "to": {
+    "x": 2664,
+    "z": 3160,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 12475"
+  },
+  {
+   "id": 12772,
+   "name": "cave_entrance",
+   "option": "Enter",
+   "tile": {
+    "x": 3484,
+    "z": 9832,
+    "height": 0
+   },
+   "to": {
+    "x": 3491,
+    "z": 9876,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 12770"
+  },
+  {
+   "id": 15239,
+   "name": "platform",
+   "option": "Use-lift",
+   "tile": {
+    "x": 2508,
+    "z": 10288,
+    "height": 0
+   },
+   "to": {
+    "x": 2509,
+    "z": 10288,
+    "height": 1
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 15225"
+  },
+  {
+   "id": 15242,
+   "name": "lift_platform",
+   "option": "Use-lift",
+   "tile": {
+    "x": 2508,
+    "z": 10288,
+    "height": 1
+   },
+   "to": {
+    "x": 2507,
+    "z": 10288,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 15237"
+  },
+  {
+   "id": 18083,
+   "name": "trapdoor_tunnel",
+   "option": "Climb-into",
+   "tile": {
+    "x": 3598,
+    "z": 3216,
+    "height": 0
+   },
+   "to": {
+    "x": 3598,
+    "z": 3220,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 18061"
+  },
+  {
+   "id": 21095,
+   "name": "ice_steps",
+   "option": "Climb",
+   "tile": {
+    "x": 2635,
+    "z": 4054,
+    "height": 0
+   },
+   "to": {
+    "x": 2639,
+    "z": 4054,
+    "height": 1
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 21095"
+  },
+  {
+   "id": 21120,
+   "name": "stepping_stone",
+   "option": "Climb",
+   "tile": {
+    "x": 2630,
+    "z": 4057,
+    "height": 0
+   },
+   "to": {
+    "x": 2630,
+    "z": 4057,
+    "height": 1
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 21120"
+  },
+  {
+   "id": 21120,
+   "name": "stepping_stone",
+   "option": "Climb",
+   "tile": {
+    "x": 2631,
+    "z": 4057,
+    "height": 0
+   },
+   "to": {
+    "x": 2630,
+    "z": 4057,
+    "height": 1
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 21120"
+  },
+  {
+   "id": 22355,
+   "name": "statue",
+   "option": "Climb-down",
+   "tile": {
+    "x": 3795,
+    "z": 2844,
+    "height": 0
+   },
+   "to": {
+    "x": 3785,
+    "z": 9254,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 22354"
+  },
+  {
+   "id": 22557,
+   "name": "tunnel",
+   "option": "Squeeze-through",
+   "tile": {
+    "x": 2721,
+    "z": 5206,
+    "height": 3
+   },
+   "from": {
+    "x": 2721,
+    "z": 5209,
+    "height": 3
+   },
+   "to": {
+    "x": 2721,
+    "z": 5205,
+    "height": 3
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 22557"
+  },
+  {
+   "id": 22557,
+   "name": "tunnel",
+   "option": "Squeeze-through",
+   "tile": {
+    "x": 2721,
+    "z": 5206,
+    "height": 3
+   },
+   "from": {
+    "x": 2721,
+    "z": 5205,
+    "height": 3
+   },
+   "to": {
+    "x": 2721,
+    "z": 5209,
+    "height": 3
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 22557"
+  },
+  {
+   "id": 24749,
+   "name": "crumbling_wall",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2971,
+    "z": 3462,
+    "height": 0
+   },
+   "from": {
+    "x": 2970,
+    "z": 3462,
+    "height": 0
+   },
+   "to": {
+    "x": 2972,
+    "z": 3462,
+    "height": 0
+   },
+   "source": "Shortest Path transports.tsv (OSRS) 24749"
+  },
+  {
+   "id": 24749,
+   "name": "crumbling_wall",
+   "option": "Climb-over",
+   "tile": {
+    "x": 2971,
+    "z": 3462,
+    "height": 0
+   },
+   "from": {
+    "x": 2972,
+    "z": 3462,
+    "height": 0
+   },
+   "to": {
+    "x": 2970,
+    "z": 3462,
+    "height": 0
+   },
+   "skill": 17,
+   "level": 58,
+   "source": "Shortest Path transports.tsv (OSRS) 24749 [58 Thieving]"
+  },
+  {
+   "id": 24774,
+   "name": "rupert",
+   "option": "Climb-down",
+   "tile": {
+    "x": 2968,
+    "z": 3467,
+    "height": 2
+   },
+   "to": {
+    "x": 2968,
+    "z": 3464,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24771"
+  },
+  {
+   "id": 24776,
+   "name": "beard",
+   "option": "Climb up",
+   "tile": {
+    "x": 2968,
+    "z": 3464,
+    "height": 0
+   },
+   "to": {
+    "x": 2969,
+    "z": 3467,
+    "height": 2
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24767"
+  },
+  {
+   "id": 24795,
+   "name": "nails",
+   "option": "Climb-up",
+   "tile": {
+    "x": 2268,
+    "z": 5515,
+    "height": 0
+   },
+   "to": {
+    "x": 2268,
+    "z": 5516,
+    "height": 1
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24795"
+  },
+  {
+   "id": 24795,
+   "name": "nails",
+   "option": "Climb-up",
+   "tile": {
+    "x": 2282,
+    "z": 5543,
+    "height": 0
+   },
+   "to": {
+    "x": 2281,
+    "z": 5543,
+    "height": 1
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24795"
+  },
+  {
+   "id": 24795,
+   "name": "nails",
+   "option": "Climb-up",
+   "tile": {
+    "x": 2268,
+    "z": 5520,
+    "height": 1
+   },
+   "to": {
+    "x": 2268,
+    "z": 5519,
+    "height": 2
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24795"
+  },
+  {
+   "id": 24795,
+   "name": "nails",
+   "option": "Climb-up",
+   "tile": {
+    "x": 2277,
+    "z": 5551,
+    "height": 1
+   },
+   "to": {
+    "x": 2278,
+    "z": 5551,
+    "height": 2
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24795"
+  },
+  {
+   "id": 24795,
+   "name": "nails",
+   "option": "Climb-up",
+   "tile": {
+    "x": 2270,
+    "z": 5515,
+    "height": 2
+   },
+   "to": {
+    "x": 2270,
+    "z": 5516,
+    "height": 3
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24795"
+  },
+  {
+   "id": 24795,
+   "name": "nails",
+   "option": "Climb-up",
+   "tile": {
+    "x": 2283,
+    "z": 5530,
+    "height": 2
+   },
+   "to": {
+    "x": 2282,
+    "z": 5530,
+    "height": 3
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24795"
+  },
+  {
+   "id": 24795,
+   "name": "nails",
+   "option": "Climb-up",
+   "tile": {
+    "x": 2284,
+    "z": 5542,
+    "height": 2
+   },
+   "to": {
+    "x": 2283,
+    "z": 5542,
+    "height": 3
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24795"
+  },
+  {
+   "id": 24796,
+   "name": "nails",
+   "option": "Climb-down",
+   "tile": {
+    "x": 2268,
+    "z": 5515,
+    "height": 1
+   },
+   "to": {
+    "x": 2268,
+    "z": 5516,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24796"
+  },
+  {
+   "id": 24796,
+   "name": "nails",
+   "option": "Climb-down",
+   "tile": {
+    "x": 2282,
+    "z": 5543,
+    "height": 1
+   },
+   "to": {
+    "x": 2281,
+    "z": 5543,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24796"
+  },
+  {
+   "id": 24796,
+   "name": "nails",
+   "option": "Climb-down",
+   "tile": {
+    "x": 2268,
+    "z": 5520,
+    "height": 2
+   },
+   "to": {
+    "x": 2268,
+    "z": 5519,
+    "height": 1
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24796"
+  },
+  {
+   "id": 24796,
+   "name": "nails",
+   "option": "Climb-down",
+   "tile": {
+    "x": 2277,
+    "z": 5551,
+    "height": 2
+   },
+   "to": {
+    "x": 2278,
+    "z": 5551,
+    "height": 1
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24796"
+  },
+  {
+   "id": 24796,
+   "name": "nails",
+   "option": "Climb-down",
+   "tile": {
+    "x": 2270,
+    "z": 5515,
+    "height": 3
+   },
+   "to": {
+    "x": 2270,
+    "z": 5516,
+    "height": 2
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24796"
+  },
+  {
+   "id": 24796,
+   "name": "nails",
+   "option": "Climb-down",
+   "tile": {
+    "x": 2283,
+    "z": 5530,
+    "height": 3
+   },
+   "to": {
+    "x": 2282,
+    "z": 5530,
+    "height": 2
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24796"
+  },
+  {
+   "id": 24796,
+   "name": "nails",
+   "option": "Climb-down",
+   "tile": {
+    "x": 2284,
+    "z": 5542,
+    "height": 3
+   },
+   "to": {
+    "x": 2283,
+    "z": 5542,
+    "height": 2
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24796"
+  },
+  {
+   "id": 24799,
+   "name": "mouse_hole",
+   "option": "Enter",
+   "tile": {
+    "x": 2275,
+    "z": 5528,
+    "height": 0
+   },
+   "to": {
+    "x": 2904,
+    "z": 3466,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24799"
+  },
+  {
+   "id": 24802,
+   "name": "grate",
+   "option": "Enter",
+   "tile": {
+    "x": 2283,
+    "z": 5551,
+    "height": 0
+   },
+   "to": {
+    "x": 2923,
+    "z": 9864,
+    "height": 0
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24802"
+  },
+  {
+   "id": 24884,
+   "name": "beanstalk",
+   "option": "Climb",
+   "tile": {
+    "x": 2921,
+    "z": 3424,
+    "height": 0
+   },
+   "to": {
+    "x": 2142,
+    "z": 5530,
+    "height": 3
+   },
+   "source": "mejrs transports_osrs.json (OSRS, recorded player movement) 24733"
+  },
+  {
+   "id": 21176,
+   "name": "iceberg_boat",
+   "option": "Travel",
+   "tile": {
+    "x": 2708,
+    "z": 3732,
+    "height": 0
+   },
+   "to": {
+    "x": 2660,
+    "z": 3989,
+    "height": 1
+   },
+   "source": "Shortest Path boats.tsv (OSRS) 21176 Iceberg"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2760,
+    "z": 9557,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2760,
+    "z": 9568,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2760,
+    "z": 9579,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2761,
+    "z": 9545,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2761,
+    "z": 9591,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2771,
+    "z": 9557,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2771,
+    "z": 9568,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2771,
+    "z": 9579,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2772,
+    "z": 9545,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2772,
+    "z": 9591,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2783,
+    "z": 9545,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2783,
+    "z": 9556,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2783,
+    "z": 9580,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2783,
+    "z": 9591,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2784,
+    "z": 9568,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2794,
+    "z": 9545,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2794,
+    "z": 9591,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2795,
+    "z": 9557,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2795,
+    "z": 9568,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2795,
+    "z": 9579,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2805,
+    "z": 9545,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2805,
+    "z": 9591,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2806,
+    "z": 9557,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2806,
+    "z": 9568,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  },
+  {
+   "id": 3610,
+   "name": "brimhaven_arena_rope",
+   "option": "Climb",
+   "tile": {
+    "x": 2806,
+    "z": 9579,
+    "height": 0
+   },
+   "to": {
+    "x": 2805,
+    "z": 9589,
+    "height": 3
+   },
+   "source": "OSRS: up to the arena floor (Shortest Path 3610); the arena itself is closed here (owner 23-12-2026), so the rope leads to its way out, ladder 3618"
+  }
+ ]
+}

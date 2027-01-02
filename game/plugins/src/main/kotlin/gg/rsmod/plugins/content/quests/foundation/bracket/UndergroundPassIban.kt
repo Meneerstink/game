@@ -144,7 +144,7 @@ object UndergroundPassIban {
             chatNpc("Sorry, I can't just give it away to anyone that walks past.", facialExpression = FacialExpression.SAD)
             return
         }
-        if (!player.inventory.remove(Items.COINS_995, FOOD_PRICE, assureFullRemoval = true).hasSucceeded()) return
+        if (!player.takeCoins(FOOD_PRICE, assureFullRemoval = true).hasSucceeded()) return
         kamenFood(player)
         chatNpc("Thanks... Eat well.")
     }

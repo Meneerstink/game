@@ -166,7 +166,7 @@ fun flourExchange(flourexchange: QueueTask) {
 
 on_item_on_npc(Items.COINS_995, Npcs.BEEFY_BILL) {
     player.queue {
-        player.inventory.remove(item = Item(Items.COINS_995, amount = 1))
+        player.takeCoins(1)
         chatNpc("Thanks!")
     }
 }
@@ -188,6 +188,7 @@ on_item_on_npc(Items.POT_OF_FLOUR, Npcs.BEEFY_BILL) {
 }
 
 suspend fun QueueTask.sendToBank(player: Player, item: Int, carried: Int, banked: Int) {
+    if (gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.denyRemoteBanking(player)) return
     when (BeefyBank.send(player.inventory, player.bank, item, carried, banked)) {
         BeefyBank.Result.DONE -> chatNpc("Pleasure doing business with ya, mate!")
         BeefyBank.Result.BANK_FULL -> player.message("There is not enough space left in your bank.")

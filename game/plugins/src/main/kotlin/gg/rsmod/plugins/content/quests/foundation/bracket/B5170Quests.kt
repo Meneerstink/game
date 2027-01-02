@@ -113,7 +113,7 @@ private suspend fun QueueTask.helmReclaim(): Boolean {
         chatNpc("You do not have 50,000 coins.", facialExpression = FacialExpression.SAD)
         return true
     }
-    player.inventory.remove(Items.COINS_995, 50_000)
+    player.takeCoins(50_000)
     FoundationRewards.grant(player, Items.HELM_OF_NEITIZNOT, 1)
     chatNpc("Wear it with pride.", facialExpression = FacialExpression.HAPPY)
     return true

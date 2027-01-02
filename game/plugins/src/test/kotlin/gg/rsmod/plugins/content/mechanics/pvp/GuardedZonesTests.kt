@@ -173,6 +173,13 @@ class GuardedZonesTests {
     }
 
     @Test
+    fun `the whole Duel Arena is guarded, outside its fence is not`() {
+        listOf(Tile(3309, 3235, 0), Tile(3311, 3233, 0), Tile(3316, 3240, 0), Tile(3340, 3236, 0), Tile(3385, 3212, 0), Tile(3370, 3278, 0), Tile(3361, 3250, 2))
+            .forEach { assertEquals("Duel Arena", GuardedZones.zoneAt(it)?.name, "$it") }
+        listOf(Tile(3300, 3233, 0), Tile(3315, 3270, 0), Tile(3340, 3290, 0), Tile(3340, 3190, 0)).forEach { assertEquals(null, GuardedZones.zoneAt(it), "$it") }
+    }
+
+    @Test
     fun `the Tombs of Amascut lobby is guarded, the square around it is not`() {
         // N609 14-11 (owner: 'de entree lobby toa dangerous zone'): the lobby (ToaMap.LOBBY landing, entry 3357,9112) is safe like the
         // Pest Control lander decks; the raid instance itself was already guarded (ToaLobby.isRaidTile).

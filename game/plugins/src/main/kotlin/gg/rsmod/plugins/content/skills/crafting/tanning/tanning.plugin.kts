@@ -42,7 +42,7 @@ fun startTanning(
         player.message("You don't have any ${name}s to tan.")
         return
     }
-    if (player.inventory.remove(Items.COINS_995, amount = totalPrice, assureFullRemoval = true).hasSucceeded()) {
+    if (player.takeCoins(amount = totalPrice, assureFullRemoval = true).hasSucceeded()) {
         val hides = player.inventory.remove(item = Item(tanningData.rawItemId, amount = count), assureFullRemoval = true)
         val leather = player.inventory.add(item = Item(tanningData.tannedId, amount = count))
         if (hides.completed > 0 && leather.completed > 0 && player.attr[TanningData.TANNER] == Npcs.SBOTT) {

@@ -159,7 +159,7 @@ suspend fun seeRecordingAgain(it: QueueTask) {
         )) {
             FIRST_OPTION -> {
                 it.chatPlayer("Okay, here's 50 gp.")
-                it.player.inventory.remove(Items.COINS_995, 50)
+                it.player.takeCoins(50)
                 showBankRobberyCutscene(it)
             }
             SECOND_OPTION -> {

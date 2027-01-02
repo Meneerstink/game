@@ -659,7 +659,7 @@ fun bind_walkthrough_doors() {
                     return@queue
                 }
                 player.lock = LockState.FULL
-                player.playSound(Sfx.DOOR_OPEN)
+                DoorCrossing.showOpenFor(player, obj)
                 DoorCrossing.cross(this, player, obj)
                 player.lock = LockState.NONE
             }

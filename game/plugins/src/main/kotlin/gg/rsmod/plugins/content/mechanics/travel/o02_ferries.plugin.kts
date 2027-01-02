@@ -74,9 +74,9 @@ listOf(Npcs.DWARVEN_FERRYMAN, Npcs.DWARVEN_FERRYMAN_1844).forEach { ferryman ->
                 return@on_npc_option
             }
             // The mines-side ferryman makes an exception; one coin is all he takes.
-            if (coins == 1) player.inventory.remove(Items.COINS_995, 1)
+            if (coins == 1) player.takeCoins(1)
         } else if (!player.wearsCharos()) {
-            player.inventory.remove(Items.COINS_995, 2)
+            player.takeCoins(2)
         }
         ferry(player, dest, "The dwarf ferries you across the river.", null)
     }

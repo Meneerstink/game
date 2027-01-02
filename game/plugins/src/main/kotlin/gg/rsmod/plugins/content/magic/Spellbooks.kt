@@ -22,6 +22,16 @@ object Spellbooks {
     const val SWITCH_ANIM = 645
     const val SWITCH_SOUND = Sfx.LUNAR_CHANGE_SPELLBOOK
 
+    /**
+     * SPELER-20270102-25 (owner 2-1-2027 "switchen naar ancient magics de altar geen geluid"): the OSRS sound peaks at 9 of 127 (rendered from the
+     * cache; the altar recharge 2674 at 121), so one copy cannot be heard. The client adds up what plays together: six copies peak at 54, as loud as
+     * a teleport.
+     */
+    const val SWITCH_SOUND_COPIES = 6
+
+    /** The sound of every change of spellbook or prayer book. */
+    fun playSwitchSound(player: Player) = repeat(SWITCH_SOUND_COPIES) { player.playSound(SWITCH_SOUND) }
+
     fun requiredLevel(book: Spellbook): Int =
         when (book) {
             Spellbook.ANCIENT -> 50
@@ -90,7 +100,7 @@ object Spellbooks {
         // GELUID-SPELLBOOK-1812 (owner 18-12 'verkeerd geluid haal de juiste uit donors'): not the altar recharge 2674 any more but
         // the OSRS book-change sound LUNAR_CHANGE_SPELLBOOK 3613 (reference/runelite/gameval/SoundEffectID.java:3619), after the
         // gates, right before the pray animation.
-        player.playSound(SWITCH_SOUND)
+        playSwitchSound(player)
         player.animate(SWITCH_ANIM)
         player.switchSpellbook(book)
         player.message(if (ancientDrain) "You feel a strange drain upon your memory..." else activationMessage(book))

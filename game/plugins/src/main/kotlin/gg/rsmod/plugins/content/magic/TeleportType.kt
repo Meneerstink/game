@@ -206,13 +206,17 @@ enum class TeleportType(
      * obelisks, ectophial, fairy rings, scrolls - was silent because the shared [teleport] played none). Values are the
      * Void donor's same-era `teleport.sounds.toml`: teleport / teleport_jewellery / teleport_ectophial /
      * teleport_skull_sceptre / teleport_wilderness / teleport_modern = 200, their teleport_land_* = 201,
-     * teleport_tablet = 965, teleport_fairy = 1098. Types Void gives no sound (ancient, lunar, scroll, ...) stay silent
-     * here; spell teleports already play their spell's own cast sound.
+     * teleport_tablet = 965, teleport_fairy = 1098. Ancient and lunar are silent here: those are spells, with their spell's own cast
+     * sound. Spirit trees, the juju spiritbag and the broomstick are heard through their animation (frame sounds in the 667 cache).
+     *
+     * SPELER-20270102-50 (owner: "rev cave teleport geen geluid hebben meerdere teleports hier last van"): the scrolls, skillcapes,
+     * the quest trips and every other item teleport had neither; they now make the two sounds of every teleport, TELEPORT_ALL and
+     * TELEPORT_REVERSE.
      */
     val startSound: Int?
         get() =
             when (this) {
-                MODERN, JEWELRY, FEROCIOUS_RING, ECTOPHIAL, SKULL_SCEPTRE, WILDERNESS_OBELISK, OBELISK -> Sfx.TELEPORT_ALL
+                in SOUNDED -> Sfx.TELEPORT_ALL
                 TAB -> Sfx.POH_TABLET_BREAK_TELEPORT
                 FAIRY, TRINKET_FAIRY -> Sfx.FT_FAIRY_TELEPORT
                 else -> null
@@ -221,7 +225,17 @@ enum class TeleportType(
     val landSound: Int?
         get() =
             when (this) {
-                MODERN, JEWELRY, FEROCIOUS_RING, ECTOPHIAL, SKULL_SCEPTRE, WILDERNESS_OBELISK, OBELISK -> Sfx.TELEPORT_REVERSE
+                in SOUNDED -> Sfx.TELEPORT_REVERSE
                 else -> null
             }
+
+    companion object {
+        /** Every type whose animation is silent and that is no spell. */
+        val SOUNDED: Set<TeleportType> by lazy {
+            setOf(
+                MODERN, QUEST_RETURN, JEWELRY, SKILLCAPE, FEROCIOUS_RING, ECTOPHIAL, ECTOFUNTUS_GREEN, SKULL_SCEPTRE, WILDERNESS_OBELISK, OBELISK,
+                SCROLL, LYRE, GRAND_SEED_POD, GRAND_SEED_POD_LAUNCH, DRAKAN_MEDALLION, CABBAGE, BONESACK, FARM_PATCH, MONASTERY,
+            )
+        }
+    }
 }

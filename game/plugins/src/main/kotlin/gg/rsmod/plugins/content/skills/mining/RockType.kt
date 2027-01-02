@@ -278,6 +278,39 @@ enum class RockType(
                 Objs.ROCKS_29226,
             ),
     ),
+    /** SPELER-20270102-43: the mine under Meiyerditch (667 Darkan Ore.DAEYALT / RockType.DAEYALT). */
+    DAEYALT(
+        level = 20,
+        experience = 10.0,
+        reward = Items.DAEYALT_ORE,
+        respawnDelay = 40,
+        varrockArmourAffected = -1,
+        lowChance = 50,
+        highChance = 130,
+        objectIds = arrayOf(Objs.DAEYALT_ROCKS),
+    ),
+    /** SPELER-20270102-43: the mine of Kennith's Concerns (2009scape SkillingResource.RUBIUM: level 46, 17.5 xp, back after 50-100 ticks; ADAPTED chance: coal's). */
+    RUBIUM(
+        level = 46,
+        experience = 17.5,
+        reward = Items.RUBIUM,
+        respawnDelay = 50,
+        varrockArmourAffected = -1,
+        lowChance = 16,
+        highChance = 100,
+        objectIds = arrayOf(Objs.RUBIUM_29746),
+    ),
+    /** SPELER-20270102-43: (667 Darkan Ore.BANE / RockType.BANE). */
+    BANE(
+        level = 77,
+        experience = 90.0,
+        reward = Items.BANE_ORE,
+        respawnDelay = 100,
+        varrockArmourAffected = -1,
+        lowChance = 2,
+        highChance = 25,
+        objectIds = arrayOf(Objs.BANE_ORE_ROCK, Objs.BANE_ORE_ROCK_61182, Objs.BANE_ORE_ROCK_61183),
+    ),
     COAL(
         level = 30,
         experience = 50.0,

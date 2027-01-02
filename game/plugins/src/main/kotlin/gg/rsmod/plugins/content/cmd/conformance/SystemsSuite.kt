@@ -558,9 +558,9 @@ object SystemsSuite : Conformance.Suite {
             val sounds = run.recording.of("HA", "msg").filter { it.cycle >= c0 && it.text.startsWith("SynthSoundMessage(sound=${Spellbooks.SWITCH_SOUND},") }
             run.check(
                 "poh",
-                "occult altar $current -> $target (option $slot): book + sound 3613 once",
+                "occult altar $current -> $target (option $slot): book + sound 3613",
                 "${a.getSpellbook()} sounds=${sounds.size}",
-                "OSRS LUNAR_CHANGE_SPELLBOOK 3613 (GELUID-SPELLBOOK-1812)" to "$target sounds=1",
+                "OSRS LUNAR_CHANGE_SPELLBOOK 3613 (GELUID-SPELLBOOK-1812)" to "$target sounds=${Spellbooks.SWITCH_SOUND_COPIES}",
             )
         }
     }

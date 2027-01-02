@@ -239,7 +239,7 @@ object PartyRoom {
     // The lever
 
     private fun pay(player: Player, price: Int): Boolean {
-        if (player.inventory.remove(Items.COINS_995, price, assureFullRemoval = true).hasSucceeded()) return true
+        if (player.takeCoins(price, assureFullRemoval = true).hasSucceeded()) return true
         player.message("You need ${"%,d".format(java.util.Locale.US, price)} coins for that.")
         return false
     }

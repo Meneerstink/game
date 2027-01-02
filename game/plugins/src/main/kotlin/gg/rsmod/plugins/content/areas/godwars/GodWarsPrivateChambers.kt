@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.godwars
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
@@ -116,7 +117,7 @@ object GodWarsPrivateChambers {
             return
         }
         player.attr[currentRoom] = map
-        player.inventory.remove(Items.COINS_995, RENT)
+        player.takeCoins(RENT)
         EcumenicalKey.pay(player, god, ESSENCE)
         player.timers[EXIT_CHECK] = 1
     }

@@ -33,6 +33,17 @@ object UnavailableNpcs {
         15857 to listOf("Trade", "Get bird"), 5424 to listOf("Tuxedo-time"),
         7867 to listOf("Catch"), // the pirate impling of Rocking Out
         5787 to listOf("Buy-sphere"), 6400 to listOf("Buy-sphere"),
+        // SPELER-20270102 (2-1-2027, the optall dump): the last npc options that did nothing. Every one belongs to a quest that is not in this world.
+        2345 to listOf("Prod"), 2346 to listOf("Prod"), 2347 to listOf("Prod"), 2348 to listOf("Prod"), // Sheep Herder
+        3472 to listOf("Board"), // the ogre boat of Zogre Flesh Eaters
+        1015 to listOf("Take"), 3112 to listOf("Pickpocket"), // the iron pickaxe, Sandy
+        6482 to listOf("Pickpocket"), 6483 to listOf("Pickpocket"), 6484 to listOf("Pickpocket"), 6485 to listOf("Pickpocket"),
+        6486 to listOf("Pickpocket"), 6487 to listOf("Pickpocket"), 2123 to listOf("Pickpocket"), 2125 to listOf("Pickpocket"),
+        1838 to listOf("Fire-into-rock"), 1214 to listOf("Pick"), 2795 to listOf("Sober-Up"), 1981 to listOf("Trade"),
+        7740 to listOf("Search"), 7742 to listOf("Pick-up", "Stroke"), 3077 to listOf("Search"),
+        14057 to listOf("Trade"), 14058 to listOf("Trade"), 14061 to listOf("Trade"), 14062 to listOf("Trade"), 14065 to listOf("Trade"), 14066 to listOf("Trade"),
+        5895 to listOf("Inspect"), 5896 to listOf("Inspect"), 5897 to listOf("Inspect"), 4433 to listOf("Pick-pocket"),
+        13620 to listOf("Claim-rewards", "Energise"), 2859 to listOf("Fish"), 7578 to listOf("Tuxedo-time"), 8074 to listOf("Information"),
     )
 
     val OPTIONS: Map<Int, List<String>> = MINIGAMES + PATCHES + OTHERS

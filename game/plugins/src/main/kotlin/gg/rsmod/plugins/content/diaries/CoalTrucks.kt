@@ -94,7 +94,7 @@ object CoalTrucks {
             return 0 to 0
         }
         var banked = 0
-        if (Diaries.claimed(player, Diary.KANDARIN) >= 4) {
+        if (Diaries.claimed(player, Diary.KANDARIN) >= 4 && !gg.rsmod.plugins.content.mechanics.pvp.BankSecurity.denyRemoteBanking(player)) {
             val used = bankedToday(player)
             val want = left.coerceAtMost(ELITE_BANK_PER_DAY - used)
             if (want > 0) {

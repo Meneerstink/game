@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.areas.mosleharmless
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.game.model.container.ItemContainer
 import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
@@ -71,7 +72,7 @@ object Patchy {
         if (!check.remove(Items.COINS_995, price).hasSucceeded()) return false
         for ((slot, item) in selection.originals) if (!check.remove(item.id, 1, beginSlot = slot).hasSucceeded()) return false
         for (id in outputs) if (!check.add(id).hasSucceeded()) return false
-        player.inventory.remove(Items.COINS_995, price)
+        player.takeCoins(price)
         for ((slot, item) in selection.originals) player.inventory.remove(item.id, 1, beginSlot = slot)
         for (id in outputs) player.inventory.add(id)
         return true

@@ -56,8 +56,9 @@ object PetMessages {
     val FREEZES = Line("{p} has FROZEN {e}! Nowhere to run!", "{p} has FROZEN you! Nowhere to run!")
     const val DEFEATED = "You DEFEATED {p}!"
     const val RECOVERED = "{p} is READY to fight again!"
-    const val TO_BACKPACK = "{p} is DEFEATED! Back in your backpack."
-    const val TO_PERDU = "{p} is DEFEATED! Your backpack is full: Perdu at the Grand Exchange has your pet."
+    const val TO_BANK = "{p} is DEFEATED! Your pet is in your bank."
+    const val TO_BACKPACK = "{p} is DEFEATED! Your bank is full: back in your backpack."
+    const val TO_PERDU = "{p} is DEFEATED! Your bank and backpack are full: Perdu at the Grand Exchange has your pet."
     const val SPECIAL_READY = "{p}'s special is READY! Click the special move bar."
     const val SPECIAL_WAIT = "{p}'s special is ready in {n} seconds."
     const val SPECIAL_NEXT = "{p}'s special comes with the next HIT!"
@@ -390,8 +391,18 @@ object PetMessages {
     fun lost(
         owner: Player,
         pet: FightingPet,
-        inBackpack: Boolean,
-    ) = owner.message(line(THEIRS, pet.petName, if (inBackpack) TO_BACKPACK else TO_PERDU))
+        went: Pets.Award,
+    ) = owner.message(
+        line(
+            THEIRS,
+            pet.petName,
+            when (went) {
+                Pets.Award.BANK -> TO_BANK
+                Pets.Award.BACKPACK -> TO_BACKPACK
+                else -> TO_PERDU
+            },
+        ),
+    )
 
     /** What the Photo Studio takes pictures of: [you] = the owner's chatbox, [opponent] = that of the player he fights, both in the order of a fight. */
     class Examples(
@@ -417,7 +428,7 @@ object PetMessages {
         val you = fight.mapNotNull { (line, n) -> line.ours?.let { line(OURS, pet.petName, fill(it, EXAMPLE_ENEMY, n)) } }
         val opponent = fight.mapNotNull { (line, n) -> line.theirs?.let { line(THEIRS, his(owner, pet), fill(it, "", n)) } }
         return Examples(
-            you + listOfNotNull(line(GOOD, pet.petName, fill(REFUSES, "", BarrowsPets.REFUSE_HEAL)).takeIf { pet == UniquePet.SCRAP }) + line(THEIRS, pet.petName, TO_BACKPACK) + line(GOOD, pet.petName, RECOVERED),
+            you + listOfNotNull(line(GOOD, pet.petName, fill(REFUSES, "", BarrowsPets.REFUSE_HEAL)).takeIf { pet == UniquePet.SCRAP }) + line(THEIRS, pet.petName, TO_BANK) + line(GOOD, pet.petName, RECOVERED),
             opponent + line(GOOD, his(owner, pet), DEFEATED),
             BarrowsPetTalk.examineOf(pet),
         )

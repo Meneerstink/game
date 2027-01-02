@@ -57,4 +57,21 @@ class FeroxWorldMapToolTests {
             library.close()
         }
     }
+
+    @Test
+    fun `the swamp water of Ver Sinhaza becomes the sea of the map and nothing else changes`() {
+        // One square: a plain sea tile (long form), a shaped one with an object, and a grass tile whose underlay happens to be 162.
+        val tiles = java.io.ByteArrayOutputStream()
+        fun put(vararg bytes: Int) = bytes.forEach { tiles.write(it) }
+        put(1, 72, 1, 11) // floor lists: underlay 72, overlay 11
+        put(0, 58, 50)
+        put(63 shl 2 or 2, 162, 162)
+        put(1 or 8 or 0x10, 162, 162, 0, 1, 162, 162, 162)
+        put(63 shl 2, 162)
+        repeat(64 * 64 - 3) { put(62 shl 2) }
+        val before = tiles.toByteArray()
+        val after = PlateauWorldMapTool.blueSea(before)
+        assertEquals(listOf(8, 12), before.indices.filter { before[it] != after[it] })
+        assertEquals(listOf(112, 112), listOf(after[8], after[12]).map { it.toInt() and 0xFF })
+    }
 }

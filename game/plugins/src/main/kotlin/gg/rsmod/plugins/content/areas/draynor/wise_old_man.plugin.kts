@@ -52,8 +52,7 @@ suspend fun purchaseCape(it: QueueTask) {
         it.chatPlayer("I don't seem to have enough coins with", "me at this time")
         return
     }
-    if (it.player.inventory
-            .remove(Item(Items.COINS_995, 99000))
+    if (it.player.takeCoins(99000)
             .hasSucceeded()
     ) {
         it.player.inventory.add(Items.QUEST_POINT_CAPE)

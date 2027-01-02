@@ -40,7 +40,7 @@ on_world_init {
                     if (PlayerHouse.isInHouse(player)) return@on_enter_region
                     if (id == MimicEncounter.BOX_OF_DELIGHTS && !MimicEncounter.inArena(player)) return@on_enter_region
                     player.unlockSong(music.index)
-                    if (playlistActive(player)) return@on_enter_region
+                    if (playerChoosesMusic(player)) return@on_enter_region
                     val shuffled = service.shuffleOf(area.region)
                     if (shuffled.isNotEmpty()) {
                         // A place with a shuffle (Karuulm): the first of its tracks picks one, and a track of the same shuffle plays on.
@@ -58,7 +58,7 @@ on_world_init {
                         if (PlayerHouse.isInHouse(player)) return@on_enter_simple_polygon_area
                         if (id == MimicEncounter.BOX_OF_DELIGHTS && !MimicEncounter.inArena(player)) return@on_enter_simple_polygon_area
                         player.unlockSong(music.index)
-                        if (playlistActive(player)) return@on_enter_simple_polygon_area
+                        if (playerChoosesMusic(player)) return@on_enter_simple_polygon_area
 
                         player.playSong(id, name)
                     }
@@ -66,6 +66,31 @@ on_world_init {
             }
         }
     }
+}
+
+/**
+ * SPELER-20270102-22 (owner: "music playlist shuffle off shuffle on lijkt niks te doen... elke keer als ik andere area bezoek start
+ * geforceerd die area song"): the 667 tab has a playlist switch and a shuffle switch. Shuffle without a playlist did nothing. OSRS Wiki
+ * "Music Player": Area Mode plays the songs of the current area; "Shuffle Mode, playing songs randomly", picked from what the player has
+ * unlocked. So: shuffle on = random unlocked songs and no area music (with a playlist on: random from the playlist, as before).
+ */
+fun shuffleActive(p: gg.rsmod.game.model.entity.Player): Boolean =
+    !playlistActive(p) && p.getVarbit(PLAYLIST_SHUFFLE_ENABLED) == 1 && unlockedSongs(p).isNotEmpty()
+
+/** True when the area the player walks into does not decide what plays. */
+fun playerChoosesMusic(p: gg.rsmod.game.model.entity.Player): Boolean = playlistActive(p) || shuffleActive(p)
+
+fun unlockedSongs(p: gg.rsmod.game.model.entity.Player): List<Int> =
+    Playlist.unlocked(world.getService(RegionMusicService::class.java)?.musicTrackList.orEmpty()) { p.getVarp(it) }
+
+fun playRandomUnlocked(p: gg.rsmod.game.model.entity.Player) {
+    val index = Playlist.pickOther(unlockedSongs(p), p.getVarbit(Varbits.CURRENT_SONG_INDEX)) { world.random(it - 1) } ?: return
+    p.playSong(getTrackIdFromIndex(index), getTrackNameFromIndex(index))
+}
+
+fun playAreaMusic(p: gg.rsmod.game.model.entity.Player) {
+    val index = world.getService(RegionMusicService::class.java)?.tracksAt(p).orEmpty().randomOrNull()?.index ?: return
+    p.playSong(getTrackIdFromIndex(index), getTrackNameFromIndex(index))
 }
 
 on_button(187, 1) {
@@ -106,6 +131,9 @@ on_button(187, 10) {
     val index =
         if (playlistActive(player)) {
             songs.first()
+        } else if (shuffleActive(player)) {
+            playRandomUnlocked(player)
+            return@on_button
         } else {
             world.getService(RegionMusicService::class.java)?.tracksAt(player).orEmpty().randomOrNull()?.index ?: return@on_button
         }
@@ -114,6 +142,10 @@ on_button(187, 10) {
 
 on_button(187, 13) {
     player.togglePlaylistShuffle()
+    // With a playlist playing the switch only changes the order of what comes next; without one it changes what plays now.
+    if (!playlistActive(player)) {
+        if (shuffleActive(player)) playRandomUnlocked(player) else playAreaMusic(player)
+    }
 }
 
 on_component_to_component_item_swap(187, 9, 187, 9) {
@@ -157,6 +189,10 @@ on_song_end {
         // CLUE/04: the Mimic arena is an instance too - keep Box of Delights playing while the player is inside.
         if (gg.rsmod.plugins.content.areas.watson.MimicEncounter.inArena(player)) {
             gg.rsmod.plugins.content.areas.watson.MimicEncounter.playMusic(player)
+            return@on_song_end
+        }
+        if (shuffleActive(player)) {
+            playRandomUnlocked(player)
             return@on_song_end
         }
         // If the playlist is off, find out if we're in any region / area that has any associated songs and play a

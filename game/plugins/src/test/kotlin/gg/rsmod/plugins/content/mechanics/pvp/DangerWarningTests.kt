@@ -76,6 +76,27 @@ class DangerWarningTests {
     }
 
     @Test
+    fun `a quest trip asks only from safe to dangerous, until its own switch is off`() {
+        val p = player(enabled = false)
+        assertTrue(DangerWarning.asksQuestTravel(p, safe, dangerous), "on by default, apart from the general warning")
+        assertFalse(DangerWarning.asksQuestTravel(p, dangerous, dangerous), "already in a Dangerous area")
+        assertFalse(DangerWarning.asksQuestTravel(p, dangerous, safe))
+        DangerWarning.setQuestActive(p, false)
+        assertFalse(DangerWarning.asksQuestTravel(p, safe, dangerous))
+        DangerWarning.setActive(p, true)
+        assertTrue(DangerWarning.asksQuestTravel(p, safe, dangerous), "`warnings` and the Doomsayer bring it back")
+    }
+
+    @Test
+    fun `no deposit box and no banking from afar in a dangerous area`() {
+        val p = player()
+        every { p.tile } returns dangerous
+        assertTrue(BankSecurity.denyRemoteBanking(p))
+        every { p.tile } returns safe
+        assertFalse(BankSecurity.denyRemoteBanking(p))
+    }
+
+    @Test
     fun `bots and players still logging in are never held back`() {
         val bot = player()
         every { bot.entityType } returns EntityType.PLAYER

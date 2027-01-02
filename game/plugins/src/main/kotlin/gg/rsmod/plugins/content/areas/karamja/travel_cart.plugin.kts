@@ -67,7 +67,7 @@ suspend fun board(task: QueueTask, cart: Cart, offer: Boolean) {
     }
     // Deadman: non-teleport transport opens the 7-second timer first; the fare is taken only when the ride starts.
     gg.rsmod.plugins.content.mechanics.pvp.DeadmanTimerGate.requestRoute(player, gg.rsmod.plugins.content.mechanics.pvp.SevenSecondAction.Kind.TRANSPORT) {
-        if (fare == 0 || player.inventory.remove(Items.COINS_995, fare, assureFullRemoval = true).hasSucceeded()) ride(player, cart, offer)
+        if (fare == 0 || player.takeCoins(fare, assureFullRemoval = true).hasSucceeded()) ride(player, cart, offer)
     }
 }
 

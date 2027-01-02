@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.npcs
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.game.model.entity.Npc
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.cfg.FacialExpression
@@ -58,7 +59,7 @@ object ServiceDialogues {
             player.message("You don't have enough inventory space.")
             return false
         }
-        player.inventory.remove(Items.COINS_995, cost)
+        player.takeCoins(cost)
         player.inventory.add(item)
         return true
     }

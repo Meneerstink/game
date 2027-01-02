@@ -38,7 +38,7 @@ on_npc_option(npc = Npcs.CANDLE_SELLER, option = "talk-to") {
         when (options("Yes please.", "One thousand gold?!", "No thanks, I'd rather curse the darkness.")) {
             FIRST_OPTION -> {
                 chatPlayer("Yes please.")
-                if (player.inventory.remove(Items.COINS_995, 1000, assureFullRemoval = true).hasSucceeded()) {
+                if (player.takeCoins(1000, assureFullRemoval = true).hasSucceeded()) {
                     giveOrDrop(player, Item(Items.LIT_CANDLE))
                     chatNpc("Here you go then.")
                     chatNpc(

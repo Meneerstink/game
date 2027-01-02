@@ -47,7 +47,7 @@ object RevenantCaveFee {
     fun pay(player: Player): Boolean {
         if (available(player) < FEE) return false
         val fromInventory = minOf(FEE, player.inventory.getItemCount(Items.COINS_995))
-        if (fromInventory > 0) player.inventory.remove(Item(Items.COINS_995, fromInventory), assureFullRemoval = true)
+        if (fromInventory > 0) player.takeCoins(fromInventory, assureFullRemoval = true)
         val left = FEE - fromInventory
         if (left > 0) player.bank.remove(Item(Items.COINS_995, left), assureFullRemoval = true)
         player.attr[PAID] = true

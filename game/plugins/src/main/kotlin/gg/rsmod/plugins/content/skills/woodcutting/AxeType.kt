@@ -2,6 +2,7 @@ package gg.rsmod.plugins.content.skills.woodcutting
 
 import gg.rsmod.plugins.api.cfg.Anims
 import gg.rsmod.plugins.api.cfg.Items
+import gg.rsmod.plugins.content.skills.ToolSwings
 
 /**
  * @author Tom <rspsmods@gmail.com>
@@ -59,17 +60,17 @@ enum class AxeType(
         ivyAnimation = Anims.IVY_INFERNO_ADZE,
         ratio = 3.75),
     // OSRS-IMPORT casket-weapons-tools (OSRS Wiki): the gilded axe "is a cosmetic variant of the rune axe" (41 Woodcutting to chop); the
-    // 3rd Age axe "shares the same cutting speed, special attack, and stats as a dragon axe" (61 Woodcutting). ADAPTED: the 667 rune /
-    // dragon hatchet animations (the OSRS animations are not imported).
+    // 3rd Age axe "shares the same cutting speed, special attack, and stats as a dragon axe" (61 Woodcutting). They
+    // swing like the 667 rune / dragon hatchet, with the axe itself in hand (ToolSwings).
     GILDED(item = Items.GILDED_AXE,
         level = 41,
-        animation = Anims.CHOP_RUNE_HATCHET,
-        ivyAnimation = Anims.IVY_RUNE_HATCHET,
+        animation = ToolSwings.CHOP_GILDED,
+        ivyAnimation = ToolSwings.IVY_GILDED,
         ratio = 3.5),
     THIRD_AGE(item = Items.THIRDAGE_AXE,
         level = 61,
-        animation = Anims.CHOP_DRAGON_HATCHET,
-        ivyAnimation = Anims.IVY_DRAGON_HATCHET,
+        animation = ToolSwings.CHOP_THIRD_AGE,
+        ivyAnimation = ToolSwings.IVY_THIRD_AGE,
         ratio = 3.75),
     ;
 

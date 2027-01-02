@@ -262,6 +262,7 @@ object Woodcutting {
     /** Evil tree magic: with a full inventory the logs go to the bank, while there is room for them. */
     private fun banksLogs(player: Player, tree: TreeType): Boolean =
         tree.log != -1 && gg.rsmod.plugins.content.activity.evil_tree.EvilTreeRewards.hasMagic(player) &&
+            !gg.rsmod.plugins.content.mechanics.pvp.AreaState.isDangerous(player.tile) &&
             (player.bank.contains(tree.log) || player.bank.freeSlotCount > 0)
 
     private fun canChop(

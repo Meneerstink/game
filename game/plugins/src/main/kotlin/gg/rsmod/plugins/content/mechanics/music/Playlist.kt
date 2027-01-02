@@ -20,6 +20,22 @@ object Playlist {
         slots: List<Int>,
     ): Boolean = enabled && songs(slots).isNotEmpty()
 
+    /** The track indexes whose unlock bit is set. Tracks without an unlock varp never show in the tab, so they are not picked. */
+    fun unlocked(
+        tracks: List<RegionMusicService.MusicTrack>,
+        varp: (Int) -> Int,
+    ): List<Int> = tracks.filter { it.varp >= 0 && varp(it.varp) ushr it.bitNum and 1 == 1 }.map { it.index }
+
+    /** A random one of [songs], not [playing] again unless it is the only one; null when there are none. */
+    fun pickOther(
+        songs: List<Int>,
+        playing: Int,
+        random: (Int) -> Int,
+    ): Int? {
+        val others = songs.filter { it != playing }.ifEmpty { songs }
+        return if (others.isEmpty()) null else others[random(others.size)]
+    }
+
     /** The song after [finished], wrapping to the first; the first one when [finished] is not in the list. */
     fun next(
         songs: List<Int>,

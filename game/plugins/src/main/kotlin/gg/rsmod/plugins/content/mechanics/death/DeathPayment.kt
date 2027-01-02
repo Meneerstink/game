@@ -1,5 +1,6 @@
 package gg.rsmod.plugins.content.mechanics.death
 
+import gg.rsmod.plugins.api.ext.takeCoins
 import gg.rsmod.game.model.attr.DEATH_COFFER_ATTR
 import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.item.Item
@@ -35,7 +36,7 @@ object DeathPayment {
         }
         val fromInventory = minOf(left, player.inventory.getItemCount(Items.COINS_995).toLong()).toInt()
         if (fromInventory > 0) {
-            player.inventory.remove(Item(Items.COINS_995, fromInventory), assureFullRemoval = true)
+            player.takeCoins(fromInventory, assureFullRemoval = true)
             left -= fromInventory
         }
         if (left > 0) {

@@ -91,7 +91,7 @@ fun cureYakHide(
     val amount = minOf(wanted, hides)
     if (player.inventory.getItemCount(Items.COINS_995) < amount * 5) return "You don't have enough gold to pay me!"
     player.inventory.remove(Items.YAKHIDE, amount)
-    player.inventory.remove(Items.COINS_995, amount * 5)
+    player.takeCoins(amount * 5)
     player.inventory.add(Items.CURED_YAKHIDE, amount)
     return "There you go."
 }

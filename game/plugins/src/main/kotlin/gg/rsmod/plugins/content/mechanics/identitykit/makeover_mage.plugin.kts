@@ -219,8 +219,7 @@ suspend fun purchaseAmulet(it: QueueTask) {
         when (it.options("Sure, here you go.", "No way! That's far too expensive.")) {
             1 -> {
                 it.chatPlayer("Sure, here you go.")
-                if (it.player.inventory
-                        .remove(Items.COINS_995, 100)
+                if (it.player.takeCoins(100)
                         .hasSucceeded()
                 ) {
                     giveOrDrop(it.player, Item(Items.YIN_YANG_AMULET))

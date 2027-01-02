@@ -74,11 +74,10 @@ on_command("warnings") {
     player.message("Dangerous-area warnings are turned on.")
 }
 
-fun sendDontAsk(player: Player) {
+fun sendDontAsk(player: Player, on: Boolean = DangerWarning.isActive(player)) {
     val osrs = DangerWarning.osrs
     if (osrs != null) {
         // [proc,cws_set_toggle] 1439: warning_icons,1 + "Disable warning" while the warning is on, ,2 + "Enable warning" when off.
-        val on = DangerWarning.isActive(player)
         player.setComponentHidden(osrs, DangerWarning.OSRS_TOGGLE, false)
         player.setComponentHidden(osrs, DangerWarning.OSRS_TOGGLE_ON, !on)
         player.setComponentHidden(osrs, DangerWarning.OSRS_TOGGLE_OFF, on)
@@ -92,7 +91,7 @@ fun sendDontAsk(player: Player) {
     player.setComponentText(
         DangerWarning.INTERFACE_ID,
         DangerWarning.DONT_ASK_TEXT,
-        if (DangerWarning.isActive(player)) "Don't show interface warnings again" else "Warnings off - click to keep them on",
+        if (on) "Don't show interface warnings again" else "Warnings off - click to keep them on",
     )
 }
 
@@ -134,15 +133,18 @@ suspend fun confirmDanger(task: QueueTask, text: String, destination: Tile): Boo
     val player = task.player
     val ui = DangerWarning.ui
     openWarning(player, text, destination)
-    if (DangerWarning.osrs != null) {
-        player.setComponentHidden(ui, DangerWarning.OSRS_TOGGLE, true)
-    } else {
-        player.setComponentHidden(ui, DangerWarning.DONT_ASK, true)
-    }
+    sendDontAsk(player, DangerWarning.isQuestActive(player))
     task.terminateAction = { player.closeInterface(ui) }
-    task.waitReturnValue()
-    val msg = task.requestReturnValue as? ResumePauseButtonMessage
-    player.closeInterface(ui)
-    task.terminateAction = null
-    return msg != null && msg.interfaceId == ui && DangerWarning.isEnter(msg.component)
+    while (true) {
+        task.waitReturnValue()
+        val msg = task.requestReturnValue as? ResumePauseButtonMessage
+        if (msg != null && msg.interfaceId == ui && DangerWarning.isToggle(msg.component)) {
+            DangerWarning.setQuestActive(player, !DangerWarning.isQuestActive(player))
+            sendDontAsk(player, DangerWarning.isQuestActive(player))
+            continue
+        }
+        player.closeInterface(ui)
+        task.terminateAction = null
+        return msg != null && msg.interfaceId == ui && DangerWarning.isEnter(msg.component)
+    }
 }

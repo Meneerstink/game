@@ -386,7 +386,7 @@ suspend fun QueueTask.lawTalismanReclaim(): Boolean {
         chatNpc("You do not have 1,000 coins.", facialExpression = FacialExpression.SAD)
         return true
     }
-    player.inventory.remove(Items.COINS_995, 1_000)
+    player.takeCoins(1_000)
     FoundationRewards.grant(player, Items.LAW_TALISMAN, 1)
     chatNpc("Here you go. Keep it safe this time.", facialExpression = FacialExpression.HAPPY)
     return true

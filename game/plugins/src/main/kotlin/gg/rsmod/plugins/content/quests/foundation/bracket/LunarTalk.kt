@@ -439,7 +439,7 @@ object LunarTalk : QuestTranscript.Hooks {
         val hides = player.inventory.getItemCount(Items.SUQAH_HIDE)
         val cost = tanCost(player)
         if (hides == 0) return player.message("You have no Suqah hides for Rimae to tan.")
-        if (player.inventory.remove(Items.COINS_995, cost, assureFullRemoval = true).hasFailed()) return player.message("Rimae needs $cost coins to tan $hides hide${if (hides == 1) "" else "s"}.")
+        if (player.takeCoins(cost, assureFullRemoval = true).hasFailed()) return player.message("Rimae needs $cost coins to tan $hides hide${if (hides == 1) "" else "s"}.")
         player.inventory.remove(Items.SUQAH_HIDE, hides)
         player.inventory.add(Items.SUQAH_LEATHER, hides)
     }

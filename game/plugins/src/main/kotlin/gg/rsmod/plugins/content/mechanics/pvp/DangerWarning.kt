@@ -85,15 +85,30 @@ object DangerWarning {
     /**
      * The one gate of every quest move (Quest Tutor and short-quest teleports, quest boat and glider trips, a fight's
      * return trip): true when [destination] is Safe, or Dangerous and the player clicked "Enter". A confirmed move then
-     * passes the movement gate once and follows the normal Deadman rules. The general warning's on/off switch and its
-     * "don't show again" row do not apply here.
+     * passes the movement gate once and follows the normal Deadman rules.
+     *
+     * Owner 2027-01-02 (SPELER-20270102-44): "de melding alleen bij safe naar dangerous. en waar is t vinkje hier om uit te
+     * zetten" - a player who already stands in a Dangerous area is not asked, and the window's own switch turns this
+     * question off ([QUEST_OFF], saved). It starts on, apart from the general warning that starts off.
      */
     suspend fun confirmQuestTravel(task: QueueTask, destination: Tile): Boolean {
-        if (!AreaState.isDangerous(destination)) return true
+        if (!asksQuestTravel(task.player, task.player.tile, destination)) return true
         val ask = confirm ?: return true
         if (!ask(task, QUEST_TEXT, destination)) return false
         allowNextCrossing(task.player)
         return true
+    }
+
+    /** The player switched the quest-travel question off in its own window; `warnings` and the Doomsayer bring it back. */
+    val QUEST_OFF = AttributeKey<Boolean>("quest_danger_warning_off")
+
+    fun asksQuestTravel(player: Player, from: Tile, destination: Tile): Boolean =
+        AreaState.isDangerous(destination) && !AreaState.isDangerous(from) && isQuestActive(player)
+
+    fun isQuestActive(player: Player): Boolean = player.attr[QUEST_OFF] != true
+
+    fun setQuestActive(player: Player, active: Boolean) {
+        if (active) player.attr.remove(QUEST_OFF) else player.attr[QUEST_OFF] = true
     }
 
     fun isActive(player: Player): Boolean = player.attr[ENABLED] == true
@@ -104,6 +119,7 @@ object DangerWarning {
     ) {
         if (active) {
             player.attr[ENABLED] = true
+            setQuestActive(player, true)
             player.attr.remove(gg.rsmod.plugins.content.areas.home.FeroxExitWarning.NO_WARNING)
         } else {
             player.attr.remove(ENABLED)

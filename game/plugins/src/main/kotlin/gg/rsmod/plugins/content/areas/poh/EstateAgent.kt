@@ -109,7 +109,7 @@ object EstateAgent {
             task.chatNpc("Your house has been redecorated.", facialExpression = FacialExpression.HAPPY)
             return true
         }
-        if (style.cost > 0 && player.inventory.remove(Items.COINS_995, style.cost, assureFullRemoval = true).hasFailed()) {
+        if (style.cost > 0 && player.takeCoins(style.cost, assureFullRemoval = true).hasFailed()) {
             task.chatNpc("Hmph. Come back when you have ${coins(style.cost)} coins.")
             return false
         }
@@ -135,7 +135,7 @@ object EstateAgent {
             player.skills.getMaxLevel(Skills.CONSTRUCTION) < town.level ->
                 task.chatNpc("I'm afraid you don't have a high enough Construction level to move there. You need to have level ${town.level}.")
             PlayerHouse.locationOf(player) == town -> task.chatNpc("Your house is already there!")
-            player.inventory.remove(Items.COINS_995, town.cost, assureFullRemoval = true).hasFailed() ->
+            player.takeCoins(town.cost, assureFullRemoval = true).hasFailed() ->
                 task.chatNpc("Hmph. Come back when you have ${coins(town.cost)} coins.")
             else -> {
                 player.attr[PlayerHouse.LOCATION_ATTR] = town.ordinal

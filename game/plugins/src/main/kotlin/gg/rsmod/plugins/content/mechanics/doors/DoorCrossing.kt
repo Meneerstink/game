@@ -152,6 +152,72 @@ object DoorCrossing {
         }
     }
 
+    /**
+     * The open form of the free-standing doors (shape 10) that have one in the 667 cache: the nameless loc after the door, a second model
+     * of the same door without options.
+     */
+    val FREE_STANDING_OPEN: Map<Int, Int> =
+        mapOf(
+            6545 to 6546, 6547 to 6548, // Pyramid entrance (Jaldraocht)
+            6553 to 6554, 6555 to 6556, // doorways inside the same pyramid
+            22945 to 22946, // bone door, Dorgesh-Kaan mine side
+            34947 to 34948, // solid bronze door
+            40907 to 40908, // old battered door
+            57057 to 57058, // door, 1947,5843
+        )
+
+    /**
+     * SPELER-20270102-24 (owner: "pyramid entrance character noclipt er door heen . zijn er meer deuren die deze issue hebben"): a door
+     * that is no wall loc only made its sound and stayed shut while the player walked through it. It now shows its open form
+     * ([FREE_STANDING_OPEN]) while he crosses, both leaves of a pair; a door without one is gone for that moment ([removeFor], as Void
+     * does for such doors), and stands shut again after it.
+     */
+    fun showOpenFor(
+        player: gg.rsmod.game.model.entity.Player,
+        door: GameObject,
+        ticks: Int = 2,
+    ) {
+        val world = player.world
+        val type = ObjectType.values().firstOrNull { it.value == door.type }
+        val leaves =
+            listOf(door) +
+                if (type == null) {
+                    emptyList()
+                } else {
+                    Direction.NESW.mapNotNull { world.getObject(door.tile.step(it), type) }
+                        .filter { it.rot == door.rot && kotlin.math.abs(it.id - door.id) <= 2 && (it.id in FREE_STANDING_OPEN) == (door.id in FREE_STANDING_OPEN) && sameName(world, it, door) }
+                }
+        player.playSound(Sfx.DOOR_OPEN)
+        leaves.forEach { leaf ->
+            val openedId = FREE_STANDING_OPEN[leaf.id]
+            if (openedId == null) {
+                removeFor(world, leaf, ticks)
+                return@forEach
+            }
+            val open = gg.rsmod.game.model.entity.DynamicObject(id = openedId, type = leaf.type, rot = leaf.rot, tile = Tile(leaf.tile))
+            world.remove(leaf)
+            world.spawn(open)
+            world.queue {
+                wait(ticks + 1)
+                world.remove(open)
+                world.spawn(gg.rsmod.game.model.entity.DynamicObject(leaf))
+            }
+        }
+        world.queue {
+            wait(ticks + 1)
+            world.spawn(gg.rsmod.game.model.entity.AreaSound(tile = Tile(door.tile), id = Sfx.DOOR_CLOSE, radius = 5, volume = 1))
+        }
+    }
+
+    private fun sameName(
+        world: gg.rsmod.game.model.World,
+        a: GameObject,
+        b: GameObject,
+    ): Boolean {
+        fun name(o: GameObject) = world.definitions.getNullable(gg.rsmod.game.fs.def.ObjectDef::class.java, o.id)?.name
+        return name(a) == name(b)
+    }
+
     /** Void `GameObject.remove(ticks)`: [door] is gone for [ticks] (the doorway shows open), then the same loc is back. */
     fun removeFor(
         world: gg.rsmod.game.model.World,

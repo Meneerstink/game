@@ -74,7 +74,7 @@ object Falconry {
         if (p.equipment[EquipmentType.WEAPON.id] != null || p.equipment[EquipmentType.SHIELD.id] != null || p.equipment[EquipmentType.GLOVES.id] != null) {
             return "Sorry, free your hands, weapon, and shield slot first."
         }
-        if (!p.inventory.remove(Items.COINS_995, COST, assureFullRemoval = true).hasSucceeded()) return "You need $COST coins to borrow a falcon."
+        if (!p.takeCoins(COST, assureFullRemoval = true).hasSucceeded()) return "You need $COST coins to borrow a falcon."
         p.equipment[EquipmentType.WEAPON.id] = Item(GLOVE_FALCON)
         p.timers[AREA_TIMER] = 3
         return "You give Matthias $COST coins and he hands you a falcon."

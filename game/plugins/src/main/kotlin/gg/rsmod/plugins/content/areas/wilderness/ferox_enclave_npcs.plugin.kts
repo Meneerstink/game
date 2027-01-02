@@ -251,7 +251,7 @@ on_npc_option(npc = Npcs.CAMARST, option = "talk-to") {
                     chatNpc("No worries, there's a bank just around the corner if you want to grab some coin.", wrap = true)
                 } else {
                     chatPlayer("Sure, I'll take a beer.", wrap = true)
-                    if (player.inventory.remove(Items.COINS_995, 2, assureFullRemoval = true).hasSucceeded()) {
+                    if (player.takeCoins(2, assureFullRemoval = true).hasSucceeded()) {
                         giveOrDrop(player, Item(Items.BEER))
                     }
                 }

@@ -19,8 +19,7 @@ suspend fun bartenderDialogue(it: QueueTask) {
             it.chatPlayer("A glass of your finest ale please.")
             it.chatNpc("No problemo. That'll be 2 coins.")
             if (it.player.inventory.hasFreeSpace()) {
-                if (it.player.inventory
-                        .remove(Items.COINS_995, 2)
+                if (it.player.takeCoins(2)
                         .hasSucceeded()
                 ) {
                     it.player.inventory.add(Items.BEER)
