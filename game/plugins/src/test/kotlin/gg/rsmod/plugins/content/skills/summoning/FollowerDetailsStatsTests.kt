@@ -245,8 +245,11 @@ class FollowerDetailsStatsTests {
     @Test
     fun `v5 a battle pet shows the time to his special and then the tick`() {
         mount(*v5)
+        val dir = java.io.File("../../data/cfg/pets")
+        Pets.load(java.io.File(dir, "pets.tsv"), java.io.File(dir, "pet_tiers.tsv"), java.io.File(dir, "pets_667.tsv"))
+        val ahrim = BarrowsPets.Brother.AHRIM.variant!!.npc
         val pet = mockk<Npc>()
-        every { pet.id } returns BarrowsPets.Brother.AHRIM.variant!!.npc
+        every { pet.id } returns ahrim
         every { pet.getMaximumLifepoints() } returns 290
         every { pet.getCurrentLifepoints() } returns 290
         io.mockk.mockkObject(BarrowsPets)
