@@ -88,6 +88,25 @@ object BankSecurity {
         return now - last < COMBAT_DEPOSIT_BLOCK_TICKS
     }
 
+    const val REMOTE_BANKING_MESSAGE = "You can't send items to your bank from a Dangerous area."
+    const val DEPOSIT_BOX_MESSAGE = "You can't use a deposit box in a Dangerous area."
+
+    /**
+     * Owner 2027-01-02 (SPELER-20270102-32, -40): "bank despoit box in dangerous zones overal uitschakelen met chatmelding" and "elke
+     * manier om je items te banken in een dangerous zone". Every way to put items away without standing in a bank goes through here:
+     * the deposit boxes and their look-alikes, and everything that sends an item to the bank from afar. A real bank (booth, chest or
+     * banker) stays open as in OSRS Deadman, where a skulled player has nowhere else to go ("has to utilise banks that are not in
+     * safe-zones").
+     */
+    fun denyRemoteBanking(
+        player: Player,
+        message: String = REMOTE_BANKING_MESSAGE,
+    ): Boolean {
+        if (!AreaState.isDangerous(player.zoneTile())) return false
+        player.message(message)
+        return true
+    }
+
     fun denyBank(player: Player): Boolean {
         if (!isBankBlocked(player)) return false
         player.message(CityGuards.GREETING.format(player.username))

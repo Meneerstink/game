@@ -352,7 +352,7 @@ object AreaState {
         // sandbox, so a matched pair bypasses both the safe-zone gate and the level-range gate -
         // the same exemption the safe-zone gate already had.
         return (isPvpAllowed(attacker.zoneTile(), home) && isPvpAllowed(target.zoneTile(), home) && isWithinCombatLevelRange(attacker, target)) ||
-            PracticePvp.areMatched(attacker, target)
+            PracticePvp.areMatched(attacker, target) || gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules.areOpponents(attacker, target)
     }
 
     /**
@@ -368,6 +368,6 @@ object AreaState {
         if (BeginnerProtection.isProtected(dead) || BeginnerProtection.isProtected(target)) return false
         val home = dead.world.gameContext.home
         return (isPvpAllowed(dead.zoneTile(), home) && isPvpAllowed(target.zoneTile(), home) && isWithinCombatLevelRange(dead, target)) ||
-            PracticePvp.areMatched(dead, target)
+            PracticePvp.areMatched(dead, target) || gg.rsmod.plugins.content.activity.duel_arena.DuelArenaRules.areOpponents(dead, target)
     }
 }

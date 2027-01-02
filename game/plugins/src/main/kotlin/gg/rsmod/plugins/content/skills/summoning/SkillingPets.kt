@@ -76,6 +76,8 @@ object SkillingPets {
             // ADAPTED: the RS2 concentrated deposits yield coal / gold, so they take the coal / gold rocks' chance.
             RockType.CONCENTRATED_COAL to 290_640, RockType.CONCENTRATED_GOLD to 296_640,
             RockType.LOVAKITE to 245_562, RockType.VOLCANIC_SULPHUR to 710_000,
+            // ADAPTED (no OSRS rate for these 667 rocks): the chance of the ore nearest in level.
+            RockType.DAEYALT to 741_600, RockType.RUBIUM to 290_640, RockType.BANE to 59_328,
         )
 
     // ---- Beaver (Woodcutting): "Beaver#Drop rates", rolled "when successfully chopping a tree and receiving a log". Ivy gives no log.

@@ -604,19 +604,25 @@ object Pets {
     }
 
     /**
-     * BARROWS-PETS-2512: the pet that is out was defeated. Its item goes back into the backpack (true), or it waits at Perdu like any
-     * lost pet (false). The npc is not removed here: its own death does that, after the death animation.
+     * BARROWS-PETS-2512: the pet that is out was defeated. SPELER-20270102-49 (owner 2027-01-02: "moet je basttle pet naar de bank gaan
+     * als tie dood is"): its item goes to the bank; a full bank leaves it in the backpack, and with no room there either it waits at Perdu
+     * like any lost pet. The npc is not removed here: its own death does that, after the death animation.
      */
-    fun defeated(player: Player): Boolean {
-        val item = itemOf(player) ?: return false
+    fun defeated(player: Player): Award {
+        val item = itemOf(player) ?: return Award.LOST
         FamiliarInventory.close(player)
         player.attr.remove(PET_ATTR)
         player.attr.remove(PET_ITEM_ATTR)
         variantOfItem(item)?.let { recordOwned(player, listOf(it.pet)) }
         val shown = variantOfItem(item)?.let { shownItem(player, it) } ?: item
-        val back = player.inventory.hasSpace && player.inventory.add(shown, 1, assureFullInsertion = true).hasSucceeded()
+        val went =
+            when {
+                player.bank.add(shown, 1, assureFullInsertion = true).hasSucceeded() -> Award.BANK
+                player.inventory.hasSpace && player.inventory.add(shown, 1, assureFullInsertion = true).hasSucceeded() -> Award.BACKPACK
+                else -> Award.LOST
+            }
         Familiar.updateHud(player)
-        return back
+        return went
     }
 
     /**

@@ -53,6 +53,9 @@ object DuelArenaRules {
         match.takeAmmo(player).forEach { gg.rsmod.plugins.api.ext.giveOrDrop(player, it) }
     }
 
+    /** The two players of one running duel: they fight each other inside the safe Duel Arena, whatever their combat levels. */
+    fun areOpponents(a: Player, b: Player): Boolean = a !== b && fighting(a)?.let { it.other(a) === b && fighting(b) === it } == true
+
     fun fighting(player: Player): DuelArenaMatch? = player.getDuelMatch()?.takeIf { it.stage == DuelStage.FIGHTING }
 
     /** [gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions] rule for players in a duel. */
