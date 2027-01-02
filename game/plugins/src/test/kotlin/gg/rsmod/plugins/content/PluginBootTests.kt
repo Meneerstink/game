@@ -13,6 +13,7 @@ import java.io.File
 import java.lang.reflect.InvocationTargetException
 import java.net.URLClassLoader
 import java.nio.file.Paths
+import kotlin.system.exitProcess
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -22,25 +23,49 @@ import kotlin.test.fail
  * npc 3799 (PluginRepository 'Npc is already bound to a plugin: 3799'); no test loaded every plugin. This one constructs every
  * compiled *.plugin.kts against one real-cache World, the way the boot does (PluginRepository.scanPackageForPlugins), and fails
  * on every duplicate binding the boot would crash on.
+ *
+ * SPELER-20270102-12: [PluginBootProbe] does it in a JVM of its own that starts in the root of the game, like the server. In the folder of
+ * the tests `./data/cfg` does not exist, so the tables of the pets were empty here and a second binding on a pet only showed up in the real boot.
  */
 class PluginBootTests {
     @Test
     fun `every plugin script loads into one repository without a duplicate binding`() {
-        val classes = File("scripts/build/classes/kotlin/main")
+        val process =
+            ProcessBuilder(
+                File(System.getProperty("java.home"), "bin/java").path, "-Xmx3g", "-cp", absolute(System.getProperty("java.class.path")),
+                PluginBootProbe::class.java.name, File(".").canonicalPath,
+            ).directory(File("../..").canonicalFile).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().readLines()
+        process.waitFor()
+        println(output.joinToString("\n"))
+        val scripts = output.firstOrNull { it.startsWith("PLUGINBOOT ") }?.substringAfter(' ')?.substringBefore(' ')?.toIntOrNull() ?: 0
+        assertTrue(scripts > 1000, "only $scripts compiled plugin scripts found (exit ${process.exitValue()}):\n" + output.takeLast(20).joinToString("\n"))
+        val problems = output.filter { it.startsWith("PROBLEM ") }
+        assertTrue(problems.isEmpty(), "the server boot would crash, or an OSRS item combination does nothing:\n" + problems.joinToString("\n"))
+    }
+
+    private fun absolute(path: String) = path.split(File.pathSeparatorChar).joinToString(File.pathSeparator) { File(it).absolutePath }
+}
+
+object PluginBootProbe {
+    /** [args]: the folder of the plugins module; the working directory is the root of the game. */
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val module = File(args[0])
+        val classes = File(module, "scripts/build/classes/kotlin/main")
         if (!classes.isDirectory) fail("${classes.path} is missing: the scripts compile did not run first")
         val ctx = mockk<GameContext>(relaxed = true)
         every { ctx.playerLimit } returns 64
         every { ctx.skillCount } returns 25
         every { ctx.npcStatCount } returns Npc.Stats.DEFAULT_NPC_STAT_COUNT
         val world = World(ctx, mockk<DevContext>(relaxed = true))
-        world.definitions.loadAll(CacheLibrary(System.getenv("RSPS_TEST_CACHE") ?: Paths.get("..", "..", "data", "cache").toFile().toString()))
+        world.definitions.loadAll(CacheLibrary(System.getenv("RSPS_TEST_CACHE") ?: Paths.get("data", "cache").toFile().toString()))
         val server = mockk<Server>(relaxed = true)
         val loader = URLClassLoader(arrayOf(classes.toURI().toURL()), PluginBootTests::class.java.classLoader)
         val scripts = classes.walkTopDown()
             .filter { it.isFile && it.name.endsWith("_plugin.class") && '$' !in it.name }
             .map { it.relativeTo(classes).path.removeSuffix(".class").replace(File.separatorChar, '.').replace('/', '.') }
             .sorted().toList()
-        assertTrue(scripts.size > 1000, "only ${scripts.size} compiled plugin scripts found")
         val duplicates = mutableListOf<String>()
         var otherFailures = 0
         for (name in scripts) {
@@ -56,11 +81,18 @@ class PluginBootTests {
                     duplicates += "$name: $chain"
                 } else {
                     otherFailures++
-                    println("PLUGINBOOT other failure (not a binding clash, test world only): $name: ${cause.javaClass.simpleName} ${cause.message?.take(160)}")
+                    println("OTHER failure (not a binding clash, test world only): $name: ${cause.javaClass.simpleName} ${cause.message?.take(160)}")
                 }
             }
         }
         println("PLUGINBOOT ${scripts.size} scripts, ${duplicates.size} duplicate bindings, $otherFailures other failures")
-        assertTrue(duplicates.isEmpty(), "the server boot would crash on:\n" + duplicates.joinToString("\n"))
+        duplicates.forEach { println("PROBLEM binding $it") }
+        // SPELER-20270102-12: every item OSRS combines by hand also does something here (file: product, materials, item pairs).
+        val missing = File(module, "src/test/resources/osrs-item-combinations.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.filter { line ->
+            line.split('\t')[2].split(' ').none { pair -> pair.split(':').let { (a, b) -> world.plugins.hasItemOnItem(a.toInt(), b.toInt()) } }
+        }
+        println("COMBI ${missing.size} missing")
+        missing.forEach { println("PROBLEM combination $it") }
+        exitProcess(0)
     }
 }

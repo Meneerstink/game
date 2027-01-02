@@ -5,6 +5,7 @@ import gg.rsmod.plugins.api.cfg.Items
 import gg.rsmod.plugins.content.areas.kourend.KourendItems
 import gg.rsmod.plugins.content.areas.wilderness.bosses.RevenantGear
 import gg.rsmod.plugins.content.items.combine.CombinationData
+import gg.rsmod.plugins.content.items.combine.HandRecipes
 import gg.rsmod.plugins.content.items.osrs.Blowpipe
 import gg.rsmod.plugins.content.items.osrs.CrystalEquipment
 import gg.rsmod.plugins.content.items.osrs.Demonbane
@@ -260,6 +261,10 @@ object GeHouseLoops {
             val parts = mutableMapOf<Int, Int>()
             data.items.forEach { id -> parts.merge(id, data.quantities[id] ?: 1) { a, _ -> a } }
             routes += Route(data.resultItem, parts, breaks = true, makes = true, kind = "combine:" + data.name)
+        }
+        // SPELER-20270102-12: the recipes made by hand. What comes back (a bowl, a lens) is left out: that only lowers the bid.
+        for (recipe in HandRecipes.ALL.filter { it.back == -1 }) {
+            routes += Route(recipe.product, partsOf(*recipe.uses.toIntArray()), breaks = false, makes = true, amount = recipe.amount, kind = "hand")
         }
         // Chiselling limestone (chisel_jobs) has no recipe table of its own; without this rule a brick sold for twice what the stone cost.
         routes += Route(Items.LIMESTONE_BRICK, partsOf(Items.LIMESTONE), breaks = false, makes = true)

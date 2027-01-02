@@ -21,6 +21,13 @@ object Landing {
     /** How far around a fixed destination tile a better landing is looked for. */
     const val SEARCH_RADIUS = 4
 
+    /**
+     * 2-1-2027 (Mimic teleport to Watson's upstairs room: the player stood outside the wall, in the air): on an upper floor the largest pocket
+     * is nearly always the open air around the building. A destination there that is itself part of at least this many walkable tiles is the
+     * room that was meant, and stays.
+     */
+    const val UPSTAIRS_ROOM = 4
+
     /** Tiles reachable by walking from [start], up to [limit]. */
     fun pocket(
         collision: CollisionManager,
@@ -81,6 +88,7 @@ object Landing {
         collision: CollisionManager,
         tile: Tile,
     ): Tile {
+        if (tile.height > 0 && pocket(collision, tile, UPSTAIRS_ROOM).size >= UPSTAIRS_ROOM) return tile
         val around =
             (0..SEARCH_RADIUS).flatMap { r ->
                 (-r..r).flatMap { dx -> (-r..r).map { dz -> dx to dz } }.filter { (dx, dz) -> maxOf(kotlin.math.abs(dx), kotlin.math.abs(dz)) == r }

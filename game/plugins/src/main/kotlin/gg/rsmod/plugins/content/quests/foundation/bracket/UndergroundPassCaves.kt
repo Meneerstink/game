@@ -82,6 +82,7 @@ object UndergroundPassCaves {
             Triple(Items.ADAMANT_ARROW, Items.ADAMANT_FIRE_ARROWS, Items.ADAMANT_FIRE_ARROWS_2539),
             Triple(Items.RUNE_ARROW, Items.RUNE_FIRE_ARROWS, Items.RUNE_FIRE_ARROWS_2541),
             Triple(Items.DRAGON_ARROW, Items.DRAGON_FIRE_ARROWS, Items.DRAGON_FIRE_ARROWS_11222),
+            Triple(Items.AMETHYST_ARROW, Items.AMETHYST_FIRE_ARROW, Items.AMETHYST_FIRE_ARROW_LIT),
         )
 
     val watchTimer = TimerKey()
