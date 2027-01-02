@@ -27,6 +27,6 @@ listOf(7575, 8694).forEach { larry ->
 }
 
 /** In OSRS Daero's trip goes past the glider hangar and Crash Island; those pilots only stand here during Monkey Madness. */
-on_npc_option(npc = Npcs.DAERO, option = "travel") { sail(player, APE_ATOLL_SHORE, "Daero flies you south to Ape Atoll.") }
+on_npc_option(npc = 824, option = "travel") { sail(player, APE_ATOLL_SHORE, "Daero flies you south to Ape Atoll.") }
 
-on_npc_option(npc = Npcs.BIRDSEYE_JACK, option = "bank") { player.openBank() }
+on_npc_option(npc = 5901, option = "bank") { player.openBank() }
