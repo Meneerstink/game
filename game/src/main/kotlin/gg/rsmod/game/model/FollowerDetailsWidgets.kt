@@ -49,4 +49,17 @@ object FollowerDetailsWidgets {
     const val V4 = 105
     const val BAR_HEIGHT = 52
     const val COMBAT_FILL = SPECIAL_FILL
+
+    /**
+     * Layout v5 (SPELER-20270102-16, owner 2-1-2027 'akkoord !'): round orbs on the two bars, which are [V5_BAR_HEIGHT] high now, and the blue one
+     * is the special instead of the combat level: [COMBAT_LEVEL] says how long it takes or how many points there are. Ready is the gold orb
+     * [ORB_READY] over [ORB_SPECIAL], the bright [READY_FILL] over [SPECIAL_FILL] and, for a battle pet, the green [TICK] instead of the text.
+     */
+    const val V5 = 106
+    const val V5_BAR_HEIGHT = 44
+    const val ORB_HP = 90
+    const val ORB_SPECIAL = 91
+    const val ORB_READY = 92
+    const val TICK = 93
+    const val READY_FILL = 94
 }

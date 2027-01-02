@@ -574,6 +574,20 @@ object SummoningSpecialMoves {
         )
     }
 
+    /** The scroll of the familiar that is out. */
+    private fun scrollOf(player: Player): SummoningScrollData? {
+        val binding = resolveBinding(player) ?: return null
+        val familiar = Familiar.current(player)
+        return binding.scrolls.firstOrNull { data -> familiar != null && familiar.id in data.familiars } ?: binding.scroll
+    }
+
+    /** Whether the familiar has the points for its special and the player a scroll, in his backpack or his enchanted headgear. */
+    fun canUse(player: Player): Boolean {
+        val scroll = scrollOf(player) ?: return false
+        return Familiar.currentSpecialPoints(player) >= scroll.specialPoints &&
+            (player.inventory.contains(scroll.scroll) || EnchantedHeadgear.wornScroll(player) == scroll.scroll)
+    }
+
     /**
      * Fills in the follower panel's special-move line - "Level 52: Tireless Run (8 Special Move
      * points)" plus the description underneath.
@@ -591,11 +605,8 @@ object SummoningSpecialMoves {
         player: Player,
         force: Boolean = false,
     ) {
-        val binding = resolveBinding(player)
         val familiar = Familiar.current(player)
-        val scroll =
-            binding?.scrolls?.firstOrNull { data -> familiar != null && familiar.id in data.familiars }
-                ?: binding?.scroll
+        val scroll = scrollOf(player)
         val text = scroll?.let { SummoningSpecialMoveText[it] }
         // PET-SPEC-ICOON: a battle pet has no scroll; its own special is named here and the varc lights the icon.
         val pet = if (familiar == null) PetSpecialTooltip.of(player) else null
