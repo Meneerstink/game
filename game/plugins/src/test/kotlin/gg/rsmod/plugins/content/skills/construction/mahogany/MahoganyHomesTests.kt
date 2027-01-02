@@ -120,4 +120,13 @@ class MahoganyHomesTests {
         inv.add(Items.CRYSTAL_SAW, 1)
         assertEquals(3, MahoganyHomes.crystalSawBoost(player))
     }
+
+    /** 2-1-2027: her drawers stood on staircase 34568 (2 x 2 at 2620,3291,1), the only way down; the rev-667 house differs from OSRS there. */
+    @Test
+    fun `nothing of Jess stands on the staircase of her house`() {
+        val stairs = (2620..2621).flatMap { x -> (3291..3292).map { z -> gg.rsmod.game.model.Tile(x, z, 1) } }
+        val jess = MahoganyHomes.HOMES.first { it.name == "Jess" }
+        assertTrue((jess.spots.map { it.tile } + jess.npcTile).none { it in stairs })
+        assertEquals(jess.spots.size, jess.spots.map { it.tile }.distinct().size)
+    }
 }
