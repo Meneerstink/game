@@ -20,7 +20,7 @@ import gg.rsmod.plugins.content.quests.QuestStatus
  * render 191, sounds 1196 rise / 1195 land, jingle 132) come from the Void 634 server (RugMerchant.kt + magic_carpet.patrols.toml,
  * recorded from OSRS videos), all ids checked in the 667 cache.
  *
- * Not built (no content here): Menaphos (city not in this map, wiki: the third south-hub route), the Rogue Trader price (the
+ * Not built (no content here): the Rogue Trader price (the
  * miniquest does not exist on this server). The Uzer merchant (2295) only
  * shows himself after The Golem (cache multi-npc on varbit 346 = 10), as in OSRS.
  */
@@ -57,6 +57,8 @@ val POLL_NORTH = Station("north_pollnivneach", intArrayOf(Npcs.RUG_MERCHANT_2294
 val UZER = Station("uzer", intArrayOf(2295, 2296), Tile(3469, 3113), Tile(3469, 3114), listOf(Tile(3466, 3112)), emptyList(), Tile(3470, 3114))
 val POLL_SOUTH = Station("south_pollnivneach", intArrayOf(Npcs.RUG_MERCHANT_2293), Tile(3351, 2942), Tile(3351, 2943), listOf(Tile(3351, 2939)), emptyList(), Tile(3352, 2941))
 val SOPHANEM = Station("sophanem", intArrayOf(Npcs.RUG_MERCHANT_2298, 2297), Tile(3285, 2813), Tile(3285, 2814), listOf(Tile(3285, 2816), Tile(3289, 2820)), listOf(Tile(3289, 2817), Tile(3288, 2813)), Tile(3286, 2813))
+// Menaphos is on the map since the Kharidian import. Pad: OSRS 3243,2813 (Shortest Path magic_carpets.tsv); the route itself is Void's.
+val MENAPHOS = Station("menaphos", intArrayOf(2299), Tile(3243, 2813), Tile(3243, 2814), listOf(Tile(3245, 2815)), emptyList(), Tile(3244, 2813))
 val NARDAH = Station("nardah", intArrayOf(Npcs.RUG_MERCHANT_3020), Tile(3401, 2916), Tile(3402, 2916), listOf(Tile(3400, 2916), Tile(3393, 2915)), listOf(Tile(3396, 2915), Tile(3399, 2915)), Tile(3402, 2916))
 val COLONY = Station("monkey_colony", intArrayOf(MonkeyColonyCarpet.MERCHANT), MonkeyColonyCarpet.departure, Tile(3229, 2988), emptyList(), emptyList(), Tile(3229, 2988))
 
@@ -77,6 +79,7 @@ fun routes(player: Player, from: Station): List<Pair<String, Station>> =
             listOfNotNull(
                 "I want to travel to Nardah." to NARDAH,
                 if (ilh(player)) "I want to travel to Sophanem." to SOPHANEM else null,
+                if (ilh(player)) "I want to travel to Menaphos." to MENAPHOS else null,
             )
         UZER, BEDABIN, POLL_NORTH -> listOf("I want to travel to Shantay Pass." to SHANTAY)
         COLONY -> MonkeyColonyCarpet.destinations(player).map { destination ->
@@ -88,7 +91,7 @@ fun routes(player: Player, from: Station): List<Pair<String, Station>> =
         else -> listOf("I want to travel to Pollnivneach." to POLL_SOUTH)
     }
 
-val STATIONS = listOf(SHANTAY, BEDABIN, POLL_NORTH, UZER, POLL_SOUTH, SOPHANEM, NARDAH)
+val STATIONS = listOf(SHANTAY, BEDABIN, POLL_NORTH, UZER, POLL_SOUTH, SOPHANEM, MENAPHOS, NARDAH)
 
 /** "Travel": straight to the destination menu, no explanation lines (Void npcOperate Travel, skip = true). */
 suspend fun QueueTask.travelMenu(station: Any, npcId: Int) {
@@ -128,12 +131,11 @@ suspend fun QueueTask.explainRoutes(station: Any, npcId: Int) {
     when (station) {
         POLL_SOUTH ->
             if (ilh(player)) {
-                // Void: "Nardah and the Menaphite cities of Sophanem and Menaphos" - Menaphos is not on this map, so the line names
-                // only what can be reached here.
-                chatNpc("From here you can travel to Nardah and the Menaphite city of Sophanem.", npc = npcId)
-                when (options("I want to travel to Nardah.", "I want to travel to Sophanem.", "I don't want to travel to any of those places.")) {
+                chatNpc("From here you can travel to Nardah and the Menaphite cities of Sophanem and Menaphos.", npc = npcId)
+                when (options("I want to travel to Nardah.", "I want to travel to Sophanem.", "I want to travel to Menaphos.", "I don't want to travel to any of those places.")) {
                     1 -> pay(station, NARDAH, npcId)
                     2 -> pay(station, SOPHANEM, npcId)
+                    3 -> pay(station, MENAPHOS, npcId)
                     else -> chatNpc(NOT_FOR_EVERYONE, npc = npcId)
                 }
             } else {
@@ -161,7 +163,7 @@ suspend fun QueueTask.explainRoutes(station: Any, npcId: Int) {
         else -> {
             val (line, yes) =
                 when (station) {
-                    SOPHANEM -> "The carpets here will take you to the south of Pollnivneach. Do you want to take a lift?" to "Pollnivneach will do."
+                    SOPHANEM, MENAPHOS -> "The carpets here will take you to the south of Pollnivneach. Do you want to take a lift?" to "Pollnivneach will do."
                     NARDAH -> "The carpets here will take you to the south of Pollnivneach." to "Let's go then."
                     POLL_NORTH -> "From here you can travel to the Shantay Pass - the Southern gate of Al Kharid." to "Take me to the Pass then."
                     UZER -> "You can travel from here back to the Shantay Pass." to "That sounds good, take me there."
