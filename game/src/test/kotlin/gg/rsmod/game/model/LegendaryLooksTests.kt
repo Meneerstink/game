@@ -13,17 +13,18 @@ class LegendaryLooksTests {
     fun `kit ids start after the 652 cache kits and do not overlap`() {
         assertEquals(652, LegendaryLooks.kitId(0, false, 0))
         assertEquals(659, LegendaryLooks.kitId(0, true, 0))
-        // 9 looks x 2 x 7 parts = 652..777, then the bare bodies, then the seven looks of 1-1-2027
+        // 9 looks x 2 x 7 parts = 652..777, then the bare bodies, then the looks of 1-1-2027
         assertEquals(777, LegendaryLooks.kitId(8, true, 6))
         assertEquals((778..783).toList(), listOf(false, true).flatMap { listOf(BareKits.top(it), BareKits.arms(it), BareKits.legs(it)) })
         assertEquals(784, LegendaryLooks.kitId(9, false, 0))
-        assertEquals(881, LegendaryLooks.LAST_KIT)
+        assertEquals(867, LegendaryLooks.LAST_KIT)
+        assertEquals(LegendaryLooks.LAST_KIT + 1, LegendaryLooks.RETIRED_KITS.first)
         val all = LegendaryLooks.LOOKS.flatMap { l -> listOf(false, true).flatMap { f -> LegendaryLooks.looksFor(l.index, f).toList() } }
         assertEquals(all.size, all.toSet().size)
         assertTrue(all.all(LegendaryLooks::isLegendaryKit))
         assertFalse(LegendaryLooks.isLegendaryKit(651))
         (778..783).forEach { assertFalse(LegendaryLooks.isLegendaryKit(it)) }
-        assertFalse(LegendaryLooks.isLegendaryKit(882))
+        assertFalse(LegendaryLooks.isLegendaryKit(868))
     }
 
     @Test
@@ -36,16 +37,26 @@ class LegendaryLooksTests {
     }
 
     @Test
-    fun `every kit encodes its own body part, female parts are 7-13, jaw has no model`() {
+    fun `every kit encodes its own body part, female parts are 7-13, only the men whose head is open have a jaw`() {
         LegendaryLooks.LOOKS.forEach { l ->
             listOf(false, true).forEach { female ->
                 (0 until LegendaryLooks.PARTS).forEach { part ->
                     val (bodyPart, models) = AnkouLookKitTool.decodeCheck(AnkouLookKitTool.encode(l.index, female, part))
                     assertEquals(part + if (female) 7 else 0, bodyPart)
-                    if (part == 1) assertEquals(0, models) else assertTrue(models >= 1)
+                    val jaw = !female && l.name in listOf("Ghost", "Ecto Ghost", "Shadow Ghost", "Skeleton", "Blood Skeleton", "Witch Doctor")
+                    if (part == 1) assertEquals(if (jaw) 1 else 0, models, l.name) else assertTrue(models >= 1)
+                    if (part == 0 && l.name == "Witch Doctor") assertEquals(2, models, "his head behind the mask")
                 }
             }
         }
+    }
+
+    @Test
+    fun `who still wears the Chicken gets the plain body`() {
+        assertEquals(Appearance.DEFAULT.looks.toList(), LegendaryLooks.withoutRetired(IntArray(7) { 868 + it }, false).toList())
+        assertEquals(Appearance.DEFAULT_FEMALE.looks.toList(), LegendaryLooks.withoutRetired(IntArray(7) { 875 + it }, true).toList())
+        val reaper = LegendaryLooks.looksFor(13, false)
+        assertEquals(reaper.toList(), LegendaryLooks.withoutRetired(reaper, false).toList())
     }
 
     @Test
