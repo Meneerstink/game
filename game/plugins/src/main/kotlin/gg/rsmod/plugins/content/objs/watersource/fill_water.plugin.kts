@@ -104,6 +104,9 @@ val ids =
         23920, // pump and drain, west of Varrock
     )
 
+/** RuneLite SoundEffectID: 2609 TAP_FILL and 2615 WELL_FILL (it was 65, FIRE_DOOR_PASS). */
+val wells = ids.filterTo(hashSetOf()) { world.definitions.get(ObjectDef::class.java, it).name.equals("Well", ignoreCase = true) }
+
 /**
  * Handles using empty water containers on water sources to fill them up.
  */
@@ -122,7 +125,7 @@ ids.forEach { obj ->
                 repeat(player.inventory.getItemCount(data.startItem)) {
                     if (player.inventory.remove(data.startItem, assureFullRemoval = true).hasSucceeded()) {
                         player.animate(Anims.REACH_OUT_GRAB)
-                        player.playSound(Sfx.FIRE_DOOR_PASS)
+                        player.playSound(if (obj in wells) Sfx.WELL_FILL else Sfx.TAP_FILL)
                         player.inventory.add(data.resultItem, assureFullInsertion = true)
                         val message = if (name == "clay") "You mix the clay and water. You now have some soft, " +
                             "workable clay." else "You fill the $name with water."

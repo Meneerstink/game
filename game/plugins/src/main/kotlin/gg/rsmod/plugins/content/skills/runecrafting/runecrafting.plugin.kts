@@ -34,6 +34,11 @@ on_equip_to_slot(EquipmentType.CAPE.id) { syncRuins(player) }
 on_unequip_from_slot(EquipmentType.CAPE.id) { syncRuins(player) }
 on_login { syncRuins(player) }
 
+fun craftAt(player: Player, altar: Altar) {
+    if (altar == Altar.ASTRAL && !LunarWorld.mayUseAltar(player)) return player.message("You don't have permission yet to use this altar.")
+    player.queue { RunecraftAction.craftRune(this, altar.rune) }
+}
+
 Altar.values.forEach { altar ->
 
     /**
@@ -91,12 +96,9 @@ Altar.values.forEach { altar ->
     /**
      * Handle the crafting action
      */
-    on_obj_option(obj = altar.altar, option = altar.option) {
-        if (altar == Altar.ASTRAL && !LunarWorld.mayUseAltar(player)) return@on_obj_option player.message("You don't have permission yet to use this altar.")
-        player.queue {
-            RunecraftAction.craftRune(this, altar.rune)
-        }
-    }
+    on_obj_option(obj = altar.altar, option = altar.option) { craftAt(player, altar) }
+    // Void Runecrafting.kt: essence used on the altar binds the runes like the Craft-rune option.
+    altar.rune.essence.forEach { essence -> on_item_on_obj(obj = altar.altar, item = essence) { craftAt(player, altar) } }
 
     /**
      * Handle the exit portal for the altar

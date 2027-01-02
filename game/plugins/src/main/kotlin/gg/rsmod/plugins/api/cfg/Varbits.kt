@@ -616,12 +616,12 @@ object Varbits {
     const val FIRE_ALTAR = 611
     const val BODY_ALTAR = 612
     const val COSMIC_ALTAR = 613
-    const val CHAOS_ALTAR = 614
+    const val LAW_ALTAR = 614
     const val NATURE_ALTAR = 615
-    const val LAW_ALTAR = 616
+    const val CHAOS_ALTAR = 616
     const val DEATH_ALTAR = 617
-    const val BLOOD_ALTAR = 618
-    const val VARBIT_619 = 619
+    const val VARBIT_618 = 618
+    const val BLOOD_ALTAR = 619
     const val VARBIT_620 = 620
     const val VARBIT_621 = 621
     const val VARBIT_622 = 622

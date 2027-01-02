@@ -5,6 +5,7 @@ import gg.rsmod.plugins.content.scrolls.TreasureTrailSherlock as ClueTasks
 
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.Graphic
+import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.queue.QueueTask
 import gg.rsmod.plugins.api.EquipmentType
 import gg.rsmod.plugins.api.Skills
@@ -101,6 +102,7 @@ object RunecraftAction {
                 val runeCount = if (binding) count else combinationSuccesses(count) { world.random(1) == 0 }
                 if (binding) BindingNecklace.useCharge(player)
                 if (runeCount > 0) inventory.add(item = combo.id, amount = SigilSkilling.runecraftYield(player, runeCount))
+                player.filterableMessage(boundMessage(combo.id, player, partly = runeCount < count))
                 // SOURCE_GAP (unchanged): experience stays per essence bound.
                 player.addXp(Skills.RUNECRAFTING, count * combo.xp)
                 // Combination runes are crafted at an elemental altar: the rift guardian takes that altar's colour.
@@ -109,6 +111,12 @@ object RunecraftAction {
                 gg.rsmod.plugins.content.skills.summoning.PetMorphs.onRunecraft(player, combo.altar.rune)
             }
         }
+    }
+
+    /** The chat line after binding: Void Runecrafting.kt, the same words as RuneScape. */
+    private fun boundMessage(rune: Int, player: Player, partly: Boolean = false): String {
+        val runes = player.world.definitions.get(ItemDef::class.java, rune).name.lowercase() + "s"
+        return if (partly) "You partially succeed to bind the temple's power into $runes." else "You bind the temple's power into $runes."
     }
 
     /** Successful combination runes from [essence] independent 50 % rolls. */
@@ -148,6 +156,7 @@ object RunecraftAction {
 
         if (essAmount > 0) {
             val made = player.inventory.add(rune.id, count)
+            player.filterableMessage(boundMessage(rune.id, player))
             if (made.hasSucceeded() && rune == Rune.BLOOD) BloodEssence.grantBonus(player, essAmount)
             if (made.hasSucceeded() && rune == Rune.NATURE) ClueTasks.succeeded(player, ClueTasks.Action.NATURE_RUNE)
             player.addXp(Skills.RUNECRAFTING, rune.xp * essAmount)
