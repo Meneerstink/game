@@ -38,7 +38,7 @@ class FollowerDetailsLayoutToolTests {
         withCache { cache ->
             val current = current(cache)
             val after = current + FollowerDetailsLayoutTool.components(current)
-            for (id in (0..75) - original.keys - setOf(W.TIME, 44, 47)) {
+            for (id in (0..75) - original.keys - setOf(W.TIME, 44, 47, FollowerDetailsLayoutTool.EMPTY_BAR)) {
                 val old = FollowerDetailsLayoutTool.old(id) ?: continue
                 assertEquals(old.toList(), after.getValue(id).toList(), "component $id")
             }
@@ -52,17 +52,20 @@ class FollowerDetailsLayoutToolTests {
         withCache { cache ->
             val changed = FollowerDetailsLayoutTool.components(current(cache))
             fun box(id: Int) = InterfaceGeometryTool.read(changed.getValue(id)).toList()
-            assertEquals(listOf(103, 185, 8, 56), box(82))
-            assertEquals(listOf(105, 187, 4, W.BAR_HEIGHT), box(83))
-            assertEquals(listOf(125, 185, 8, 56), box(84))
-            assertEquals(listOf(127, 187, 4, W.BAR_HEIGHT), box(85))
-            for (fill in listOf(W.HP_FILL, W.COMBAT_FILL)) assertEquals(listOf(0, W.BAR_HEIGHT, 4, W.BAR_HEIGHT), box(fill))
-            assertEquals(listOf(98, 167, 20, 20), box(80))
-            assertEquals(listOf(121, 169, 15, 15), box(81))
+            assertEquals(listOf(103, 191, 8, 50), box(82))
+            assertEquals(listOf(105, 195, 4, W.V5_BAR_HEIGHT), box(83))
+            assertEquals(listOf(127, 191, 8, 50), box(84))
+            assertEquals(listOf(129, 195, 4, W.V5_BAR_HEIGHT), box(85))
+            for (fill in listOf(W.HP_FILL, W.SPECIAL_FILL, W.READY_FILL)) assertEquals(listOf(0, W.V5_BAR_HEIGHT, 4, W.V5_BAR_HEIGHT), box(fill))
+            // The orbs stand in the middle of their bar; the gold one has its light round the same place.
+            assertEquals(listOf(96, 171, 22, 22), box(W.ORB_HP))
+            assertEquals(listOf(120, 171, 22, 22), box(W.ORB_SPECIAL))
+            assertEquals(listOf(113, 164, 36, 36), box(W.ORB_READY))
+            assertEquals(listOf(125, 243, 13, 12), box(W.TICK))
             // The numbers stand on the line of the original Summoning points (662:41).
             val points = InterfaceGeometryTool.read(FollowerDetailsLayoutTool.old(41)!!).toList()
             assertEquals(listOf(87, points[1], 40, points[3]), box(W.HP))
-            assertEquals(listOf(109, points[1], 40, points[3]), box(W.COMBAT_LEVEL))
+            assertEquals(listOf(111, points[1], 40, points[3]), box(W.COMBAT_LEVEL))
         }
     }
 
@@ -71,9 +74,18 @@ class FollowerDetailsLayoutToolTests {
         withCache { cache ->
             val changed = FollowerDetailsLayoutTool.components(current(cache))
             fun hidden(id: Int) = changed.getValue(id).let { it[InterfaceGeometryTool.geometryOffset(it) + 14].toInt() and 1 == 1 }
-            assertEquals((76..W.V4).toList(), (76..W.V4).filter { it in changed })
-            for (id in listOf(44, 47, W.SPECIAL_POINTS, 87) + (89..W.V4)) assertTrue(hidden(id), "component $id")
-            for (id in listOf(80, 81, 82, 83, 84, 85, W.HP, W.HP_FILL, W.COMBAT_LEVEL, W.COMBAT_FILL)) assertFalse(hidden(id), "component $id")
+            assertEquals((76..W.V5).toList(), (76..W.V5).filter { it in changed })
+            for (id in listOf(44, 47, W.SPECIAL_POINTS, 80, 81, 87, 89, W.ORB_READY, W.TICK, W.READY_FILL) + (95..W.V5)) assertTrue(hidden(id), "component $id")
+            for (id in listOf(W.ORB_HP, W.ORB_SPECIAL, 82, 83, 84, 85, W.HP, W.HP_FILL, W.COMBAT_LEVEL, W.SPECIAL_FILL)) assertFalse(hidden(id), "component $id")
+        }
+    }
+
+    @Test
+    fun `the pictures of the orbs are as large as their place`() {
+        for ((id, size) in mapOf(18430 to (22 to 22), 18431 to (22 to 22), 18432 to (36 to 36), 18433 to (13 to 12))) {
+            val image = javax.imageio.ImageIO.read(java.io.File("../data/art/follower-tab/${FollowerDetailsLayoutTool.ART[id]}.png"))
+            assertEquals(size, image.width to image.height, "$id")
+            assertTrue(CharacterCreatorInterfaceTool.encodeExact(image).isNotEmpty())
         }
     }
 

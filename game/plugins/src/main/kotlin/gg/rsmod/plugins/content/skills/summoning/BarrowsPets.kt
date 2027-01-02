@@ -899,6 +899,12 @@ object BarrowsPets {
         return (SPECIAL_CYCLES - left) * Familiar.MAX_SPECIAL_POINTS / SPECIAL_CYCLES
     }
 
+    /** Seconds until the next special is ready, 0 = now. */
+    fun specialSeconds(player: Player): Int {
+        val left = ((player.attr[SPECIAL_AT] ?: (player.world.currentCycle + SPECIAL_CYCLES)) - player.world.currentCycle).coerceIn(0, SPECIAL_CYCLES)
+        return (left * player.world.gameContext.cycleTime + 999) / 1000
+    }
+
     /**
      * Whether [brother]'s next attack is his special: it is ready, and it has something to do. Guthan waits for somebody to heal; against a
      * player the I DSCIM YOU waits for a protection prayer to cut through and a Saradomin mage for prayer points to take.
