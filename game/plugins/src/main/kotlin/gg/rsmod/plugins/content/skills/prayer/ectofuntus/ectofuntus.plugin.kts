@@ -70,6 +70,7 @@ suspend fun QueueTask.grindAll(bone: Int) {
     ): Boolean {
         if (player.tile != at) {
             player.walkTo(this, at)
+            while (player.tile != at && player.movementQueue.hasDestination()) wait(1)
             if (player.tile != at) return false
         }
         player.faceTile(part)
