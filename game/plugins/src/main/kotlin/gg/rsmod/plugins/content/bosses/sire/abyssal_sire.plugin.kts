@@ -135,7 +135,8 @@ val sireDrops =
     DropTableFactory.build {
         guaranteed { obj(Items.ABYSSAL_ASHES) }
         main {
-            total(139 * S)
+            // OSRS has 139 slots; the 2 of the aether catalyst are gone with the aether rune (RemovedItems), the other lines keep their weight.
+            total(137 * S)
             // weapons and armour
             obj(Items.BATTLESTAFF_NOTED, quantity = 10, slots = 6 * S)
             obj(Items.RUNE_FULL_HELM_NOTED, quantity = 3, slots = 4 * S)
@@ -168,7 +169,6 @@ val sireDrops =
             obj(Items.RUNITE_ORE_NOTED, quantity = 6, slots = 4 * S)
             obj(Items.ONYX_BOLT_TIPS, quantity = 10, slots = 3 * S)
             obj(Items.RUNE_BAR_NOTED, quantity = 5, slots = 2 * S)
-            obj(Items.AETHER_CATALYST, quantityRange = 220..270, slots = 2 * S)
             // other
             obj(Items.COINS_995, quantityRange = 48_000..52_000, slots = 11 * S)
             obj(Items.CHILLI_POTATO, quantity = 10, slots = 7 * S)

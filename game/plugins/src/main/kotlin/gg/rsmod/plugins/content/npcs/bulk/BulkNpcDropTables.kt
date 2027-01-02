@@ -6,6 +6,7 @@ import gg.rsmod.game.fs.DefinitionSet
 import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.fs.def.NpcDef
 import gg.rsmod.plugins.content.drops.DropTableBuilder
+import gg.rsmod.plugins.content.mechanics.removed.RemovedItems
 import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.TableBuilder
 import gg.rsmod.plugins.content.drops.global.Gems
@@ -158,6 +159,8 @@ object BulkNpcDropTables {
 
         fun resolve(drop: Drop): Pair<Int, IntRange>? {
             if (drop.item in RAG_AND_BONE_BONES) return null
+            // 2-1-2027: the zombie and skeletal hand still dropped a Forinthry brace, which the login purge takes away again.
+            if (definitions.getNullable(ItemDef::class.java, drop.item)?.let(RemovedItems::isUnobtainable) == true) return null
             if (drop.item < 0 || definitions.getNullable(ItemDef::class.java, drop.item) == null) {
                 unknownItem++
                 return null

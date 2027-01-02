@@ -4,8 +4,16 @@ import gg.rsmod.game.DevContext
 import gg.rsmod.game.GameContext
 import gg.rsmod.game.Server
 import gg.rsmod.game.model.World
+import gg.rsmod.game.fs.def.ItemDef
 import gg.rsmod.game.model.entity.Npc
+import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.shop.Shop
 import gg.rsmod.game.plugin.PluginRepository
+import gg.rsmod.plugins.content.drops.DropEntry
+import gg.rsmod.plugins.content.drops.DropTable
+import gg.rsmod.plugins.content.drops.DropTableFactory
+import gg.rsmod.plugins.content.drops.DropTableType
+import gg.rsmod.plugins.content.mechanics.removed.RemovedItems
 import io.mockk.every
 import io.mockk.mockk
 import com.displee.cache.CacheLibrary
@@ -48,6 +56,17 @@ class PluginBootTests {
 }
 
 object PluginBootProbe {
+    private fun dropIds(table: DropTable): List<Int> =
+        table.entries.flatMap { entry ->
+            when (val drop = entry.drop) {
+                is DropEntry.ItemDrop -> listOf(drop.item.id)
+                is DropEntry.ItemRangeDrop -> listOf(drop.item.id)
+                is DropEntry.MultiDrop -> drop.items.map { it.id }
+                is DropEntry.TableDrop -> dropIds(drop.table)
+                else -> emptyList()
+            }
+        }
+
     /** [args]: the folder of the plugins module; the working directory is the root of the game. */
     @JvmStatic
     fun main(args: Array<String>) {
@@ -93,6 +112,21 @@ object PluginBootProbe {
         }
         println("COMBI ${missing.size} missing")
         missing.forEach { println("PROBLEM combination $it") }
+        // 2-1-2027: nothing may drop or sell an item the game removed (the login purge takes it away again).
+        fun gone(id: Int) = world.definitions.getNullable(ItemDef::class.java, id)?.let(RemovedItems::isUnobtainable) == true
+        val player = mockk<Player>(relaxed = true).also { every { it.world } returns world }
+        var read = 0
+        for (type in DropTableType.values()) for (id in DropTableFactory.tableIds(type)) {
+            val tables = runCatching { DropTableFactory.tables(player, id, type) }.getOrNull() ?: continue
+            read++
+            tables.flatMap(::dropIds).filter(::gone).distinct().forEach { println("PROBLEM removed item $it in drop table $type $id") }
+        }
+        val shops = PluginRepository::class.java.getDeclaredField("shops").also { it.isAccessible = true }.get(world.plugins) as Map<*, *>
+        shops.values.filterIsInstance<Shop>().forEach { shop ->
+            shop.items.filterNotNull().filter { gone(it.item) }.forEach { println("PROBLEM removed item ${it.item} in shop ${shop.name}") }
+        }
+        println("REMOVED checked $read drop tables and ${shops.size} shops")
+        if (read < 1000 || shops.size < 100) println("PROBLEM only $read drop tables and ${shops.size} shops could be read")
         exitProcess(0)
     }
 }

@@ -571,7 +571,7 @@ class BulkNpcDropTablesTests {
                         else -> null
                     }
                 }.toSet()
-        assertEquals(setOf(18830), loot(51, "guaranteed"), "frost dragon bones")
+        assertEquals(emptySet<Int>(), loot(51, "guaranteed"), "frost dragon bones are removed from the game with the other Dungeoneering items")
         assertTrue(loot(51, "main").containsAll(setOf(1319, 1201, 1303, 1275, 4695, 11237, 26233, 452, 450)), "OSRS Wiki Frost dragon")
         assertEquals(setOf(526), loot(1183, "guaranteed"))
         assertTrue(loot(1183, "main").containsAll(loot(1184, "main")) && 6102 in loot(1183, "main"))
