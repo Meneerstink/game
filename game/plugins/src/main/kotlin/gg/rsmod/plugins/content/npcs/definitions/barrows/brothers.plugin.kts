@@ -51,6 +51,9 @@ val brotherConfigs =
         BrotherConfig(Npcs.KARIL_THE_TAINTED, StyleType.RANGED, speed = 4, atk = 1, str = 1, def = 100, mag = 1, rng = 100, attbns = 0, strbns = 0, amagic = -26, mbns = 0, arange = 134, rngbns = 55, dstab = 79, dslash = 71, dcrush = 90, dmagic = 106, dranged = 100, attackAnim = 2075, blockAnim = 424, deathAnim = 7197),
         BrotherConfig(Npcs.TORAG_THE_CORRUPTED, StyleType.CRUSH, speed = 5, atk = 100, str = 100, def = 100, mag = 1, rng = 1, attbns = 0, strbns = 72, amagic = -33, mbns = 0, arange = -11, rngbns = 0, dstab = 221, dslash = 235, dcrush = 222, dmagic = 0, dranged = 221, attackAnim = 2068, blockAnim = 2063, deathAnim = 7197),
         BrotherConfig(Npcs.VERAC_THE_DEFILED, StyleType.STAB, speed = 5, atk = 100, str = 100, def = 100, mag = 1, rng = 1, attbns = 0, strbns = 72, amagic = -42, mbns = 0, arange = -14, rngbns = 0, dstab = 227, dslash = 230, dcrush = 221, dmagic = 0, dranged = 225, attackAnim = 2067, blockAnim = 2063, deathAnim = 7197),
+        // Akrisae (Fandom wiki 2011-10-18 / 2012-02-12: level 115, 1,000 life points, melee, max hit 340, speed 5; levels 70 = its infobox).
+        // Defences = the sum of his four pieces, like the other brothers'. Swing 2068 / death 836: Jagex' own bestiary list (Darkan beasts.txt).
+        BrotherConfig(AkrisaeFight.NPC, StyleType.CRUSH, speed = 5, atk = 70, str = 70, def = 70, mag = 70, rng = 1, attbns = 0, strbns = 70, amagic = 51, mbns = 0, arange = -19, rngbns = 0, dstab = 107, dslash = 75, dcrush = 122, dmagic = 48, dranged = 1, attackAnim = 2068, blockAnim = 424, deathAnim = 836),
     )
 
 brotherConfigs.forEach { cfg ->

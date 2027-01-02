@@ -124,12 +124,23 @@ object Barrows {
         GUTHAN("guthan", Npcs.GUTHAN_THE_INFESTED, 459, Tile(3534, 9704, 3), Tile(3537, 9704, 3), 3574..3579, 3280..3284, 6704, 6773, 4765, 4766),
         KARIL("karil", Npcs.KARIL_THE_TAINTED, 460, Tile(3546, 9684, 3), Tile(3549, 9683, 3), 3563..3569, 3273..3279, 6705, 6822, 4767, 4768),
         TORAG("torag", Npcs.TORAG_THE_CORRUPTED, 461, Tile(3568, 9683, 3), Tile(3568, 9685, 3), 3552..3556, 3281..3284, 6706, 6772, 4769, 4770),
-        VERAC("verac", Npcs.VERAC_THE_DEFILED, 462, Tile(3578, 9706, 3), Tile(3576, 9706, 3), 3555..3559, 3295..3299, 6707, 6823, 4771, 4772),
+        VERAC("verac", Npcs.VERAC_THE_DEFILED, 462, Tile(4077, 5710, 0), Tile(4075, 5710, 0), 3555..3559, 3295..3299, 6707, 6823, 4771, 4772),
+
+        /**
+         * The seventh brother (owner 2027-01-02 "ja zeker bouw t"). Fandom wiki 2012-02-12: "His tomb is connected to Verac the Defiled's";
+         * "the crypt with Verac and Akrisae and Verac's normal crypt are in fact two separate dungeons" - the cache has that double crypt at
+         * 4066..4078, 5706..5727 (sarcophagus 61189 in the north room). Everybody gets it: Ritual of the Mahjarrat counts as completed here.
+         * No mound, no kill varbit and no face of his own in the 667 cache.
+         */
+        AKRISAE("akrisae", AkrisaeFight.NPC, -1, Tile(4077, 5710, 0), Tile(4074, 5723, 0), IntRange.EMPTY, IntRange.EMPTY, 6707, 61189, -1, -1),
         ;
 
         val killedAttr = AttributeKey<Boolean>(persistenceKey = "barrows_${key}_killed")
 
         companion object {
+            /** The brothers with a mound, a kill varbit and a face: one of them hides the tunnel. Akrisae is the extra one. */
+            val SIX: List<Brother> = values().filter { it != AKRISAE }
+
             fun byNpc(id: Int): Brother? = values().firstOrNull { it.npc == id }
             fun byKey(key: String): Brother = values().first { it.key == key }
             fun byHill(tile: Tile): Brother? = values().firstOrNull { tile.x in it.hillX && tile.z in it.hillZ }
@@ -307,22 +318,27 @@ object Barrows {
         Brother.KARIL to intArrayOf(Items.KARILS_COIF, Items.KARILS_TOP, Items.KARILS_SKIRT, Items.KARILS_CROSSBOW),
         Brother.TORAG to intArrayOf(Items.TORAGS_HELM, Items.TORAGS_PLATEBODY, Items.TORAGS_PLATELEGS, Items.TORAGS_HAMMERS),
         Brother.VERAC to intArrayOf(Items.VERACS_HELM, Items.VERACS_BRASSARD, Items.VERACS_PLATESKIRT, Items.VERACS_FLAIL),
+        Brother.AKRISAE to intArrayOf(Items.AKRISAES_HOOD, Items.AKRISAES_ROBE_TOP, Items.AKRISAES_ROBE_SKIRT, Items.AKRISAES_WAR_MACE),
     )
 
-    /**
-     * HANDIG-0101 (owner 2027-01-01: "Akrisae's set: uit de Barrows-kist, zelfde plek als de andere broers"). Akrisae has no grave to open here, so
-     * his four pieces join the others once all six brothers are beaten; every piece has the same chance, the chance of a piece stays.
-     */
-    val AKRISAE: List<Int> = listOf(Items.AKRISAES_HOOD, Items.AKRISAES_ROBE_TOP, Items.AKRISAES_ROBE_SKIRT, Items.AKRISAES_WAR_MACE)
+    /** His four pieces come from the chest once he is beaten, like the other brothers' (owner 2027-01-02). */
+    val AKRISAE: List<Int> = REWARD_ARMOUR.getValue(Brother.AKRISAE).toList()
 
-    /** Every piece a chest with six brothers can give. */
-    val ALL_ARMOUR: List<Int> = REWARD_ARMOUR.values.flatMap { it.toList() } + AKRISAE
+    /** Every piece a chest can give with all seven brothers beaten. */
+    val ALL_ARMOUR: List<Int> = REWARD_ARMOUR.values.flatMap { it.toList() }
 
     fun onSurface(tile: Tile): Boolean = tile.height == 0 && tile.x in SURFACE_X && tile.z in SURFACE_Z
 
-    fun underground(tile: Tile): Boolean = tile.x in UNDERGROUND_X && tile.z in UNDERGROUND_Z
+    /** Verac's and Akrisae's crypt (see [Brother.AKRISAE]). */
+    val DOUBLE_CRYPT_X = 4066..4078
+    val DOUBLE_CRYPT_Z = 5706..5727
 
-    fun inTunnels(tile: Tile): Boolean = underground(tile) && tile.height == 0
+    fun inDoubleCrypt(tile: Tile): Boolean = tile.height == 0 && tile.x in DOUBLE_CRYPT_X && tile.z in DOUBLE_CRYPT_Z
+
+    fun underground(tile: Tile): Boolean = (tile.x in UNDERGROUND_X && tile.z in UNDERGROUND_Z) || inDoubleCrypt(tile)
+
+    fun inTunnels(tile: Tile): Boolean = underground(tile) && tile.height == 0 && !inDoubleCrypt(tile)
+
     /**
      * The nine tunnel rooms, bounded by the tunnel doors of this map (cache placements of 6716-6731 / 6735-6750: west/east walls at
      * x 3528|3541, 3545|3558, 3562|3575, south/north walls at z 9671|9684, 9688|9701, 9705|9718). Everything else in the tunnels is a
@@ -418,7 +434,7 @@ object Barrows {
             player.attr.remove(KILLED_MONSTERS)
             player.attr.remove(KILL_LEVELS)
             Brother.values().forEach { player.attr.remove(it.killedAttr) }
-            player.attr[SELECTED_BROTHER] = Brother.values().random().key
+            player.attr[SELECTED_BROTHER] = Brother.SIX.random().key
             shufflePuzzle(player)
         } else if (player.attr[LOCKED_DOORS] == null || player.attr[EXIT_CORNER] == null) {
             // E10 (owner 2026-10-03 "alle tunneldeuren kun je standaard openen"): a run started before the locked-door state existed
@@ -512,7 +528,7 @@ object Barrows {
     }
 
     fun refreshVarbits(player: Player) {
-        Brother.values().forEach { player.setVarbit(it.killedVarbit, if (isKilled(player, it)) 1 else 0) }
+        Brother.SIX.forEach { player.setVarbit(it.killedVarbit, if (isKilled(player, it)) 1 else 0) }
         player.setVarbit(KILLS_VARBIT, player.attr[KILLS] ?: 0)
         player.setVarbit(KILLED_MONSTERS_VARBIT, player.attr[KILLED_MONSTERS] ?: 0)
         val corner = player.attr[EXIT_CORNER]
@@ -546,7 +562,14 @@ object Barrows {
         npc.attr[gg.rsmod.plugins.content.combat.Combat.OWNER_ONLY_TARGET_ATTR] = true
         if (!world.spawn(npc)) return null
         spawned(player)[brother.key] = WeakReference(npc)
-        npc.forceChat(if (tile.height == 3) "You dare disturb my rest!" else "You dare steal from us!")
+        npc.forceChat(
+            when {
+                !inTunnels(tile) -> "You dare disturb my rest!"
+                // Wiki trivia: "he will say 'You dare steal from us?' with a question mark, unlike the other 6 brothers."
+                brother == Brother.AKRISAE -> "You dare steal from us?"
+                else -> "You dare steal from us!"
+            },
+        )
         world.queue {
             wait(1)
             if (npc.isSpawned() && !npc.isDead()) {
@@ -598,7 +621,7 @@ object Barrows {
     fun drainAmount(brothersKilled: Int): Int = (8 + brothersKilled).coerceAtMost(14)
 
     /** Void `barrows_brother_head`: the crypt face on the crypt plane (3), the `_tunnels` face in the tunnels (plane 0). */
-    fun headValue(brother: Brother, tile: Tile): Int = if (tile.height == 0) brother.tunnelHeadValue else brother.headValue
+    fun headValue(brother: Brother, tile: Tile): Int = if (inTunnels(tile)) brother.tunnelHeadValue else brother.headValue
 
     /** Darkan BarrowsController.resetHeadTimer: 20 + random(6) ticks between two faces (owner 154404/154545 "too often, 4 at once"). */
     fun nextDrainTicks(): Int = 20 + java.util.concurrent.ThreadLocalRandom.current().nextInt(6)
@@ -615,7 +638,7 @@ object Barrows {
      * [HEAD_SHOW_TICKS]. Drain amount: OSRS (8 + brothers killed, [drainAmount]).
      */
     fun drainPrayer(player: Player) {
-        val order = Brother.values()
+        val order = Brother.SIX
         val start = player.attr[HEAD_INDEX] ?: 0
         val killedAny = order.any { isKilled(player, it) }
         var index = start
@@ -628,7 +651,7 @@ object Barrows {
         }
         player.attr[HEAD_INDEX] = (index + 1) % order.size
         player.setVarc(BROTHER_HEAD_VARC, headValue(order[index], player.tile))
-        player.alterPrayerPoints(-drainAmount(order.count { isKilled(player, it) }))
+        player.alterPrayerPoints(-drainAmount(Brother.values().count { isKilled(player, it) }))
     }
 
     /** OSRS Wiki Barrows/Strategies: "No new monster spawns if a room already contains eleven enemies." */
@@ -679,7 +702,7 @@ object Barrows {
      * Darkan BarrowsController.getRandomBrother: a random brother not killed this run and not already up; OSRS Wiki
      * Barrows/Strategies: "any of the remaining Barrows brothers". Owner 2026-10-06: the hidden-tunnel ("last") brother too - he
      * comes from a door or, if still alive, at the chest (Darkan skips him here). [collapsing] is kept for the call site; after
-     * looting the same brothers remain. [roll] in 0 until 6 picks among the candidates.
+     * looting the same brothers remain. Akrisae too (wiki: "you can still see him in the catacombs"). [roll] picks among the candidates.
      */
     @Suppress("UNUSED_PARAMETER")
     fun randomDoorBrother(player: Player, collapsing: Boolean, roll: Int): Brother? {
@@ -708,7 +731,8 @@ object Barrows {
         val world = player.world
         val items = ArrayList<Item>()
         val killed = Brother.values().filter { isKilled(player, it) }
-        val kills = killed.size
+        // Akrisae counts like the others; the chest has one roll per brother for at most six of them.
+        val kills = killed.size.coerceAtMost(Brother.SIX.size)
         val potential = rewardPotential(player.attr[KILL_LEVELS] ?: 0, kills)
         val boosted = if (rate > 1.0) chances(potential, kills, rate) else null
         // N469 (owner 2026-10-30: "2x death rune, 2x mind rune" as separate rewards). OSRS Wiki Chest (Barrows): "one of the available
@@ -716,7 +740,6 @@ object Barrows {
         // Notes: "it is not possible to receive multiple copies of the same item". So an equipment piece is drawn from the killed
         // brothers' pieces not chosen yet, and a table item rolled twice is one reward (amounts added), never two lines.
         val available = killed.flatMap { REWARD_ARMOUR.getValue(it).toList() }.toMutableList()
-        if (kills == Brother.values().size) available += AKRISAE
         fun armourPiece(): Item? = available.takeIf { it.isNotEmpty() }?.random()?.let { id -> available.remove(id); Item(id) }
         val moreRunes = hasDiaryRunes(player)
         repeat(rollCount(kills)) {
@@ -829,6 +852,7 @@ object Barrows {
         runCatching { gg.rsmod.plugins.content.quests.tab.CollectionLog.record(player, "barrows", items.map { it.id to it.amount }) }
         runCatching { gg.rsmod.plugins.content.mechanics.hud.LootTracker.event(player, "Barrows", items) }
         newCollectionLogItems(player, items)
+        runCatching { BarrowsChestPets.roll(player) }.onFailure { gg.rsmod.game.model.Trace.crash("barrows chest pet", it) }
         runCatching { gg.rsmod.plugins.content.quests.tab.DeadmanTasks.onBarrowsChest(player) }
         // PROJECT48 X6: His Faithful Servants - the strange icon lies in the chest while the quest is open.
         runCatching { gg.rsmod.plugins.content.quests.foundation.bracket.HisFaithfulServants.onBarrowsChest(player) }

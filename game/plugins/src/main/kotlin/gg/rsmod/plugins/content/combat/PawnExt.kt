@@ -344,6 +344,15 @@ fun Pawn.dealHit(
         }
         damage = gg.rsmod.plugins.content.bosses.gorillas.DemonicGorillas.damageTaken(target, style, damage.toInt()).toDouble()
     }
+    // Akrisae the Doomed prays against the style that hurt him (AkrisaeFight).
+    if (target is Npc && target.id == gg.rsmod.plugins.content.npcs.definitions.barrows.AkrisaeFight.NPC) {
+        val style = when (hitType) {
+            HitType.RANGE -> CombatClass.RANGED
+            HitType.MAGIC -> CombatClass.MAGIC
+            else -> CombatClass.MELEE
+        }
+        damage = gg.rsmod.plugins.content.npcs.definitions.barrows.AkrisaeFight.damageTaken(target, style, damage.toInt()).toDouble()
+    }
     // N635: Salarin the twisted only takes Strike spells (always the highest unlocked Bolt's max), recoil and venom (OSRS Wiki).
     if (target is Npc && gg.rsmod.plugins.content.combat.scripts.impl.SalarinTheTwisted.isSalarin(target)) {
         damage = gg.rsmod.plugins.content.combat.scripts.impl.SalarinTheTwisted.modifyIncomingDamage(target, this, hitType, damage.toInt(), landHit, sourceSpellId).toDouble()
@@ -684,6 +693,7 @@ fun Pawn.dealHit(
             // KarilAgilityDrain.kt for sourcing, both reusing BarrowsSetEffects' shared formula.
             ToragEnergyDrain.onDamageDealt(pawn, target, getCombatClass(pawn))
             KarilAgilityDrain.onDamageDealt(pawn, target, getCombatClass(pawn))
+            gg.rsmod.plugins.content.mechanics.statdrain.AkrisaeDoom.onDamageDealt(pawn, target, totalDamage)
             // Prayer subsystem batch: Smite's prayer-drain effect (see Smite.kt for sourcing) -
             // same once-per-landed-hit dispatcher as the effects above it.
             Smite.onDamageDealt(pawn, target, totalDamage)

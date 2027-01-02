@@ -2209,7 +2209,7 @@ fun getAreaName(player: Player): String {
         14390, 14391,
         ->
             "Morytania"
-        14131, 14231 ->
+        14131, 14231, 16217 ->
             "Barrows"
         14385, 14386, 14387, 14388, 14132, 14642, 14644 ->
             "Meiyerditch"

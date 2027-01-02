@@ -691,7 +691,7 @@ object DropSources {
         return View(emptyList(), sorted(world, lines))
     }
 
-    // ---- Barrows chest: all six brothers, the highest reward potential (1012), seven rolls
+    // ---- Barrows chest: all brothers, the highest reward potential (1012), seven rolls
 
     /** One key: two food rolls, a potion roll and a main roll, with the two egg sacs beside them ([GrubbyChest.roll]). */
     /** A chest that rolls a registered table of its key (Obor, Bryophyta). */
@@ -752,6 +752,11 @@ object DropSources {
         val normal = Barrows.chances(potential, kills, 1.0)
         fun perChest(p: Double) = 1 - (1 - p).pow(rolls)
         val lines = ArrayList<Line>()
+        val chestPets = gg.rsmod.plugins.content.npcs.definitions.barrows.BarrowsChestPets
+        chestPets.PETS.values.forEach { pet ->
+            val chance = 1.0 / chestPets.ONE_IN_WITH_ALL / chestPets.PETS.size
+            lines += Line("barrows:pet${pet.item}", pet.item, itemName(world, pet.item), "1", chance, chance, Tag.PET, note = "Any pet: 1/1,500 with all seven brothers killed, 1/2,000 with six")
+        }
         val pieces = Barrows.ALL_ARMOUR
         pieces.forEachIndexed { i, item ->
             lines += Line("arm$i", item, itemName(world, item), "1", perChest(your[0] / pieces.size), perChest(normal[0] / pieces.size))

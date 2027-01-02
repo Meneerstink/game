@@ -229,6 +229,8 @@ They attack once every **6 ticks** (3.6 seconds) and fight monsters and, in mult
 
 You can feed a wounded battle pet in a safe zone or while you or your pet fight a monster, never during a fight with a player, a familiar or another battle pet.
 
+The Barrows pets come with 78 Legendary. You can also win one from the Barrows chest: 1 in 2,000 when you have killed six brothers, 1 in 1,500 when you have killed all seven. It is the pet of a brother you killed that run, and it is yours for good, with or without 78 Legendary.
+
 | Pet | Max hit (monsters) | Max hit (players) | Combat level | Hitpoints | Effect | Special move |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
 | Blighted Ahrim | 6 | 4 | 163 | 290 | 1 hit in 8 lowers Strength by 1. 1 cast in 15 is an ice spell; it hits as hard as his normal attack and freezes for 3 seconds. | Lowers Strength by 2. |
