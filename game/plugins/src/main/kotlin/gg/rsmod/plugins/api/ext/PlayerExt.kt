@@ -2147,6 +2147,7 @@ fun Player.hasEntranaRestrictedEquipment(): Boolean {
             .filterNot { item ->
                 exceptionList(item) ||
                     excludedNames(this, item) ||
+                    isPlainClothing(item) ||
                     item.getDef(world.definitions).equipSlot < 0
             }.toList()
 
@@ -2197,6 +2198,18 @@ fun Player.addXp(skill: Int, xp: Double, checkBrawlingGloves: Boolean = false): 
     val xpToGive = if (tookCharge) xp * xpBoost else xp
     addXp(skill, xpToGive)
     return if (tookCharge) xpBoost else 1.0
+}
+
+/**
+ * OSRS Wiki "Entrana": "Generally, players cannot take any armour with attack or defence bonuses to the island", most clothing is fine; RuneScape
+ * Wiki "Entrana" lists the allowed outfits, tiaras among them. Without this a law tiara kept its wearer inside the Law Altar.
+ * Held items stay refused (Wiki: insect nets, banners, the noose wand...), and so do the two outfits the Wiki names.
+ */
+private fun Player.isPlainClothing(item: Item): Boolean {
+    val def = item.getDef(world.definitions)
+    if (def.equipSlot == EquipmentType.WEAPON.id || def.equipSlot == EquipmentType.SHIELD.id) return false
+    if (def.name.contains("prospector", ignoreCase = true) || def.name.startsWith("Zealot's", ignoreCase = true)) return false
+    return def.bonuses.withIndex().all { (slot, bonus) -> bonus == 0 || slot == BonusSlot.PRAYER_BONUS.id }
 }
 
 private fun exceptionList(item: Item): Boolean {
