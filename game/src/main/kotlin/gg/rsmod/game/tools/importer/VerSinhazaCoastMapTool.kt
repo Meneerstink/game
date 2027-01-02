@@ -37,8 +37,8 @@ object VerSinhazaCoastMapTool {
 
     @JvmStatic
     fun main(args: Array<String>) {
-        val mode = args.getOrNull(0) ?: "plan"
-        require(mode == "plan" || mode == "apply") { "Usage: plan|apply" }
+        val mode = (args.getOrNull(0) ?: "plan").removePrefix("--")
+        require(mode == "plan" || mode == "apply") { "Usage: plan|apply (or --apply, as the live train passes it)" }
         val mutations = ArrayList<CacheMutation>()
         val modernKeys = ModernRegionProbeTool.loadKeys(File(FeroxImportTool.MODERN_KEYS))
         ModernCacheReader(File(FeroxImportTool.MODERN_CACHE)).use { modern ->
