@@ -5,6 +5,9 @@ import gg.rsmod.game.model.LockState
 on_obj_option(obj = Objs.RUNECRAFTING_ALTAR_26847, option = "Craft-rune") {
     if (OuraniaAltar.canCraft(player)) player.queue { RunecraftAction.craftOurania(this) }
 }
+on_item_on_obj(obj = Objs.RUNECRAFTING_ALTAR_26847, item = Items.PURE_ESSENCE) {
+    if (OuraniaAltar.canCraft(player)) player.queue { RunecraftAction.craftOurania(this) }
+}
 
 /** The ladder south of West Ardougne into the Ourania Cave and back (OSRS transports 29635 / 29636, 667 ids 26849 / 26850). */
 fun climb(player: Player, animation: Int, to: Tile) =

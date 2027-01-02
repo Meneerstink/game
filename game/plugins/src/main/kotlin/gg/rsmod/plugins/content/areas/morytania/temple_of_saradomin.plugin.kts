@@ -213,7 +213,7 @@ on_item_on_obj(item = Items.BUCKET, obj = Objs.WELL_3485) {
         player.queue {
             if (player.inventory.remove(Items.BUCKET).hasSucceeded()) {
                 player.animate(Anims.REACH_OUT_GRAB)
-                player.playSound(Sfx.FIRE_DOOR_PASS)
+                player.playSound(Sfx.WELL_FILL)
                 player.inventory.add(Items.BUCKET_OF_WATER_2953)
                 player.filterableMessage("You fill the bucket with murky water from the well.")
                 wait(2)
