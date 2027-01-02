@@ -97,6 +97,11 @@ val ids =
         Objs.WELL_43099,
         Objs.LARGE_GEYSER_26414,
         Objs.LARGE_GEYSER,
+        // 2-1-2027, every placed one tried with a bot; RuneScape Wiki "Water source": wells, taps, pumps and water barrels count too.
+        3359, 6097, 12897, 35671, 54639, // wells: Lumbridge Swamp, Al Kharid, Burgh de Rott, Keldagrim
+        4482, // tap of Castle Wars (the one in Rellekka, 4176, belongs to The Fremennik Trials)
+        8702, 8703, 36954, 36955, 37585, 46015, 46019, // water barrels of the farms and villages
+        23920, // pump and drain, west of Varrock
     )
 
 /**
