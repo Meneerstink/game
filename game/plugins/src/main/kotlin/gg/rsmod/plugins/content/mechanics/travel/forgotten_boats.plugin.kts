@@ -22,11 +22,12 @@ fun sail(player: Player, destination: Tile, line: String) {
     }
 }
 
+// These npcs change shape per player (Larry 5425, Daero 1996, Jack 5898), so the option is bound by its place in the menu.
 listOf(7575, 8694).forEach { larry ->
-    on_npc_option(npc = larry, option = "travel") { sail(player, ICEBERG, "Larry rows you to the iceberg.") }
+    on_npc_option(npc = larry, option = 4) { sail(player, ICEBERG, "Larry rows you to the iceberg.") }
 }
 
 /** In OSRS Daero's trip goes past the glider hangar and Crash Island; those pilots only stand here during Monkey Madness. */
-on_npc_option(npc = 824, option = "travel") { sail(player, APE_ATOLL_SHORE, "Daero flies you south to Ape Atoll.") }
+on_npc_option(npc = 824, option = 3) { sail(player, APE_ATOLL_SHORE, "Daero flies you south to Ape Atoll.") }
 
-on_npc_option(npc = 5901, option = "bank") { player.openBank() }
+on_npc_option(npc = 5901, option = 3) { player.openBank() }

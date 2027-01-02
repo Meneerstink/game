@@ -275,7 +275,17 @@ suspend fun QueueTask.ride(from: Any, to: Any) {
     p.moveTo(to.off)
 }
 
-STATIONS.forEach { station ->
+// The attendant of Menaphos changes shape per player (2300), so his options are bound by their place in the menu.
+MENAPHOS.npcs.forEach { npcId ->
+    on_npc_option(npc = npcId, option = 3) {
+        player.queue { travelMenu(MENAPHOS, npcId) }
+    }
+    on_npc_option(npc = npcId, option = 1) {
+        player.queue { talk(MENAPHOS, npcId) }
+    }
+}
+
+(STATIONS - MENAPHOS).forEach { station ->
     station.npcs.forEach { npcId ->
         on_npc_option(npc = npcId, option = "Travel") {
             player.queue { travelMenu(station, npcId) }

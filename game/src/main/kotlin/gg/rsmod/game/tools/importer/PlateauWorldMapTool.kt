@@ -10,6 +10,9 @@ import java.io.File
  * map colours 96633d and 805534, rev-667 in its rock texture, which comes out red: a straight seam at z 2816. WORLD MAP ONLY, as [DesertWorldMapTool]:
  * the rock floor of these squares takes the OSRS plateau floors 53_43 already has, and where OSRS has no plateau the ground under it.
  *
+ * The sea around Ver Sinhaza came with the town as OSRS' green swamp water (floor 162): on the map a grey-green block with straight edges
+ * against the blue sea, and red under the Dangerous tint. [blueSea] gives those map tiles the sea floor of the rest of the map.
+ *
  * Usage: `[--apply]`
  */
 object PlateauWorldMapTool {
@@ -55,6 +58,50 @@ object PlateauWorldMapTool {
     /** The sand of the desert (rgb b19a3d), id + 1, the same in both games. */
     private const val SAND = 61
 
+    /** The OSRS swamp water and the rev-667 sea, both stored id + 1. */
+    private const val SWAMP_WATER = 162
+    private const val SEA = 112
+
+    /** [area] with [SEA] on every tile the map draws as [SWAMP_WATER]; only those bytes change. */
+    fun blueSea(area: ByteArray): ByteArray {
+        val floors = FeroxWorldMapTool.parse(area)
+        check(SWAMP_WATER !in floors.overlays) { "floor $SWAMP_WATER moved into the short list" }
+        val out = area.copyOf()
+        var p = 0
+
+        fun g1() = area[p++].toInt() and 0xFF
+
+        fun overlay() {
+            if (area[p].toInt() and 0xFF == SWAMP_WATER) out[p] = SEA.toByte()
+            p++
+        }
+
+        fun tile() {
+            val data = g1()
+            if (data and 1 == 0) {
+                val k = (data shr 2) and 0x3F
+                if (k == 62) return
+                if (k == 63) if (data and 2 != 0) overlay() else p++
+                if (data and 2 != 0) p++
+                return
+            }
+            repeat(((data shr 1) and 3) + 1) {
+                p++
+                if (data and 8 != 0) {
+                    overlay()
+                    p++
+                }
+                if (data and 0x10 != 0) repeat(g1()) { p += 3 }
+            }
+        }
+        floors.records.sortedBy { it.start }.forEach { r ->
+            p = r.start + if (r.square) 3 else 5
+            repeat(if (r.square) 64 * 64 else 64) { tile() }
+            check(p == r.end) { "record ${r.x}_${r.z} ends at $p, not ${r.end}" }
+        }
+        return out
+    }
+
     @JvmStatic
     fun main(args: Array<String>) {
         val modernKeys = ModernRegionProbeTool.loadKeys(File(FeroxImportTool.MODERN_KEYS))
@@ -85,10 +132,12 @@ object PlateauWorldMapTool {
                     copied = r.end
                 }
                 out.write(current, copied, current.size - copied)
-                val updated = out.toByteArray()
+                val redrawn = out.toByteArray()
+                val updated = blueSea(redrawn)
+                println("PLAN sea: ${updated.indices.count { updated[it] != redrawn[it] }} tiles")
                 check(FeroxWorldMapTool.parse(updated).records.size == area.records.size) { "record count" }
                 if (!updated.contentEquals(current)) {
-                    mutations += CacheMutation(FeroxWorldMapTool.WORLD_MAP_INDEX, main.id, file.id, updated, "SPELER-20270102-30 world map: the plateau east of the Agility Pyramid", CacheItemProbeTool.sha1(current))
+                    mutations += CacheMutation(FeroxWorldMapTool.WORLD_MAP_INDEX, main.id, file.id, updated, "SPELER-20270102-30 world map: the plateau east of the Agility Pyramid, the sea at Ver Sinhaza", CacheItemProbeTool.sha1(current))
                 }
             } finally {
                 library.close()
