@@ -184,6 +184,7 @@ object AttunedSigilsUi {
     fun open(player: Player) {
         // SIGILS-VOLLEDIG/10 (05-12): an attuned sigil whose item is gone (death, staff) frees its slot when the window opens.
         Sigils.reconcile(player).forEach { player.message(Sigils.fadedMessage(it)) }
+        gg.rsmod.plugins.content.quests.tab.DeadmanInfoUi.forget(player)
         player.openInterface(INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
         N108Ui.reset(player, INTERFACE_ID)
         val hits = listOf(AS.CLOSE) + (0 until AS.CHOICES).map { AS.choice(it) + AS.C_BUTTON }

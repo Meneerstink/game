@@ -132,6 +132,15 @@ class BarrowsPetsTests {
         assertFalse(BarrowsPets.specialDue(owner, pet, BarrowsPets.Brother.AHRIM))
         cycle += BarrowsPets.SPECIAL_CYCLES / 2
         assertEquals(30, BarrowsPets.specialPoints(owner))
+        io.mockk.mockkObject(Pets)
+        try {
+            every { Pets.current(owner) } returns pet
+            assertEquals(30, Familiar.specialBar(owner), "the blue bar over the Summoning tab follows the pet's special")
+            every { Pets.current(owner) } returns null
+            assertEquals(Familiar.MAX_SPECIAL_POINTS, Familiar.specialBar(owner), "without a pet the familiar's points")
+        } finally {
+            io.mockk.unmockkObject(Pets)
+        }
         BarrowsPets.onSpawn(owner, pet)
         assertEquals(30, BarrowsPets.specialPoints(owner), "out again is no refill")
         cycle += BarrowsPets.SPECIAL_CYCLES / 2

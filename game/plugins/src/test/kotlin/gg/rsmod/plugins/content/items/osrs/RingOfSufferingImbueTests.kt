@@ -300,7 +300,7 @@ class RingOfSufferingImbueTests {
         tick(1)
     }
 
-    /** The 78 Store: open the entry's shop, page to it, select it, then Buy twice (arm + confirm), as the player clicks. */
+    /** The 78 Store: open the entry's shop, select it, then Buy twice (arm + confirm), as the player clicks. */
     private fun buyInStore(
         player: Client,
         entry: StoreCatalogue.Entry,
@@ -308,9 +308,7 @@ class RingOfSufferingImbueTests {
         StoreUi.open(player, entry.shop)
         val index = StoreUi.entries(player).indexOf(entry)
         assertTrue("entry listed in ${entry.shop}: ${messages(player)}", index >= 0)
-        val perPage = StoreUi.slotCount(player)
-        StoreUi.turnPage(player, index / perPage)
-        StoreUi.select(player, index % perPage)
+        StoreUi.select(player, index)
         assertEquals(entry, StoreUi.selected(player))
         StoreUi.buy(player)
         StoreUi.buy(player)

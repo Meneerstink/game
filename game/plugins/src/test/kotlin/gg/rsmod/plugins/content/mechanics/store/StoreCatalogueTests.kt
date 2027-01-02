@@ -153,7 +153,6 @@ class StoreCatalogueTests {
             Items.DAGONHAI_ROBES_ORNAMENT_KIT, Items.TWISTED_ANCESTRAL_COLOUR_KIT).forEach { kit ->
             val entry = StoreCatalogue.ENTRIES.first { it.purchaseItem == kit }
             assertEquals(3, kits(entry), "kit $kit")
-            assertEquals("3 kits - full set", StoreUi.kitSetDescription(kits(entry)), "visible purchase description for $kit")
         }
         // A kit that fits one of several items worn in the same slot is one kit: platelegs OR plateskirt, a steam staff OR the mystic one.
         StoreCatalogue.ENTRIES.filter { it.purchaseItem == Items.DRAGON_PLATELEGSSKIRT_ORNAMENT_KIT_SP || it.purchaseItem == Items.STEAM_STAFF_UPGRADE_KIT }
@@ -173,37 +172,6 @@ class StoreCatalogueTests {
         assertEquals(2, StoreUi.fittingPurchases(kits = 3, wanted = 2, freeSlots = 7, stackable = false))
         assertEquals(6, StoreUi.itemCountForPurchases(kits = 3, purchases = 2))
         assertEquals(3, StoreUi.fittingPurchases(kits = 3, wanted = 3, freeSlots = 0, stackable = true), "stackable kits need no additional slot")
-    }
-
-    @Test
-    fun `a kit's preview shows the kit itself first, then the kit on each item`() {
-        StoreCatalogue.ENTRIES.filter { it.kind == Kind.KIT }.forEach { entry ->
-            assertEquals(listOf(entry.purchaseItem) + entry.previewItems, StoreUi.showcase(entry), "kit ${entry.purchaseItem}")
-            assertEquals(0, StoreUi.resultIndex(entry, 0))
-            assertEquals(entry.previewItems.size - 1, StoreUi.resultIndex(entry, entry.previewItems.size))
-        }
-        StoreCatalogue.ENTRIES.filter { it.kind != Kind.KIT }.forEach { assertEquals(it.previewItems, StoreUi.showcase(it)) }
-    }
-
-    @Test
-    fun `kit list icons show the kit being bought and other entries show their result`() {
-        StoreCatalogue.ENTRIES.forEach { entry ->
-            val expected = if (entry.kind == Kind.KIT) entry.purchaseItem else entry.previewItems.first()
-            assertEquals(expected, StoreUi.slotIcon(entry), "${entry.shop} item ${entry.purchaseItem}")
-        }
-    }
-
-    @Test
-    fun `only kits returned on dismantle show the permanent kit promise`() {
-        val returnable = StoreCatalogue.ENTRIES.filter { it.kind == Kind.KIT && it.dismantlePolicy == StoreCatalogue.DismantlePolicy.RETURNS_KIT }
-        val consumed = StoreCatalogue.ENTRIES.filter { it.kind == Kind.KIT && it.dismantlePolicy == StoreCatalogue.DismantlePolicy.KIT_CONSUMED }
-        assertTrue(returnable.isNotEmpty())
-        assertTrue(consumed.isNotEmpty())
-        returnable.forEach {
-            val lines = StoreUi.kitPermanenceLines(it)
-            assertEquals("You never lose the kit - it's permanent.", lines?.toList()?.joinToString(" "), "${it.purchaseItem}")
-        }
-        consumed.forEach { assertEquals(null, StoreUi.kitPermanenceLines(it), "${it.purchaseItem} consumes its kit") }
     }
 
     @Test

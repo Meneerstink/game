@@ -324,11 +324,43 @@ class PointBalanceEdgeTests {
         StoreUi.open(player, entry.shop)
         val index = StoreUi.entries(player).indexOf(entry)
         assertTrue("entry listed", index >= 0)
-        StoreUi.turnPage(player, index / StoreUi.slotCount(player))
-        StoreUi.select(player, index % StoreUi.slotCount(player))
+        StoreUi.select(player, index)
         StoreUi.buy(player)
         StoreUi.buy(player)
         assertEquals("one item ${entry.purchaseItem} bought: ${messages(player)}", (MAX.toLong() - entry.price).toInt(), player.attr[LOYALTY])
+    }
+
+    @Test
+    fun `the client gets every entry of both tabs, and the state after it`() {
+        val player = player("store78")
+        for (store in StoreCatalogue.Store.values()) {
+            StoreUi.open(player, store)
+            val texts = written.getValue(player).filterIsInstance<gg.rsmod.game.message.impl.IfSetTextMessage>().filter { it.parent == StoreUi.INTERFACE_ID }
+            val state = texts.last { it.child == StoreUi.STATE }.text
+            val number = state.substringBefore('|')
+            val pieces = texts.filter { it.child != StoreUi.STATE && it.text.startsWith("$number/") }
+            assertEquals(pieces.size, pieces.first().text.split('/')[2].toInt())
+            val lines = pieces.joinToString("") { it.text.split('/', limit = 4)[3] }.split('^')
+            val entries = StoreUi.entries(player)
+            assertEquals(entries.size, lines.size)
+            lines.forEachIndexed { i, line ->
+                val f = line.split('~')
+                assertEquals(line, 10, f.size)
+                assertEquals(line, entries[i].price, f[2].toInt())
+                assertTrue("$line: a name and what it is", f[1].isNotBlank() && !f[1].startsWith("item ") && f[5].isNotBlank())
+                assertTrue("$line: a category", f[4].toInt() in 1..5)
+                assertTrue("$line: something to show", f[6].split(',').all { it.split('.').size == 4 })
+            }
+            File("build").mkdirs()
+            File("build/store78_${store.ordinal}.txt").writeText(state + "\n" + lines.joinToString("^"), Charsets.ISO_8859_1)
+            assertEquals("eleven fields: $state", 11, state.split('|').size)
+        }
+        // A choice and the first press on Buy are in the state at once.
+        StoreUi.click(player, StoreUi.PICTURE, 61, 2)
+        StoreUi.buy(player)
+        val last = written.getValue(player).filterIsInstance<gg.rsmod.game.message.impl.IfSetTextMessage>().last { it.child == StoreUi.STATE }.text.split('|')
+        assertEquals("2", last[3])
+        assertEquals("no points: nothing to confirm", "0", last[4])
     }
 
     // ------------------------------------------------------------------------------------------------------------- relog

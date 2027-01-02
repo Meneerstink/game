@@ -28,18 +28,8 @@ class StoreUiLayoutTests {
             val text = "${String.format(java.util.Locale.US, "%,d", Int.MAX_VALUE)} ${currency.plural}"
             assertTrue(width(b12, text) <= StoreInterfaceImportTool.BALANCE_WIDTH, "$text: ${width(b12, text)} px")
         }
-        for (tagline in listOf(StoreUi.DEADMAN_TAGLINE, gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.TAGLINE)) {
-            assertTrue(width(b12, tagline) <= StoreInterfaceImportTool.TAGLINE_WIDTH, "$tagline: ${width(b12, tagline)} px")
-        }
-        // STORE-SAMEN-2712: the 78 Store shows 78 Tokens at the left of Loyalty Points; also at 10 digits they stay apart.
-        val tokens = width(b12, "2,147,483,647 ${StoreCatalogue.Currency.DONATOR.plural}")
-        assertTrue(StoreInterfaceImportTool.SECOND_BALANCE_X + tokens < StoreInterfaceImportTool.BALANCE_ICON_X, "tokens: $tokens px")
-        // A look with two prices fits the price band (the dearest offers there are).
-        for (entry in StoreCatalogue.entries(StoreCatalogue.Store.SEVENTY_EIGHT)) {
-            val other = StoreCatalogue.otherPrice(entry) ?: continue
-            val text = String.format(java.util.Locale.US, "%,d Tokens or %,d Loyalty", entry.price, other.price)
-            assertTrue(width(b12, text) <= gg.rsmod.game.tools.importer.StoreArtTool.CARD_WIDTH - 42, "$text: ${width(b12, text)} px")
-        }
+        val tagline = gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.TAGLINE
+        assertTrue(width(b12, tagline) <= StoreInterfaceImportTool.TAGLINE_WIDTH, "$tagline: ${width(b12, tagline)} px")
     }
 
     private val layouts = listOf(StoreInterfaceImportTool.CURRENT, StoreInterfaceImportTool.WIDE_7X7, StoreInterfaceImportTool.SECTIONS_7X6, StoreInterfaceImportTool.PREVIOUS, StoreInterfaceImportTool.LEGACY)

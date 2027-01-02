@@ -5,34 +5,34 @@ import gg.rsmod.plugins.content.mechanics.shops.notEnough
 import gg.rsmod.game.model.World
 import gg.rsmod.game.model.attr.AttributeKey
 import gg.rsmod.game.model.entity.Player
+import gg.rsmod.game.model.hud.ClientHud
 import gg.rsmod.game.model.item.Item
 import gg.rsmod.game.tools.importer.StoreInterfaceImportTool as Ui
 import gg.rsmod.plugins.api.InterfaceDestination
 import gg.rsmod.plugins.api.ext.*
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Entry
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Kind
-import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Section
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Shop
 import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.Store
-import gg.rsmod.plugins.content.mechanics.store.StoreCatalogue.TradeablePolicy
 import mu.KLogging
 import java.io.File
 import java.time.LocalDateTime
 
 /**
- * The "78 Store" window (interface 1151, built by `StoreInterfaceImportTool`): kit grid, big preview of the ornamented result with a
- * carousel, base requirement, "cosmetic only" line, price and balance, and the Buy button. All state lives in transient attributes;
- * the currencies are persistent account attributes ([StoreCatalogue.Currency]).
+ * The 78 Store and the Deadman Store (interface 1151). The client draws the window (RspsStoreWindow) from what [StoreWindow] tells it; of the old
+ * components three still do something: the picture, the cross and the Buy button with its right-click amounts. All state lives in transient
+ * attributes; the currencies are persistent account attributes ([StoreCatalogue.Currency]). Pikkupstix's shop still has the old window
+ * ([gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi]).
  */
 object StoreUi : KLogging() {
     // Component ids come straight from the tool that builds the window, so the two can never drift apart. Ids before the grid
     // are the same in every layout; the grid and everything after it come from [layout].
     const val INTERFACE_ID = Ui.INTERFACE_ID
     const val CLOSE = Ui.CLOSE
-    const val TAB_FIRST = Ui.TAB_FIRST
-    const val TAB_STRIDE = Ui.TAB_STRIDE
-    const val BALANCE = Ui.BALANCE
-    const val BALANCE_ICON = Ui.BALANCE_ICON
+    const val PICTURE = Ui.BACKGROUND_FIRST
+
+    /** Carries [StoreWindow.state]; the pieces of the catalogue are on the backgrounds of the old grid. */
+    const val STATE = Ui.TAGLINE
 
     @Volatile
     private var detected: Ui.Layout? = null
@@ -64,67 +64,51 @@ object StoreUi : KLogging() {
     /** Every component a click can arrive on, in any layout (the plugin binds them all and [click] dispatches). */
     val CLICKABLE: Set<Int> =
         listOf(Ui.CURRENT, Ui.WIDE_7X7, Ui.SECTIONS_7X6, Ui.PREVIOUS, Ui.LEGACY).flatMap { l ->
-            listOf(CLOSE, l.pagePrevious, l.pageNext, l.carouselPrevious, l.carouselNext, l.buyLayer) +
-                (0 until Store.values().size).map { TAB_FIRST + it * TAB_STRIDE } +
+            listOf(CLOSE, PICTURE, l.pagePrevious, l.pageNext, l.carouselPrevious, l.carouselNext, l.buyLayer) +
+                (0 until Store.values().size).map { Ui.TAB_FIRST + it * Ui.TAB_STRIDE } +
                 (0 until l.slotCount).map { l.slotFirst + it } +
                 (if (l.sections) (0 until Ui.SECTION_COUNT).map { l.sectionFirst + it * Ui.SECTION_STRIDE } else emptyList())
         }.toSortedSet()
 
-    /** A click on [component] of the store window, routed by the live layout. */
+    /** A click on [component] of the store window; [number] = what was clicked on the picture. */
     fun click(
         player: Player,
         component: Int,
         opcode: Int,
+        number: Int,
     ) {
-        val l = layout(player)
-        val tab = (component - TAB_FIRST) / TAB_STRIDE
-        when {
-            component == CLOSE -> close(player)
-            component >= TAB_FIRST && (component - TAB_FIRST) % TAB_STRIDE == 0 && tab in Store.values().indices -> switchStore(player, tab)
-            l.sections && component in l.sectionFirst until l.owned && (component - l.sectionFirst) % Ui.SECTION_STRIDE == 0 ->
-                switchSection(player, (component - l.sectionFirst) / Ui.SECTION_STRIDE)
-            component in l.slotFirst until l.slotFirst + l.slotCount -> {
-                val slot = component - l.slotFirst
-                if (opcode == 25) {
-                    slotEntry(player, slot)?.let { player.world.sendExamine(player, it.purchaseItem, gg.rsmod.game.model.ExamineEntityType.ITEM) }
-                } else {
-                    select(player, slot)
+        when (component) {
+            CLOSE -> close(player)
+            PICTURE ->
+                when (number) {
+                    in StoreWindow.ASK_TAB until StoreWindow.ASK_TAB + Store.values().size -> open(player, Store.values()[number - StoreWindow.ASK_TAB])
+                    StoreWindow.ASK_MORE -> more(player)
+                    else -> select(player, number)
                 }
-            }
-            component == l.pagePrevious -> turnPage(player, -1)
-            component == l.pageNext -> turnPage(player, 1)
-            component == l.carouselPrevious -> turnCarousel(player, -1)
-            component == l.carouselNext -> turnCarousel(player, 1)
-            component == l.buyLayer -> buyClicked(player, opcode)
+            layout(player).buyLayer -> buyClicked(player, opcode)
         }
     }
 
-    /** The Deadman tab's line beside its balance; the 78 Store shows both of its balances there. */
-    const val DEADMAN_TAGLINE = "Earned in Deadman combat only"
+    /** Get tokens: the website; Earn points: how the Deadman Points come, in the Deadman Info window. */
+    private fun more(player: Player) {
+        if (store(player) == Store.DEADMAN) {
+            gg.rsmod.plugins.content.quests.tab.DeadmanInfoUi.open(player, gg.rsmod.plugins.content.quests.tab.DeadmanInfoUi.POINTS)
+        } else {
+            tokensLink(player)
+        }
+    }
 
-    /** The strip's second currency icon (the 78 Tokens at the left of the 78 Store's strip): the third tab's components, free since two tabs. */
-    const val SECOND_ICON_LAYER = Ui.SECOND_ICON_LAYER
-
-    /** Tier label colours (text <col> tags): Basic silver, Premium green, Elite blue, Prestige purple. */
-    private val TIER_COLOURS =
-        mapOf(
-            StoreCatalogue.Tier.BASIC to "c0c0c0",
-            StoreCatalogue.Tier.PREMIUM to "3cd33c",
-            StoreCatalogue.Tier.ELITE to "3fa7ff",
-            StoreCatalogue.Tier.PRESTIGE to "c77dff",
-        )
-
-    /** The store's painted art (StoreArtTool): tabs, Buy button and currency icons, per shop in tab order. */
-    private val Art = gg.rsmod.game.tools.importer.StoreArtTool
-
-    /** A store opened before 2026-10-11 as the fixed-mode full-screen top level; [close] still gives the gameframe back. */
-    private val FULLSCREEN_ATTR = AttributeKey<Boolean>()
+    private fun tokensLink(player: Player) =
+        gg.rsmod.plugins.content.inter.gameframe.AccountManagement.link(player, "Get 78 Tokens", gg.rsmod.plugins.content.inter.gameframe.AccountManagement.STORE)
 
     private val SHOP_ATTR = AttributeKey<Int>()
-    private val SECTION_ATTR = AttributeKey<Int>()
-    private val PAGE_ATTR = AttributeKey<Int>()
     private val SELECTED_ATTR = AttributeKey<Int>()
-    private val CAROUSEL_ATTR = AttributeKey<Int>()
+
+    /** The entry at the top of the window, another one every time it opens. */
+    private val FEATURED_ATTR = AttributeKey<Int>()
+
+    /** Which sending of the catalogue the window has. */
+    private val NUMBER_ATTR = AttributeKey<Int>()
 
     /** Catalogue index the player pressed Buy on once; the second press on the same entry buys (spending points is final). */
     private val CONFIRM_ATTR = AttributeKey<Int>()
@@ -133,30 +117,15 @@ object StoreUi : KLogging() {
     private val CONFIRM_AMOUNT_ATTR = AttributeKey<Int>()
 
     private const val OP1 = 0x2
-    private const val OP1_OP10 = 0x2 or 0x400
     private const val OP1_OP4 = 0x2 or 0x4 or 0x8 or 0x10
 
     fun store(player: Player): Store = Store.values().getOrElse(player.attr[SHOP_ATTR] ?: 0) { Store.SEVENTY_EIGHT }
 
-    /** The category buttons of the open shop; a window without category buttons (older cache) always shows everything. */
-    fun sections(player: Player): List<Section> = if (layout(player).sections) StoreCatalogue.sections(store(player)) else listOf(Section.ALL)
-
-    fun section(player: Player): Section = sections(player).getOrNull(player.attr[SECTION_ATTR] ?: 0) ?: Section.ALL
-
-    fun entries(player: Player): List<Entry> = StoreCatalogue.entries(store(player), section(player))
+    fun entries(player: Player): List<Entry> = StoreCatalogue.entries(store(player))
 
     fun isOpen(player: Player): Boolean = player.isInterfaceVisible(INTERFACE_ID)
 
-    /** Closes the window: the fixed-mode full-screen store gives the gameframe back, the resizable one closes as a sub-interface. */
-    fun close(player: Player) {
-        if (player.attr[FULLSCREEN_ATTR] == true) {
-            player.attr.remove(FULLSCREEN_ATTR)
-            player.interfaces.close(0, 0)
-            player.closeFullscreenInterface()
-        } else {
-            player.closeInterface(INTERFACE_ID)
-        }
-    }
+    fun close(player: Player) = player.closeInterface(INTERFACE_ID)
 
     fun open(
         player: Player,
@@ -171,101 +140,70 @@ object StoreUi : KLogging() {
         // Deadman's skull "Shop" option) and sells real PvP gear, so it was a mid-fight restock anywhere. The shared
         // remote-service rule applies to every route (safe zone, out of combat); the store npcs stand in safe zones.
         if (gg.rsmod.plugins.content.mechanics.pvp.RemoteAccess.refuse(player, "use the store")) return
-        // A16: the window may hold Pikkupstix's summoning shop; the store takes it back (tabs, its own backgrounds and icon).
+        // A16: the window may hold Pikkupstix's summoning shop, which draws it in the old way: that one closes first.
+        if (gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.active(player)) close(player)
         gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.leave(player)
         player.attr[SHOP_ATTR] = store.ordinal
-        player.attr[SECTION_ATTR] = 0
-        player.attr[PAGE_ATTR] = 0
-        player.attr[SELECTED_ATTR] = 0
-        player.attr[CAROUSEL_ATTR] = 0
         player.attr.remove(CONFIRM_ATTR)
+        val list = entries(player)
+        val his = list.indices.filter { yours(player, list[it]) }.toSet()
+        val featured = (list.indices - his - setOf(player.attr[FEATURED_ATTR] ?: -1)).randomOrNull() ?: 0
+        player.attr[FEATURED_ATTR] = featured
+        player.attr[SELECTED_ATTR] = featured
         if (!isOpen(player)) {
             // Owner 2026-10-11 ("stores moeten niet overlappen zeker niet in fixed mode", answer: bank size): the window is 512x334
             // and opens in the game view's modal slot like the bank (fixed 548, resizable 746), so it never covers the chat, the
-            // tabs or the minimap. Before: a 660x470 window over the whole resizable view / as the fixed-mode full-screen top level.
-            player.attr.remove(FULLSCREEN_ATTR)
+            // tabs or the minimap.
+            ClientHud.send(player, "store78|1")
             player.openInterface(INTERFACE_ID, InterfaceDestination.MAIN_SCREEN)
+            val l = layout(player)
+            // What the client still uses must be there, whatever the cache says.
+            listOf(PICTURE, CLOSE, l.previewLayer, l.previewModel, l.buyLayer).forEach { player.setComponentHidden(INTERFACE_ID, it, false) }
+            player.setInterfaceEvents(INTERFACE_ID, CLOSE, -1..-1, OP1)
+            player.setInterfaceEvents(INTERFACE_ID, PICTURE, -1..-1, OP1)
+            player.setInterfaceEvents(INTERFACE_ID, l.buyLayer, -1..-1, OP1_OP4)
         }
-        val l = layout(player)
-        player.setInterfaceEvents(INTERFACE_ID, CLOSE, -1..-1, OP1)
-        for (i in 0 until Store.values().size) player.setInterfaceEvents(INTERFACE_ID, TAB_FIRST + i * TAB_STRIDE, -1..-1, OP1)
-        for (slot in 0 until l.slotCount) player.setInterfaceEvents(INTERFACE_ID, l.slotFirst + slot, -1..-1, OP1_OP10)
-        listOf(l.pagePrevious, l.pageNext, l.carouselPrevious, l.carouselNext).forEach { player.setInterfaceEvents(INTERFACE_ID, it, -1..-1, OP1) }
-        player.setInterfaceEvents(INTERFACE_ID, l.buyLayer, -1..-1, if (l.sections) OP1_OP4 else OP1)
-        if (l.sections) for (i in 0 until Ui.SECTION_COUNT) player.setInterfaceEvents(INTERFACE_ID, l.sectionFirst + i * Ui.SECTION_STRIDE, -1..-1, OP1)
-        render(player)
+        val number = (player.attr[NUMBER_ATTR] ?: 0) + 1
+        player.attr[NUMBER_ATTR] = number
+        StoreWindow.catalogue(store, player.world.definitions, !player.appearance.gender.isMale(), number)
+            .forEachIndexed { i, piece -> player.setComponentText(INTERFACE_ID, layout(player).slotBackgroundFirst + i, piece) }
+        refresh(player)
     }
 
-    fun switchStore(
+    /** The window's state: after a choice, a purchase or a change of his points. */
+    fun refresh(player: Player) {
+        if (gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.active(player)) return
+        val list = entries(player)
+        val chosen = player.attr[SELECTED_ATTR] ?: 0
+        player.setComponentText(
+            INTERFACE_ID,
+            STATE,
+            StoreWindow.state(
+                player, player.attr[NUMBER_ATTR] ?: 0, store(player), player.attr[FEATURED_ATTR] ?: 0, chosen,
+                if (player.attr[CONFIRM_ATTR] == chosen) (player.attr[CONFIRM_AMOUNT_ATTR] ?: 1).coerceAtLeast(1) else 0,
+                list.indices.filter { yours(player, list[it]) },
+                list.indices.filter { list[it].kind == Kind.UPGRADE && !player.inventory.contains(list[it].requiredBaseItems.first()) },
+            ),
+        )
+    }
+
+    /** Nothing left to buy: a look he unlocked, a pet he has. */
+    private fun yours(
         player: Player,
-        tab: Int,
-    ) {
-        if (tab !in Store.values().indices) return
-        open(player, Store.values()[tab])
-    }
-
-    /** A category button: the shop's list narrows to that category from page 1, its first item selected. */
-    fun switchSection(
-        player: Player,
-        button: Int,
-    ) {
-        if (button !in sections(player).indices) return
-        player.attr[SECTION_ATTR] = button
-        player.attr[PAGE_ATTR] = 0
-        player.attr[SELECTED_ATTR] = 0
-        player.attr[CAROUSEL_ATTR] = 0
-        player.attr.remove(CONFIRM_ATTR)
-        render(player)
-    }
-
-    fun slotCount(player: Player): Int = layout(player).slotCount
-
-    fun pages(player: Player): Int = maxOf(1, (entries(player).size + slotCount(player) - 1) / slotCount(player))
-
-    fun turnPage(
-        player: Player,
-        delta: Int,
-    ) {
-        val page = ((player.attr[PAGE_ATTR] ?: 0) + delta).coerceIn(0, pages(player) - 1)
-        player.attr[PAGE_ATTR] = page
-        player.attr.remove(CONFIRM_ATTR)
-        render(player)
-    }
+        entry: Entry,
+    ): Boolean =
+        alreadyUnlocked(player, entry) ||
+            gg.rsmod.plugins.content.skills.summoning.Pets.variantOfItem(entry.purchaseItem)
+                ?.let { gg.rsmod.plugins.content.skills.summoning.Pets.whereOwned(player, it.pet) } != null
 
     fun select(
         player: Player,
-        slot: Int,
+        index: Int,
     ) {
-        if (slot !in 0 until slotCount(player)) return
-        val index = (player.attr[PAGE_ATTR] ?: 0) * slotCount(player) + slot
         if (index !in entries(player).indices) return
-        // N322: a second click on the selected kit shows the kit on the item (the next preview), like the carousel arrow.
-        if (player.attr[SELECTED_ATTR] == index && showcase(entries(player)[index]).size > 1) {
-            turnCarousel(player, 1)
-            return
-        }
         player.attr[SELECTED_ATTR] = index
-        player.attr[CAROUSEL_ATTR] = 0
         player.attr.remove(CONFIRM_ATTR)
-        renderSelection(player)
-        renderPreview(player)
-    }
-
-    fun slotEntry(
-        player: Player,
-        slot: Int,
-    ): Entry? = if (slot !in 0 until slotCount(player)) null else entries(player).getOrNull((player.attr[PAGE_ATTR] ?: 0) * slotCount(player) + slot)
-
-    fun turnCarousel(
-        player: Player,
-        delta: Int,
-    ) {
-        val entry = selected(player) ?: return
-        val size = showcase(entry).size
-        if (size <= 1) return
-        player.attr[CAROUSEL_ATTR] = Math.floorMod((player.attr[CAROUSEL_ATTR] ?: 0) + delta, size)
-        player.attr.remove(CONFIRM_ATTR)
-        renderPreview(player)
+        refresh(player)
     }
 
     fun selected(player: Player): Entry? = entries(player).getOrNull(player.attr[SELECTED_ATTR] ?: 0)
@@ -275,284 +213,11 @@ object StoreUi : KLogging() {
         item: Int,
     ): String = player.world.definitions.getNullable(ItemDef::class.java, item)?.name ?: "item $item"
 
-    fun render(player: Player) {
-        if (gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.active(player)) return
-        val l = layout(player)
-        val store = store(player)
-        val list = entries(player)
-        val page = player.attr[PAGE_ATTR] ?: 0
-        Store.values().forEachIndexed { i, s ->
-            val selected = s == store
-            // Theme: only the active shop's painted window is shown; its tab is the lit one.
-            player.setComponentHidden(INTERFACE_ID, Ui.BACKGROUND_FIRST + i, !selected)
-            // A16: Pikkupstix's shop paints its own background into the first slot and hides the tabs; always put them back.
-            player.setComponentSprite(INTERFACE_ID, Ui.BACKGROUND_FIRST + i, Art.BACKGROUND_FIRST + i)
-            player.setComponentHidden(INTERFACE_ID, TAB_FIRST + i * TAB_STRIDE, false)
-            player.setComponentSprite(
-                INTERFACE_ID,
-                TAB_FIRST + i * TAB_STRIDE + Ui.TAB_GRAPHIC_OFFSET,
-                if (selected) Art.TAB_SELECTED_FIRST + i else Art.TAB_NORMAL_FIRST + i,
-            )
-        }
-        if (l.sections) {
-            val buttons = sections(player)
-            val current = section(player)
-            for (i in 0 until Ui.SECTION_COUNT) {
-                val base = l.sectionFirst + i * Ui.SECTION_STRIDE
-                val button = buttons.getOrNull(i)
-                player.setComponentHidden(INTERFACE_ID, base, button == null)
-                if (button == null) continue
-                val lit = button == current
-                player.setComponentSprite(INTERFACE_ID, base + Ui.SECTION_GRAPHIC_OFFSET, if (lit) Art.SECTION_SELECTED_FIRST + store.ordinal else Art.SECTION_NORMAL)
-                player.setComponentText(INTERFACE_ID, base + Ui.SECTION_TEXT_OFFSET, if (lit) "<col=ffffff>${button.label}</col>" else button.label)
-            }
-        }
-        // The strip: the 78 Store shows 78 Tokens left and Loyalty Points right; the Deadman tab its line and Deadman Points.
-        val both = store.shops.size > 1
-        player.setComponentHidden(INTERFACE_ID, SECOND_ICON_LAYER, !both)
-        player.setComponentPosition(INTERFACE_ID, Ui.TAGLINE, if (both) Ui.SECOND_BALANCE_X else Ui.TAGLINE_X, gg.rsmod.game.tools.importer.StoreArtTool.STRIP_Y)
-        player.setComponentHidden(INTERFACE_ID, BALANCE_ICON, false)
-        player.setComponentSprite(INTERFACE_ID, BALANCE_ICON, currencyIcon(store.shops.last().currency))
-        for (slot in 0 until l.slotCount) {
-            val entry = list.getOrNull(page * l.slotCount + slot)
-            player.setComponentHidden(INTERFACE_ID, l.slotBackgroundFirst + slot, entry == null)
-            player.setComponentHidden(INTERFACE_ID, l.slotFirst + slot, entry == null)
-            // IF_SETOBJECT with -1 dereferences a null ObjType in the 667 client: empty slots are hidden instead.
-            if (entry == null) continue
-            // Owner 2026-10-10: the grid shows what the player ends up with (Amulet of fury (or)), not a row of identical kit
-            // scrolls; the card still names the kit that is bought. The slot frame carries the tier colour.
-            // The catalogue card shows what a purchase produces; the list itself shows the thing being bought.
-            player.setComponentItem(INTERFACE_ID, l.slotFirst + slot, slotIcon(entry), 1)
-            if (l.sections) player.setComponentSprite(INTERFACE_ID, l.slotBackgroundFirst + slot, slotSprite(entry))
-        }
-        player.setComponentText(INTERFACE_ID, l.pageText, "Page ${page + 1} / ${pages(player)}")
-        if (l.pageButtons) {
-            // Lit when there is a page that way, dimmed on the first / last page.
-            player.setComponentSprite(INTERFACE_ID, l.pagePreviousGraphic, Art.PAGE_BUTTON_FIRST + if (page > 0) 0 else 2)
-            player.setComponentSprite(INTERFACE_ID, l.pageNextGraphic, Art.PAGE_BUTTON_FIRST + if (page < pages(player) - 1) 1 else 3)
-        }
-        player.setComponentText(INTERFACE_ID, l.emptyText, if (list.isEmpty()) "This shop has no stock yet." else "")
-        renderSelection(player)
-        renderPreview(player)
-    }
-
-    private fun slotSprite(entry: Entry): Int =
-        when (entry.tier) {
-            StoreCatalogue.Tier.PREMIUM -> Art.SLOT_TIER_FIRST
-            StoreCatalogue.Tier.ELITE -> Art.SLOT_TIER_FIRST + 1
-            StoreCatalogue.Tier.PRESTIGE -> Art.SLOT_TIER_FIRST + 2
-            // The Loyalty Point items wear a star, so the grid shows at a glance which currency an item takes.
-            else -> if (entry.shop == Shop.LOYALTY) Art.SLOT_LOYALTY else Art.SLOT
-        }
-
-    private fun currencyIcon(currency: StoreCatalogue.Currency): Int = Art.ICON_FIRST + currency.ordinal
-
-    private fun balanceText(
-        player: Player,
-        currency: StoreCatalogue.Currency,
-    ): String = (player.attr[currency.attr] ?: 0).let { "<col=ffd700>${it.format()}</col> ${if (it == 1) currency.singular else currency.plural}" }
-
-    /** N322 (owner 2026-10-24): the grid shows the kit itself, not the ornamented item. */
-    fun slotIcon(entry: Entry): Int = if (entry.kind == Kind.KIT) entry.purchaseItem else entry.previewItems.first()
-
-    /**
-     * What the big preview pages through: a kit shows the kit itself first, then the kit on each item it fits (N322: "eerst de
-     * kit zelf, daarna zie je de kit op het item"); everything else shows its result items.
-     */
-    fun showcase(entry: Entry): List<Int> = if (entry.kind == Kind.KIT) listOf(entry.purchaseItem) + entry.previewItems else entry.previewItems
-
-    /** The result index (into previewItems / requiredBaseItems) a showcase position stands for; the kit itself counts as the first. */
-    fun resultIndex(
-        entry: Entry,
-        position: Int,
-    ): Int = if (entry.kind == Kind.KIT) (position - 1).coerceAtLeast(0) else position
-
-    /** Gold glow + outline on the selected slot when it is on the visible page. */
-    fun renderSelection(player: Player) {
-        val l = layout(player)
-        val onPage = (player.attr[SELECTED_ATTR] ?: 0) - (player.attr[PAGE_ATTR] ?: 0) * l.slotCount
-        val valid = selected(player) != null
-        for (slot in 0 until l.slotCount) {
-            val show = valid && slot == onPage
-            player.setComponentHidden(INTERFACE_ID, l.selectGlowFirst + slot, !show)
-            player.setComponentHidden(INTERFACE_ID, l.selectOutlineFirst + slot, !show)
-        }
-    }
-
-    fun renderPreview(player: Player) {
-        if (gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.active(player)) return
-        val l = layout(player)
-        val entry = selected(player)
-        val shops = store(player).shops
-        player.setComponentText(INTERFACE_ID, Ui.TAGLINE, if (shops.size > 1) balanceText(player, shops.first().currency) else DEADMAN_TAGLINE)
-        player.setComponentText(INTERFACE_ID, BALANCE, balanceText(player, shops.last().currency))
-        player.setComponentHidden(INTERFACE_ID, l.previewModel, entry == null)
-        player.setComponentHidden(INTERFACE_ID, l.priceIcon, entry == null)
-        if (entry == null) {
-            listOf(l.resultName, l.kitName, l.requirement, l.cosmetic, l.price).forEach { player.setComponentText(INTERFACE_ID, it, "") }
-            if (l.sections) listOf(l.owned, l.tradeable).forEach { player.setComponentText(INTERFACE_ID, it, "") }
-            player.setComponentHidden(INTERFACE_ID, l.buyLayer, true)
-            player.setComponentHidden(INTERFACE_ID, l.carouselPrevious, true)
-            player.setComponentHidden(INTERFACE_ID, l.carouselNext, true)
-            return
-        }
-        val currency = entry.currency
-        val balance = player.attr[currency.attr] ?: 0
-        player.setComponentSprite(INTERFACE_ID, l.priceIcon, currencyIcon(currency))
-        val shown = showcase(entry)
-        val index = (player.attr[CAROUSEL_ATTR] ?: 0).coerceIn(0, shown.size - 1)
-        val preview = shown[index]
-        // The preview is the real ornamented/result item id; it is only drawn, never given.
-        // The npc preview script ships with the current window (StoreInterfaceImportTool), so an older cache keeps item models.
-        val npc = if (l === Ui.CURRENT) StorePreview.npcFor(preview) else null
-        if (npc != null) {
-            // A pet stands in the showcase as the npc that follows the player, in its idle animation (StorePreview).
-            player.runClientScript(Ui.NPC_PREVIEW_SCRIPT, (INTERFACE_ID shl 16) or l.previewModel, npc, StorePreview.PITCH, StorePreview.YAW)
-            player.setComponentAnim(INTERFACE_ID, l.previewModel, StorePreview.idleAnimation(player.world, npc))
-        } else {
-            player.setComponentItem(INTERFACE_ID, l.previewModel, preview, 1)
-            // An item after a pet: drop the pet's idle animation, which would otherwise play on the item model.
-            if (l.sections) player.setComponentAnim(INTERFACE_ID, l.previewModel, -1)
-        }
-        val several = shown.size > 1
-        player.setComponentHidden(INTERFACE_ID, l.carouselPrevious, !several)
-        player.setComponentHidden(INTERFACE_ID, l.carouselNext, !several)
-        // The "n of m" counter only where it fits beside the name (a long kit name would push it out of the card; the arrows stay).
-        val counter = "  ${index + 1} of ${shown.size}"
-        val title = name(player, preview)
-        player.setComponentText(INTERFACE_ID, l.resultName, title + if (several && title.length + counter.length <= TITLE_MAX) "<col=c0c0c0>$counter</col>" else "")
-        val card = card(player, entry, resultIndex(entry, index)).let {
-            // N322: on the kit itself the title already names it; the subtitle says where the kit on the item is.
-            if (entry.kind == Kind.KIT && index == 0 && several) Card(tierLabel(entry) + "Next: the kit on the item", it.requirement, it.owned, it.tradeable, it.effect) else it
-        }
-        if (l.sections) {
-            player.setComponentText(INTERFACE_ID, l.kitName, card.subtitle)
-            player.setComponentText(INTERFACE_ID, l.requirement, card.requirement)
-            player.setComponentText(INTERFACE_ID, l.owned, card.owned)
-            player.setComponentText(INTERFACE_ID, l.tradeable, card.tradeable)
-            player.setComponentText(INTERFACE_ID, l.cosmetic, card.effect)
-        } else {
-            // The 2026-10-03 window has no owned / tradeable lines: the old four-line card.
-            player.setComponentText(INTERFACE_ID, l.kitName, card.subtitle)
-            player.setComponentText(INTERFACE_ID, l.requirement, card.requirement)
-            player.setComponentText(INTERFACE_ID, l.cosmetic, card.effect)
-        }
-        val other = StoreCatalogue.otherPrice(entry)
-        val affordable = balance >= entry.price || other != null && (player.attr[other.currency.attr] ?: 0) >= other.price
-        val priceColour = if (affordable) "ffd700" else "ff5050"
-        val confirming = player.attr[CONFIRM_ATTR] == player.attr[SELECTED_ATTR]
-        val amount = if (confirming) (player.attr[CONFIRM_AMOUNT_ATTR] ?: 1).coerceAtLeast(1) else 1
-        val total = entry.price * amount
-        player.setComponentText(
-            INTERFACE_ID,
-            l.price,
-            if (other != null) {
-                "<col=$priceColour>${entry.price.format()}</col> Tokens or <col=$priceColour>${other.price.format()}</col> Loyalty"
-            } else if (amount > 1) {
-                "<col=$priceColour>${total.format()}</col> ${currency.plural}  <col=c0c0c0>($amount x ${entry.price.format()})</col>"
-            } else {
-                "<col=$priceColour>${entry.price.format()}</col> ${if (entry.price == 1) currency.singular else currency.plural}"
-            },
-        )
-        player.setComponentHidden(INTERFACE_ID, l.buyLayer, false)
-        // Armed purchase: the button turns gold and asks for the second press.
-        player.setComponentSprite(INTERFACE_ID, l.buyGraphic, if (confirming) Art.BUY_CONFIRM else Art.BUY)
-        player.setComponentText(
-            INTERFACE_ID,
-            l.buyText,
-            when {
-                alreadyUnlocked(player, entry) -> "Unlocked"
-                // Owner 2026-10-10 "onduidelijk wat je koopt": say how many points are missing instead of a Buy that only refuses.
-                !affordable && other != null -> "Not enough points"
-                !affordable -> "Need ${(entry.price - balance).format()} more"
-                confirming && amount > 1 -> "Confirm $amount for ${total.format()}"
-                confirming -> "Confirm purchase"
-                entry.kind == Kind.KIT -> "Buy kit"
-                entry.kind == Kind.UNLOCK -> "Unlock look"
-                entry.kind == Kind.UPGRADE -> "Upgrade"
-                else -> "Buy"
-            },
-        )
-    }
-
     /** A look of the max cape this player bought before: nothing left to buy. */
     private fun alreadyUnlocked(
         player: Player,
         entry: Entry,
     ): Boolean = entry.kind == Kind.UNLOCK && entry.purchaseItem in gg.rsmod.plugins.content.items.osrs.MaxCapeLooks.unlocked(player)
-
-    /** The card's text lines for [entry] at carousel position [index] (colours as text tags). */
-    class Card(val subtitle: String, val requirement: String, val owned: String, val tradeable: String, val effect: String)
-
-    private const val GREEN = "5ce05c"
-    private const val RED = "ff5050"
-    private const val AMBER = "ffb040"
-
-    /** Characters of the card title (name + "  n of m") that fit the preview card (Elder chaos robes ornament kit = 30 + 8 did not). */
-    private const val TITLE_MAX = 34
-
-    private fun tierLabel(entry: Entry): String = TIER_COLOURS[entry.tier]?.let { "<col=$it>${entry.tier.label}</col> - " } ?: ""
-
-    fun card(
-        player: Player,
-        entry: Entry,
-        index: Int,
-    ): Card {
-        val tier = tierLabel(entry)
-        val trinket = gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets.tier(entry.purchaseItem)
-        val subtitle =
-            when {
-                entry.kind == Kind.KIT -> tier + name(player, entry.purchaseItem)
-                entry.kind == Kind.UNLOCK -> tier + "Max cape look"
-                // N423: a burden trinket upgrades a pet - it does not follow you itself.
-                trinket != null -> tier + "Your pet carries ${trinket.slots} items"
-                StoreCatalogue.section(entry) == Section.PETS -> tier + "Pet - follows you around"
-                else -> tier + entry.category
-            }
-        val base = entry.requiredBaseItems.getOrNull(index)
-        val requirement =
-            when {
-                kitSetDescription(kitsPerPurchase(player.world, entry)) != null -> kitSetDescription(kitsPerPurchase(player.world, entry))!!
-                trinket != null -> "Needs level ${trinket.summoningLevel} Summoning"
-                base == null -> "No base item needed"
-                entry.kind == Kind.UPGRADE -> "Trade in: ${name(player, base)}"
-                else -> "Needs: ${name(player, base)}"
-            }
-        val owned =
-            when {
-                base == null -> ""
-                entry.kind == Kind.UPGRADE && player.inventory.contains(base) -> "<col=$GREEN>In inventory</col>"
-                entry.kind == Kind.UPGRADE && player.hasItem(base) -> "<col=$AMBER>In your bank</col>"
-                player.hasItem(base) -> "<col=$GREEN>Owned</col>"
-                else -> "<col=$RED>Not owned</col>"
-            }
-        val tradeable =
-            when {
-                entry.kind == Kind.UNLOCK -> "Account unlock - not an item"
-                entry.tradeablePolicy == TradeablePolicy.UNTRADEABLE -> "<col=$AMBER>Untradeable</col>"
-                player.world.definitions.getNullable(ItemDef::class.java, entry.purchaseItem)?.tradeable == true -> "<col=$GREEN>Tradeable</col> - you can sell it to others"
-                else -> "<col=$AMBER>Untradeable</col>"
-            }
-        val effect =
-            when (entry.kind) {
-                // The Loyalty high-end kits are upgrades, not looks: an orb turns the Nightmare staff into another staff.
-                Kind.KIT -> when {
-                    kitPermanenceLines(entry) != null -> kitPermanenceLines(entry)!!.let { (a, b) -> "$a $b" }
-                    entry.category == StoreCatalogue.UPGRADE_KITS -> "Upgrades your item into this one"
-                    else -> "Cosmetic only - stats stay the same"
-                }
-                Kind.UPGRADE -> "Your item is exchanged for this one"
-                // N407 point 20: a bought pet comes out at once when no follower is out (Pets.award), else the backpack/bank.
-                Kind.ITEM -> if (StoreCatalogue.section(entry) == Section.PETS) "Follows you, or into your backpack" else "Goes straight to your inventory"
-                Kind.UNLOCK ->
-                    if (alreadyUnlocked(player, entry)) {
-                        "Unlocked - Customise your max cape"
-                    } else {
-                        "Look only - Customise on your max cape"
-                    }
-            }
-        return Card(subtitle, requirement, owned, tradeable, effect)
-    }
 
     /** Right-click quantities of the Buy button (op1 = Buy, op2..op4 = Buy 5 / Buy 10 / Buy X, if-button opcodes 61/64/4/52). */
     private val BUY_OPCODES = listOf(61, 64, 4, 52)
@@ -584,18 +249,6 @@ object StoreUi : KLogging() {
         kits: Int,
         purchases: Int,
     ): Int = purchases.coerceAtLeast(0) * kits.coerceAtLeast(1)
-
-    /** N324: only kits that come back when dismantled carry the permanence promise; consumed upgrade kits must not. */
-    fun kitPermanenceLines(entry: Entry): Pair<String, String>? =
-        if (entry.kind == Kind.KIT && entry.dismantlePolicy == StoreCatalogue.DismantlePolicy.RETURNS_KIT) {
-            // The owner's line, shortened to fit one card line ("You never lose an ornament kit - it's permanent." ran off the card).
-            "You never lose the kit -" to "it's permanent."
-        } else {
-            null
-        }
-
-    /** N323: a set kit says how many kits one purchase gives, at the price of one. */
-    fun kitSetDescription(kits: Int): String? = if (kits > 1) "$kits kits - full set" else null
 
     /**
      * A click on Buy. Owner 2026-10-10 ("je kunt telkens maar 1 morrigans javelin kopen ... x en dan aantal invullen"): every item
@@ -630,7 +283,7 @@ object StoreUi : KLogging() {
 
     /**
      * Buys the selected entry: [requested] of it ([multiple] entries only; null = a plain left click on Buy). The first press arms
-     * the purchase (the button turns gold and shows the amount and total), the second press on the same entry and amount completes
+     * the purchase (the button asks Confirm with the amount and total), the second press on the same entry and amount completes
      * it - a left click confirms whatever is armed. The amount is capped by the balance and, for unstackable items, by the free
      * inventory slots; the currency is only taken for what reached the inventory (full inventory and a missing base item leave
      * the balance untouched), and every purchase is appended to `data/logs/store_purchases.log` so a rollback can be traced.
@@ -652,7 +305,7 @@ object StoreUi : KLogging() {
         val balance = player.attr[currency.attr] ?: 0
         if (balance < entry.price) {
             player.notEnough("You need ${entry.price.format()} ${currency.plural} to buy that; you have ${balance.format()}.") // N89: + sound
-            if (currency == StoreCatalogue.Currency.DONATOR) gg.rsmod.plugins.content.inter.gameframe.AccountManagement.link(player, "Get 78 Tokens", gg.rsmod.plugins.content.inter.gameframe.AccountManagement.STORE)
+            if (currency == StoreCatalogue.Currency.DONATOR) tokensLink(player)
             return
         }
         val index = player.attr[SELECTED_ATTR] ?: 0
@@ -666,7 +319,7 @@ object StoreUi : KLogging() {
             if (amount < wanted) player.message("You can afford ${affordableCount.format()} of those.")
             player.attr[CONFIRM_ATTR] = index
             player.attr[CONFIRM_AMOUNT_ATTR] = amount
-            renderPreview(player)
+            refresh(player)
             return
         }
         player.attr.remove(CONFIRM_ATTR)
@@ -708,7 +361,7 @@ object StoreUi : KLogging() {
                 }
             }
         if (bought <= 0) {
-            renderPreview(player)
+            refresh(player)
             return
         }
         val cost = entry.price * bought
@@ -736,7 +389,7 @@ object StoreUi : KLogging() {
             gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets.recordOwned(player)
             runCatching { gg.rsmod.plugins.content.quests.tab.CollectionLog.record(player, "store", listOf(entry.purchaseItem to bought)) }
         }
-        renderPreview(player)
+        refresh(player)
     }
 
     /**

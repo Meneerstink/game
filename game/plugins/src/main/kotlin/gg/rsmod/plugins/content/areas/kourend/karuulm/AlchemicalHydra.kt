@@ -139,7 +139,13 @@ object AlchemicalHydra : CombatScript() {
 
     fun session(player: Player): Session? = sessions[player]
 
-    fun session(npc: Npc): Session? = npc.attr[SESSION]
+    /**
+     * The room of this hydra. A respawn clears every attribute of an npc (NpcDeathAction.reset), so after a kill the room itself says which
+     * hydra is its own: without that she chose her target and never attacked again (SPELER-20270101-17).
+     */
+    fun session(npc: Npc): Session? = npc.attr[SESSION] ?: remembered(npc, sessions.values)?.also { npc.attr[SESSION] = it }
+
+    internal fun remembered(npc: Npc, rooms: Collection<Session>): Session? = rooms.firstOrNull { !it.finished && it.isOf(npc) }
 
     /** The test chamber starts at the alchemical doors; west of them is the safe observation room. */
     fun inChamber(source: Tile) = source.x >= 1356
@@ -187,6 +193,8 @@ object AlchemicalHydra : CombatScript() {
         val pools = HashSet<Tile>()
         var fireSafeUntil = 0
         var finished = false
+
+        fun isOf(npc: Npc) = ::hydra.isInitialized && hydra === npc
 
         fun at(x: Int, z: Int) = Tile(map.area.bottomLeftX + 8 + x - BASE_X, map.area.bottomLeftZ + 8 + z - BASE_Z, 0)
 

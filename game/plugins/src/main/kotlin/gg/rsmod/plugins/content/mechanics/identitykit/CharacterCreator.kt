@@ -77,7 +77,7 @@ object CharacterCreator {
     /** INTRO-NIEUW/60: names of the twelve plain skin tones in the order of the free row (the design calls the fourth 'Warm tan') */
     /**
      * INTRO-NIEUW/61 (eigenaar 12-12: 'standaard randomized ... korte shorts korte mouwen zodat je makkelijk de skincolours kunt zien'):
-     * every random look (first login, opening later and Randomise look) is picked from these styles.
+     * every random look (first login and Randomise look) is picked from these styles.
      * Chosen by the skin-coloured surface of the kit models.
      */
     val START_STYLES =
@@ -125,12 +125,9 @@ object CharacterCreator {
 
         /**
          * CHARCUST-TERUGKNOP-1812 (eigenaar 18-12: 'niet echt een knop om terug te gaan naar de kleuren'): every change pushes the
-         * look it replaces; Undo steps back, down to the look he had before the window opened (opening starts random).
+         * look it replaces; Undo steps back, down to the look he had before the window opened.
          */
         val history = ArrayDeque<Snapshot>()
-
-        /** He changed his own character himself (not just the random look it opens with). */
-        var touched = false
 
         /** The battle pet beside him (owner 2026-12-29), and whether the window now shows that pet; its colours per [PetColours.Part]. */
         var pet: String? = null
@@ -148,7 +145,6 @@ object CharacterCreator {
     fun remember(s: State) {
         s.history.addLast(Snapshot(s.female, s.looks.copyOf(), s.colours.copyOf(), s.legendaryLook))
         while (s.history.size > UNDO_STEPS) s.history.removeFirst()
-        s.touched = true
     }
 
     /** Back to the look before the last change; false when there is nothing left to undo. */
@@ -306,30 +302,37 @@ object CharacterCreator {
     // ------------------------------------------------------------------ open / close
 
     /**
-     * Opens the creator with a random look in short clothes, on a new account ([firstLogin]) and later.
-     * Nothing is saved until Enter 78 Deadman.
+     * Opens the creator: a new account ([firstLogin]) starts with a random look in short clothes, later it always shows him as he is now
+     * (owner 2-1-2027: 'laat hem altijd openen hoe je character op dat moment is'). Nothing is saved until Save.
      */
     fun open(
         player: Player,
         firstLogin: Boolean,
     ) {
         closeWithoutSaving(player)
-        val a = player.appearance
-        val state =
-            State(a.gender == Gender.FEMALE, a.looks.copyOf(), a.colors.copyOf(), firstLogin, player.tile, player.interfaces.displayMode)
+        val state = asHeIs(player.appearance, firstLogin, player.tile, player.interfaces.displayMode)
+        player.attr[STATE] = state
+        if (firstLogin) randomise(player, state, refresh = false) else findPet(player, state)
+        mount(player, state)
+        player.timers[POSITION_CHECK] = 1
+    }
+
+    /** The character he has now, on the tab where his look is. */
+    internal fun asHeIs(
+        a: Appearance,
+        firstLogin: Boolean,
+        tile: Tile,
+        displayMode: DisplayMode,
+    ): State {
+        val state = State(a.gender == Gender.FEMALE, a.looks.copyOf(), a.colors.copyOf(), firstLogin, tile, displayMode)
         LegendaryLooks.lookOf(a.looks, state.female)?.let { look ->
             // wearing a Legendary Look: the creator edits his plain kits underneath - fall back to the defaults
             state.legendaryLook = look.index
+            state.memberTab = true
             val base = if (state.female) Appearance.DEFAULT_FEMALE else Appearance.DEFAULT
             base.looks.copyInto(state.looks)
         }
-        player.attr[STATE] = state
-        // INTRO-NIEUW/61 (eigenaar 12-12): opening later starts random too; the X keeps the player's real look.
-        randomise(player, state, refresh = false)
-        state.touched = false
-        if (!firstLogin) findPet(player, state)
-        mount(player, state)
-        player.timers[POSITION_CHECK] = 1
+        return state
     }
 
     private fun mount(player: Player, state: State) {
@@ -456,14 +459,10 @@ object CharacterCreator {
         if (s.petPart !in parts) s.petPart = parts.keys.first()
     }
 
-    /**
-     * The Battle pet button. The window opens with a random look on the character: who comes for his pet only, keeps the look he has, also when he
-     * presses Save.
-     */
+    /** The Battle pet button. */
     fun selectPet(player: Player) {
         val s = state(player) ?: return
         if (s.pet == null || s.petMode) return
-        if (!s.touched) while (undo(s)) Unit
         s.petMode = true
         s.memberTab = false
         s.petPart = PetColours.look(s.pet!!)!!.parts.keys.first()

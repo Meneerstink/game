@@ -366,6 +366,8 @@ object CharacterCreatorInterfaceTool {
                 Row(1495 + i, 1298, "layer", 0, 0, 10, 10, hidden = false, extra = mapOf("ops" to "Try on $name"))
             }
 
+    // 1501 is the tile of the Chicken, gone since 2-1-2027: it stays in the cache, the client gives it no place and the server does nothing with it.
+
     /** `--extra-clicks`: only [EXTRA_CLICKS]; everything else of the window stays byte for byte. */
     private fun extraClicks(apply: Boolean) {
         val sha1 = { bytes: ByteArray -> java.security.MessageDigest.getInstance("SHA-1").digest(bytes).joinToString("") { "%02x".format(it) } }
