@@ -1,5 +1,8 @@
 package gg.rsmod.plugins.content.areas.watson
 
+import gg.rsmod.plugins.content.magic.TeleportType
+import gg.rsmod.plugins.content.magic.canTeleport
+import gg.rsmod.plugins.content.magic.teleport
 import gg.rsmod.plugins.content.scrolls.ClueCasketRewards
 import gg.rsmod.plugins.content.scrolls.ClueInterfaces
 
@@ -42,7 +45,17 @@ on_item_option(Items.MIMIC, "open") {
     val slot = player.getInteractingItemSlot()
     when {
         MimicEncounter.inArena(player) -> player.message("It'd be bad taste to try opening that in here.")
-        !MimicChallenge.defeated(source) -> player.message(StrangeCasket.OPEN_BEFORE_FIGHT)
+        !MimicChallenge.defeated(source) -> {
+            player.message(StrangeCasket.OPEN_BEFORE_FIGHT)
+            // Owner 2027-01-02 (SPELER-20270102-17): the Mimic asks whether you want to teleport there; the normal teleport rules count.
+            player.queue {
+                if (options("Yes", "No", title = "Teleport to the Strange Casket?") == 1) {
+                    player.canTeleport(TeleportType.MODERN) {
+                        player.queue(TaskPriority.STRONG) { player.teleport(MimicEncounter.OUTSIDE, TeleportType.MODERN) }
+                    }
+                }
+            }
+        }
         else -> {
             if (!ClueInterfaces.requireRewardScreen(player)) return@on_item_option
             val plan = MimicCaskets.rewards(player, source) ?: return@on_item_option

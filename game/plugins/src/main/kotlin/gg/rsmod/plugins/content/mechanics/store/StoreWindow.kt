@@ -149,7 +149,7 @@ object StoreWindow {
             entry.kind == Kind.UPGRADE -> "Swap your ${nameOf(definitions, entry.requiredBaseItems.first())}"
             entry.kind == Kind.UNLOCK -> StoreCatalogue.otherPrice(entry)?.let { "Or %,d Loyalty Points".format(java.util.Locale.US, it.price) } ?: "Look for your max cape"
             item in USES -> USES.getValue(item)
-            BurdenTrinkets.tier(item) != null -> "Your pet carries ${BurdenTrinkets.tier(item)!!.slots} items"
+            BurdenTrinkets.tier(item) != null -> BurdenTrinkets.tier(item)!!.let { "+${it.slots} slots, level ${it.summoningLevel} Summoning" }
             section == Section.PETS -> "Follows you around"
             section == Section.GEAR || entry.shop == Shop.DEADMAN -> requirement(definitions, worn) ?: place(worn?.equipSlot)
             else -> place(worn?.equipSlot)

@@ -200,6 +200,86 @@ class FollowerDetailsStatsTests {
         assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.TIME, "N/A") in messages)
     }
 
+    private val v5 = v4 + FollowerDetailsWidgets.V5
+
+    private fun hidden(id: Int, hidden: Boolean) = IfSetHideMessage((panel shl 16) or id, hidden)
+
+    private fun at(id: Int, y: Int) = IfSetPositionMessage((panel shl 16) or id, 0, y)
+
+    /** SPELER-20270102-16: the blue bar of a familiar is his points; gold when he has enough of them and the player a scroll. */
+    @Test
+    fun `v5 a familiar shows his points and when his special can be used`() {
+        mount(*v5)
+        io.mockk.mockkObject(SummoningSpecialMoves)
+        try {
+            every { SummoningSpecialMoves.canUse(player) } returns true
+            FollowerDetailsStats.refresh(player, familiar, force = false)
+            assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.COMBAT_LEVEL, "60") in messages)
+            assertTrue(at(FollowerDetailsWidgets.SPECIAL_FILL, 0) in messages)
+            assertTrue(at(FollowerDetailsWidgets.HP_FILL, 22) in messages, "half of 44")
+            for (id in listOf(FollowerDetailsWidgets.ORB_READY, FollowerDetailsWidgets.READY_FILL)) assertTrue(hidden(id, false) in messages)
+            for (id in listOf(FollowerDetailsWidgets.ORB_SPECIAL, FollowerDetailsWidgets.SPECIAL_FILL, FollowerDetailsWidgets.TICK)) assertTrue(hidden(id, true) in messages)
+
+            messages.clear()
+            every { SummoningSpecialMoves.canUse(player) } returns false
+            player.attr[FAMILIAR_SPECIAL_POINTS_ATTR] = 15
+            FollowerDetailsStats.refresh(player, familiar, force = false)
+            assertEquals(
+                setOf(
+                    IfSetTextMessage(panel, FollowerDetailsWidgets.COMBAT_LEVEL, "15"),
+                    at(FollowerDetailsWidgets.SPECIAL_FILL, 33), at(FollowerDetailsWidgets.READY_FILL, 33),
+                    hidden(FollowerDetailsWidgets.ORB_SPECIAL, false), hidden(FollowerDetailsWidgets.SPECIAL_FILL, false),
+                    hidden(FollowerDetailsWidgets.ORB_READY, true), hidden(FollowerDetailsWidgets.READY_FILL, true),
+                ),
+                messages.toSet(),
+            )
+            messages.clear()
+            FollowerDetailsStats.refresh(player, familiar, force = false)
+            assertTrue(messages.isEmpty(), "nothing changed, nothing sent")
+        } finally {
+            io.mockk.unmockkObject(SummoningSpecialMoves)
+        }
+    }
+
+    /** SPELER-20270102-16: the blue bar of a battle pet counts down to his special and ends in a green tick. */
+    @Test
+    fun `v5 a battle pet shows the time to his special and then the tick`() {
+        mount(*v5)
+        val dir = java.io.File("../../data/cfg/pets")
+        Pets.load(java.io.File(dir, "pets.tsv"), java.io.File(dir, "pet_tiers.tsv"), java.io.File(dir, "pets_667.tsv"))
+        val ahrim = BarrowsPets.Brother.AHRIM.variant!!.npc
+        val pet = mockk<Npc>()
+        every { pet.id } returns ahrim
+        every { pet.getMaximumLifepoints() } returns 290
+        every { pet.getCurrentLifepoints() } returns 290
+        io.mockk.mockkObject(BarrowsPets)
+        try {
+            every { BarrowsPets.specialSeconds(player) } returns 68
+            every { BarrowsPets.specialPoints(player) } returns 37
+            FollowerDetailsStats.refresh(player, null, force = false, pet = pet)
+            assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.COMBAT_LEVEL, "1:08") in messages)
+            assertTrue(at(FollowerDetailsWidgets.SPECIAL_FILL, 17) in messages)
+            assertTrue(hidden(FollowerDetailsWidgets.TICK, true) in messages && hidden(FollowerDetailsWidgets.ORB_READY, true) in messages)
+
+            messages.clear()
+            every { BarrowsPets.specialSeconds(player) } returns 0
+            FollowerDetailsStats.refresh(player, null, force = false, pet = pet)
+            assertTrue(IfSetTextMessage(panel, FollowerDetailsWidgets.COMBAT_LEVEL, "") in messages)
+            assertTrue(at(FollowerDetailsWidgets.READY_FILL, 0) in messages)
+            assertTrue(hidden(FollowerDetailsWidgets.TICK, false) in messages && hidden(FollowerDetailsWidgets.ORB_READY, false) in messages)
+        } finally {
+            io.mockk.unmockkObject(BarrowsPets)
+        }
+    }
+
+    @Test
+    fun `v5 without a follower the bars are empty`() {
+        mount(*v5)
+        FollowerDetailsStats.refresh(player, null, force = true)
+        for (id in listOf(FollowerDetailsWidgets.HP, FollowerDetailsWidgets.COMBAT_LEVEL)) assertTrue(IfSetTextMessage(panel, id, "N/A") in messages)
+        for (id in listOf(FollowerDetailsWidgets.HP_FILL, FollowerDetailsWidgets.SPECIAL_FILL)) assertTrue(at(id, 44) in messages)
+    }
+
     @Test
     fun `v4 combat bar is full at the strongest familiar`() {
         assertEquals(230, SummoningCombatLevels.levels.values.max())
