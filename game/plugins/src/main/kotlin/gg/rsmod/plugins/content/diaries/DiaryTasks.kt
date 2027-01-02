@@ -702,7 +702,7 @@ object DiaryTasks {
         t(MO, Tier.EASY, 6, "Enter Mort Myre Swamp.", Enter(MORT_MYRE))
         t(MO, Tier.EASY, 7, "Kill a Ghoul.", Kill(s("Ghoul")))
         t(MO, Tier.EASY, 8, "Place a Scarecrow in the Morytania flower patch.", Ev("plant:scarecrow", MORYTANIA_FARM), "Farming 23")
-        t(MO, Tier.EASY, 9, "Bury some bones at the Ectofuntus.", Trigger.Xp(Skills.PRAYER, ECTOFUNTUS), osrs = "Offer some bonemeal at the Ectofuntus.")
+        t(MO, Tier.EASY, 9, "Offer some bonemeal at the Ectofuntus.", Ev("ectofuntus:offer"))
         t(MO, Tier.EASY, 10, "Kill a werewolf in its human form using the Wolfbane Dagger.", Kill(canifisCitizens, cond = { equipped(it, "wolfbane") }))
         t(MO, Tier.EASY, 11, "Restore your prayer points at the nature altar.", PrayUp(NATURE_GROTTO))
         t(MO, Tier.MEDIUM, 1, "Catch a swamp lizard.", Ev("hunt:swamp lizard"), "Hunter 29")

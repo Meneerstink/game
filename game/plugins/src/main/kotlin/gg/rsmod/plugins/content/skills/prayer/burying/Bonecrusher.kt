@@ -19,7 +19,7 @@ import gg.rsmod.plugins.content.diaries.Diaries.Diary
  * it. Carried and switched on, it crushes the bones a monster drops for half the Prayer xp of burying them, all of it with the elite
  * Morytania diary; bones crushed in the Catacombs or with a worn dragonbone / bonecrusher necklace restore Prayer as buried ones do.
  * Not crushed: noted bones and the tertiary long and curved bones.
- * ADAPTED: OSRS charges it with ecto-tokens; the Ectofuntus does not work in this world (owner 23-12: not wanted), so it needs no charges,
+ * ADAPTED: OSRS charges it with ecto-tokens; it needs no charges here (made before the Ectofuntus worked),
  * as in the donor.
  */
 object Bonecrusher {
