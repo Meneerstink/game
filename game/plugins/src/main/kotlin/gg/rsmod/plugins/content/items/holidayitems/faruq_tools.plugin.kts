@@ -149,8 +149,8 @@ on_timer(SEEK_TIMER) {
 on_equipment_option(Items.BUBBLE_MAKER, option = "Blow-bubbles") { player.itemEmote(10940, ticks = 5, 721) }
 /*
  * RuneScape Wiki "Firecracker" (07-11-2011): "When thrown, it leaves a small smoke cloud"; it goes off one space ahead, or on your own
- * square when that space cannot be walked on. Graphic 1918 = the smoke model on sequence 10953, in the cache right behind the confetti's
- * 10952. ADAPTED: the throw is the plain 806; the page only says "the same animation as calling beads", which no source gives an id for.
+ * square when that space cannot be walked on. ADAPTED: the cloud is Jagex "smokepuff" (86) and the throw is the plain 806; the page only
+ * says "the same animation as calling beads", and no source gives an id for either.
  */
 on_item_option(Items.FIRECRACKER, option = "Throw") {
     val busy = (player.attr[EMOTE_UNTIL] ?: 0) > world.currentCycle
@@ -161,7 +161,7 @@ on_item_option(Items.FIRECRACKER, option = "Throw") {
     val at = if (world.collision.canTraverse(player.tile, face, projectile = false, water = false)) player.tile.step(face) else player.tile
     player.queue {
         wait(1)
-        world.spawn(gg.rsmod.game.model.TileGraphic(at, 1918, 0))
+        world.spawn(gg.rsmod.game.model.TileGraphic(at, Gfx.IMP_TELEPORT_POOF, 0))
     }
 }
 
