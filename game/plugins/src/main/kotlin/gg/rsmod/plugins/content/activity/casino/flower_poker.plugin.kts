@@ -129,7 +129,7 @@ on_command("fp") {
     if (Casino.refusePlay(player)) return@on_command
     val args = player.getCommandArgs()
     if (args.isEmpty()) {
-        player.message("Use: fp &lt;player name&gt; - challenge someone to Flower Poker.")
+        player.message("Use: fp <player name> - challenge someone to Flower Poker.")
         return@on_command
     }
     val name = args.joinToString(" ")

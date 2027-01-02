@@ -765,7 +765,7 @@ object CasinoScreens {
             CasinoGame.MINES -> Mines.open(player)
             CasinoGame.BLACKJACK -> Blackjack.open(player)
             // Flower poker needs a second player, so there is nothing to open on its own.
-            CasinoGame.FLOWER_POKER -> player.message("Challenge another player with: fp <name>")
+            CasinoGame.FLOWER_POKER -> player.message("Challenge another player with: fp <lt>name<gt>")
         }
     }
 

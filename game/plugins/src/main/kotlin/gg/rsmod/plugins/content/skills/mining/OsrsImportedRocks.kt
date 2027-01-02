@@ -8,7 +8,7 @@ import gg.rsmod.plugins.content.activity.toa.ToaIds
  * Clay 11362 -> 65339, Iron 11364 -> 65340, Coal 11366 -> 65341, Adamantite 11374 -> 65342; 'necropolis-west' adds the Wiki Necropolis
  * "Granite rocks, Sandstone rocks" ENAKH_GRANITE_ROCKS 11387 / ENAKH_SANDSTONE_ROCKS 11386).
  * Depletion (RuneLite gameval ObjectID, Jagex names): the *ROCK1 variants become ROCKS1 11390, the *ROCK2 variants ROCKS2 11391; the
- * Enakh sandstone / granite rocks never deplete (as [RockType.SANDSTONE] / [RockType.GRANITE], respawnDelay -1).
+ * Enakh sandstone / granite rocks become the empty rocks of the rev-667 quarry (OSRS Wiki: "Rocks deplete and produce one sandstone").
  * Local ids always via [ToaIds] (data/cfg/toa/ids.tsv) - never typed by hand.
  */
 object OsrsImportedRocks {
@@ -21,7 +21,14 @@ object OsrsImportedRocks {
         11386 to RockType.SANDSTONE, 11387 to RockType.GRANITE,
     )
 
-    /** OSRS ROCKS1 / ROCKS2 for the depleting rocks, null for the Enakh rocks. */
+    /** The empty form of the Enakh rocks: that of 10946 / 10947, the same rocks in the rev-667 quarry (data/cfg/objs.yml). */
+    fun depletedRev667(osrs: Int): Int? = when (osrs) {
+        11386 -> 2551
+        11387 -> 2560
+        else -> null
+    }
+
+    /** OSRS ROCKS1 / ROCKS2 for the other rocks, null for the Enakh rocks. */
     fun depletedOsrs(osrs: Int): Int? = when {
         osrs == 11386 || osrs == 11387 -> null
         (osrs - 11362) % 2 == 0 -> 11390

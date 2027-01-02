@@ -581,7 +581,7 @@ enum class RockType(
         level = 35,
         experience = 30.0,
         reward = Items.SANDSTONE_1KG,
-        respawnDelay = -1,
+        respawnDelay = 9, // OSRS Wiki "Sandstone rocks": 5.4 seconds; without a time the emptied rock never came back
         varrockArmourAffected = -1,
         lowChance = 25,
         highChance = 200,
@@ -598,7 +598,7 @@ enum class RockType(
         level = 45,
         experience = 50.0,
         reward = Items.GRANITE_500G,
-        respawnDelay = -1,
+        respawnDelay = 9, // OSRS Wiki "Granite rocks": 5.4 seconds; without a time the emptied rock never came back
         varrockArmourAffected = -1,
         lowChance = 16,
         highChance = 100,

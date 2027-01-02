@@ -200,7 +200,8 @@ object ObjectTeleports {
     ): Boolean {
         val defs = player.world.definitions
         val transformed = obj.getTransform(player)
-        val def = defs.get(ObjectDef::class.java, transformed)
+        // A loc that is hidden for this player (its varbit gives no form) has nothing to use.
+        val def = defs.getNullable(ObjectDef::class.java, transformed) ?: return false
         val option = def.options.getOrNull(opt - 1) ?: return false
         val ids = setOf(transformed, obj.id)
         find(obj.tile, ids, option, player.tile)?.let {

@@ -10,7 +10,7 @@ import gg.rsmod.plugins.content.activity.toa.ToaIds
 OsrsImportedRocks.TYPES.forEach { (osrs, type) ->
     val local = ToaIds.loc(osrs) ?: return@forEach
     if (local in RockType.objects) return@forEach // a rev-667 id already bound by mining.plugin.kts
-    OsrsImportedRocks.depletedOsrs(osrs)?.let(ToaIds::loc)?.let { empty ->
+    (OsrsImportedRocks.depletedRev667(osrs) ?: OsrsImportedRocks.depletedOsrs(osrs)?.let(ToaIds::loc))?.let { empty ->
         world.definitions.get(ObjectDef::class.java, local).depleted = empty
     }
     on_obj_option(obj = local, option = 1) {
