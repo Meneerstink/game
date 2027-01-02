@@ -253,3 +253,10 @@ fun handleMoltenGlass(
         }
     }
 }
+
+/**
+ * OSRS Wiki "Furnace": the one in Dorgesh-Kaan "can only be used to smelt basic jewellery and glass". It has no option in the cache.
+ */
+(moltenGlassItems + Items.GOLD_BAR + Items.SILVER_BAR).forEach { item ->
+    on_item_on_obj(obj = 22721, item = item) { world.plugins.executeItemOnObject(player, Objs.FURNACE_11666, item) }
+}
