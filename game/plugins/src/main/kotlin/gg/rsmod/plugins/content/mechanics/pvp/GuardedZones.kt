@@ -297,12 +297,12 @@ object GuardedZones {
                 ),
             ),
             // SPELER-20270102-21 (owner 2027-01-02: "duel arena volledig safe maken"; the OSRS map leaves it Dangerous): everything behind
-            // the fence - the courtyard from the west gate 3312,3233, the six arenas, the stands and the hospital. Duellists still fight
+            // the fence - the courtyard, the path before the west gate (he stood at 3309,3235), the six arenas, the stands and the hospital. Duellists still fight
             // each other (AreaState: DuelArenaRules.areOpponents).
             Zone(
                 "Duel Arena",
                 intArrayOf(
-                    3310, 3224, 3310, 3247, 3323, 3247, 3323, 3273, 3352, 3273, 3352, 3288, 3392, 3288, 3392, 3200, 3323, 3200,
+                    3303, 3224, 3303, 3247, 3323, 3247, 3323, 3273, 3352, 3273, 3352, 3288, 3392, 3288, 3392, 3200, 3323, 3200,
                     3323, 3224,
                 ),
             ),

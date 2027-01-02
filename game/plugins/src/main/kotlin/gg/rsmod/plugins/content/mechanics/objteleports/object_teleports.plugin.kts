@@ -8,9 +8,9 @@ import java.nio.file.Paths
 
 /*
  * The caves between Meiyerditch and the Myreque hideout: on our map the tile before the one at 3492,9823 is rock, so who came out beside it
- * could not go back ("I can't reach that!"). One tile of reach, as the other side has.
+ * could not go back ("I can't reach that!"). Two tiles off is near enough.
  */
-on_obj_option(obj = 5046, option = "enter", lineOfSightDistance = 2) { ObjectTeleports.fallback(player) }
+world.plugins.setObjApproachDistance(5046, 2)
 
 /*
  * Registers the sourced object-teleport table (see ObjectTeleports) as the fallback for every object
