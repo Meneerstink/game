@@ -35,7 +35,6 @@ import gg.rsmod.plugins.content.quests.foundation.QuestGuideUi
 import gg.rsmod.plugins.content.quests.foundation.ShortQuest
 import gg.rsmod.plugins.content.quests.tab.DeadmanGroupsView.State
 import gg.rsmod.plugins.content.quests.tab.DeadmanTabValues.Row
-import gg.rsmod.plugins.content.quests.tab.QuestTabInfo.Subject
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.BeforeClass
@@ -169,22 +168,18 @@ class QuestTabTests {
     }
 
     @Test
-    fun `DMM-TAB - the Deadman panel buttons link through and Points Info names 78 Tokens`() {
-        val tool = gg.rsmod.game.tools.importer.N108InterfaceImportTool
+    fun `the Deadman panel has one button and its box and bar stay in the frame`() {
+        // VENSTERS-667-STIJL-0101: the client draws the background in the place of this sprite (RspsInfoWindow.TAB_SPRITE).
+        val names = Regex("\"([a-z0-9_]+)\":\\s*\\[").findAll(File("../../data/cfg/n108_sprites.json").readText()).map { it.groupValues[1] }.toList().sorted()
+        assertEquals(8763, N108Ui.SPRITE_BASE + names.indexOf(QuestTab.BACKGROUND))
         val dp = gg.rsmod.game.tools.importer.N108InterfaceImportTool.DP
-        val comps = tool.deadman(gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool.Fonts(0, 0, 0, 0))
-        assertEquals(listOf("Points Info"), comps.single { it.id == dp.POINTS_HIT }.ops)
-        assertEquals(listOf("Bracket Info"), comps.single { it.id == dp.BRACKET_HIT }.ops)
-        assertEquals(listOf("Back"), comps.single { it.id == dp.BACK_HIT }.ops)
-        // SIGIL-INFO-UI (owner design 21-11): the Sigils Info button under Bracket Info, part of the main state.
-        assertEquals(listOf("Sigils Info"), comps.single { it.id == dp.SIGILS_HIT }.ops)
-        assertTrue(dp.SIGILS_HIT in dp.MAIN && dp.SIGILS_TEXT in dp.MAIN)
-        assertEquals(comps.single { it.id == dp.BRACKET_HIT }.y + 34, comps.single { it.id == dp.SIGILS_HIT }.y)
-        // The bar's fill lies inside the Combat Bracket box (box 149 x 55 at panel 17,104 since the block moved up 22 for that button).
-        assertTrue(dp.FILL_X >= 17 && dp.FILL_X + dp.FILL_W <= 17 + 149 && dp.FILL_Y >= 104 && dp.FILL_Y + dp.FILL_H <= 104 + 55)
-        assertEquals(listOf("Deadman Points", "78 Tokens", "Loyalty Points"), QuestTab.POINTS_INFO.map { it.second })
-        val source = java.io.File("src/main/kotlin/gg/rsmod/plugins/content/quests/tab/QuestTab.kt").readText()
-        assertTrue("StoreUi" !in source, "the tab opens no store (N280)")
+        val comps = gg.rsmod.game.tools.importer.N108InterfaceImportTool.deadman(gg.rsmod.game.tools.importer.LootKeyInterfaceImportTool.Fonts(0, 0, 0, 0))
+        fun y(id: Int) = comps.single { it.id == id }.y
+        // The bracket box is 149 x 55 from y 69, the button 29 high from y 133.
+        assertTrue(y(dp.BRK_LABEL) - QuestTab.BOX_UP >= 69 && dp.FILL_Y - QuestTab.BOX_UP + dp.FILL_H <= 69 + 55)
+        assertEquals(133, y(dp.BRACKET_HIT) - QuestTab.BUTTON_UP)
+        // Points Info and Back start hidden in the cache; nothing shows them any more.
+        dp.INFO.forEach { id -> assertTrue(comps.single { it.id == id }.hidden, "component $id") }
     }
 
     @Test
@@ -541,70 +536,72 @@ class QuestTabTests {
     }
 
     @Test
-    fun `Info window fits the fixed-mode main screen, the list fits its well, every page fits its boxes`() {
-        // N274 (owner design 2026-10-24, screens\team\INFO\info-v1.png): 500 x 322 like every window of the night job.
-        val comps = N.info(LootKeyInterfaceImportTool.Fonts(0, 0, 0, 0))
-        assertEquals(N.I.COUNT, comps.size)
-        assertTrue(comps.first { it.id == 1 }.width <= 512 && comps.first { it.id == 1 }.height <= 334)
-        assertEquals(Subject.values().size, N.I.SUBJECTS)
-        assertEquals(Subject.values().size, N.I.GROUP_SIZES.sum())
-        assertTrue(N.I.subjectY(N.I.SUBJECTS - 1) + N.I.SUBJECT_H <= 29 + 286 - 1, "the last subject stays inside the list well")
-        val p11 = advances { it.p11 }
-        val b12 = advances { it.b12 }
-        val account = Account()
-        for (subject in Subject.values()) {
-            assertTrue(width(p11, subject.title) <= 118, subject.title)
-            assertTrue(width(b12, subject.title) <= 280, subject.title)
-            val page = QuestTabInfo.page(account.player, subject)
-            assertTrue(width(p11, page.tag) <= 280, "${subject.title} tag line")
-            val rows = page.table?.size ?: page.facts.size
-            assertTrue(rows in 1..N.I.ROWS, "${subject.title}: $rows rows")
-            page.facts.forEach { f ->
-                assertTrue(width(p11, f.label) + 10 + width(p11, f.value) <= N.I.ROW_W - 12, "${subject.title}: '${f.label}' + '${f.value}' overlap")
-            }
-            page.table?.forEach { row -> assertEquals(3, row.size) } // level, combat XP, skills XP: drops are the same for everyone since 2026-12-29
-            val textY = N.I.ROW_Y + rows * N.I.ROW_H + 6
-            val n = lines(p11, page.text, N.I.TEXT_W)
-            assertTrue(n * 15 <= N.I.TEXT_BOTTOM - textY, "${subject.title}: $n text lines below $rows rows")
-            val barRoom = if (page.map != null) N.I.MAP_X - N.I.BAR_X - 12 else N.I.ROW_W - 16
-            assertTrue(width(p11, page.bar) <= barRoom, "${subject.title} live line '${page.bar}'")
-        }
-        // The Brackets table: every column fits before the next one.
-        val table = QuestTabInfo.page(account.player, Subject.BRACKETS).table!!
-        val columns = intArrayOf(0, 112, 196, 270, N.I.ROW_W - 6)
-        table.forEach { row -> row.forEachIndexed { c, cell -> assertTrue(width(p11, cell) <= columns[c + 1] - columns[c] - 4, cell) } }
+    fun `the Deadman Info message tells the client what differs per player`() {
+        val live =
+            DeadmanInfoUi.Live(listOf("104", "3", "12480,250,3900", "YNCCCCLL", "", "North of the Bone Yard"), listOf(3600, -1, 4360, -1))
+        assertEquals("info78|0|104|3|3600|-1|12480,250,3900|YNCCCCLL|0|4360|1|North of the Bone Yard|0", DeadmanInfoUi.payload(0, live))
     }
 
     @Test
-    fun `every points page names where the points are spent`() {
-        val account = Account()
-        fun all(s: Subject) = QuestTabInfo.page(account.player, s).let { p -> p.facts.joinToString(" ") { "${it.label} ${it.value}" } + " " + p.text }
-        assertTrue("78 Store" in all(Subject.LOYALTY) && "items with a star" in all(Subject.LOYALTY))
-        assertTrue("78 Store" in all(Subject.DONATOR))
-        assertTrue("Deadman Store" in all(Subject.DEADMAN))
-        assertTrue("Deadman Store" in all(Subject.EMBLEM) && "1,150" in all(Subject.EMBLEM))
-        assertTrue("(UTC)" in all(Subject.BREACH))
-        assertTrue("Your balance" in QuestTabInfo.page(account.player, Subject.LOYALTY).bar)
+    fun `a new Deadman Info message goes only when the clocks of the client are wrong`() {
+        fun live(vararg seconds: Int, combat: String = "60", stands: Boolean = false) = DeadmanInfoUi.Live(listOf(combat, "1", "0,0,0", "CCLLLLLL", "", ""), seconds.toList(), stands)
+        val sent = live(600, 300, 4000, 1000)
+        assertFalse(DeadmanInfoUi.changed(sent, live(594, 294, 3994, 994), 10), "ten ticks are six seconds")
+        assertTrue(DeadmanInfoUi.changed(sent, live(594, 300, 3994, 994), 10), "he got a new skull")
+        assertTrue(DeadmanInfoUi.changed(sent, live(594, 294, 3994, 994, stands = true), 10), "he stood on one tile for a minute")
+        val still = live(600, 300, 4000, 1000, stands = true)
+        assertFalse(DeadmanInfoUi.changed(still, live(594, 300, 3994, 994, stands = true), 10), "the skull time stands still")
+        assertTrue(DeadmanInfoUi.changed(still, live(594, 300, 3994, 994), 10), "he walks again")
+        assertTrue(DeadmanInfoUi.changed(sent, live(-1, 294, 3994, 994), 10), "the protection ended")
+        assertTrue(DeadmanInfoUi.changed(live(-1, 0, 1, 1), live(-1, -1, 1, 1), 0), "the last loot key is gone")
+        assertFalse(DeadmanInfoUi.changed(live(-1, 0, 50, -1), live(-1, 0, 50, -1), 0))
+        assertTrue(DeadmanInfoUi.changed(sent, live(594, 294, 3994, 994, combat = "61"), 10))
     }
 
     @Test
-    fun `Info pages carry the numbers of the rules they explain`() {
-        val account = Account()
-        fun all(s: Subject) = QuestTabInfo.page(account.player, s).let { p -> p.facts.joinToString(" ") { "${it.label} ${it.value}" } + " " + p.text }
-        assertTrue("30 minutes" in all(Subject.CHEST) && "100,000" in all(Subject.CHEST) && "60 s" in all(Subject.CHEST))
-        assertTrue("60 minutes" in all(Subject.PROTECTION))
-        assertTrue("5 minutes" in all(Subject.SKULL) && "6 s" in all(Subject.SKULL))
-        val table = QuestTabInfo.page(account.player, Subject.BRACKETS).table!!
-        assertEquals(listOf("Level", "Combat XP", "Skills XP"), table.first())
-        assertEquals(listOf(listOf("10x", "10x"), listOf("7x", "7x"), listOf("5x", "5x"), listOf("4x", "4x"), listOf("3x", "-")), table.drop(1).map { it.drop(1) }, "owner 2026-12-29")
-        assertTrue("2x as often for everyone, charms 3x" in QuestTabInfo.page(account.player, Subject.BRACKETS).text)
-        // DMM-ARMAGEDDON: own combat bracket (D8), 6 s teleport/logout while skulled (D1).
-        assertTrue("own combat bracket" in QuestTabInfo.page(account.player, Subject.BRACKETS).text)
-        assertTrue("3 - 50" in QuestTabInfo.page(account.player, Subject.BRACKETS).bar, "the bar names the bracket")
-        assertTrue("6 s" in all(Subject.TELEPORTS))
-        assertTrue("5 / 10 / 15 / 25" in all(Subject.DEADMAN), "the Deadman Tasks points per tier")
-        assertEquals("<col=ffffff>Skull</col>", QuestTab.subjectLabel(Subject.SKULL, Subject.SKULL))
-        assertEquals("Skull", QuestTab.subjectLabel(Subject.SKULL, Subject.LOYALTY))
+    fun `an account with every quest has every storyline in Deadman Info`() {
+        assertEquals("YYYYYYYY", DeadmanInfoUi.stories(Account(isNew = false).player))
+    }
+
+    @Test
+    fun `the numbers in the Deadman Info drawings are those of the game`() {
+        // The pages are drawings in the client (/info78): change a rule here and the drawing must be made again (screens/VENSTERS-0101/werk/v27.py).
+        fun same(
+            drawn: Any,
+            game: Any,
+            what: String,
+        ) = assertEquals(drawn, game, "Deadman Info says $drawn: $what")
+        same(6000, gg.rsmod.plugins.content.mechanics.pvp.BeginnerProtection.PROTECTION_CYCLES, "60 minutes of protection")
+        same(500, gg.rsmod.plugins.content.mechanics.pvp.PvpSkull.SKULL_DURATION_CYCLES, "a skull of 5 minutes")
+        same(5, gg.rsmod.plugins.content.mechanics.pvp.LootKeys.MAX_KEYS, "loot keys at a time")
+        val kill = gg.rsmod.plugins.content.mechanics.pvp.ValidPkKill
+        same(listOf(1_000_000L, 3_600_000L, 15L), listOf(kill.MIN_RISK, kill.REPEAT_VICTIM_COOLDOWN_MS, kill.DAILY_VALID_KILL_CAP.toLong()), "a player kill that counts")
+        same(10, gg.rsmod.plugins.content.mechanics.pvp.Killstreaks.DEADMAN_POINTS_PER_KILL, "points per player kill")
+        val chest = gg.rsmod.plugins.content.mechanics.pvp.chest.DeadmanChestConfig
+        same(
+            listOf(3000, 100, 50, 100_000, 250, 30),
+            listOf(chest.TIMED_INTERVAL_TICKS, chest.OPEN_TICKS_SINGLES, chest.OPEN_TICKS_MULTI, chest.MIN_RISK.toInt(), chest.KILL_CHANCE, chest.MIN_LIFEPOINTS),
+            "the Deadman's Chest",
+        )
+        val breach = gg.rsmod.plugins.content.mechanics.pvp.breach.DeadmanBreach
+        same(listOf(2, 10, 19), breach.schedule.hours.toList(), "the hours of the breaches")
+        assertTrue(breach.schedule.randomPerDay && breach.schedule.days.size == 7, "every day, and once at a random time")
+        same(1500, breach.SPAWN_WINDOW_TICKS, "15 minutes of monsters")
+        same(16, gg.rsmod.plugins.content.mechanics.pvp.breach.BreachLoot.ELIGIBLE, "players with loot")
+        same(42_000, gg.rsmod.plugins.content.mechanics.pvp.breach.BreachPoints.DP_CAP, "breach points")
+        same(listOf(5, 10, 15, 25), DeadmanTasks.Tier.values().map { DeadmanTasks.DP.getValue(it) }, "points per task")
+        same(listOf(60, 110, 200, 360, 650, 1150), (1..6).map { gg.rsmod.plugins.content.mechanics.pvp.emblem.DeadmanEmblem.points(it) }, "the emblem")
+        same(
+            listOf(250, 500, 5000, 1500, 1500, 1000, 5000, 5000),
+            gg.rsmod.plugins.content.quests.foundation.StorylineLamps.Lamp.values().map { it.price },
+            "Nigel's quest lamps",
+        )
+        val tier = gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier
+        same(listOf(10.0, 7.0, 5.0, 4.0, 3.0), gg.rsmod.plugins.content.mechanics.pvp.annihilation.AnnihilationTier.values().map { it.combatXp }, "combat XP")
+        same(listOf(10.0, 7.0, 5.0, 4.0), gg.rsmod.plugins.content.mechanics.pvp.annihilation.SkillingRate.values().map { it.xp }, "skilling XP")
+        same(listOf(2.0, 3.0), listOf(tier.DROP_RATE, tier.CHARM_RATE), "drops and charms")
+        same(listOf("3 - 50", "51 - 70", "71 - 90", "91 - 110", "111 - 126"), gg.rsmod.plugins.content.mechanics.pvp.DeadmanBrackets.Bracket.values().map { "${it.levels.first} - ${it.levels.last}" }, "the brackets")
+        same(52, gg.rsmod.plugins.content.mechanics.deadman.sigils.Sigil.values().count { it.enabled }, "the sigils")
     }
 
     @Test
@@ -622,8 +619,6 @@ class QuestTabTests {
             val name = s.asJsonObject["name"].asString.replaceFirstChar { it.titlecase() }
             assertTrue(width(p11, QuestTab.placeLabel(world, name, 150)) <= 150, name)
             assertFalse(QuestTab.placeLabel(world, name, 150).endsWith("..."), "$name fits as itself or its short form")
-            // The Info window's live line beside "Show on map" holds every spot in full.
-            assertTrue(width(p11, "Now: $name") <= N.I.MAP_X - N.I.BAR_X - 12, "Info live line: $name")
             // The Drop Viewer's line under "Deadman's Chest" (228 px): "Now at <place> · Opened 9,999".
             val tail = " · Opened 9,999"
             val room = 228 - width(p11, "Now at ") - width(p11, tail)
@@ -684,10 +679,9 @@ class QuestTabTests {
 
     @Test
     fun `the Info window close is guarded`() {
-        val script = File("src/main/kotlin/gg/rsmod/plugins/content/quests/tab/quest_tab_container.plugin.kts").readText()
-        assertFalse(Regex("""
-\s*player\.closeInterface\(QuestTab\.INFO\)""").containsMatchIn(script), "an unguarded close logs 'Interface 1175 is not visible'")
-        assertTrue("if (player.interfaces.isVisible(QuestTab.INFO)) player.closeInterface(QuestTab.INFO)" in script)
+        val source = File("src/main/kotlin/gg/rsmod/plugins/content/quests/tab/DeadmanInfoUi.kt").readText()
+        assertTrue("if (isOpen(player)) player.closeInterface(INTERFACE)" in source, "an unguarded close logs 'Interface 1175 is not visible'")
+        assertEquals(1, Regex("closeInterface\\(").findAll(source).count())
     }
 
     companion object {

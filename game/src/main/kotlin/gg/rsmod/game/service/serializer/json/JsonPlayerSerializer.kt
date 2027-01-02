@@ -151,7 +151,7 @@ class JsonPlayerSerializer : PlayerSerializerService() {
                 DisplayMode.values.firstOrNull { it.id == data.displayMode } ?: DisplayMode.FIXED
             client.appearance =
                 Appearance(
-                    data.appearance.looks,
+                    LegendaryLooks.withoutRetired(data.appearance.looks, data.appearance.gender == Gender.FEMALE.id),
                     data.appearance.colors,
                     Gender.values.firstOrNull { it.id == data.appearance.gender } ?: Gender.MALE,
                 )

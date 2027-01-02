@@ -6,7 +6,6 @@ import gg.rsmod.game.model.entity.Player
 import gg.rsmod.game.model.timer.TimerKey
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool.DP
-import gg.rsmod.game.tools.importer.N108InterfaceImportTool.I
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool.Q
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool.QP
 import gg.rsmod.game.tools.importer.N108InterfaceImportTool.SUM
@@ -25,7 +24,6 @@ import gg.rsmod.plugins.content.quests.QuestStatus
 import gg.rsmod.plugins.api.ext.message
 import gg.rsmod.plugins.content.quests.foundation.QuestGuideUi
 import gg.rsmod.plugins.content.quests.foundation.ShortQuest
-import gg.rsmod.plugins.content.quests.tab.QuestTabInfo.Subject
 
 /**
  * The quest tab with four tabs (owner design 2026-10-24 GOEDGEKEURD 05, spec section C): 1 Quests (N103: only the Magic / Prayer /
@@ -79,7 +77,6 @@ object QuestTab {
         // A second click on Quests while the classic list shows goes back to the groups.
         if (tab == Tab.QUESTS && selected(player) == Tab.QUESTS) player.attr.remove(CLASSIC)
         player.attr[SELECTED] = tab.name
-        player.attr.remove(POINTS_VIEW)
         if (isMounted(player)) mount(player)
     }
 
@@ -105,7 +102,10 @@ object QuestTab {
                     for (r in 0 until QP.ROWS) player.setInterfaceEvents(tab.panel, QP.row(r) + 1, -1..-1, EVENTS_OP1)
                     player.setInterfaceEvents(tab.panel, QP.FILTER, -1..-1, EVENTS_OP1)
                 }
-                Tab.DEADMAN -> listOf(DP.POINTS_HIT, DP.BRACKET_HIT, DP.BACK_HIT, DP.SIGILS_HIT).forEach { player.setInterfaceEvents(tab.panel, it, -1..-1, EVENTS_OP1) }
+                Tab.DEADMAN -> {
+                    player.setInterfaceEvents(tab.panel, DP.BRACKET_HIT, -1..-1, EVENTS_OP1)
+                    N108Ui.op(player, tab.panel, DP.BRACKET_HIT, "Deadman Info") // the cache still says Bracket Info
+                }
                 Tab.DIARY -> for (r in 0 until gg.rsmod.plugins.content.diaries.DiaryUi.DY.ROWS) player.setInterfaceEvents(tab.panel, gg.rsmod.plugins.content.diaries.DiaryUi.DY.row(r) + gg.rsmod.plugins.content.diaries.DiaryUi.DY.HIT, -1..-1, EVENTS_OP1)
                 Tab.DROPS -> SUMMARY_BUTTONS.forEach { player.setInterfaceEvents(tab.panel, SUM.id(it, SUM.K_HIT), -1..-1, EVENTS_OP1) }
             }
@@ -126,7 +126,7 @@ object QuestTab {
     fun refresh(player: Player): Boolean {
         if (!isMounted(player)) return false
         val tab = selected(player)
-        if (player.interfaces.isVisible(INFO)) drawInfo(player)
+        if (DeadmanInfoUi.isOpen(player)) DeadmanInfoUi.tick(player)
         if (!player.interfaces.isVisible(tab.panel)) return true
         when (tab) {
             Tab.QUESTS -> drawQuests(player)
@@ -338,8 +338,8 @@ object QuestTab {
         if (selected(player) != Tab.QUESTS || !player.interfaces.isVisible(Tab.QUESTS.panel)) return
         val clicked = player.attr[QUEST_ROWS]?.getOrNull(row) ?: return
         when (clicked.kind) {
-            // SPELER-20261227-5: a header leads to the brackets page of the Info window, a storyline to its own choice.
-            ROW_HEAD -> openInfo(player, Subject.BRACKETS)
+            // SPELER-20261227-5: a header leads to what the brackets give in the Deadman Info window, a storyline to its own choice.
+            ROW_HEAD -> DeadmanInfoUi.open(player, DeadmanInfoUi.MULTIPLIERS)
             ROW_STORY -> {
                 val bracket = DeadmanBrackets.Bracket.values()[clicked.bracket]
                 val index = QuestBrackets.step(bracket).options.indexOfFirst { it.label == clicked.key }
@@ -366,22 +366,6 @@ object QuestTab {
         return if (h > 0) "$h:${"%02d".format(m)}:${"%02d".format(s)}" else "$m:${"%02d".format(s)}"
     }
 
-    /**
-     * The Deadman tab, design A3 (N288): the bracket box (combat XP and rare drops, no Fights line), protection / skull / kill grace
-     * (the skull time exactly the DMM HUD's, N286), the three balances as rows with the whole number (N287) - no store opens from
-     * here (N280) -, the Archaic Emblem row (a click = Info on the emblem), breach and chest.
-     */
-    /** DMM-TAB: the Deadman panel shows Points Info instead of the main state (owner design 2026-11-20). */
-    private val POINTS_VIEW = AttributeKey<Boolean>()
-
-    /** Points Info rows (owner design 2026-11-20): the balance, its name ("Donator Points" reads "78 Tokens") and how you earn it. */
-    val POINTS_INFO =
-        listOf(
-            Triple(StoreCatalogue.Currency.DEADMAN, "Deadman Points", "PvP, bosses and tasks"),
-            Triple(StoreCatalogue.Currency.DONATOR, "78 Tokens", "From the 78legacy.com store"),
-            Triple(StoreCatalogue.Currency.LOYALTY, "Loyalty Points", "Daily login and objectives"),
-        )
-
     /** "Next bracket: 84 / 91" and the bar's fill (0..[DP.FILL_W]); the last bracket reads "Max bracket", full. */
     fun nextBracket(player: Player): Pair<String, Int> {
         val bracket = DeadmanBrackets.of(player)
@@ -394,21 +378,28 @@ object QuestTab {
 
     fun bracketLabel(player: Player): String = DeadmanBrackets.of(player).levels.let { "${it.first} - ${it.last}" }
 
+    /**
+     * VENSTERS-667-STIJL-0101 (owner 1-1-2027, design tab.png): the points, the bracket and one button. Points Info and Sigils Info are pages of the
+     * Deadman Info window now; the bracket box stands higher and the Bracket Info button became "Deadman Info". The client draws the background of
+     * this layout in the place of [BACKGROUND] (RspsInfoWindow.TAB_SPRITE), which had the Points Info rows.
+     */
+    const val BACKGROUND = "zz_dm_points"
+
+    /** How far the bracket box and the button stand above their place in the cache. */
+    const val BOX_UP = 35
+    const val BUTTON_UP = 30
+
     private fun drawDeadman(player: Player) {
         val p = Tab.DEADMAN.panel
-        val info = player.attr[POINTS_VIEW] == true
-        N108Ui.sprite(player, p, DP.BG, if (info) "zz_dm_points" else "zz_dm_main")
-        N108Ui.text(player, p, DP.TITLE, if (info) "Points Info" else "78 Deadman")
-        DP.MAIN.forEach { N108Ui.hidden(player, p, it, info) }
-        DP.INFO.forEach { N108Ui.hidden(player, p, it, !info) }
-        if (info) {
-            POINTS_INFO.forEachIndexed { i, (currency, name, how) ->
-                N108Ui.text(player, p, DP.info(i), name)
-                N108Ui.text(player, p, DP.info(i) + 1, DeadmanTabValues.number(DeadmanTabValues.balance(player, currency)))
-                N108Ui.text(player, p, DP.info(i) + 2, how)
-            }
-            return
-        }
+        N108Ui.sprite(player, p, DP.BG, BACKGROUND)
+        listOf(DP.POINTS_TEXT, DP.POINTS_HIT, DP.SIGILS_TEXT, DP.SIGILS_HIT).forEach { N108Ui.hidden(player, p, it, true) }
+        N108Ui.pos(player, p, DP.BRK_LABEL, 17, 108 - BOX_UP)
+        N108Ui.pos(player, p, DP.BRK_VALUE, 17, 122 - BOX_UP)
+        N108Ui.pos(player, p, DP.FILL_CLIP, DP.FILL_X, DP.FILL_Y - BOX_UP)
+        N108Ui.pos(player, p, DP.BAR_TEXT, 27, 140 - BOX_UP)
+        N108Ui.pos(player, p, DP.BRACKET_TEXT, 28, 171 - BUTTON_UP)
+        N108Ui.pos(player, p, DP.BRACKET_HIT, 29, 163 - BUTTON_UP)
+        N108Ui.text(player, p, DP.BRACKET_TEXT, "Deadman Info")
         N108Ui.text(player, p, DP.DP_VALUE, DeadmanTabValues.number(DeadmanTabValues.balance(player, StoreCatalogue.Currency.DEADMAN)))
         N108Ui.text(player, p, DP.BRK_VALUE, bracketLabel(player))
         val (bar, fill) = nextBracket(player)
@@ -416,27 +407,11 @@ object QuestTab {
         N108Ui.pos(player, p, DP.FILL, fill - DP.FILL_W, 0)
     }
 
-    /** The Points Info button / Back (owner: every button links through). */
-    fun pointsInfo(player: Player, show: Boolean) {
+    /** The Deadman Info button. */
+    fun deadmanInfo(player: Player) {
         if (selected(player) != Tab.DEADMAN || !player.interfaces.isVisible(Tab.DEADMAN.panel)) return
-        if (show) player.attr[POINTS_VIEW] = true else player.attr.remove(POINTS_VIEW)
-        drawDeadman(player)
+        DeadmanInfoUi.open(player)
     }
-
-    /** The Bracket Info button: the brackets page of the Info window. */
-    fun bracketInfo(player: Player) {
-        if (selected(player) != Tab.DEADMAN || !player.interfaces.isVisible(Tab.DEADMAN.panel)) return
-        openInfo(player, Subject.BRACKETS)
-    }
-
-    /** The Sigils Info button: the Attuned Sigils window (SIGIL-INFO-UI, owner design 21-11). */
-    fun sigilsInfo(player: Player) {
-        if (selected(player) != Tab.DEADMAN || !player.interfaces.isVisible(Tab.DEADMAN.panel)) return
-        gg.rsmod.plugins.content.mechanics.deadman.sigils.AttunedSigilsUi.open(player)
-    }
-
-    /** The point rows' currencies, top to bottom (design A3). */
-    val POINT_CURRENCIES = listOf(StoreCatalogue.Currency.LOYALTY, StoreCatalogue.Currency.DONATOR, StoreCatalogue.Currency.DEADMAN)
 
     /** N286: the skull time exactly as the DMM HUD shows it ([DeadmanHud.skullText]), null without a skull timer. */
     fun skullTime(player: Player): String? = gg.rsmod.plugins.content.mechanics.pvp.DeadmanHud.skullText(player)
@@ -456,17 +431,6 @@ object QuestTab {
                 ?: OUTSIDE_PLACE.find(place)?.let { m -> m.groupValues[2].replaceFirstChar { it.titlecase() } }
                 ?: place
         return N108Ui.fitP11(world, short, room)
-    }
-
-    /** The Deadman Emblem row (design A3; named like the item since the owner chose A 2026-10-24 - it read "Archaic Emblem"): the Info window on the emblem - tier, value and more. */
-    fun emblemClick(player: Player) = openInfo(player, Subject.EMBLEM)
-
-    /** The Info subjects of the point rows, top to bottom ([POINT_CURRENCIES]). */
-    val POINT_SUBJECTS = listOf(Subject.LOYALTY, Subject.DONATOR, Subject.DEADMAN)
-
-    /** A point row (owner 2026-10-24: "ja"): the Info window on those points - what they are for and how you earn them. */
-    fun pointClick(player: Player, row: Int) {
-        openInfo(player, POINT_SUBJECTS.getOrNull(row) ?: return)
     }
 
     fun eventMap(player: Player, event: Int) {
@@ -594,120 +558,6 @@ object QuestTab {
                 }
             }
         }
-    }
-
-    // ------------------------------------------------------------------ Deadman Info window (N274, 1175)
-
-    const val INFO = N108InterfaceImportTool.INFO
-
-    private val INFO_SUBJECT = AttributeKey<Subject>()
-
-    fun subjectLabel(subject: Subject, selected: Subject): String =
-        if (subject == selected) "<col=ffffff>${QuestTabInfo.title(subject)}</col>" else QuestTabInfo.title(subject)
-
-    /** The tabs with a way into the Info window: Deadman, and the bracket headers of the quest list. */
-    private val INFO_FROM = setOf(Tab.QUESTS, Tab.DEADMAN)
-
-    fun openInfo(player: Player, subject: Subject = Subject.LOYALTY) {
-        if (selected(player).let { it !in INFO_FROM || !player.interfaces.isVisible(it.panel) }) return
-        player.openInterface(INFO, InterfaceDestination.MAIN_SCREEN)
-        N108Ui.reset(player, INFO)
-        player.setInterfaceEvents(INFO, I.CLOSE, -1..-1, EVENTS_OP1)
-        player.setInterfaceEvents(INFO, I.MAP, -1..-1, EVENTS_OP1)
-        Subject.values().forEachIndexed { i, _ -> player.setInterfaceEvents(INFO, I.subject(i) + 3, -1..-1, EVENTS_OP1) }
-        showSubject(player, subject)
-    }
-
-    fun showSubject(player: Player, subject: Subject) {
-        if (!player.interfaces.isVisible(INFO)) return
-        player.attr[INFO_SUBJECT] = subject
-        drawInfo(player)
-    }
-
-    /** The open Info window: the list with the chosen subject lit, and its page (redrawn every tick: only changes are sent). */
-    fun drawInfo(player: Player) {
-        val subject = player.attr[INFO_SUBJECT] ?: Subject.LOYALTY
-        val i = INFO
-        Subject.values().forEachIndexed { k, s ->
-            N108Ui.hidden(player, i, I.subject(k), s != subject)
-            N108Ui.text(player, i, I.subject(k) + 2, subjectLabel(s, subject))
-        }
-        val page = QuestTabInfo.page(player, subject)
-        N108Ui.sprite(player, i, I.BIG, "zi_big_${N108InterfaceImportTool.INFO_ICONS[subject.ordinal]}")
-        N108Ui.text(player, i, I.NAME, subject.title)
-        N108Ui.text(player, i, I.TAG, page.tag)
-        // Fact rows (label left, value right) or the table (four columns, the player's own row lit); stripes on every other row.
-        val table = page.table
-        val rows = table?.size ?: page.facts.size
-        for (r in 0 until I.ROWS) {
-            val base = I.row(r)
-            val y = I.ROW_Y + r * I.ROW_H
-            if (r >= rows) {
-                for (c in 0 until I.ROW_STRIDE) N108Ui.hidden(player, i, base + c, true)
-                continue
-            }
-            val stripe = when {
-                table != null && r == 0 -> "zi_th"
-                table != null && r == page.highlight -> "zi_me"
-                r % 2 == 0 -> "zi_stripe"
-                else -> null
-            }
-            N108Ui.hidden(player, i, base, stripe == null)
-            if (stripe != null) N108Ui.sprite(player, i, base, stripe)
-            if (table != null) {
-                val cells = table[r]
-                val colour = when {
-                    r == 0 -> "ff981f"
-                    r == page.highlight -> "ffcf4a"
-                    else -> "ffffff"
-                }
-                for (c in 0 until 4) {
-                    val x = I.ROW_X + 6 + TABLE_COLUMNS[c]
-                    N108Ui.pos(player, i, base + 1 + c, x, y)
-                    N108Ui.size(player, i, base + 1 + c, (if (c < 3) TABLE_COLUMNS[c + 1] else I.ROW_W - 6) - TABLE_COLUMNS[c], I.ROW_H)
-                    N108Ui.text(player, i, base + 1 + c, "<col=$colour>${cells.getOrElse(c) { "" }}</col>")
-                    N108Ui.hidden(player, i, base + 1 + c, false)
-                }
-                N108Ui.hidden(player, i, base + I.R_VALUE, true)
-            } else {
-                val fact = page.facts[r]
-                N108Ui.pos(player, i, base + 1, I.ROW_X + 6, y)
-                N108Ui.size(player, i, base + 1, 200, I.ROW_H)
-                N108Ui.text(player, i, base + 1, fact.label)
-                N108Ui.hidden(player, i, base + 1, false)
-                N108Ui.hidden(player, i, base + 2, true)
-                N108Ui.hidden(player, i, base + 3, true)
-                N108Ui.hidden(player, i, base + 4, true)
-                N108Ui.text(player, i, base + I.R_VALUE, fact.value)
-                N108Ui.hidden(player, i, base + I.R_VALUE, false)
-            }
-        }
-        // The text under the rows, one empty row apart: in p12 when it fits the room left (N285, readability), else p11.
-        val textY = I.ROW_Y + rows * I.ROW_H + 6
-        N108Ui.pos(player, i, I.TEXT, I.TEXT_X, textY)
-        N108Ui.size(player, i, I.TEXT, I.TEXT_W, I.TEXT_BOTTOM - textY)
-        N108Ui.text(player, i, I.TEXT, page.text)
-        N108Ui.fonts(player, i, listOf(I.TEXT to infoTextFont(player.world, page.text, I.TEXT_BOTTOM - textY)))
-        // The live line and its map button.
-        N108Ui.text(player, i, I.BAR_TEXT, page.bar)
-        N108Ui.size(player, i, I.BAR_TEXT, if (page.map != null) I.MAP_X - I.BAR_X - 12 else I.ROW_W - 16, 26)
-        N108Ui.hidden(player, i, I.MAP, page.map == null)
-        N108Ui.hidden(player, i, I.MAP_TEXT, page.map == null)
-    }
-
-    /** The Info text's font: p12 when its lines (15 px each) fit [room], else p11. */
-    fun infoTextFont(world: gg.rsmod.game.model.World, text: String, room: Int): String =
-        if (N108Ui.lines(world, "p12_full", text, I.TEXT_W) * 15 <= room) "p12_full" else "p11_full"
-
-    /** Column x (from the row's text start) of the Brackets table: Level, Combat XP, Skills XP, Drops. */
-    private val TABLE_COLUMNS = intArrayOf(0, 112, 196, 270)
-
-    /** "Show on map" in the Info window: the live place of the subject shown. */
-    fun infoMap(player: Player) {
-        if (!player.interfaces.isVisible(INFO)) return
-        val subject = player.attr[INFO_SUBJECT] ?: return
-        val tile = QuestTabInfo.page(player, subject).map ?: return
-        WorldMapPoint.open(player, tile)
     }
 
     @Suppress("unused")

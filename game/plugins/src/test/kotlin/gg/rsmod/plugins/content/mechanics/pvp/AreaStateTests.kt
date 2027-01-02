@@ -60,7 +60,7 @@ class AreaStateTests {
             listOf(
                 "Varrock", "Falador", "Lumbridge", "Catherby bank", "Seers' Village bank", "East Ardougne", "Rellekka",
                 "Tree Gnome Stronghold", "Yanille", "Jatizso", "Neitiznot", "Port Phasmatys", "Sophanem", "Tutorial Island",
-                "Void Knights' Outpost", "Kourend Castle", // DMM-OSRS-GELIJK/52 dadd90fad: added after the Great Kourend import
+                "Void Knights' Outpost", "Pest Control", "Kourend Castle", // DMM-OSRS-GELIJK/52 dadd90fad: added after the Great Kourend import
             ),
             GuardedZones.ZONES.map { it.name },
         )

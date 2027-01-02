@@ -20,7 +20,10 @@ import gg.rsmod.plugins.api.ext.setInterfaceEvents
 object MemberBenefits {
     private const val TODO = "The text about this reward goes here: what a 78 Member gets and how it works in the game."
 
-    data class Reward(val title: String, val text: String = TODO, val icon: Int = Ui.ICON_EMPTY, val picture: Int = Ui.PICTURE_EMPTY)
+    data class Reward(val title: String, val text: String = TODO, val icon: Int = Ui.ICON_EMPTY, val picture: Int = Ui.PICTURE_EMPTY) {
+        /** With the pictures of reward [i] in the cache ([Ui.FIRST_ART]). */
+        fun withArt(i: Int) = copy(icon = Ui.FIRST_ART + 2 * i, picture = Ui.FIRST_ART + 2 * i + 1)
+    }
 
     /** BARROWS-PETS-2512; for 78 Legendary since 2026-12-26 (TIERS-2612). */
     private val BARROWS_PETS =
@@ -40,11 +43,11 @@ object MemberBenefits {
             ),
             Reward(
                 "Member: crown and bank",
-                "A white crown before your name in every chat, 800 bank spaces instead of 516, and ten skin colours that only members can wear. Choose yours with the character customization on the Account Management tab.",
+                "A white crown before your name in every chat, 800 bank spaces instead of 516, and sixteen skin colours that only members can wear. Choose yours with the character customization on the Account Management tab.",
             ),
             BARROWS_PETS,
             Reward("Legendary: 900 tokens", "Every month 900 tokens for the 78 Store, and an ice blue crown before your name in every chat. A 78 Legendary Member also gets everything a 78 Member gets."),
-        )
+        ).mapIndexed { i, reward -> reward.withArt(i) }
 
     private const val EVENTS_OP1 = 0x2
 

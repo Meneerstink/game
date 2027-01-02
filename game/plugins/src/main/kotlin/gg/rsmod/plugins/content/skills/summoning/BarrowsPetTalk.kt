@@ -78,8 +78,8 @@ object BarrowsPetTalk {
             n("That is what the last hundred thousand people said. Right above my head.", WORRIED),
         )
 
-    /** Surface and crypts of the Barrows (map squares 55,51 and 55,151). */
-    val BARROWS_REGIONS = setOf(14131, 14231)
+    /** Surface and crypts of the Barrows (map squares 55,51 and 55,151; 63,89 = Verac's and Akrisae's crypt). */
+    val BARROWS_REGIONS = setOf(14131, 14231, 16217)
 
     private val BROTHERS: Map<FightingPet, Script> =
         mapOf(

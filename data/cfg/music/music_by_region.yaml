@@ -1454,6 +1454,7 @@ dangerous_way:
   index: 299
   areas:
     - region: 14231
+    - region: 16217
 city_of_the_dead:
   index: 300
   areas:

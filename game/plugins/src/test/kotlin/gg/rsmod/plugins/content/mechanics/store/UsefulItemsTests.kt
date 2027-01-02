@@ -294,6 +294,7 @@ class UsefulItemsTests {
         mapOf(Npcs.ABYSSAL_DEMON to Items.ABYSSAL_MINION, Npcs.CRAWLING_HAND to Items.CREEPING_HAND).forEach { (npc, pet) ->
             assertTrue((1..40_000).any { DropTableFactory.getDrop(player, npc, rate = 1.0)?.any { it.id == pet } == true }, def(pet).name)
         }
+        (Items.ABYSSAL_MINION..Items.BABY_KURASK_14660).forEach { assertNull(exchange.houseQuote(it), def(it).name) }
     }
 
     @Test

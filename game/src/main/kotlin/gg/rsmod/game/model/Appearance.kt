@@ -45,7 +45,7 @@ data class Appearance(
      *
      * If so, return with the hairstyle for the appearance block
      */
-    internal fun lookupHairStyle(
+    fun lookupHairStyle(
         world: World,
         baseStyle: Int,
         faceMask: Boolean = false,

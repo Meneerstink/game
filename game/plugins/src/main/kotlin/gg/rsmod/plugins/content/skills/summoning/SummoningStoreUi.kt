@@ -88,6 +88,9 @@ object SummoningStoreUi {
             gg.rsmod.plugins.content.mechanics.shops.ShopPageGroups.open(player, SummoningShopStock.PAGE_GROUP)
             return
         }
+        // The 78 Store draws this window in its own way: it closes first, and the client gets the components back.
+        if (StoreUi.isOpen(player) && !active(player)) StoreUi.close(player)
+        gg.rsmod.game.model.hud.ClientHud.send(player, "store78|0")
         player.attr[ACTIVE] = true
         player.attr[TAB] = 0
         player.attr[PAGE] = 0

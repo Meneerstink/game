@@ -43,9 +43,11 @@ Brother.values().forEach { brother ->
         }
     }
 
-    on_obj_option(obj = brother.stairs, option = "climb-up") {
+    // Akrisae lies in Verac's crypt: the same staircase, bound once (leaving removes both).
+    if (brother != Brother.AKRISAE) on_obj_option(obj = brother.stairs, option = "climb-up") {
         Barrows.liveBrother(player, brother)?.let { if (it.isSpawned()) world.remove(it) }
         Barrows.spawned(player).remove(brother.key)
+        if (brother == Brother.VERAC) Barrows.liveBrother(player, Brother.AKRISAE)?.let { world.remove(it) }
         // F10 (owner 2026-10-03 "there is no teleport delay in barrows"): animate(828) + wait(1) moved the player on the next
         // cycle (a fresh queue's first wait resumes one cycle early). The shared ladder timing: wait(1), climb animation, two ticks.
         player.lockingQueue(lockState = gg.rsmod.game.model.LockState.FULL) {

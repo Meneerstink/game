@@ -188,7 +188,7 @@ class ClassicPetsTests {
     fun `N303 - every 667 pet option in the cache has a handler - Interact-with on the cats included`() {
         val defs = SummoningTestCache.definitions
         val plugin = File("src/main/kotlin/gg/rsmod/plugins/content/skills/summoning/pets.plugin.kts").readText()
-        val handled = setOf("pick-up", "talk-to", "interact-with", "shoo")
+        val handled = setOf("pick-up", "talk-to", "interact-with", "shoo", "metamorphosis") // the forms of one pet: PetMorphs
         val missing = Pets.variants.filter { it.classic }.flatMap { v ->
             defs.get(NpcDef::class.java, v.npc).options.filterNotNull().filter { it.isNotBlank() }.map { it.lowercase() }
                 // The Barrows brothers fight (BARROWS-PETS-2512; familiar.plugin.kts and BarrowsPets handle their Attack).

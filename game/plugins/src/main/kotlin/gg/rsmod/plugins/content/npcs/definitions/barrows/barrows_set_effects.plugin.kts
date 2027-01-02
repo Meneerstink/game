@@ -43,3 +43,9 @@ NpcAttacks.onHitDealt(BarrowsSetEffects.AHRIM) { npc, target, roll, _ ->
         target.skills.decrementCurrentLevel(Skills.STRENGTH, BarrowsSetEffects.AHRIM_STRENGTH_DRAIN, capped = false)
     }
 }
+
+NpcAttacks.onHitDealt(BarrowsSetEffects.AKRISAE) { npc, target, roll, damage ->
+    if (target is Player && roll.landHit && damage > 0 && BarrowsSetEffects.rolls(npc.world, BarrowsSetEffects.SET_EFFECT_CHANCE_PERCENT)) {
+        AkrisaeFight.doom(npc, target, damage)
+    }
+}

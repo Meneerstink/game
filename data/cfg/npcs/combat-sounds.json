@@ -33702,6 +33702,23 @@
   "death": 512
  },
  {
+  "id": 14297,
+  "name": "Akrisae the Doomed",
+  "void_key": "akrisae_the_doomed",
+  "combat_def": "akrisae_the_doomed",
+  "attack": [
+   {
+    "id": 1330,
+    "radius": 0,
+    "delay": 0,
+    "on": "target"
+   }
+  ],
+  "attack_blocked": null,
+  "defend": 1339,
+  "death": 1338
+ },
+ {
   "id": 15222,
   "name": "Kolodion",
   "void_key": "kolodion_human_osrs",

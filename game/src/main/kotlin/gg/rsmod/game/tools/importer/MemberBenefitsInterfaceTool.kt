@@ -34,7 +34,12 @@ object MemberBenefitsInterfaceTool {
     val OSRS_SPRITES = mapOf(832 to 18220, 1738 to 18221, 1739 to 18222, 1740 to 18223, 1741 to 18224, 2150 to 18225)
     const val ICON_EMPTY = 18226
     const val PICTURE_EMPTY = 18227
-    private val ART = mapOf(ICON_EMPTY to "question.png", PICTURE_EMPTY to "picture.png")
+
+    /** The five rewards (SPELER-20270102-11), in the order of the window: icon of reward i = [FIRST_ART] + 2i, its picture one further. */
+    const val FIRST_ART = 18420
+    private val REWARD_ART = listOf("pets", "trinkets", "crown", "barrows", "tokens")
+    private val ART = mapOf(ICON_EMPTY to "question.png", PICTURE_EMPTY to "picture.png") +
+        REWARD_ART.flatMapIndexed { i, name -> listOf(FIRST_ART + 2 * i to "icon_$name.png", FIRST_ART + 2 * i + 1 to "picture_$name.png") }
 
     const val WINDOW = 1
     private const val FRAME = 2

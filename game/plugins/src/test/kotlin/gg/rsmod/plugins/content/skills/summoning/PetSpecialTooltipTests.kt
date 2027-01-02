@@ -15,6 +15,14 @@ class PetSpecialTooltipTests {
     }
 
     @Test
+    fun `the special move button fires on a click for every battle pet with a special`() {
+        PetSpecialTooltip.ALL.keys.forEach { assertTrue(SummoningUi.firesOnClick(null, it), it.petName) }
+        assertTrue(SummoningUi.firesOnClick(FamiliarSpecialTarget.INSTANT, null))
+        assertFalse(SummoningUi.firesOnClick(FamiliarSpecialTarget.NPC, null), "a familiar that aims still selects his target")
+        assertFalse(SummoningUi.firesOnClick(null, null))
+    }
+
+    @Test
     fun `every pet has its own scroll with the same name on it`() {
         val scrolls = PetSpecialTooltip.parse(lines("pet_special_scroll_ids.tsv"))
         val drawn = lines("pet_special_scrolls.tsv").filter { !it.startsWith("#") && it.isNotBlank() }.associate { it.split('\t').let { f -> f[0] to f[1] } }

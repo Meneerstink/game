@@ -41,7 +41,7 @@ on_command("givepoints", Privilege.ADMIN_POWER) {
     val total = PointBalance.adjust(target.attr, currency.attr, amount.toLong())
     target.message("You have received ${amount.format()} ${currency.plural}. You now have ${total.format()}.")
     player.message("${target.username} now has ${total.format()} ${currency.plural}.")
-    if (StoreUi.isOpen(target)) StoreUi.renderPreview(target)
+    if (StoreUi.isOpen(target)) StoreUi.refresh(target)
 }
 
 /** Owner 2026-09-29: "geef me unlimited deadmanpoints breachpoints loyalty points en donator" - every currency to its maximum. */
@@ -55,7 +55,7 @@ on_command("maxpoints", Privilege.ADMIN_POWER) {
     Currency.values().forEach { PointBalance.set(target.attr, it.attr, PointBalance.MAX.toLong()) }
     target.message("Donator, Deadman and Loyalty Points set to ${Int.MAX_VALUE.format()}.")
     if (target != player) player.message("${target.username} now has maximum points in every currency.")
-    if (StoreUi.isOpen(target)) StoreUi.renderPreview(target)
+    if (StoreUi.isOpen(target)) StoreUi.refresh(target)
 }
 
 // Every clickable component of either window layout (6x5 legacy, 7x6 since 2026-10-03); StoreUi.click routes by the layout the
@@ -66,7 +66,7 @@ StoreUi.CLICKABLE.forEach { component ->
         if (gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.active(player)) {
             gg.rsmod.plugins.content.skills.summoning.SummoningStoreUi.click(player, component, player.getInteractingOpcode())
         } else {
-            StoreUi.click(player, component, player.getInteractingOpcode())
+            StoreUi.click(player, component, player.getInteractingOpcode(), player.getInteractingSlot())
         }
     }
 }

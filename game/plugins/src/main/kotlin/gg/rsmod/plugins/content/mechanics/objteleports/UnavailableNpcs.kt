@@ -30,7 +30,7 @@ object UnavailableNpcs {
     private val OTHERS: Map<Int, List<String>> = linkedMapOf(
         5049 to listOf("Fly"), 5064 to listOf("Fly"), 5066 to listOf("Fly"), // hot air balloons
         15305 to listOf("Set-difficulty"), 15770 to listOf("Spellbook"), 15787 to listOf("Collect"), 15897 to listOf("Collect"),
-        15857 to listOf("Trade", "Get bird"), 1686 to listOf("Collect"), 5424 to listOf("Tuxedo-time"),
+        15857 to listOf("Trade", "Get bird"), 5424 to listOf("Tuxedo-time"),
         7867 to listOf("Catch"), // the pirate impling of Rocking Out
         5787 to listOf("Buy-sphere"), 6400 to listOf("Buy-sphere"),
     )
