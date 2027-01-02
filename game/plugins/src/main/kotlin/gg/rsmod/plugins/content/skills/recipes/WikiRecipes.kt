@@ -107,7 +107,7 @@ object WikiRecipes {
 
             // Herblore: the ammunition of the salamanders, and the oil for the lava eel rod.
             for ((herb, tar, stats) in listOf(
-                Triple(Items.CLEAN_GUAM, Items.GUAM_TAR, 19 to 30.0), Triple(Items.CLEAN_MARRENTILL, Items.MARRENTILL_TAR, 31 to 42.5),
+                Triple(Items.CLEAN_GUAM, Items.GUAM_TAR, 19 to 30.0), Triple(Items.GROUND_GUAM, Items.GUAM_TAR, 19 to 30.0), Triple(Items.CLEAN_MARRENTILL, Items.MARRENTILL_TAR, 31 to 42.5),
                 Triple(Items.CLEAN_TARROMIN, Items.TARROMIN_TAR, 39 to 55.0), Triple(Items.CLEAN_HARRALANDER, Items.HARRALANDER_TAR, 44 to 72.5),
             )) {
                 add(Recipe(tar, linkedMapOf(herb to 1, Items.SWAMP_TAR to 15), amount = 15, tool = Items.PESTLE_AND_MORTAR, skill = Skills.HERBLORE,

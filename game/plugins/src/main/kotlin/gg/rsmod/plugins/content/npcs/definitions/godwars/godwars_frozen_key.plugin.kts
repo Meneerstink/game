@@ -24,3 +24,10 @@ PIECES.forEach { piece ->
         tryCombine(player)
     }
 }
+
+// SPELER-20270102-12: a piece used on another piece does the same as its Assemble button.
+for (i in PIECES.indices) {
+    for (j in i + 1 until PIECES.size) {
+        on_item_on_item(item1 = PIECES[i], item2 = PIECES[j]) { tryCombine(player) }
+    }
+}

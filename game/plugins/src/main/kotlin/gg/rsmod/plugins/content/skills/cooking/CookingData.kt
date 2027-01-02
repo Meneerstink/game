@@ -154,6 +154,11 @@ enum class CookingData(
         lowChance = 33,
         highChance = 312,
     ),
+    /** OSRS Wiki "Cooked oomlie wrap": level 50, 30 xp, fire 106/450, range 112/476. */
+    OOMLIE_WRAP(
+        raw = Items.WRAPPED_OOMLIE, cooked = Items.COOKED_OOMLIE_WRAP, burnt = Items.BURNT_OOMLIE_WRAP,
+        levelRequirement = 50, experience = 30.0, lowChance = 106, highChance = 450, rangeLowChance = 112, rangeHighChance = 476,
+    ),
     SWORDFISH(
         raw = Items.RAW_SWORDFISH,
         cooked = Items.SWORDFISH,
