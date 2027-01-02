@@ -245,12 +245,42 @@ object GuardedZones {
             Zone("Sophanem", intArrayOf(3273, 2810, 3324, 2811, 3324, 2747, 3273, 2748)),
             Zone(
                 "Tutorial Island",
-                intArrayOf(3154, 3136, 3054, 3136, 3054, 3057, 3085, 3040, 3085, 3004, 3125, 3004, 3125, 3037, 3154, 3064),
+                // Owner 2027-01-02 (SPELER-20270102-1 "de groen niet netjes"): the wiki shape is one rough block far over the sea; this line
+                // follows the coast of the island with two tiles of margin. Same points in the client: DeadmanWorldMapOverlay.
+                intArrayOf(
+                    3075, 3138, 3093, 3137, 3101, 3134, 3103, 3136, 3111, 3134, 3121, 3137, 3137, 3137, 3140, 3135, 3147, 3128,
+                    3145, 3120, 3154, 3106, 3154, 3103, 3151, 3100, 3152, 3095, 3157, 3095, 3167, 3087, 3165, 3073, 3161, 3070,
+                    3152, 3073, 3143, 3070, 3136, 3071, 3131, 3066, 3125, 3066, 3119, 3060, 3110, 3060, 3111, 3055, 3109, 3053,
+                    3103, 3054, 3099, 3050, 3094, 3053, 3095, 3058, 3090, 3057, 3085, 3053, 3076, 3063, 3073, 3063, 3070, 3059,
+                    3064, 3061, 3060, 3066, 3062, 3078, 3059, 3085, 3061, 3087, 3052, 3096, 3053, 3100, 3058, 3105, 3061, 3105,
+                    3060, 3107, 3063, 3109, 3062, 3112, 3056, 3115, 3061, 3122, 3058, 3123, 3055, 3128, 3063, 3137, 3067, 3134,
+                    3068, 3136,
+                ),
             ),
-            // Owner 2026-10-10 (world map screenshot: "a section is now dangerous ... the pest control island fully guarded"): the
-            // old rectangle (x < 2688, z < 2681) left the outpost's north tip and its east shore and islet dangerous. Now the whole
-            // island with margin: north to z 2696 west of x 2690, east to x 2712 south of z 2684 - clear of Ape Atoll to the north-east.
-            Zone("Void Knights' Outpost", intArrayOf(2624, 2560, 2624, 2696, 2690, 2696, 2690, 2684, 2712, 2684, 2712, 2560)),
+            // Owner 2026-10-10: "the pest control island fully guarded", north tip, east shore and islets included. Owner 2027-01-02: no rough block
+            // over the sea - the line follows the coast and the piers with three tiles of margin, and the Pest Control field has its own.
+            Zone(
+                "Void Knights' Outpost",
+                intArrayOf(
+                    2644, 2690, 2655, 2690, 2659, 2686, 2659, 2683, 2663, 2680, 2663, 2677, 2666, 2674, 2671, 2674, 2679, 2682,
+                    2684, 2682, 2685, 2680, 2691, 2678, 2698, 2670, 2701, 2670, 2705, 2666, 2705, 2659, 2700, 2659, 2696, 2655,
+                    2696, 2651, 2694, 2650, 2694, 2644, 2684, 2645, 2679, 2639, 2676, 2639, 2673, 2636, 2673, 2632, 2671, 2631,
+                    2671, 2626, 2664, 2626, 2658, 2633, 2649, 2632, 2643, 2639, 2638, 2639, 2634, 2643, 2634, 2645, 2628, 2650,
+                    2628, 2652, 2636, 2659, 2635, 2665, 2637, 2666, 2637, 2670, 2634, 2672, 2634, 2677, 2636, 2678, 2637, 2683,
+                ),
+            ),
+            Zone(
+                "Pest Control",
+                intArrayOf(
+                    2629, 2623, 2632, 2623, 2633, 2621, 2639, 2621, 2640, 2619, 2644, 2619, 2646, 2621, 2651, 2615, 2656, 2615,
+                    2658, 2618, 2660, 2618, 2665, 2612, 2670, 2612, 2674, 2617, 2677, 2617, 2682, 2623, 2686, 2623, 2689, 2620,
+                    2689, 2612, 2686, 2610, 2686, 2608, 2689, 2606, 2689, 2598, 2687, 2596, 2690, 2594, 2690, 2583, 2688, 2581,
+                    2690, 2561, 2683, 2561, 2682, 2563, 2680, 2563, 2678, 2560, 2660, 2560, 2660, 2561, 2654, 2562, 2653, 2560,
+                    2650, 2560, 2649, 2558, 2642, 2558, 2640, 2561, 2637, 2558, 2628, 2558, 2626, 2560, 2629, 2563, 2629, 2567,
+                    2623, 2572, 2625, 2574, 2625, 2579, 2627, 2580, 2627, 2585, 2623, 2588, 2623, 2591, 2624, 2591, 2623, 2598,
+                    2626, 2600, 2626, 2603, 2629, 2605, 2628, 2613, 2624, 2616, 2624, 2618,
+                ),
+            ),
             // DMM-OSRS-GELIJK/52 (17-12): Kourend Castle was left out while Great Kourend was not in this world; the 'kourend-kebos'
             // import (OsrsRegionImportTool, square 6457) added it. Wiki mapdata 'Kourend Castle' (fetched 17-12), vertex for vertex.
             // Donor Zenyte MapLocations.defineDeadmanSafeZones has the older RuneLite outline of the same castle (stepped

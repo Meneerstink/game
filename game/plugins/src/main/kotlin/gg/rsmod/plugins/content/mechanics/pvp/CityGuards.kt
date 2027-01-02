@@ -103,6 +103,7 @@ object CityGuards {
             "Jatizso" to Variant(14430, 14431),
             "Neitiznot" to Variant(14430, 14431),
             "Void Knights' Outpost" to Variant(14432, 14433),
+            "Pest Control" to Variant(14432, 14433),
             "Rellekka" to Variant(14434, 14435),
             "Kourend Castle" to Variant(15381, 15382),
         )
