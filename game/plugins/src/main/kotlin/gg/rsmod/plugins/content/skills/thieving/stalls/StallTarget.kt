@@ -9,6 +9,12 @@ import gg.rsmod.plugins.content.drops.DropTableFactory
 import gg.rsmod.plugins.content.drops.DropTableType
 
 /** Who watches the market of East Ardougne. */
+/**
+ * The Warrens (OSRS loc 31712, local id of the 'warrens' map batch). OSRS Wiki "Fish stall": "a level 21 Thief, instead of a guard, nearby
+ * that attacks if they can see the player attempt to steal from the stall".
+ */
+const val WARRENS_FISH_STALL = 72998
+const val WARRENS_THIEF = 16010
 private val ARDOUGNE_GUARDS = listOf(Npcs.GUARD_32, Npcs.KNIGHT_OF_ARDOUGNE)
 
 /** Experience, loot and restock times: OSRS Wiki "Stall" and the page of each stall (rebalanced 8 May 2024; audit 30-12). */
@@ -252,6 +258,7 @@ enum class StallTarget(
                 Objs.FISH_STALL to Objs.MARKET_STALL,
                 Objs.FISH_STALL_4705 to Objs.MARKET_STALL,
                 Objs.FISH_STALL_4707 to Objs.MARKET_STALL,
+                WARRENS_FISH_STALL to Objs.MARKET_STALL,
             ),
         level = 42,
         xp = 42.0,
@@ -266,6 +273,7 @@ enum class StallTarget(
             },
         respawnTicks = 12,
         message = "You steal fish from the fish stall.",
+        guards = listOf(WARRENS_THIEF),
     ),
     CrossbowStall(
         fullAndEmptyObjectIds = mapOf(Objs.CROSSBOW_STALL to Objs.MARKET_STALL_6984),

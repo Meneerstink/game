@@ -344,3 +344,6 @@ listOf(58, 2013, 2989, 2990, 2991, 2992, 2993, 2994).filter { if_obj_has_option(
         } else player.message(gg.rsmod.game.model.entity.Entity.NOTHING_INTERESTING_HAPPENS)
     }
 }
+
+// Donor 2009scape LostTribeOptionHandler.kt: "Look-at" on the brooch opens interface 50.
+on_item_option(Items.BROOCH, "Look-at") { player.openInterface(50, InterfaceDestination.MAIN_SCREEN) }

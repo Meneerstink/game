@@ -130,6 +130,96 @@ on_item_option(Items.FIREWORK_20720, option = "Light") {
     if (player.inventory.remove(Items.FIREWORK_20720, 1, beginSlot = player.getInteractingItemSlot()).hasSucceeded()) player.graphic(Gfx.LEVEL_UP_FIREWORKS)
 }
 
+/*
+ * Ring of seeking (RuneScape Wiki "Ring of seeking (hide)/(seek)/(both)"): a worn seeking ring speaks every 15 ticks. ADAPTED: no source
+ * says what the worn option "Operate" does; here it gives the same answer at once.
+ */
+val SEEK_TIMER = gg.rsmod.game.model.timer.TimerKey()
+FaruqTools.SEEKING.forEach { ring ->
+    on_item_equip(ring) { player.timers[SEEK_TIMER] = FaruqTools.SEEK_TICKS }
+    on_equipment_option(ring, option = "Operate") { FaruqTools.seek(player) }
+}
+on_login { if (FaruqTools.wearsRing(player, FaruqTools.SEEKING)) player.timers[SEEK_TIMER] = FaruqTools.SEEK_TICKS }
+on_timer(SEEK_TIMER) {
+    if (!FaruqTools.wearsRing(player, FaruqTools.SEEKING)) return@on_timer
+    FaruqTools.seek(player)
+    player.timers[SEEK_TIMER] = FaruqTools.SEEK_TICKS
+}
+
+on_equipment_option(Items.BUBBLE_MAKER, option = "Blow-bubbles") { player.itemEmote(10940, ticks = 5, 721) }
+/*
+ * RuneScape Wiki "Firecracker" (07-11-2011): "When thrown, it leaves a small smoke cloud"; it goes off one space ahead, or on your own
+ * square when that space cannot be walked on. ADAPTED: the cloud is Jagex "smokepuff" (86) and the throw is the plain 806; the page only
+ * says "the same animation as calling beads", and no source gives an id for either.
+ */
+on_item_option(Items.FIRECRACKER, option = "Throw") {
+    val busy = (player.attr[EMOTE_UNTIL] ?: 0) > world.currentCycle
+    if (!busy && !player.inventory.remove(Items.FIRECRACKER, 1).hasSucceeded()) return@on_item_option
+    player.itemEmote(806, ticks = 3)
+    if (busy) return@on_item_option
+    val face = player.faceDirection
+    val at = if (world.collision.canTraverse(player.tile, face, projectile = false, water = false)) player.tile.step(face) else player.tile
+    player.queue {
+        wait(1)
+        world.spawn(gg.rsmod.game.model.TileGraphic(at, Gfx.IMP_TELEPORT_POOF, 0))
+    }
+}
+
+// OSRS Wiki "Crier bell": "an emote of Town Crier's bell ringing", with the Slayer bell's sound. Sequence 6865 = Jagex "town_crier_bell_ring".
+fun ringCrierBell(player: Player) {
+    player.itemEmote(6865, ticks = 5)
+    player.playSound(Sfx.SLAYER_MOLANISK_BELL)
+}
+on_item_option(FaruqTools.CRIER_BELL, option = "Ring") { ringCrierBell(player) }
+on_equipment_option(FaruqTools.CRIER_BELL, option = "Ring") { ringCrierBell(player) }
+
+/*
+ * Pet rock (RuneScape Wiki 10-02-2012, donor 2009scape PetRock.kt): the rock itself does nothing, the player does.
+ * Jagex names: 1333 viking_pet_rock_stroke, 6664 petrock_human_stay with graphic 1156, 6665 the stick with graphic 1157 and projectile 1158.
+ */
+on_item_option(Items.PET_ROCK, option = "Interact") {
+    player.queue {
+        when (options("Talk-to", "Stroke", "Feed", "Fetch", "Stay", title = "Interact with your pet rock")) {
+            1 -> {
+                chatPlayer("Who's a good rock then? Yes you are... You're such a good rock... ooga booga googa.")
+                player.message("Your rock seems a little happier.")
+            }
+            2 -> {
+                player.message("You stroke your pet rock.")
+                player.animate(1333)
+                wait(4)
+                player.message("Your rock seems much happier.")
+            }
+            3 -> {
+                player.message("You try and feed the rock.")
+                player.message("Your rock doesn't seem hungry.")
+            }
+            4 -> {
+                chatPlayer("Want to fetch the stick, rock? Of course you do...")
+                player.animate(6665)
+                player.graphic(1157)
+                val to = player.tile.transform(world.random(-5..5), world.random(-5..5))
+                world.spawn(gg.rsmod.game.model.entity.Projectile.Builder().setTiles(start = player.tile, target = to).setGfx(1158).setHeights(startHeight = 40, endHeight = 0).setSlope(angle = 25, steepness = 0).setTimes(delay = 30, lifespan = 90).build())
+            }
+            5 -> {
+                chatPlayer("Be a good rock...")
+                player.animate(6664)
+                player.graphic(1156)
+            }
+        }
+    }
+}
+
+// OSRS Wiki "Inoculation bracelet": 275 points of protection. This server has no disease, so a worn one never loses any.
+on_equipment_option(Items.INOCULATION_BRACE, option = "Check") { player.message("Your inoculation brace can absorb 275 more points of disease damage.") }
+
 // OSRS Wiki "Master scroll book" and "Gnomish firelighter": both come empty out of a casket.
 on_item_option(25373, option = "Open") { player.message("The master scroll book is empty.") }
 on_item_option(25361, option = "Check") { player.message("The gnomish firelighter has no charges.") }
+
+// Donor 2009scape GoblinDiplomacyPlugin.java: "Wear" on goblin mail of any colour. OSRS Wiki: "cannot be equipped by players as it is too small".
+(listOf(Items.ORANGE_GOBLIN_MAIL, Items.BLUE_GOBLIN_MAIL, Items.GOBLIN_MAIL) + (9054..9059)).forEach { mail ->
+    if (world.definitions.get(gg.rsmod.game.fs.def.ItemDef::class.java, mail).inventoryMenu.any { it == "Wear" }) {
+        on_item_option(mail, option = "Wear") { player.message("That armour is too small for a human.") }
+    }
+}

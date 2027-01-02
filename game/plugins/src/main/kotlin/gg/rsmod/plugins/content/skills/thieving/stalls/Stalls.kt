@@ -78,7 +78,7 @@ object Stalls {
         player: Player,
         targetInfo: StallTarget,
     ): Boolean {
-        if (Npcs.MARKET_GUARD_2236 !in targetInfo.guards && player.world.random(CROWD_ROLL - 1) >= CROWD_CHANCE) return false
+        if (Npcs.MARKET_GUARD_2236 !in targetInfo.guards && WARRENS_THIEF !in targetInfo.guards && player.world.random(CROWD_ROLL - 1) >= CROWD_CHANCE) return false
         val near = mutableListOf<Npc>()
         player.world.npcs.forEach { npc ->
             if (npc.id in targetInfo.guards && npc.tile.isWithinRadius(player.tile, 8) && !npc.isAttacking() && !npc.invisible && npc.sees(player, 8)) near.add(npc)

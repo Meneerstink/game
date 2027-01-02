@@ -11,6 +11,7 @@ val isAlch = { o: String -> o.contains("alch", ignoreCase = true) }
 fun alchInfo(player: gg.rsmod.game.model.entity.Player, ring: Int) = player.message(
     "Your ring has ${DiaryItems.explorerAlchLeft(player)} free ${if (DiaryItems.explorerTier(ring) >= 4) "low or high" else "low"} alchemy casts left today. Cast the spell without runes to use one.",
 )
+val isHeat = { o: String -> o.equals("superheat", ignoreCase = true) }
 val isTele = { o: String -> o.contains("teleport", ignoreCase = true) || o.contains("cabbage", ignoreCase = true) }
 fun cabbage(player: gg.rsmod.game.model.entity.Player, ring: Int) = DiaryItems.cabbageTeleport(player, ring)
 rings.forEach { ring ->
@@ -24,5 +25,8 @@ rings.forEach { ring ->
         if (isRun(opt)) on_equipment_option(ring, option = opt) { player.message(DiaryItems.explorerRunRestore(player, ring)) }
         else if (isTele(opt)) on_equipment_option(ring, option = opt) { cabbage(player, ring) }
         else if (isAlch(opt)) on_equipment_option(ring, option = opt) { alchInfo(player, ring) }
+        else if (isHeat(opt)) on_equipment_option(ring, option = opt) {
+            player.message("Your ring has ${DiaryItems.explorerHeatLeft(player)} free superheat casts left today. Cast the spell without runes to use one.")
+        }
     }
 }

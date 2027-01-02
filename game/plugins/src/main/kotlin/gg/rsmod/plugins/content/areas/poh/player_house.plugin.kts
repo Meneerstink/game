@@ -114,6 +114,12 @@ PlayerHouse.Location.values().forEach { location ->
     }
 }
 
+// OSRS Wiki "House Advertisement": the board beside the Hosidius portal lists houses to visit. Nobody but the owner enters a house here.
+val HOUSE_ADVERTISEMENT = 70533
+listOf("view", "add-house", "visit-last").filter { if_obj_has_option(HOUSE_ADVERTISEMENT, it) }.forEach { option ->
+    on_obj_option(obj = HOUSE_ADVERTISEMENT, option = option) { player.queue { throughPortal(this, 3) } }
+}
+
 suspend fun throughPortal(task: QueueTask, choice: Int) {
     val player = task.player
     when (choice) {

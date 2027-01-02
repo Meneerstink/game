@@ -14,6 +14,16 @@ on_spell_on_item(fromInterface = 192, fromComponent = 50) {
     if (gg.rsmod.plugins.content.mechanics.restrictions.ActivityRestrictions.refuse(player, gg.rsmod.plugins.content.mechanics.restrictions.RestrictedAction.UTILITY_SPELL)) return@on_spell_on_item
     player.queue(TaskPriority.STRONG) {
         val data = MagicSpells.getMetadata(spellId = SpellbookData.SUPERHEAT_ITEM.uniqueId) ?: return@queue
+        // An Explorer's ring 4 pays the cast only when the runes are missing (as with its alchemy casts).
+        if (MagicSpells.castProblem(player, data.lvl, data.runes) != null && player.skills.getCurrentLevel(Skills.MAGIC) >= data.lvl &&
+            gg.rsmod.plugins.content.diaries.DiaryItems.explorerHeatCovers(player)
+        ) {
+            if (performSuperheat(player)) {
+                gg.rsmod.plugins.content.diaries.DiaryItems.useExplorerHeat(player)
+                player.message("Your ring has ${gg.rsmod.plugins.content.diaries.DiaryItems.explorerHeatLeft(player)} free superheat casts left today.")
+            }
+            return@queue
+        }
         if (MagicSpells.canCast(player, data.lvl, data.runes)) {
             if (performSuperheat(player)) {
                 MagicSpells.removeRunes(player, data.runes, data.sprite)

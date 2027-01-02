@@ -106,3 +106,6 @@ on_obj_option(2589, "Repair") { player.queue { DragonSlayer.repair(this) } }
 listOf(Items.PLANK, Items.HAMMER, Items.STEEL_NAILS).forEach { item ->
     on_item_on_obj(obj = 2589, item = item) { player.queue { DragonSlayer.repair(this) } }
 }
+
+// Donor 2009scape DragonSlayerPlugin.java (MAP_COMPONENT 547): the joined map opens as a drawing; the loose pieces already answered.
+on_item_option(Items.CRANDOR_MAP, "Study") { player.openInterface(547, InterfaceDestination.MAIN_SCREEN) }

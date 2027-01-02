@@ -324,6 +324,22 @@ object DiaryItems {
         player.attr[EXPLORER_ALCH_USED] = used + 1
     }
 
+    /** Explorer's ring 4 (RuneScape Wiki 28-02-2012): "27 charges of Superheat per day"; like the alchemy casts, only used when the runes are missing. */
+    val EXPLORER_HEAT_DAY = AttributeKey<Int>(persistenceKey = "diary_explorer_heat_day")
+    val EXPLORER_HEAT_USED = AttributeKey<Int>(persistenceKey = "diary_explorer_heat_used")
+    const val EXPLORER_HEAT_PER_DAY = 27
+
+    fun explorerHeatLeft(player: Player): Int =
+        EXPLORER_HEAT_PER_DAY - (if (player.attr[EXPLORER_HEAT_DAY] == today()) player.attr[EXPLORER_HEAT_USED] ?: 0 else 0)
+
+    fun explorerHeatCovers(player: Player): Boolean = heldExplorerTier(player) >= 4 && explorerHeatLeft(player) > 0
+
+    fun useExplorerHeat(player: Player) {
+        val used = EXPLORER_HEAT_PER_DAY - explorerHeatLeft(player)
+        player.attr[EXPLORER_HEAT_DAY] = today()
+        player.attr[EXPLORER_HEAT_USED] = used + 1
+    }
+
     fun explorerRunUses(ring: Int): Int = when (explorerTier(ring)) { 1 -> 2; 2 -> 3; 3 -> 4; else -> 3 }
 
     fun explorerRunRestore(player: Player, ring: Int): String {

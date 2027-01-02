@@ -293,6 +293,17 @@ fun slotArg(
     return p?.inventory?.rawItems?.indexOfFirst { it?.id == item }?.takeIf { it >= 0 }
 }
 
+// `fcjoin <player> <owner>` (test server, bots): into the owner's friends chat, which the owner gets when he has none (Ring of seeking 2-1).
+gg.rsmod.game.CommandServerCommands.handlers["fcjoin"] = { w, a ->
+    val p = w.getPlayerForName(a.getOrNull(0) ?: "")
+    val owner = w.getPlayerForName(a.getOrNull(1) ?: "")
+    if (p == null || owner == null) "usage: fcjoin <player online> <owner online>"
+    else {
+        if (w.friendsChat.channelOwnedBy(owner.username) == null) w.friendsChat.setPrefix(owner, owner.username)
+        "fcjoin: ${w.friendsChat.joinWithMessages(p, owner.username)}"
+    }
+}
+
 // `oplocitem <name> <inventory slot> <loc id> <x> <z>`: uses the item in that inventory slot on a loc through the real
 // OpLocT handler path (2026-10-29: the Warriors' Guild animator checked in the agent's own client).
 gg.rsmod.game.CommandServerCommands.handlers["oplocitem"] = { w, a ->
