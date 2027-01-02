@@ -18,7 +18,7 @@ object LegendaryLooks {
     /**
      * [skin] (INTRO-NIEUW/28, 11-12): de huidkleur (SkinColours-index) die bij de look hoort. Een helm die de kop vervangt (coif,
      * kap) heeft een eigen gezicht in de huidkleur van de speler; met deze kleur is dat gezicht Ankou-gekleurd i.p.v. mensenhuid.
-     * [OWN_SKIN]: a costume that shows the player's own skin (Witchdoctor, Chicken).
+     * [OWN_SKIN]: a costume that shows the player's own skin (Witchdoctor).
      */
     data class Look(val index: Int, val name: String, val candidate: Boolean, val skin: Int) {
         /** CHARCUST-SETS-1912: the name on the small 3x3 tile in the creator (the full name shows under the grid) */
@@ -44,10 +44,18 @@ object LegendaryLooks {
             Look(12, "Crimson Ankou", false, 20), // Hellfire
             Look(13, "Reaper", false, 27), // Shadow
             Look(14, "Witch Doctor", false, OWN_SKIN),
-            Look(15, "Chicken", false, OWN_SKIN),
         )
 
     val LAST_KIT = kitId(LOOKS.size - 1, true, PARTS - 1)
+
+    /** The Chicken was a look for one night (owner 2-1-2027: 'chicken look verwijderen'). Its kits stay in the cache; the next look takes their place. */
+    val RETIRED_KITS = 868..881
+
+    /** [looks] without a retired look: who still has it on gets the plain body. */
+    fun withoutRetired(
+        looks: IntArray,
+        female: Boolean,
+    ): IntArray = if (looks.none { it in RETIRED_KITS }) looks else (if (female) Appearance.DEFAULT_FEMALE else Appearance.DEFAULT).looks.copyOf()
 
     fun kitId(
         look: Int,

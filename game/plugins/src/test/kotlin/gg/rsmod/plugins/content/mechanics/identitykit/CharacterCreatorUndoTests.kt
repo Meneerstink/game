@@ -1,5 +1,8 @@
 package gg.rsmod.plugins.content.mechanics.identitykit
 
+import gg.rsmod.game.model.Appearance
+import gg.rsmod.game.model.Gender
+import gg.rsmod.game.model.LegendaryLooks
 import gg.rsmod.game.model.Tile
 import gg.rsmod.game.model.interf.DisplayMode
 import kotlin.test.Test
@@ -89,10 +92,19 @@ class CharacterCreatorUndoTests {
     }
 
     @Test
-    fun `only a change of his own counts as touched`() {
-        val s = state()
-        assertFalse(s.touched)
-        CharacterCreator.remember(s)
-        assertTrue(s.touched)
+    fun `the window opens with the character as he is now`() {
+        val plain = Appearance(intArrayOf(48, 1000, 57, 62, 69, 71, 79), intArrayOf(0, 3, 16, 17, 0, 12, 0, 0, 0, 0, 0), Gender.FEMALE)
+        val s = CharacterCreator.asHeIs(plain, false, Tile(3222, 3222), DisplayMode.values().first())
+        assertTrue(s.female)
+        assertContentEquals(plain.looks, s.looks)
+        assertContentEquals(plain.colors, s.colours)
+        assertEquals(-1, s.legendaryLook)
+        assertFalse(s.memberTab)
+        assertFalse(CharacterCreator.undo(s), "nothing was changed yet")
+
+        val reaper = Appearance(LegendaryLooks.looksFor(13, false), plain.colors, Gender.MALE)
+        val worn = CharacterCreator.asHeIs(reaper, false, Tile(3222, 3222), DisplayMode.values().first())
+        assertEquals(13, worn.legendaryLook)
+        assertTrue(worn.memberTab, "on the Looks tab")
     }
 }

@@ -23,9 +23,12 @@ import java.io.ByteArrayOutputStream
  *   17-26 = mouw), anders zou een top die de armen laat staan kale/lege armen geven. Het gezicht in de kap blijft huid (4550/4540),
  *   die krijgt via [gg.rsmod.game.model.LegendaryLooks.Look.skin] de spookkleur.
  *
- * - SKELETON, ZOMBIE, PHANTOM, WITCHDOCTOR, CHICKEN (owner 1-1-2027: 'en meer special looks') = the costumes 9921-9925, 7592-7596, 15422-15425
- *   (Christmas ghost, here a dark Reaper), 20044-20046 and 11019-11022 as the game wears them; a part the costume does not have is the plain
+ * - SKELETON, ZOMBIE, PHANTOM, WITCHDOCTOR (owner 1-1-2027: 'en meer special looks') = the costumes 9921-9925, 7592-7596, 15422-15425
+ *   (Christmas ghost, here a dark Reaper), and 20044-20046 as the game wears them; a part the costume does not have is the plain
  *   arm, hand or boot of the makeover mage in its colours.
+ *
+ * The hood of the ghost and the skull leave the jaw open and the witch doctor's mask is only a front (SPELER-20270102-6, -7, -8): the men get
+ * the clean-shaven jaw of the game, in bone for the skeletons, and the witch doctor a head with short hair behind his mask ([SetModels.jaw], [SetModels.behind]).
  *
  * Kit-id = LegendaryLooks.kitId (deel 0 kop, 1 kaak, 2 romp, 3 armen, 4 handen, 5 benen, 6 voeten).
  * Usage: `java -cp <game lib> gg.rsmod.game.tools.importer.AnkouLookKitTool [--apply]` - beide caches, een transactie;
@@ -40,7 +43,7 @@ object AnkouLookKitTool {
     const val FIRST_KIT = gg.rsmod.game.model.LegendaryLooks.FIRST_KIT
     const val PARTS = gg.rsmod.game.model.LegendaryLooks.PARTS
 
-    enum class Set { ANKOU, MUMMY, GHOST, SKELETON, ZOMBIE, PHANTOM, WITCHDOCTOR, CHICKEN }
+    enum class Set { ANKOU, MUMMY, GHOST, SKELETON, ZOMBIE, PHANTOM, WITCHDOCTOR }
 
     /** HUE = tint/verzadiging van de look op elke bronkleur (Ankou-rekensom); FIXED = elke kledingkleur wordt [fixed]; NONE = eigen kleuren. */
     enum class Paint { HUE, FIXED, NONE }
@@ -92,7 +95,6 @@ object AnkouLookKitTool {
             Look("Crimson Ankou", 0.985, 0.9, false, swaps = mapOf(4550 to hsl16(63, 6, 28))),
             Look("Reaper", 0.66, 0.1, false, Set.PHANTOM, Paint.NONE, swaps = PHANTOM_COLOURS.associateWith { hsl16(42, 1, maxOf(4, (it and 127) * 24 / 100)) }),
             Look("Witch Doctor", 0.0, 0.0, false, Set.WITCHDOCTOR, Paint.NONE),
-            Look("Chicken", 0.0, 0.0, false, Set.CHICKEN, Paint.NONE),
         )
 
     /** een kit-deel: modellen of null (lege kit); negatief model = [GHOST_SPLIT]-model (zie [splitModel]) */
@@ -105,7 +107,18 @@ object AnkouLookKitTool {
         val sourceColours: IntArray,
         /** vaste vervangingen voor elke look van deze set (bv. nekvuller-huid -> windsel) */
         val fixedSwaps: Map<Int, Int> = emptyMap(),
+        /** the men of this set need a jaw of their own: nothing of their head covers it */
+        val jaw: Boolean = false,
+        /** the colour of the skull (before [Look.swaps]); its jaw gets it too. -1 = a jaw of skin */
+        val bone: Int = -1,
+        /** chathead per sex that goes with the second model of the head */
+        val behind: IntArray = intArrayOf(),
     )
+
+    /** The clean-shaven jaw of the game (kit 14): body model and chathead. */
+    const val JAW = 246
+    const val JAW_CHATHEAD = 39223
+    private val SKIN = intArrayOf(4550, 4540)
 
     /** modellen per deel [kop, kaak, romp, armen, handen, benen, voeten]; null = lege kit */
     private val ANKOU_MODELS =
@@ -140,6 +153,7 @@ object AnkouLookKitTool {
             chatheadFemale = 39130,
             // 10266 = de robe (alle delen), 40099 = de rand van de vrouwenkap; 38015 = de kaprand in de chatheads
             sourceColours = intArrayOf(10266, 40099, 38015),
+            jaw = true,
         )
 
     private fun parts(vararg models: Int): List<IntArray?> = models.mapIndexed { part, model -> if (part == 1) null else intArrayOf(model) }
@@ -157,11 +171,15 @@ object AnkouLookKitTool {
         chatheadMale: Int,
         chatheadFemale: Int,
         vararg swaps: Pair<Int, Int>,
-    ) = SetModels(male, female, chatheadMale, chatheadFemale, intArrayOf(), swaps.toMap())
+        jaw: Boolean = false,
+        bone: Int = -1,
+        behind: IntArray = intArrayOf(),
+    ) = SetModels(male, female, chatheadMale, chatheadFemale, intArrayOf(), swaps.toMap(), jaw, bone, behind)
 
     // the skin behind the mask and in the neck is black, like the rest of the suit
     private val SKELETON_MODELS =
-        costume(parts(19178, -1, 19183, 19172, 19176, 19180, 19174), parts(19194, -1, 19199, 19188, 19192, 19196, 19190), 39956, 38911, 4550 to 0, 4540 to 0)
+        costume(parts(19178, -1, 19183, 19172, 19176, 19180, 19174), parts(19194, -1, 19199, 19188, 19192, 19196, 19190), 39956, 38911, 4550 to 0, 4540 to 0,
+            jaw = true, bone = 121)
 
     // the shirt has no sleeves of its own: plain short ones (kits 26 and 61) in its cloth, with green arms
     private val ZOMBIE_MODELS =
@@ -172,10 +190,11 @@ object AnkouLookKitTool {
             4550 to hsl16(42, 1, 16), BOOT to hsl16(42, 1, 10))
 
     private val WITCHDOCTOR_MODELS =
-        costume(parts(62088, -1, 62091, 62087, HANDS_M, 62089, BOOTS_M), parts(62095, -1, 62097, 62094, HANDS_F, 62096, BOOTS_F), 62084, 61571, BOOT to 12607)
+        costume(parts(62088, -1, 62091, 62087, HANDS_M, 62089, BOOTS_M).withHead(215), parts(62095, -1, 62097, 62094, HANDS_F, 62096, BOOTS_F).withHead(391), 62084, 61571,
+            BOOT to 12607, jaw = true, behind = intArrayOf(39836, 39014))
 
-    private val CHICKEN_MODELS =
-        costume(parts(24034, -1, 24037, 24032, HANDS_M, 24035, 24033), parts(24046, -1, 24048, 24044, HANDS_F, 24047, 24045), 39833, 39053)
+    /** [hair] = a head with short hair of the game (kits 5 and 51) behind the mask. */
+    private fun List<IntArray?>.withHead(hair: Int): List<IntArray?> = mapIndexed { part, models -> if (part == 0) models!! + hair else models }
 
     fun models(set: Set): SetModels =
         when (set) {
@@ -186,7 +205,6 @@ object AnkouLookKitTool {
             Set.ZOMBIE -> ZOMBIE_MODELS
             Set.PHANTOM -> PHANTOM_MODELS
             Set.WITCHDOCTOR -> WITCHDOCTOR_MODELS
-            Set.CHICKEN -> CHICKEN_MODELS
         }
 
     /**
@@ -255,14 +273,15 @@ object AnkouLookKitTool {
         }
         p1(1)
         p1(part + if (female) 7 else 0)
-        val models = (if (female) set.female else set.male)[part]
+        val jaw = part == 1 && !female && set.jaw
+        val models = if (jaw) intArrayOf(JAW) else (if (female) set.female else set.male)[part]
         if (models != null) {
             p1(2)
             p1(models.size)
             models.forEach { p2(if (it < 0) GHOST_SPLIT[-it - 1] else it) }
         }
         p1(3) // niet kiesbaar in het oude 1028-venster
-        val swaps = swaps(look)
+        val swaps = if (!jaw) swaps(look) else if (set.bone < 0) emptyList() else SKIN.map { it to (look.swaps[set.bone] ?: set.bone) }
         if (swaps.isNotEmpty()) {
             p1(40)
             p1(swaps.size)
@@ -274,6 +293,13 @@ object AnkouLookKitTool {
         if (part == 0) {
             p1(60)
             p2(if (female) set.chatheadFemale else set.chatheadMale)
+            if (set.behind.isNotEmpty()) {
+                p1(61)
+                p2(set.behind[if (female) 1 else 0])
+            }
+        } else if (jaw) {
+            p1(60)
+            p2(JAW_CHATHEAD)
         }
         p1(0)
         return out.toByteArray()
@@ -347,7 +373,7 @@ object AnkouLookKitTool {
         try {
             val existing = library.index(INDEX_CONFIG).archive(GROUP_IDK)?.fileIds()?.toList() ?: emptyList()
             val bare = gg.rsmod.game.model.BareKits.run { FIRST until FIRST + COUNT }
-            val foreign = existing.filter { it >= FIRST_KIT && it !in bare && !gg.rsmod.game.model.LegendaryLooks.isLegendaryKit(it) }
+            val foreign = existing.filter { it >= FIRST_KIT && it !in bare && it !in gg.rsmod.game.model.LegendaryLooks.RETIRED_KITS && !gg.rsmod.game.model.LegendaryLooks.isLegendaryKit(it) }
             check(foreign.isEmpty()) { "kits $foreign above $FIRST_KIT are not ours - refusing" }
             println("cache kits: ${existing.size} (max ${existing.maxOrNull()}); ours $FIRST_KIT..$LAST_KIT")
             // de geknipte ghost-robe
