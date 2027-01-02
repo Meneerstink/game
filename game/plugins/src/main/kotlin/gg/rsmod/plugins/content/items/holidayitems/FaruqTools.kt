@@ -20,6 +20,9 @@ import gg.rsmod.plugins.content.mechanics.pvp.AreaState
  * caller; all released 15 July 2009) and Faruq's toolonomicon. "Friends" = the members of the friends chat the player is in.
  */
 object FaruqTools {
+    /** OSRS Crier bell. */
+    const val CRIER_BELL = 25340
+
     val TICKS = AttributeKey<Int>(persistenceKey = "faruq_ticker")
     val TIME_TOTAL = AttributeKey<Int>(persistenceKey = "faruq_timepiece")
     /** World cycle the running timepiece was started on; it does not run on while its owner is away. */

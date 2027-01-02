@@ -26,8 +26,9 @@ world.definitions.getAllKeys(ItemDef::class.java).forEach { id ->
         }
     }
 
-    if (def.equipmentMenu.any { it.equals(ItemCharges.OPTION, ignoreCase = true) }) {
-        on_equipment_option(item = id, option = ItemCharges.OPTION) {
+    // Drakan's medallion spells its worn option "Check charges".
+    def.equipmentMenu.firstOrNull { it.equals(ItemCharges.OPTION, ignoreCase = true) || id == Items.DRAKANS_MEDALLION && it.equals("Check charges", ignoreCase = true) }?.let { option ->
+        on_equipment_option(item = id, option = option) {
             ItemCharges.check(player, player.equipment[def.equipSlot])
         }
     }

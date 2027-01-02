@@ -9,4 +9,7 @@ listOf(Items.FREMENNIK_SEA_BOOTS_1, Items.FREMENNIK_SEA_BOOTS_2, Items.FREMENNIK
     def.equipmentMenu.filterNotNull().distinct().filter { it.equals("operate", true) || it.contains("teleport", true) || it.contains("rellekka", true) }.forEach { opt ->
         on_equipment_option(boots, option = opt) { DiaryItems.seaBootsTeleport(player, boots) }
     }
+    def.equipmentMenu.filterNotNull().filter { it.contains("fossegrimen", true) }.forEach { opt ->
+        on_equipment_option(boots, option = opt) { player.queue { gg.rsmod.plugins.content.items.EnchantedLyre.contact(this) } }
+    }
 }

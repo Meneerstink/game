@@ -538,6 +538,8 @@ object DropTableFactory {
     ) {
         @Suppress("NAME_SHADOWING")
         val tile = landing(world, tile, owner)
+        @Suppress("NAME_SHADOWING")
+        val item = gg.rsmod.plugins.content.items.books.MyNotes.dropped(item) { world.random(it) }
         val def = world.definitions.get(ItemDef::class.java, item.id)
         // PROJECT48 S21 Sigil of Devotion: dropped bones are buried, ashes scattered at once.
         if (owner is Player && gg.rsmod.plugins.content.mechanics.deadman.sigils.SigilDrops.devotion(owner, item)) return

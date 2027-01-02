@@ -70,14 +70,25 @@ object EnchantedLyre {
 
     fun charges(player: Player, fish: Fish): Int = fish.charges + if (tier(player) >= 1) 1 else 0
 
+    /**
+     * Fremennik sea boots, "Contact the Fossegrimen" (RuneScape Wiki 18-02-2012): "remotely contact the Fossegrimen to recharge the
+     * Enchanted lyre, receiving one less charge than normal" - the best fish in the pack, one charge below the plain altar's.
+     */
+    suspend fun contact(task: QueueTask) {
+        val player = task.player
+        val fish = Fish.values().sortedByDescending { it.charges }.firstOrNull { player.inventory.contains(it.raw) }
+        val answer = if (fish == null) "You have no fish with you to offer me." else offerOne(player, fish, fish.charges - 1)
+        task.chatNpc(answer, npc = Npcs.FOSSEGRIMEN)
+    }
+
     /** One fish and a plain lyre become a charged one; the message when it cannot be done. */
-    fun offerOne(player: Player, fish: Fish): String {
+    fun offerOne(player: Player, fish: Fish, charges: Int = charges(player, fish)): String {
         val inventory = player.inventory
         if (!inventory.contains(fish.raw)) return "You do not have a ${fish.label} to offer."
         if (fish == Fish.BASS && !player.equipment.contains(Items.RING_OF_CHAROS_A)) return "A raw bass? You should know that is not a worthy offering, outerlander."
         val slot = inventory.getItemIndex(plain(player) ?: return NO_LYRE, skipAttrItems = false)
         if (!inventory.remove(fish.raw).hasSucceeded()) return NO_LYRE
-        inventory[slot] = gg.rsmod.game.model.item.Item(CHARGED[charges(player, fish) - 1])
+        inventory[slot] = gg.rsmod.game.model.item.Item(CHARGED[charges - 1])
         player.message("Your lyre is now enchanted. You can use it to teleport to Rellekka.")
         player.message("When the enchantment wears off you will need to re-enchant it.")
         return "I offer you this enchantment for your worthy offering."

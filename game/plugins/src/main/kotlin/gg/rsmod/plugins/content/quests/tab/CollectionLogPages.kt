@@ -292,6 +292,7 @@ object CollectionLogPages {
             pages += Page("revenants", Category.OTHER, "Revenants", revenants.map { it.key }, wanted.filter { it in available })
         }
         pages += Page("burden_trinkets", Category.OTHER, "Burden Trinkets", emptyList(), gg.rsmod.plugins.content.skills.summoning.BurdenTrinkets.Tier.values().map { it.item })
+        pages += Page("my_notes", Category.OTHER, "My Notes", emptyList(), gg.rsmod.plugins.content.items.books.MyNotes.PAGE_ITEMS)
         // N490: includes Revenants and the chest guardian, which have no regular boss log page.
         pages += Page("ruinous", Category.OTHER, "Ruinous Powers", sources.filter { DropSources.ruinousSource(world, it) != null }.map { it.key }, listOf(Items.RUINOUS_POWERS))
         // OSRS-ONTBREKEND-2012/13 (20-12): OSRS Collection log 'Slayer' - here the four superior uniques; the count is the superior kills.

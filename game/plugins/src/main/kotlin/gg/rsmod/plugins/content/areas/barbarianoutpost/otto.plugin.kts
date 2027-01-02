@@ -325,6 +325,8 @@ suspend fun iHaveNoMoreQuestionsAtThisTime(it: QueueTask) {
     if (!it.player.hasItem(Items.BARBARIAN_SKILLS) && !it.player.inventory.isFull) {
         it.player.inventory.add(Items.BARBARIAN_SKILLS)
     }
+    // OSRS Wiki "My notes": the logbook for the ancient pages, a lost one comes from Otto as well.
+    if (!it.player.hasItem(Items.MY_NOTES) && !it.player.inventory.isFull) it.player.inventory.add(Items.MY_NOTES)
 }
 
 suspend fun iSeekMoreAnswers(it: QueueTask) {
